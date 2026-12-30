@@ -29,7 +29,7 @@ function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paq
   const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
   clic('[data-id="effets"]');
   clic('[data-id="doctrines"]');
-  clic('[data-piece="liste-du-compendium"] [data-id="embuscade"]');
+  clic('.gs-au-sommaire [data-id="embuscade"]');
   const corriger = async () => {
     clic('[data-id="modifier"]');
     const saisie = $('[data-id="valeur/label"] input') as HTMLInputElement;
@@ -63,6 +63,6 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     const lu = readFileSync(`src/data/${FICHIER}`, 'utf8');
     expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);
     expect($('[data-id="enregistrer"]'), 'l’atelier fermé').toBeNull();
-    expect($('[data-piece="liste-du-compendium"] [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
+    expect($('.gs-au-sommaire [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
   }, 60_000);
 });

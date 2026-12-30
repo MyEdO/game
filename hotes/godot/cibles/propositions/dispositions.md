@@ -103,10 +103,9 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
 | `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil, silhouette, sections ; les deux panneaux de la fiche d'aventure (`fiche`, `hotes/kit/fiche.ts`) |
 | `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande (absent quand la création se dit hors du groupe, `creation.horsGroupe`, #7426) |
-| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `campagnes`, `salle`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, nouvelle partie, coop |
-| `titre-libre`, `entrees`, `outils` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil |
+| `fermer`, `colonne-gestion`, `registre`, `affaire` | les écrans de gestion : croix, panneau de commande, registre, affaire du carnet |
+| `titre-libre` | l'ouverture et la fin de chapitre : grand titre |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
-| `barre-du-compendium`, `liste-du-compendium`, `fiche-du-compendium`, `index-du-compendium` | la consultation : barre (16, 8, 1248 × 44), liste (16, 60, 300 × 644), fiche (328, 60, 936 × 644) ; l'Index posé par-dessus la liste et la fiche, sur leur rect commun (16, 60, 1248 × 644) |
 
 ## Débordement
 
@@ -135,7 +134,7 @@ Ce qui suit ce qu'il désigne porte `data-mobile` et `data-ancre` (`mobile(ancre
 noms : `survol` (aperçu, bulle de refus), `scene` (marques, pastilles d'entité, chose signalée, postes, voyageurs),
 `ancre` (liste déroulée, fiche d'un combattant). Un mobile n'a pas de ligne dans `CADRES` ; tout autre `data-piece` en a
 une. Un aperçu (`survol`) se pose par-dessus le cadre de ce qu'il désigne : `croise` ne le compte pas, `recouvert` et
-`chevauche` le gardent. Une surcouche (`data-surcouche`, l'Index du Compendium) a sa ligne dans `CADRES` et se pose
+`chevauche` le gardent. Une surcouche (`data-surcouche`, la fenêtre de l'interlude) a sa ligne dans `CADRES` et se pose
 par-dessus d'autres cadres, qu'elle voile : `croise` ne la compte pas, ce qu'elle cache n'est ni `recouvert` ni
 `chevauche`.
 
@@ -163,14 +162,13 @@ L'élément survolé est en vue : ce qui le fait défiler l'y amène.
 
 ## Par type d'écran
 
-**1. Écran d'ouverture** (accueil, menu de la partie, ouverture et fin de chapitre) : `titre-libre`, `entrees` (la
-principale en tête) ; aux chapitres « Continuer » au-dessus de « Plus tard » en `action-de-coin` ; le groupe au
-`socle` ; à l'accueil les `outils`, « Options » au bout ; au menu le système dans `coins`.
+**1. Écran de chapitre** (ouverture et fin) : `titre-libre` ; « Continuer » au-dessus de « Plus tard » en
+`action-de-coin` ; le groupe au `socle`.
 
-**2. Écran de gestion** (options, sauvegardes, nouvelle partie, salon en ligne, carnet) :
+**2. Écran de gestion** (carnet) :
 `cartouche`, `fermer`, pas de retour ni de pastille du système ; le panneau de commande en `colonne-gestion` ; le
 registre et ses `signets`, ses lignes défilent ; l'action principale au pied de l'objet qu'elle concerne, ou en
-`action-de-coin` si elle concerne tout l'écran. Le détail d'une sauvegarde choisie se pose par-dessus le registre.
+`action-de-coin` si elle concerne tout l'écran.
 
 **3. Fiche** (fiche du héros, création, dossiers) : `identite`, `profil`, puis `figure` et `sections`, ou les deux
 panneaux de la fiche d'aventure ; le groupe réduit au `socle` (une case par héros autre que celui de la fiche) ;
@@ -226,21 +224,6 @@ Une issue qui porte un texte (bataille de masse) reste un carton.
 et son `pied`, `inspecteur` ; les actions de la barre qui ne tiennent plus perdent leur libellé et gardent leur
 pictogramme. Le kit le monte (`GABARITS.edition`, `hotes/kit/gabarits.ts`) sur les zones de l'éditeur, comme l'éditeur
 web, rendu que Clément a adopté le 2026-12-14 (https://github.com/MyEdO/game/issues/6789#issuecomment-7692374121).
-
-**9. Consultation** (le Compendium) : un plein écran à part, trois cadres fixes d'un état à l'autre. La
-`barre-du-compendium` : le titre, retour et suivant (les fiches vues), une seule recherche, dans tout le Compendium, le
-fil famille › catégorie › entrée (chaque maillon ouvre l'Index à son niveau), la bascule « Atelier », éteinte par
-défaut, la croix au bout, seule de l'écran. La `liste-du-compendium` : la tête (la catégorie et son compte, qui ouvre
-l'Index), le filtre de livre (les deux livres les plus fournis, les autres derrière leur nombre), les rangées de 23 px
-qui défilent, chacune sa source à droite, des séparateurs de groupe, le rail de lettres au bord droit ; la recherche y
-pose ses résultats, groupés par catégorie avec leur compte. La `fiche-du-compendium`, objet de l'écran (65 % de la
-vue) : la tête (nom, genre, source, « Épingler pour comparer ») ; le corps à gauche (puces, prose) ; tous les renvois à
-droite, un onglet par groupe avec son compte, la colonne défile, jamais « et N autres » ; le renvoi survolé ouvre son
-aperçu. « Modifier » et « Nouvelle entrée » n'existent qu'en mode Atelier ; l'atelier garde les rects : les champs à
-la place du corps, la description sur la hauteur qui reste, à droite les désignations qui ferment « Supprimer ».
-L'`index-du-compendium`, surcouche : les familles et leur nombre de catégories, celles de l'ouverte sur trois
-colonnes, sous-groupes en intertitres, compte par ligne. Pas de cartouche, de panneau de commande, de registre ni de
-signets.
 
 ## Les 25 arbitrages
 
@@ -420,14 +403,8 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau. `gabarit` c
 | `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
 | `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
 | `EtatDuKit<'parcours', 'fiche'>` | `'creation'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
-| `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
-| `Coop` :1974 | `'coop'` | **forme** : `'sieges' in etat` (`R:1785`) |
-| `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
-| `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
-| `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |
-| `CompendiumAuKit` | `'compendium'` | **forme** : `'kit' in e`, le gabarit `compendium` du kit (`hotes/kit/compendium.ts`), son `extrait` |
 
 Les unions internes sans littéral reçoivent le leur dans le lot de leur gabarit. `rendu.js` les teste par leur forme à 23 endroits : `R:191`, `R:227`, `R:252-257`, `R:302`, `R:337`, `R:351`, `R:352`, `R:388`, `R:543-545`, `R:826`, `R:872`, `R:881`, `R:896`, `R:978`, `R:1008`, `R:1051`, `R:1055`, `R:1121`, `R:1225`, `R:1226`, `R:1419`, `R:1562`, `R:1724`.
 

@@ -2,11 +2,12 @@
 import { dessin, rendre as renduDe, type Configuration, type Piece } from './renduDAventure';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import type { Appel } from '../../src/hote/elements';
+import { quandDuMonde } from '../../src/hote/projection';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { ajusterLaScene } from '../kit/ecran';
-import { brancherLesElements } from '../kit/elements';
 import { garderLeFocus } from '../kit/pose';
 import { gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
@@ -14,7 +15,8 @@ import { combatOuvert } from './combatALEcran';
 import { mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
 import { ajusterLeFond } from './fondDeGroupe';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE, VIE_DE_LA_PAGE } from './page';
-import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
+import { menuDeLaPage, ouvrirLaPauseDeScene } from './pauseDeScene';
+import { SIGNALER } from './signalement';
 
 export { apresLaPeinture } from './page';
 
@@ -60,40 +62,33 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   const voile = Object.assign(document.createElement('div'), { className: 'pause', hidden: true });
   jeu.after(voile);
   const dessins = dessinsDeLaPage(() => partie().etat());
-  let pause: 'menu' | OptionsTenues | null = null;
-  const tenirLaPause = (suite: typeof pause): void => {
-    if (pause === null && suite !== null) preferences.poser();
-    if (pause !== null && suite === null) preferences.rendre();
-    pause = suite;
-    voile.hidden = suite === null;
-    jeu.inert = suite !== null;
-    const ajuster = () => ajusterLaScene(suite && suite !== 'menu' ? 720 : taille.hauteurDeVue());
-    if (suite === null) {
-      voile.replaceChildren();
-      return ajuster();
-    }
-    const raccourci = (id: string, libelle: string, icone: string) => ({ id, libelle, refus: null, icone });
-    const menu = menuDeLaPage(STOCKAGE_DE_LA_PAGE, null, partie().etat(), () => false, [
-      raccourci('taille', t('ecran.partie.taille', { taille: t(`ecran.partie.taille.${taille.tailleChoisie()}`) }), 'interface/oeil'),
-      ...(tutorielEnCours() ? [raccourci('passer-tutoriel', t('ecran.partie.passerLeTutoriel'), 'scenario/voyage')] : []),
-      raccourci('reset', t('ecran.partie.recommencer'), 'navigation/nouvelle-partie'),
-    ]);
-    // Les règles de l'aventure sont celles de sa composition : ses options sont les seules préférences.
-    if (suite !== 'menu') return poserLesOptions(voile, { ...menu, reglages: { ...menu.reglages, 'reglages.regles': [] } }, suite, dessins, ajuster);
-    poserLeMenu(voile, menu, dessins);
-    ajuster();
-    repriseDuMenu(voile)?.focus();
+  let pause: ReturnType<typeof ouvrirLaPauseDeScene> | null = null;
+  const refermerLaPause = (): void => {
+    if (!pause) return;
+    pause.clore();
+    pause = null;
+    voile.hidden = true;
+    jeu.inert = false;
+    preferences.rendre();
   };
-  brancherLesElements(voile, (choix) => {
-    if ('reglages' in choix) return tenirLaPause(choix.reglages ? { rangs: [0] } : null);
-    if (!('type' in choix)) return;
+  const menu = () => menuDeLaPage(STOCKAGE_DE_LA_PAGE, null, partie().etat(), { sous: quandDuMonde(partie().etat().gameTime), niveau: null, bourse: null, garde: null, reglesDuJeu: null, sortie: null }, [
+    { id: 'taille', libelle: t('ecran.partie.taille', { taille: t(`ecran.partie.taille.${taille.tailleChoisie()}`) }), refus: null },
+    ...(tutorielEnCours() ? [{ id: 'passer-tutoriel', libelle: t('ecran.partie.passerLeTutoriel'), refus: null }] : []),
+    { id: 'reset', libelle: t('ecran.partie.recommencer'), refus: null },
+  ]);
+  const suspendre = (): void => {
+    preferences.poser();
+    voile.hidden = false;
+    jeu.inert = true;
+    pause = ouvrirLaPauseDeScene(voile, 'menu', { menu, dessins, regler, fermer: refermerLaPause });
+  };
+  const regler = (reglage: Appel): void => {
     try {
-      jouerUnReglage(STOCKAGE_DE_LA_PAGE, reglesDuStockage(STOCKAGE_DE_LA_PAGE), choix, null);
+      jouerUnReglage(STOCKAGE_DE_LA_PAGE, reglesDuStockage(STOCKAGE_DE_LA_PAGE), reglage, null);
     } catch (e) {
       if (!(e instanceof ErreurDeGeste)) throw e;
     }
-    tenirLaPause(pause);
-  });
+  };
   voile.addEventListener('click', (ev) => {
     const geste = (ev.target as Element).closest<HTMLButtonElement>('[data-geste]:enabled')?.dataset.geste;
     if (geste === 'taille') {
@@ -101,26 +96,23 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
       taille.choisirLaTaille(tailles[(tailles.indexOf(taille.tailleChoisie()) + 1) % tailles.length]);
       mettreALEchelle();
       rendre();
-      return tenirLaPause('menu');
+      return pause?.rendre();
     }
-    if (refermeLeMenu(geste)) return tenirLaPause(null);
+    if (geste === SIGNALER) return refermerLaPause();
     if (geste === 'passer-tutoriel' || geste === 'reset') {
-      tenirLaPause(null);
-      return agir({ a: geste });
+      refermerLaPause();
+      agir({ a: geste });
     }
-    const suite = pause && pause !== 'menu' ? clicAuxOptions(pause, ev) : null;
-    if (suite) tenirLaPause(suite);
   });
   jeu.addEventListener('click', (ev) => {
     const el = (ev.target as Element).closest<HTMLElement>('[data-a]');
     if (!el || el.matches(':disabled') || (cartonOuvert() && !el.closest('.carton'))) return;
-    if (el.dataset.a === 'reglages') return tenirLaPause('menu');
+    if (el.dataset.a === 'reglages') return suspendre();
     agir(el.dataset);
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
     if (combatOuvert()) return;
-    if (pause) return tenirLaPause(null);
     echapper();
   });
   window.addEventListener('resize', () => {

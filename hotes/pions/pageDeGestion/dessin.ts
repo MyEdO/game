@@ -1,9 +1,7 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
 import { PAYSAGE_DU_SOIR } from '../../kit/decision';
 import { monterLeGabarit } from '../../kit/gabarits';
-import { esc } from '../../kit/kit';
 import { combatOuvert } from '../combatALEcran';
-import { poserLesOptions } from '../pause';
 import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
 import { dessinerLeCommerce } from './commerce';
 import { dessinerLeCodex, ficheOuParcours } from './fiche';
@@ -14,7 +12,7 @@ import { alEcranDuLieu, type Panneau, type Vue } from './vue';
 
 /** Tient les nouvelles que le carnet dit à l'écran du lieu de la vue `v`. */
 function tenirLesNouvelles(g: Gestion, v: Vue): void {
-  if (v.type === 'accueil' || v.type === 'sauvegardes') [g.dites, g.decorDuLieu] = [undefined, undefined];
+  if (v.type === 'accueil') [g.dites, g.decorDuLieu] = [undefined, undefined];
   else if (v !== g.montree && v.type === 'panneau' && alEcranDuLieu(v, g.bord.postes ? 'postesDeBord' : v.disposition ?? '')) {
     const auCarnet = nouvellesDuCarnet(v.zones['carnet.affaires']);
     g.neuves = g.dites ? auCarnet.filter((n) => !g.dites!.has(n.cle)) : [];
@@ -47,18 +45,11 @@ function tenirLaVue(g: Gestion, v: Vue): void {
   if (!panneau || panneau.surLaCarte || alEcranDuLieu(panneau, panneau.disposition ?? '')) g.repit = undefined;
 }
 
-/** Met le menu de la partie de la vue `v` ; vrai quand ses options tiennent l'écran. */
-function tenirLeMenu(g: Gestion, v: Vue): boolean {
+/** Met le menu de la partie de la vue `v`, qui se referme avec elle. */
+function tenirLeMenu(g: Gestion, v: Vue): void {
   g.menu = v.menu;
-  if (g.enScene && g.menu?.enScene) g.enScene.rendre();
-  else if (!g.pause.hidden) poserLaPause(g, true);
-  if (!g.menu) g.options = undefined;
-  if (!g.options || !g.menu) return false;
-  poserLesOptions(g.vue, g.menu, g.options, g.dessins, () => {
-    g.taille?.observe(g.vue.querySelector('.ecran-plein')!);
-    g.poserLaVue(g.vue, 720);
-  });
-  return true;
+  if (g.menu) g.menuOuvert?.rendre();
+  else poserLaPause(g, null);
 }
 
 function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cadre): void {
@@ -71,13 +62,12 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
   const { dessins } = g, dessus = c.message, seul = { sansCoin: true } as const;
   switch (v.type) {
     case 'repos': return g.vue.replaceChildren();
-    case 'accueil': return c.poser(monterLeGabarit('accueil', v.zones, dessins, { dessus }), undefined, seul);
-    case 'salon': return c.poser(monterLeGabarit('salon', v.zones, dessins, { dessus, aideDeLHote: v.aide }), undefined, seul);
-    case 'table': return c.poser(monterLeGabarit('table', v.zones, dessins, { dessus, decor: dessins.paysage(v.decor), retour: v.retour }), undefined, seul);
-    case 'faction': return c.poser(monterLeGabarit('faction', v.zones, dessins, { dessus, decor: dessins.paysage(v.decor), pressee: v.pressee, retour: v.retour }), undefined, seul);
+    case 'accueil': return c.poser(monterLeGabarit('accueilDeScene', v, dessins), undefined, seul);
+    case 'salon': return c.poser(monterLeGabarit('salonDeScene', v, dessins), undefined, seul);
+    case 'table': return c.poser(monterLeGabarit('tableDeScene', v, dessins), undefined, seul);
+    case 'faction': return c.poser(monterLeGabarit('factionDeScene', v, dessins), undefined, seul);
     case 'recit': return c.poser(monterLeGabarit('recit', v.zones, dessins, { dessus, decor: v.surLaCarte ? '' : g.decorDuLieu?.() || dessins.paysage(PAYSAGE_DU_SOIR) }));
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
-    case 'sauvegardes': return c.poser(monterLeGabarit('sauvegardes', v.zones, dessins, { avis: dessus + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') }));
     case 'lieu': return dessinerLaColonie(g, v, c);
     case 'panneau': return dessinerLePanneau(g, v, c);
   }
@@ -89,7 +79,7 @@ export function afficher(g: Gestion, v: Vue, suite?: () => void): void {
   if (combatOuvert()) return g.vue.replaceChildren();
   g.taille?.disconnect();
   tenirLaVue(g, v);
-  if (tenirLeMenu(g, v)) return;
+  tenirLeMenu(g, v);
   const c = cadreDe(g, v, suite);
   if (v.type === 'panneau' && dessinerLeCommerce(g, v, c)) return;
   g.negoce = undefined;

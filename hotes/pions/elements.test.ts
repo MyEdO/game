@@ -20,7 +20,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import { bouton, entite, puce, type CompendiumOuvert, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
+import { entite, puce, type CompendiumOuvert, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { t } from '../../src/i18n';
 import { tenueDesJetons } from '../../src/hote/partie';
@@ -30,10 +30,11 @@ import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuC
 import { ICON_DEFS } from '../../src/data/schemas/icons';
 import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
+import { COMMANDES } from '../kit/commandes';
 import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
-import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { monterLaGestion } from './pageDeGestion';
+import { menuDeLaPage } from './pauseDeScene';
 import { dessinsDeLaPage } from './page';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
@@ -119,7 +120,7 @@ function ecran(o: PartieDeLHote) {
   let pressee = '';
   const rendre = () => {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
-    racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
+    racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendiumDeScene', { zones: z, tenue: {} }, DESSINS)
       : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
       : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS, { pressee }) : monterLeGabarit('panneaux', { 'journal.lignes': [], ...z }, DESSINS);
   };
@@ -401,7 +402,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const suivant = (dans: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
         .find((el) => el.closest(dans));
       const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
-      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-piece="barre-du-compendium"] [data-id="fermer"]'));
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('.gs-compendium header [data-id="fermer"]'));
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
 
       e.cliquer(e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]'));
@@ -413,14 +414,14 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       expect(montree(), 'l’entrée de la puce').toBe(renvoi(auCodex).id);
       expect((e.panneau() as { compendium: CompendiumOuvert }).compendium.session.edition, 'sous l’édition de la partie, sans cœur déclaré la 4e').toBe('4e');
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
-      expect(e.racine.querySelector('[data-piece="fiche-du-compendium"] .tete'), 'la fiche de l’entrée').not.toBeNull();
+      expect(e.racine.querySelector('.gs-lue h2'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
       expect(e.panneau()).toEqual(ouverte);
 
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carriere')[0]);
       e.cliquer(suivant('.colonne-du-volet', carriere));
       expect(montree(), 'la carrière').toBe(carriere);
-      e.cliquer(suivant('[data-piece="fiche-du-compendium"]', talent));
+      e.cliquer(suivant('.gs-lue', talent));
       expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
       fermer();
       expect(e.panneau()).toEqual({ fiche: { ...fiche.fiche, objet: 'carriere' } });
@@ -451,16 +452,17 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const racine = document.createElement('div');
     const { afficher } = monterLaGestion(racine, DESSINS, vie.signal, () => {});
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
-    const menu = { enScene: null, zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
+    const sortie = { nom: 'Quitter la partie', attrs: `data-jeu='{"quitter":true}'`, precision: null };
+    const menu = menuDeLaPage(null, null, null, { sous: 'Le bourg', niveau: null, bourse: null, garde: null, reglesDuJeu: null, sortie });
     afficher({ type: 'panneau', monde: null, refus: null, menu, zones });
     expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
     const rond = racine.querySelector<HTMLElement>('[data-piece="coins"] > .coin-de-partie [data-geste="menu"]')!;
-    expect(rond.getAttribute('aria-label'), 'le rond du menu de la partie au coin de l’écran').toBe(t('ecran.partie.menu'));
+    expect(rond.getAttribute('aria-label'), 'le rond du menu de la partie au coin de l’écran').toBe(COMMANDES.menu.nom);
     expect(racine.querySelector<HTMLElement>('.pause')!.hidden, 'le menu fermé').toBe(true);
     rond.click();
-    expect(racine.querySelector('.pause [data-piece="entrees"] [data-id="sauvegardes"]'), 'le rond ouvre le menu de la partie sur la vue').not.toBeNull();
-    racine.querySelector<HTMLElement>('.pause [data-piece="coins"] [data-geste="reprendre"]')!.click();
-    expect(racine.querySelector<HTMLElement>('.pause')!.hidden, 'son rond armé le referme').toBe(true);
+    expect([...racine.querySelectorAll<HTMLElement>('.pause .gs-au-menu > button')].map((b) => b.dataset.pause ?? b.dataset.geste ?? b.dataset.jeu), 'le rond ouvre le menu de la partie sur la vue').toEqual(['fermer', 'options', 'signaler', '{"quitter":true}']);
+    racine.querySelector<HTMLElement>('.pause [data-pause="fermer"]')!.click();
+    expect(racine.querySelector<HTMLElement>('.pause')!.hidden, '« Reprendre » le referme').toBe(true);
     afficher({ type: 'panneau', monde: null, refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });

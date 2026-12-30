@@ -32,12 +32,12 @@ import { monterLeVoile } from './voile';
 import type { Retenu } from '../../src/hote/signalement';
 import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
 import { PAYSAGE_DU_SOIR } from '../kit/decision';
-import type { VueDeLAnnonce } from '../kit/annonce';
+import type { VueDeLAnnonce } from '../kit/accueilDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { MotsDesCommandes } from '../kit/commandes';
 import { esc, plaque } from '../kit/kit';
 import type { ThemeDuKit } from '../kit/themes';
-import { SIGNALEMENT } from '../kit/signalement';
+import { SIGNALER_UN_PROBLEME } from '../kit/signalementDeScene';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
 import { ligneDeListe, puce } from '../kit/listes';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
@@ -135,7 +135,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeter
         { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(rencontres) },
       ],
-      aide: { libelle: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"`, icone: dessinDeLIcone('interface/signaler') },
+      aide: { libelle: SIGNALER_UN_PROBLEME, attrs: `data-geste="${SIGNALER}"`, icone: dessinDeLIcone('interface/signaler') },
       sortie: { libelle: 'Écran titre', attrs: 'data-accueil', icone: dessinDeLIcone('interface/revenir') },
       appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
       avertissement: refus,
@@ -202,7 +202,7 @@ interface Campagne {
   /** Les couches du paysage derrière l'écran titre et la fondation du groupe ; absent, celui du soir. */
   decor?: Readonly<Paysage['paysage']>;
   /** Les mots que le projet donne aux commandes de sa scène. MyEdO/game#7875 */
-  enScene?: MotsDesCommandes;
+  enScene: MotsDesCommandes;
   /** Le jeu dont ses campagnes partagent les personnages du joueur ; absent, elle n'en garde aucun. */
   roster?: RosterDuJeu['jeu'];
   visites?: ReadonlyMap<string, Visite>;
@@ -288,10 +288,10 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const dessins = dessinsSansPartie();
   /** L'annonce `vue` hors de la partie, dans le conteneur `dans`. */
   const dire = (dans: HTMLElement, vue: Omit<VueDeLAnnonce, 'titre'>) => {
-    poserLEcran(dans, monterLeGabarit('annonce', { titre, ...vue }, dessins));
+    poserLEcran(dans, monterLeGabarit('annonceDeScene', { titre, decor, ...vue }, dessins));
   };
   const attendre = (echec: boolean) => dire(racine, echec
-    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }, { nom: SIGNALEMENT.cadres[0].ruban, attrs: `data-geste="${SIGNALER}"` }] }
+    ? { role: 'alert', texte: 'La campagne n’a pas pu démarrer.', reponses: [{ nom: 'Réessayer', attrs: 'data-recommencer' }, { nom: SIGNALER_UN_PROBLEME, attrs: `data-geste="${SIGNALER}"` }] }
     : { role: 'status', texte: 'Ouverture de la campagne…', reponses: [] });
   const interrompre = () => {
     interrompue = true;
@@ -330,12 +330,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const duTour = partie.contenu.reglageDuTour !== null, enLigne = duTour && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : [])], enScene !== undefined);
-    afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : [])]);
+    afficher({ ...vue, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
   const demanderAuTitre = (texte: string, gestes: VueDeLAnnonce['reponses']) =>
-    dire(seuil.querySelector<HTMLElement>('.vue')!, { texte, reponses: [...gestes, { nom: t('verbe.annuler'), attrs: 'data-accueil' }] });
+    dire(seuil.querySelector<HTMLElement>('.vue')!, { texte, reponses: [...gestes.map((g, i) => (i ? g : { ...g, touche: 'Entrée' })), { nom: t('verbe.annuler'), touche: 'Échap', attrs: 'data-accueil' }] });
   /** Une section neuve de la page pour la partie du groupe, l'écran `derriere` caché ; `fermer` la retire. */
   const sectionDuGroupe = (derriere: HTMLElement) => {
     const section = document.createElement('section');

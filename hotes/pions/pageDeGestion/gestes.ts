@@ -1,11 +1,10 @@
 /** Les gestes que la page de gestion joue elle-même : ce qu'elle ouvre, presse ou choisit sans la partie. */
 import type { Jeu } from '../../../src/hote/elements';
 import { combatOuvert } from '../combatALEcran';
-import { clicAuxOptions } from '../pause';
 import { surUneColonne } from './cadre';
 import { jouerAuCommerce, tenueAuClic } from './commerce';
 import { afficher } from './dessin';
-import { poserLaPauseDeScene, type Gestion } from './tenue';
+import { poserLaPause, type Gestion } from './tenue';
 
 /** Un geste de la page sur l'élément `cible` ; vrai quand le clic est à lui. */
 type Geste = (g: Gestion, cible: Element, ev: Event) => boolean;
@@ -66,16 +65,16 @@ const aLaFiche: Geste = (g, cible, ev) => {
 
 const auCompendium: Geste = (g, cible, ev) => {
   if (!g.codex) return false;
-  const local = pres(cible, '[data-piece$="-du-compendium"] :is([data-a="index"], [data-a="renvois"], [data-a="facettes"], [data-a="lettre"])');
+  const local = pres(cible, '.gs-compendium :is([data-a="index"], [data-a="renvois"], [data-a="facettes"], [data-a="lettre"])');
   if (!local) {
     // Une catégorie choisie à l'Index le referme ; son geste se joue ensuite, et sa vue le redessine.
-    if (pres(cible, '[data-piece="index-du-compendium"] .categories [data-jeu]')) g.codex.tenue.index = false;
+    if (pres(cible, '.gs-compendium.a-l-index > .gs-panneau:last-child .gs-ligne')) g.codex.tenue.index = false;
     return false;
   }
   ev.stopPropagation();
   const { a, k = '' } = local.dataset;
   const { tenue } = g.codex;
-  if (a === 'lettre') g.vue.querySelector(`[data-piece="liste-du-compendium"] [data-initiale="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'start' });
+  if (a === 'lettre') g.vue.querySelector(`.gs-au-sommaire [data-initiale="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'start' });
   else {
     if (a === 'index') tenue.index = !tenue.index;
     if (a === 'renvois') tenue.onglet = k;
@@ -184,25 +183,10 @@ export const cliquerSurLaVue = (g: Gestion, ev: Event): void => {
   if (!combatOuvert()) GESTES.some((geste) => geste(g, ev.target as Element, ev));
 };
 
-/** Dans les options, un signet ouvre son domaine, un rond du pied tourne la page. */
-export function cliquerAuxOptions(g: Gestion, ev: MouseEvent): void {
-  if (!g.options || !g.montree || combatOuvert()) return;
-  const suite = clicAuxOptions(g.options, ev);
-  if (!suite) return;
-  g.options = suite;
-  afficher(g, g.montree);
-}
-
-/** Joue un geste pressé dans la page : aux options et au commerce ce qui leur revient, le reste à la partie par `jouer`. */
+/** Joue un geste pressé dans la page : les options au menu, au commerce ce qui lui revient, le reste à la partie par `jouer`. */
 export function jouerSurLaPage(g: Gestion, jeu: Jeu, jouer: (jeu: Jeu) => void): void {
   const { negoce } = g;
-  if ('reglages' in jeu) {
-    if (g.menu?.enScene) return poserLaPauseDeScene(g, jeu.reglages ? 'options' : null);
-    g.options = jeu.reglages ? { rangs: [0] } : undefined;
-    if (g.montree) afficher(g, g.montree);
-  } else if (g.options && 'type' in jeu) g.regler(jeu);
+  if ('reglages' in jeu) poserLaPause(g, jeu.reglages ? 'options' : null);
   else if (negoce && 'type' in jeu) jouerAuCommerce(negoce, jeu, jouer, () => afficher(g, negoce.vue));
-  else {
-    jouer(jeu);
-  }
+  else jouer(jeu);
 }

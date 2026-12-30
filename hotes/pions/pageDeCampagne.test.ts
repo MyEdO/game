@@ -33,6 +33,8 @@ const partie = partieDeCampagne(campagne, { ...contenu, campagnes: [campagne], r
 
 const joueur = { id: 'test', composition: contenu.composition, formatDuContenu: contenu.formatDuContenu };
 
+const enScene = { barre: ['carte', 'lieu', 'nuit'] } as const;
+
 const page = document.createElement('main');
 /** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
 const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
@@ -45,7 +47,7 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
   poserLEcranDeJsdom();
   it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
     document.body.replaceChildren(page);
-    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, null, () => 1);
+    pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', enScene, adresse: import.meta.url })(page, null, () => 1);
     expect(page.querySelector('[data-id="salon"]'), 'une campagne au départ fixé se joue seul').toBeNull();
     page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
@@ -67,7 +69,7 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     const ouvrirLaPage = () => {
       const page = document.createElement('main');
       document.body.replaceChildren(page);
-      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', adresse: import.meta.url })(page, stockage, tirerUneGraine);
+      pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', enScene, adresse: import.meta.url })(page, stockage, tirerUneGraine);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.cartouche .etiquette')?.textContent };
     };

@@ -8,23 +8,14 @@ import { defilementDeLaPage, defilerLaPage, surUneColonne, type Cadre } from './
 import type { Gestion } from './tenue';
 import type { Panneau, Vue } from './vue';
 
-const fiches = { fiche: '[data-piece="fiche-du-compendium"]', liste: '[data-piece="liste-du-compendium"]' };
-
-/** Montre le Compendium des zones `z` de la vue `v`, et rend à la liste et à la fiche leur défilement. */
+/** Montre le Compendium des zones `z` de la vue `v` ; sur une colonne, l'entrée qui vient de s'ouvrir vient en vue. */
 export function dessinerLeCodex(g: Gestion, v: Vue, z: Partial<ZonesDeLEcran>, c: Cadre): void {
   const lue = JSON.stringify(z['compendium.fiche']?.[0] ?? null);
-  const liste = (z['compendium.liste'] ?? []).flatMap((e) => [e.id, ...e.valeurs.map((b) => b.id)]).join();
-  const [relue, memeListe, ouvert] = [g.codex?.lue === lue, g.codex?.liste === liste, !!g.codex];
-  g.codex = { vue: v, tenue: g.codex?.tenue ?? {}, lue, liste };
-  // La liste garde son défilement tant qu'elle montre les mêmes entrées, le corps de la fiche tant que la même est lue.
-  const defiles = () => [...(memeListe ? [`${fiches.liste} [data-defile]`] : []), ...(relue ? [`${fiches.fiche} .gauche > [data-defile]`] : [])]
-    .map((s) => g.vue.querySelector<HTMLElement>(s));
-  const hauts = defiles().map((e) => e?.scrollTop ?? 0);
-  c.poser(monterLeGabarit('compendium', z, g.dessins, g.codex.tenue), () => {
-    defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
-    // Sur une colonne, ce que le geste vient de changer vient en vue : l'entrée lue, sinon la liste.
-    if (ouvert && surUneColonne() && !(relue && memeListe)) g.vue.querySelector(fiches[relue ? 'liste' : 'fiche'])?.scrollIntoView({ block: 'start' });
-  }, { sansCoin: true });
+  const neuve = !!g.codex && g.codex.lue !== lue;
+  g.codex = { vue: v, tenue: g.codex?.tenue ?? {}, lue };
+  c.poser(monterLeGabarit('compendiumDeScene', { zones: z, tenue: g.codex.tenue }, g.dessins), () => {
+    if (neuve && surUneColonne()) g.vue.querySelector('.gs-lue')?.scrollIntoView({ block: 'start' });
+  }, { sansCoin: true, garder: true });
 }
 
 /** Tient la fiche que montre le panneau `v` ; rend ce qui la dessine, `null` sans fiche. */

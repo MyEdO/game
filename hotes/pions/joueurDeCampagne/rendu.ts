@@ -68,11 +68,10 @@ import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { enCommun } from '../../../src/hote/ficheEnScene';
 import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
-import { menuDeLaPage } from '../pause';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
 import { affairesDuGroupe } from '../../kit/grandeScene';
 import { decorDuLieu } from '../../../src/hote/rencontreEnScene';
-import type { PartieEnPause } from '../pauseDeScene';
+import { menuDeLaPage, type PartieEnPause } from '../pauseDeScene';
 import { gardeDeLaPartie } from '../gardeDeLaPartie';
 
 /** Combien de pistes se proposent à la fois, les plus neuves ; le journal les a toutes. */
@@ -179,7 +178,7 @@ export const rendre = (seance: Seance) => {
   if (faction !== undefined && !seance.panneau) {
     const zones = seance.joueur.fondation(), quitter = { id: 'titre', libelle: seance.sortie.libelle, refus: null };
     const dits = [seance.refus, seance.garde.enMemoire() ? EN_MEMOIRE : null, ...seance.retirees.map((l) => l.texte)].filter(Boolean).join(' ') || null;
-    if (faction === null) return seance.afficher({ type: 'faction', decor: seance.decor, zones: { 'groupe.factions': vue['groupe.factions'], 'groupe.coeur': vue['groupe.coeur'], ...zones }, refus: dits, pressee: seance.regardee, retour: quitter });
+    if (faction === null) return seance.afficher({ type: 'faction', decor: seance.decor, zones: { 'groupe.factions': vue['groupe.factions'], 'groupe.coeur': vue['groupe.coeur'], ...zones }, refus: dits, regardee: seance.regardee, retour: quitter });
     seance.afficher({ type: 'repos', refus: null });
     seance.grandeScene.montrerLeDepart(s, { fondation: {
       zones, comptes: seance.joueur.comptes(), regardee: seance.regardee, refus: dits,
@@ -390,7 +389,7 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   seance.destination = seance.visite || v.captif ? undefined : seance.promenade?.destination(seance.joueur.lieu()!);
   const dialogue = !!v.conversation;
   const quand = camp ? `${camp.semaine.titre} · ${camp.semaine.dates}` : v.quand;
-  if (dialogue || !disposition) posee({ type: 'repos', refus: null, menu: menuDeLaPage(seance.stockage, seance.projet, s, (jeu) => 'quitter' in jeu, [], enPause(seance, s, [v.lieu, quand].filter(Boolean).join(' · '))) });
+  if (dialogue || !disposition) posee({ type: 'repos', refus: null, menu: menuDeLaPage(seance.stockage, seance.projet, s, enPause(seance, s, [v.lieu, quand].filter(Boolean).join(' · '))) });
   else posee({ type: 'panneau', refus: seance.refus, disposition, duJet, monde: null, zones: { ...vue, 'journal.lignes': [] }, surLaCarte: true, ...auDevant(seance, s), rolesDeRoute: groupeEnScene(s).membres.some((m) => m.roles.length) ? 'data-ouvrir="roles"' : undefined });
   const apresLaBataille = fouille && batailleLivree(s, seance.vecue);
   const trouvaille = v.conversation?.site === undefined ? null : trouvailleEnScene(s, recu);
@@ -464,10 +463,10 @@ const enPause = (seance: Seance, s: ReturnType<typeof etat>, sous: string): Part
   const { argent } = groupeEnScene(s);
   const refus = refusDeGarder(s), aJour = !seance.visite && refus === null;
   return {
-    sous, reglesDuJeu: seance.projet.composition.regles, catalogue: s.catalogue, bourse: { argent },
+    sous, reglesDuJeu: seance.projet.composition.regles, bourse: { argent },
     niveau: seance.campagne.guide && !seance.tableEnLigne ? { nom: t('ecran.niveau.entree'), touche: 'N', attrs: 'data-geste="niveau"', precision: garanti(seance.campagne.guide.niveaux.find((n) => n.id === niveauDe(seance)), 'niveau', 'niveau de la partie').nom, fermee: refus } : null,
     garde: seance.tableEnLigne || seance.semaineZero ? null : gardeDeLaPartie(seance.garde, seance.projet, {
-      aJour, auJourLeJour: auJourLeJour(seance) || !aLaSemaine(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
+      aJour, catalogue: s.catalogue, auJourLeJour: auJourLeJour(seance) || !aLaSemaine(seance), refus: seance.visite ? 'Finissez votre visite d’abord.' : refus, sauver: () => seance.campagne.sauver(seance.o, new Date().toISOString()), reprendre: (autre) => { fermer(seance); seance.retour(autre); },
     }),
     sortie: { nom: seance.sortie.auMenu, touche: 'T', attrs: joue({ quitter: true }), precision: seance.tableEnLigne ? null : seance.semaineZero ? 'Le tutoriel ne se garde pas' : aJour ? null : 'Elle reprendra à sa dernière sauvegarde' },
   };

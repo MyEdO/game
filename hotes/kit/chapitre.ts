@@ -1,17 +1,24 @@
 /**
  * Le chapitre (#717, MyEdO/game#7160), sur son carton : la fenêtre qui l'ouvre, le texte du chapitre et celle qui le clôt, ce que
- * la route retiendra ; la compagnie au bandeau. Chaînes HTML que dessinent `ouverture.css` et `chapitre.css`.
+ * la route retiendra ; la compagnie au bandeau. Chaînes HTML que dessine `chapitre.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Ligne } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
-import { CADRES, ecran, place } from './ecran';
+import { auxPlaces, CADRES, ecran, place } from './ecran';
 import { bouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { actionDeCoin, esc, rond } from './kit';
-import { separateur } from './listes';
-import { titreLibre } from './ouverture';
+import { filet, separateur } from './listes';
 import { releve } from './textes';
+
+/** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
+ *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */
+const titreLibre = ({ sur, nom, filet: trait = false, suite = '', toile = '', corps = '', attrs = '' }: { sur: string; nom: string; filet?: boolean; suite?: string; toile?: string; corps?: string; attrs?: string }): string =>
+  `<div class="titre-libre"${attrs ? ` ${attrs}` : ''} data-piece="titre-libre" ${place(CADRES['titre-libre'])} data-primitive="titreLibre">${auxPlaces('titre-libre', {
+    sur: `<div class="sur rubrique ombre">${sur}</div>`, nom: `<div class="nom gothique"${releve('titre')}>${nom}</div>`,
+    filet: trait && filet({ losange: true, or: true }), suite, toile, corps,
+  }, 'titreLibre')}</div>`;
 
 /** Le gabarit du chapitre : au grand titre libre, la campagne, son tome, le chapitre sur sa toile et ce que la fenêtre en
  *  dit ; au socle, la compagnie ; ses gestes en action de coin. */

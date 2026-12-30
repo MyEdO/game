@@ -3,7 +3,7 @@
 import * as catalogue from './catalogueDAtelier';
 import * as dialogues from './dialoguesDAtelier';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import type { CreationAMener } from './creationDAtelier';
 import type { VueDuPersonnage } from '../kit/personnageDeScene';
@@ -14,7 +14,7 @@ import type { FigureDAtelier } from './page';
 import { entreeDuSignalement } from './signalement';
 import {
   baseDeCreation, choix, choixDuDieu, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
-  profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
+  geste, profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
 } from './saisieDAtelier';
 
 /** Ce qui s'imprime et se copie d'un personnage. */
@@ -59,7 +59,7 @@ export function dialogueDAtelier(d: DialogueDAtelier): dialogues.Dialogue {
 function saisieDAtelier(v: OngletDAtelier): string {
   switch (v.onglet) {
     case 'origine': return baseDeCreation(v.modes, v.mode, [
-      v.aReprendre && plaque('Reprendre pas à pas', 'data-a="creer" data-k="reprise"', { titre: 'Rouvre les choix de sa création, étape par étape' }),
+      v.aReprendre && geste('Reprendre pas à pas', 'data-a="creer" data-k="reprise"'),
       profilDeCreation(v.profil), v.variation && variation(...v.variation),
       v.aides && catalogue.aides(...v.aides), v.gabarits && catalogue.gabarits(...v.gabarits),
     ].filter(Boolean).join(''));

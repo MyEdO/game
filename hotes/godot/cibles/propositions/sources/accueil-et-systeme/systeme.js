@@ -1,18 +1,6 @@
-/* Accueil et système, images d'intention (#3935, #4411) : les fonds des écrans posés hors du jeu (la table, le jeu
-   assombri) et les outils de paysage des décors d'ouverture, peints à 1707 × 780 dans la `toile()` qui les rogne à la vue
+/* Accueil et système, images d'intention (#3935, #4411) : les fonds des écrans posés hors du jeu (la table) et les outils de paysage des décors d'ouverture, peints à 1707 × 780 dans la `toile()` qui les rogne à la vue
    (`../lieux-et-nuit/commun.js`). Maquette hors du jeu. */
 /* la table : le fond des écrans posés hors du jeu */
-const fondDeTable = () => { el(S, 'rect', { width: W, height: H, fill: '#150c07' }); return `<div class="calque bois" id="table"></div><div class="calque" id="lueur-table"></div>`; };
-/* le jeu flouté sous un écran posé dessus (`systeme.css`) : un `voile` uniforme, ou l'ombre qui gagne depuis la gauche
-   sous une colonne */
-const assombrirLeJeu = ({ voile = 0, gauche = false } = {}) => {
-  if (gauche) {
-    grad('ombre-g', [[0, '#04030a', .94], [.3, '#04030a', .78], [.62, '#04030a', .3], [1, '#04030a', .12]], { x1: 0, y1: 0, x2: 1, y2: 0 });
-    el(S, 'rect', { width: W, height: H, fill: 'url(#ombre-g)' });
-  }
-  if (voile) el(S, 'rect', { width: W, height: H, fill: '#04030a', opacity: voile });
-  el(S, 'rect', { width: W, height: H, fill: 'url(#vignette)', opacity: .7 });
-};
 /* les quatre clous d'un registre relié */
 const CLOUS = '<i class="clou" style="left:8px;top:8px"></i><i class="clou" style="right:8px;top:8px"></i><i class="clou" style="left:8px;bottom:8px"></i><i class="clou" style="right:8px;bottom:8px"></i>';
 
@@ -56,4 +44,4 @@ const altdorf = (hote) => {
   [[770, 6], [912, 8], [1050, 5], [1311, 7], [1480, 6]].forEach(([x, dy]) => el(fen, 'rect', { x, y: base - 16 - dy, width: 3, height: 5, opacity: .8 }));
 };
 // Partagé avec `../rendu.js` et les décors chargés après ce script.
-Object.assign(globalThis, { fondDeTable, assombrirLeJeu, CLOUS, etoiles, crete, massif, nuages, lisiere, altdorf });
+Object.assign(globalThis, { CLOUS, etoiles, crete, massif, nuages, lisiere, altdorf });

@@ -6,28 +6,28 @@ import type { ZonesDeLaSuite } from '../../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../../src/hote/ecran/zones';
 import type { RecitEnScene } from '../../../src/hote/recit';
 import type { RencontreEnScene } from '../../../src/hote/rencontreEnScene';
-import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
-import type { GesteDePage } from '../../kit/elements';
+import type { VueDeLAccueil } from '../../kit/accueilDeScene';
+import type { VueDeLaTable, VueDuSalon } from '../../kit/enLigneDeScene';
+import type { VueDeLaFaction } from '../../kit/factionDeScene';
 import type { monterLeGabarit } from '../../kit/gabarits';
 import type { PagesDuLieu } from '../../kit/lieuOuvert';
 import type { MondeAMontrer } from '../carte';
-import type { Menu } from '../pause';
+import type { MenuEnScene } from '../pauseDeScene';
 
 export type ZonesDuPanneau = ZonesDeLEcran & Partial<ZonesDeLaSuite>;
 
 /** La consigne du moment : l'objectif, et ce qui y mène. */
 export interface Consigne { objectif: string; aide: string }
 
-export type Vue = { refus: string | null; menu?: Menu } & (
+export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'repos' }
   | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1]; surLaCarte?: true }
   | { type: 'recitDeScene'; recit: RecitEnScene }
-  | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
-  | { type: 'faction'; decor: readonly string[]; pressee?: string; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] }
-  | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
-  | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
+  | { type: 'accueil' } & Pick<VueDeLAccueil, 'zones'>
+  | { type: 'faction' } & Omit<VueDeLaFaction, 'refus'>
+  | { type: 'salon' } & Omit<VueDuSalon, 'refus'>
+  | { type: 'table' } & Omit<VueDeLaTable, 'refus'>
   | { type: 'compendium'; zones: ZonesDuCompendium }
-  | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: DomaineEnVue }
   | { type: 'panneau'; disposition?: string; scene?: { rencontre: RencontreEnScene | null; gravure?: string | null }; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auCarnet?: () => void; rolesDeRoute?: string; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: DomaineEnVue } }
 );

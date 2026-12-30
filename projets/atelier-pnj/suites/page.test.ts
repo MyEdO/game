@@ -191,8 +191,8 @@ describe('la page de l’atelier écrit l’entité et montre la fiche du noyau'
       const racine = page();
       choisir(racine, 'profil', id);
       presser(racine, 'onglet', 'origine');
-      const b = racine.querySelector<HTMLButtonElement>('button[data-a="varier"]')!;
-      return [b.disabled, b.dataset.bulle ?? null];
+      const b = racine.querySelector<HTMLElement>('.base-du-pnj ~ .bloc:has(> .barre > .gs-outil:only-child, > .barre > .gs-outil + .gs-outil) .gs-outil')!;
+      return [b.getAttribute('aria-disabled') === 'true', b.dataset.bulle ?? null];
     };
     const nomme = profils.find((p) => ficheDIndividuNomme(pose(p.id)))!;
     const anonyme = profils.find((p) => !ficheDIndividuNomme(pose(p.id)))!;

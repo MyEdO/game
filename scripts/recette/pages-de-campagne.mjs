@@ -41,7 +41,7 @@ try {
       await page.waitForFunction((numero) => document.querySelector('.hud .cartouche .etiquette')?.textContent === `Tour ${numero}`, tour)
     }
     await page.goto(new URL('index.html', dossier).href)
-    await page.locator('[data-piece="entrees"] [data-id="observer"]').click()
+    await page.locator('.gs-au-menu [data-id="observer"]').click()
     const cartouche = page.locator('.hud .cartouche')
     await cartouche.waitFor()
     assert.ok((await cartouche.textContent()).includes(titre))
@@ -90,7 +90,7 @@ try {
         const quitter = async () => {
           await joueur.locator(scene + '.gs-tiroir > summary', { hasText: 'Menu' }).click()
           await clic(scene + '[data-geste=menu]')
-          await clic('.pause [data-jeu*="quitter"]')
+          await clic('.gs-pause [data-jeu*="quitter"]')
         }
         await quitter()
         assert.equal(page.workers()[0], fil)

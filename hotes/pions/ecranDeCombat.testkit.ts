@@ -151,12 +151,12 @@ export const presserLaFenetre = (racine: HTMLElement) => {
 export function ouvrirLesOptions(racine: Element) {
   cliquer(racine.querySelector('.combat-tete [data-geste="menu"]')!);
   const pause = racine.querySelector<HTMLElement>('.pause')!;
-  cliquer(pause.querySelector('[data-piece="entrees"] [data-id="reglages"]')!);
+  cliquer(pause.querySelector('.gs-menu [data-pause="options"]')!);
   return pause;
 }
 
-/** Referme par leur croix les options posées sur l'écran de combat. */
-export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.pause [data-piece="fermer"]')!);
+/** Referme les options posées sur l'écran de combat. */
+export const fermerLesOptions = (racine: Element) => cliquer(racine.querySelector('.gs-options [data-pause="fermer"]')!);
 
 /** « Passer », au rond de la fin du tour tant que le combat se déroule : au chrome d'une issue figée, à la barre
  *  d'attente d'une rencontre vivante. */

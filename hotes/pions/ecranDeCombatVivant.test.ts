@@ -224,7 +224,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const ecran = document.createElement('div');
     document.body.replaceChildren(ecran);
     const fin = vi.fn(), quitter = vi.fn();
-    const entree = () => ecran.querySelector('.pause [data-id="quitter"]');
+    const entree = () => ecran.querySelector('.pause [data-jeu*="quitter"]');
     const demande = () => ecran.querySelector('.dialogues [role="dialog"]');
     const presser = (sel: string) => cliquer(ecran.querySelector(sel)!);
     try {
@@ -251,8 +251,8 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     try {
       vi.runAllTimers();
       cliquer(t.racine.querySelector('.combat-tete [data-geste="menu"]')!);
-      expect(t.racine.querySelectorAll('.pause [data-piece="entrees"] [data-id]').length).toBeGreaterThan(0);
-      expect(t.racine.querySelector('.pause [data-id="quitter"]')).toBeNull();
+      expect(t.racine.querySelectorAll('.pause .gs-menu button').length).toBeGreaterThan(0);
+      expect(t.racine.querySelector('.pause [data-jeu*="quitter"]')).toBeNull();
     } finally {
       t.fermer();
     }
@@ -770,7 +770,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       const racine = ecran.firstElementChild as HTMLElement;
       expect(racine.querySelector('[data-id^="preference/"]')).toBeNull();
-      const presses = ['.main [data-jeu]', '.chrome-du-combat [data-id="journal"]', '.combat-tete [data-geste="menu"]', '.pause [data-id="reglages"]', '.pause [data-id="preference/son-coupe/true"]', '.pause .reglette', '.pause [data-piece="fermer"]'].map((sel) => {
+      const presses = ['.main [data-jeu]', '.chrome-du-combat [data-id="journal"]', '.combat-tete [data-geste="menu"]', '.pause [data-pause="options"]', '.pause [data-id="preference/son-coupe/true"]', '.pause .reglette', '.pause [data-pause="fermer"]'].map((sel) => {
         const el = racine.querySelector(sel);
         if (el) cliquer(el);
         vi.runAllTimers();

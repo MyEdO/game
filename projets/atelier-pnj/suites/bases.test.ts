@@ -20,7 +20,7 @@ const profilDEspece = profilsDuBestiaire().find((p) => {
 /** Les onglets des réglages. */
 const ONGLETS = ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine'];
 /** Les intertitres des blocs de la saisie. */
-const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc > .rub')].map((r) => r.textContent);
+const blocs = (racine: HTMLElement) => [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc > h3')].map((r) => r.textContent);
 /** Les gestes de l'onglet Origine qui ne sont pas ceux de toute base. */
 const GESTES_DE_BASE = ['profil', 'espece', 'ignorer', 'carriere', 'niveau', 'ajouterCarriere', 'talentsDeCarriere', 'retirer', 'aide', 'ajouterGabarit'] as const;
 /** Les gestes de `GESTES_DE_BASE` que montre l'onglet courant de la saisie, champ, bouton ou liste à choisir. */
@@ -29,7 +29,7 @@ const gestes = (racine: HTMLElement) => GESTES_DE_BASE.filter((a) => racine.quer
 /** La base en tête de la saisie : la base choisie et sa glose ; `undefined` sans elle. */
 function enTete(racine: HTMLElement): [string, string] | undefined {
   const base = racine.querySelector('.gs-saisie .gs-corps > .base-du-pnj:first-child');
-  return base ? [base.querySelector('button[data-a="mode"][aria-pressed="true"]')!.textContent!, base.querySelector('.glose')!.textContent!] : undefined;
+  return base ? [base.querySelector('button[data-a="mode"][aria-pressed="true"]')!.textContent!, base.querySelector('small')!.textContent!] : undefined;
 }
 
 describe('les bases du PNJ', () => {
@@ -84,7 +84,7 @@ describe('les bases du PNJ', () => {
       presser(racine, 'mode', mode);
       return ONGLETS.flatMap((k) => {
         presser(racine, 'onglet', k);
-        return [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc')].filter((b) => [...b.children].every((c) => c.matches('.rub, .glose, p.message'))).map((b) => `${mode} ${k} ${b.querySelector('.rub')?.textContent}`);
+        return [...racine.querySelectorAll('.gs-saisie .gs-corps .bloc')].filter((b) => [...b.children].every((c) => c.matches('h3, p'))).map((b) => `${mode} ${k} ${b.querySelector('h3')?.textContent}`);
       });
     });
     expect(vides).toEqual([]);

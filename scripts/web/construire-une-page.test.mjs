@@ -153,7 +153,7 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
       const sortie = join(racine, theme)
       await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
       const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
-      const portees = ['pions/pions.css', 'kit/ouverture.css', 'kit/options.css'].filter((f) => styles.includes(readFileSync(cheminDuDepot(`hotes/${f}`), 'utf8').trim()))
+      const portees = ['pions/pions.css', 'kit/pauseDeScene.css', 'kit/accueilDeScene.css'].filter((f) => styles.includes(readFileSync(cheminDuDepot(`hotes/${f}`), 'utf8').trim()))
       assert.equal(portees.length, 3, `${theme} : ${portees.join(', ')}`)
     }
   } finally {

@@ -19,6 +19,9 @@ export function argentEnPieces(argent: Argent): string {
   }).join('')}</span>`;
 }
 
+/** La pièce de `metal`, seule : ce qui se compte dans un champ à côté d'elle. */
+export const pieceDe = (metal: (typeof METAUX)[number][1]): string => `<span class="en-pieces"><span class="piece ${metal}"><i> ${METAUX.find(([, m]) => m === metal)![2]}s</i></span></span>`;
+
 const N = String.raw`(\d{1,3}(?:[\s\u202f]\d{3})+|\d+(?:d\d+)?)`;
 const COURONNES = String.raw`${N}\s(?:CO|couronnes?(?:\sd['’]or)?)(?!\p{L})`;
 const SOUS = String.raw`${N}\s(?:sc|sous?(?:\sde\scuivre)?)(?!\p{L}|\sl['’]|\s(?:les?|la|une?|son|sa|ses|cette|ce)\s)`;

@@ -9,9 +9,9 @@ import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { bandeAuJet, deLaRangee, rangeesDeLaBande } from './bandeAuJet';
-import { designe, dessinerLesElements, joue, type DessinsDeLHote } from './elements';
+import { designe, joue, type DessinsDeLHote } from './elements';
 import { auDe, estUneQuestion } from './epreuve';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';
 import { appelDeScene, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, pucesDeScene, troupeDeScene } from './piecesDeScene';
@@ -90,15 +90,6 @@ const enFace = ({ vous, siens, bandes }: RencontreEnScene, d: DessinsDeLHote): s
     bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, [b.combien, b.presence], b.membres, parRang, d)).join('')}</div>`;
 };
 
-/** Ce que la scène dessine à la suite (`aLaSuite`). */
-const A_LA_SUITE = new Set<Element['type']>(['ligne', 'puce', 'jauge', 'bouton', 'choix', 'liste', 'formulaire']);
-const seSuit = (e: Element): boolean => (e.type === 'entite' ? e.elements.every(seSuit) : A_LA_SUITE.has(e.type));
-/** Les pièces `els` que la fenêtre ne place pas : à la suite, puis celles du kit pour ce que la scène n'y dessine pas. */
-const piecesEnScene = (els: readonly Element[], d: DessinsDeLHote): string => {
-  const autres = els.filter((e) => !seSuit(e));
-  return aLaSuite(els.filter(seSuit)) + (autres.length ? `<div class="gs-pieces">${dessinerLesElements(autres, d)}</div>` : '');
-};
-
 export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau }: VueDeLaFenetre, d: DessinsDeLHote): string {
   const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
@@ -134,6 +125,6 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !auxRangees.length && !reste.length && !demande && !autres.length;
   return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), dit: titres.map((l) => l.detail ?? '').join(' ').trim(), sousTitre: rencontre?.lieu, pied,
-    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + piecesEnScene(reste, d),
+    corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + aLaSuite(reste, d),
   }, d)}</div>`;
 }

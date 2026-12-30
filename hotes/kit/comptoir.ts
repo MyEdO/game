@@ -11,7 +11,7 @@ import { epreuveDuGroupe, fenetreHorsDuCombat } from './epreuve';
 import { cartouche, choixDesRegles } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, plaque } from './kit';
-import { rondDuMenu } from './ouverture';
+import { rondDuMenu } from './rondDuMenu';
 import { panneaux, PANNEAUX } from './panneaux';
 import { glose, ligne, rubrique } from './textes';
 
@@ -25,8 +25,6 @@ export const EN_TETE_DU_COMPTOIR = { cadres: [], socle: [] } as const;
 /** Ce que l'en-tête du comptoir montre. */
 export interface Entete {
   titre: string;
-  /** Le menu de la partie, que son rond ouvre (`rondDuMenu`). */
-  menu: Pick<ZonesDeLEcran, 'partie.menu'>;
   fondee: boolean;
   accueil: boolean;
   journal: boolean;
@@ -47,10 +45,10 @@ export const pagesDuComptoir = (): GesteDePage[] => PAGES.map(([id, libelle, ico
 /** L'en-tête du comptoir : le rond du menu de la partie, à côté de lui ceux des pages à consulter pendant une étape, puis le cartouche
  *  de titre du kit, son nom, ce que l'écran sert en sous-titre (la fondation, le journal ou l'objectif) et, pendant la
  *  fondation, le choix des règles à son bout. */
-export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, etape, regles }: Entete, dessins: DessinsDeLHote) {
+export function enTeteDuComptoir({ titre, fondee, accueil, journal, objectif, etape, regles }: Entete, dessins: DessinsDeLHote) {
   const fin = accueil ? choixDesRegles({ libelle: 'Règles', valeurs: regles.map((r) => ({ libelle: esc(r.valeur), presse: r.presse, refus: null, attrs: `data-colonie="coeur" data-coeur="${esc(r.valeur)}" aria-pressed="${r.presse}"` })) }) : '';
   const pages = etape ? PAGES.map(([id, libelle, icone]) => ({ libelle, attrs: `data-colonie="${id}"`, icone: dessins.icone(icone) })) : [];
-  return (fondee && !accueil ? rondDuMenu(menu, dessins, pages) : '')
+  return (fondee && !accueil ? rondDuMenu(dessins, pages) : '')
     + cartouche({ icone: dessins.icone('scenario/port'), nom: esc(titre), sous: esc(accueil ? 'Fondation de la colonie' : journal ? 'Journal' : objectif), taille: 'titre', cle: 'titre', fin });
 }
 

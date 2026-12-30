@@ -648,9 +648,9 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
-    const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] .val')!.textContent;
+    const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] output')!.textContent;
     ouvrirLesOptions(ecran);
-    expect(valeur()).toBe('100 %');
+    expect(valeur()).toBe('100\u00a0%');
     reglerLaReglette(ecran, 'preference/volume-effets', 40);
     expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
     expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);

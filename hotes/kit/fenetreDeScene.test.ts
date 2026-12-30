@@ -159,7 +159,7 @@ describe('la fenêtre où un dé se joue', () => {
   it('ce que la fenêtre ne place pas se dessine à la suite, dans la scène', () => {
     const groupe = { type: 'entite', id: 'soute', ton: 'neutre', nom: 'La soute', elements: [puce('sel', 'Sel', '12')] } as never;
     poser({ zones: zones({ 'fenetre.corps': [groupe], 'fenetre.gestes': [VALIDER] }) });
-    expect([dit('.gs-puces'), document.querySelector('.gs-pieces')]).toEqual(['Sel 12', null]);
+    expect(dit('.gs-puces')).toBe('Sel 12');
   });
   it.each([['sa cible', 'Cible : Ratichon', false], ['un autre que sa cible', 'Cible : Anna', true]])('un coup qui a blessé %s : son compte en bulle, que la phrase ne dit que si nul ne le lit ailleurs', (_qui, vise, enPhrase) => {
     const compte = 'Skritt touche Ratichon : 9 − 4 = 5 Blessures.';

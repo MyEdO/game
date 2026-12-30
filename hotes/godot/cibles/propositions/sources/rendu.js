@@ -65,19 +65,6 @@
   const campDe = (id) => (qui(id).ennemi ? 'ennemis' : undefined);
   const portraitDe = (id, taille = 'grand', choisi = false) => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille, choisi });
 
-  /* ───────── les outils ───────── */
-  /* le Compendium du kit sur la table, son Index en surcouche ; sa liste n'écrit qu'un extrait de sa catégorie : le compte
-     et les initiales du rail sont ceux de la catégorie entière (`extrait`) */
-  const compendium = (e) => {
-    const t = document.createElement('template');
-    t.innerHTML = monterAuKit(e).replace('data-piece="index-du-compendium"', 'data-piece="index-du-compendium" data-surcouche');
-    const liste = t.content.querySelector('[data-piece="liste-du-compendium"]');
-    if (e.extrait.entrees) liste.querySelector('.tete-de-liste em').textContent = e.extrait.entrees;
-    const rail = liste.querySelector('.rail');
-    rail.outerHTML = Kit.railDeLettres([...e.extrait.lettres], rail.querySelector('.la')?.textContent ?? '');
-    return [fondDeTable(), t.innerHTML];
-  };
-
   /* ───────── le voyage ───────── */
   /* le décor de la journée : la route devant le pont effondré, le Reik et son barrage, la mer et la cogue (à vapeur, au
      loin) ; le haut assombri sous le récit, le tout sous l'arrêt */
@@ -270,29 +257,13 @@
     reikland: { feuilles: [...LIEU.feuilles, '../../../../kit/carteDuMonde.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/carte.js'], poser: carteDuMonde, tracer: () => dessinerLeReikland(document.querySelector('.feuille-de-la-carte>svg'), 'diligence') },
   };
   GABARITS['lieu-et-voyage'] = etat.kit === 'exploration' ? EXPLORER : DECORS[etat.decor];
-  /* le jeu en cours, flouté et assombri sous l'écran posé dessus (`accueil-et-systeme/systeme.css`) */
-  if (etat.kit === 'menu') ecran.dataset.fond = 'jeu';
   /* l'interlude, sur le chêne sombre de sa feuille (`hotes/kit/lieu.css`) */
   if (etat.decor === 'ville') ecran.dataset.fond = 'chene';
-  /* 1. Ouverture : l'écran titre sur le couchant, le menu de la partie sur le jeu, le chapitre sur son décor */
-  const OUVERTURE = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/ouverture.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
-  const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, '../../../../kit/chapitre.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/chapitre.js'], poser: (e) => poserAuKit(e, { coins: false }) };
-  GABARITS.ouverture = {
-    couchant: { ...OUVERTURE, scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/accueil.js'], poser: (e) => poserAuKit(e, { coins: false }) },
-    jeu: { ...OUVERTURE, poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ gauche: true }) },
-    relais: { ...CHAPITRE, tracer: () => peindreLOuverture() },
-    altdorf: { ...CHAPITRE, tracer: () => peindreLaCloture() },
-  }[{ accueil: 'couchant', menu: 'jeu' }[etat.kit] ?? etat.decor];
-  /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle */
-  const SUR_LA_TABLE = { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
-  const GESTIONS = {
-    table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
-    salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
-  };
-  /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit]];
-  /* 9. Consultation : le Compendium, sur la table */
-  GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'], poser: compendium };
+  /* 1. Ouverture : le chapitre sur son décor */
+  const CHAPITRE = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/chapitre.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'accueil-et-systeme/chapitre.js'], poser: (e) => poserAuKit(e, { coins: false }) };
+  GABARITS.ouverture = { relais: { ...CHAPITRE, tracer: () => peindreLOuverture() }, altdorf: { ...CHAPITRE, tracer: () => peindreLaCloture() } }[etat.decor];
+  /* 2. Gestion : le carnet, posé sur la salle */
+  GABARITS.gestion = { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document
      ouvert, ses ronds du zoom (`Kit.rondsDuZoom`) au coin du plan : l'esquisse de la scène (`planDeScene`,
      `outils/editeur.js`), ou la carte du monde comme la surface de l'éditeur web (`hotes/pions/carteDEdition.ts`), le plan

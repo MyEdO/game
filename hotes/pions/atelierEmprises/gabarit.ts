@@ -1,5 +1,5 @@
 /** Le HTML de la page de l'Atelier du bâti. */
-import { esc, plaque } from '../../kit/kit';
+import { esc } from '../../kit/kit';
 import type { Coiffe, Figure, OptionsAtelier, Outil, VoletsDeFenetre } from './contrat';
 import { CONSIGNES_D_INTERIEUR, VOLET_DE_L_INTERIEUR } from '../atelierInterieur';
 import type { OperationsDuTrace } from '../../../src/hote/traceDeVille';
@@ -46,7 +46,7 @@ const outil = (id: Outil, texte: string) => `<button type="button" data-outil="$
 /** La page de l'Atelier du bâti : ses outils, son plan et ses volets. */
 export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRAIL }: OperationsDuTrace, { fortifications }: OptionsAtelier['fond']): string {
   const signalement = entreeDuSignalement();
-  return `<section class="atelier-emprises">
+  return `<section class="atelier-emprises en-scene gs-commandes">
     <header>
       <strong>Atelier du bâti</strong>
       <div class="ae-outils">${outil('choisir', 'Sélection')}${outil('murs', 'Tracer les murs')}${outil('rectangle', 'Rectangle orienté')}${outil('couper', 'Couper en deux')}${outil('courbe', 'Courbe de niveau')}${outil('terrasse', 'Terrasse')}${outil('montee', 'Montée')}${outil('sol', 'Sol')}<button data-toiture>Toiture</button></div>
@@ -54,8 +54,8 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <button data-annuler title="Annuler (Ctrl + Z)">Annuler</button>
         <button data-retablir title="Rétablir (Ctrl + Maj + Z)">Rétablir</button>
       </div>
-      ${plaque('Voir en 3D', 'data-voir', { taille: 'petite', armee: true })}
-      ${plaque(esc(signalement.libelle), `data-geste="${esc(signalement.id)}"`, { taille: 'petite' })}
+      <button type="button" data-voir>Voir en 3D</button>
+      <button type="button" data-geste="${esc(signalement.id)}">${esc(signalement.libelle)}</button>
     </header>
     <div class="ae-plan" tabindex="0" aria-label="Plan de tracé">
       <svg class="ae-sol" xmlns="http://www.w3.org/2000/svg"><g class="ae-bati"></g></svg>
@@ -95,7 +95,7 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <h3 data-total></h3>
         <select data-choix aria-label="Bâtiment ou clôture à sélectionner"></select>
         <div data-mesures></div>
-        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><button type="button" data-catalogue>Choisir en images</button><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
+        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire gs-chrome" data-formulaire><button type="button" data-catalogue>Choisir en images</button><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
         <details data-identite><summary>Façades</summary>
           <div class="ae-acces" data-acces-facade hidden>
             ${outil('porte', 'Porte')}

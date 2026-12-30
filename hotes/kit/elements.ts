@@ -13,7 +13,6 @@ import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import {
   champ,
-  ecrireLeCode,
   listeAChoisir,
   segments,
   installerLesListesAChoisir,
@@ -194,7 +193,7 @@ export function saisie(s: Saisie): string {
 }
 
 /** L'attente de la première saisie à choix requise de `champs`, à toute profondeur, dont aucune valeur n'est pressée. */
-const attenteDes = (champs: readonly Saisie[]): string | undefined => {
+export const attenteDes = (champs: readonly Saisie[]): string | undefined => {
   for (const s of champs) {
     if (s.type === 'saisieChoix' && !s.optionnel && !s.valeurs.some((v) => v.presse)) return s.attente;
     if (s.type === 'saisieObjet') {
@@ -267,9 +266,9 @@ export const lieuDesigne = (points: readonly { id: string; sortie?: { lieu: stri
 export const pointsAuCadre = (points: readonly { x: number; y: number }[], L: number, H: number): string =>
   points.map((q) => `${q.x * L},${q.y * H}`).join(' ');
 
-/** Un plan : son décor, ses traits (chacun en ligne brisée par sa `trace`) et ses points dans le cadre de son décor,
- *  l'esquisse et le surlignage de l'éditeur ; puis, sous le plan, les éléments de chaque point. */
-function plan(p: Plan, d: DessinsDeLHote): string {
+/** Le dessin d'un plan : son décor, ses traits (chacun en ligne brisée par sa `trace`) et ses points dans le cadre de son décor,
+ *  l'esquisse et le surlignage de l'éditeur. */
+export function dessinDuPlan(p: Plan, d: DessinsDeLHote): string {
   const { largeur: L, hauteur: H } = d.decor;
   const { motifs } = d;
   const cote = p.symbole * L;
@@ -281,11 +280,14 @@ function plan(p: Plan, d: DessinsDeLHote): string {
     return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
   });
   const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${pointsAuCadre(p.esquisse.points, L, H)}"/>` : '';
-  const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
+  return `<svg viewBox="0 0 ${L} ${H}" role="img">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
+}
+/** Un plan (`dessinDuPlan`), puis, dessous, les éléments de chaque point. */
+function plan(p: Plan, d: DessinsDeLHote): string {
   const sous = p.points.filter((x) => x.elements.length).map((x) => `<div ${designe('point', x.id, x.ton)}>${nom({ texte: esc(x.nom), taille: 'petit' })}${dessinerLesElements(x.elements, d)}</div>`);
-  return `<div ${designe('plan', p.id)}>${svg}${sous.join('')}</div>`;
+  return `<div ${designe('plan', p.id)}>${dessinDuPlan(p, d)}${sous.join('')}</div>`;
 }
 
 /** La légende du plan de l'éditeur : le titre de la carte et la distance de ses routes. MyEdO/game#6789 */
@@ -521,9 +523,10 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
-/** Ferme le bouton `b` (`ferme`) ou l'ouvre : sa matière passe du laiton au fer, sa `classe` de fermeture le suit
+/** Ferme le bouton `b` (`ferme`) ou l'ouvre, à la façon de son kit : une pièce en scène fermée garde le focus et sa bulle ; d'une autre, sa matière passe du laiton au fer, sa `classe` de fermeture le suit
  *  (`fermee` d'une plaque, `ferme` d'un rond). */
 function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' | 'ferme'): void {
+  if (b.classList.contains('gs-outil')) return ferme ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled');
   b.disabled = ferme;
   b.classList.toggle('fer', ferme);
   b.classList.toggle(classe, ferme);
@@ -561,7 +564,7 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
-  if (presse?.disabled) return null;
+  if (presse?.disabled || presse?.getAttribute('aria-disabled') === 'true') return null;
   if (presse?.dataset.a === 'valeur') {
     presse.parentElement!.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b === presse));
@@ -628,14 +631,13 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     const form = ev.target;
     if (!(form instanceof HTMLFormElement) || !form.dataset.verbe) return;
     ev.preventDefault();
-    if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
+    if (form.querySelector('[data-a="formulaire"]:enabled:not([aria-disabled="true"])')) jouer(appelDuFormulaire(form));
   });
   const formulaireEcrit = (cible: EventTarget | null) => (cible instanceof HTMLInputElement || cible instanceof HTMLTextAreaElement ? cible.closest<HTMLElement>('form[data-a="ecrit"]') : null);
   // Un formulaire écrit au fil de la frappe (`data-au-fil`) se joue à chaque pause : ce qui l'attend s'ouvre sans le quitter.
   let pause: ReturnType<typeof setTimeout> | undefined;
   racine.addEventListener('input', (ev) => {
     suivreLaPrise(ev.target);
-    ecrireLeCode(ev.target);
     const ecrit = formulaireEcrit(ev.target);
     if (ecrit?.dataset.auFil === undefined) return;
     clearTimeout(pause);

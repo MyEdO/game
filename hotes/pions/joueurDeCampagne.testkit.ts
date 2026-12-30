@@ -251,7 +251,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, 'un refus s’affiche').toBeNull();
   };
   /** Regarde la faction par son écu. */
-  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .rang-des-ecus [data-id="faction/${faction}"]:enabled`));
+  const regarder = (faction: string) => cliquer($(`.joueur-de-campagne .gs-faction [data-regarde="faction/${faction}"]`));
   return {
     racine, stockage, $, tous, cliquer, regarder,
     clic: (sel: string) => cliquer($(sel)),
@@ -269,7 +269,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
     /** Regarde la faction, puis fonde sa bande, au niveau conseillé d'un jeu qui en offre. */
     choisir(faction: string) {
       regarder(faction);
-      cliquer($(`.joueur-de-campagne .fonder [data-id="choisir/${faction}"]:enabled`));
+      cliquer($(`.joueur-de-campagne .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`));
       if ($('[data-geste="jouer-au-niveau"]')) cliquer($('[data-geste="jouer-au-niveau"]'));
     },
     /** Engage le premier chef prêt de la faction choisie. */

@@ -55,30 +55,27 @@ import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons
 import { argentEnPieces } from './argent';
 import { BUSTES } from './bustes';
 import { ecu } from './ecu';
-import { figureEnScene } from './figuresEnScene';
 import { bandeauDuGroupe } from './bandeau';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, monnaie, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
 import { marqueDeScene, hote, poste } from './scene';
-import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeProfil } from './saisies';
+import { cadenas, caseACocher, champ, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeProfil } from './saisies';
 import { installerLesSurvols, mettreEnForme } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
 import { installerLesMenus } from './pose';
 import { encadreImprime } from './encadreImprime';
-import { entrees, titreLibre } from './ouverture';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
-import { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from './compendium';
 
 /** Les icônes du catalogue que la planche passe à ses pièces, par le nom de leur rôle sur la planche. */
 const ICONES = {
   fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
-  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages', compendium: 'navigation/compendium',
+  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages',
   arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
   chevronGauche: 'interface/chevron-gauche', destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere', verrou: 'interface/verrou',
 } as const;
@@ -183,7 +180,7 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     piece("monnaie('or', 3) · 'argent' · 'cuivre'", `<span>${monnaie('or', 3)} ${monnaie('argent', 12)} ${monnaie('cuivre', 140)}</span>`),
     piece('argentEnPieces({ gold, silver, brass })', `<span>${argentEnPieces({ gold: 33, silver: 15, brass: 3 })} · ${argentEnPieces({ silver: '2d10' })} · ${argentEnPieces({})}</span>`),
     piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' }))), piece('{ enTitre }', large(300, champ('', '', { valeur: 'Embuscade du pont', enTitre: true }))),
-    piece("codeEnCases('Code', valeur, 6)", large(326, codeEnCases('Code', 'K7M2QX', 6))), piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
+    piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
     piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
   suite(piece("segments(options, 'bois', attrs)", segments([['fer', 'Fer'], ['bois', 'Bois'], ['cuir', 'Cuir']], 'bois', 'data-a="matiere"')),
     piece('{ egaux }', segments([['non', 'Non'], ['oui', 'Oui']], 'oui', 'data-a="oui-non"', { egaux: true })),
@@ -224,8 +221,7 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
     piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)),
   suite(piece('carteIllustree({ vignette, nom, test, mesures })', large(320, carteIllustree({ vignette: picto(D.arme, 100, '', 1.3), nom: 'Épée', test: { libelle: 'Corps à corps', valeur: 42 },
     mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))),
-  suite(piece('ecu({ champ, embleme }, dessins)', large(100, ecu({ champ: '#6b1d14', embleme: 'cor' }, EMBLEMES))), piece('ecu({}, dessins)', large(100, ecu({}, EMBLEMES))),
-    ...[false, true].map((loin) => piece(`figureEnScene(id, { x, pied, hauteur${loin ? ', loin' : ''} }, dessins)`, scene(200, figureEnScene('bjorn', { x: 75, pied: 0, hauteur: 200, loin }, { figurine: () => `<svg viewBox="-75 -182 150 200"><g>${CORPS}</g></svg>` }), 150)))));
+  suite(piece('ecu({ champ, embleme }, dessins)', large(100, ecu({ champ: '#6b1d14', embleme: 'cor' }, EMBLEMES))), piece('ecu({}, dessins)', large(100, ecu({}, EMBLEMES)))));
 
 const marques = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Marques · ${fond}`, fond,
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`disque(3, { taille: '${t}' })`, disque(3, { taille: t }))), piece('{ vide }', disque(0, { vide: true })),
@@ -312,34 +308,6 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
       + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
       + rondDeFin(D.suivant, 'Reprendre'),
-  })}</div></div>`, 640),
-  piece("ecran({ classe: 'sur-le-jeu', cadres: titreLibre(…) + entrees(…) })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Menu de la partie', classe: 'sur-le-jeu',
-    cadres: titreLibre({ sur: 'Partie en pause', nom: 'Menu de la partie', filet: true })
-      + entrees({ principale: plaque('Reprendre', '', { armee: true, icone: D.suivant, taille: 'appel' }), reprise: 'Steinbruck', autres: plaque('Sauvegardes', '', { icone: D.journal, taille: 'appel' }) }),
-  })}</div></div>`, 640)),
-  suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Compendium',
-    cadres: compendium({
-      barre: { livre: D.compendium, titre: 'Compendium', recherche: { champ: champ('', '', { attente: 'Rechercher…' }) }, fil: `${renvoi('Compétences')} › ${renvoi('Talents')} › <b>Négociateur</b>`, fermer: croix(D.fermer, '') },
-      liste: {
-        titre: 'Talents', compte: 187, filtres: filtreDeLivre({ libelle: 'Livre', valeurs: [{ texte: 'LDB', valeur: 168, tenue: true }, { texte: 'VDM', valeur: 8 }], reste: { texte: '+6' } }),
-        rangees: [{ nom: 'Nanti', livre: 'LDB' }, { nom: 'Négociateur', livre: 'LDB', choisie: true }, { nom: 'Noblesse', livre: 'LDB' }], rail: railDeLettres(['M', 'N', 'O'], 'N'),
-      },
-      fiche: {
-        nom: 'Négociateur', genre: 'Talent', source: 'LDB p. 142',
-        gauche: `${pucesDeFiche([{ rubrique: 'Max', valeur: 'Bonus de Sociabilité' }, { rubrique: 'Test', valeur: renvoi('Marchandage') }])}${proseARenvois('Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires.', [{ texte: 'Marchandage' }])}`,
-        renvois: renvoisDeFiche({ groupes: [{ cle: 'carrieres', rubrique: 'Carrières', compte: 2 }, { cle: 'creatures', rubrique: 'Créatures', compte: 19 }], ouvert: 'carrieres', legende: 'toutes, la colonne défile', noms: [{ nom: renvoi('Apothicaire'), note: 'N2' }, { nom: renvoi('Colporteur'), note: 'N2' }] }),
-      },
-    }),
-  })}</div></div>`, 640),
-  piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
-    nom: 'Index',
-    cadres: compendium({
-      barre: { livre: D.compendium, titre: 'Compendium', fil: renvoi('Tables'), fermer: croix(D.fermer, '') },
-      liste: { titre: 'Tables', compte: '' }, fiche: { gauche: '' },
-      index: { titre: 'Index', resume: '7 familles', familles: [{ nom: 'Monde', compte: 20 }, { nom: 'Tables', compte: 63, choisie: true }], categories: [{ nom: 'Oups !', compte: 8 }, { rubrique: 'Calendrier' }, { nom: 'Calendrier — Mois', compte: 12, tenue: true }] },
-    }),
   })}</div></div>`, 640)));
 
 /** Une scène d'écran réduite de moitié, la fenêtre du bas `fenetre` au bas. */

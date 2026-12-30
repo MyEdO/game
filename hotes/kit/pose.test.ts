@@ -10,7 +10,8 @@ import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
 const DESSINS = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
 };
-const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, DESSINS);
+/** Un écran d'un seul cadre, sans zone nommée, devant un décor. */
+const annonce = (texte: string) => monterLeGabarit('carnet', { 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] }, DESSINS, { dessus: ecran({ nom: 'Annonce', decor: DESSINS.paysage(), cadres: `<div class="fond">${texte}</div>` }) });
 let racine: HTMLElement;
 beforeEach(() => {
   racine = document.createElement('main');

@@ -1,7 +1,7 @@
 /** La pose d'un écran de la page de gestion : ses avis, son coin et son défilement. */
 import { glose } from '../../kit/textes';
 import { esc } from '../../kit/kit';
-import { rondDuMenu } from '../../kit/ouverture';
+import { rondDuMenu } from '../../kit/rondDuMenu';
 import type { EcranMonte } from '../../kit/gabarits';
 import { poserLEcran } from '../../kit/pose';
 import type { Gestion } from './tenue';
@@ -19,7 +19,7 @@ export interface Cadre {
 /** Le cadre de la vue `v`, dont `suite` suit la pose de l'écran. */
 export function cadreDe(g: Gestion, v: Vue, suite?: () => void): Cadre {
   const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
-  const coin = g.menu ? rondDuMenu(g.menu.zones, g.dessins) : '';
+  const coin = g.menu ? rondDuMenu(g.dessins) : '';
   return {
     avis, coin, message: avis ? `<div class="refus" role="alert">${avis}</div>` : '',
     poser: (ecran, apres, { sansCoin, garder } = {}) => poserLEcran(g.vue, ecran, {

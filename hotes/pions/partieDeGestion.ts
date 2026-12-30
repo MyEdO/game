@@ -15,7 +15,7 @@ import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { rosterAMontrer } from '../../src/hote/roster';
 import type { TitreDuJeu } from '../../src/hote/accueil';
-import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { JeuQuiRelitSesSauvegardes, lireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { dansLaCarte } from '../kit/elements';
 import { racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
@@ -23,12 +23,13 @@ import { demarrerLaColonie, type Colonie } from './colonie';
 
 type Partie = PartieDeLHote;
 type Etat = ReturnType<Partie['partie']['etat']>;
+type Sauvegarde = NonNullable<ReturnType<typeof lireLaSauvegarde>>;
 
 /** Ce qu'une page de gestion attend du projet qu'elle joue : sa partie, neuve ou reprise, sa garde, et ce qu'il refuse. */
 export interface GestionDeCompagnie {
   ouvrir: (graine: number, coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => Partie;
-  reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
-  garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
+  recharger: (save: Sauvegarde) => Partie;
+  sauver: (o: Partie, date: string) => Sauvegarde;
   jeu: JeuQuiRelitSesSauvegardes;
   /** Le titre du jeu à son écran titre. */
   accueil: TitreDuJeu;

@@ -12,8 +12,6 @@
 .surface-de-l-ecran { position: absolute; inset: 0; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 .ecran-a-surface .ecran-plein { position: absolute; }
 .scene-fixe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
-/* la scène d'un écran entier tient d'un bloc dans la vue, à toute taille : rien n'y défile */
-.ecran-plein.entier { overflow: hidden; }
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
 /* le cartouche suivi de ses gestes se serre sur son nom, qu'il garde entier */
@@ -53,9 +51,9 @@
   .ecran-plein { overflow-y: auto; scroll-padding-top: 20px; }
   /* un lieu empilé est une page : le doigt posé entre deux pièces la fait défiler ; une surface vivante garde le sien */
   .ecran-plein.lieu:not(.ecran-a-surface > *) { pointer-events: auto; }
-  .scene-fixe:where(:not(.entiere)) { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
+  .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
   /* les pièces posées (`place`, `data-rect`) et ce qui suit ce qu'il désigne (`data-mobile`) dans le flux de leur scène */
-  .place-cadre, .scene-fixe:where(:not(.entiere)) > :where([data-rect], [data-mobile]) { position: relative; left: auto !important; top: auto !important; right: auto; bottom: auto; width: auto !important; height: auto !important; transform: none; margin: 0 16px 14px; }
+  .place-cadre, .scene-fixe > :where([data-rect], [data-mobile]) { position: relative; left: auto !important; top: auto !important; right: auto; bottom: auto; width: auto !important; height: auto !important; transform: none; margin: 0 16px 14px; }
   .fenetre-au-role { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 12px 14px; }
   .place-cadre > .cadre > .fond { overflow: visible; }
   .socle-compagnie .rang-heros { grid-auto-columns: 78%; }

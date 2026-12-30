@@ -395,7 +395,9 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-faits dt { color: var(--gs-os-2); }
 .gs-faits dd { margin: 0; text-align: right; font-weight: 700; }
 .gs-formulaire { display: grid; gap: calc(10 * var(--u)); justify-items: start; }
-.gs-formulaire label { display: grid; gap: calc(4 * var(--u)); font: 700 max(14px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-formulaire label { display: grid; gap: calc(4 * var(--u)); }
+.gs-formulaire .gs-puces { margin-top: calc(6 * var(--u)); }
+.gs-formulaire :is(label, .gs-libelle) { font: 700 max(14px, calc(19 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-or); }
 .gs-formulaire :is(input, textarea) { box-sizing: border-box; width: 100%; padding: calc(8 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--gs-rond); border-radius: 0; background: rgba(var(--gs-noir), .5); color: var(--gs-os); font: max(16px, calc(22 * var(--u))) Alegreya, serif; pointer-events: auto; }
 @media (min-aspect-ratio: 13/9) and (min-height: 501px), (max-width: 899px) and (orientation: portrait) { .gs-mesures > .gs-scores { --par-rang: 6 !important; } }
 /* le recrutement : le groupe debout, ceux qui s'offrent à ses pieds */

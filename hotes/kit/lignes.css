@@ -51,9 +51,6 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
    sur le voile */
 .mention em{font-size:inherit;opacity:1}
 .mention.malus{border-color:var(--encre-rouge);color:var(--encre-rouge)}
-/* le renvoi vers une entrée (`renvoi`), sur parchemin ; la fiche du Compendium le tient devant ses propres textes
-   (`compendium.css`) */
-.renvoi-du-codex,#fiche-du-compendium .renvoi-du-codex{color:var(--encre-rouge-3);border-bottom:1px solid rgba(107,28,16,.55);cursor:pointer}
 /* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
 .mesure-des-blessures{display:contents}
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */

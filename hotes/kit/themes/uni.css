@@ -31,7 +31,7 @@
     background: var(--page-unie);
   }
   [data-theme-du-kit] body { background: var(--page-unie); color: var(--encre-vive); font-family: var(--police-unie); }
-  [data-theme-du-kit] :is(.bois, .parchemin, .cadre > .fond, .gs-personnages, [id="toast"], .deroulant, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) {
+  [data-theme-du-kit] :is(.bois, .parchemin, .cadre > .fond, .gs-personnages, .dialogue, [id="toast"], .deroulant, .enseigne, .recit-lieu, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) {
     --encre: var(--encre-vive); --encre-2: var(--encre-pale); --encre-3: var(--encre-pale); --sepia: var(--encre-vive); --rouille: var(--encre-pale);
     --ivoire: var(--encre-vive); --ivoire-doux: var(--encre-vive); --creme: var(--encre-vive); --creme-2: var(--encre-pale); --creme-3: var(--encre-vive); --creme-4: var(--encre-vive); --creme-5: var(--encre-vive); --creme-6: var(--encre-pale); --creme-7: var(--encre-pale); --creme-8: var(--encre-pale); --creme-9: var(--encre-pale); --creme-voile: var(--encre-pale); --encre-voile: var(--encre-pale); --encre-4: var(--encre-pale);
     --encre-5: var(--encre-vive); --encre-6: var(--encre-pale); --encre-7: var(--encre-pale); --encre-8: var(--encre-pale); --encre-9: var(--encre-vive); --encre-voile-2: var(--encre-pale); --encre-voile-3: var(--encre-pale); --rouille-voile: var(--encre-pale);
@@ -54,8 +54,6 @@
   [data-theme-du-kit] :is(.cadre > .fond.parchemin:has(> svg, > .feuille-de-la-carte), .carte-d-edition.parchemin) { background: var(--fond-de-carte); }
   [data-theme-du-kit] :is(.ferrure, .clou:not(.etape > .clou)) { display: none; }
   [data-theme-du-kit] .menu-de-gestes > .cadre { box-shadow: inset 0 0 0 1px var(--trait-flottant), 0 8px 24px rgba(36, 33, 29, .18); }
-  [data-theme-du-kit] .dialogue { border-radius: 6px; box-shadow: 0 12px 32px rgba(36, 33, 29, .28); }
-  [data-theme-du-kit] .voile-du-dialogue { background: rgba(36, 33, 29, .45); }
   [data-theme-du-kit] :is(#toast, .liste-a-choisir > .deroulant, .bulle-refus, .apercu) { border-radius: 6px; box-shadow: 0 0 0 1px var(--trait-flottant), 0 8px 24px rgba(36, 33, 29, .18); }
   /* derrière les cadres d'un écran plein, la page et son encre */
   [data-theme-du-kit] .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran)) { background: var(--page-unie); }
@@ -139,15 +137,6 @@
   [data-theme-du-kit] .signet.ouvert { clip-path: none; background: var(--accent); box-shadow: none; color: var(--sur-accent); }
   [data-theme-du-kit] .signet.ouvert em { color: inherit; }
   [data-theme-du-kit] .signet.ouvert .cire { background: var(--sur-accent); }
-  [data-theme-du-kit] .registre-des-regles { padding: 0; border-radius: 6px; background: var(--papier); box-shadow: 0 0 0 1px var(--ligne), 0 8px 24px rgba(36, 33, 29, .18); }
-  [data-theme-du-kit] .registre-des-regles .feuille { box-shadow: none; }
-  [data-theme-du-kit] .registre-des-regles .feuille.d { border-left: 1px solid var(--ligne); }
-  [data-theme-du-kit] .registre-des-regles .tranche, [data-theme-du-kit] .registre-des-regles .feuille::after { display: none; }
-  [data-theme-du-kit] .registre-des-regles :is(.regle .t b, .regle .ref, .pied :is(.marque, .suite)) { font-family: var(--police-unie); color: var(--encre-vive); }
-  [data-theme-du-kit] .registre-des-regles .regle .ref { color: var(--encre-pale); }
-  [data-theme-du-kit] .registre-des-regles .regle { border-bottom-color: var(--ligne); }
-  [data-theme-du-kit] .registre-des-regles .regle:is(.pointee, :hover) { background: var(--feuille); box-shadow: 0 0 0 1px var(--ligne-vive); }
-  [data-theme-du-kit] .registre-des-regles .regle.modifiee .t b { color: var(--accent-ecrit); }
   [data-theme-du-kit] .pas-a-pas.choix { border-radius: 4px; background: var(--feuille); box-shadow: 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] .pas-a-pas.choix b { font-family: var(--police-unie); font-size: 14px; color: var(--encre-vive); }
   [data-theme-du-kit] .pas-a-pas.choix svg { stroke: var(--encre-vive); }
@@ -174,7 +163,7 @@
   [data-theme-du-kit] .panneau-de-pieces .jet.pris { background: var(--feuille); box-shadow: none; }
   [data-theme-du-kit] .figure .niche > div { background: var(--fond-d-image); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] :is(.panneau-de-pieces, #f-sections) .vignette.laiton > div { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
-  [data-theme-du-kit] :is(#partie .somme, #fiche-du-compendium .corps-de-fiche .puce, #verdict.tests .lanceur.courant, .boite-objet, .ligne-ecrite:is(.saisi, :focus-within) > [data-saisie="saisieTexte"], .ligne-ecrite:focus-within > .liste-a-choisir > .tete, .commerce .porteur[role="button"]:is(:hover, :focus-visible)) { background: var(--feuille); }
+  [data-theme-du-kit] :is(#partie .somme, #verdict.tests .lanceur.courant, .boite-objet, .ligne-ecrite:is(.saisi, :focus-within) > [data-saisie="saisieTexte"], .ligne-ecrite:focus-within > .liste-a-choisir > .tete, .commerce .porteur[role="button"]:is(:hover, :focus-visible)) { background: var(--feuille); }
   /* la pièce garde son métal, le sceau et l'écu leur chiffre clair, l'objet dessiné son fond sombre */
   [data-theme-du-kit] :is(.sceau, .ecu-de-compagnie) { --ivoire: #f3e6c6; }
   [data-theme-du-kit] .panneau-de-pieces .objet .img > div { --chene-nuit: #1b100a; --creme: #e9dcc0; }
@@ -185,7 +174,7 @@
   [data-theme-du-kit] .tete-de-liste { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
   /* la ligne choisie et l'étiquette */
   [data-theme-du-kit] .ligne-de-liste.choisie { border: 1px solid var(--accent-ecrit); border-radius: 4px; background: var(--feuille); box-shadow: inset 3px 0 0 var(--accent-ecrit); }
-  [data-theme-du-kit] :is(.bois, .parchemin, .gs-personnages) .etiquette:not(.or, .cire, .fer) { border-color: var(--ligne); border-radius: 4px; background: var(--feuille); color: var(--encre-vive); font-family: var(--police-unie); font-size: var(--gs-etiquette, 13.5px); letter-spacing: normal; }
+  [data-theme-du-kit] :is(.bois, .parchemin, .gs-personnages, .dialogue) .etiquette:not(.or, .cire, .fer) { border-color: var(--ligne); border-radius: 4px; background: var(--feuille); color: var(--encre-vive); font-family: var(--police-unie); font-size: var(--gs-etiquette, 13.5px); letter-spacing: normal; }
   [data-theme-du-kit] .etiquette:is([data-jeu], [data-a]):hover { filter: none; border-color: var(--encre-pale); }
   /* ce qui est choisi ou tenu : l'accent plein sur une touche, son filet sur une case */
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button { border-radius: 4px; background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); color: var(--encre-vive); }
@@ -200,12 +189,7 @@
   [data-theme-du-kit] .interlude .habitant .pas > i.vide { background: none; box-shadow: 0 0 0 1px var(--ligne-vive); }
   [data-theme-du-kit] .enseigne { box-shadow: 0 0 0 1px var(--ligne-vive), 0 3px 8px rgba(36, 33, 29, .25); }
   [data-theme-du-kit] .enseigne:is(:hover, .ouverte, [aria-pressed="true"]), [data-theme-du-kit] .lieu-de-la-carte:is(:hover, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--accent-ecrit); }
-  [data-theme-du-kit] :is(#scene-du-commerce .hote.choisie, [data-piece="emplacements"] .feuillet.vise) { box-shadow: inset 0 0 0 1px var(--accent-ecrit), 0 0 0 1px var(--accent-ecrit); }
-  [data-theme-du-kit] [data-piece="emplacements"] .feuillet .titre { font-size: 24px; }
-  [data-theme-du-kit] [data-piece="emplacements"] .feuillet.libre .fond { background: none; box-shadow: none; }
-  [data-theme-du-kit] [data-piece="tablee"] .siege { box-shadow: 0 0 0 1px var(--ligne); }
-  [data-theme-du-kit] [data-piece="tablee"] .siege.vous { box-shadow: 0 0 0 2px var(--accent-ecrit); }
-  [data-theme-du-kit] [data-piece="tablee"] .siege.vide { background: none; border-color: var(--ligne-vive); box-shadow: none; }
+  [data-theme-du-kit] #scene-du-commerce .hote.choisie { box-shadow: inset 0 0 0 1px var(--accent-ecrit), 0 0 0 1px var(--accent-ecrit); }
   /* les services, les épreuves et la route d'une aventure : des feuilles blanches */
   [data-theme-du-kit] .enseigne :is(.nom, .sous) { font-family: var(--police-unie); letter-spacing: normal; text-shadow: none; color: var(--encre-vive); }
   [data-theme-du-kit] .enseigne .nom { font-weight: 700; }

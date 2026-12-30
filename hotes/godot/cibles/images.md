@@ -71,17 +71,10 @@ EDOC 08 l.131-180, LDB 09 l.554, LDB 18 l.296, LDB 66 l.5-28, LDB 23, NADJ 16.
 
 ## Accueil et système (2026-11-16)
 
-Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `sauvegardes.ts`, `reglages.ts`.
+Aucune cible écrite. Le contenu vient de `src/hote/chapitre.ts`.
 
 | État | Intention | Choix à valider |
 |---|---|---|
-| `accueil` | la compagnie face à Altdorf, jeu en plaques, outils en pastilles | « Continuer » en premier, qui charge la dernière sauvegarde ; sur-titre et sous-titre ajoutés |
-| `sauvegardes` | quatre feuillets sur la table, l'automatique d'abord, chacun ce que la sauvegarde porte | état sans partie non dessiné |
-| `sauvegardes-combat` | état : « Sauvegarder » fermé en combat, raison au survol | aucun |
-| `menu-de-la-partie` | le jeu assombri, la colonne de l'accueil | geste « Reprendre » ; colonne à gauche |
-| `options` | préférences sur un volet, règles maison dans un registre à quinze signets | douze règles par feuillet ; libellés lisibles des options |
-| `options-verrou` | état : règles fermées pendant un combat, raison au survol | aucun |
-| `options-chance` | état : signet « Destin & Résistance », « Regagner la Chance maintenant » | l'action de règle à servir par `zonesDesReglages` ; libellés `off / manual / auto` |
 | `ouverture-de-chapitre` | carton plein écran du chapitre, « Commencer » | compagnie affichée ; texte sur l'image |
 | `fin-de-chapitre` | pendant de l'ouverture : la clôture, les objectifs soldés et les PX, les lieux, les tombés, la compagnie au bandeau ; « Clore le chapitre », « Plus tard » | un écran au lieu de deux volets |
 
@@ -231,8 +224,6 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 | État | Intention | Choix à valider |
 |---|---|---|
-| `coop-ouvrir` | une tablée vide, rejoindre et héberger en deux feuillets | code en six cases ; geste refusé en fer avec sa raison |
-| `coop-salon` | la tablée, un siège par joueur et ses héros, le siège à pourvoir inerte, la page d'attribution | attribution lue deux fois ; un segment par siège ; rôle de Maître du Jeu sous les héros |
 | `coop-la-main` | la halle vue du siège d'un invité, « La main est à l'hôte » | cartouche de la main sur tout écran joué à plusieurs ; nom du joueur sous chaque héros |
 | `editeur-scene` | un plan de travail en trois colonnes : scènes et outils, plan, inspecteur | matières du jeu plutôt qu'outil neutre ; palette d'icônes libellées ; vue de dessus |
 | `editeur-carte-du-monde` | le même plan de travail sur la carte, lieux et routes listés et choisis sur la carte | route éditée dans l'inspecteur du lieu ; sens d'une route en flèche |

@@ -52,34 +52,34 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
 
   it('l’hôte voit son code et qui le rejoint ; une faction prise se ferme de son nom, les règles se lisent chez l’hôte ; un joueur parti avant la fondation libère sa place, et la table n’attend plus que les siens', async () => {
     const { relais, marc, anna } = await aDeux();
-    expect(marc.$('.comptes.code [role="img"]')!.getAttribute('aria-label')).toBe('ABC234');
-    expect(marc.sieges().map((s) => s[0])).toEqual(['Marc', 'Anna', t('ecran.table.libre.code'), t('ecran.table.libre.code')]);
+    expect(marc.$('.gs-code-de-la-table .gs-code')!.textContent).toBe('ABC234');
+    expect(marc.sieges().map((s) => s[0])).toEqual(['Marc', 'Anna', t('ecran.table.libre'), t('ecran.table.libre')]);
     expect(marc.geste(t('ecran.table.fonder')), 'sans faction, rien ne se fonde').toBeUndefined();
     await marc.presser(t('ecran.table.choisirMaFaction'));
     await marc.clic('[data-jeu*="4e"]');
     await marc.clic('[data-jeu*="decouverte"]');
     await marc.choisir(MORDHEIM);
-    const fermes = anna.tous('.rang-des-ecus button:disabled');
-    expect([fermes.map((b) => b.textContent), anna.tous('.rang-des-ecus button:enabled').length]).toEqual([[expect.stringContaining('Marc')], 7]);
-    expect([...anna.page().querySelectorAll<HTMLButtonElement>('[data-primitive="choixDesRegles"] .plaque')].map((b) => [b.textContent, b.classList.contains('armee'), b.disabled])).toEqual([
+    const fermes = anna.tous('.gs-rang-d-ecus button:disabled');
+    expect([fermes.map((b) => b.textContent), anna.tous('.gs-rang-d-ecus button:enabled').length]).toEqual([[expect.stringContaining('Marc')], 7]);
+    expect([...anna.page().querySelectorAll<HTMLButtonElement>('.gs-regles button')].map((b) => [b.textContent, b.getAttribute('aria-pressed') === 'true', b.disabled || b.getAttribute('aria-disabled') === 'true'])).toEqual([
       ['4e', true, true], ['5e', false, true], ['Découverte', true, true], ['Aventure', false, true], ['Cité maudite', false, true],
     ]);
-    expect(marc.geste(t('ecran.table.fonder'))!.disabled, 'Anna choisit encore').toBe(true);
+    expect(marc.ferme(t('ecran.table.fonder')), 'Anna choisit encore').toBe(true);
     await anna.choisir(SIGMAR);
     expect(marc.sieges().slice(0, 2)).toEqual([['Marc', nomDe(MORDHEIM), t('ecran.table.choisie')], ['Anna', nomDe(SIGMAR), t('ecran.table.choisie')]]);
-    expect(marc.geste(t('ecran.table.fonder'))!.disabled).toBe(false);
+    expect(marc.ferme(t('ecran.table.fonder'))).toBe(false);
     relais.couper(1);
     await livrer();
-    expect(marc.geste(t('ecran.table.fonder'))!.disabled, 'Anna peut revenir').toBe(true);
+    expect(marc.ferme(t('ecran.table.fonder')), 'Anna peut revenir').toBe(true);
     await livrer(GRACE_MS);
-    expect(marc.sieges().map((s) => s[0]), 'la place d’Anna est libre').toEqual(['Marc', ...Array(3).fill(t('ecran.table.libre.code'))]);
+    expect(marc.sieges().map((s) => s[0]), 'la place d’Anna est libre').toEqual(['Marc', ...Array(3).fill(t('ecran.table.libre'))]);
     const carl = joueur(relais, 'Carl', 1);
     await carl.rejoindre();
     await carl.choisir(SIGMAR);
-    expect([marc.sieges().slice(0, 2).map((s) => s[0]), marc.geste(t('ecran.table.fonder'))!.disabled]).toEqual([['Marc', 'Carl'], false]);
+    expect([marc.sieges().slice(0, 2).map((s) => s[0]), marc.ferme(t('ecran.table.fonder'))]).toEqual([['Marc', 'Carl'], false]);
     await carl.clic('[data-geste="quitter"]');
     entreeDeLAccueil(carl.page(), 'jouer')!.click();
-    expect([carl.tous('.rang-des-ecus button:enabled').length, carl.$('.table-en-ligne')], 'Carl joue seul comme avant').toEqual([8, null]);
+    expect([carl.tous('.gs-rang-d-ecus button:enabled').length, carl.$('.gs-table')], 'Carl joue seul comme avant').toEqual([8, null]);
   }, 120_000);
 
   it('la semaine 0 se joue seul, avant de fonder : la table le dit, l’hôte fonde sans attendre, et la bande reçue attend au retour, au niveau de l’hôte', async () => {
@@ -93,7 +93,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(anna.$('.gs-cite'), 'sa semaine 0 à l’écran').not.toBeNull();
     expect(marc.sieges()[1]).toEqual(['Anna', nomDe(SIGMAR), t('ecran.table.apprend')]);
     await marc.presser(t('ecran.table.fonder'));
-    expect([anna.$('.table-en-ligne'), anna.$('[data-geste="commencer"]')], 'la bande reçue ne l’interrompt pas').toEqual([null, null]);
+    expect([anna.$('.gs-table'), anna.$('[data-geste="commencer"]')], 'la bande reçue ne l’interrompt pas').toEqual([null, null]);
     await livrer(300);
     document.querySelector<HTMLElement>('.gs-guide:not([hidden]) [data-guide="passer"]')!.click();
     await livrer();
@@ -122,13 +122,13 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await anna.rejoindre('resume');
     expect(anna.membres(), 'sa bande comme elle l’a laissée').toEqual(fondee);
     expect(marc.sieges()).toEqual([['Marc', nomDe(MORDHEIM), t('ecran.table.prete')], ['Anna', nomDe(SIGMAR), t('ecran.table.fonde')]]);
-    expect(marc.geste(t('ecran.fondation.entrer'))!.disabled, 'Anna fonde encore').toBe(true);
+    expect(marc.ferme(t('ecran.fondation.entrer')), 'Anna fonde encore').toBe(true);
     await anna.clic('[data-geste="titre"]');
     await anna.presser(t('ecran.table.fonderLaMienne'));
     await anna.clic('[data-geste="commencer"]:enabled');
     expect([marc.sieges(), anna.sieges()].map((s) => s.map((x) => x[2]))).toEqual([[t('ecran.table.prete'), t('ecran.table.prete')], [t('ecran.table.prete'), t('ecran.table.prete')]]);
     await anna.presser(t('ecran.table.retoucher'));
-    expect(marc.geste(t('ecran.fondation.entrer'))!.disabled, 'Anna retouche').toBe(true);
+    expect(marc.ferme(t('ecran.fondation.entrer')), 'Anna retouche').toBe(true);
     expect(anna.membres()).toEqual(fondee);
     await anna.clic('[data-id^="engager/"]:enabled');
     const membresDAnna = anna.membres();
@@ -203,9 +203,9 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(elle.dit()).toContain(t('coop.table.siegeQuitte', { nom: 'Marc' }));
     const carl = joueur(autreSoir, 'Carl', 2);
     await carl.rejoindre();
-    expect(carl.$('.rang-des-ecus'), 'Carl choisit').not.toBeNull();
-    await carl.clic(`.rang-des-ecus [data-id="faction/${ESHIN}"]`);
-    await carl.clic(`.fonder [data-id="choisir/${ESHIN}"]:enabled`);
+    expect(carl.$('.gs-rang-d-ecus'), 'Carl choisit').not.toBeNull();
+    await carl.clic(`.gs-rang-d-ecus [data-regarde="faction/${ESHIN}"]`);
+    await carl.clic(`.gs-faction [data-id="choisir/${ESHIN}"]:not([aria-disabled="true"])`);
     expect(carl.dit()).toContain(t('ecran.table.factionSansJoueur', { factions: nomDe(MORDHEIM) }));
     await carl.choisir(MORDHEIM);
     await carl.mener();
@@ -215,15 +215,15 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
   it('chaque partie que le joueur ferme, en ligne ou seul, rend les écoutes qu’elle a prises à la fenêtre et au document', async () => {
     const j = joueur(relaisFactice(lire), 'Marc', 0);
     const auTitre = async () => {
-      const quitter = '[data-jeu=\'{"salon":false}\'], [data-geste="titre"], [data-observer]:enabled, .pause [data-jeu=\'{"quitter":true}\']';
+      const quitter = '[data-jeu=\'{"salon":false}\'], [data-geste="titre"], [data-observer]:enabled, .gs-pause [data-jeu=\'{"quitter":true}\']';
       if (!j.$(quitter)) await j.clic('.grande-scene [data-geste="menu"]');
       await j.clic(quitter);
       return ecoutes();
     };
     const avant = await auTitre();
     entreeDeLAccueil(j.page(), 'jouer')!.click();
-    await j.clic(`.rang-des-ecus [data-id="faction/${MORDHEIM}"]`);
-    await j.clic(`.fonder [data-id="choisir/${MORDHEIM}"]:enabled`);
+    await j.clic(`.gs-rang-d-ecus [data-regarde="faction/${MORDHEIM}"]`);
+    await j.clic(`.gs-faction [data-id="choisir/${MORDHEIM}"]:not([aria-disabled="true"])`);
     await j.clic('[data-geste="jouer-au-niveau"]');
     await j.fonder();
     await j.clic('[data-geste="commencer"]:enabled');

@@ -8,7 +8,7 @@ import type { ZonesDeLaCreation } from '../../src/hote/creation';
 import type { Bouton, Element, Entite, Formulaire, Jet, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
 import { designe, elementDe, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
-import { saisieDeScene } from './ficheDeScene';
+import { saisieDeScene } from './elementsDeScene';
 import { apercuDe, esc } from './kit';
 import type { DispositionDeLEtape, PlaceDuParcours } from './parcours';
 import { enLigne, prose } from './pages';

@@ -136,9 +136,9 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const vise = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"], [data-regarde]');
+  const vise = cible.closest<HTMLElement>('[data-regarde]');
   if (vise) {
-    seance.regardee = vise.dataset.regarde ?? vise.dataset.id;
+    seance.regardee = vise.dataset.regarde;
     rendre(seance);
     return true;
   }

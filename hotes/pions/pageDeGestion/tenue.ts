@@ -2,7 +2,7 @@
 import type { TenueAuCommerce } from '../../../src/hote/commerce';
 import type { Appel, Jeu } from '../../../src/hote/elements';
 import type { TenueDeLaCarte } from '../../kit/carteDuMonde';
-import type { TenueDuCompendium } from '../../kit/compendium';
+import type { TenueDuCompendium } from '../../kit/compendiumDeScene';
 import type { RepitEnVue } from '../../kit/decision';
 import { ajusterLaScene } from '../../kit/ecran';
 import type { DessinsDeLHote } from '../../kit/elements';
@@ -10,8 +10,7 @@ import type { VoletDuLieu } from '../../kit/lieuOuvert';
 import type { TenueDeLaNuit } from '../../kit/nuit';
 import { decorPose, poserLesCouches } from '../../kit/pose';
 import type { installerLaPage } from '../page';
-import { poserLeMenu, repriseDuMenu, type Menu, type OptionsTenues } from '../pause';
-import { ouvrirLaPauseDeScene, type PageDeLaPause } from '../pauseDeScene';
+import { ouvrirLaPauseDeScene, type MenuEnScene, type PageDeLaPause } from '../pauseDeScene';
 import type { NouvelleDuCarnet } from './nouvelles';
 import type { Panneau, Vue, ZonesDuPanneau } from './vue';
 
@@ -38,11 +37,9 @@ export interface Gestion {
   readonly poserLaVue: ReturnType<typeof installerLaPage>;
   readonly taille: ResizeObserver | null;
   montree?: Vue;
-  menu?: Menu;
-  /** Les options, que le menu ouvre sur la vue et que leur croix referme. */
-  options?: OptionsTenues;
-  /** La pause d'un jeu en scène. */
-  enScene?: ReturnType<typeof ouvrirLaPauseDeScene>;
+  menu?: MenuEnScene;
+  /** Le menu ouvert, ou ses options. */
+  menuOuvert?: ReturnType<typeof ouvrirLaPauseDeScene>;
   /** Ce qui joue un geste de la page, et un réglage pressé dans ses options. */
   jouer?: (jeu: Jeu) => void;
   regler: (reglage: Appel) => void;
@@ -78,8 +75,8 @@ export interface Gestion {
   /** Les nouvelles du carnet déjà dites, à leur clé, et celles que dit l'écran du lieu montré. */
   dites?: ReadonlySet<string>;
   neuves: NouvelleDuCarnet[];
-  /** Le Compendium montré, ce que la page en tient, l'entrée lue et ce que la liste montre. */
-  codex?: { vue: Vue; tenue: TenueDuCompendium; lue: string; liste: string };
+  /** Le Compendium montré, ce que la page en tient et l'entrée lue. */
+  codex?: { vue: Vue; tenue: TenueDuCompendium; lue: string };
 }
 
 /** Pose sur `racine` les couches de la page ; rien n'y est encore montré. */
@@ -93,22 +90,12 @@ export const ouvrirLaGestion = (racine: HTMLElement, dessins: DessinsDeLHote, po
   carnet: { ouvert: false, pressee: '' }, volet: 'surPlace', panneauDuLieu: '', neuves: [],
 });
 
-/** Pose la pause d'un jeu en scène à sa page `page`, ou, `null`, la retire. */
-export const poserLaPauseDeScene = (g: Gestion, page: PageDeLaPause | null): void => {
-  g.enScene?.clore();
-  g.enScene = undefined;
-  g.pause.hidden = !page;
-  if (page) g.enScene = ouvrirLaPauseDeScene(g.pause, page, { menu: () => g.menu!.enScene!, dessins: g.dessins, regler: (r) => g.regler(r), fermer: () => poserLaPauseDeScene(g, null) });
-};
-
-export const poserLaPause = (g: Gestion, ouverte: boolean): void => {
-  if (g.enScene || (ouverte && g.menu?.enScene)) return poserLaPauseDeScene(g, ouverte && g.menu?.enScene ? 'menu' : null);
-  g.pause.hidden = !ouverte || !g.menu;
-  if (g.pause.hidden || !g.menu) return g.pause.replaceChildren();
-  poserLeMenu(g.pause, g.menu, g.dessins);
-  g.taille?.observe(g.pause.querySelector('.ecran-plein')!);
-  g.poserLaVue(g.pause, 720);
-  repriseDuMenu(g.pause)?.focus();
+/** Ouvre le menu de la partie à sa page `page`, ou, `null`, le referme. */
+export const poserLaPause = (g: Gestion, page: PageDeLaPause | null): void => {
+  g.menuOuvert?.clore();
+  g.menuOuvert = undefined;
+  g.pause.hidden = !page || !g.menu;
+  if (page && g.menu) g.menuOuvert = ouvrirLaPauseDeScene(g.pause, page, { menu: () => g.menu!, dessins: g.dessins, regler: (r) => g.regler(r), fermer: () => poserLaPause(g, null) });
 };
 
 export const retenirLeDecor = (g: Gestion): void => { [g.decorDuLieu, g.repit] = [decorPose(g.vue), undefined]; };

@@ -32,7 +32,6 @@
 .gs-fenetre > .gs-panneau { width: min(100%, calc(980 * var(--u))); max-height: 100%; }
 .gs-devant :is(.gs-sous-titre, h3, .gs-ligne em) { font-size: calc(21 * var(--u)); }
 .gs-fenetre .gs-corps > p { font-size: calc(25 * var(--u)); }
-.gs-fenetre .gs-corps > .gs-pieces { margin: calc(12 * var(--u)) calc(32 * var(--u)); }
 .gs-fenetre > .gs-panneau > footer { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; padding-bottom: calc(16 * var(--u)); }
 .gs-fenetre > .gs-panneau > footer:not(:has(.gs-ligne)) { flex: none; }
 .gs-fenetre footer h3 { margin: calc(14 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); }

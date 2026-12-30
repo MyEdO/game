@@ -1,5 +1,6 @@
 import { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type InstantDuCiel, type MeteoDuLieu } from '../immersion/immersion';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 
 export interface ClimatInitial {
   minute: number;
@@ -36,13 +37,13 @@ export function climatDeVisite(initial: ClimatInitial, catalogue: Catalogue, par
 
   function monter(barre: HTMLElement, signal: AbortSignal) {
     const bouton = barre.querySelector<HTMLButtonElement>('[data-horloge]')!;
-    const cadran = bouton.querySelector('span')!;
+    const cadran = bouton.lastChild!;
     const volet = document.createElement('section');
     volet.className = 'climat-de-ville';
     volet.setAttribute('aria-label', 'Heure et météo');
     volet.hidden = true;
-    volet.innerHTML = `<header><strong>${partie ? 'Temps de la partie' : 'Heure et météo'}</strong>
-      ${plaque('Fermer', 'data-fermer-climat', { taille: 'petite' })}</header>`
+    volet.innerHTML = `<i class="gs-lisere"></i><header><strong>${partie ? 'Temps de la partie' : 'Heure et météo'}</strong>
+      ${outilDeScene({ nom: 'Fermer', attrs: 'data-fermer-climat' })}</header>`
       + (partie ? '<output></output>' : `
         <label>Heure <input type="time" required step="60"></label>
         <input aria-label="Minute du jour" type="range" min="0" max="${MINUTES_PER_DAY - 1}" step="1">

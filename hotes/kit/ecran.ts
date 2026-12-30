@@ -54,18 +54,9 @@ export const CADRES = {
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
   'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
   /* la gestion et l'ouverture */
-  fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
-  affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-  campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
-  tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75],
-  /* la partie qui se fonde : ce que l'écran demande et ses règles, la faction regardée, sa bande et le geste qui la fonde,
-     les écus à choisir ; la table en ligne et son titre */
-  demande: [48, 26, 680, 20], regles: [740, 20, 500, 28], presentation: [48, 92, 396, 440], bande: [430, 150, 850, 414], fonder: [1004, 532, 236, 46], ecus: [40, 584, 1200, 118],
-  'titre-de-la-bande': [48, 22, 592, 67], 'code-de-la-table': [700, 24, 540, 36],
-  joueurs: [0, 0, 1280, 720], 'gestes-de-la-table': [40, 650, 1200, 44],
+  fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], affaire: [420, 76, 836, 620],
+  'titre-libre': [84, 32, 980, 182],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
-  'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;
@@ -179,12 +170,10 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      ses sections, une section absente laissant le sien vide */
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
-  /* le grand titre libre de l'ouverture (`titreLibre`, `ouverture.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
+  /* le grand titre libre du chapitre (`titreLibre`, `chapitre.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
      sous le cadre, le chapitre sur sa toile et le corps */
   'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
   'titre-libre/toile': [-6, 176, 612, 58], 'titre-libre/corps': [4, 242, 976, 240],
-  /* la colonne des entrées (`entrees`, `ouverture.ts`) : la principale, l'instant qu'elle reprend, les autres */
-  'entrees/principale': [0, 0, 330, 52], 'entrees/reprise': [4, 58, 326, 18], 'entrees/autres': [0, 88, 330, 372],
 };
 
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
@@ -340,12 +329,11 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
- *  le dialogue voile le jeu qu'il laisse voir sous lui ; `entier` : la scène tient d'un bloc dans la vue, à toute taille,
- *  rien n'y défile. `decor` : le dessin d'un paysage, sur toute la vue derrière les
+ *  le dialogue voile le jeu qu'il laisse voir sous lui. `decor` : le dessin d'un paysage, sur toute la vue derrière les
  *  cadres. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu' | 'entier'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
-  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe${o.classe === 'entier' ? ' entiere' : ''}">
+  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
     ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
@@ -362,7 +350,7 @@ export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth 
  *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
  *  `data-etire` garde son haut et prend la hauteur, et la largeur sauf à `hauteur`, que la vue gagne sur 1280 × 720 ;
  *  `--gain-de-hauteur` la dit aux places de son intérieur (`PARTS_DU_GAIN`). Sous 900 px de large, les
- *  cadres s'empilent. La scène d'un écran entier (`ecran`, `entier`) tient d'un bloc au centre de la vue, à toute taille. */
+ *  cadres s'empilent. */
 export function ajusterLaScene(hauteur: number): void {
   const k = echelleDeLaScene(hauteur);
   const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
@@ -388,11 +376,6 @@ export function serrerLesTitres(racine: ParentNode): void {
 }
 
 function ajuster(s: HTMLElement, k: number): void {
-  if (s.classList.contains('entiere')) {
-    const tient = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-    s.style.transform = `translate(${(window.innerWidth - 1280 * tient) / 2}px,${(window.innerHeight - 720 * tient) / 2}px) scale(${tient})`;
-    return;
-  }
   if (window.innerWidth < 900) return void Object.assign(s.style, { transform: '', width: '', height: '' });
   const largeur = window.innerWidth / k;
   const hauteur = window.innerHeight / k;

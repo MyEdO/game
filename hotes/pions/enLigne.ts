@@ -44,9 +44,9 @@ export function partieEnLigne({ vie: page, poser, ...accueil }: Accueil): void {
     const cible = e.target as Element;
     if (cible.closest('[data-geste="quitter"]')) return quitter(ligne);
     if (cible.closest('[data-geste="table"]')) return montrerLaTable(ligne);
-    const ecu = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"]');
+    const ecu = cible.closest<HTMLElement>('[data-regarde]');
     if (!ecu) return;
-    ligne.regardee = ecu.dataset.id;
+    ligne.regardee = ecu.dataset.regarde;
     rendre(ligne);
   });
   rendre(ligne);

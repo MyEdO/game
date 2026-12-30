@@ -91,8 +91,8 @@ await recette('lustrie', async (navigateur) => {
   };
   const recommencer = async (graine) => {
     await clic('[data-geste="menu"]');
-    await clic('.pause [data-id="quitter"]');
-    await clic('[data-piece="entrees"] [data-id="jouer"]');
+    await clic('.gs-pause [data-id="quitter"]');
+    await clic('.gs-au-menu [data-id="jouer"]');
     await fonder(graine);
     await avancer(activites);
   };

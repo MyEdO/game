@@ -6,10 +6,11 @@ import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
+import { quandDuMonde } from '../../src/hote/projection';
+import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, refusDeGarder } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
-import type { Stockage } from '../../src/lib/stockage';
-import { lieuDesigne } from '../kit/elements';
+import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
+import { joue, lieuDesigne } from '../kit/elements';
 import { pagesDuComptoir } from '../kit/comptoir';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
@@ -24,8 +25,9 @@ import {
   apresLaPeinture,
   uneFois,
 } from './page';
-import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
-import { menuDeLaPage } from './pause';
+import { gardeDeLaPartie } from './gardeDeLaPartie';
+import { monterLaGestion, vueDeLAccueil } from './pageDeGestion';
+import { menuDeLaPage, type PartieEnPause } from './pauseDeScene';
 import type { GestionDeCompagnie, vueDeGestion } from './partieDeGestion';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -38,7 +40,7 @@ interface Commande {
   refus: string | null;
   jouer: () => Jeu | Resultat;
 }
-export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre' | 'garder' | 'jeu' | 'accueil'> {
+export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'recharger' | 'sauver' | 'jeu' | 'accueil'> {
   titre: string;
   introduction: string;
   cycle(o: PartieDeLHote): { objectif: string; aide: string; issue: 'victoire' | 'defaite' | null; commandes: Commande[] };
@@ -71,7 +73,6 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let destination: string | undefined;
   let batiment: string | undefined;
   let refus: string | null = null;
-  let confirmation = '';
   const ouvrirLaPartie = uneFois(() => {
     o = config.ouvrir(graine);
     coeur = o.partie.etat().catalogue.composition.coeur;
@@ -88,8 +89,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   const racineDeLaVue = racine.querySelector<HTMLElement>('.vue')!;
 
   function rendre() {
-    const sauve = page === 'sauvegardes';
-    if (titre && !sauve) {
+    if (titre) {
       tableau.replaceChildren();
       tableau.hidden = true;
       barre.replaceChildren();
@@ -101,21 +101,18 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const jouer = aJouer();
     const vueDuJeu = jouer && page === 'jeu' && fondee && !fin;
     const accueil = !fondee || page === 'nouvelle';
-    // Le menu de la partie offre ses sauvegardes et la quitter pour une colonie neuve ; un écran plein couvre l'en-tête :
-    // il porte alors les pages du comptoir.
-    const menuDe = (couvert: boolean) => menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu, couvert ? pages : []);
+    // Un écran plein couvre l'en-tête : le menu de la partie porte alors les pages du comptoir.
+    const menuDe = (couvert: boolean) => menuDeLaPage(stockage, config.jeu, etat, enPause(etat), couvert ? pages : []);
     const enTete = (etape: boolean) => {
       if (etape && racineDeLaVue.querySelector('.ecran-plein')) return barre.replaceChildren();
       poserLEcran(barre, monterLeGabarit('enTeteDuComptoir', {
-        titre: config.titre, menu: menuDe(false).zones, fondee, accueil, journal: page === 'journal', objectif, etape,
+        titre: config.titre, fondee, accueil, journal: page === 'journal', objectif, etape,
         regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
       }, dessins));
     };
-    if (sauve || vueDuJeu) tableau.replaceChildren();
-    tableau.hidden = sauve || vueDuJeu;
-    if (sauve) barre.replaceChildren();
-    else if (!vueDuJeu) enTete(false);
-    if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
+    if (vueDuJeu) tableau.replaceChildren();
+    else enTete(false);
+    tableau.hidden = vueDuJeu;
     if (vueDuJeu) {
       const { lieu, zones, disposition, monde, commerce, duJet } = vue(o, panneau, () => null);
       // La partie continue au comptoir après une déroute : la fenêtre dit la suite, jamais une fin.
@@ -145,9 +142,22 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     }, dessins));
   }
 
-  function enregistrer(slot?: AnySlot) {
-    if (slot === undefined && !sauvegardable(o.partie.etat())) return;
-    if (!config.garder(o, stockage, new Date().toISOString(), slot)) refus = t('saveload.error.save');
+  /** Ce que la partie `etat` dit au menu qui la suspend. */
+  function enPause(etat: Etat): PartieEnPause {
+    const refusee = refusDeGarder(etat);
+    return {
+      sous: quandDuMonde(etat.gameTime), niveau: null, bourse: null, reglesDuJeu: config.jeu.composition.regles,
+      garde: gardeDeLaPartie(avecLaMemoire(stockage), config.jeu, {
+        refus: refusee, aJour: refusee === null, auJourLeJour: true, catalogue: etat.catalogue, sauver: () => config.sauver(o, new Date().toISOString()),
+        reprendre: (save) => tenter(() => { const chargee = config.recharger(save); remplacer(chargee, journalRelu(chargee)); }),
+      }),
+      sortie: { nom: t('ecran.partie.quitter'), touche: 'Q', attrs: joue({ quitter: true }), precision: null },
+    };
+  }
+
+  function enregistrer() {
+    const etat = o.partie.etat();
+    if (refusDeGarder(etat) === null && !ecrireLaSauvegarde(stockage, config.jeu, AUTO_SLOT, config.sauver(o, new Date().toISOString()))) refus = t('saveload.error.save');
   }
 
   function agir(commande: () => Jeu | Resultat) {
@@ -176,27 +186,21 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (combatOuvert()) return;
     ouvrirLaPartie();
     refus = null;
-    confirmation = '';
     try { faire(); } catch (e) { refus = e instanceof Error ? e.message : String(e); }
     rendre();
   }
 
   brancher((jeu) => tenter(() => {
-    if ('sauvegardes' in jeu) { page = jeu.sauvegardes ? 'sauvegardes' : 'jeu'; return; }
     if ('quitter' in jeu) { titre = true; page = 'jeu'; destination = batiment = undefined; return; }
     if ('accueil' in jeu) {
       titre = false;
       if (fondee) { depart = graineDEntropie(); page = 'nouvelle'; }
       return;
     }
-    if ('sauvegarder' in jeu) {
-      enregistrer(jeu.sauvegarder);
-      if (!refus) confirmation = t('store.saveOk', { slot: jeu.sauvegarder });
-      return;
-    }
     if ('charger' in jeu) {
-      const chargee = config.reprendre(stockage, jeu.charger);
-      if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
+      const save = lireLaSauvegarde(stockage, config.jeu, jeu.charger);
+      if (!save) throw new Error(t('ecran.accueil.reprendre.aucune'));
+      const chargee = config.recharger(save);
       remplacer(chargee, journalRelu(chargee));
       return;
     }

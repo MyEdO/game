@@ -10,7 +10,7 @@
 // sous le bord de ce qui défile (`cache`), ce qui défile et déborde sans être une liste longue par nature
 // (`masque` : un `data-defile` plus haut que sa boîte, sauf `data-defile="liste"`, la marque de `defile` de `gestes.js`), des pièces du kit plus petites que leur taille fixée
 // (`retrecit`), plus d'une croix dans l'écran (`croix`), et du défilement de la page. Ce qui se pose au survol
-// (`data-ancre="survol"`) ou par-dessus d'autres cadres (`data-surcouche`, l'Index du Compendium) n'est pas compté par
+// (`data-ancre="survol"`) ou par-dessus d'autres cadres (`data-surcouche`, la fenêtre de l'interlude) n'est pas compté par
 // `croise` ; ce qu'une surcouche cache n'est ni `recouvert` ni `chevauche`. Ce qui se pose exprès au-dessus d'une autre feuille (bulle de refus,
 // badge sur un portrait) porte la marque `data-dessus` : il peut couvrir un autre contrôle, son libellé compris,
 // jamais un texte libre, pas même le libellé de l'élément qu'il qualifie, et reste dans son cadre (dans la vue hors cadre) ;
