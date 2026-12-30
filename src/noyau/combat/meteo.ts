@@ -1,14 +1,13 @@
+import { degreDuCiel, severiteDExposition, temperatureDuCiel } from '../../engine/ciel';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, Difficulty, ShipPoste, ItemInstance } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { enJet } from '../../engine/combat';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { garanti } from '../../lib/garanti';
 import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -22,9 +21,6 @@ import {
   weatherRangedUseless,
   weatherPowderUseless,
   weatherLightningNervous,
-  severiteDExposition,
-  weatherCondition,
-  temperatureDef,
 } from '../../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
@@ -39,36 +35,30 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du temps du lieu
- *  (`meteoDuLieu`), la Tente qui l'abrite et le nombre de Tests qu'elle laisse. #2533 c.6071899887 ; LDB 18 l.328 */
+/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du lieu (`meteoDuLieu`), la Tente qui
+ *  l'abrite et le nombre de Tests qu'elle laisse ; en mer, la journée les a joués (`jouerLaTemperatureDuJour`).
+ *  #2533 c.6071899887 ; LDB 18 l.328 ; MDG 13 l.202-224 */
 export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
 } {
   const catalogue = catalogueDu(get());
   const tente = exposureShelterFromTent(get().party, catalogue);
-  const { temps } = meteoDuLieu(get());
-  const severite = temps && !nuitDispenseeParPleinAir(get) ? severiteDExposition(temps, catalogue) : 'clement';
-  if (!temps || severite === 'clement') return { severite, tente, tests: 0 };
-  const id = garanti(weatherCondition(temps, catalogue).temperature, temps, 'température du temps').id;
-  const def = temperatureDef(id, catalogue);
+  const id = get().travelPlan?.sea || nuitDispenseeParPleinAir(get) ? undefined : temperatureDuCiel(meteoDuLieu(get()), catalogue);
+  const severite = severiteDExposition({ temperature: id }, catalogue);
+  if (!id || severite === 'clement') return { severite, tente, tests: 0 };
+  const def = degreDuCiel('temperature', id, catalogue);
   return {
     severite, tente, tests: exposureTestCount(severite, tente, catalogue),
     temperature: def.exposure && { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
   };
 }
 
-/** Estampille le temps que subit le lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
- *  `Combatant.envWeather` (canal `weatherTestMods`, #341) et de
- *  `Combatant.envPrecipitation` (`activeSeaPrecipitation`, canal `precipitationTestMods`, MDG 13 l.185),
- *  lus par attack/defenseModifiers/baseTestMods et les Tests d'équipage. Un lieu sans temps laisse les
- *  champs vides (aucune pénalité). No-op si pas de combat. */
-export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
+/** Pose sur chaque combattant, à l'ouverture du combat, le ciel que subit le lieu (`meteoDuLieu`), source de `Combatant.ciel` ; rien
+ *  sans combat, ni sous un lieu qui n'en a pas. EDOC 08 l.82 ; MDG 13 l.185 */
+export function estamperLeCiel(get: Get, set: SetFn): void {
   const battle = get().battle;
-  if (!battle) return;
-  const w = meteoDuLieu(get()).subi;
-  const p = activeSeaPrecipitation(get);
-  if (!w && !p) return;
-  set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
+  const ciel = meteoDuLieu(get()).subi;
+  if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ciel })) } });
 }
 
 /** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 08 l.82 ; ISS 14 l.19 */
@@ -104,7 +94,7 @@ export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: Se
     unloadWeapon(c, arme);
     if (!charge) continue;
     const perdue: EntreeDuJournal[] = [];
-    for (let n = 0; n < coups; n++) consumeAmmo(c, charge, perdue, { libelle: dataLabel(weatherCondition(temps, cat).label) }, cat);
+    for (let n = 0; n < coups; n++) consumeAmmo(c, charge, perdue, { libelle: dataLabel(degreDuCiel('temps', temps, cat).label) }, cat);
     lignes.push(...perdue.map((entree) => ({ entree, id: c.id })));
   }
   set({ battle: { ...battle, log: prolonger(get(), battle.log, lignes.map(({ entree, id }) => ev('etat', entree, id))) } });

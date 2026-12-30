@@ -175,7 +175,6 @@ import type * as racesDef from './schemas/defs/personnages/races';
 import type * as breathTypesDef from './schemas/defs/creatures/breath-types';
 import type * as damageTypesDef from './schemas/defs/combat/damage-types';
 import type * as characteristicsDef from './schemas/defs/personnages/characteristics';
-import type * as seaWeatherDef from './schemas/defs/mer/sea-weather';
 import type * as shipConstructionDef from './schemas/defs/mer/ship-construction';
 import type * as riverNavigationDef from './schemas/defs/voyage/river-navigation';
 import type * as airNavigationDef from './schemas/defs/voyage/air-navigation';
@@ -348,7 +347,6 @@ import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
 import seaEventsJson from './sea-events.json';
-import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
 import airNavigationJson from './air-navigation.json';
@@ -968,15 +966,13 @@ export function findNavalPortById(id: string): NavalPortData | undefined {
   return portNavalParId(id);
 }
 
-/** LOT 1 #422 : 4 datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
+/** LOT 1 #422 : les datasets NAVAUX de contenu (tables MDG 12/13/15) exposés au Codex — mêmes garanties
  *  de référence LIVE (singleton ESM, même fichier physique relu par `engine/seaNavigation.ts`,
- *  `engine/seaWeather.ts`, `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/**`, porte
+ *  `engine/shipBuild.ts`) que `WATER_EXPOSURE` ci-dessus. Types réutilisés DEPUIS le schéma zod (`schemas/defs/**`, porte
  *  `datasetDe`) — pas de redéclaration divergente. */
 export const seaNavigation = datasetDe<typeof seaNavigationDef>(seaNavigationJson);
 /** MDG 13 l.422-562 */
 export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
-export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
-export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-261), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
@@ -1100,10 +1096,9 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** Table de Météo de voyage TERRESTRE (EDOC 8). `saisons` = plages du dé `die` → météo par saison ;
- *  `conditions` = EFFETS par météo (mêmes formes de donnée que `sea-weather.json`). Éditable au Codex. */
+/** La météo, terre et mer : ses tables et les degrés de chaque axe du ciel. EDOC 08 l.50-92 ; MDG 13 l.162-305 */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
-/** 1 entrée par saison, `entries` = plages de son dé `die` → météo (lecture par `weatherFromRoll`, `weatherDie`). */
+/** Une table par saison ou par lieu, `entries` = plages de son dé `die` → les axes qu'elle tire (`src/noyau/tirageDuCiel.ts`). */
 export const weather = weatherData.saisons;
 /**
  * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
@@ -1119,6 +1114,12 @@ export function seasonLabel(id: string): PlayerText {
 export const weatherConditions = weatherData.conditions;
 /** Températures de la météo, terre et mer (cadence et difficulté du Test d'Exposition, eau du jour en mer). */
 export const weatherTemperatures = weatherData.temperatures;
+/** MDG 13 l.183-200 */
+export const precipitations = weatherData.precipitations;
+/** MDG 13 l.226-242 */
+export const visibilites = weatherData.visibilites;
+/** MDG 13 l.245-285 */
+export const vents = weatherData.vents;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
 export const weatherPhysicalTestChars = (): CharKey[] => weatherData.physicalTestChars;
 /** Textes d'aide de la création (conventions de noms, espérance de vie, tailles moyennes, Ambitions), LDB 05 l.596-787 ;

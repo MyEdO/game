@@ -1,4 +1,4 @@
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -238,7 +238,7 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
     if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;
-    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), catalogue) ?? []);
+    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, cielSubiPar(get(), h.id), catalogue) ?? []);
     openSequence(get, set, { title: testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label, purpose: 'test', steps: nightBands(etapes) });
   }
   const tranchesJugees = tranches[tranches.length - 1].rang + 1;

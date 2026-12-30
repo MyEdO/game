@@ -5,7 +5,7 @@ import type { Get } from '../flowTypes';
 import type { Combatant, Weapon, CoverClass, LigneDeDR, LigneDeModificateur } from '../../engine/types';
 import { effectRef } from '../../engine/types';
 import { libelleDeLEntite } from '../codex/mots/noms';
-import { visibilityTestDRMods } from '../../engine/seaWeather';
+import { ligneDAttaqueDuCiel, lignesDeVisibilite } from '../../engine/ciel';
 import { assertAttackWeapon, rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
 import type { LignesDeDefense } from '../../engine/combat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
@@ -66,7 +66,6 @@ import {
 } from '../monde/shipPostes';
 import { capEnCombat, provenanceDesNavires } from '../planDeNavire';
 import { cielAlentour, meteoDuLieu, voileDuLieu } from '../meteoDuLieu';
-import { weatherAttackLine } from '../../engine/travelStages';
 import { seLargue } from '../../engine/weaponGroup';
 import { estUnEspaceClos } from '../monde/path';
 import { terrainEntree } from '../monde/terrain';
@@ -141,7 +140,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
 export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, tireur: Combatant, distanceM: number): LigneDeDR[] {
   const etat = get();
   if (vapeursPercees(tireur, catalogueDu(etat))) return [];
-  return visibilityTestDRMods(cielAlentour(etat, tireur, 'visibilite', meteoDuLieu(etat).visibilite), distanceM, catalogueDu(etat));
+  return lignesDeVisibilite(cielAlentour(etat, tireur, 'visibilite', meteoDuLieu(etat).visibilite), distanceM, catalogueDu(etat));
 }
 
 export function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, attacker: Combatant, weapon: Weapon, distanceM: number, tirIndirect = false): LigneDeDR[] {
@@ -199,7 +198,7 @@ export function attackEnv(
     .map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal }, cat));
   const enVol = () => (reglesIgnorees(attacker, weapon, cat).has('tir-en-vol') ? null : ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, cat));
   if (seLargue(weapon, cat)) { // DPG 27 l.115
-    const lignes = [...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat), subi && weatherAttackLine(subi, canal, cat), ...obscurite, enVol()];
+    const lignes = [...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat), subi && ligneDAttaqueDuCiel(subi, canal, cat), ...obscurite, enVol()];
     return { env: lignes.filter((l): l is LigneDeModificateur => !!l), blocked: tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat) ? 'temps' : null };
   }
   // Le sol sous l'attaquant (`terrains.json › terrainDifficile`), sur le canal de sa rangée : LDB 14 l.82 ; CRB 036 l.167.
@@ -240,7 +239,7 @@ export function attackEnv(
     // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
     const tourne = horsDuTirEnSelle(s, battle, attacker, target, weapon, cat);
     if (tourne && !peutTournerSaMonture(battle, attacker, echelleDe(scene), !!opts?.tirImmobile, cat)) return { env, blocked: 'horsDuTirEnSelle' };
-    if (subi) poser(weatherAttackLine(subi, canal, cat));
+    if (subi) poser(ligneDAttaqueDuCiel(subi, canal, cat));
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
@@ -278,7 +277,7 @@ export function attackEnv(
     if (opts?.dansLeTas) poser(crowdMod(crowdEligible(scene, battle, attacker, target, cat).length, cat));
     return { env, blocked: null };
   }
-  if (subi) poser(weatherAttackLine(subi, canal, cat)); // LDB 14 l.76
+  if (subi) poser(ligneDAttaqueDuCiel(subi, canal, cat)); // LDB 14 l.76
   obscurite.forEach(poser);
   // L'espace clos de l'attaquant, au rang d'Allonge de son arme : LDB 14 l.74 ; CRB 036 l.168 ; LDB 10 « Combattant en espace clos ».
   const rang = meleeReachRank(weapon);
@@ -291,8 +290,6 @@ export function attackEnv(
     couvrir(couvertDuCoup(scene, corpsA, corpsC, () => croisee, cat));
   }
   if (enBataille && !sansCouvertDeStructure(target, cat)) couvrir(couvertDuBord(enBataille.combatants, attacker, target, cat));
-  // Météo « Tests physiques » (EDOC 8 l.82) : canal unique `weatherTestMods` (attackModifiers, `attacker.envWeather`),
-  // pour l'attaque, la défense et les activités (#341).
   // Flanc/dos (LDB 14 l.62) : attaquer un adversaire ENGAGÉ dans le dos ou sur les côtés —
   // orientation du défenseur AVANT cette attaque (il se retourne vers l'attaquant ENSUITE, applyAttackResult) ; DPG 26 l.34.
   const tFacing = capEnCombat(get(), target.id);

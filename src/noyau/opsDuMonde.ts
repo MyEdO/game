@@ -61,7 +61,7 @@ import {
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
-import { weatherRef } from '../engine/travelStages';
+import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectiveSize } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
@@ -233,7 +233,7 @@ const beteEnFuite = (s: Jeu, porteurId: string | undefined): (Possession & { nat
  *  jour (`rangeeDeRencontreDuJour`). EDOC 08 l.233 ; Lustria 83 l.56 */
 const causeDeLaFuite = (s: Jeu & CatalogueDeLaPartie, o: Extract<GameOp, { op: 'montureEnFuite' }>, porteurId: string | undefined): CodexTarget =>
   (o.auTrait
-    ? weatherRef(garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
+    ? refDuDegre('temps', garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
     : garanti(rangeeDeRencontreDuJour(s), o.op, 'rangée de Rencontre du jour'));
 
 /** Écrit la bête en fuite `montureEnFuite` du trajet des voyageurs du héros `heroId`, ou l'efface. */

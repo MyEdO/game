@@ -155,8 +155,8 @@ const saisonDeFixture = (id: string, debut: SaisonDeMeteo['debut'], entries: Ran
 export const LIVRE_DES_DEUX_SAISONS = {
   profil: { type: 'profils-de-voyage', id: DEUX_SAISONS, label: 'Deux saisons', source, saisons: [SAISON_SECHE, SAISON_INONDEE], modificateurs: [], ...COMMUN },
   saisons: [
-    saisonDeFixture(SAISON_SECHE, { mois: 4, jour: 17 }, [{ min: 1, max: null, weather: { id: 'sec' } }]),
-    saisonDeFixture(SAISON_INONDEE, { mois: 10, jour: 17 }, [{ min: 1, max: null, weather: { id: 'pluie' } }]),
+    saisonDeFixture(SAISON_SECHE, { mois: 4, jour: 17 }, [{ min: 1, max: null, temps: { id: 'sec' } }]),
+    saisonDeFixture(SAISON_INONDEE, { mois: 10, jour: 17 }, [{ min: 1, max: null, temps: { id: 'pluie' } }]),
   ],
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; saisons: readonly SaisonDeMeteo[] };
 
@@ -179,6 +179,11 @@ export const saisonsDuCalendrierDeFixture = (entries: RangeesDeSaison, die?: Dic
     return saisonDeFixture(id, debut, entries, die, 'froide' in froid ? froid.froide : undefined);
   });
 
+/** La météo `meteo` au calendrier de fixture : ses saisons datées remplacées par celles qui tirent `entries` au dé `die`, ses tables
+ *  de lieu gardées. */
+export const meteoAuCalendrierDeFixture = (meteo: Catalogue['weather.json'], entries: RangeesDeSaison, die?: DiceSpec): Catalogue['weather.json'] =>
+  ({ ...meteo, saisons: [...saisonsDuCalendrierDeFixture(entries, die), ...meteo.saisons.filter((s) => !s.debut)] });
+
 /** Les douze mois d'un calendrier de fixture, de 30 jours chacun, sous lesquels se jugent les débuts de
  *  `CALENDRIER_DE_FIXTURE` (`jourDuCalendrierSchema`). */
 export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = Array.from({ length: 12 }, (_, i) => ({
@@ -189,7 +194,7 @@ export const MOIS_DE_FIXTURE: NonNullable<LivreDeTest['calendarMonths.json']> = 
  *  la saison d'une date se lit au calendrier de la fixture. */
 export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
-  return composer({ ...documents, 'weather.json': { ...cat['weather.json'], saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) } }, { regles: regles ?? {} });
+  return composer({ ...documents, 'weather.json': meteoAuCalendrierDeFixture(cat['weather.json'], [{ min: 1, max: null, temps: { id: 'beau' } }]) }, { regles: regles ?? {} });
 };
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe

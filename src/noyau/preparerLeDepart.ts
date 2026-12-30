@@ -65,7 +65,8 @@ import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
-import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
+import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, type MapRoute } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de

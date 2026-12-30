@@ -7,7 +7,7 @@ import { valeurLiee } from '../../engine/formule';
 import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import type { Formula } from '../../engine/ops/formules';
 import { MINUTES_PER_DAY } from '../../engine/clock';
-import { windAdjustedM } from '../../engine/seaWeather';
+import { windAdjustedM } from '../../engine/navigationAuVent';
 import { foulingEffects } from '../../engine/seaNavigation';
 import { hasCondition, poserLEtat, sourceDeLEtat } from '../../engine/conditions';
 import { findSeaHazard, findWhirlpool, penaliteDEmpetrement } from '../../engine/seaPerils';

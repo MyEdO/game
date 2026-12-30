@@ -2633,14 +2633,9 @@ export interface Combatant {
   tache?: { etat: string; rounds: number };
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
-  /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
-   *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
-   *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
-  envWeather?: import('./travelStages').Weather;
-  /** Précipitations du jour de mer sous lesquelles ce combattant agit (MDG 13 l.185, #1936) : posées à
-   *  l'ouverture d'un combat survenant pendant un voyage maritime. SEULE source du canal
-   *  `precipitationTestMods` en combat. Transitoire (non persistée hors combat). */
-  envPrecipitation?: string;
+  /** Le ciel que subit ce combattant (`meteoDuLieu`), posé à l'ouverture du combat (`estamperLeCiel`) : la source des lignes de météo
+   *  de ses Tests (`lignesDuCiel`). EDOC 08 l.82 ; MDG 13 l.185 */
+  ciel?: import('./ciel').Ciel;
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */
   engagedWith?: string[];

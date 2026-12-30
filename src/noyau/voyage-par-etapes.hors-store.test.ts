@@ -91,7 +91,7 @@ type ActiviteDeTest = NonNullable<LivreDeTest['activities.json']>[number];
  *  Rencontre, le retrait des Activités de voyage ou l'ajout de siennes, les effets de la Pluie à la place de son
  *  Exposition, les températures ajoutées. */
 interface Variante {
-  meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
+  meteos?: readonly { min: number; max: number | null; temps: { id: Weather } }[];
   consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
   activites?: readonly ActiviteDeTest[];
@@ -123,7 +123,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     'weather.json': {
       ...fond['weather.json'],
       saisons: [
-        ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, weather: { id: 'pluie' } }], { n: 1, sides: 100 }),
+        ...saisonsDuCalendrierDeFixture(variante.meteos ?? [{ min: 1, max: null, temps: { id: 'pluie' } }], { n: 1, sides: 100 }),
         ...LIVRE_DES_DEUX_SAISONS.saisons,
       ],
       conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? variante.pluie ?? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
@@ -207,7 +207,7 @@ function relever(): Jouee[] {
     const plan = garanti(g().travelPlan, kind, 'trajet en cours');
     const jour = garanti(plan.recap?.days[plan.recap.days.length - 1], kind, 'jour en cours');
     jouees.push({ kind: step.kind, jour: plan.log?.length ?? 0, kmFrom: jour.kmFrom, kmTo: jour.kmTo, etape: step.meta?.etape, mod: step.table?.mod ?? 0,
-      etapes: plan.etapes, tenues: (plan.stage?.results ?? []).map((r) => r.activityId), voyageur: structuredClone(g().party[0]), subi: meteoDuLieu(g()).subi });
+      etapes: plan.etapes, tenues: (plan.stage?.results ?? []).map((r) => r.activityId), voyageur: structuredClone(g().party[0]), subi: meteoDuLieu(g()).subi?.temps });
     return garanti(jeu[kind], kind, 'applier')(g, s, step, h, sctx);
   };
   avecLesTables({ appliers: { ...jeu, ...tableTotale(RELEVES, (kind) => espion(kind)) } });
@@ -297,7 +297,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
   });
 
   it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 08 l.50, l.90, l.141', () => {
-    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, weather: { id: 'pluie' } }, { min: 51, max: null, weather: { id: 'beau' } }] });
+    poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, temps: { id: 'pluie' } }, { min: 51, max: null, temps: { id: 'beau' } }] });
     banc.setState({ party: [{ ...hilda(), travelRole: { activityId: 'plein-air' } }] });
     setDesFixes(true);
     onTestFinished(resetDesFixes);
@@ -448,7 +448,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
       banc.setState({ gameTime: le(4, jour) });
       partir();
       const table = meteoOuverte();
-      expect([table.tableId, tableStepDef(table.tableId, get().catalogue)?.die]).toEqual([`stage-weather-${saison}`, { n: 1, sides: 10 }]);
+      expect([table.tableId, tableStepDef(table.tableId, get().catalogue)?.die]).toEqual([`ciel-temps-${saison}`, { n: 1, sides: 10 }]);
       poursuivreJusquALArrivee();
       expect(log.map((d) => d.weather?.id)).toEqual(log.map(() => meteo));
     });
@@ -486,7 +486,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
       saisonDeLEtape = get().travelPlan?.stage?.season;
     }
     expect(currentSeason(get().gameTime, get().catalogue), 'prémisse : l’Étape s’applique en été').toBe('ete');
-    expect([tiree, saisonDeLEtape]).toEqual(['stage-weather-printemps', 'printemps']);
+    expect([tiree, saisonDeLEtape]).toEqual(['ciel-temps-printemps', 'printemps']);
     const jouees = relever();
     poursuivreJusquALArrivee(rateLExposition);
     expect(compte(jouees, 'etapeExposition'), 'prémisse : un Test d’Exposition').toBe(1);
@@ -707,7 +707,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
   /** Une température qui fait tenter son Exposition à l'ouverture de l'Étape. */
   const moiteur = { id: MOITEUR, label: 'Moiteur de fixture', difficulty: 'intermediaire', exposure: 'chaleur', aLOuverture: true, source: SOURCE } as const;
   /** La Pluie à la première Étape, Beau ensuite. */
-  const METEOS: Variante['meteos'] = [{ min: 1, max: 50, weather: { id: 'pluie' } }, { min: 51, max: null, weather: { id: 'beau' } }];
+  const METEOS: Variante['meteos'] = [{ min: 1, max: 50, temps: { id: 'pluie' } }, { min: 51, max: null, temps: { id: 'beau' } }];
   /** Le dé de la Météo de chaque Étape, puis ceux que `rate` fait tomber à 100. */
   const pluieAuDepart = (...rate: string[]): PoseDe => (etape) =>
     (etape.kind === 'etape-meteo' ? (etape.table?.result ? undefined : Number(etape.meta?.etape) === 0 ? 10 : 80) : rate.includes(etape.kind) ? 100 : undefined);
@@ -823,7 +823,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
     + passiveMods(h, get().catalogue).filter((m) => m.kind === 'etat' && m.op.op === 'testMod').length;
   for (const [issue, rate, leve] of [['trouvé', ['etapeExposition'], true], ['manqué', ['etapeExposition', 'etapePosteEnBande'], false]] as const) {
     it(`l’abri ${issue} ${leve ? 'lève' : 'ne lève pas'} les pénalités de l’Exposition et du temps, jusqu’à la fin de l’Étape`, () => {
-      const jouees = sousLaPluie(2, { temperature: { id: MOITEUR }, physicalTestMod: -10 });
+      const jouees = sousLaPluie(2, { temperature: { id: MOITEUR }, mods: [{ physiques: true, mod: -10 }] });
       voyagerJusquALArrivee(pluieAuDepart(...rate));
       const poste = de(jouees, 'etapePosteEnBande')[0];
       const rencontre = de(jouees, 'rencontreDeVoyage')[0];

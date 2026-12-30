@@ -78,7 +78,7 @@ import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure'
 import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
 import { gabaritAppliqueSchema } from '../../data/schemas/grammaire/gabaritDeCreature';
-import { meteoImposeeSchema, meteoMarineSchema } from '../../data/schemas/grammaire/valeurs/meteo';
+import { axeDuCielSchema, cielEcritSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -1033,8 +1033,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   }));
   const placesSchema = z.array(z.strictObject({ sortes: z.array(z.string().refine((id) => !!entreeDe('sortesDAmbition', id, cat))).min(1), porteur: porteurPlace }));
   if (!parserSousCatalogue(z.array(z.strictObject({
-    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), temps: idDe('weatherCondition').optional(), meteo: meteoImposeeSchema.optional(), magique: z.literal(true).optional(),
-    avant: z.record(z.string(), z.string()).transform((axes) => Object.fromEntries(Object.entries(axes).map(([axe, id]) => [axe, { id }]))).pipe(meteoMarineSchema).optional(),
+    compagnie: z.string().min(1), label: z.string(), jusqua: z.number(), meteo: cielEcritSchema.optional(), magique: z.literal(true).optional(),
+    avant: z.record(z.string(), z.string()).transform((axes) => Object.fromEntries(Object.entries(axes).map(([axe, id]) => [axe, { id }]))).pipe(cielEcritSchema.refine((ciel) => axeDuCielSchema.options.every((axe) => (axe === 'temps') !== !!ciel[axe]))).optional(),
   })), data.meteosDuCiel, cat).success) return true;
   if (!abattusSchema.safeParse(data).success || !parserSousCatalogue(ambitionsSoldeesSchema, data.ambitionsSoldees, cat).success || !parserSousCatalogue(jaugesDeCampagneSchema, data.jauges, cat).success) return true;
   if (!parserSousCatalogue(prisesSchema, data.ambitionsPrises, cat).success || !placesSchema.safeParse(data.placesDAmbition).success) return true;

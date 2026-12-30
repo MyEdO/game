@@ -134,7 +134,10 @@ const CLES: Record<string, string> = {
   "calendarIntercalary": '97b338e5362dfa4e',
   "calendarWeekdays": 'd6999c398eb1da98',
   "calendarPhases": '06f42ede145518a6',
-  "weather": '8d0caf6fd088004a',
+  "weather": '15b1ab79bf407e8a',
+  "precipitations": '7ec365878940bd8f',
+  "vents": 'c36032d40e3c6576',
+  "visibilites": '7ec365878940bd8f',
   "weatherConditions": 'de6ae6078edd292d',
   "weatherTemperatures": 'c36032d40e3c6576',
   "raceAppearance": '42a66dc2ab19b49c',
@@ -198,7 +201,6 @@ const CLES: Record<string, string> = {
   "seaCargo": 'be7be9a901f0f010',
   "seaFastVoyage": '3f2728177225d7f2',
   "seaPerils": '379df048977ddf91',
-  "seaWeather": 'c36032d40e3c6576',
   "montures": 'de209928012422c0',
   "tavernGames": '632aa0a2a519310f',
   "obsessions": '06f42ede145518a6',
@@ -304,7 +306,10 @@ const FORME: Record<string, string> = {
   "calendarIntercalary": 'desc id label meta source sub',
   "calendarWeekdays": 'desc id label source',
   "calendarPhases": 'id label sub',
-  "weather": 'id label source sub',
+  "weather": 'id label sections source sub',
+  "precipitations": 'id label meta source',
+  "vents": 'id label meta sections source',
+  "visibilites": 'id label meta source',
   "weatherConditions": 'desc id label maison meta sections source',
   "weatherTemperatures": 'id label meta sections source',
   "raceAppearance": 'id label',
@@ -368,7 +373,6 @@ const FORME: Record<string, string> = {
   "seaCargo": 'id label sections source',
   "seaFastVoyage": 'desc id label sections source sub',
   "seaPerils": 'desc id label sections source',
-  "seaWeather": 'id label meta sections source',
   "montures": 'id label maison meta sections source',
   "tavernGames": 'desc id label meta source',
   "obsessions": 'id label sub',
@@ -422,7 +426,6 @@ const PARTIELS: string[] = [
   "sea-perils.json#0",
   "sea-perils.json#1",
   "sea-perils.json#2",
-  "sea-weather.json#2",
   "surincantation.json#0",
   "water-exposure.json#0",
 ];
@@ -450,8 +453,6 @@ const ORPHELINS: string[] = [
   // Les zones de mer, identifiées pour que le trajet désigne la sienne : même angle mort.
   "sea-navigation.json#0",
   "sea-navigation.json#2",
-  "sea-weather.json#0",
-  "sea-weather.json#1",
 ];
 
 /** Un fichier qui déclare sa catégorie (`CATEGORIE_CODEX_DU_FICHIER`) ne se compare qu'à elle : un id

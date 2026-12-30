@@ -11037,8 +11037,10 @@
    ],
    "flags": {},
    "desc": "Le champ de joute de l’arène, sous la pluie — duels montés et lances de cavalerie.",
-   "weather": {
-    "id": "pluie"
+   "meteo": {
+    "temps": {
+     "id": "pluie"
+    }
    },
    "rest": {},
    "startMessage": {
@@ -12375,8 +12377,10 @@
    ],
    "flags": {},
    "desc": "La fondrière au pied des murs — hommes-bêtes et loups y chassent dans la brume.",
-   "visibilite": {
-    "id": "brouillard"
+   "meteo": {
+    "visibilite": {
+     "id": "brouillard"
+    }
    },
    "rest": {},
    "startMessage": {
@@ -24870,8 +24874,10 @@
    ],
    "flags": {},
    "desc": "Une tourbière d’eau noire au sud de la Futaie — les pontons sont le seul chemin sûr. Enfin, « sûr »…",
-   "visibilite": {
-    "id": "brouillard"
+   "meteo": {
+    "visibilite": {
+     "id": "brouillard"
+    }
    },
    "startMessage": {
     "texte": "LA TOURBIÈRE NOIRE. Les pontons de planches serpentent sur l’eau morte. Ce qui traîne les voyageurs sous la surface a été FABRIQUÉ — et il régénère. Apportez du feu."

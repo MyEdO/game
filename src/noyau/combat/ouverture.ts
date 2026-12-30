@@ -18,7 +18,7 @@ import {
 import { applyShipPostes, autoFormCrews, poserLAltitude, renforcerLaPiece, translaterFormation, vehiculeDeBord } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
 import { mostArmedSide } from '../monde/shipBattery';
-import { gaterLaPoudreAuDebutDuCombat, piecesQuiTirent, stampEnvWeatherAtCombatStart, startleOnStormAtCombatStart } from './meteo';
+import { gaterLaPoudreAuDebutDuCombat, piecesQuiTirent, estamperLeCiel, startleOnStormAtCombatStart } from './meteo';
 import { headingToBear } from '../monde/fireArc';
 import { ev, evDuGeste, evLines, prolonger } from '../combatLog';
 import { distinguerLesHomonymes, nomDe } from '../../engine/nom';
@@ -154,7 +154,7 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),
   });
-  stampEnvWeatherAtCombatStart(get, set);
+  estamperLeCiel(get, set);
   gaterLaPoudreAuDebutDuCombat(get, set);
   if ((regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') !== 'off') tirerLesVents(get, set);
   tirerLeFlux(get, set);

@@ -280,7 +280,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
       skills: [{ id: 'survie-en-exterieur', advances: 5, characteristic: 'agilite' }] as never,
     });
     fresh([meneur, aide]);
-    set({ scene: { ...scene, weather: { id: 'neige' } } } as never);
+    set({ scene: { ...scene, meteo: { temps: { id: 'neige' } } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: 'offert' });
     const st = jetDe(steps.find((s) => s.kind === 'campement')!);
 
@@ -298,7 +298,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
       items: [{ ...itemFromTrappingById('tente', idsDeTest)!, uid: 't', enc: 2, equipped: false }] as never,
     });
     fresh([transi]);
-    set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
+    set({ scene: { ...scene, meteo: { temps: { id: 'blizzard' } } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: 'offert' });
     startCascade(get, set, { title: 'Nuit', purpose: 'night', steps });
     const expo = draineEtapes(get, 60, () => 1).filter((s) => s.kind === 'exposition-nocturne');

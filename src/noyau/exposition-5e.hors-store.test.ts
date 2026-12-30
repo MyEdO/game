@@ -70,7 +70,7 @@ describe('Exposition et privations au cœur 5e', () => {
     const h = heros();
     const compagnon = blesseDeTest(10, { id: 'a', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 40, intelligence: 70 } });
     const scene = emptyScene('scene-test', 10, 10);
-    scene.weather = { id: 'neige' };
+    scene.meteo = { temps: { id: 'neige' } };
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ scene, party: [compagnon, h], battle: null, gameTime: 22 * 60 });
     for (const rang of [1, 2, 3]) applyExposureFailure(h, rang, d10(deMax), 'froid', get().gameTime, cat, perteSansCritique(cat));

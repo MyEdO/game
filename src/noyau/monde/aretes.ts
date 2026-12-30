@@ -493,10 +493,10 @@ const clesRetenues = memoByRefDeps<Scene, { deLaScene: number; parRegard: Map<Re
  *  qu'à la scène (ses décors, `empreinteDesDecors`, ses tuiles effondrées et ses structures abattues, dont les couronnes tombent,
  *  `signatureDesFlags`, ses navires posés,
  *  `empreinteDesNavires`) et de son catalogue (`empreinteDuCatalogue`), poursuivie par celle de la météo du lieu
- *  `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, catalogue, temps et visibilité du lieu
+ *  `meteo` que le regard montre (`meteoDuRegard`). Retenue par scène, catalogue, temps, précipitations et visibilité du lieu
  *  (`memoByRefDeps`), chaque regard au premier appel. */
 function cleDuMonde(scene: Scene, meteo: MeteoDuLieu, regard: Regard, cat: Catalogue): string {
-  const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.visibilite], () => ({
+  const { deLaScene, parRegard } = clesRetenues(scene, [cat, meteo.temps, meteo.precipitations, meteo.visibilite], () => ({
     deLaScene: hash32(
       empreinteDesDecors(scene),
       signatureDesFlags(scene, PREFIXE_TUILE_EFFONDREE),
@@ -676,7 +676,7 @@ const plateauRetenu = memoByRefDeps<Scene, PlateauDeLaScene>();
  * lieu, cases du groupe et regard (`memoByRefDeps`).
  */
 export function plateauDeLaScene(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue = catalogueDuProcessus()): PlateauDeLaScene {
-  return plateauRetenu(scene, [cat, meteo.temps, meteo.visibilite, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, meteo, allies, regard, cat));
+  return plateauRetenu(scene, [cat, meteo.temps, meteo.precipitations, meteo.visibilite, regard, ...allies.flatMap((a) => [a.x, a.y, a.z])], () => plateauDuRegard(scene, meteo, allies, regard, cat));
 }
 
 function plateauDuRegard(scene: Scene, meteo: MeteoDuLieu, allies: readonly Pt[], regard: Regard, cat: Catalogue): PlateauDeLaScene {

@@ -10,7 +10,7 @@ import { cargoTotalEnc, spoilCargoByPct } from '../../engine/cargo';
 import { findTableEntry } from '../../engine/tables';
 import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import { dayIndex } from '../../engine/clock';
-import type { WindDirection } from '../../engine/seaWeather';
+import type { WindDirection } from '../../engine/navigationAuVent';
 import {
   orientationOutcome,
   coteDeLaDerive,

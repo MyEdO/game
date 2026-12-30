@@ -1,5 +1,6 @@
 /** Les runes naines jouées par les gestes du port, de la séance, de l'interlude, du regard et de l'exposition, sous chacun
  *  des deux cœurs. DPG 34 l.49-53, l.179-183, l.203-207, l.239-243, l.303-307 ; MDG 06 l.261 ; MyEdO/game#7464 */
+import type { Id } from '../data/schemas/grammaire/ref';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
@@ -160,13 +161,13 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const VAPEUR: BattleZone = { label: 'Vapeur' as never, tiles: [{ x: 3, y: 0 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true };
     const MAGIQUE: BattleZone = { ...VAPEUR, source: { kind: 'sort', id: 'voile-de-tenebres' } };
     const MUR: BattleZone = { ...MAGIQUE, vapeur: undefined, source: { kind: 'sort', id: 'edifice-erige' } };
-    const auCombat = (n: number, zone: BattleZone, visibilite?: string) => {
+    const auCombat = (n: number, zone: BattleZone, visibilite?: Id<'visibilite'>) => {
       const h = nain([objet('arc', [], 'arc'), objet('t', fois(n, CLAIR))], { pos: { x: 0, y: 0 }, loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
       const e = nain([], { id: 'e', kind: 'ennemi', groups: ['humain'], pos: { x: 6, y: 0 } });
       const banc = enJeu([h]);
       const order = ['h', 'e'];
       banc.setState({
-        mode: 'battle', scene: { ...emptyScene('forge', 20, 4), ...(visibilite ? { visibilite: { id: visibilite } } : {}) },
+        mode: 'battle', scene: { ...emptyScene('forge', 20, 4), ...(visibilite ? { meteo: { visibilite: { id: visibilite } } } : {}) },
         battle: { combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [zone, { ...VAPEUR, tiles: [{ x: 3, y: 3 }] }] } as unknown as BattleState,
       });
       poserBattleRng(deDeLaPartie(deFixe(50)));

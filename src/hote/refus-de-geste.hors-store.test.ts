@@ -79,7 +79,7 @@ function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: !blizzard,
   } as unknown as BattleState;
-  const scene: Scene = blizzard ? { ...testScene(), weather: { id: 'blizzard' } as Scene['weather'] } : testScene();
+  const scene: Scene = blizzard ? { ...testScene(), meteo: { temps: { id: 'blizzard' } } } : testScene();
   const banc = ouvrirLeBanc({ etat: { party: [h], battle, mode: 'battle', scene, net: initialNet() } });
   if (blizzard) banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
   return { banc, h, e, arbalete };

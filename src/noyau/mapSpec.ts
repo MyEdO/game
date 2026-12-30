@@ -220,8 +220,7 @@ export interface MapSpec {
   label: string;
   desc?: string;
   ambiance?: Scene['ambiance'];
-  weather?: Scene['weather'];
-  visibilite?: Scene['visibilite'];
+  meteo?: Scene['meteo'];
   integrite?: Scene['integrite'];
   /** Le relief et les sols tracés, tels que la Scène les porte. */
   courbesDeNiveau?: Scene['courbesDeNiveau'];
@@ -654,7 +653,7 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat:
 
 /** Les champs qu'une scène reprend tels quels du plan ; une liste vide ne s'écrit pas. */
 const CHAMPS_REPRIS = [
-  'label', 'desc', 'ambiance', 'weather', 'visibilite', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
+  'label', 'desc', 'ambiance', 'meteo', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
   'quais', 'pontons', 'rest', 'startMessage',
 ] as const satisfies readonly (keyof MapSpec & keyof Scene)[];
 

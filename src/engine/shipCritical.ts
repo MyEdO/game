@@ -13,6 +13,7 @@
  *    Critiques de PERSONNAGE (MDG 13 l.582) — aucune table dupliquée.
  * Les Critiques de Coque en plus (`hullCrits`) sont un dé DEMANDÉ : chacun est un Critique entier, ouvert à son tour.
  */
+import { sectionDuVent } from './navigationAuVent';
 import type { EntreeDuJournal } from './journal';
 import { hasCondition, poserLEtat, projeterLesEtats, purgerLesEtats, stacks, type PorteurDEtats } from './conditions';
 import { isPersistentCondition } from './persistence';
@@ -49,7 +50,7 @@ import {
 import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import { postesDeLaFamille } from './coque';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
-import type { WindEffectCell } from './seaWeather';
+import type { WindEffectCell } from './navigationAuVent';
 import {
   type ShipCritTable,
   type ShipCrewHit,
@@ -216,7 +217,7 @@ export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropuls
 /** La remorque de la coque `ship`, dont le vent `vent` encalmine la propulsion `propulsion` : une embarcation du bord la tire. MDG 13 l.299. PUR. */
 export function remorqueDuBord(ship: Combatant, { propulsion }: Pick<PropulsionEnVigueur, 'propulsion'>, vent: WindEffectCell | undefined, cat: Catalogue): RemorqueDuBord | undefined {
   if (!vent?.encalmine || propulsion.vent !== 'voiles') return undefined;
-  const { towEmbarcation: embarcation, towPropulsion: rames, towM: m, towManDR: manDR } = cat['sea-weather.json'].encalmine;
+  const { towEmbarcation: embarcation, towPropulsion: rames, towM: m, towManDR: manDR } = sectionDuVent(cat).encalmine;
   return shipHasNavalTrait(hullNavalTraits(ship, cat), embarcation.id)
     ? { m, manDR, competence: garanti(entreeDe('propulsions', rames.id, cat), rames.id, 'propulsion de la remorque').skill } : undefined;
 }

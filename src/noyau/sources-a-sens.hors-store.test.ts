@@ -5,6 +5,7 @@
  * (`jeterLAttaque`) ; le rejeu « sans cette ligne » est une seule primitive (`rejeuSansLaLigne`). CRB 024 l.50-54 ;
  * LDB 14 l.106, l.116
  */
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -154,13 +155,13 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
   it('au 4e, le tir dévié dans la mêlée garde les lignes de DR du tir d’origine (LDB 14 l.116)', () => {
     const cat = catalogueDeTest({
       ...livreDe(CAT_4E),
-      'sea-weather.json': { ...livreDe(CAT_4E)['sea-weather.json']!, visibilites: [{ id: 'voile-de-test', label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },
+      'weather.json': { ...livreDe(CAT_4E)['weather.json']!, visibilites: [{ id: idDeFixture('visibilite', 'voile-de-test'), label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },
     });
     const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [ARC_4E] });
     tireur.characteristics['capacite-de-tir'] = 55;
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
     const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
-    const scene = { ...emptyScene('scene-test'), visibilite: { id: 'voile-de-test' } };
+    const scene = { ...emptyScene('scene-test'), meteo: { visibilite: { id: idDeFixture('visibilite', 'voile-de-test') } } };
     const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });

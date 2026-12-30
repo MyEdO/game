@@ -13,7 +13,8 @@ import { compagnieParId } from './compagnies';
 import { garanti } from '../lib/garanti';
 import { tenantDe } from '../engine/factions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type WorldMap } from './worldMap';
+import { profilDeVoyageDeLaRoute, type WorldMap } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import {
