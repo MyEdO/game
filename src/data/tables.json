@@ -11375,13 +11375,14 @@
                       "entryId": "un-rival",
                       "entryCategory": "effectTableRows"
                     }
-                  }
+                  },
+                  "noSupport": true
                 },
                 "reussite": {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "heros",
+                    "on": "participants",
                     "ops": [
                       {
                         "op": "money",
@@ -11396,7 +11397,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "heros",
+                    "on": "participants",
                     "ops": [
                       {
                         "op": "money",
@@ -13142,7 +13143,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "recommandation",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "recommandation"
+                              },
+                              {
+                                "op": "testMod",
+                                "amount": 10,
+                                "characteristic": "sociabilite",
+                                "effet": "recommandation",
+                                "durationDays": 3
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.213 : l’histoire à partager ouvre les portes à qui la raconte, +10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 3,
@@ -13445,7 +13492,8 @@
                       "entryId": "mauvaise-influence-ldb",
                       "entryCategory": "effectTableRows"
                     }
-                  }
+                  },
+                  "noSupport": true
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -13458,7 +13506,7 @@
                       "kind": "effet",
                       "effet": {
                         "type": "ops",
-                        "on": "heros",
+                        "on": "participants",
                         "ops": [
                           {
                             "op": "corruptionExposure",
@@ -13644,7 +13692,58 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un sanctuaire sous un arbre ancien, des fleurs et une offrande de nourriture. Que faire ?",
+          "options": [
+            {
+              "id": "prier",
+              "label": "S’y recueillir",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "priere-au-sanctuaire"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "manger",
+              "label": "Manger l’offrande",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    },
+                    {
+                      "op": "sinMod",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.162 ne dit pas ce que vaut la halte : qui est voué à un dieu et s’y recueille perd un Point de Péché, comme à l’autel de SYL 09 l.75 ; l’offrande nourrit un héros, pour un Point de Péché. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -13746,7 +13845,52 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un prêtre de Morr mène un mort à sa tombe. Marcher une heure avec le cortège ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Marcher avec eux",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rumeur"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.164 : une heure de marche au pas du cortège, et ceux qui pleurent racontent le mort, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 4,
@@ -13767,7 +13911,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "CRB 076 l.165 : l’avis fraîchement cloué au poteau est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 5,
@@ -13877,7 +14034,132 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un totem d’hommes-bêtes se dresse au bord de la route, le sang encore frais. L’abattre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "L’abattre",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "niveau": "mineure",
+                          "nature": "physique"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-totem-d-hommes-betes",
+                          "entryId": "totem-d-hommes-betes",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "participants",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "recommandation",
+                            "sansEcheance": true,
+                            "effects": [
+                              {
+                                "trigger": "onFinDuVoyage",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": [
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "effet": "recommandation"
+                                          },
+                                          {
+                                            "op": "testMod",
+                                            "amount": 10,
+                                            "characteristic": "sociabilite",
+                                            "effet": "recommandation",
+                                            "durationDays": 3
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false,
+                            "bande": [
+                              {
+                                "id": "gor",
+                                "count": 1
+                              },
+                              {
+                                "id": "ungor",
+                                "count": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 3,
+                                    "plus": 1
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.168 : qui abat le totem subit une Influence corruptrice Mineure, et le sang encore frais dit ses bâtisseurs tout proches : un Test de Perception Intermédiaire (+0) pour les voir revenir, un gor et 1d3+1 ungors ; l’exploit vaut +10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -13898,7 +14180,80 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des soldats du Reikland au pas, et leur officier vous hurle de dégager la route. Que faire ?",
+          "options": [
+            {
+              "id": "tenir",
+              "label": "L’aborder sans céder",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "commandement"
+                  },
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "charme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-troupes-en-marche",
+                      "entryId": "troupes-en-marche",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "min": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "ceder",
+              "label": "Dégager la route"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.169 ne dit pas ce qu’il en coûte de rester : un Test de Commandement ou de Charme Intermédiaire (+0) délie la langue de l’officier, une rumeur ; l’échec vaut des coups de hampe, 1d10 Blessures. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -13919,7 +14274,99 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un corps criblé de flèches gît sur la route ; les autres voyageurs passent sans un regard. Le fouiller ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Le fouiller",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                "facteur": 12
+                              }
+                            }
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-cadavre-sur-la-route",
+                          "entryId": "cadavre-sur-la-route",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false,
+                            "bande": [
+                              {
+                                "id": "hors-la-loi-dslf",
+                                "count": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 3,
+                                    "plus": 3
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.170 ne dit ni ce que porte le mort ni qui l’a tué : 1d10 pistoles, et un Test de Perception Intermédiaire (+0) pour voir venir les archers, 1d3+3 hors-la-loi. Valeurs maison révisables."
       },
       {
         "min": 10,
@@ -13940,7 +14387,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un bûcher fume encore, un corps lié au poteau, une marque taillée au front. L’examiner ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "L’examiner",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "theologie"
+                  },
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "perception"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-bucher-de-la-route",
+                      "entryId": "bucher-de-la-route",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "spirituelle"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.171 : lire la marque de Sigmar et le crime qu’elle punit demande un Test de Savoir (Théologie) ou de Perception Intermédiaire (+0), une rumeur ; sinon, le spectacle est une Influence corruptrice Mineure. Valeurs maison révisables."
       }
     ]
   },
@@ -13989,7 +14503,50 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un arbre mort sort du fleuve, couvert de rubans et marqué du trident de Manann. Y laisser 1 pistole ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Faire l’offrande",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": 10,
+                      "skills": [
+                        {
+                          "id": "ramer"
+                        },
+                        {
+                          "id": "voile"
+                        }
+                      ],
+                      "durationDays": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.189 ne dit pas ce que vaut l’offrande : 1 pistole, la pièce que Manann réclame, avec un poisson, à chacun de ses sanctuaires (CRB 052 l.36), pour +10 aux Tests de Ramer et de Voile du groupe, un jour. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -14011,7 +14568,101 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un bac trop chargé traverse devant vous, une chèvre contre un prêtre. Prendre à bord ceux qui débordent ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les prendre",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "intermediaire",
+                      "ou": [
+                        {
+                          "skill": {
+                            "id": "marchandage"
+                          }
+                        }
+                      ],
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-bac-de-la-riviere",
+                          "entryId": "bac-de-la-riviere",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "groupe",
+                            "ops": [
+                              {
+                                "op": "money",
+                                "montant": {
+                                  "brass": 60
+                                },
+                                "groupe": true
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "rumeur"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.190 : la traversée coûte une heure ; un Test de Charme ou de Marchandage Intermédiaire (+0) la fait payer 5 pistoles, et les passagers parlent, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 3,
@@ -14033,7 +14684,80 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une barque vide dérive, du sang sur le bord, une corde tendue vers le fond. La remonter ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Tirer la corde",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-barque-du-mort",
+                      "entryId": "barque-du-mort",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": {
+                            "times": {
+                              "of": {
+                                "dice": {
+                                  "n": 2,
+                                  "sides": 10
+                                }
+                              },
+                              "facteur": 12
+                            }
+                          }
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "spirituelle"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.191 ne dit pas ce qu’il y a au bout de la corde : un noyé, sa bourse de 2d10 pistoles, et un Test de Calme Intermédiaire (+0) pour la lui prendre, sinon une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 4,
@@ -14055,7 +14779,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-prise-du-pecheur",
+                "entryId": "prise-du-pecheur",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.192 : faire dire au pêcheur ce qu’il a rejeté demande un Test de Ragot Intermédiaire (+0), une rumeur. Valeurs maison révisables."
       },
       {
         "min": 5,
@@ -14106,7 +14864,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une barge à l’ancre, volets clos, ceinte d’une corde blanche. Monter à bord malgré Shallya ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Monter à bord",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": 240
+                      },
+                      "groupe": true
+                    },
+                    {
+                      "op": "exposeDisease",
+                      "disease": {
+                        "id": "courante-galopante"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.194 ne nomme ni la maladie ni ce qui reste à bord : 1 couronne, et tout le groupe exposé à la Courante galopante. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -14128,7 +14923,78 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un tonneau roule par-dessus bord, sous les vivats d’un équipage ivre. Plonger pour le repêcher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Plonger",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "natation"
+                  },
+                  "difficulty": "accessible",
+                  "noSupport": true,
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "athletisme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-fete-au-fil-de-l-eau",
+                      "entryId": "fete-au-fil-de-l-eau",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "objet": {
+                          "id": "biere-tonnelet"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.195 : le tonneau est un tonnelet de bière, à gagner d’un Test de Natation ou d’Athlétisme Accessible (+20), dont l’échec exténue le nageur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -14150,7 +15016,99 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des tentes lacérées, des affaires éparses, personne en vie. Accoster et fouiller le camp ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Fouiller le camp",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 2,
+                                    "sides": 10
+                                  }
+                                },
+                                "facteur": 12
+                              }
+                            }
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-camp-abandonne",
+                          "entryId": "camp-abandonne",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": true,
+                            "bande": [
+                              {
+                                "id": "gobelin",
+                                "count": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 3,
+                                    "plus": 3
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.196 ne dit ni ce qui reste ni qui a lacéré les tentes : 2d10 pistoles, et 1d3+3 gobelins, à repérer d’un Test de Perception Intermédiaire (+0), sinon ils surprennent le groupe. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -14172,7 +15130,51 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "accessible",
+            "noSupport": true,
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-tir-de-semonce",
+                "entryId": "tir-de-semonce",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "participants",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "CRB 076 l.197 laisse ouvert qui tire, et pourquoi : la première flèche avertit ; qui rate son Test de Perception Accessible (+20) reste à découvert sous la flèche suivante, 1d10 Blessures. Valeurs maison révisables."
       },
       {
         "min": 10,
@@ -14194,7 +15196,68 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "lotsIllicites"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-gibets-de-la-rive",
+                  "entryId": "gibets-de-la-rive",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rumeur"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "lotsIllicites",
+                    "devenir": "saisis"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "CRB 076 l.198 : l’écriteau dit qui l’on pend et pourquoi, une rumeur ; un groupe qui passe de la contrebande doit d’abord garder contenance sous l’œil de ceux qui ont dressé les potences, un Test de Calme Accessible (+20), ou la voir saisie. Valeurs maison révisables."
       }
     ]
   },
@@ -14352,7 +15415,78 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyageurs-la-loi",
+                "entryId": "voyageurs-la-loi",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard",
+                      "heures": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "lotsIllicites"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "lotsIllicites",
+                        "devenir": "saisis"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            ]
+          }
+        },
+        "maison": "CRB 076 l.206 : un Test de Charme Accessible (+20) met la patrouille en confiance, une rumeur ; sinon elle interroge et fouille le groupe, une heure de perdue, et saisit ce qu’il passe d’illicite. Valeurs maison révisables."
       },
       {
         "min": 4,
@@ -14374,7 +15508,83 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des voyageurs, la capuche rabattue sur le visage, la main sur la garde. Leur adresser la parole ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les aborder",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intimidation"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "charme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-voyageurs-individus-louches",
+                      "entryId": "voyageurs-individus-louches",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "hors-la-loi-dslf",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.207 : les aborder demande un Test d’Intimidation ou de Charme Intermédiaire (+0), pour une rumeur ; l’échec les fait dégainer, 1d3+1 hors-la-loi. Valeurs maison révisables."
       },
       {
         "min": 5,
@@ -14634,7 +15844,47 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "race",
+                "id": "haut-elfe"
+              },
+              {
+                "kind": "race",
+                "id": "elfe-sylvain"
+              },
+              {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "or",
+                  "standing": 1
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.212 : un groupe digne de leur intérêt compte un Elfe ou un voyageur d’Échelon Or ; la conversation vaut une rumeur. Valeurs maison révisables."
       },
       {
         "min": 10,
@@ -14656,7 +15906,113 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un diestro d’Estalie cherche une lame digne de la sienne. Relever le défi ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Relever le défi",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "corps-a-corps",
+                    "spec": "base"
+                  },
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-voyageurs-de-contrees-lointaines",
+                      "entryId": "voyageurs-de-contrees-lointaines",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 60
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "recommandation",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onFinDuVoyage",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "recommandation"
+                                      },
+                                      {
+                                        "op": "testMod",
+                                        "amount": 10,
+                                        "characteristic": "sociabilite",
+                                        "effet": "recommandation",
+                                        "durationDays": 3
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true,
+                        "min": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.213 : des quatre voyageurs du livre, le diestro, nommé en premier ; le duel tient en un Test de Corps à corps (Base) Intermédiaire (+0) ; le vainqueur gagne 5 pistoles d’enjeu et +10 aux Tests de Sociabilité, trois jours dès l’arrivée, le vaincu reçoit 1d10 Blessures. Valeurs maison révisables."
       }
     ]
   },
@@ -53096,7 +54452,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un loup mort, la gorge arrachée. Suivre la piste de ce qui l’a tué ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Suivre la piste",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "pistage"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "survie-en-exterieur"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-carcasse",
+                      "entryId": "sylvanie-carcasse",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 09 l.67 ne dit pas ce qui a tué le loup : un Test de Pistage ou de Survie en extérieur Intermédiaire (+0) l’apprend, une rumeur ; l’échec épuise le groupe en vain, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -53262,58 +54685,56 @@
               "id": "oui",
               "label": "Oui",
               "flow": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "giveTrapping",
-                          "objet": {
-                            "id": "malepierre-brute"
-                          }
-                        }
-                      ]
-                    }
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
                   },
-                  {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "resistance"
-                      },
-                      "difficulty": "intermediaire",
-                      "stake": {
-                        "key": {
-                          "dataset": "voyage",
-                          "kind": "etape-rencontre-sylvanie-terre-corrompue",
-                          "entryId": "sylvanie-terre-corrompue",
-                          "entryCategory": "effectTableRows"
-                        }
-                      }
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "heros",
-                        "ops": [
-                          {
-                            "op": "corruption",
-                            "amount": 1
-                          }
-                        ]
-                      }
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-terre-corrompue",
+                      "entryId": "sylvanie-terre-corrompue",
+                      "entryCategory": "effectTableRows"
                     }
                   }
-                ]
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "objet": {
+                          "id": "malepierre-brute"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "giveTrapping",
+                        "objet": {
+                          "id": "malepierre-brute"
+                        }
+                      },
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
@@ -53343,7 +54764,51 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-carrosse",
+                "entryId": "sylvanie-carrosse",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "min": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 09 l.72 : le carrosse et ses six chevaliers ne s’arrêtent pas ; qui rate son Test d’Esquive Accessible (+20) est renversé, 1d10 Blessures. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -53365,7 +54830,42 @@
           ]
         },
         "ops": [],
-        "maison": "Le Test de Savoir (Sylvanie) ne révèle que le sens du rite, que la description donne déjà : aucun jet."
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "sylvanie"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-funerailles",
+                "entryId": "sylvanie-funerailles",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "SYL 09 l.73 ne chiffre pas la Difficulté du Test de Savoir (Sylvanie) : Intermédiaire (+0) ; qui comprend le rite sait ce que ces villageois redoutent, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -53386,7 +54886,55 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Six pèlerins en lourdes robes vous évitent, l’encensoir à la main. Les rassurer ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les rassurer",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "complexe",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-pelerins",
+                      "entryId": "sylvanie-pelerins",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 09 l.74 : ces mutants craignent tout le monde ; un Test de Charme Complexe (-10) leur fait dire ce qui les attire à Drakenhof, une rumeur. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -53444,7 +54992,81 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des affamés couverts de plaies sortent des bois et mendient. Leur donner 1 pistole ?",
+          "options": [
+            {
+              "id": "donner",
+              "label": "Leur donner 1 pistole",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              }
+            },
+            {
+              "id": "refuser",
+              "label": "Les écarter",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intimidation"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "charme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-la-charite",
+                      "entryId": "sylvanie-la-charite",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "jeune-goule",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "SYL 09 l.76 : une pistole les renvoie ; les écarter demande un Test d’Intimidation ou de Charme Intermédiaire (+0), sinon la faim l’emporte, et 1d3+1 d’entre eux, déjà goules, attaquent. Valeurs maison révisables."
       }
     ]
   },
@@ -53568,6 +55190,164 @@
             ]
           }
         }
+      }
+    ]
+  },
+  {
+    "id": "priere-au-sanctuaire",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Prière au sanctuaire",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.162"
+    },
+    "entries": [
+      {
+        "id": "priere-de-qui-est-voue",
+        "min": 1,
+        "max": 1,
+        "label": "Prière de qui est voué à un dieu",
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "roads-rivers",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Encounter",
+              "sum": "a96d9f984082fdbb"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "beni"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "invocation"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "sinMod",
+                  "amount": -1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "restes-pris-dans-les-herbes",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Restes pris dans les herbes",
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.144"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "restes-qui-se-relevent",
+        "min": 1,
+        "max": 1,
+        "label": "Les morts se relèvent",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "f4eaf6899d9c6968"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "zombie",
+                    "count": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "restes-inertes",
+        "min": 2,
+        "max": 10,
+        "label": "Les morts ne bougent pas",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "f4eaf6899d9c6968"
+            }
+          ]
+        },
+        "ops": []
       }
     ]
   },
@@ -53821,7 +55601,27 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "pieuvre-des-tourbieres",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "SYL 09 l.141 laisse le choix du monstre : la pieuvre des tourbières, que le livre nomme en premier. Valeur maison révisable."
       },
       {
         "min": 7,
@@ -53842,7 +55642,61 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "difficulty": "intermediaire",
+            "ou": [
+              {
+                "skill": {
+                  "id": "intimidation"
+                }
+              }
+            ],
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-querelle-de-bateliers",
+                "entryId": "sylvanie-querelle-de-bateliers",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false,
+                  "bande": [
+                    {
+                      "id": "batelier",
+                      "count": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 3,
+                          "plus": 3
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 09 l.142 : convaincre deux équipages méfiants demande un Test de Charme ou d’Intimidation Intermédiaire (+0) ; l’échec confirme l’embuscade qu’ils redoutaient, et 1d3+3 bateliers attaquent. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -53938,46 +55792,65 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "choix",
-          "invite": "Fouiller les restes pris dans les herbes ?",
-          "options": [
+          "kind": "sequence",
+          "etapes": [
             {
-              "id": "oui",
-              "label": "Oui",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "groupe",
-                  "ops": [
-                    {
-                      "op": "money",
-                      "montant": {
-                        "brass": {
-                          "times": {
-                            "of": {
-                              "dice": {
-                                "n": 4,
-                                "sides": 10
+              "kind": "choix",
+              "invite": "Fouiller les restes pris dans les herbes ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 4,
+                                    "sides": 10
+                                  }
+                                },
+                                "facteur": 240
                               }
-                            },
-                            "facteur": 240
-                          }
+                            }
+                          },
+                          "groupe": true
                         }
-                      },
-                      "groupe": true
+                      ]
                     }
-                  ]
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
                 }
-              }
+              ]
             },
             {
-              "id": "non",
-              "label": "Non"
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "restes-pris-dans-les-herbes"
+                    }
+                  }
+                ]
+              }
             }
           ]
-        },
-        "maison": "Le livre fait monter 1d10 zombies à bord une fois sur dix : aucune rencontre de rivière du jeu n’ouvre encore de combat à bord."
+        }
       },
       {
         "min": 10,
@@ -54018,7 +55891,8 @@
                       "entryId": "sylvanie-lumiere-des-profondeurs",
                       "entryCategory": "effectTableRows"
                     }
-                  }
+                  },
+                  "noSupport": true
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -54031,7 +55905,7 @@
                       "kind": "effet",
                       "effet": {
                         "type": "ops",
-                        "on": "heros",
+                        "on": "participants",
                         "ops": [
                           {
                             "op": "condition",
@@ -54053,7 +55927,7 @@
                       "kind": "effet",
                       "effet": {
                         "type": "ops",
-                        "on": "heros",
+                        "on": "participants",
                         "ops": [
                           {
                             "op": "noyade",
@@ -54119,7 +55993,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une voix implore de l’aide derrière la pierre gravée d’un tumulus. Déplacer la pierre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Déplacer la pierre",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": 480
+                      }
+                    },
+                    {
+                      "op": "corruptionExposure",
+                      "niveau": "moderee",
+                      "nature": "spirituelle"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 10 l.31 ne chiffre pas le pendentif d’or : 2 couronnes, le prix d’ornements d’or de tombeau (DSLF 114 l.68), et une Influence corruptrice Modérée pour qui dépouille le mort. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -54140,7 +56049,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un ancien cercle de menhirs se dresse à l’écart du chemin. S’en approcher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "S’en approcher",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "savoir",
+                    "spec": "magie"
+                  },
+                  "difficulty": "intermediaire",
+                  "noSupport": true,
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "intuition"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-pierres-levees",
+                      "entryId": "sylvanie-pierres-levees",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "participants",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "spirituelle"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 10 l.32 : comprendre ce dont la terre se souvient demande un Test de Savoir (Magie) ou d’Intuition Intermédiaire (+0), une rumeur ; qui n’y comprend rien subit une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 3,
@@ -54161,7 +56137,80 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une vieille fortification offrirait un camp facile à défendre. Y camper ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "La fouiller et y camper",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-fortification-en-ruine",
+                      "entryId": "sylvanie-fortification-en-ruine",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true,
+                        "bande": [
+                          {
+                            "id": "hors-la-loi-dslf",
+                            "count": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 3,
+                                "plus": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 10 l.33 : la fouille demande un Test de Perception Intermédiaire (+0) ; un camp sûr ôte un État Exténué à chacun, un camp mal fouillé livre le groupe à 1d3+3 hors-la-loi qui s’y cachaient. Valeurs maison révisables."
       },
       {
         "min": 4,
@@ -54230,7 +56279,54 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-betes-sombres",
+                "entryId": "sylvanie-betes-sombres",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false,
+                  "bande": [
+                    {
+                      "id": "loup",
+                      "count": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 3,
+                          "plus": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 10 l.35 ne nomme pas les bêtes et leur laisse le choix d’attaquer : des loups, 1d3+1, si un Test de Survie en extérieur Intermédiaire (+0) ne les tient pas à distance. Valeurs maison révisables."
       },
       {
         "min": 6,
@@ -54273,7 +56369,8 @@
                       "entryId": "sylvanie-le-gibet",
                       "entryCategory": "effectTableRows"
                     }
-                  }
+                  },
+                  "noSupport": true
                 },
                 "reussite": {
                   "kind": "sequence",
@@ -54283,7 +56380,7 @@
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
-                    "on": "heros",
+                    "on": "participants",
                     "ops": [
                       {
                         "op": "contractDisease",
@@ -54323,7 +56420,71 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un enfant sanglote dans le noir de la forêt, juste hors de vue. Aller à lui ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Suivre les sanglots",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intuition"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-perdu-dans-le-noir",
+                      "entryId": "sylvanie-perdu-dans-le-noir",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "jourDeRetard",
+                        "heures": 1
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "banshee",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 10 l.37 offre deux issues, le temps perdu ou une rencontre : un Test d’Intuition Intermédiaire (+0) flaire le piège au bout d’une heure ; sinon la voix est celle d’une banshee. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -54344,7 +56505,58 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des effigies de bois pendent à un arbre squelettique. Les regarder de près ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les regarder de près",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-effigies-maudites",
+                      "entryId": "sylvanie-effigies-maudites",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "spirituelle"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 10 l.38 : reconnaître son propre visage tordu de douleur demande à chacun un Test de Calme Intermédiaire (+0), sinon une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -54365,7 +56577,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-source-souillee",
+                "entryId": "sylvanie-source-souillee",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "niveau": "mineure",
+                  "nature": "physique"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 10 l.39 : l’air que souille ce liquide noir demande à chacun un Test de Résistance Accessible (+20), sinon une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 10,
@@ -54386,7 +56635,49 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-formes-dans-la-brume",
+                "entryId": "sylvanie-formes-dans-la-brume",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "jourDeRetard",
+                  "heures": 2
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 10 l.40 ne dit pas comment rester groupés : un Test d’Orientation Intermédiaire (+0) ; sinon chacun suit une ombre, et se retrouver coûte deux heures et un État Exténué chacun. Valeurs maison révisables."
       }
     ]
   },
@@ -54434,7 +56725,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un coffre enlisé, tombé d’un carrosse, empeste la mort. L’ouvrir ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "L’ouvrir",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 2,
+                                "sides": 10
+                              }
+                            },
+                            "facteur": 12
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "exposeDisease",
+                      "disease": {
+                        "id": "courante-galopante"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 11 l.35 ne dit ni ce que contient le coffre ni ce que vaut son odeur : 2d10 pistoles, et qui l’ouvre s’expose à la Courante galopante. Valeurs maison révisables."
       },
       {
         "min": 2,
@@ -54553,7 +56890,52 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une douzaine de squelettes tendent les bras hors de la boue. Les dépouiller ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Les dépouiller",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "facteur": 12
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "op": "corruptionExposure",
+                      "niveau": "mineure",
+                      "nature": "spirituelle"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 11 l.38 : ils restent immobiles, et leurs bourses gardent 1d10 pistoles ; les voler est une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 5,
@@ -54647,7 +57029,44 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-les-morts-tombes",
+                "entryId": "sylvanie-les-morts-tombes",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "niveau": "mineure",
+                  "nature": "spirituelle"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "SYL 11 l.40 : soutenir le regard du fantôme demande à chacun un Test de Calme Accessible (+20), sinon une Influence corruptrice Mineure. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -54782,7 +57201,48 @@
           ]
         },
         "ops": [],
-        "maison": "Le Test d’Orientation du livre indique un lieu voisin : la carte du groupe les montre déjà."
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "orientation"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "unSuffit",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-tout-passe",
+                "entryId": "sylvanie-tout-passe",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "nourrir"
+                },
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "SYL 11 l.43 : le lieu habité que la statue indique accueille le groupe pour la nuit, un repas et un État Exténué de moins pour chacun. Valeur maison révisable."
       },
       {
         "min": 10,
@@ -54803,7 +57263,62 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un homme en noir, la corde au cou, prie au bout du chemin pavé. L’interrompre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Lui demander le chemin",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "nourrir"
+                        },
+                        {
+                          "op": "removeCondition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "priere-au-sanctuaire"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Passer son chemin"
+            }
+          ]
+        },
+        "maison": "SYL 11 l.44 : le prêtre de Bylorak indique le village voisin, un repas et un État Exténué de moins pour chacun ; qui est voué à un dieu et fait la paix avec celui des marais au sanctuaire y perd un Point de Péché, comme à l’autel de SYL 09 l.75. Valeurs maison révisables."
       }
     ]
   },
