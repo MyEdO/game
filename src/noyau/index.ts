@@ -780,6 +780,7 @@ export {
   secretAuteur,
   verrousAuteur,
   type Verrou,
+  type WallSeg,
   setDoorOpen,
   setStructureDown,
   startOf,

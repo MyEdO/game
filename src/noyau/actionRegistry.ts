@@ -466,7 +466,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDuGesteOffert` de la source que sa case désigne, que lit aussi `jouerLeGesteOffert`. MSRC 04 l.211 */
-  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
+  'geste-offert-ouvert': (ctx) => verdict(refusDuGesteOffert(ctx.active, gestesAuGreDe(ctx, ctx.active, catalogueDu(ctx)), ctx.args?.gesteOffertId, ctx.gameTime, catalogueDu(ctx), ctx.battle.round) ?? null),
   /** Le secours que sa case désigne (`secoursALaCoque`) : l'Action du marin, par son tour ou par son engagement du Round
    *  (`crewActed`), l'État sans verrou et la Compétence de son Test, ou celle de l'ouvrage du Critique. LDB 09 l.30 ; MDG 13 l.690 ; MDG 14 l.53 */
   'secours-ouvert': (ctx) => {
@@ -863,7 +863,7 @@ const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDe
 interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
+  gestesAuGreDe(ctx, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
     .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx), ctx.gameTime).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des

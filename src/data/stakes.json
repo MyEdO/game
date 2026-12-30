@@ -6930,5 +6930,22 @@
       "page": 121,
       "note": "DSLF 114 l.63-76"
     }
+  },
+  {
+    "id": "reparation-de-structure",
+    "type": "stakes",
+    "label": "Réparer une Structure",
+    "cascade": "flux",
+    "template": "Réussite : la Structure regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-structure",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 122,
+      "note": "AA 10 l.132"
+    }
   }
 ]

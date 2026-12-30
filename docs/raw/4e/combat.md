@@ -6410,6 +6410,7 @@ Infliger un Critique à une Structure est bien plus difficile que contre un Pers
 - **Hors combat (permanent)** : Test de **Métier (Charpentier) Accessible (+20)** (bois) ou **Métier (Maçon) Accessible (+20)** (pierre). Chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. `AA 10 l.132`
 - **En plein combat (réparation de fortune)** : Test **étendu** de **Métier (Charpentier) Très Difficile (−30)** (bois) ou **Métier (Maçon) Très Difficile (−30)** (pierre), requérant **20 DR** ; restaure **1d10 Blessures** à l'achèvement. `AA 10 l.133-134`
 - La Compétence **Guérison n'a aucun effet** sur une Structure ; le MJ peut autoriser l'usage créatif de certains Sorts/Miracles à effet bénéfique. `AA 10 l.134`
+- **Lectures maison** (révisables, #1595) : un échec au calme prend les mêmes heures, sans rien rendre ; la herse, « une grille de fer » (`AA 10 l.70`), revient au Métier (Forgeron), le terrassement (`AA 10 l.92`) au Métier (Maçon). Une Structure effondrée ne se répare pas : elle n'est plus là (`AA 10 l.127`). Au combat, chacun de ceux qui se tiennent à son pied ajoute son DR au même total.
 
 ### 2. Les Armes de Siège
 

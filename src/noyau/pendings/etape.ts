@@ -286,6 +286,9 @@ export interface CascadeStepMeta {
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
+  /** La Structure que répare l'étape, par l'id de son arête ; `reussie` : son Test l'est. AA 10 l.132 */
+  structureAReparer?: string;
+  reussie?: true;
   /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.690 */
   duJour?: true;
   /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.668-690 */

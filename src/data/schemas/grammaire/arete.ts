@@ -80,6 +80,9 @@ export const wallSegSchema = nommerChamps(z.strictObject({
    *  qu'elle tient, l'arête bloque passage+vue comme un mur plein ; une fois ABATTUE (`structureIsDown`),
    *  l'arête devient une BRÈCHE franchissable et transparente. */
   structure: idDe('structure', undefined, { nue: true }).optional(),
+  /** Blessures que la Structure a perdues, au départ ou au dernier combat (`structuresDressees`), jusqu'à sa réparation. Exige
+   *  `structure`. AA 10 l.131-134 */
+  blessuresPerdues: z.number().int().positive().optional(),
   /** Apparence de rendu (`structureAppearance.json`) indépendante de `structure`. N'affecte ni
    *  résistance, ni couvert, ni collision : absent = apparence dérivée de la structure/façade. */
   appearance: z.string().optional(),
@@ -117,13 +120,14 @@ export const wallSegSchema = nommerChamps(z.strictObject({
   if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'arête franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque arête franchissable porte la sienne' });
   if (w.allege !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'hauteur d’allège (`allege`) sans `crossable: true` — seule une arête franchissable s’enjambe' });
   if (w.suspendu !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['suspendu'], message: 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une arête franchissable' });
+  if (w.blessuresPerdues !== undefined && !w.structure) ctx.addIssue({ code: 'custom', path: ['blessuresPerdues'], message: 'Blessures perdues (`blessuresPerdues`) sans `structure` : seule une Structure en compte' });
   if (w.window && w.door) ctx.addIssue({ code: 'custom', path: ['window'], message: 'fenêtre (`window`) sur une porte (`door: true`) — une arête est porte OU croisée' });
   if (w.side === '\\' || w.side === '/') {
     for (const k of MUET_SUR_OBLIQUE) {
       if (w[k]) ctx.addIssue({ code: 'custom', path: [k], message: `cloison oblique (\`${w.side}\`) avec \`${k}\` — une arête oblique est purement visuelle, déplacement, vision et grimpe restent cardinaux` });
     }
   }
-}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, verrous: { label: "verrous" }, climb: { label: "escalade" } });
+}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, blessuresPerdues: { label: "Blessures perdues" }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, verrous: { label: "verrous" }, climb: { label: "escalade" } });
 
 /**
  * UNE arête, UN segment — verrou AU PARSE (#1624). L'index d'arêtes (`noyau/monde/wallIndex.ts`) est la

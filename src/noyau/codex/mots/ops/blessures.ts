@@ -43,6 +43,7 @@ export const MOTS_DES_BLESSURES = {
   },
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
+    if (o.ouvrage) return t('codex.op.soin.ouvrage', { n });
     return (o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),

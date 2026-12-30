@@ -1123,6 +1123,18 @@ export function setStructureDown<S extends Pick<Scene, 'walls' | 'flags'>>(scene
   return { ...scene, flags: { ...scene.flags, [structureDownKey(x, y, side, z)]: down } };
 }
 
+/** `scene` où chaque Structure de `releve` a perdu ses `perdues` Blessures ; 0 : elle est intacte. AA 10 l.131-134. PUR. */
+export function usurerLesStructures<S extends Pick<Scene, 'walls'>>(scene: S, releve: readonly { arete: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>; perdues: number }[]): S {
+  const usure = new Map(releve.flatMap(({ arete: { x, y, side, z = 0 }, perdues }) => {
+    const seg = structureAt(scene, x, y, side, z);
+    return seg && (seg.blessuresPerdues ?? 0) !== perdues ? [[seg, perdues] as const] : [];
+  }));
+  return usure.size ? { ...scene, walls: scene.walls?.map((w) => {
+    const perdues = usure.get(w), { blessuresPerdues: _avant, ...intacte } = w;
+    return perdues === undefined ? w : perdues > 0 ? { ...intacte, blessuresPerdues: perdues } : intacte;
+  }) } : scene;
+}
+
 export const PREFIXE_TUILE_EFFONDREE = '__tile_down_';
 
 /** Clé de flag d'effondrement d'une TUILE d'étage (`scene.flags`) — présent & `true` = la passerelle de

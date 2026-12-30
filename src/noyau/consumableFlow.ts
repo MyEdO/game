@@ -18,7 +18,8 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { usageCapricieux } from '../engine/defautDeRune';
 import { depenserLaChance } from './corruptionFlow';
 import { revelerLesDefauts } from './defautsDeRune';
-import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
+import { effectRef, type Combatant, type ItemInstance, type EffectSource } from '../engine/types';
+import { memeSource } from '../engine/suspension';
 import {
   flowDUsage,
   dureeDeLUsage,
@@ -253,14 +254,15 @@ function jouerSurSonPorteur(
 }
 
 /** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur `cible` quand le geste en vise une, sur la coque qui l'offre à son équipage,
- *  sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
+ *  sur la Structure à réparer, sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
  *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt ;
  *  l'être qu'il inspecte se consigne pour l'heure (`consignerLInspection`) ;
- *  un geste à cumul ajoute son DR au total de l'effet, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
- *  aura se joue au nom de qui la tient (`de`). VDM 06 l.391 ; MSRC 04 l.211 ; ZI 13 l.971 ; VDM 10 l.397 ; RM 48 l.83 */
-export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
+ *  un geste à cumul ajoute son DR au total de l'effet, que la Structure qui l'offre garde, et passe ses minutes à l'horloge ; celui d'une zone ou d'une
+ *  aura se joue au nom de qui la tient (`de`). VDM 06 l.391 ; MSRC 04 l.211 ; ZI 13 l.971 ; VDM 10 l.397 ; RM 48 l.83 ; AA 10 l.134 */
+export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { ref, effet, de, coque }: GesteOffertPorte, cible: Combatant | undefined): void {
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();
+  if (coque && cumul && !coque.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (coque.activeEffects ??= []).push(structuredClone(effet));
   if (effet.gesteOffert.viseUnEtre && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
   const tenant = de === undefined ? undefined : actorIn(get(), de);
   const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);

@@ -133,11 +133,11 @@ export const OPS_DE_LA_DUREE = {
   manoeuvreOfferte: (o, { target, ctx, source }) => {
     poserUnPorteur(target, { manoeuvreOfferte: { manoeuvre: o.manoeuvre.id, flow: o.flow }, ...(source ? { source } : {}) }, ctx);
   },
-  fermerLeGesteOffert: (_o, { target, ctx, cat }) => {
+  fermerLeGesteOffert: (_o, { target, ctx, cat, sortie }) => {
     const duree = durationFromCtx(ctx);
     const ref = effectRef(ctx);
     if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until, cat);
-    if (ref && ctx.issue) cumulerLeGesteOffert(target, ref, ctx.issue, cat);
+    if (ref && ctx.issue) sortie.push(...cumulerLeGesteOffert(target, ref, ctx.issue, cat));
   },
   effetsDeclenches: (o, { target, ctx, cat, sujets, source, sortie, objetSeulEnJeu }) => {
     const modele = o.commeLEffet && target.activeEffects?.find((e) => e.effectId === o.commeLEffet);

@@ -1,5 +1,5 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { VERROUS_AU_PLUS, verrouSchema } from '../../data/schemas/grammaire/arete';
 import {
@@ -16,7 +16,7 @@ import {
   structuresDeLArete,
   objetsInstanciablesDuProjet,
 } from '../../noyau/index';
-import type { Verrou, BrouillonDArete, Difficulty, GesteDEdition, PatchDArete, SessionDEdition } from '../../noyau/index';
+import type { Verrou, BrouillonDArete, Difficulty, GesteDEdition, PatchDArete, SessionDEdition, WallSeg } from '../../noyau/index';
 import { t } from '../../i18n';
 import { choix, ligne } from '../elements';
 import type { Bouton, Choix, Ligne } from '../elements';
@@ -63,9 +63,20 @@ function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (
 const sansCle = ({ cle: _cle, ...reste }: Verrou): Verrou => reste;
 const sansMagie = ({ magique: _magique, ...reste }: Verrou): Verrou => reste;
 
+/** Les Blessures que la Structure de `seg` a perdues, jusqu'à toutes celles de sa fiche ; vide sans Structure. AA 10 l.131-134 */
+function blessuresDeLInspecteur(s: SessionDEdition, seg: WallSeg): (Ligne | Bouton)[] {
+  const max = entreeDe('structures', seg.structure, s.catalogue)?.char.B, { blessuresPerdues: perdues = 0 } = seg;
+  if (max === undefined) return [];
+  return [
+    ligne('arete/blessures', t('ecran.editeur.inspecteur.blessuresPerdues', { n: String(perdues), max: String(max) })),
+    boutonDEdition('arete/blessures/moins', t('ecran.editeur.inspecteur.moins', { pas: 1 }), surLArete({ blessuresPerdues: perdues > 1 ? perdues - 1 : null }), false, perdues ? null : t('ecran.editeur.inspecteur.auPlancher')),
+    boutonDEdition('arete/blessures/plus', t('ecran.editeur.inspecteur.plus', { pas: 1 }), surLArete({ blessuresPerdues: perdues + 1 }), false, perdues < max ? null : t('ecran.editeur.inspecteur.auPlafond')),
+  ];
+}
+
 /** L'inspecteur de l'arête sélectionnée de la session `s` (vide sans elle) : cloison ou porte ; d'une porte, fermée au
  *  départ et secrète, la difficulté de Perception et la face d'où elle se découvre, et ses verrous ; d'une cloison, fenêtre, volets
- *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, son apparence, son escalade (échelle,
+ *  clos ; d'une fenêtre ou d'une cloison à Structure, franchissable, la hauteur d'allège et la chute suspendue ; son matériau, ses Blessures perdues, son apparence, son escalade (échelle,
  *  paroi : difficulté, Grimpeur requis) ; la supprimer. Ce que le schéma exige sans valeur par défaut (la difficulté et
  *  la face d'une porte secrète, l'allège d'une croisée franchissable) attend au brouillon de la session, dit en alerte. */
 export function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
@@ -138,8 +149,9 @@ export function inspecteurDArete(s: SessionDEdition): (Choix | Ligne | Bouton)[]
   elements.push(
     choix('arete/structure', t('ecran.editeur.structures'), [
       boutonDEdition('arete/structure/defaut', t('ecran.editeur.structure.defaut'), surLArete({ structure: null }), seg.structure === undefined),
-      ...structuresDeLArete(porte ? 'door' : 'wall', s.catalogue).map((st) => boutonDEdition(`arete/structure/${st.id}`, st.label, surLArete({ structure: st.id }), seg.structure === st.id)),
+      ...structuresDeLArete(porte ? 'door' : 'wall', s.catalogue).map((st) => boutonDEdition(`arete/structure/${st.id}`, st.label, surLArete({ structure: st.id, blessuresPerdues: null }), seg.structure === st.id)),
     ], 'liste'),
+    ...blessuresDeLInspecteur(s, seg),
     choix('arete/apparence', t('ecran.editeur.inspecteur.apparence'), [
       boutonDEdition('arete/apparence/derivee', t('ecran.editeur.inspecteur.apparence.derivee'), surLArete({ appearance: null }), seg.appearance === undefined),
       ...(s.catalogue['structureAppearance.json'] ?? []).map((a) => boutonDEdition(`arete/apparence/${a.id}`, a.label, surLArete({ appearance: a.id }), seg.appearance === a.id)),

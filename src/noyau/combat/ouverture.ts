@@ -13,9 +13,8 @@ import {
   type SceneEntity,
   dansLaZoneJouable,
   isMerScene,
-  porteMasquee,
-  structureIsDown,
 } from '../monde/scene';
+import { structuresDressees } from '../monde/structuresDeLaScene';
 import { applyShipPostes, autoFormCrews, poserLAltitude, renforcerLaPiece, translaterFormation, vehiculeDeBord } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
 import { mostArmedSide } from '../monde/shipBattery';
@@ -24,7 +23,6 @@ import { headingToBear } from '../monde/fireArc';
 import { ev, evDuGeste, evLines, prolonger } from '../combatLog';
 import { distinguerLesHomonymes, nomDe } from '../../engine/nom';
 import type { PendingCascade } from '../pendings/cascade';
-import { idDeLaStructure, structureCombatant } from '../../engine/structures';
 import { combatOrder } from '../combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import { entreeDeJalon, entreeDeRefus } from '../../engine/journal';
@@ -451,17 +449,6 @@ const capALaPose = ({ scene, cat }: Enrolement, corps: readonly Combatant[]) => 
   const adversaire = maxBy(corps.filter((c) => c.pos && seCombattent(campOf(c), campOf(coque))), (c) => -distanceEntre(echelleDe(scene), c.pos!, pos))?.item;
   return adversaire && facingToward(pos, adversaire.pos!, echelleDe(scene));
 };
-
-/** Les structures destructibles encore debout, en Combattants inertes (`camp: 'neutre'`, que `checkBattleOver` ne compte pas) : leur
- *  `structureEdge` retient l'arête que leur destruction abat. Une porte secrète masquée n'en est pas. AA 10 l.94-127 */
-function structuresDressees(scene: Scene, cat: Catalogue): Combatant[] {
-  return (scene.walls ?? []).filter((w) => !!w.structure && !structureIsDown(scene, w) && !porteMasquee(scene, w)).flatMap((w) => {
-    const data = entreeDe('structures', w.structure, cat);
-    if (!data) return [];
-    const { x, y, side, z = 0 } = w;
-    return [Object.assign(structureCombatant(data, idDeLaStructure(w), cat), { pos: { x, y }, structureEdge: { x, y, side, z } })];
-  });
-}
 
 /** Les bêtes du groupe à l'attelage de son navire, à l'eau devant sa proue ; sans place, comme sur la scène du pont, elles n'entrent
  *  pas en rencontre. TOS 24 l.9-19 */

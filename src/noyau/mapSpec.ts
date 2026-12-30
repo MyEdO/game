@@ -130,6 +130,8 @@ export interface WallSpec extends WallOverlay {
   /** ESCALADABLE (LDB 15 l.53-57, cf. `WallSeg.climb`) : l'arête sépare deux surfaces de hauteurs
    *  différentes, franchissable en grimpant plutôt qu'à pied. */
   climb?: WallClimb;
+  /** Ce que la Structure a perdu de ses Blessures (`WallSeg.blessuresPerdues`, AA 10 l.131-134). Exige `structure`. */
+  blessuresPerdues?: number;
 }
 
 /** Spec de relief EN COORDONNÉES (repli bas niveau ; préférer `elevate` piloté par l'ASCII) : boîte
@@ -798,6 +800,7 @@ function champsDuMur(spec: MapSpec, s: Scene, wall: WallSpec, cat: Catalogue): P
     ...(wall.allege !== undefined ? { allege: wall.allege } : {}),
     ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
     ...(wall.climb ? { climb: wall.climb } : {}),
+    ...(wall.blessuresPerdues ? { blessuresPerdues: wall.blessuresPerdues } : {}),
     ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
     ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
   };

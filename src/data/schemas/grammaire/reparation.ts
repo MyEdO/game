@@ -1,5 +1,6 @@
 /** Les réparations : l'artisan d'un établissement qui rafistole un véhicule (`lieux-services.json`), et celle d'un objet abîmé par un héros, que portent un Groupe d'armure (`weaponGroups.json`) et la règle des armes
  *  (`regles.json`). LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21.
+ *  Celle d'une Structure (`regles.json`). AA 10 l.131-134.
  *  L'Amélioration qu'il pose à un véhicule (`naval-traits.json`). EW 20 */
 import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
@@ -8,6 +9,7 @@ import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps } from './meta';
 import { refOuSpec } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
+import { tirageSchema } from './valeurs/des';
 import { maisonSchema } from './valeurs/source';
 
 /** L'atelier que demande un objet qui a subi plus de `auDela` points de Dégâts. LDB 62 l.135 ; CRB 031 l.17 */
@@ -55,6 +57,17 @@ export const poseParLeGroupeSchema = structureDuDomaine(nommerChamps(z.strictObj
   partout: { label: 'Hors d’une ville aussi', hint: 'Le groupe y a ses outils de Métier' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la pose d’une Amélioration de véhicule par le groupe', ticket: 7491 });
+
+/** Réparer une Structure par le Métier de sa matière (`structures.json › metier`) : au calme, un Test, puis des heures de travail ; dans le
+ *  feu du combat, un Test étendu. AA 10 l.131-134 */
+export const travauxSurStructureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  auCalme: structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, heures: tirageSchema, blessures: tirageSchema }), {
+    difficulty: { label: 'Difficulté du Test' }, heures: { label: 'heures de travail' }, blessures: { label: 'Blessures rendues' },
+  }), { raison: 'la réparation d’une Structure au calme', ticket: 1595 }),
+  auCombat: structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, dr: z.number().int().positive(), blessures: tirageSchema }), {
+    difficulty: { label: 'Difficulté du Test étendu' }, dr: { label: 'DR à atteindre' }, blessures: { label: 'Blessures rendues' },
+  }), { raison: 'la réparation d’une Structure dans le feu du combat', ticket: 1595 }),
+}), { auCalme: { label: 'au calme' }, auCombat: { label: 'dans le feu du combat' } }), { raison: 'la réparation d’une Structure', ticket: 1595 });
 
 /** Qui rafistole un véhicule dans un établissement : son Métier, sa valeur, et son prix en couronnes par heure de travail. EDOC 07 l.355 */
 export const rafistoleurSchema = structureDuDomaine(nommerChamps(z.strictObject({

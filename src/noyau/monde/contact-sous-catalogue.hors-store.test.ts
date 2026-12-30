@@ -24,6 +24,7 @@ const cloison = {
   kind: 'mur',
   char: { BE: 6, B: 20 },
   traits: [],
+  metier: { id: 'metier', spec: 'charpentier' },
   size: 'enorme',
   source: { book: 'livre-de-base', page: 1 },
 } satisfies NonNullable<Parameters<typeof catalogueDeTest>[0]['structures.json']>[number];

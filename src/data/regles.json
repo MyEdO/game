@@ -16242,5 +16242,57 @@
       "page": 145,
       "note": "EDO 11 l.91-95"
     }
+  },
+  {
+    "id": "reparer-une-structure",
+    "type": "regles",
+    "label": "Réparer une Structure",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reparer-les-structures",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d200bd012a1af7ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 122,
+      "note": "AA 10 l.131-134"
+    },
+    "travauxSurStructure": {
+      "auCalme": {
+        "difficulty": "accessible",
+        "heures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "auCombat": {
+        "difficulty": "tresDifficile",
+        "dr": 20,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    },
+    "maison": "AA 10 l.132 dit les heures d’un Test réussi, et tait celles d’un échec : le travail manqué prend le même temps, sans rendre de Blessure."
   }
 ]
