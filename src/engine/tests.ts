@@ -213,6 +213,8 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
   readonly enDefense?: true;
+  /** Il exige de toucher quelqu'un, quel que soit son `contexte`. VDM 09 l.140 */
+  readonly auToucher?: true;
   /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 07 l.452 */
   readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string };
   /** Il se relance sans dépense : ce qu'il vise l'offre (`relanceContre`), ou son porteur la garde (`relanceTenueDe`). HEPG 42 l.65 ;
@@ -229,21 +231,22 @@ export interface RelanceOfferte { readonly apres?: 'echec' | 'reussite'; readonl
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
 /** Le contexte d'un jet de Test : ce que la situation dit de lui. */
-export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense' | 'relanceOfferte'>;
+export type ContexteDuJet = Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'etat' | 'enDefense' | 'relanceOfferte' | 'auToucher'>;
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace, les Groupes et le Statut visés, la Compétence adverse, l'État à retirer et la défense que porte
  *  `p` (étape, rangée, Test de donnée, pending), pour son jet. */
 export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.autrePartie ? { autrePartie: p.autrePartie } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.chaosMagic ? { chaosMagic: p.chaosMagic } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.vsStatus ? { vsStatus: p.vsStatus } : {}), ...(p.competenceAdverse ? { competenceAdverse: p.competenceAdverse } : {}), ...(p.etat ? { etat: p.etat } : {}), ...(p.relanceOfferte ? { relanceOfferte: p.relanceOfferte } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.autrePartie ? { autrePartie: p.autrePartie } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.chaosMagic ? { chaosMagic: p.chaosMagic } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.vsGroups?.length ? { vsGroups: p.vsGroups } : {}), ...(p.vsStatus ? { vsStatus: p.vsStatus } : {}), ...(p.competenceAdverse ? { competenceAdverse: p.competenceAdverse } : {}), ...(p.etat ? { etat: p.etat } : {}), ...(p.relanceOfferte ? { relanceOfferte: p.relanceOfferte } : {}), ...(p.enDefense ? { enDefense: true } : {}), ...(p.auToucher ? { auToucher: true } : {}) };
 }
 
 /** Les contextes PLUS LARGES qui incluent un contexte (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 11 l.475 ; VDM 04 l.439). */
 const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], poison: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise
- *  aussi la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
+ *  aussi le toucher quand il l'exige (`auToucher`, VDM 09 l.140), la Psychologie quand il résiste à un Trait Psychologique (LDB 21 l.9), et l'État quand l'échec en pose un
  *  (`failCondition`). LDB 16 l.86 ; LDB 21 l.54 */
-export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
+export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych' | 'auToucher'>, cat: Catalogue): boolean {
+  if (vise === 'auToucher' && q.auToucher) return true;
   if (vise === q.contexte || (q.contexte !== undefined && CONTEXTES_INCLUANTS[q.contexte]?.includes(vise))) return true;
   if (vise === 'psych' && q.contexte !== undefined && q.psych !== undefined) return true;
   return vise === 'etat' && q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined;

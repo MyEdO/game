@@ -72,7 +72,7 @@ const dites = new Set<string>();
 function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
   const choisie = rangeeChoisie(o, cat);
   const cle = `${table}/${o.rangee}`;
-  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaDite', { rangee: choisie.label });
+  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaNommee', { rangee: choisie.label });
   if (choisie) {
     const premiere = dites.size === 0;
     dites.add(cle);
@@ -115,7 +115,7 @@ export const MOTS_DE_LA_DUREE = {
   manoeuvreOfferte: (o, cat) => t('codex.op.manoeuvreOfferte', { manoeuvre: refLabel('maneuvers', o.manoeuvre, undefined, cat), flow: humanizeFlow(o.flow, [], cat) }),
   fermerLeGesteOffert: () => t('codex.op.fermerLeGesteOffert'),
   gesteOffert: (o, cat) => t('codex.op.gesteOffert', {
-    cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire && !o.parmi ? t('codex.op.gesteOffert.cible') : o.parmi ? t('codex.op.gesteOffert.etre.parmi', { condition: humanizeCondition(o.parmi, [], false, cat) }) : o.viseUnEtre ? t('codex.op.gesteOffert.etre') : o.viseUneFlamme ? t('codex.op.gesteOffert.flamme', { n: o.viseUneFlamme.rangeM }) : '',
+    cout: t(`codex.op.gesteOffert.${o.cout ?? 'action'}`), cible: o.viseUnAdversaire && !o.parmi ? t('codex.op.gesteOffert.cible') : o.parmi ? t('codex.op.gesteOffert.etre.parmi', { condition: humanizeCondition(o.parmi, [], false, cat) }) : o.viseUnEtre ? t('codex.op.gesteOffert.etre') : o.viseUneFlamme ? t('codex.op.gesteOffert.flamme', { n: o.viseUneFlamme.rangeM }) + (o.viseUneFlamme.feuMaxM === undefined ? '' : t('codex.c.regarde.feuMaxM', { n: o.viseUneFlamme.feuMaxM })) : '',
     flow: humanizeFlow(o.flow, [], cat), delai: o.minutes === undefined ? '' : t('codex.op.gesteOffert.duree', { n: o.minutes })
       + (o.cumul ? t('codex.op.gesteOffert.cumul', { cible: humanizeFormula(o.cumul.drCible, cat), atteint: humanizeFlow(o.cumul.atteint, [], cat) }) : ''),
   }) + pendant(o, cat),
@@ -213,7 +213,7 @@ export const MOTS_DE_LA_DUREE = {
     + (o.dansLeBruit ? t('codex.op.porteeDeVoix.dansLeBruit', { difficulte: libelleDeValeur(difficultySchema, o.dansLeBruit.difficulty), nom: refLabel('skills', o.dansLeBruit.skill, undefined, cat) }) : ''),
   defenseParCaracteristique: (o, cat) => t('codex.op.defenseParCaracteristique', { car: CHAR_LABELS[o.characteristic], contre: o.contre.map((c) => refLabel('creatures', c, undefined, cat)).join(', ') })
     + (o.etat ? t('codex.op.defenseParCaracteristique.critique', { etat: refLabel('etats', o.etat, undefined, cat) }) : ''),
-  amplifieLesLumieres: (o) => t('codex.op.amplifieLesLumieres', { rayon: o.rayonM, plus: o.plusM }),
+  amplifieLesLumieres: (o) => t('codex.op.amplifieLesLumieres', { rayon: o.rayonM, plus: o.plusM }) + (o.rayonEnLumiereM === undefined ? '' : t('codex.op.amplifieLesLumieres.enLumiere', { rayon: o.rayonEnLumiereM })),
   porteeDuLien: (o, cat) => t('codex.op.porteeDuLien', { n: humanizeFormula(o.metres, cat) }),
   peurInspiree: (o, cat) => t('codex.op.peurInspiree', { n: o.indice, creatures: ([...(o.creatures ?? []).map((id) => refLabel('creatures', { id }, undefined, cat)), ...(o.groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat))].join(', ') || t('codex.op.peurInspiree.tous')) + (o.saufTalent ? t('codex.op.peurInspiree.sauf', { talent: refLabel('talents', o.saufTalent, undefined, cat) }) : '') + (o.malgreLImmunite ? t('codex.op.peurInspiree.malgreLImmunite') : '') }),
   inapercu: (o, cat) => t(`codex.op.inapercu.${o.forme}`) + (o.groupes ? t('codex.op.inapercu.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')

@@ -2087,9 +2087,11 @@
           {
             "op": "amplifieLesLumieres",
             "rayonM": 20,
-            "plusM": 2
+            "plusM": 2,
+            "rayonEnLumiereM": 22
           }
-        ]
+        ],
+        "maison": "VDM 04 l.161 ne dit ni quelles Marques améliorent l’aura ni de combien. Valeur maison, révisable : celles qui font luire le porteur lui-même, telle l’Autoluminescence, portent l’aura 2 mètres plus loin, la seule distance que donne la Marque."
       },
       {
         "id": "marque-lumiere-autoluminescence",
@@ -2762,14 +2764,11 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Affinité métallique :** Vous gagnez le Talent *Numismate* (**WFJDR**, page 142), mais vous ne pouvez vous en servir que pour des objets faits en métal."
-          },
-          {
             "op": "grantTalent",
             "talent": {
               "id": "numismate"
-            }
+            },
+            "contexte": "objetEnMetal"
           }
         ]
       },
@@ -4033,7 +4032,8 @@
             "sansEcheance": true,
             "viseUneFlamme": {
               "rangeM": 20,
-              "max": 20
+              "max": 20,
+              "feuMaxM": 0.3
             },
             "flow": {
               "kind": "test",
@@ -4065,7 +4065,7 @@
             }
           }
         ],
-        "maison": "VDM 08 l.147 ne dit ni ce qu’est une « petite flamme » ni ce que coûte l’essai. Valeur maison, révisable : une flamme dont la lumière porte à 20 mètres au plus, celle d’une lanterne ; l’Action en combat, comme tout geste offert."
+        "maison": "VDM 08 l.147 ne dit ni ce qu’est une « petite flamme » ni ce que coûte l’essai. Valeur maison, révisable : une flamme dont la lumière porte à 20 mètres au plus, celle d’une lanterne, et, dans le décor, large de 30 centimètres au plus, celle d’une torche : ni un âtre ni un brasier ; l’Action en combat, comme tout geste offert."
       },
       {
         "id": "marque-ombres-fantasmatique",
@@ -5111,7 +5111,7 @@
             ]
           }
         ],
-        "maison": "VDM 10 l.143 ne dit ni quel feu compte ni jusqu’où monte la peine. Valeurs maison, révisables : toute flamme autre que la sienne ; six crans au plus."
+        "maison": "VDM 10 l.143 ne dit ni quel feu compte ni jusqu’où monte la peine. Valeurs maison, révisables : toute flamme autre que la sienne, dont le feu d’un campement ; six crans au plus."
       },
       {
         "id": "marque-feu-peau-luisante",

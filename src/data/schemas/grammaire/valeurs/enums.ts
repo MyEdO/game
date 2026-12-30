@@ -141,6 +141,7 @@ export const contexteDeTestSchema = enumNomme({
   frenesie: 'pour entrer en Frénésie',
   aLOuie: 'face à qui ne peut que l’entendre',
   auToucher: 'au contact de la main',
+  objetEnMetal: 'pour un objet en métal',
   secondeVue: 'pour percevoir la magie par la Seconde vue',
   pisteDeBlesse: 'pour pister quelqu’un qui a été blessé',
   veracite: 'pour convaincre en ne disant que la vérité',

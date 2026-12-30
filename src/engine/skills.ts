@@ -268,9 +268,9 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie'> & { adversaire?: Combatant };
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
-  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie' | 'auToucher'> & { adversaire?: Combatant };
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat, auToucher }: PorteeDuSujet): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat, auToucher });
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
 

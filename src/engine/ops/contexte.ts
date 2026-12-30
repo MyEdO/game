@@ -251,6 +251,8 @@ export interface OpsCtx {
   franchissement?: { mobile: string; trajet: { x: number; y: number; z?: number }[]; arret: number; eprouvees: string[] } | { entrant: string; zone: string };
   /** Horloge de jeu (minutes) — base des `castPenalty` à durée en minutes/jours. */
   now?: number;
+  /** Le porteur passe ce moment au feu d'un camp, hors de toute scène, que lit la Condition `regarde`. VDM 10 l.143 */
+  auFeuDuCamp?: true;
   /** L'issue du Test courant : son DR alimente les échelles « par +N DR » (`PerSL`) des ops, sa Maladresse la Condition
    *  `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
@@ -768,7 +770,7 @@ export function rayonDeGarde(ctx: OpsCtx, op: string): number {
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'cuvee', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
-  'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
+  'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'auFeuDuCamp', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'miracleCompte', 'defenses', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'emplacement', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'affliction', 'cibleEnVue',
   'aBougeOuAgi', 'horsDuTour', 'elanEnJeu', 'incantationCritique', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'casesDeZone', 'ciblesDesignables', 'ciblesDuSort', 'tourDeLAuteur', 'tourQuiSOuvre', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound', 'franchissement',

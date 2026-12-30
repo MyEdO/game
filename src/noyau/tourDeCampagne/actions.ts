@@ -60,6 +60,9 @@ import {
 import { poserLesCompagniesDeDepart, CACHETTE, leverDesCompagnies, cachettes } from './levees';
 import { refusDOrdonner, marcheOrdonnee } from './ordres';
 import { marcheSurLeChamp } from './marche';
+import { franchirLEntree } from '../entree';
+import { parLesEaux } from '../travelFlow';
+import { marcheursDe } from '../voyageursDuTrajet';
 import { avecLeTour, journaliserLesMorts, journaliser, direLeRapport } from './journal';
 import { refusDeResoudreLeTour } from './sieges';
 import { absorber } from './compagnies';
@@ -84,6 +87,8 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
       const refus = refusDOrdonner(get(), compagnie, ordre);
       if (refus) return void refuserGeste(get, set, refus);
       const marche = marcheOrdonnee(get(), compagnie, ordre);
+      if (ordre.verbe === 'deplacer' && marche && parLesEaux(marche.route, ordre.mode, get().catalogue)
+        && !franchirLEntree(get, set, 'eaux', { verbe: 'ordonner', args: [compagnie, { ...ordre }] }, marcheursDe(get(), { compagnie }))) return;
       if (ordre.verbe === 'deplacer' && marche && marcheSurLeChamp(get(), compagnie, marche.route, ordre.vers.lieu)) return traverserLaVille(get, set, compagnie, ordre, marche);
       avecLeTour(set, (tour) => ({ ...tour, ordres: { ...tour.ordres, [compagnie]: ordre } }));
     },

@@ -12,7 +12,7 @@ import { ficheDeLaCoque, hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { isVehicle } from '../engine/coque';
+import { isVehicle, vaSurLEau } from '../engine/coque';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import { campOf, effectivelyHostile } from '../engine/relations';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
@@ -61,6 +61,10 @@ function placeALAbordage(combatants: readonly Combatant[], c: Combatant, vehicul
   return !passive?.length && !cover && (!fiche?.marche || !vehiculeDeBord(combatants, c, cat))
     && !!fiche && (fiche.bords ? fiche.bords.some((b) => b.id === bord && !b.closed) && !fiche.bords.some((b) => b.trappe?.id === id) : !fiche.ship);
 }
+
+/** `c`, hors du bord de `vehicule`, y monterait-il à bord d'un bateau ? VDM 10 l.142 */
+export const embarqueSurLEau = (c: Combatant, vehicule: Combatant, cat: Catalogue): boolean =>
+  !vehicule.crewIds?.includes(c.id) && vaSurLEau(vehicule.creatureId, cat);
 
 /** Les stations que `c`, à pied, peut demander : celles qu'ouvre chaque véhicule de son camp où il est à bord ou qu'il
  *  touche, et les places nues d'un véhicule ennemi à son contact (`placeALAbordage`), sauf celle qu'il tient, les stations `posee` et celle d'une pièce, qui se prend en la servant ; aucune pour qui en tient une. */

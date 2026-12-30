@@ -96,7 +96,7 @@ import {
 } from './formule';
 import { acteVise, acteDejaPaye, cleDuGesteFerme, portDe, type FaitAccompli } from './actesReconnus';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
-import { murDuSort, type SpellRange, type SpellTarget } from './spellRange';
+import { ancreDeLaZdE, murDuSort, type SpellRange, type SpellTarget } from './spellRange';
 import type { SpellData } from '../data';
 import type { SpellDuration } from './spellDuration';
 import {
@@ -314,19 +314,20 @@ export const duChaos = (spell: Pick<SpellLike, 'famille'>, cat: Catalogue): Pick
   (estMagieDuChaos(spell, undefined, cat) ? { chaosMagic: true } : {});
 
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
- *  (`domaineDuLancement`), hors Prière et rune. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
- *  LDB 40 l.13 ; HEPG 16 l.42 */
-export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'sort'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
+ *  (`domaineDuLancement`), hors Prière et rune ; à la portée de Contact, il exige de toucher. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
+ *  LDB 40 l.13 ; HEPG 16 l.42 ; VDM 09 l.140 */
+export function testDuLancement(caster: Combatant, spell: SpellLike & Parameters<typeof ancreDeLaZdE>[0], cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'sort' | 'auToucher'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
   const info = castInfo(spell);
   const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
-  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true };
+  const contact = spell.range?.kind === 'touch' && !ancreDeLaZdE(spell) ? { auToucher: true as const } : {};
+  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true, ...contact };
   const domaine = domaineDuLancement(caster, spell, cat);
-  return { teste, contexte: 'incantation', composeSonDR: true, ...(spell.id === undefined ? {} : { sort: spell.id }), ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
+  return { teste, contexte: 'incantation', composeSonDR: true, ...(spell.id === undefined ? {} : { sort: spell.id }), ...(domaine ? { domaine } : {}), ...duChaos(spell, cat), ...contact };
 }
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
-export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
-  ({ skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
+export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine, auToucher }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
+  ({ skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine, auToucher });
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
@@ -519,12 +520,12 @@ export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalo
 }
 
 /** Le contexte et le Domaine d'un lancement (`testDuLancement`), que lisent les modificateurs de son Test. HEPG 16 l.42 */
-type PorteeDuLancement = Pick<JetDeTest, 'contexte' | 'domaine'>;
+type PorteeDuLancement = Pick<JetDeTest, 'contexte' | 'domaine' | 'auToucher'>;
 
 /** Ce que jette le Test d'incantation `test` de `c` : sa Compétence sur sa Caractéristique d'incantation, sous sa portée.
  *  ADE II 2 l.768 */
 export const sujetDIncantation = (c: Combatant, test: TestDIncantation & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): SujetDuJet & PorteeDuLancement =>
-  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine });
+  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine, auToucher: test.auToucher });
 
 /**
  * NIVEAU DE COMPÉTENCE d'incantation — SOURCE UNIQUE de la valeur NUE, au sens de

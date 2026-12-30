@@ -255,6 +255,8 @@ export interface TalentInstance {
   talentId: string;
   spec?: string;
   times: number;
+  /** Le seul contexte de Test où il sert ; absent : partout. VDM 05 l.154 */
+  contexte?: ContexteDeTest;
 }
 
 export interface ReferenceDeCouleur {
@@ -1117,9 +1119,9 @@ export interface ActiveEffect {
    *  POSSESSION `effectiveTalents` (via `effectGrantedTalents`). JAMAIS posé dans `c.talents` :
    *  l'acquisition et l'avancement restent hors de portée d'un octroi qui expire. Un octroi SANS
    *  échéance ne passe pas par ici — il est structurel (`engine/ops/fiche.ts`, op `grantTalent`) —, sauf `enPlus`, les
-   *  niveaux gagnés, sans échéance ou non. LDB 42 l.136 ; LSS 50 l.47. Rendu à
+   *  niveaux gagnés, et `contexte`, le seul où il sert, sans échéance ou non. LDB 42 l.136 ; LSS 50 l.47 ; VDM 05 l.154. Rendu à
    *  l'affichage par `talentConcrete`. */
-  grantedTalent?: { talentId: string; spec?: string; enPlus?: number };
+  grantedTalent?: { talentId: string; spec?: string; enPlus?: number; contexte?: ContexteDeTest };
   /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
    *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
    *  CRB 031 l.92-94 */
@@ -2766,12 +2768,12 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.439 ;
  *  `localiser` VDM 11 l.489 ; `empetre` VDM 11 l.475 ; `frenesie` VDM 15 l.348 ; `secondeVue` VDM 04 l.544, VDM 11 l.434 ;
  *  `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ;
- *  `aLOuie` VDM 05 l.148, VDM 10 l.144 ; `auToucher` VDM 09 l.140 ;
+ *  `aLOuie` VDM 05 l.148, VDM 10 l.144 ; `auToucher` VDM 09 l.140 ; `objetEnMetal` VDM 05 l.154 ;
  *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 13 l.481. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'malediction' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
-  | 'aLOuie' | 'auToucher' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | Amateur;
+  | 'aLOuie' | 'auToucher' | 'objetEnMetal' | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

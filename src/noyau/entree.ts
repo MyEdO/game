@@ -28,9 +28,12 @@ import { ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
 import { estJete } from '../engine/tests';
 import { effectSourcesOf, fireTriggers } from './triggeredEffects';
 
-/** Les héros du groupe que leur entrée dans un lieu de nature `entree` éprouve, chacun avec ses effets. */
-const eprouvesPar = (s: Jeu & Partial<CatalogueDeLaPartie>, entree: NatureDEntree): { h: Combatant; effets: TriggeredEffect[] }[] =>
-  s.party.filter((h) => !h.dead && !attendSonDestin(s, h)).flatMap((h) => {
+/** Ce que lit le refus d'entrer : le groupe, l'heure et ceux dont le destin se décide. */
+type EtatDuSeuil = Pick<Jeu, 'party' | 'gameTime' | 'campaignNarratif' | 'pendingFateSave' | 'fateSaveQueue'> & Partial<CatalogueDeLaPartie>;
+
+/** Ceux de `qui`, le groupe d'office, que leur entrée dans un lieu de nature `entree` éprouve, chacun avec ses effets. */
+const eprouvesPar = (s: EtatDuSeuil, entree: NatureDEntree, qui: readonly Combatant[] = s.party): { h: Combatant; effets: TriggeredEffect[] }[] =>
+  qui.filter((h) => !h.dead && !attendSonDestin(s, h)).flatMap((h) => {
     const effets = effectSourcesOf(h, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), undefined, catalogueDu(s)).flatMap(({ effects }) => effects.filter((e) => e.trigger === 'onAvantDEntrer' && e.entree === entree));
     return effets.length ? [{ h, effets }] : [];
   });
@@ -38,18 +41,18 @@ const eprouvesPar = (s: Jeu & Partial<CatalogueDeLaPartie>, entree: NatureDEntre
 /** Ce que l'effet `e` ferme ou ouvre à son porteur, par clé d'acte. */
 const cleDeLEntree = ({ entree, source }: TriggeredEffect): string => `entree:${entree}:${source?.id ?? ''}`;
 
-/** Le héros du groupe qu'un Test raté du jour retient hors d'un lieu de nature `entree` ; `null` sans aucun. VDM 10 l.142 */
-export function refusDEntrer(s: Jeu & Partial<CatalogueDeLaPartie>, entree: NatureDEntree): RaisonDuRefus | null {
+/** Celui de `qui`, le groupe d'office, qu'un Test raté du jour retient hors d'un lieu de nature `entree` ; `null` sans aucun. VDM 10 l.142 */
+export function refusDEntrer(s: EtatDuSeuil, entree: NatureDEntree, qui?: readonly Combatant[]): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  const retenu = eprouvesPar(s, entree).find(({ h, effets }) => effets.some((e) => e.retient && gesteFerme(h, cleDeLEntree(e), s.gameTime, cat)));
+  const retenu = eprouvesPar(s, entree, qui).find(({ h, effets }) => effets.some((e) => e.retient && gesteFerme(h, cleDeLEntree(e), s.gameTime, cat)));
   return retenu ? { motif: 'nEntrePas', qui: nomDe(retenu.h), entree } : null;
 }
 
-/** Le groupe franchit-il le seuil d'un lieu de nature `entree` : le Test de chaque effet qui retient son porteur (`retient`) est réussi. Sinon la
+/** `qui`, le groupe d'office, franchit-il le seuil d'un lieu de nature `entree` : le Test de chaque effet qui retient son porteur (`retient`) est réussi. Sinon la
  *  fenêtre du premier garde `geste`, rejoué à sa réussite, et son échec le perd pour le jour. VDM 10 l.142 */
-export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, geste: GesteRetenu): boolean {
+export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, geste: GesteRetenu, qui?: readonly Combatant[]): boolean {
   const cat: Catalogue = catalogueDu(get());
-  for (const { h, effets } of eprouvesPar(get(), entree)) {
+  for (const { h, effets } of eprouvesPar(get(), entree, qui)) {
     for (const e of effets) {
       const cle = cleDeLEntree(e);
       if (!e.retient || e.flow.kind !== 'test' || h.infractionsConsenties?.includes(cle)) continue;

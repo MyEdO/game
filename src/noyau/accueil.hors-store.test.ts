@@ -28,7 +28,10 @@ import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
+import { soigneurDuSoinPayant } from './effets/soinPayant';
+import { refusDuServiceFerme } from './lieuFlow';
 import { refusDeMarchandage } from './merchantFlow';
+import { refusDuRepos } from './restFlow';
 import { inBattleId } from './monde/combatants';
 import { estDeLAccueil } from './monde/accueil';
 import type { Scene, SceneEntity } from './monde/scene';
@@ -294,6 +297,26 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
     expect(refusDInteragir(suivi.getState(), 'dame')).toBeNull();
     enDialogue(suivi);
     expect([...haisDeLInterlocuteur(suivi.getState())]).toEqual(['puant']);
+  });
+
+  it('nul de ceux qui tiennent un service du lieu ne sert les évités de tous, la place publique les laisse passer (VDM 12 l.900)', () => {
+    const evite = visiteur('puant', 'or');
+    applyOps(evite, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
+    const refus = (party: Combatant[], kind: string) => {
+      const s = entrer(party, { lieu: { kind: { id: kind as never }, scene: undefined } }).getState();
+      return [refusDuServiceFerme(s, 'salon'), refusDuRepos(s, 'salon')].map((r) => r?.motif);
+    };
+    expect([refus([evite], 'auberge'), refus([evite], 'temple')].map(([ferme]) => ferme)).toEqual(['refuseDInteragir', 'refuseDInteragir']);
+    expect(refus([evite], 'auberge')[1], 'la nuit à l’auberge').toBe('refuseDInteragir');
+    expect(refus([evite, visiteur('noble', 'or')], 'auberge')).toEqual([undefined, undefined]);
+    expect(refus([evite], 'place')[0]).toBeUndefined();
+  });
+
+  it('le soigneur ne soigne pas les évités de tous (VDM 12 l.900)', () => {
+    const evite = visiteur('puant', 'or');
+    applyOps(evite, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
+    const soin = (party: Combatant[]) => { const r = soigneurDuSoinPayant(entrer(party).getState(), { type: 'medicalAid', entityId: { id: 'dame' }, acts: [] } as never); return 'refus' in r ? r.refus.motif : null; };
+    expect([soin([evite]), soin([evite, visiteur('noble', 'or')])]).toEqual(['refuseDInteragir', 'sansCompetenceDeSoin']);
   });
 
   it('un compagnon mort n’ouvre rien', () => {

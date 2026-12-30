@@ -24,7 +24,7 @@ import {
   toutApprendre,
 } from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
-import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { enMetal, prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
@@ -2108,7 +2108,7 @@ export function refusDeDetection(
 /** Ouvre l'Évaluation ou la Détection d'artefact de `aEvaluer` (`cibleAEvaluer`), objet d'inventaire ou ligne de butin
  *  encore en fenêtre : une étape de groupe, que le groupe tente à l'Évaluation, et les porteurs du Talent qui ne l'ont
  *  pas tentée à la Détection. LDB 59 l.41 ; LDB 10 l.336 ; LDB 12 l.187-200 */
-function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, cible: CibleDEvaluation): void {
+function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, { cible, objet }: Pick<NonNullable<ReturnType<typeof cibleAEvaluer>>, 'cible' | 'objet'>): void {
   const { party, catalogue: cat } = get();
   const step = monoStep({
     id: idDansLaSequence(get, MERCHANT_APPRAISE_KIND, 'test'),
@@ -2116,6 +2116,7 @@ function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin,
     label: composeRollLabel(undefined, cible.label, APPRAISE_SKILL[mode], cat),
     groupe: { membres: mode === 'detection' ? sansDetection(party, cible, cat) : party },
     test: APPRAISE_SKILL[mode],
+    ...(enMetal(objet, cat) ? { contexte: 'objetEnMetal' as const } : {}), // VDM 05 l.154
     difficulty: 'intermediaire',
     stake: stakeRef('flux', mode === 'detection' ? 'evaluation-detecter' : 'evaluation-evaluer', undefined, cat),
     meta: { aEvaluer, mode },
@@ -2181,7 +2182,7 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
     get().ecrireAuJournal(entreeDeFait(temoin, faitDeConnaissance(temoin, objetTenu(su), toutApprendre(su, cat))));
     return;
   }
-  openAppraise(get, set, aEvaluer, mode, cible.cible);
+  openAppraise(get, set, aEvaluer, mode, cible);
 }
 
 /** La ligne `uid` du butin `scope` encore en fenêtre. */

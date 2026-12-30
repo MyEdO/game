@@ -24,7 +24,7 @@ import { flammesNuesDe } from './monde/vision';
 import { discTiles } from './monde/zones';
 import { feuxDuDecor } from './feuDuDecor';
 import { sourcesEnVue } from './monde/porteurs';
-import { decorVise } from './monde/decorVise';
+import { decorVise, largeurDeLaFlammeM } from './monde/decorVise';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -86,14 +86,14 @@ const aPortee = (scene: Scene, porteur: Combatant, offert: GesteOffertPorte, cat
   return (c: Combatant): boolean => distanceDeCombat(scene, porteur, c, cat) * metres <= portee;
 };
 
-/** Les petites flammes que voit `porteur` à `rangeM` mètres, dont la lumière porte à `max` mètres au plus : celles du décor, puis ceux qui en
+/** Les petites flammes que voit `porteur` à `rangeM` mètres, dont la lumière porte à `max` mètres au plus : celles du décor, larges de `feuMaxM` mètres au plus (`largeurDeLaFlammeM`), puis ceux qui en
  *  portent, lanternes comprises, lui aussi. VDM 08 l.147 */
-function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, { rangeM, max }: { rangeM: number; max: number }, cat: Catalogue, groupe: readonly Combatant[]): Combatant[] {
+function flammesEnVue(battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, { rangeM, max, feuMaxM = Infinity }: { rangeM: number; max: number; feuMaxM?: number }, cat: Catalogue, groupe: readonly Combatant[]): Combatant[] {
   if (!scene || !porteur.pos) return [];
   const oeil = pointDeVueDe(porteur, porteur.pos), voit = makeLosMemo(scene, voile).clear, metres = sceneMetresPerTile(scene);
   const enVue = (c: Combatant): boolean => c.id === porteur.id || (!!c.pos && distanceDeCombat(scene, porteur, c, cat) * metres <= rangeM && cibleDegagee(scene, oeil, c, voit));
   const cases = discTiles(porteur.pos, Math.ceil(rangeM / metres), porteur.pos.z, echelleDe(scene));
-  return [...feuxDuDecor(scene, cases, true, cat, max).flatMap((e) => decorVise(scene, e.id, cat) ?? []), ...(battle?.combatants ?? groupe).filter((c) => !c.dead && !c.exitReason && Object.values(flammesNuesDe(c, cat, max, true)).some((l) => l.length > 0))].filter(enVue);
+  return [...feuxDuDecor(scene, cases, true, cat, max).filter((e) => largeurDeLaFlammeM(e, cat) <= feuMaxM).flatMap((e) => decorVise(scene, e.id, cat) ?? []), ...(battle?.combatants ?? groupe).filter((c) => !c.dead && !c.exitReason && Object.values(flammesNuesDe(c, cat, max, true)).some((l) => l.length > 0))].filter(enVue);
 }
 
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,

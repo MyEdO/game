@@ -210,6 +210,35 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect(aveugles()).toEqual(['compagnon']);
   });
 
+  it('à la carte, un clic donne au porteur la cible de plus, au tour de son adversaire (l.225)', () => {
+    poser('heros', TROIS);
+    let pris: string[] | undefined;
+    lesDesA(3, 100, () => {
+      g().jetValider('cascade');
+      for (let i = 0; i < 40 && g().pendingCascade && !pris; i++) {
+        const pc = incantationCourante(g());
+        if (pc?.casterId === 'porteur' && pc.result?.cast) {
+          expect(g().battle!.order[g().battle!.turn]).toBe('mage');
+          g().jetRegler('cascade', 'carte', 'cibles', courante().id);
+          expect(incantationCourante(g())!.pickingTargets).toBe(true);
+          g().cliquerLeCombattant('mage', { confirm: true });
+          pris = incantationCourante(g())!.extraTargetIds ?? [];
+          continue;
+        }
+        draineEtapes(g, 1, (e) => (e.meta?.operationsDe && e.kind === 'operationsDe' ? 3 : e.target != null ? 100 : undefined),
+          (e) => e.options?.find((o) => (e.kind === 'cibleDuSortDetourne' ? o.key === 'compagnon' : o.label === 'Oui'))?.key);
+      }
+    });
+    expect(pris).toEqual(['mage']);
+  });
+
+  it('la machine centre la zone détournée où elle prend le plus d’adversaires en sus des siens (l.225)', () => {
+    // Centrée sur le premier, elle prendrait aussi le porteur, à son contact.
+    poser('ennemi', ZONE, { x: [3, 4, 2] });
+    jouer({ d10: 3 });
+    expect(aveugles()).toEqual(['mage', 'compagnon']);
+  });
+
   it.each([8, 9])('partagé, %i au dé : le Sort du lanceur part, puis il tombe inconscient (l.226, l.229)', (d10) => {
     poser('ennemi', MISSILE);
     const vues = jouer({ d10 });

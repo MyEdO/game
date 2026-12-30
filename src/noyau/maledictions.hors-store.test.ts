@@ -459,6 +459,16 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     incanter(H.id, pierre);
     expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
   });
+  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('Langue (Magick) manquée, %s libre(s), pierre jouée : %s — il reste %i Composant (l.743)', (mains, pierre, reste) => {
+    const { H } = sorcier();
+    const epee = objet('epee');
+    H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    H.skills = [...H.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
+    H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
+    recomputeLoadout(H);
+    incanter(H.id, pierre, 97);
+    expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
+  });
 
   it('le mot de pouvoir se dit d’une voix, par qui le sait, pierre en main (l.745)', () => {
     const { H } = sorcier();

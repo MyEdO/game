@@ -6,7 +6,7 @@ import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { hasTalent } from '../../engine/magic';
+import { hasTalent, testDuLancement } from '../../engine/magic';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { testScene } from '../../scenes/test-fixture';
 import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
@@ -35,6 +35,8 @@ import { sceneLightSources } from '../visionState';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { withinVoice } from '../monde/commandTeam';
 import { emptyScene, type Scene } from '../monde/scene';
+import { ficheDuPnjDeScene } from '../monde/sceneNpc';
+import { openRestNight } from '../restFlow';
 import type { Pt } from '../monde/path';
 import { poserLeGroupe } from '../marcheDuGroupe';
 import { constaterDeces } from '../../engine/fortune';
@@ -43,6 +45,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { defenseDeLaFenetre } from './defense';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
+import { garanti } from '../../lib/garanti';
 import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
@@ -402,6 +405,61 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(portees()).toEqual([2, 10, 10]);
     marquer(H, 'lumiere', 2);
     expect(portees()).toEqual([4, 12, 10]);
+    // Une autre Marque améliore l'aura : à 22 mètres, elle n'atteint la lumière que d'un porteur qui luit.
+    const a22 = (luit: boolean) => {
+      const M = setup();
+      if (luit) marquer(M, 'lumiere', 3);
+      marquer(M, 'lumiere', 2);
+      const p = live(M.id).pos!;
+      banc.setState({ battle: { ...banc.getState().battle!, lumieres: [{ pos: { x: p.x + 22 / metres, y: p.y }, radiusTiles: 10 / metres }] } });
+      return Math.round(sceneLightSources(banc.getState()).find((l) => l.srcId !== M.id && l.pos.x === p.x + 22 / metres)!.radiusTiles * metres);
+    };
+    expect([a22(false), a22(true)]).toEqual([10, 12]);
+  });
+
+  it('Affinité métallique : le Numismate ne sert qu’à l’objet en métal (VDM 05 l.154)', () => {
+    const H = setup();
+    marquer(H, 'metal', 9);
+    const marque = live(H.id);
+    const { catalogue } = banc.getState();
+    const evaluer = (c: Combatant, trapping: string) => {
+      const piece = { ...itemFromTrappingById(trapping, idsDeTest)!, uid: 'piece', identified: false as const };
+      banc.setState({ battle: null, pendingCascade: null, party: [{ ...c, items: [piece], skills: [...c.skills.filter((s) => s.id !== 'evaluation'), { id: 'evaluation', characteristic: 'intelligence', advances: 5 }] }] });
+      banc.actions.evaluerLObjet('piece' as never, 'evaluation');
+      const p = banc.getState().pendingCascade!, { contexte } = p.participants[p.cursor];
+      return [contexte, talentTestSLBonus(banc.getState().party[0], { skill: { id: 'evaluation' }, contexte })];
+    };
+    expect([evaluer(marque, 'epee'), evaluer(marque, 'parchemin')]).toEqual([['objetEnMetal', 1], [undefined, 0]]);
+    // Une rangée fictive, un autre Talent, le même vocabulaire : aucun code.
+    const F = setup();
+    jouerDesOps(banc.getState, banc.setState, live(F.id), [{ op: 'grantTalent', talent: { id: 'negociateur' }, contexte: 'auToucher' }] as never, { idNeuf: banc.getState().forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque fictive' });
+    expect([undefined, 'auToucher' as const].map((contexte) => talentTestSLBonus(live(F.id), { skill: { id: 'marchandage' }, contexte }))).toEqual([0, 1]);
+  });
+
+  it('Mains glacées : la Sociabilité au toucher perd 1 DR, celle d’un Sort de Contact comprise, nulle autre (VDM 09 l.140)', () => {
+    const H = setup();
+    marquer(H, 'mort', 3);
+    const charme = { skill: { id: 'charme' } };
+    expect([sommeDR(H, charme), sommeDR(H, { ...charme, auToucher: true }), sommeDR(H, { ...charme, contexte: 'auToucher' }), sommeDR(H, { ...charme, auToucher: true, contexte: 'incantation' })]).toEqual([0, -1, -1, -1]);
+    expect(sommeDR(H, { skill: { id: 'athletisme' }, auToucher: true })).toBe(0);
+    const jet = (id: string) => testDuLancement(live(H.id), garanti(banc.getState().catalogue['spells.json'].find(id === 'contact' ? (s) => s.range?.kind === 'touch' && s.target?.kind === 'count' : (s) => s.range?.kind === 'distance' && s.target?.kind === 'count'), id, 'sort') as never, banc.getState().catalogue).auToucher;
+    expect([jet('contact'), jet('distance')]).toEqual([true, undefined]);
+  });
+
+  it('Pyromane : la nuit au feu d’un campement lui rend le Test normal, la nuit à l’auberge non (VDM 10 l.143)', () => {
+    const nuit = (lodging: 'dehors' | 'commune') => {
+      const H = setup();
+      marquer(H, 'feu', 6);
+      banc.setState({ battle: null, party: [live(H.id)], pendingCascade: null, gameTime: 400 * 1440 + 20 * 60 });
+      banc.actions.avancerLHorloge(3 * 1440);
+      draineCascade(banc.getState);
+      const malus = () => lignesDuTesteur(banc.getState().party[0], { characteristic: 'intelligence' }, 'intermediaire', banc.getState().catalogue).mods.reduce((n, l) => n + l.value, 0);
+      const avant = malus();
+      openRestNight(banc.getState, banc.setState, { places: { auberge: true }, lieu: null, couchages: [{ id: 'commune' }, { id: 'repas' }], quality: 'normale', jours: 1, phase: 'setup', perHero: { [H.id]: { lodging, food: 'repas' } } } as never, 1);
+      draineCascade(banc.getState);
+      return [avant < 0, malus() < 0];
+    };
+    expect([nuit('dehors'), nuit('commune')]).toEqual([[true, false], [true, true]]);
   });
 
   it('Voix murmurée, Voix des morts : ne plus crier borne la voix (VDM 07 l.148 ; VDM 09 l.142)', () => {
@@ -521,6 +579,14 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(cibles()).toEqual([H.id]);
     eteindre(H.id, 1);
     expect([cibles(), banc.getState().party[0].items![0].equipped]).toEqual([[], false]);
+    // Hors combat, la lanterne d'une personne de la scène ; un âtre ni un brasier n'est une petite flamme.
+    const passant = { id: 'passant', kind: 'personnage', creature: { id: 'humain' }, inventaire: { lanterne: true }, pos: { x: partyPos.x + 1, y: partyPos.y } } as never;
+    const decor = (id: string, y: number) => ({ id, kind: 'prop', decor: { id }, pos: { x: partyPos.x, y: partyPos.y + y } } as never);
+    banc.setState({ scene: { ...scene!, entities: [passant, decor('brasero', 1), decor('cheminee-interieure', 2), decor('torche-plantee', 3)] } });
+    const tenue = () => ficheDuPnjDeScene(banc.getState(), 'passant', null)!.items!.find((i) => i.trappingId === 'lanterne')!.equipped;
+    expect([cibles(), tenue()]).toEqual([['torche-plantee', 'passant'], true]);
+    eteindre('passant', 1);
+    expect([cibles(), tenue()]).toEqual([['torche-plantee'], false]);
     // En combat, la lanterne d'un adversaire en vue ; au-delà de 20 mètres, hors d'atteinte.
     const vue = (metres: number) => {
       const M = setup();
@@ -612,6 +678,22 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const bete = (H: Combatant) => marquer(H, 'bete', 9), mort = (H: Combatant) => marquer(H, 'mort', 6);
     expect([rater(bete), rater(bete, { roll: 98 }), rater(bete, { skill: 'athletisme' }), rater(() => {})]).toEqual([['ecureuil'], [], [], []]);
     expect([rater(mort, { skill: 'athletisme' }), rater(mort, { roll: 98 }), rater(mort, { roll: 98, sl: -3 }), rater(mort, { environment: 'urbain' })]).toEqual([['vautours'], ['vautours'], [], []]);
+  });
+
+  it('Puanteur de la tombe : le charognard vient à la Maladresse commise à 20 mètres, pas au-delà (VDM 09 l.143)', () => {
+    const attires = (metres: number) => {
+      const H = setup();
+      const sain = structuredClone(live(H.id));
+      marquer(H, 'mort', 6);
+      const { battle, scene } = banc.getState(), pos = live(H.id).pos!, vue = { ...scene!, environment: 'sauvage' as const };
+      const compagnon = { ...sain, id: 'compagnon', label: 'Compagnon', pos: { ...pos, x: pos.x + metres / sceneMetresPerTile(scene) } };
+      banc.setState({ scene: vue, battle: { ...battle!, combatants: [...battle!.combatants, compagnon], order: [...battle!.order, 'compagnon'] } });
+      const avant = banc.getState().battle!.combatants.length;
+      banc.setState({ pendingCascade: cascadeDuTest({ sujet: { skill: { id: 'athletisme' } }, actorId: 'compagnon', target: 50, roll: 99, sl: drFixe(-4), success: verdictFixe(false) }) });
+      draineCascade(banc.getState);
+      return banc.getState().battle!.combatants.slice(avant).map((c) => c.porteurDeFiche?.ref);
+    };
+    expect([attires(20), attires(22)]).toEqual([['vautours'], []]);
   });
 
   it('la fiche nomme chaque Marque et rend son texte, sans mécanique comprise', () => {

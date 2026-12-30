@@ -58,7 +58,7 @@ export type DetenteurDuCiblage =
   | { genre: 'designation' }
   | { genre: 'zone'; zone: ZoneEnPose };
 
-type EtatDuCiblage = Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade' | 'suspendedCascades'>;
+type EtatDuCiblage = Partial<Pick<Jeu, 'pendingCleave' | 'pendingDualStrike' | 'pendingSiegeAim' | 'pendingZoneADeplacer' | 'pendingCascade' | 'suspendedCascades'>>;
 
 export function detenteurDuCiblage(s: EtatDuCiblage): DetenteurDuCiblage | null {
   if (s.pendingCleave && coupFerme(s)) return { genre: 'pendingCleave' };
@@ -117,9 +117,9 @@ export function coupFerme(s: Partial<Jeu>): boolean {
   return (!cur || !!cur.committed) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
 }
 
-/** Le champ de combat attend-il sa fenêtre ? Vrai quand le coup est ouvert (`coupFerme`) et qu'aucune
- *  zone n'est en pose (`zoneEnPose`) ni adversaire à désigner (`designationOuverte`) : ces gestes de carte SONT ceux de la fenêtre. Lu par
+/** Le champ de combat attend-il sa fenêtre ? Vrai quand le coup est ouvert (`coupFerme`) et que rien ne tient le ciblage de la
+ *  carte (`detenteurDuCiblage`) : ses gestes SONT alors ceux de la fenêtre. Lu par
  *  `cliquerLaCaseDuCombat`, `cliquerLeCombattant` et `combatantClickActs`. */
 export function champAttendSaFenetre(s: Partial<Jeu>): boolean {
-  return !coupFerme(s) && !designationOuverte(s) && !zoneEnPose(s);
+  return !coupFerme(s) && !detenteurDuCiblage(s);
 }

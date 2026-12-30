@@ -19,7 +19,9 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { actionGate, offresDeLActif } from './actionRegistry';
+import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
+import { jouerDesOps } from './effets/ops';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';
 import { crochetDePoussee } from './combat/poussee';
@@ -46,6 +48,7 @@ const station = (id: string, plus: object) => ({ id: `${id}-de-test`, type: 'sta
 const A_BORD = (...stations: [string, number?][]) => stations.map(([id, nombre]) => ({ station: { id: `${id}-de-test` }, ...(nombre ? { count: nombre } : {}) }));
 const CHAR = 'char-de-test';
 const FOURGON = 'fourgon-de-test';
+const BARQUE = 'barque-de-test';
 const [NEF, NEF_A_PONTS] = ['nef-de-test', 'nef-a-ponts-de-test'];
 
 poserLeDataset('maneuvers', (l) => [...l, ...TRAITS.map(manoeuvre)] as never);
@@ -63,6 +66,7 @@ poserLeDataset('vehicles', (l) => {
   const { vues: _vuesDeNef, sommetDesVues: _sommetDeNef, postes: _postes, ...nef } = l.find((v) => v.id === 'gyrocoptere')!;
   return [...l,
     { ...modele, id: CHAR, label: 'Char de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
+    { ...modele, id: BARQUE, label: 'Barque de fixture', voies: l.find((v) => v.id === 'barque-a-fond-plat')!.voies, stations: A_BORD(['conduite', 1], ['guet']) },
     { ...modele, id: FOURGON, label: 'Fourgon de fixture', stations: A_BORD(['banc'], ['caisse']) },
     { ...nef, id: NEF, label: 'Nef de fixture', stations: A_BORD(['conduite', 1], ['tir', 1], ['guet']) },
     { ...nef, id: NEF_A_PONTS, label: 'Nef à ponts de fixture', ponts: l.find((v) => v.id === 'cogue')!.ponts },
@@ -145,6 +149,29 @@ describe('prendre une station', () => {
     expect(stationsOffertes()).toEqual(['conduite-de-test', 'tir-de-test']);
     g().prendreLaStation('char', 'conduite-de-test');
     expect([lu('s').station, gestes(), lu('char').crewIds]).toEqual(['conduite-de-test', ['Geste conduite'], ['p', 'q', 'r', 's']]);
+  });
+
+  it('l’Aquaphobe ne monte sur un bateau qu’au Test de Calme réussi, jamais éprouvé par un char (VDM 10 l.142)', () => {
+    const embarquer = (type: string, de: number) => {
+      lancer([vehicule(type, ['p']), corps('p', 5, 5, tient('conduite')), corps('s', 7, 5)]);
+      const { catalogue, forgerUnId } = g();
+      const rangee = catalogue['tables.json'].flatMap((x) => ('entries' in x ? x.entries : [])).find((r) => r.id === 'marque-feu-aquaphobe')!;
+      jouerDesOps(g, banc.setState, lu('s'), rangee.ops as never, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque', source: { kind: 'rangee', id: 'marque-feu-aquaphobe' } });
+      aLui('s');
+      g().prendreLaStation('char', 'guet-de-test');
+      const test = g().pendingCascade?.participants[0]?.actorId;
+      draineCascade(g, 1, () => de);
+      banc.reprendreLesEnAttente();
+      draineCascade(g);
+      return [test, lu('s').station];
+    };
+    expect(embarquer(CHAR, 100)).toEqual([undefined, 'guet-de-test']);
+    expect(embarquer(BARQUE, 1)).toEqual(['s', 'guet-de-test']);
+    expect(embarquer(BARQUE, 100)).toEqual(['s', undefined]);
+    aLui('s');
+    expect(actionGate('prise-de-station', { active: lu('s'), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g(), catalogue: cat(), args: { shipId: 'char', stationId: 'guet-de-test' } } as never)).toMatchObject({ ok: false });
+    g().prendreLaStation('char', 'guet-de-test');
+    expect([g().refus?.raison, g().pendingCascade, lu('s').station]).toMatchObject([{ motif: 'nEntrePas', entree: 'eaux' }, null, undefined]);
   });
 
   it('un véhicule de l’autre camp, ou hors de portée, n’en offre aucune', () => {

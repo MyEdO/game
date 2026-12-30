@@ -91,8 +91,8 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
- *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly compagnie: ConditionCtx['compagnie']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'travelPlan' | 'vessel' | 'battle' | 'scene' | 'facing' | 'catalogue'> } {
+ *  `visee` : le lanceur et le point du sort en jeu, et le feu du camp, que lit `regarde`. */
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly compagnie: ConditionCtx['compagnie']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt; auFeuDuCamp?: true }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'travelPlan' | 'vessel' | 'battle' | 'scene' | 'facing' | 'catalogue'> } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
   const lieu: ReturnType<typeof faitsDuLieu> = {
@@ -180,6 +180,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
+        if (vers === 'feu' && visee?.auFeuDuCamp && feuMaxM === Infinity) return true;
         const cat = catalogueDu(s);
         const { scene } = s, de = caseDuCorps(s, c);
         if (!scene || !de) return false;
