@@ -75,7 +75,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
-import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
+import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
 import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
@@ -639,7 +639,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
-    + (occupant ? menace(surLOccupant.etats, [occupant]) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
+    + (occupant ? menace(surLOccupant.etats, [occupant]) * poidsDuMal(c, occupant) : 0)
     + (op.depuisLeLanceur ? Math.max(0, ...auContact.map((o) => bestAttackEV(c, o, cat))) : 0)
     - (surLesEngages?.arrivee ? 0 : auContact.reduce((n, o) => n + bestAttackEV(o, c, cat), 0));
 }

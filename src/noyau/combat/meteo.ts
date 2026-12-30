@@ -136,12 +136,12 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  * #1411 P2-D : survol « Intermédiaire (+0) », modale « Accessible (+20) »).
  *
  * Substitution PAR ID, à l'identité près : quand l'attaquant EST déjà l'objet du combat, le `battle`
- * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place).
+ * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place). Sa monture, qui
+ * partage sa case, l'y suit. LDB 14 l.179
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
-  const i = battle.combatants.findIndex((c) => c.id === attacker.id);
-  if (i < 0 || battle.combatants[i] === attacker) return battle;
-  const combatants = battle.combatants.slice();
-  combatants[i] = attacker;
-  return { ...battle, combatants };
+  const actuel = battle.combatants.find((c) => c.id === attacker.id);
+  if (!actuel || actuel === attacker) return battle;
+  const deplace = (c: Combatant): Combatant => (c.id === attacker.id ? attacker : c.id === attacker.mountId ? { ...c, pos: attacker.pos } : c);
+  return { ...battle, combatants: battle.combatants.map(deplace) };
 }

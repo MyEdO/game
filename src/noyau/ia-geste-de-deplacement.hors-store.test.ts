@@ -395,18 +395,18 @@ const ARBALETE: Weapon = { uid: 'xb', label: 'Arbalète', type: 'distance', subT
 
 describe('une seule source d’arme entre la décision et la porte du tir (`offreDuGeste`, `firedAttackBlock`)', () => {
   it.each([
-    ['arc puis arbalète vide', [ARC, ARBALETE], true],
-    ['arbalète vide puis arc', [ARBALETE, ARC], false],
-  ] as const)('%s : la décision dit ce que le geste fait, sans refus ni re-décision', (_, armes, tire) => {
+    ['arc puis arbalète vide', [ARC, ARBALETE]],
+    ['arbalète vide puis arc', [ARBALETE, ARC]],
+  ] as const)('%s : la décision dit ce que le geste fait, sans refus ni re-décision, et l’arme prête tire', (_, armes) => {
     const e = C('ennemis', 'e', 4, { weapons: [...armes], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }] });
     poser([e, C('groupe', 'h', 16, { aiControlled: true })], ['e', 'h']);
-    expect(decision('e').kind === 'tir', 'la décision lit la porte du geste').toBe(tire);
+    expect(decision('e').kind === 'tir', 'la décision lit la porte du geste').toBe(true);
     seedBattleRng(1);
     runEnemyAI(g, banc.setState, 'e');
     const tour = g().battle!.tourEnCours;
     expect([tour?.ciblesRefusees ?? [], tour?.redecisions ?? 0], 'la porte ne refuse rien à la décision').toEqual([[], 0]);
     jusquAuTourSuivant();
-    expect(tirsDe('e').length > 0, 'le tir part ssi la décision l’a dit').toBe(tire);
+    expect(tirsDe('e').length > 0, 'le tir décidé part').toBe(true);
   });
 });
 
