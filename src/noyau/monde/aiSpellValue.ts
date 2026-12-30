@@ -81,10 +81,8 @@ import {
   type NoeudDeRepartition,
   spellEffectOps,
   issuesDuFlow,
-  lierLesTirages,
   optionDOffice,
   repartitionHorsDuLancer,
-  passagesDuFlow,
   walkFlow,
   type BrancheOuverte,
   type NoeudABranches,
@@ -93,6 +91,7 @@ import {
   type FlowTest,
   type TriggeredEffect,
 } from '../../engine/flowCore';
+import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import {

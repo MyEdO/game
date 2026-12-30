@@ -1,8 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castSpell, isDispellableCast, refusDeSUnir, ouvrirLIncantation } from './combat/incantation';
-import { contreSortAttendu, counterspellCandidates } from './combat/contreSort';
+import { castSpell, ouvrirLIncantation } from './combat/incantation';
+import { contreSortAttendu, counterspellCandidates, isDispellableCast, refusDeSUnir } from './combat/contreSort';
 import { refusDeDefenseReactive } from './combat/defense';
 import { cannotDefend, poserLEtat } from '../engine/conditions';
 import { unarmedWeapon } from '../engine/items/mainsNues';

@@ -11,7 +11,7 @@ import { aiDriven } from './netOwnership';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
 import { jouerLesAppelsEnAttente } from './summonFlow';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { attaqueImposee } from '../engine/conditions';
+import { attaqueImposee } from '../engine/tourImpose';
 import { purgeClockEffects } from './entretien/horloge';
 import { campOf } from '../engine/relations';
 import { applyEffects } from './effets/effets';

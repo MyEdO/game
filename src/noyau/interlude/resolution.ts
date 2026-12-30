@@ -8,7 +8,7 @@ import { entreeDeFait, faitDAcquis, faitDeConnaissance, faitDObjet, quiSApprenne
 import type { ConnaissanceDObjet } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ECHEC_SANS_JET, estJete } from '../../engine/tests';
-import { aggregateBatchRolls } from '../cascade';
+import { aggregateBatchRolls } from '../agregatDeBande';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import { drainPendingLog } from '../effets/journal';
