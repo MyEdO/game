@@ -12,8 +12,8 @@ name: Suite
 # GitHub ne lance rien sur `pull_request` tant que la PR est en conflit avec sa base (« Workflows will not run on
 # pull_request activity if the pull request has a merge conflict », events-that-trigger-workflows).
 on:
-  pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: ['chantier/5041-mesure']
 
 permissions:
   contents: read
@@ -21,21 +21,23 @@ permissions:
 # L'état de brouillon entre au groupe : le push qui précède de peu la sortie du brouillon arrive parfois après elle, et sa
 # course sautée annulait la vraie.
 concurrency:
-  group: suite-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
+  group: suite-mesure-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   suite:
-    name: suite ${{ matrix.partie }}/${{ strategy.job-total }}
+    name: mesure ${{ matrix.variante }} ${{ matrix.partie }}
     runs-on: ubuntu-latest
-    if: ${{ !github.event.pull_request.draft }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         partie: [1, 2, 3]
+        variante: [quatre, profil]
     env:
-      WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
+      WFRP_TEST_PARTIE: ${{ matrix.partie }}/3
+      WFRP_QUATRE: ${{ matrix.variante == 'quatre' && '1' || '' }}
+      WFRP_PROFIL: ${{ matrix.variante == 'profil' && '1' || '' }}
     steps:
       - id: depot
         uses: actions/checkout@v7
@@ -43,13 +45,13 @@ jobs:
         continue-on-error: true
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@v7
         timeout-minutes: 5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - id: prologue
         uses: ./.github/actions/prologue
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
@@ -58,6 +60,8 @@ jobs:
         run: printf "WFRP_TEST_ZONE=%s\nWFRP_TEST_ECARTES=%s\n" "${{ steps.prologue.outputs.zone }}" "${{ steps.prologue.outputs.ecartes }}" >> "$GITHUB_ENV"
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm test
+      - if: ${{ always() && matrix.variante == 'profil' }}
+        run: python3 scripts/test/zz-somme.py
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"
