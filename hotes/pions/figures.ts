@@ -87,6 +87,8 @@ interface Gabarit {
   prise?: 'une-main' | 'deux-mains';
   secondaire?: ArmeDessinee;
   bouclier?: Bouclier;
+  /** Le bouclier qu'il a rangé au dos. */
+  bouclierAuDos?: Bouclier;
   rangees: (ArmeDessinee & { point: string })[];
   corps: TeteDessinee['allure'];
   /** En selle : sur la monture qu'il chevauche, ou sur celle que dessine une pièce portée. */
@@ -256,7 +258,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, monture }: Ap
     corps: allure, enSelle: montee !== undefined || monte,
     ...(montee ? { monture: { ...montee.face, selle: montee.selle * laBete, ecart: montee.ecart * laBete, jambe: Math.min(1 / taille, jambes / ELANCE.jambes), unite: laBete, palette: { ...monture?.corps?.palette, ...(palette?.vet1 && { vet1: housse(palette.vet1) }) } } } : {}),
     ...(id === undefined ? {} : { id }), ...(arme ? { arme } : {}), ...(tete?.facture ? { facture: tete.facture } : {}), prise: (arme || armeSecondaire) && (main?.mains === 2 && !montee && !(enMain && arme?.arme === 'baton') ? 'deux-mains' : 'une-main'),
-    secondaire: armeSecondaire, bouclier, pieces, ...(tete ? { tete } : {}), ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
+    secondaire: armeSecondaire, bouclier, bouclierAuDos: bouclierDe(armes.find((p) => p.point !== undefined && AU_DOS.has(p.point) && bouclierDe(p))), pieces, ...(tete ? { tete } : {}), ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
     /** Un arc en main, aucun autre ne se range au dos. */
     rangees: armes.flatMap((p) => {
       if (!p.point || (!AU_DOS.has(p.point) && !A_LA_CEINTURE.has(p.point))) return [];
@@ -576,11 +578,11 @@ const accroche = (g: Gabarit, accroche: { x: number; y: number }, s: string) => 
   return s === '' || (dx === 0 && dy === 0) ? s : `<g transform="translate(${dx},${dy})">${s}</g>`;
 };
 
-/** Les armes rangées au dos, accrochées au dos du corps de `g` (`accroche`) : à l'arrière de son torse, à mi-hauteur. */
+/** Le bouclier et les armes rangés au dos, accrochées au dos du corps de `g` (`accroche`) : à l'arrière de son torse, à mi-hauteur. */
 function auDos(g: Gabarit): string {
   const rangees = g.rangees.filter(({ point }) => AU_DOS.has(point));
   const tir = !g.carquois && [g.arme, ...rangees].some((a) => a?.arme === 'arc' || a?.arme === 'arbalete');
-  return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, rangees.map((a, rang) =>
+  return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, (g.bouclierAuDos ? `<g transform="rotate(-24 -13 -50)" data-rigide="">${bouclier(g, g.bouclierAuDos, -13, -50)}</g>` : '') + rangees.map((a, rang) =>
     `<g transform="translate(${a.arme === 'arc' ? -1 : -2 - rang * 4},-44) rotate(${a.arme === 'arc' ? 208 : -30}) scale(${a.arme === 'arc' ? 1 : 0.86})">${dessinDe(g, a, true)}</g>`).join('') + (tir ? CARQUOIS : ''));
 }
 

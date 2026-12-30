@@ -785,21 +785,6 @@
     }
   },
   {
-    "id": "ecu-au-dos",
-    "type": "garde-robe",
-    "label": "Écu au dos",
-    "kind": "piece",
-    "categorie": "accessoire",
-    "emplacement": {
-      "id": "dos"
-    },
-    "rang": 70,
-    "dessins": {
-      "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-17.4,-68.6Q0,-73.6 17.4,-68.6C18,-50 12.4,-33.6 0,-23.4C-12.4,-33.6 -18,-50 -17.4,-68.6Z\" fill=\"var(--metal, #9aa0a6)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-14.8,-66Q0,-70.2 14.8,-66C15.2,-51 10.4,-37.4 0,-28C-10.4,-37.4 -15.2,-51 -14.8,-66Z\" fill=\"var(--vet1, #8a684d)\"/><path d=\"M-14.8,-66Q-12,-66.8 -10.4,-67.2C-10.8,-52 -8,-40 -3.6,-31.6C-11,-40 -15.2,-52 -14.8,-66Z\" fill=\"var(--vet1-ombre, #614936)\"/><path d=\"M-14.8,-66Q0,-70.2 14.8,-66C15.2,-51 10.4,-37.4 0,-28C-10.4,-37.4 -15.2,-51 -14.8,-66Z\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/></svg>",
-      "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M-9.6,-54L-7.4,-55.4L10.6,-38L9,-36Z\" fill=\"var(--cuir, #6b4a2e)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
-    }
-  },
-  {
     "id": "bottines",
     "type": "garde-robe",
     "label": "Bottines",
@@ -1978,8 +1963,7 @@
       "bottes",
       "gants",
       "casque",
-      "foulard",
-      "ecu-au-dos"
+      "foulard"
     ]
   },
   {
@@ -22789,7 +22773,6 @@
       "baudrier",
       "ceinture",
       "bottes",
-      "ecu-au-dos",
       "sacoches-de-ceinture",
       "chapeau",
       "marmite-en-main",
@@ -23015,7 +22998,6 @@
       "haut-de-chausses",
       "bottes",
       "casque",
-      "ecu-au-dos",
       "foulard"
     ]
   },
@@ -23895,8 +23877,7 @@
       "casque",
       "cape",
       "ceinture",
-      "carquois",
-      "ecu-au-dos"
+      "carquois"
     ]
   },
   {
@@ -26238,8 +26219,7 @@
       "epaulieres",
       "casque",
       "cape",
-      "ceinture",
-      "ecu-au-dos"
+      "ceinture"
     ]
   },
   {
@@ -26258,8 +26238,7 @@
       "plastron",
       "epaulieres",
       "casque",
-      "ceinture",
-      "ecu-au-dos"
+      "ceinture"
     ]
   },
   {
