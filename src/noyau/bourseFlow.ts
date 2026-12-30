@@ -61,7 +61,8 @@ import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
-  savoirsDesRegions,
+  regionsDe,
+  savoirsDuLieu,
   villeDuLieu,
   etablissementDeLaScene,
   lieuDeLaScene,
@@ -317,8 +318,7 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
 
 /** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
 export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
-  const regions = lignee(carte, regionDe(carte, { route }));
-  return { route, regions: regions.map((r) => r.id), savoirs: savoirsDesRegions(regions) };
+  return { route, regions: regionsDe(carte, { route }) };
 }
 
 /** La compagnie `c` est-elle pilotée par un profil sans ordres (`ProfilDeCompagnie.ordres`), qui tient son lieu ? */
@@ -379,11 +379,12 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
+    savoirs: () => savoirsDuLieu({ ...s, worldMap: s.worldMap ?? null, tourDeCampagne: s.tourDeCampagne ?? null }, compagnie),
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
   return { ...ctx, roundDeCombat: !!s.battle, abattus, compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
-    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
+    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
   } } : {}) };

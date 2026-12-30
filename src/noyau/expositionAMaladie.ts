@@ -60,7 +60,7 @@ export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): stri
  *  tout autre porteur suit l'horloge. EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
   const { travelPlan: plan, party, catalogue } = get();
-  if (!plan?.diseasesAtStart || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
+  if (!plan || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
   const voyageurs = new Set([...party, ...betesALEntretien(get())].map((c) => c.id));
   return (porteurId, maladieId) => !voyageurs.has(porteurId) || auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));

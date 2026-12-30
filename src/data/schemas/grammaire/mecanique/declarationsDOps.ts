@@ -1200,9 +1200,12 @@ export const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, auHasard: { label: "l’un de ses Contacts, au hasard" }, service: { label: "crans de service" }, relation: { label: "crans de relation" },
     absence: { label: "jours d’absence", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, depart: { label: "départ" },
   }),
-  /** `rangeeDeTable` — op du MONDE : la rangée que lit la valeur `valeur` dans la table `table`, sans dé, jouée pour chaque
-   *  héros visé (`jouerLaRangee`). */
-  rangeeDeTable: nommerChamps(z.strictObject({ op: z.literal('rangeeDeTable'), table: ref('table', undefined, 'parValeur'), value: z.number().int().min(1) }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, value: { label: "valeur lue" } }),
+  /** `rumeur` — op du MONDE : le héros visé rapporte une rumeur à sa compagnie (`entendreUneRumeur`, `noyau/rumeursFlow.ts`).
+   *  EDOC 08 l.193 ; EDOC 09 l.23 */
+  rumeur: nommerChamps(z.strictObject({ op: z.literal('rumeur') }), { op: { label: "opération" } }),
+  /** `rangeeDeTable` — op du MONDE : la rangée que lit la valeur `value` dans la table `table`, sans dé, jouée pour chaque
+   *  héros visé, ou, d'une table de rencontre, une fois sous le premier pour sa compagnie (`jouerLaRangee`). */
+  rangeeDeTable: nommerChamps(z.strictObject({ op: z.literal('rangeeDeTable'), table: ref('table'), value: z.number().int().min(1) }), { op: { label: "opération" }, table: { label: "table", texte: { regime: "technique" } }, value: { label: "valeur lue" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),

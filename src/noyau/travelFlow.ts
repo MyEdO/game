@@ -107,7 +107,7 @@ import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
 import { milieuxAuSite, nourrisAuSite, vitesseDuTerrain } from './milieuxDeLaCarte';
 import { sequellesDeLaBete } from '../engine/travelTables';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
-import { applyEffectsLoot } from './effets/effets';
+import { applyEffectsLoot, jouerLeFlowDeLaCompagnie } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
 import { revealPurpose, entreesDeLEmission } from './effets/journal';
 import { declareDisease } from '../engine/disease';
@@ -147,7 +147,7 @@ import {
   idDansLaSequence,
   type GroupeDuTest,
 } from './rollSeam';
-import { rencontresDuJour } from './rencontresDeVoyage';
+import { referentDesVoyageurs, rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
@@ -364,11 +364,10 @@ export interface TravelPlan {
    *  cascade `travelDay` : `continueTravelDayAfterCascade` le relit et le finalise (le `recap` local du
    *  `while` de `runTravelDays` ne survit pas à la suspension). Transitoire — effacé à la finalisation. */
   recap?: TravelRecap;
-  /** Maladies PORTÉES AU DÉPART, clés `<idHéros>|<idMaladie>` — posées une seule fois à la première
-   *  journée du trajet (conservées à la reprise d'un voyage interrompu). Le complément de cet ensemble
+  /** Maladies PORTÉES AU DÉPART, clés `<idHéros>|<idMaladie>` — posées au départ du trajet, quelle qu'en soit la voie. Le complément de cet ensemble
    *  à l'arrivée = les maladies contractées sur la route, celles que la Phase d'arrivée déclare
    *  (EDOC 09 l.21, `declareArrivalDiseases`). */
-  diseasesAtStart?: string[];
+  diseasesAtStart: readonly string[];
   /** CHRONIQUE du voyage (#333) : les journées/Étapes DÉJÀ closes, accumulées à leur halte de nuit
    *  (`ouvrirLeRepos` porte le `travelDay` finalisé). Alimente le journal de voyage de l'écran-hub
    *  (`VoyageScreen`) — une carte par jour passé. Vidé avec le plan à l'arrivée. */
@@ -843,7 +842,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const vehicle = coque && { ...coque, kind: 'heros' as const };
   const attelage = devis.possede ? [] : naitreLAttelageLoue(mode, catalogue);
   const plan: TravelPlan = {
-    routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime,
+    routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     ...(allure ? { allure } : {}),
@@ -905,9 +904,26 @@ export function segmentDuVoyage(plan: TravelPlan, days: TravelRecapDay[]): Trave
 }
 
 /** ÉMETTEUR UNIQUE d'`onFinDuVoyage` : le trajet des `voyageurs` s'achève à son lieu d'arrivée. DSLF 079 l.69 */
-export function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
+function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
   const audience = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
   get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
+}
+
+/** Le groupe arrive au lieu `to` au terme de son trajet par la route `route` : il y entre (`arriverAuLieu`), et sa Phase
+ *  d'arrivée se joue (`jouerLArrivee`). */
+export function arriverAuTerme(get: Get, set: Set, to: MapPlace, route: string): void {
+  arriverAuLieu(get, set, to);
+  jouerLArrivee(get, set, 'groupe', route);
+}
+
+/** La Phase d'arrivée des `voyageurs`, au lieu où mène la route `route` : leur fin de voyage s'émet, puis, sous la règle
+ *  `voyage-etapes`, leur référent joue pour eux l'`arrivee` du profil de voyage de la route. EDOC 09 l.19, l.23 */
+export function jouerLArrivee(get: Get, set: Set, voyageurs: VoyageursDuTrajet, route: string): void {
+  emettreLaFinDuVoyage(get, set, voyageurs);
+  const { worldMap, catalogue } = get();
+  const { arrivee } = profilDeVoyageDeLaRoute(worldMap, route, catalogue);
+  if (!arrivee || !regle('voyage-etapes', catalogue)) return;
+  get().ecrireAuJournal(jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), arrivee, t('step.phaseDArrivee')).applique);
 }
 
 /** Clôt le récapitulatif du segment de voyage : statut, distance parcourue, suite du trajet ; à l'arrivée, les bêtes de charge
@@ -918,7 +934,6 @@ export function finishRecap(get: Get, set: Set, recap: TravelRecap | null | unde
   recap.kmDone = get().travelPlan?.kmDone ?? recap.km;
   set({ travelRecap: { ...recap, days: [...recap.days], then: structuredClone(then), dureeMin } }); // #2097
   if (status !== 'arrived') return;
-  emettreLaFinDuVoyage(get, set, 'groupe');
   const parties = finirLePortage(get, set);
   if (parties.length) log(get, set, parties);
 }
@@ -941,9 +956,6 @@ function runTravelDays(get: Get, set: Set): void {
   const base = baseHoursPerDay(worldMap);
   // Récapitulatif du SEGMENT (audit M4) — depuis le départ, ou depuis la reprise.
   const plan0 = get().travelPlan;
-  // Empreinte des maladies DÉJÀ portées au départ — posée une seule fois par trajet (une reprise
-  // après interruption retrouve celle du départ). Lue par la Phase d'arrivée (EDOC 09 l.21).
-  if (plan0 && !plan0.diseasesAtStart) set({ travelPlan: { ...plan0, diseasesAtStart: maladiesAuDepart(get(), 'groupe') } });
   // SEGMENT courant seulement — les journées passées ont été lues à leur halte du soir.
   const recap: TravelRecap | null = plan0 ? segmentDuVoyage(plan0, []) : null;
   let guard = 0;
@@ -985,11 +997,10 @@ function runTravelDays(get: Get, set: Set): void {
     // sans rejouer une journée (ni fatigue ni péripéties — elles ont déjà été tirées ce jour-là).
     if (plan.km - plan.kmDone < 1e-9) {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
-      const atStart = plan.diseasesAtStart ?? [];
       set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
-      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)]);
+      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...soignerALArrivee(get, set, 'groupe', plan.diseasesAtStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-      arriverAuLieu(get, set, to);
+      arriverAuTerme(get, set, to, plan.routeId);
       return;
     }
 
@@ -1371,13 +1382,12 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (arrived) {
     // Durée RÉELLE du voyage — CAPTURÉE avant que `travelPlan` ne soit remis à `null`.
     const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage');
-    const atStart = get().travelPlan?.diseasesAtStart ?? [];
     set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
-    const care = [...travelArrivalCare(get, set, 'groupe'), ...declareArrivalDiseases(get, set, 'groupe', atStart)];
+    const care = soignerALArrivee(get, set, 'groupe', plan.diseasesAtStart);
     if (recapDay) recapDay.lines.push(...recapDe(care));
     log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId) }), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-    arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
+    arriverAuTerme(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'), plan.routeId);
     return true;
   }
   // Nuit en route : HALTE — fenêtre `repos` (auberge de relais si la route en a, sinon campement). Le
@@ -1564,12 +1574,17 @@ export function finirLaChaine(get: Get, set: Set, result: NonNullable<LandDayCon
   return { applique, insert: [...sante, ...etapes] };
 }
 
+/** Les soins de la Phase d'arrivée des `voyageurs`, par toute voie : le relais (`travelArrivalCare`), puis les maladies
+ *  contractées en route (`declareArrivalDiseases`) depuis l'empreinte `atStart` du départ, sous la règle `voyage-etapes`, aucune sans elle. EDOC 09 l.21 */
+export const soignerALArrivee = (get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] =>
+  [...travelArrivalCare(get, set, voyageurs), ...(regle('voyage-etapes', get().catalogue) ? declareArrivalDiseases(get, set, voyageurs, atStart) : [])];
+
 /**
  * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
  * portée au départ (`plan.diseasesAtStart`) a été contractée sur la route : elle se déclare ici, par la
  * bascule unique `declareDisease`. Kind-agnostique — aucune maladie n'est nommée.
  */
-export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] {
+function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] {
   const avant = new Set(atStart);
   const lines: EntreeDuJournal[] = [];
   for (const h of [...effectifDesVoyageurs(get(), voyageurs), ...betesHorsRencontre(get(), voyageurs)]) {
@@ -1589,7 +1604,7 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
  * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 08 l.176).
  */
-export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
+function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   const heroById = new Map(effectifDesVoyageurs(get(), voyageurs).map((h) => [h.id, h]));
   for (const h of heroById.values()) cloreLEtapeDeRepos(h, dayIndex(get().gameTime));

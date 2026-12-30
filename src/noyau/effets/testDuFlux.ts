@@ -58,7 +58,7 @@ import { comptePorteursDeSuite, confierLaSuite } from './suites';
 export type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
 
 /** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
- *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
+ *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` de ses régions (`MondeEnLecture.savoirs`), chacune
  *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): VoieDeFlux[] {
   return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
@@ -114,7 +114,7 @@ export function preparerLeTestDeScene(
   const membres = groupe.filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 08 l.27, l.163
-  const voies = voiesDuTestDeFlux(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => {
+  const voies = voiesDuTestDeFlux(spec, cc.monde?.savoirs() ?? []).map((sujet) => {
     const test = { ...spec, ...sujet, monde: cc.monde, adversaire };
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
   });

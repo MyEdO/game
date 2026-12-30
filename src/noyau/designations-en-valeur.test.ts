@@ -117,7 +117,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     travelPlan: {
       routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
-      km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
+      km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, diseasesAtStart: [], interrupted: false,
     },
     pendingSeaActivities: {
       picks: { [heros.id]: { activityId: activite.id } },

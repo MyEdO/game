@@ -427,9 +427,9 @@ export interface ConditionCtx {
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte des voyageurs (`StageContext`, posée par `conditionCtxDe`),
    *  dont la saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et les issues celles que ses Activités ont
-   *  ouvertes, lues par `issueDEtape`. Absents → elles sont fausses. EDOC 08 l.25, l.50, l.92, l.157 ; Lustria 83 l.72 ;
+   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 08 l.25, l.50, l.92, l.157 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
-  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[] }; betes?: Readonly<Record<string, readonly string[]>> };
+  enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
@@ -859,6 +859,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!saison && entreeDe('weather', saison, cat)?.froide === true;
     }
     case 'issueDEtape': return ctx.enRoute?.etape?.issues.includes(cond.issue) === true;
+    case 'derniereEtape': return ctx.enRoute?.etape?.derniere === true;
+    case 'activiteDEtape': return ctx.enRoute?.etape?.activites.includes(cond.activite.id) === true;
     case 'allieAuContact': {
       if (!ctx.alliesAuContact) throw new Error('Condition « allieAuContact » : aucun relevé des alliés au contact dans le contexte — seul le dispatcher de combat (`applyTriggeredEffects`) la résout.');
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));

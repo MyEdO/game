@@ -41,6 +41,7 @@ export const MOTS_DU_MONDE = {
   mandat: (o, cat) => t(o.mort ? 'codex.op.mandat.mortOuVif' : 'codex.op.mandat', { vivant: montantEnSous(o.vivant.brass, cat), mort: o.mort ? montantEnSous(o.mort.brass, cat) : '' }) + (o.placarde ? t('codex.op.mandat.placarde') : ''),
   pister: () => t('codex.op.pister'),
   alliePerdu: () => t('codex.op.alliePerdu'),
+  rumeur: () => t('codex.op.rumeur'),
   leverDesCompagnies: (o, cat) => t(o.countParDR ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, s: plural(o.count, '', 's'), faction: refLabel('factions', o.faction, undefined, cat) }),
   rangeeDeTable: (o, cat) => t('codex.op.rangeeDeTable', { valeur: o.value, table: refLabel('effectTables', o.table, undefined, cat) }),
   emprisonner: (o, cat) => t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
