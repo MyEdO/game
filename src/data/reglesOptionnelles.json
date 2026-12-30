@@ -4010,7 +4010,8 @@
     "ref": "EER 037 l.11-27 ; EER 079 l.287-301, l.307, l.349-357 ; EER 084 l.65-71 ; EER 093 l.65-71",
     "source": {
       "book": "empire-en-ruine",
-      "page": 66
+      "page": 66,
+      "note": "EER 037 l.11-27"
     },
     "group": "Combat",
     "kind": "flag",

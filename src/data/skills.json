@@ -3015,6 +3015,16 @@
           "note": "PDTC 66 l.61"
         },
         "pool": false
+      },
+      {
+        "id": "poignarder",
+        "label": "Poignarder",
+        "source": {
+          "book": "rat-cornu",
+          "page": 74,
+          "note": "LRC 055 l.33"
+        },
+        "pool": false
       }
     ],
     "descRef": {

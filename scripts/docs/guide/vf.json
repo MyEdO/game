@@ -983,7 +983,10 @@
     "chanteuse-guidee": "Son lanceur la fait bouger, à Mouvement 6. Elle n'attaque pas.",
     "morsure-du-crane-pourpre": "- **Qui est blessé, puis *Empoisonné*** : **Test de Calme Accessible (+20)**, ou 1 Point de Corruption.\n- **Un chaman des Gobelins des forêts** prend les Dégâts et teste contre le poison. *Empoisonné* ou non, il gagne **2d10** en Focalisation et en Langue (Magick) pendant 2d10 heures, et peut relancer la table des Incantations Imparfaites de la Waaagh!.",
     "event-d-urgence": "Quand une purge de la chaudière réussit, toutes les créatures à moins de 3 mètres du véhicule, dessus compris mais pas dedans, subissent **1d10 Dégâts**, moins leur Bonus d'Endurance. L'armure ne compte pas.",
-    "autodestruction": "Par une Action à la chaudière, passe un **Test de Métier (Ingénieur) Intermédiaire (+0)**. Réussi, elle explose aussitôt, comme au pire incident du tank. Tous ceux à moins de 3 mètres du véhicule en subissent aussi les Dégâts."
+    "autodestruction": "Par une Action à la chaudière, passe un **Test de Métier (Ingénieur) Intermédiaire (+0)**. Réussi, elle explose aussitôt, comme au pire incident du tank. Tous ceux à moins de 3 mètres du véhicule en subissent aussi les Dégâts.",
+    "inflammable": "Beaucoup de plantes et quelques bêtes craignent le feu. **−20** aux Tests pour ne pas prendre l'État *En flammes*, et **deux fois plus de Blessures** quand il brûle.",
+    "charge-inarretable": "**+3 Avantages** quand il charge.",
+    "frenesie-du-sang": "Dès qu'il cause une Blessure en combat, il entre en *Frénésie*, jusqu'à ce que tous les ennemis qu'il perçoit soient morts."
   },
   "maneuvers": {
     "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round.",
@@ -1688,7 +1691,8 @@
       {
         "Enc": null
       }
-    ]
+    ],
+    "bombe-fumigene-dslf": "Un pot de métal ou de terre cuite bourré d'un mélange d'alchimiste, qu'une mèche allume. Elle se lance comme une bombe incendiaire et remplit de fumée une grande pièce, ou 10 mètres de large dehors.\n\n- **La fumée** dure 2d10 Rounds, le double dans un lieu fermé.\n- **On ne voit pas** à travers, et à 1 mètre seulement dedans.\n- **On n'y respire pas** : les règles de la *Suffocation* s'appliquent."
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -1853,7 +1857,11 @@
     "bleme-des-cryptes": "",
     "horreur-des-cryptes": "",
     "kazgar-rognisson": "Un longue-barbe, gardien de la porte depuis près d'un siècle. Des Gobelins lui ont pris l'œil gauche et le pied droit ; avec une bille de jaspe et une jambe de métal, il a repris son poste dans le mois. De bonne humeur avec les visiteurs, il retient les visages et les noms. Il repère les fauteurs de troubles, les prévient à part, puis les met en cellule s'ils n'écoutent pas.",
-    "araignee-crane-pourpre": "Une petite araignée dont la morsure donne des visions. Elle rend plus forts les chamans des Gobelins des forêts."
+    "araignee-crane-pourpre": "Une petite araignée dont la morsure donne des visions. Elle rend plus forts les chamans des Gobelins des forêts.",
+    "slann-de-la-quatrieme-generation": "Vieux de plusieurs milliers d'années, il règne rarement sur une pyramide-temple. Il sert les Slanns plus anciens : général d'une armée, surveillant de grands travaux, ou maître d'une petite pyramide autour d'une grande cité.",
+    "slann-de-la-troisieme-generation": "Il n'en reste que dix. Ils servent les Slanns de la deuxième génération ou règnent sur les petites pyramides-temples des Hommes-lézards.",
+    "slann-de-la-deuxieme-generation": "On n'en connaît plus que cinq, les plus puissants encore en vie. Seigneurs des Prêtres-mages, ils règnent sur les plus grandes cités-temples de Lustrie et passent presque tout leur temps à méditer.",
+    "slann-de-la-premiere-generation": "Mort depuis des millénaires. Sa momie repose au fond d'une pyramide-temple, honorée comme une relique, mais son esprit manie encore les Vents de Magie et conseille les plus jeunes. **Le profil est celui de l'esprit.**"
   },
   "effectTableRows": {
     "grand-procession": [
