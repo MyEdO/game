@@ -25,6 +25,9 @@ export interface FabriqueDuRoster {
 /** L'id de rang `n` du genre `genre`. */
 export const idDuGenre = (genre: GenreDId, n: number): string => `${prefixeDId(genre)}${n}`;
 
+/** L'ordre de forge de deux ids d'un même genre : celui de leurs rangs, `it-99` avant `it-100`. MyEdO/game#7989 */
+export const parOrdreDeForge = (a: string, b: string): number => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+
 /** Une fabrique LOCALE, hors de l'état : ce qu'elle forge n'y entre jamais (aperçu de création, galerie). `prefixe` tient
  *  ses ids à l'écart de ceux de l'état. */
 export function fabriqueLocale(prefixe: string): FabriqueDId {
