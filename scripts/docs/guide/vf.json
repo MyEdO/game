@@ -158,7 +158,8 @@
     "rune-maitresse-d-ecrasement": "Un coup qui inflige des Dégâts fait perdre **le double de Blessures, plus 4**.",
     "rune-maitresse-d-epouvante": "Sonne du cor : les ennemis à moins de **deux fois ton Endurance** en mètres ont −10 à tous leurs Tests pendant 1 Round, sauf ceux que la Psychologie n'atteint pas. Une fois par jour.",
     "rune-de-parade": "Tu peux inverser les dés de tes parades au corps à corps avec l'arme.",
-    "rune-maitresse-du-tueur-de-gobelins": "Contre un Gobelin, tu peux inverser les dés de ton attaque et de ses Blessures Critiques."
+    "rune-maitresse-du-tueur-de-gobelins": "Contre un Gobelin, tu peux inverser les dés de ton attaque et de ses Blessures Critiques.",
+    "gromril": "L'arme a l'Atout **Solide 4**. Une hache a aussi *Dévastatrice*, un marteau *Percutante*. Elle coûte **128 fois** le prix de l'arme ordinaire."
   },
   "skills": {
     "dressage": [

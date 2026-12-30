@@ -17,11 +17,12 @@
 .gs-monde .gs-lieu.seul > h1 { align-self: end; }
 .gs-monde .gs-lieu.seul > p { align-self: start; }
 .gs-monde .gs-lieu.seul > .gs-barre { grid-area: 1 / 2 / 3 / 3; flex-wrap: nowrap; margin: 0; }
+.gs-monde .gs-lieu.seul .gs-icone { width: max(88px, calc(118 * var(--u))); }
 .gs-monde .gs-lieu.seul > .gs-appel { grid-area: 1 / 3 / 3 / 4; margin: 0; }
 
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-monde { display: flex; flex-direction: column; justify-content: flex-end; }
-  .gs-monde::before { background: linear-gradient(transparent 72%, rgba(var(--gs-fond), .95) 84%); }
+  .gs-monde::before { background: linear-gradient(transparent 66%, rgba(var(--gs-fond), .95) 80%); }
   .gs-monde > :is(.panneau-de-la-carte, .panneau-a-gauche) { position: relative; inset: auto; width: auto; max-height: 62%; }
   .gs-monde:has(> .panneau-de-la-carte) > .panneau-a-gauche { display: none; }
   .gs-monde > .gs-au-pied { position: relative; inset: auto; flex-direction: column; align-items: stretch; padding: calc(20 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)) calc(24 * var(--u)); }

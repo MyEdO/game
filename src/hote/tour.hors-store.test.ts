@@ -861,8 +861,9 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
       expect(combatants.some((c) => membres.includes(c.id))).toBe(false);
       const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');
-      const nomme = (texte: string) => pas.some((p) => p['combat.tour'].some((l) => l.id === 'objectif' && l.texte.startsWith(texte)));
-      expect(nomme('Surprise de fixture. ')).toBe(true);
+      const lignes = pas.flatMap((p) => p['combat.tour']);
+      expect(lignes.find((l) => l.id === 'objectif')?.texte).toBe('Surprise de fixture');
+      expect(lignes.find((l) => l.id === 'objectif/reserve')?.reste, 'elle entre au Round suivant').toBe(1);
     });
   });
 

@@ -39,8 +39,8 @@ function bandeAvec(faction: Bande, n: number): PartieDeLHote {
   verser(o, n);
   return o;
 }
-const verser = (o: PartieDeLHote, nombre: number) =>
-  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'changerLeCoffre', objet: { id: ECLAT }, nombre }]) }).issue;
+const verser = (o: PartieDeLHote, count: number) =>
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'changerLeCoffre', objet: { id: ECLAT }, count }]) }).issue;
 const reserve = (o: PartieDeLHote, id = etat(o).compagnieDuGroupe) => auCoffre(compagnieParId(etat(o), id), ECLAT);
 const membres = (o: PartieDeLHote) => effectifDeLaCompagnie(etat(o), etat(o).compagnieDuGroupe);
 const or = (o: PartieDeLHote) => toBrass(totalDesBourses(membres(o))) / PA_PER_CO;
@@ -100,7 +100,7 @@ describe('la réserve d’une bande', () => {
       expect(usages.length, faction).toBeGreaterThan(0);
       for (const { flow, stake, id } of usages) {
         const premiere = flow?.kind === 'sequence' ? flow.etapes[0] : flow;
-        expect(premiere?.kind === 'effet' && premiere.effet.type === 'changerLeCoffre' && premiere.effet.nombre, id).toBeLessThan(0);
+        expect(premiere?.kind === 'effet' && premiere.effet.type === 'changerLeCoffre' && premiere.effet.count, id).toBeLessThan(0);
         expect(stake, id).toBeTruthy();
       }
     }

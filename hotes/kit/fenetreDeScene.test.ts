@@ -86,11 +86,12 @@ describe('une autre fenêtre', () => {
     expect([lignes().map((l) => l.querySelector('b')!.textContent), presses]).toEqual([['Accepter', 'Refuser'], [refuser.jeu]]);
   });
   it('la rencontre met chaque bande debout face à la nôtre, sous son nom, l’hostile et la neutre à leur couleur', () => {
-    const face = (id: string, nom: string, membres: string[], neutre: boolean) => ({ id, nom, membres, neutre, combien: `${membres.length} combattants`, presence: 'De passage, comme vous.' });
-    const rencontre = { lieu: 'Les ruines', reponse: null, vous: 'Vous êtes 2.', siens: ['a', 'b'], bandes: [face('x', 'La garde', ['c', 'd'], false), face('y', 'Les sœurs', ['e'], true)] };
+    const face = (id: string, nom: string, membres: string[], neutre: boolean) => ({ id, nom, membres, neutre, signes: [{ icone: 'nautique/equipage', nom: String(membres.length), dit: `${membres.length} combattants` }, { icone: 'voyage/a-pied', nom: 'De passage', dit: 'De passage, comme vous.' }] });
+    const rencontre = { lieu: 'Les ruines', reponse: null, combien: { icone: 'nautique/equipage', nom: '2', dit: 'Vous êtes 2.' }, siens: ['a', 'b'], bandes: [face('x', 'La garde', ['c', 'd'], false), face('y', 'Les sœurs', ['e'], true)] };
     poser({ rencontre });
     const camps = [...document.querySelectorAll('.gs-en-face > article')].map((e) => [e.className, e.querySelector('h3')!.textContent, e.querySelectorAll('.gs-troupe-en-pied [data-figure]').length]);
     expect(camps).toEqual([['siens', 'Votre bande', 2], ['hostile', 'La garde', 2], ['neutre', 'Les sœurs', 1]]);
+    expect([...document.querySelectorAll<HTMLElement>('.hostile header p > span')].map((e) => [e.textContent, e.dataset.bulle]), 'ses signes, leur phrase au survol').toEqual([['2', '2 combattants'], ['De passage', 'De passage, comme vous.']]);
     expect(document.querySelector('.gs-sous-titre')!.textContent).toBe('Les ruines');
     poser({ rencontre: { ...rencontre, reponse: 'Les sœurs acceptent.' } });
     expect(document.querySelector('.gs-panneau h2')!.textContent).toBe('Les sœurs acceptent.');

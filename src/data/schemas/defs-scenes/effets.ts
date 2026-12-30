@@ -668,9 +668,9 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Change de `nombre` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
+/** Change de `count` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
  *  se refuse si elle ne les a pas. MyEdO/game#5215 */
-export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), nombre: z.number().int().refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, nombre: { label: "nombre", hint: "Négatif : retiré du coffre" } });
+export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), count: z.number().int().refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, count: { label: "nombre", hint: "Négatif : retiré du coffre" } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
  *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,

@@ -6,7 +6,7 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
-import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
+import type { RencontreEnScene, SigneDeBande } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { bandeAuJet, deLaRangee, rangeesDeLaBande } from './bandeAuJet';
 import { designe, joue, type DessinsDeLHote } from './elements';
@@ -14,7 +14,7 @@ import { auDe, estUneQuestion } from './epreuve';
 import { aLaSuite } from './elementsDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';
-import { appelDeScene, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, pucesDeScene, troupeDeScene } from './piecesDeScene';
+import { appelDeScene, auSurvol, gravureDeScene, ligneDeScene, outilsDeScene, panneauDeScene, peinture, pucesDeScene, troupeDeScene } from './piecesDeScene';
 
 const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_JET: typeof NOM_DE_VERBE.jetLancer = 'jetLancer';
 /** Les valeurs du choix que pose une étape, par leur id. */
@@ -79,15 +79,16 @@ const LETTRES_DE_LA_PUCE = 24;
 const enPuces = (valeurs: readonly Bouton[]): string => (valeurs.some((b) => (precisionDe(b) ?? '').length > LETTRES_DE_LA_PUCE) ? ''
   : pucesDeScene(valeurs.filter((b) => b.refus === null || b.presse).map((b) => ({ nom: b.libelle, valeur: precisionDe(b), tenue: b.presse, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` }))));
 
-const camp = (classe: string, nom: string, dits: readonly string[], membres: readonly string[], parRang: number, d: DessinsDeLHote): string =>
-  `<article class="${classe}"><header><h3>${esc(nom)}</h3>${dits.map((x) => `<p>${esc(x)}</p>`).join('')}</header>${troupeDeScene(membres, d, { versLaGauche: classe !== 'siens', parRang })}</article>`;
+const signeDeBande = ({ icone, nom, dit }: SigneDeBande, d: DessinsDeLHote): string => `<span${auSurvol(dit)}>${peinture(icone, d)}${esc(nom)}</span>`;
+const camp = (classe: string, nom: string, signes: readonly SigneDeBande[], membres: readonly string[], parRang: number, d: DessinsDeLHote): string =>
+  `<article class="${classe}"><header><h3>${esc(nom)}</h3><p>${signes.map((x) => signeDeBande(x, d)).join('')}</p></header>${troupeDeScene(membres, d, { versLaGauche: classe !== 'siens', parRang })}</article>`;
 /** Les bandes que l'écran montre au large, et ce que chacune tient alors par rang ; au-delà, serrées. */
 const AU_LARGE = { bandes: 2, parRang: 6, serres: 4 };
 /** Les bandes face à face : celle du groupe, puis chacune de celles qu'elle croise, prêtes à se battre ou `neutre`. */
-const enFace = ({ vous, siens, bandes }: RencontreEnScene, d: DessinsDeLHote): string => {
+const enFace = ({ combien, siens, bandes }: RencontreEnScene, d: DessinsDeLHote): string => {
   const serre = bandes.length > AU_LARGE.bandes, parRang = serre ? AU_LARGE.serres : AU_LARGE.parRang;
-  return `<div class="gs-en-face${serre ? ' serre' : ''}" style="--bandes:${bandes.length}">${camp('siens', MOTS.vous, [vous], siens, parRang, d)}${
-    bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, [b.combien, b.presence], b.membres, parRang, d)).join('')}</div>`;
+  return `<div class="gs-en-face${serre ? ' serre' : ''}" style="--bandes:${bandes.length}">${camp('siens', MOTS.vous, [combien], siens, parRang, d)}${
+    bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, b.signes, b.membres, parRang, d)).join('')}</div>`;
 };
 
 export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau }: VueDeLaFenetre, d: DessinsDeLHote): string {

@@ -42,7 +42,7 @@ describe('la bande qui se fonde, en scène', () => {
     const page = lire({ 'fondation.membres': [membre('chef'), membre('second')], 'fondation.recrues': [recrue('r'), recrue('cher', 'Il vous manque 2 CO.')] }, {
       comptes: { argent: { gold: 40, silver: 0, brass: 0 }, gages: { texte: fixtureText('6 pistoles de gages'), manque: false }, effectif: { membres: 2, max: 15 } }, geste: { ...VUE.geste!, refus: fixtureText('Il en faut trois.') },
     });
-    expect([texte(page, '.gs-devise'), texte(page, '.gs-bourse small')]).toEqual([['Les A · 2 sur 15'], ['6 pistoles de gages']]);
+    expect([texte(page, '.gs-devise'), page.querySelector<HTMLElement>('.gs-bourse')!.dataset.bulle]).toEqual([['Les A · 2 sur 15'], '6 pistoles de gages']);
     expect([...page.querySelectorAll('.gs-compagnon')].map((l) => [texte(l, 'b')[0], texte(l, ':scope > span:not(.gs-pied)')[0], l.getAttribute('aria-pressed')])).toEqual([['Le r', '8 CO', 'true'], ['Le cher', '8 CO', 'false']]);
     expect([texte(page, '.gs-panneau h2'), texte(page, '.gs-sous-titre'), gestes(page, '.gs-appel[data-touche="Entrée"]')]).toEqual([['Le r'], ['2 à recruter · 8 CO, puis 6 pistoles la semaine'], ['engager/r']]);
     const partir = page.querySelector<HTMLElement>('[data-id="commencer"]')!;

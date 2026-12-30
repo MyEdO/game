@@ -28,6 +28,7 @@ const OUTILS = new Set([
   'attenteDeScene',
   'attenteDes',
   'auDe',
+  'auSurvol',
   'autre',
   'auxPlaces',
   'auxSeparateurs',

@@ -5,7 +5,8 @@
  */
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Bouton, Choix, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Entite, Jauge, Jeton, Ligne, Puce } from '../../src/hote/elements';
+import { ecu } from './ecu';
 import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
 import { apercuDe, bulle, croix, esc } from './kit';
 import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene, peinture } from './piecesDeScene';
@@ -57,15 +58,34 @@ function journalEntier(titre: string, lignes: readonly Ligne[], d: DessinsDeLHot
   return `<div class="gs-chronique" data-piece="journal-entier">${panneauDeScene({ titre, corps: `<div class="defile au-pied">${corps}</div>` }, d)}</div>`;
 }
 
-/** La tête du combat : le round et son objectif, l'ordre du tour de l'actif au dernier, les deux dernières lignes du journal, qui
+/** Une chose comptée : l'écu de qui la tient, sinon la pastille de son ton ; à la teinte de son camp (`camps.css`). */
+const jetonDeBataille = ({ ton, sien, blason }: Jeton, d: DessinsDeLHote): string =>
+  `<i class="${blason ? 'blason' : ton}${sien ? ` du-${sien}` : ''}">${blason ? ecu(blason, d) : ''}</i>`;
+
+/** Un compte de la bataille : son dessin, qui il concerne seul, puis ses jetons ou le nombre qui reste ; en toutes lettres au survol. */
+const compteDeBataille = ({ texte, icone, de, jetons = [], reste, ton }: Ligne, d: DessinsDeLHote): string =>
+  `<li class="${ton}" data-bulle="${esc(texte)}" aria-label="${esc(texte)}">${icone ? peinture(icone, d) : ''}${[...(de ? [de] : []), ...jetons].map((j) => jetonDeBataille(j, d)).join('')}${reste === undefined ? '' : `<b>${reste}</b>`}</li>`;
+
+/** Ce que la bataille demande : son scénario et ce qui la gagne, en une phrase ; où en sont ses buts, chacun à son compte ; et
+ *  l'événement survenu, dont l'effet se lit au survol. */
+function feuilleDeRoute(deLaBataille: readonly Ligne[], d: DessinsDeLHote): string {
+  const de = (id: string) => deLaBataille.find((l) => l.id === id);
+  const objectif = de('objectif'), evenement = de('evenement'), comptes = deLaBataille.filter((l) => l.jetons || l.reste !== undefined);
+  if (!objectif && !evenement && !comptes.length) return '';
+  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
+    comptes.length ? `<ul class="gs-compteurs">${comptes.map((l) => compteDeBataille(l, d)).join('')}</ul>` : ''}${
+    evenement ? `<p class="evenement${evenement.ton === 'alerte' ? ' neuf' : ''}"${evenement.detail ? ` data-bulle="${esc(evenement.detail)}"` : ''}>${evenement.icone ? peinture(evenement.icone, d) : ''}${esc(evenement.texte)}</p>` : ''}</div>`;
+}
+
+/** La tête du combat : le round et sa feuille de route, l'ordre du tour de l'actif au dernier, les deux dernières lignes du journal, qui
  *  s'ouvre entier (`pressee` vaut son id). */
 export function teteDeScene(z: Zones, d: DessinsDeLHote, { pressee }: { pressee?: string } = {}): string {
-  const tour = z['combat.tour']?.[0]?.tour, objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
+  const deLaBataille = z['combat.tour'] ?? [], tour = deLaBataille[0]?.tour;
   const rangs = (z['combat.ordre'] ?? []).filter((r): r is Entite => r.type === 'entite' && !r.id.startsWith('suite/')).reverse();
   const titre = z['journal.titre']?.[0], lignes = z['journal.lignes'] ?? [], ouvert = titre !== undefined && pressee === titre.id;
   return `<div class="gs-chrome gs-combat">
     <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
-    ${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}
+    ${feuilleDeRoute(deLaBataille, d)}
     ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinture(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
     ${fin(z, false, d)}${ouvert ? journalEntier(titre.nom, lignes, d) : ''}</div>`;
 }

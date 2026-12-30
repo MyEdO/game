@@ -30,6 +30,7 @@ export const SIGNES: readonly { id: string; dessin: string }[] = [
   { id: 'interface/fermer', dessin: c('M-16,-16L16,16M16,-16L-16,16', LIN.moyen, 6) },
   { id: 'interface/retirer', dessin: c('M-19,0H19', SANG.moyen, 8) + trait('M-18,-1.6H18', SANG.clair, 2) },
   { id: 'interface/rechercher', dessin: c('M8,8L25,25', BOIS.moyen, 6) + r(-6, -6, 18, EAU.clair) + cercle(18, OR, 4.4, 0).replace(/<(circle|path)/g, '<$1 transform="translate(-6,-6)"') + nu('M-18,-7C-17,-14 -11,-18 -5,-18C-11,-14 -14,-10 -14,-4Z', '#ffffff', 'opacity=".8"') },
+  { id: 'outil-de-carte/epingle', dessin: a('M0,29C-14,9 -21,0 -21,-9C-21,-21 -12,-29 0,-29C12,-29 21,-21 21,-9C21,0 14,9 0,29Z', OR.moyen) + nu('M-2,22C-13,6 -18.6,-1 -18.6,-9C-18.6,-19 -11,-26 -3,-26.4C-10,-20 -11,-2 -2,22Z', OR.clair) + r(0, -9, 8.4, SANG.moyen) },
   { id: 'interface/attention', dessin: a('M0,-28L30,25H-30Z', OR.moyen) + nu('M0,-23L-3,22H-25.6Z', OR.clair) + a('M-4,-10H4L2.6,9H-2.6Z', ENCRE, 0) + rond(0, 16, 3.6, ENCRE) },
   { id: 'journal/mort', dessin: a('M-17,26V-9C-17,-31 17,-31 17,-9V26Z', CIEL.moyen) + nu('M-15,24.6V-9C-15,-21 -9,-25 -3,-25.6C-9,-18 -9,2 -8,24.6Z', CIEL.clair) + trait('M0,-17V5M-7,-10H7', CIEL.sombre, 4) + a('M-26,24C-18,16 -10,22 0,19C10,22 18,16 26,24V28H-26Z', VENIN.moyen) },
   { id: 'journal/reddition', dessin: c('M-14,28L-8,-27', BOIS.moyen, 3.4) + a('M-8,-25C2,-31 10,-18 26,-23C22,-14 23,-7 25,2C12,7 4,-6 -11,0Z', LIN.clair) + nu('M13,-20.6C18,-20 21,-20.6 23.6,-21.2C20.4,-14 21,-7 22.6,.8C16,2.6 12,1 8,-1C13,-6 14,-13 13,-20.6Z', LIN.moyen) },

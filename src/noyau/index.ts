@@ -1247,7 +1247,7 @@ export {
   mondeOuvertPar,
 } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
-export { blocEnTete, butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
+export { blocEnTete, butsAuSol, lieuxTenus, objetsDuScenarioAuSol, objetsDuScenarioPortes, pertesDesBlocs, type ButAuSol } from './objectifDeBataille';
 export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
 export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';

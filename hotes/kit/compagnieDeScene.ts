@@ -67,7 +67,7 @@ export const compagnonDebout = ({ id, nom, qui, vie, etats, rang, px = 0 }: Pick
   `${piedDeScene(id, rang, d)}<b>${esc(nom)}${pxDeScene(px)}</b>${sousLeNom({ rang, vie, qui }) ? `<span>${esc(sousLeNom({ rang, vie, qui })!)}</span>` : ''}${vie ? vieDeScene(vie) : ''}${etats.map((e) => `<small class="gs-etat">${esc(e)}</small>`).join('')}`;
 
 const membre = (m: MarcheurEnScene, choisi: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene(m.charge)}</button>`;
+  `<button type="button" class="gs-compagnon" data-membre-en-scene="${esc(m.id)}" aria-pressed="${choisi}">${compagnonDebout(m, d)}${chargeDeScene({ ...m.charge, cout: null, bulle: m.charge.cout ?? m.charge.bulle })}</button>`;
 
 /** Les compagnons `debout`, qui sont `combien` : sur un rang d'au plus `large`, ou sur deux de même longueur quand la place manque. */
 export const rangDeCompagnons = (debout: string, combien: number, large = 5): string => {
@@ -123,7 +123,7 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
 
 /** Ce que `commun` dit de qui est choisi : ses scores, ce qu'il porte, sa `charge`, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
-  return scoresDeScene(scores, 3)
+  return scoresDeScene(scores, scores.length === 4 ? 2 : 3)
     + listeDeScene({ titre: mots.porte, lignes: porte }, d)
     + charge + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
