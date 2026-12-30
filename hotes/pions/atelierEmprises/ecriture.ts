@@ -1,5 +1,5 @@
 /** Chaque geste écrit dans la ville tenue, vérifié puis annulable. */
-import { type Atelier, message, secteurDuBatiment, selection, tenter, texteDErreur, toit, traceChoisi, valider } from './atelier';
+import { type Atelier, message, selection, tenter, texteDErreur, toit, traceChoisi, valider } from './atelier';
 import type { Jeu } from '../../../src/hote/elements';
 import { type GesteDuFormulaire, refusDeValeurDit } from '../../../src/hote/formulaire';
 import type { Batiment, Decor, Emprise, SecteurTrace } from '../documentEmprises';
@@ -7,7 +7,7 @@ import { gesteDuTrace } from '../formulaireDuTrace';
 import { ouvertApres } from './formulaire';
 import { ouvrirLeCatalogue } from '../catalogueDuTrace';
 import type { Etat, Outil, Point, TraceDe } from './contrat';
-import { AUCUN_SECTEUR, avecBatiments, batimentsDe, emprisesDe, estVide, idDeDecorLibre, redistribuer } from './ville';
+import { AUCUN_SECTEUR, avecBatiments, avecLesDecors, batimentsDe, emprisesDe, estVide, idDeDecorLibre, redistribuer, secteurDuBatiment } from './ville';
 import { distance } from './geometrie';
 import { basculer, lister, menu } from './menu';
 import { verifierEncadrements } from './facades';
@@ -95,14 +95,13 @@ function verifierLesFixations(atelier: Atelier, suite: Etat) {
     }
   }
 }
-/** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
+/** Pose `decors` à la place de ceux que tient le bâtiment `b` (`avecLesDecors`). */
 export function ecrireLesDecors(atelier: Atelier, b: Batiment, decors: Decor[]) {
-  const secteur = secteurDuBatiment(atelier, b)!;
-  poser(atelier, { ...atelier.etat, secteurs: atelier.etat.secteurs.map((s) => (s === secteur ? { ...s, decors } : s)) }, 'fait', atelier.mode);
+  poser(atelier, { ...atelier.etat, secteurs: avecLesDecors(atelier.etat, b, decors) }, 'fait', atelier.mode);
 }
 /** Pose `suite` à la place du bâtiment `b`, ou le retire ; ses emprises sont d'un même secteur. */
 export function ecrireLeBatiment(atelier: Atelier, b: Batiment, suite?: Batiment) {
-  const secteur = secteurDuBatiment(atelier, b)!;
+  const secteur = secteurDuBatiment(atelier.etat, b)!;
   const etrangere = suite?.emprises.find((id) => !secteur.emprises.some((e) => e.id === id));
   if (etrangere) throw new Error(`« ${etrangere} » n’est pas du secteur « ${secteur.id} » : passez-la d’abord dans ce secteur.`);
   const anciens = secteur.batiments ?? [], poses = suite ? [suite] : [];

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { ABORDS_M, dessinerAutour } from './autourDeLOeil';
 
 /** Une rue de `n` morceaux de 10 m tous les 60 m vers l'est ; `vue` dit le dessin montré de chacun, `faits` l'ordre des travaux. */
@@ -48,8 +48,13 @@ it('un détail fini après le départ de l’œil ne se montre pas', async () =>
   expect([vue[0], vue[4]]).toEqual(['ébauche', 'détail']);
 });
 
-it('une panne à l’ouverture se dit ; ensuite le quartier reste en ébauche', async () => {
+it('une ébauche en panne à l’ouverture se dit ; un détail en panne laisse la sienne au quartier', async () => {
   const panne = () => Promise.reject(new Error('fil perdu')), seul = [{ x0: 0, y0: 0, x1: 1, y1: 1 }];
   const autour = dessinerAutour({ x: 0, y: 0 }, { boites: seul, travaux: 1, changer() {}, ebaucher: panne, detailler: panne });
   await expect(autour.ouvrir(() => {})).rejects.toThrow('fil perdu');
+  const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {}), montres: boolean[] = [];
+  const rue = dessinerAutour({ x: 0, y: 0 }, { boites: seul, travaux: 1, changer() {}, ebaucher: () => Promise.resolve({ montrer: (oui) => montres.push(oui), oublier() {} }), detailler: panne });
+  await rue.ouvrir(() => {});
+  expect(montres).toEqual([true]);
+  expect(avertir).toHaveBeenCalledOnce();
 });

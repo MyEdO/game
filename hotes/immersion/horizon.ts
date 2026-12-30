@@ -78,6 +78,9 @@ const CIEL = `
   vec3 base=mix(vec3(.009,.012,.020),vec3(.068,.070,.081),smoothstep(.21,.67,density));
   vec3 lining=mix(vec3(.12,.135,.18),gapLight,.45+.37*facing);
   vec3 storm=mix(base,lining,gap*gap)*(.64+.63*nimb);
+  vec3 azur=mix(vec3(.43,.51,.60),vec3(.10,.18,.33),smoothstep(.02,.42,e));
+  vec3 nuee=mix(vec3(.20,.21,.25),vec3(.80,.74,.66),smoothstep(.40,.64,nimb))*(.78+.36*facing);
+  storm=mix(storm,mix(azur,nuee,smoothstep(.40,.56,density)),eclaircie);
   vec3 firmament=mix(mountain,storm,ceiling);
   float bank=e+.027*(nimb-.5)+.012*(wisps-.5)+.006*(lace-.5);
   float plume=1.-smoothstep(-.004,.022,bank);
@@ -92,16 +95,17 @@ const CIEL = `
 
 export function vouteDuCiel(panorama: Texture, atmosphere: Atmosphere, brume: FogExp2, direction: Vector3) {
   const nuages = stratus();
-  const voile = { value: 0 };
+  /** `eclaircie` : la part de beau temps, qui ouvre la nuée sur l'azur. */
+  const voile = { value: 0 }, eclaircie = { value: 0 };
   const voute = new Mesh(new SphereGeometry(1, 48, 32), new MeshBasicMaterial({ map: panorama, side: BackSide, fog: false, depthWrite: false }));
   voute.name = 'ciel';
   voute.rotation.y = 1.52;
   voute.frustumCulled = false;
   voute.renderOrder = -1;
   voute.material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { skyMist: { value: brume.color }, clock: atmosphere.clock, stratus: { value: nuages }, directionSolaire: { value: direction }, voile });
+    Object.assign(s.uniforms, { skyMist: { value: brume.color }, clock: atmosphere.clock, stratus: { value: nuages }, directionSolaire: { value: direction }, voile, eclaircie });
     s.vertexShader = 'varying vec3 capDuCiel;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncapDuCiel=mat3(modelMatrix)*position;');
-    s.fragmentShader = VOUTE_TETE + 'uniform float clock,voile; uniform sampler2D stratus; uniform vec3 directionSolaire; varying vec3 capDuCiel;\n' + s.fragmentShader.replace('#include <map_fragment>', CIEL);
+    s.fragmentShader = VOUTE_TETE + 'uniform float clock,voile,eclaircie; uniform sampler2D stratus; uniform vec3 directionSolaire; varying vec3 capDuCiel;\n' + s.fragmentShader.replace('#include <map_fragment>', CIEL);
   };
   // Le miroir appelle aussi cette passe avec sa propre caméra.
   voute.onBeforeRender = (_rendu, _scene, camera) => {
@@ -109,7 +113,7 @@ export function vouteDuCiel(panorama: Texture, atmosphere: Atmosphere, brume: Fo
     voute.updateMatrixWorld();
   };
   return {
-    voute, voile,
+    voute, voile, eclaircie,
     demonter() {
       voute.removeFromParent();
       voute.geometry.dispose();

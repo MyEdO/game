@@ -7,7 +7,7 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import HAUT, X, Y, autour, bosselee, bossue, coque, fil, pave, planche, rond, tournee
+from geometrie import HAUT, X, Y, autour, coque, fil, fuselee, pave, planche, rond, tournee
 
 DECORS = ("haie-de-buis", "if-taille", "massif-de-fleurs")
 
@@ -65,12 +65,22 @@ def massif(D, G, pieces, a):
             x = (tx - 0.2) * ((i + (0.25 if j % 2 else 0.75)) / M["files"] - 0.5) + a.uniform(-0.02, 0.02)
             y = (ty - 0.16) * ((j + 0.5) / M["rangs"] - 0.5) + a.uniform(-0.02, 0.02)
             pied = Vector((x, y, dessus - 0.02))
-            cime = pied + HAUT * a.uniform(*T["haut"])
-            bossue(pieces["feuillage"], pied, cime, bosselee(a, tuple(X), tuple(Y), T["cotes"], T["bosse"]), a.uniform(*T["rayon"]), T["profil"], "feuillage", cime)
+            tour0 = a.uniform(0, 2 * math.pi)
+            for q in range(T["feuilles"]):
+                # l'angle d'or : aucune feuille n'en couvre une autre
+                sens = autour(X, Y, tour0 + 2.4 * q)
+                long, leve = a.uniform(*T["long"]), 1 - 0.75 * q / T["feuilles"]
+                fuselee(pieces["feuilles"], [pied + sens * (long * u) + HAUT * (T["haut"] * (h * (0.5 + leve))) for u, h, _ in T["nervure"]],
+                        [(T["large"] * l, T["fine"] * l) for *_, l in T["nervure"]], 4, "feuilles")
             fleur = Vector((x, y, a.uniform(*F["haut"])))
-            fil(pieces["feuillage"], pied, fleur, F["tige"], 3, "feuillage")
+            fil(pieces["feuilles"], pied, fleur, F["tige"], 3, "feuilles")
             teinte = couleurs[(i // 3 + (1 if j in (1, 2) else 0)) % 3]
-            tournee(pieces[teinte], fleur, fleur + HAUT * F["epais"], X, Y, a.uniform(*F["rayon"]), F["profil"], F["cotes"], teinte)
+            r = a.uniform(*F["rayon"])
+            for q in range(F["petales"]):
+                sens = autour(X, Y, tour0 + 2 * math.pi * q / F["petales"])
+                fuselee(pieces[teinte], [fleur + sens * (r * u) + HAUT * (r * h) for u, h, _ in F["petale"]],
+                        [(r * l, F["epais"]) for *_, l in F["petale"]], 4, teinte)
+            tournee(pieces["orange"], fleur, fleur + HAUT * (r * 0.3), X, Y, r * 0.26, ((0.0, 0.8), (0.6, 1.0), (1.0, 0.5)), 6, "orange")
 
 
 BATIR = {"haie-de-buis": haie, "if-taille": if_taille, "massif-de-fleurs": massif}

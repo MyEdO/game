@@ -133,7 +133,7 @@ const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; ima
   moellon: { profondeur: 0.6, patine: 'pierre', images: 'prop--pierre-atre' },
   pierreNaine: { profondeur: 0.8, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--gres-blond', repete: 2.2 },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
-  dalle: { profondeur: 0.7, patine: 'pierre', images: 'structure--mur-de-chateau' }, dalleMouillee: { profondeur: 0.38, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--pierre-atre', mouillee: true },
+  dallage: { profondeur: 0.7, patine: 'pierre', images: 'structure--mur-de-chateau' }, dalleMouillee: { profondeur: 0.38, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--pierre-atre', mouillee: true },
   platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, torchis: { profondeur: 0.8, patine: 'enduit', images: 'prop--terre-battue', fond: 0xe8d3b6 }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
   oak: { profondeur: 0.09, patine: 'bois', filDebout: true }, door: { profondeur: 0.11, patine: 'bois', filDebout: true }, ash: { profondeur: 0.84, patine: 'bois', filDebout: true }, worn: { profondeur: 0.8, patine: 'bois' },
   linge: { profondeur: 0.3, patine: 'toile', images: 'prop--toile-ecrue' },
@@ -507,7 +507,8 @@ function fer(): MeshStandardMaterial {
 }
 
 /** Le verre peint d'un vitrail, tracé dans ses UV en largeurs de baie : une lancette au-dessus de zéro, ses médaillons dorés sous une
- *  bordure rouge et bleue ; une rose au-dessous, le marteau de Sigmar entre huit pétales. */
+ *  bordure rouge et bleue ; une rose au-dessous, le marteau de Sigmar entre huit pétales, ou, sous moins deux, le portail de Morr entre des pétales violets et cendrés.
+ *  Chaque verre a sa teinte et ses bulles ; du dehors, en plein jour, il paraît sombre et prend le ciel. */
 function vitrail(): MeshStandardMaterial {
   const verre = new MeshStandardMaterial({ name: 'vitrail', roughness: 0.2, metalness: 0, side: DoubleSide, transparent: true, depthWrite: false });
   verre.forceSinglePass = true;
@@ -517,13 +518,20 @@ function vitrail(): MeshStandardMaterial {
       '#include <map_fragment>',
       `
       vec3 rouge=vec3(.62,.035,.03),bleu=vec3(.03,.13,.6),dore=vec3(.95,.58,.1),vert=vec3(.05,.36,.16),laiteux=vec3(.93,.86,.66),teinte;
-      float plomb,ep=.018;
+      float plomb,ep=.018,eclat=fract(sin(floor(vitre.y*5.)*12.9898+floor(vitre.x*4.)*78.233)*43758.5453);
       if (vitre.y<0.) {
-        vec2 q=vec2(vitre.x,vitre.y+1.)*2.;
+        bool morr=vitre.y<-2.;
+        vec2 q=vec2(vitre.x,vitre.y+(morr?3.:1.))*2.;
         float r=length(q),a=atan(q.y,q.x)/6.2831853+.5,petale=fract(a*8.),bille=fract(a*16.+.5);
         bool marteau=(abs(q.x)<.045&&q.y>-.24&&q.y<.2)||(abs(q.x)<.17&&abs(q.y-.13)<.075);
-        teinte=r<.32?(marteau?dore:bleu):r<.78?mix(rouge,laiteux,step(.5,fract(a*4.))):mix(dore,vert,step(.5,fract(a*8.+.25)));
-        plomb=min(min(abs(r-.32),abs(r-.78)),r>.78?min(bille,1.-bille)*r*.39:r>.32?min(petale,1.-petale)*r*.78:1.);
+        bool portail=(abs(abs(q.x)-.115)<.035&&q.y>-.2&&q.y<.12)||(abs(q.x)<.2&&abs(q.y-.155)<.04);
+        vec3 violet=vec3(.2,.05,.34),cendre=vec3(.2,.22,.3),nuit=vec3(.03,.035,.09);
+        teinte=morr
+          ?(r<.32?(portail?laiteux:nuit):r<.78?mix(violet,cendre,step(.5,fract(a*4.))):mix(nuit,violet,step(.5,fract(a*8.+.25))))
+          :(r<.32?(marteau?dore:bleu):r<.78?mix(rouge,laiteux,step(.5,fract(a*4.))):mix(dore,vert,step(.5,fract(a*8.+.25))));
+        float coeur=abs(r-.55-.05*cos(petale*6.2831853));
+        plomb=min(min(abs(r-.32),abs(r-.78)),r>.78?min(bille,1.-bille)*r*.39:r>.32?min(min(petale,1.-petale)*r*.78,coeur):1.);
+        eclat=fract(sin(floor(a*8.)*12.9898+floor(a*16.+.5)*step(.78,r)*7.31+step(.55,r)*4.1)*43758.5453);
         ep=.03;
       } else {
         float bord=.5-abs(vitre.x),rang=vitre.y*5.,m=mod(vitre.y,.82)-.46;
@@ -542,9 +550,11 @@ function vitrail(): MeshStandardMaterial {
       }
       float aa=max(.004,fwidth(plomb)),trait=1.-smoothstep(ep*.5-aa,ep*.5+aa,plomb);
       trait*=1.-smoothstep(.02,.08,fwidth(vitre.x));
+      float bulles=.5+.5*sin(vitre.x*61.+sin(vitre.y*47.)*2.1)*sin(vitre.y*53.+sin(vitre.x*39.)*1.7);
+      teinte*=(.62+.5*eclat)*(.86+.22*bulles)*(gl_FrontFacing?.34:1.);
       diffuseColor.rgb=mix(teinte,vec3(.02,.018,.016),trait);
       diffuseColor.a=mix(.78,1.,trait);`,
-    ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*.22;');
+    ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*(gl_FrontFacing?.04:.22);');
   };
   return verre;
 }

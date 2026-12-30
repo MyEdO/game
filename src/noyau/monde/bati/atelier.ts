@@ -7,6 +7,7 @@
 import type { ModeleDePortail, Parement } from '../../../data/schemas/grammaire/bati';
 import type { Verrou } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
+import { normales } from './normalesDuLot';
 
 /** Les matières des vitres : le verre au plomb d'une croisée, éteinte ou éclairée, et le verre peint d'un vitrail. */
 export const estUneVitre = (mat: string | undefined) => mat === 'lattice' || mat === 'vitrail';
@@ -159,6 +160,9 @@ export function teinteDe(c: number): Teinte {
   return teinte;
 }
 
+/** Les places, par motif, où le fil du bois commence sur une pièce ; et ce dont il avance d'une face à la suivante, pour qu'aucune ne
+ *  répète sa voisine. */
+const FILS_DU_BOIS = 32, FIL_D_UNE_FACE = 11;
 const formeDe = (prim: PrimitiveDeBati): PieceDeBati['forme'] => (prim === 'face' || prim === 'panel' || prim === 'sculpture' ? 'lame' : 'convexe');
 
 export function atelierDeBati(): AtelierDeBati {
@@ -166,6 +170,8 @@ export function atelierDeBati(): AtelierDeBati {
   let emprise = '', cote: number | null = null, role: RoleDePiece = 'masse', versant: true | undefined;
   let ox = 0, oz = 0, ca = 1, sa = 0, tranche = 0;
   let ouverte: PieceDeBati | null = null;
+  /** Où commence le fil du bois de la pièce ouverte. */
+  let fil = 0;
   const ouvrir = (prim: PrimitiveDeBati): PieceDeBati => {
     const p: PieceDeBati = { emprise, cote, role, prim, forme: formeDe(prim), tranche, faces: [], ...(versant && { versant }) };
     pieces.push(p);
@@ -192,8 +198,9 @@ export function atelierDeBati(): AtelierDeBati {
     const wood = !(uv && modeUv === 'exacts') && (mat === 'ash' || mat === 'worn' || mat === 'oak');
     let off = 0, turn = false;
     if (wood) {
-      const [x, y, z] = points[0];
-      off = (x * 4.77 + y * 2.99 + z * 0.44 + ox * 0.817 + oz * 0.34) % 1;
+      const [x, y, z] = points[0], rang = ouverte?.faces.length ?? 0;
+      if (!rang) fil = Math.round(((x * 4.77 + y * 2.99 + z * 0.44 + ox * 0.817 + oz * 0.34) % 1) * FILS_DU_BOIS);
+      off = (fil + rang * FIL_D_UNE_FACE) / FILS_DU_BOIS;
       turn = mat === 'worn' ? u < v : u > v;
     }
     points.forEach((point, i) => {
@@ -314,6 +321,8 @@ const aireDuTriangle = ([ax, ay, az]: PointDeBati, [bx, by, bz]: PointDeBati, [c
   return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
 };
 
+/** Le pas de la suie, sur 255 : plus fin, il ne se voit pas. */
+const PAS_DE_SUIE = 5;
 /** Le fer d'une maison délabrée (`linear-srgb`) : rouille et crasse. */
 const ROUILLE = [0.03, 0.019, 0.013];
 
@@ -354,7 +363,7 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
         couleurs[j + 2] = Math.round(65535 * b);
         if (usures && usure) {
           // la suie s'épaissit du pied à l'égout
-          usures[l] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, (y - (usure.pied ?? 0)) / usure.h))));
+          usures[l] = PAS_DE_SUIE * Math.round((255 / PAS_DE_SUIE) * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, (y - (usure.pied ?? 0)) / usure.h))));
           usures[l + 1] = Math.round(255 * usure.mousse);
           usures[l + 2] = Math.round(255 * usure.delabrement);
         }
@@ -366,7 +375,7 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
     }
     const idx = rangs(sommets, indices.length);
     idx.set(indices);
-    return { tranche, portee, mat, positions, normales: normales(positions, idx, mat === 'linge'), couleurs, uv, ...(usures && { usures }), indices: idx };
+    return { tranche, portee, mat, positions, normales: normales(positions, idx, mat), couleurs, uv, ...(usures && { usures }), indices: idx };
   });
 }
 
@@ -400,47 +409,4 @@ export function fondreLesLots(lots: readonly LotDeBati[]): LotDeBati[] {
       couleurs: suite(new Uint16Array(sommets * 3), (l) => l.couleurs), uv: suite(new Float32Array(sommets * 2), (l) => l.uv), ...(usures && { usures }), indices,
     };
   });
-}
-
-/** Le premier sommet posé à la place de chaque sommet de `p`, au millimètre. */
-function rangsSoudes(p: Float32Array): Uint32Array {
-  const premiers = new Map<string, number>();
-  return Uint32Array.from({ length: p.length / 3 }, (_, i) => {
-    const cle = [0, 1, 2].map((k) => Math.round(1000 * p[3 * i + k])).join();
-    if (!premiers.has(cle)) premiers.set(cle, i);
-    return premiers.get(cle)!;
-  });
-}
-
-/** `normals` de `maconnerie.js` : produit vectoriel et accumulation en float32, normalisés sur un octet ; une surface `souple` les partage d'une face à l'autre. */
-function normales(p: Float32Array, idx: Uint16Array | Uint32Array, souple: boolean): Int8Array {
-  const n = new Float32Array(p.length), soudes = souple ? rangsSoudes(p) : undefined;
-  for (let j = 0; j < idx.length; j += 3) {
-    const a = 3 * idx[j], b = 3 * idx[j + 1], c = 3 * idx[j + 2];
-    const ux = p[c] - p[b], uy = p[c + 1] - p[b + 1], uz = p[c + 2] - p[b + 2];
-    const vx = p[a] - p[b], vy = p[a + 1] - p[b + 1], vz = p[a + 2] - p[b + 2];
-    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
-    n[a] += x;
-    n[a + 1] += y;
-    n[a + 2] += z;
-    n[b] += x;
-    n[b + 1] += y;
-    n[b + 2] += z;
-    n[c] += x;
-    n[c + 1] += y;
-    n[c + 2] += z;
-  }
-  if (soudes) {
-    const seules = n.slice();
-    soudes.forEach((k, i) => { if (k !== i) for (let c = 0; c < 3; c++) n[3 * k + c] += seules[3 * i + c]; });
-    soudes.forEach((k, i) => { for (let c = 0; c < 3; c++) n[3 * i + c] = n[3 * k + c]; });
-  }
-  const octets = new Int8Array((n.length / 3) * 4);
-  for (let j = 0, k = 0; j < n.length; j += 3, k += 4) {
-    const scale = 127 / (Math.sqrt(n[j] * n[j] + n[j + 1] * n[j + 1] + n[j + 2] * n[j + 2]) || 1);
-    octets[k] = Math.round(n[j] * scale);
-    octets[k + 1] = Math.round(n[j + 1] * scale);
-    octets[k + 2] = Math.round(n[j + 2] * scale);
-  }
-  return octets;
 }

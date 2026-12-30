@@ -70,7 +70,7 @@ export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.ty
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
-  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 }, fronton: { cote: 0.31, dessous: 0.2275, dessus: 0.65 },
+  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 }, fronton: { cote: 0.31, dessous: 0.2275, dessus: 0.65 }, ogive: { cote: 0.29, dessous: 0.2275, dessus: 0.76 },
 };
 /** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
 const TOMBEE_AU_DORMANT_M = 0.27;

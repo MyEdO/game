@@ -21,7 +21,7 @@ export function poserPortique(atelier: AtelierDeBati, { x, w, d, hauteurM: h, pi
   const { box, face, rod } = atelier, n = max(1, round(w / TRAVEE_M)), pas = (w - 2 * PILIER.pied) / n, gauche = x - w / 2 + PILIER.pied;
   for (let i = 0; i <= n; i++) {
     const u = gauche + i * pas, teinte = patine(pierre, 0.98 + 0.05 * ((i * 3) % 4)), bout = i === 0 || i === n;
-    if (piliers === 'bois') {
+    if (piliers && piliers !== 'nain') {
       box(u, 0.14, d, 0.36, 0.28, 0.36, 'ashlar', teinte);
       box(u, (0.28 + h) / 2, d, 0.2, h - 0.28, 0.2, 'oak', patine(bois, 0.95));
     } else {

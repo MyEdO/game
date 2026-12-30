@@ -3,7 +3,8 @@
  *  aux coordonnées du plan, écrits au relevé, et ce que le plan en dit. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterLInterieur, VOLET_DE_L_INTERIEUR } from '../../../hotes/pions/atelierInterieur';
-import { idDeDecorLibre } from '../../../hotes/pions/atelierEmprises/ville';
+import { avecLesDecors, idDeDecorLibre, secteurOuvertPar } from '../../../hotes/pions/atelierEmprises/ville';
+import type { Etat } from '../../../hotes/pions/atelierEmprises/contrat';
 import type { Batiment, Decor, Emprise } from '../../../hotes/pions/documentEmprises';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -20,14 +21,14 @@ const maison = {
   ajouts: [{ type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeurM: 1, hauteurM: 2.1, z: 0.1, couleur: '#999183', teinte: '#70472f' }],
 } as Emprise;
 
-function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action(), voisines: readonly Emprise[] = []) {
+function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: () => void) => action(), voisines: readonly Emprise[] = [], dAutreSecteur: readonly Emprise[] = []) {
   document.body.innerHTML = `<div id="cadre">${VOLET_DE_L_INTERIEUR((id, texte) => `<button data-outil="${id}">${texte}</button>`)}</div>`;
   const cadre = document.querySelector<HTMLElement>('#cadre')!;
   let batiments: Batiment[] = [], decors: readonly Decor[] = poses;
   const interieur = monterLInterieur({
     cadre, repere, catalogue, trace, formulaire,
     dessins: dessinsDeLaPage(() => { throw new Error('aucun combattant'); }),
-    emprises: () => [bati, ...voisines], batiments: () => batiments,
+    emprises: () => [bati, ...voisines, ...dAutreSecteur], batiments: () => batiments,
     ecrire: (b, suite) => {
       const refus = suite && interieur.refus(suite, [bati]);
       if (refus) throw new Error(refus);
@@ -41,6 +42,25 @@ function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: ()
   const textes = (selecteur: string) => [...cadre.querySelectorAll(selecteur)].map((li) => li.textContent);
   return { cadre, interieur, batiments: () => batiments, decors: () => decors, revoir: () => interieur.montrer(bati, false), habiller: (ajouts: Emprise['ajouts']) => { bati = { ...bati, ajouts }; interieur.montrer(bati, false); }, signalements: () => { vi.runAllTimers(); return textes('[data-signalements] li'); }, dedans: () => textes('[data-dedans] li') };
 }
+
+describe('les décors d’un secteur sans maison', () => {
+  const decor = (id: string, x: number): Decor => ({ id, kind: 'prop', decor: { id: 'tonneau' }, pos: { x, y: 5 } });
+  const b = { id: 'maison', emprises: ['maison'] } as Batiment;
+  const etat = { secteurs: [{ id: 'rue', emprises: [], decors: [decor('pres', 3), decor('loin', 300)] }, { id: 'ilot', emprises: [maison], decors: [decor('sien', 1)] }], selection: [] } as unknown as Etat;
+
+  it('s’ouvrent avec la maison voisine, sous le même objet tant que rien ne change', () => {
+    const tenu = secteurOuvertPar(etat, b);
+    expect(tenu.decors.map((d) => d.id)).toEqual(['sien', 'pres']);
+    expect(secteurOuvertPar({ ...etat }, b)).toBe(tenu);
+  });
+
+  it('retournent à leur secteur, et un décor neuf va à celui de la maison', () => {
+    const [rue, ilot] = avecLesDecors(etat, b, [decor('sien', 1), decor('pres', 4), decor('neuf', 2)]);
+    expect(rue.decors.map((d) => [d.id, d.pos.x])).toEqual([['pres', 4], ['loin', 300]]);
+    expect(ilot.decors.map((d) => d.id)).toEqual(['sien', 'neuf']);
+    expect(avecLesDecors(etat, b, [decor('sien', 1)])[0].decors.map((d) => d.id)).toEqual(['loin']);
+  });
+});
 
 describe('volet « Intérieur » de l’Atelier des villes', () => {
   let m: ReturnType<typeof monte>;
@@ -397,6 +417,18 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(monte(voisine, [loin], undefined, [maison]).dedans()).not.toContain('Tonneau · rue');
     const enclos = { id: 'enclos', label: 'Un enclos', style: { id: 'maison' }, contour: angles.map(({ x, y }) => ({ x: x - 9, y })), batisseur: { type: 'cloture', nature: 'mur', h: 1.2 } } as Emprise;
     expect(monte(maison, [loin], undefined, [enclos]).dedans()).toContain('Tonneau · rue');
+  });
+
+  it('un décor du secteur logé dans la maison d’un autre se signale chez la plus proche du sien, qui le retire', () => {
+    const voisine = { ...maison, id: 'voisine', label: 'La voisine', contour: angles.map(({ x, y }) => ({ x: x + 6, y })) } as Emprise;
+    const egare: Decor = { id: 'tonneau-egare', kind: 'prop', pos: { x: 7, y: 1 }, decor: { id: 'tonneau' } };
+    const dits = () => m.signalements().filter((s) => s!.includes('La voisine'));
+    m = monte(maison, [egare], undefined, [], [voisine]);
+    expect(m.dedans()).toContain('Tonneau · rue');
+    expect(dits()).toEqual([expect.stringContaining('tonneau-egare')]);
+    m = monte(maison, [egare], undefined, [voisine]);
+    expect(m.dedans()).not.toContain('Tonneau · rue');
+    expect(dits()).toEqual([]);
   });
 
   it('un ajout dont le mur touche la maison d’à côté se signale, sauf au-dessus de son toit', () => {

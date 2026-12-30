@@ -17,7 +17,7 @@ au cap d'identité. Proportions d'adaptation : les positions en parts de
 - `oies-au-pre` : trois oies, l'une au guet, les autres le bec dans l'herbe ;
 - `mouton`, `moutons-au-pre` : une brebis à la toison bouclée ; et trois bêtes de laines différentes, deux qui broutent.
 - `poule`, `oie` : une poule rousse à crête rouge qui picore des yeux la rue, et une oie blanche au manteau gris, le cou haut.
-- `ours` : un ours brun à quatre pattes, le garrot bossu, un collier de fer au cou."""
+- `ours` : un ours brun à quatre pattes, le garrot bossu, son poil en mèches, une muselière de cuir, un collier de fer au cou et sa chaîne."""
 
 import math
 
@@ -40,7 +40,7 @@ MATERIAUX = {
     "poule": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre")},
     "oie": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
     "ours": {"poil": ("corps", "pelage-blanc"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
-             "collier": ("vet2", "fer-noirci")},
+             "collier": ("vet2", "fer-noirci"), "cuir": ("cuir", "cuir-use"), "griffe": ("accent", "corne")},
 }
 FINES = ("oreille", "queue", "aile", "meche")
 """Les pièces d'une peau trop fines pour sa soudure, posées sur elle."""
@@ -95,7 +95,7 @@ ROBES = {
     "oie": {"plume": {"maillon": 0.04, "fond": "#e6e2d6", "grain": 0.22, "taches": (
         ((0.25, 0.7, -0.25), (0.5, 0.7, 0.2), "#8d8a84", 0.4), ((0.7, 0, -0.12), (0.2, 1.4, 0.12), "#5f5c58", 0.4),
         ((-0.05, 0, -0.62), (0.6, 1.2, 0.16), "#cfc7b4", 0.5))}},
-    "ours": {"poil": {"maillon": 0.028, "fond": "#4a3020", "grain": 0.35, "taches": (
+    "ours": {"poil": {"maillon": 0.028, "fond": "#4a3020", "grain": 0.35, "meches": {"densite": 0.95, "long": 0.075, "large": 0.011, "leve": 0.3}, "taches": (
         ((0.1, 0, 0.75), (0.8, 1.0, 0.35), "#6b4a30", 0.5), ((0.1, 0, -0.3), (0.7, 0.8, 0.25), "#2a1b13", 0.5),
         ((-0.4, 0.6, -0.9), (0.25, 0.8, 0.5), "#241812", 0.5), ((0.5, 0.6, -0.9), (0.25, 0.8, 0.5), "#241812", 0.5),
         ((-0.82, 0, 0.3), (0.16, 0.6, 0.2), "#8a6a4a", 0.4))}},
@@ -121,9 +121,9 @@ TROUPEAUX = {
     "oies-au-pre": (("OIE_QUI_PICORE", ROBES["oie"], (-0.35, 0.3), 25, 1, False), ("OIE", ROBES["oie"], (0.42, -0.3), 205, 1.05, False), ("OIE_QUI_PICORE", ROBES["oie"], (0.3, 0.55), 130, 0.92, False)),
     "paire-de-trait": (("CHEVAL_DE_TRAIT", ROBES["cheval"], (-0.52, 0), 90, 1.08, False), ("CHEVAL_DE_TRAIT", ROBES["cheval-de-selle"], (0.52, 0.04), 90, 1.1, False)),
 }
-BUDGET_TRIANGLES = {"moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
+BUDGET_TRIANGLES = {"moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
 ANGLE_LISSE = {"poil": 75, "plume": 75, "corne": 60, "crete": 60, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "bois": 60, "tapis": 60,
-               "collier": 40}
+               "collier": 40, "griffe": 60}
 RETRAIT = 0.0005
 
 # Bête (`geometrie.bete`) : `demi`, les demi-côtés de sa boîte (long, travers, haut) ; par matériau, ses `pieces`, des
@@ -495,6 +495,17 @@ OURS = {
         "oeil": ((((-0.79, 0.3, 0.47), 0.015, 0.016), ((-0.805, 0.345, 0.46), 0.014, 0.014)), None),
     }},
     "collier": {"paires": (), "pieces": {
-        "collier": ((((-0.54, 0, 0.36), 0.195, 0.255), ((-0.6, 0, 0.37), 0.182, 0.232)), None),
+        "collier": ((((-0.54, 0, 0.36), 0.215, 0.275), ((-0.6, 0, 0.37), 0.202, 0.252)), None),
     }},
+    "cuir": {"paires": ("montant",), "pieces": {
+        "bout": ((((-0.865, 0, 0.235), 0.082, 0.08), ((-0.9, 0, 0.217), 0.077, 0.073)), None),
+        "sangle": ((((-0.735, 0, 0.385), 0.168, 0.172), ((-0.765, 0, 0.365), 0.158, 0.162)), None),
+        "montant": ((((-0.74, 0.415, 0.38), 0.006, 0.018), ((-0.82, 0.3, 0.3), 0.006, 0.018), ((-0.885, 0.215, 0.225), 0.006, 0.016)), None),
+        "nuque": ((((-0.885, 0, 0.34), 0.016, 0.006), ((-0.8, 0, 0.56), 0.018, 0.006), ((-0.7, 0, 0.72), 0.018, 0.006), ((-0.58, 0, 0.77), 0.018, 0.006)), None),
+    }},
+    # Griffes : le bout de chaque pied, leur `nombre`, leur `ecart` (m) du milieu au bord, leur longueur et leur rayon (m).
+    "griffe": {"pattes": ((-0.52, 0.6, -0.9), (0.43, 0.6, -0.9)), "nombre": 5, "ecart": 0.05, "long": 0.06, "gros": 0.0095},
+    # Chaîne : son `depart` au collier, ses points au `sol` (m), le `pas` de ses maillons, leur demi-longueur et le rayon de leur fer (m).
+    "chaine": {"depart": (-0.57, 0, 0.0), "sol": ((-0.5, 0.05, 0.3), (-0.42, 0.12, 0.022), (-0.1, 0.02, 0.022), (0.25, 0.1, 0.022), (0.6, 0.0, 0.022), (0.85, 0.06, 0.022)),
+               "pas": 0.05, "grand": 0.032, "fer": 0.0065},
 }

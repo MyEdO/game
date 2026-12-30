@@ -2,7 +2,7 @@
 des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
 D'après le Livre d'Ubersreik, ch. 05 l.254 : le sanctuaire (`autel-de-morr`, `corbeau-sur-sa-console`, `rosier-noir`), les fossoyeurs et
-leurs morts (`corps-sous-linceul`, `brouette-du-fossoyeur`, `fosse-commune`), les tombes (`stele-au-corbeau`, `tombe-au-portique`). Le drap violet, le sablier et la rose suivent l'étude du Champ."""
+leurs morts (`corps-sous-linceul`, `brouette-du-fossoyeur`, `fosse-commune`), les tombes (`stele-au-corbeau`, `pleureuse-de-morr`, `tombe-au-portique`). Le drap violet, le sablier et la rose suivent l'étude du Champ."""
 from matieres import MATIERES, RONDS
 
 REFERENCES = ("Livre d’Ubersreik, ch. 05 l.254",)
@@ -15,6 +15,7 @@ DECORS = {
     "rosier-noir": ("granit terreau vegetal noir brun", 27000),
     "brouette-du-fossoyeur": ("bois fer terreau clair", 12000),
     "stele-au-corbeau": ("granit terreau noir laque-noire vegetal", 9000),
+    "pleureuse-de-morr": ("granit noir laque-noire vegetal", 16000),
     "tombe-au-portique": ("grise jute pourpre terreau granit", 3800),
     "fosse-commune": ("terreau ecru jute sel bois fer", 7500),
 }

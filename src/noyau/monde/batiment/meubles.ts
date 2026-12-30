@@ -1,4 +1,4 @@
-/** Ce que gênent les décors d'un bâtiment, une porte qui s'ouvre, un conduit, une fenêtre, l'étage du dessus ou le toit, et leurs foyers sans conduit. PUR.
+/** Ce que gênent les décors d'un bâtiment, une porte qui s'ouvre, un conduit, une fenêtre, l'étage du dessus, le toit ou leur pareil, et leurs foyers sans conduit. PUR.
  *  MyEdO/game#7260 */
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { dansLeContour, seCoupent } from '../../../geometry/contour';
@@ -73,7 +73,13 @@ export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, c
     const centre = milieuDe(f.map(enReleve));
     return !conduits.some((c) => Math.abs(c.bas - f.solM - f.sommetM) < 1e-6 && dansLeContour(centre, c.contour));
   }).map((f) => f.decor);
-  return ([['bati.signalement.meuble-genant', genants], ['bati.signalement.fenetre-bouchee', bouchent], ['bati.signalement.meuble-dans-l-etage', percent],
+  const places = new Set<string>(), doubles = scene.entities.filter((d) => {
+    if (d.kind !== 'prop') return false;
+    const place = [d.decor?.id, d.sur, d.z ?? 0, d.pos.x.toFixed(3), d.pos.y.toFixed(3)].join('|'), prise = places.has(place);
+    places.add(place);
+    return prise;
+  }).map((d) => d.id);
+  return ([['bati.signalement.meuble-genant', genants], ['bati.signalement.meuble-en-double', doubles], ['bati.signalement.fenetre-bouchee', bouchent], ['bati.signalement.meuble-dans-l-etage', percent],
     ['bati.signalement.meuble-a-travers-le-toit', decorsATraversLeToit(scene, ecrans)], ['bati.signalement.foyer-sans-conduit', froids]] as const)
     .flatMap(([cle, ids]) => ids.map((id) => ({ decor: id, dit: t(cle, { meuble: nom(id) }) })));
 }

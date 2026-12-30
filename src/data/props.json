@@ -8195,7 +8195,7 @@
           "radiusM": 0.15,
           "longueurM": 0.32,
           "sides": 8,
-          "material": "laiton-dore"
+          "material": "acier-battu"
         },
         {
           "kind": "cylinder",
@@ -17328,26 +17328,26 @@
           "center": {
             "xM": 0.78,
             "yM": 0,
-            "hM": 1.3
+            "hM": 1.2
           },
           "size": {
             "xM": 0.4,
             "yM": 0.4,
-            "hM": 0.5
+            "hM": 0.82
           },
-          "material": "toile-ecrue"
+          "material": "toile-de-jute"
         },
         {
           "kind": "box",
           "center": {
             "xM": 0.78,
             "yM": 0,
-            "hM": 2.405
+            "hM": 2.435
           },
           "size": {
             "xM": 0.03,
             "yM": 0.03,
-            "hM": 1.71
+            "hM": 1.65
           },
           "material": "corde"
         }
@@ -39849,7 +39849,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39862,7 +39862,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39875,7 +39875,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39888,7 +39888,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39901,7 +39901,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39914,7 +39914,7 @@
           "radiusM": 0.12,
           "longueurM": 0.44,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39927,7 +39927,7 @@
           "radiusM": 0.1,
           "longueurM": 0.4,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39940,7 +39940,7 @@
           "radiusM": 0.1,
           "longueurM": 0.4,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39953,7 +39953,7 @@
           "radiusM": 0.1,
           "longueurM": 0.4,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -39966,7 +39966,7 @@
           "radiusM": 0.1,
           "longueurM": 0.4,
           "sides": 8,
-          "material": "peau-morte"
+          "material": "croute"
         },
         {
           "kind": "cylinder",
@@ -58412,6 +58412,30 @@
     }
   },
   {
+    "id": "planches-sur-la-boue",
+    "type": "props",
+    "label": "Planches jetées sur la boue",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.07
+          },
+          "size": {
+            "xM": 2.5,
+            "yM": 1.2,
+            "hM": 0.14
+          },
+          "material": "bois-grise"
+        }
+      ]
+    }
+  },
+  {
     "id": "grabat",
     "type": "props",
     "label": "Grabat",
@@ -60877,6 +60901,44 @@
     }
   },
   {
+    "id": "pleureuse-de-morr",
+    "type": "props",
+    "label": "Pleureuse de Morr",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 1.1,
+            "yM": 1.1,
+            "hM": 1.2
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.76
+          },
+          "axis": "h",
+          "radiusM": 0.44,
+          "longueurM": 1.92,
+          "sides": 16,
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
     "id": "tombe-au-portique",
     "type": "props",
     "label": "Tombe au portique de bois",
@@ -62152,12 +62214,12 @@
           "kind": "box",
           "center": {
             "xM": 0,
-            "yM": 0.21,
+            "yM": 0,
             "hM": 0.98
           },
           "size": {
             "xM": 1.16,
-            "yM": 1.94,
+            "yM": 2.36,
             "hM": 1.96
           },
           "material": "cuir-tanne"

@@ -17,7 +17,7 @@ type Coupe = [Point, Point];
  *  la sienne en `a`. */
 export type SolFluvial = { contour: Point[]; hauteur: number; rampe?: { de: Point; a: Point; hauteur: number } };
 
-const bois = [0x926340, 0x805233, 0x9b6b46, 0x865939, 0x95623c];
+const bois = [0x8f7a63, 0x77604a, 0x9c866d, 0x6e5a47, 0x88705a];
 const distance = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 const entre = (p: Point, q: Point, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
 
@@ -125,6 +125,9 @@ function coupesDuPonton(t: Ponton, tour?: Point[]) {
   return { coupes, cote };
 }
 
+/** Le jour (m) entre deux planches d'un tablier. */
+const JOUR_ENTRE_PLANCHES_M = 0.016;
+
 /** `tablier` : hauteur du dessus des planches au-dessus de la rue, que tout le platelage suit. Une passerelle surélevée
  *  présente ses deux bouts en tranche ; seul un ponton au ras de la rue porte des amarres à son bout libre. */
 function travee(a: AtelierDeBati, [g, d]: Coupe, [G, D]: Coupe, largeur: number, depart: boolean, boutLibre: boolean, tablier: number) {
@@ -135,15 +138,16 @@ function travee(a: AtelierDeBati, [g, d]: Coupe, [G, D]: Coupe, largeur: number,
   const rive = (t: number, cote: number) => entre(entre(g, G, t), entre(d, D, t), cote);
   const n = Math.max(1, Math.round(longueur / 0.26));
   const dessus = (t: number) => depart ? -0.012 * Math.max(0, Math.min(1, (1.5 - t * longueur) / 0.5)) : 0;
+  const jour = Math.min(0.12, JOUR_ENTRE_PLANCHES_M / 2 / (longueur / n));
   for (let i = 0; i < n; i++) {
-    const u = i / n, v = (i + 1) / n;
+    const u = (i + (i ? jour : 0)) / n, v = (i + (i < n - 1 ? 1 - jour : 1)) / n, jeu = 0.006 * (i * 5 % 3 - 1);
     const points = [rive(u, 0), rive(v, 0), rive(v, 1), rive(u, 1)];
-    const planche = points.map((p, j) => local(p, dessus(j === 0 || j === 3 ? u : v)));
-    a.face('worn', bois[i % bois.length], planche, longueur / n / 2, largeur / 2);
-    for (const k of [0, 2]) {
-      const p = points[k], q = points[k + 1];
-      a.face('oak', 0x70472e, [planche[k + 1], planche[k], local(p, -0.115), local(q, -0.115)], distance(p, q), 0.115);
-    }
+    const planche = points.map((p, j) => local(p, dessus(j === 0 || j === 3 ? u : v) + jeu));
+    a.face('worn', bois[i * 7 % bois.length], planche, longueur / n / 2, largeur / 2);
+    points.forEach((p, k) => {
+      const q = points[(k + 1) % 4];
+      a.face('oak', 0x70472e, [planche[(k + 1) % 4], planche[k], local(p, -0.115), local(q, -0.115)], distance(p, q), 0.115);
+    });
   }
   for (const cote of [0.09, 0.91]) a.rod(local(rive(0, cote), -0.22), local(rive(1, cote), -0.22), 0.24, 0.22, 0x593720, 'oak');
   const appuis = Math.max(1, Math.ceil(longueur / 3.2));

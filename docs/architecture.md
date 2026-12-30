@@ -374,7 +374,9 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
                             `releves-du-bati.mjs`, #7374), publié sur GitHub Pages
-                            par `pages.yml` à chaque push sur `main`
+                            par `pages.yml` à chaque push sur `main` ;
+                            une visite de ville en un seul Artifact, données en sacs (`ensacher-une-visite.mjs`,
+                            `sac.js`, `lzma.js`, `visite-ensachee.html`, skill `deployer`)
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),

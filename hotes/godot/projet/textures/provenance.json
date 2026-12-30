@@ -252,10 +252,10 @@
     "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 88"
   },
   "prop--toile-ecrue.jpg": {
-    "sha256": "35f17b453c6d512255cf0535f9fd13cb2c3746764cfa285cd7398ad0f9c14968",
-    "source": "https://ambientcg.com/view?id=Fabric062 (Fabric062_1K-JPG.zip : Fabric062_1K-JPG_Color.jpg)",
+    "sha256": "6057b439a1e7faea9929a3b8da9d0ec2d9b4c35d30ec161bdbcf4715ffdcae2c",
+    "source": "https://ambientcg.com/view?id=Fabric062 (Fabric062_1K-JPG.zip : Fabric062_1K-JPG_Color.jpg) ; dérivée de prop--toile-ecrue.neutre.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
-    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#dccda4 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
   },
   "prop--toile-ecrue.normale.jpg": {
     "sha256": "3e7d5c9ef004b37b8b07136caffe38303e1a17b9c936d18fcf21f49a47d16ad7",

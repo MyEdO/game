@@ -3,7 +3,7 @@
  * `?scenario=<id>` ouvert sur le contenu du commun, sa scène montée en 3D (`hotes/immersion`), l'œil posé à la vue
  * `?vue=<nom>` de `vues/<id>.json` (`VueDeLOeil` : format des cadrages, regard `immersion`, et champs propres à la zone), sinon à la première. `?courbe=` choisit
  * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
- * qui ont des vues.
+ * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
@@ -221,7 +221,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
 
 if (import.meta.main) {
   const racine = document.getElementById('immersion')!;
-  monter(racine, new URLSearchParams(location.search)).catch((erreur: unknown) => {
+  monter(racine, new URLSearchParams(location.search || racine.dataset.visite)).catch((erreur: unknown) => {
     const alerte = document.createElement('section');
     alerte.className = 'erreur-de-planche';
     alerte.setAttribute('role', 'alert');

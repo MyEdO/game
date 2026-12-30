@@ -24,6 +24,7 @@ import {
   HAUTEUR_DE_TETE_M,
   PART_D_UN_RECOIN,
   planDuBatiment,
+  passagesDuPlan,
   type PlanDuBatiment,
   type Point,
   tremiesDe,
@@ -124,6 +125,8 @@ function rejoint(espace: Espace, departs: readonly Point[], a: Point, y: number)
 type Plein = Pick<Conduit, 'contour' | 'bas' | 'haut'>;
 /** Le jeu (m) qu'un corps garde de part et d'autre entre un vantail ouvert, un conduit et un escalier. */
 const JEU_M = 0.08, JEU_D_UN_CONDUIT_M = 0.2;
+/** Où (m) un corps se tient de part et d'autre d'une baie. */
+const DEVANT_UNE_BAIE_M = 0.6;
 /** Les pleins élargis de `jeu`, chaque sommet écarté du milieu. */
 const elargis = (pleins: readonly Plein[], jeu = JEU_M): Plein[] => pleins.map((o) => {
   const m = { x: o.contour.reduce((s, p) => s + p.x, 0) / o.contour.length, y: o.contour.reduce((s, p) => s + p.y, 0) / o.contour.length };
@@ -133,15 +136,21 @@ const elargis = (pleins: readonly Plein[], jeu = JEU_M): Plein[] => pleins.map((
 /** Où l'on se tient, passé la porte de façade `p`, dans la maison qui la tient, ou derrière elle (`sens` -1). */
 const passeLaPorte = (p: PorteDuBati, sens: number, d = RETOUR_DE_POSE_M + DEVANT_UNE_VOLEE_M + 0.1): Point => ({ x: p.x - sens * p.nx * d, y: p.z - sens * p.nz * d });
 
-/** Des conduits laissent-ils un corps aller des portes de façade, vantaux ouverts, au pied de chaque volée du rez, et de l'arrivée
- *  d'une volée au pied de celles du même palier, où il irait sans eux ? */
-export function accesAuxVolees(plan: PlanDuBatiment, toutes: readonly PorteDuBati[]): (conduits: readonly Conduit[]) => boolean {
+/** Des conduits laissent-ils un corps aller des portes de façade, vantaux ouverts, au pied de chaque volée du rez, de l'arrivée
+ *  d'une volée au pied de celles du même palier, et d'un passage à l'autre de chaque pièce, où il irait sans eux ? */
+export function accesAuxPassages(plan: PlanDuBatiment, toutes: readonly PorteDuBati[]): (conduits: readonly Conduit[]) => boolean {
   const emprises = new Set(plan.planchers.flatMap((c) => c.emprise ?? [])), portes = toutes.filter((p) => emprises.has(p.emprise) || (p.voisine && emprises.has(p.voisine.emprise)));
   const entrees = portes.map((p) => passeLaPorte(p, emprises.has(p.emprise) ? 1 : -1)), ouverts = battantsOuverts(portes.filter((p) => emprises.has(p.emprise)));
   const liaisons = plan.volees.flatMap((v) => {
     const { pied } = boutsDeVolee(v), y = v.bas;
     return [...(y === 0 ? [entrees] : []), ...plan.volees.filter((w) => w.haut === y).map((w) => [boutsDeVolee(w).tete])].map((departs) => ({ departs, pied, y }));
   });
+  // D'une pièce, chaque passage se rejoint depuis le premier.
+  const passages = passagesDuPlan(plan, DEVANT_UNE_BAIE_M);
+  for (const { sol, pieces } of plan.planchers) for (const { contour } of pieces) {
+    const [de, ...autres] = passages.flatMap(({ chaine, cotes }) => chaine.filter((p, i) => cotes[i] === sol && dansUn(p, [contour])));
+    if (de) liaisons.push(...(autres.length ? autres : [de]).map((pied) => ({ departs: [de], pied, y: sol })));
+  }
   const parmi = (conduits: readonly Plein[]) => espaceLibre([plan], { ouverte: () => true, obstacles: [...elargis(ouverts), ...conduits] });
   const sansConduit = () => {
     const espace = parmi([]);

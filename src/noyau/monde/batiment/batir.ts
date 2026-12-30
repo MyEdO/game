@@ -45,7 +45,7 @@ export const LAMBRIS = { hauteurM: 1.02, pasM: 0.62, montantM: 0.08, panneau: 0x
 interface Revetement { mat: string; teinte: number; pas: readonly [number, number] }
 const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
 /** De grandes dalles usées, de tailles mêlées. */
-const SOL_DE_PIERRE: Revetement = { mat: 'dalle', teinte: 0xa39a88, pas: [3.4, 3.4] };
+const SOL_DE_PIERRE: Revetement = { mat: 'dallage', teinte: 0xa39a88, pas: [3.4, 3.4] };
 /** Les dalles sombres d'un ouvrage des Nains, lavées à grande eau. */
 const SOL_DES_NAINS: Revetement = { mat: 'dalleMouillee', teinte: 0x5c5d5e, pas: [2.6, 2.6] };
 /** Le plafond de pierre d'un ouvrage des Nains. */

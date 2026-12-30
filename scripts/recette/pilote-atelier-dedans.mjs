@@ -27,6 +27,7 @@
 //   * decaler <niveau> <retrait> x,z            le mur cliqué là, rentré de `retrait` mètres à ce niveau, ou avancé s'il est négatif ;
 //   * tourelle #rang | ouverte=true | fut=… | fleche=… | heritage-coiffe=false | teinte-coiffe=#…   la tourelle, la coupole ou la cheminée de ce rang, réglée par son outil ;
 //   * sol <terrain> <usure en %> x,z x,z x,z …  un sol tracé au secteur du titre ; `* sansSol <id>` en retire un ;
+//   * reglerSol <id> <terrain> <usure en %>     le sol tracé `<id>` prend ce terrain et cette usure ;
 //   * ponton <largeur> x,z x,z … | hauteur=… | abri=… | estacade=legere|forte | marches=depart|arrivee|deux   un ponton tracé au secteur du titre, de la rive au large ; `* sansPonton <id>` en retire un ;
 //   * vue <nom>                                 le plan du niveau montré, en `<sortie>/<nom>.png` ; un geste refusé laisse la page en `echec.png`.
 import { join } from 'node:path';
@@ -37,7 +38,7 @@ const PIXELS_PAR_METRE = 80;
 const LA_FACADE_LE_TIENT_M = 0.5;
 
 const GESTES = {
-  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, vider: 0, cloisonner: 1, meubler: 1, ranger: 0, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, ponton: 3, sansPonton: 1, vue: 1,
+  ouvrir: 1, reunir: 1, mur: 2, batiment: 0, niveau: 1, piece: 3, couloir: 3, vide: 3, porte: 1, escalier: 2, meuble: 2, enFacade: 4, prendre: 1, retirer: 0, remplacer: 1, vider: 0, cloisonner: 1, meubler: 1, ranger: 0, ajout: 1, sansAjout: 1, decaler: 3, tourelle: 1, sol: 5, sansSol: 1, reglerSol: 3, ponton: 3, sansPonton: 1, vue: 1,
 };
 
 /** Le geste de la ligne `l` (`* geste arguments | valeurs`) ; `refuser` lève le refus du lot. */
@@ -292,6 +293,15 @@ export function dedansDeLaPage(p, { x: ox, z: oz, m }, communs, sortie) {
       await p.locator('[data-usure]').fill(usure);
       for (const q of contour) await cliquer(q);
       await p.keyboard.press('Enter');
+      await quitterLOutil(g.ligne);
+    },
+    async reglerSol(g) {
+      const [id, terrain, usure] = g.arguments;
+      await outil('sol');
+      await p.locator('[data-sols]').selectOption(id, { timeout: 2000 });
+      await p.locator('[data-terrain]').selectOption(terrain, { timeout: 2000 });
+      await p.locator('[data-usure]').fill(usure);
+      await p.locator('[data-regler-sol]').click();
       await quitterLOutil(g.ligne);
     },
     async sansSol(g) {

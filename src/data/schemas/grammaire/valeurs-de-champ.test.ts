@@ -831,7 +831,7 @@ const NOMMES = [
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues|rampantes',
-  'abritee|breteche|pignon|balcon|fronton',
+  'abritee|breteche|pignon|balcon|fronton|ogive',
   'bardeaux',
   'piques|crete|moulinet|epis',
   'coyau',
@@ -856,7 +856,7 @@ const NOMMES = [
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone|ashlar|pierreNaine|oak|worn',
   'ouverts|clos',
-  'lancette|rose',
+  'lancette|rose|roseDeMorr',
   'comedie|tragedie|ancetre',
   'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',

@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { enPierreNaine } from './pierreNaine';
 import { describe, expect, it } from 'vitest';
 import { lotDe } from './lot';
@@ -242,7 +243,7 @@ describe('le dedans des façades', () => {
     expect(lambris.every(Number.isFinite)).toBe(true);
   });
   it('a un rez-de-chaussée de dalles quand le bâtiment est dallé', () => {
-    expect(surface(salle({ dallage: true }), 'dalle')).toBeGreaterThan(surface(salle({}), 'dalle'));
+    expect(surface(salle({ dallage: true }), 'dallage')).toBeGreaterThan(surface(salle({}), 'dallage'));
   });
 });
 
@@ -389,6 +390,11 @@ describe('les signalements des décors', () => {
     const chauffee = maison('chauffee', rectangle(4, 4, 14, 12)), froide = maison('froide', rectangle(24, 4, 34, 12));
     if (chauffee.batisseur?.type === 'maisonMarchande') chauffee.batisseur.cheminee = true;
     expect(signaler(60, [chauffee, froide], [decor('chaud', 'four-a-pain', 8, 8), decor('froid', 'four-a-pain', 28, 8)])).toEqual(['froid']);
+  });
+
+  it('disent le décor posé sur son pareil', () => {
+    const e = maison('logis', rectangle(10, 10, 20, 18)), livres = (id: string, x: number) => decor(id, 'grande-bibliotheque', x, 14);
+    expect(signaler(30, [e], [livres('un', 14), livres('deux', 14), livres('trois', 17)])).toEqual(['deux']);
   });
 
   it('disent le meuble haut dressé devant une fenêtre', () => {
@@ -1202,6 +1208,12 @@ describe('les morceaux du bâti', () => {
     expect(empreinteDuBati(scene, { ...decors, auSol: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]] })).not.toBe(empreinte);
   });
 
+  it('ne lisent d’un décor au sol que son contour, sans la hauteur d’un sommet que deux moteurs ne choisissent pas pareil', () => {
+    const { auSol } = decorsDuBati(sceneDe(60, [], [{ id: 'tonneau', kind: 'prop', decor: { id: 'tonneau' }, facing: 'N', pos: { x: 4, y: 4 } }]), cat);
+    expect(auSol.flat().length).toBeGreaterThan(3);
+    for (const point of auSol.flat()) expect(Object.keys(point).sort()).toEqual(['x', 'y']);
+  });
+
   it('s’ébauchent en place et de loin : les murs et les toits de leur détail, sans ceux de leurs voisines', () => {
     const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), etendue = (lots: BatiDUnMorceau['lots']) => {
       const p = lots.filter((l) => l.portee === 'loin').flatMap((l) => Array.from(l.positions)), axe = (n: number) => p.filter((_, i) => i % 3 === n);
@@ -1236,18 +1248,24 @@ describe('les morceaux du bâti', () => {
     expect(facesAuLoin(poutre, undefined)).toHaveLength(5);
   });
 
-  it('se servent en octets, relus au demi-millimètre et au même dessin', () => {
+  it('se servent en octets, relus à deux millimètres et au même dessin, bien plus courts que leurs sommets', () => {
     const scene = sceneDe(60, rangee(0, 5)), { lots: [vantail, ...lots] } = atelierDuMorceau([scene, decorsDuBati(scene, cat)]);
-    const vantaux: [string, LotDeBati[]][] = [['porte', [vantail]], ['poterne', []]], lu = lireLeDessin(ecrireLeDessin({ lots, vantaux }).buffer);
+    const vantaux: [string, LotDeBati[]][] = [['porte', [vantail]], ['poterne', []]], octets = ecrireLeDessin({ lots, vantaux }), lu = lireLeDessin(octets.buffer);
     expect(lu.vantaux.map(([id, siens]) => [id, siens.length])).toEqual(vantaux.map(([id, siens]) => [id, siens.length]));
-    const tous = (d: typeof lu) => [...d.lots, ...d.vantaux.flatMap(([, siens]) => siens)];
-    tous(lu).forEach((l, i) => {
-      const { positions, uv, ...exact } = tous({ lots, vantaux })[i], ecart = (a: Float32Array, b: Float32Array) => a.reduce((m, v, j) => Math.max(m, Math.abs(v - b[j])), 0);
-      expect({ ...l, positions: undefined, uv: undefined }).toEqual({ ...exact, positions: undefined, uv: undefined });
-      expect(l.positions).toHaveLength(positions.length);
-      expect(ecart(l.positions, positions)).toBeLessThan(5e-4);
-      expect(ecart(l.uv, uv)).toBeLessThan(1e-3);
+    const tous = (d: typeof lu) => [...d.lots, ...d.vantaux.flatMap(([, siens]) => siens)], ecrits = tous({ lots, vantaux });
+    const ecart = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+      expect(a).toHaveLength(b.length);
+      return Array.from(a).reduce((m, v, j) => Math.max(m, Math.abs(v - b[j])), 0);
+    };
+    tous(lu).forEach(({ positions, uv, normales, ...exact }, i) => {
+      const { positions: p, uv: t, normales: n, ...attendu } = ecrits[i];
+      expect(exact).toEqual(attendu);
+      expect(ecart(positions, p)).toBeLessThan(2e-3);
+      expect(ecart(uv, t)).toBeLessThan(3e-3);
+      expect(ecart(normales, n)).toBeLessThan(7);
     });
+    const sommets = ecrits.reduce((somme, l) => somme + l.positions.length / 3, 0);
+    expect(gzipSync(octets, { level: 9 }).length / sommets).toBeLessThan(2);
   });
 
   it('montrent de loin les volets clos d’une fenêtre, et jamais sa vitre', () => {

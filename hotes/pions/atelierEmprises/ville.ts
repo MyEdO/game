@@ -1,6 +1,6 @@
 /** La ville tenue, lue et redistribuée entre ses secteurs, sans la page. */
 import type { Etat } from './contrat';
-import type { Batiment, Emprise, SecteurTrace, TourelleDeToit } from '../documentEmprises';
+import type { Batiment, Decor, Emprise, SecteurTrace, TourelleDeToit } from '../documentEmprises';
 import type { OperationsDuTrace } from '../../../src/hote/traceDeVille';
 
 const aplaties = new WeakMap<Etat, Emprise[]>();
@@ -12,7 +12,40 @@ export function emprisesDe(etat: Etat): Emprise[] {
 }
 /** Les bâtiments habités de tous les secteurs de `etat`. */
 export const batimentsDe = (etat: Etat): Batiment[] => etat.secteurs.flatMap((s) => s.batiments ?? []);
-export const SANS_SECTEUR = { emprises: [], decors: [] };
+const SANS_SECTEUR = { emprises: [], decors: [] };
+/** Jusqu'où (cases) une maison tient les décors d'un secteur qui n'en a aucune. */
+const RUE_VOISINE = 20;
+/** Le secteur du bâtiment `b` ; aucun si son emprise manque au tracé. */
+export const secteurDuBatiment = (etat: Etat, b: Batiment) => etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
+/** Les décors, autour de `b`, de chaque secteur sans maison. */
+function decorsSansMaison(etat: Etat, b: Batiment, secteur: SecteurTrace) {
+  const coins = secteur.emprises.filter((e) => b.emprises.includes(e.id)).flatMap((e) => e.contour);
+  return etat.secteurs.filter((s) => s !== secteur && s.decors.length && !s.emprises.some((e) => e.batisseur?.type === 'maisonMarchande'))
+    .map((s) => ({ secteur: s, decors: s.decors.filter((d) => coins.some((c) => Math.hypot(c.x - d.pos.x, c.y - d.pos.y) < RUE_VOISINE)) })).filter(({ decors }) => decors.length);
+}
+const ouverts = new WeakMap<Batiment, { sources: SecteurTrace[]; tenu: Pick<SecteurTrace, 'emprises' | 'decors'> }>();
+/** Les emprises du secteur de `b`, ses décors et ceux, autour de lui, des secteurs sans maison ; le même objet tant qu'ils ne changent pas. */
+export function secteurOuvertPar(etat: Etat, b: Batiment): Pick<SecteurTrace, 'emprises' | 'decors'> {
+  const secteur = secteurDuBatiment(etat, b);
+  if (!secteur) return SANS_SECTEUR;
+  const rue = decorsSansMaison(etat, b, secteur), sources = [secteur, ...rue.map((r) => r.secteur)], lu = ouverts.get(b);
+  if (!rue.length) return secteur;
+  if (lu && lu.sources.length === sources.length && lu.sources.every((s, i) => s === sources[i])) return lu.tenu;
+  const tenu = { emprises: secteur.emprises, decors: [...secteur.decors, ...rue.flatMap((r) => r.decors)] };
+  ouverts.set(b, { sources, tenu });
+  return tenu;
+}
+/** Les secteurs de `etat` où `decors` remplace ceux de `secteurOuvertPar` : chacun reste à son secteur, un neuf va à celui de `b`. */
+export function avecLesDecors(etat: Etat, b: Batiment, decors: Decor[]): SecteurTrace[] {
+  const secteur = secteurDuBatiment(etat, b)!, suite = new Map(decors.map((d) => [d.id, d]));
+  const rue = new Map(decorsSansMaison(etat, b, secteur).map((r) => [r.secteur, new Set(r.decors.map((d) => d.id))])), ailleurs = new Set([...rue.values()].flatMap((ids) => [...ids]));
+  return etat.secteurs.map((s) => {
+    if (s === secteur) return { ...s, decors: decors.filter((d) => !ailleurs.has(d.id)) };
+    const siens = rue.get(s);
+    if (!siens || s.decors.every((d) => !siens.has(d.id) || suite.get(d.id) === d)) return s;
+    return { ...s, decors: s.decors.flatMap((d) => (siens.has(d.id) ? suite.get(d.id) ?? [] : d)) };
+  });
+}
 /** Le secteur `secteur` et ses seuls bâtiments `batiments`. */
 export function avecBatiments(secteur: SecteurTrace, batiments: Batiment[]): SecteurTrace {
   const suite: SecteurTrace = { ...secteur, batiments };

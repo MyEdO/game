@@ -138,7 +138,7 @@ const PEINTURE = `
  float siens=abs(autre-rang)<.5?1.:smoothstep(-fondu,fondu,versLaLimite);
  if(siens>0.) couche(int(rang+.5),siens,lieu,pasX,pasY);
  if(siens<1.) couche(int(autre+.5),1.-siens,lieu,pasX,pasY);
- vec3 terreux=texture2D(humus,lieu*.37).rgb*vec3(.98,.9,.74);
+ vec3 terreux=dot(texture2D(humus,lieu*.37).rgb,vec3(.3,.55,.15))*vec3(1.16,.92,.66);
  vec2 pente=vec2(0.);
  float presDeLOeil=1.-smoothstep(.02,.12,finesse);
  /* Le grain de près : les miettes de terre, de deux centimètres à trois millimètres. */
@@ -146,7 +146,7 @@ const PEINTURE = `
  couleurDuSol*=(.56+.34*large+.26*moyen)*(.85+.3*menu);
  /* Un pré, sous ses touffes et au-delà d'elles : fauché, gras, brûlé de soleil. */
  float prairial=preDuSol*smoothstep(.3,2.5,mur),sec=smoothstep(.3,.7,grain(lieu*.021)*.7+grain(lieu*.07)*.3);
- couleurDuSol=mix(couleurDuSol,mix(vec3(.026,.041,.009),vec3(.056,.061,.016),sec)*(.32+.36*moyen+.3*menu+.26*fin)*(.45+1.1*miettes),prairial*.94);
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.036,.052,.014),vec3(.066,.07,.022),sec)*(.32+.36*moyen+.3*menu+.26*fin)*(.45+1.1*miettes),prairial*.94);
  /* Un chemin : la terre que les roues creusent, la bande d'herbe qu'elles épargnent, ses bords mangés, ses cailloux. */
  float versLeBord=abs(versLaLimite)+.3*(moyen-.5)+.22*(menu-.5);
  vec2 ornieres=vec2(versLeBord-.76,versLeBord-2.55)/.2;

@@ -259,6 +259,18 @@ def fumier_de_ruelle(g):
     rebut(g, "grise", (-.74, .34, .03), (.56, .2, .34), .15, .026, (-.2, .3, 1))
 
 
+def planches_sur_la_boue(g):
+    """Le chemin de planches jeté sur la boue : trois planches inégales sur leurs rondins, l'une cassée, l'une qui baisse du nez dans la fange."""
+    for x, r in ((-.86, .05), (.02, .055), (.84, .045)): g.fus("grise", [(x - .04, -.44, .03), (x + .03, 0, .04), (x - .01, .43, .025)], [(r, r * .9), (r, r), (r * .9, r * .8)], 8)
+    rebut(g, "grise", (-1.22, -.24, .088), (1.14, -.2, .078), .25, .034)
+    rebut(g, "grise", (-1.08, .06, .09), (.16, .05, .094), .23, .036); rebut(g, "grise", (.2, .07, .072), (1.24, .02, .008), .23, .036, (.05, 0, 1))
+    rebut(g, "grise", (-1.2, .33, .03), (.98, .31, .098), .22, .032, (-.03, .06, 1))
+    for x in (-.86, .02, .84):
+        for f in (-.24, .05, .32): g.t("rouille", x + g.a.uniform(-.03, .03), f + g.a.uniform(-.05, .05), .118, [(0, .008), (.006, .006)], 6)
+    for x, f, r in ((-1.02, .16, .17), (.62, -.4, .2), (1.02, .22, .2), (-.36, .43, .15), (.1, -.42, .13)): mou(g, "fange", x, f, 0, [(0, r), (.03, r * .93), (.06, r * .6), (.075, r * .2)], 20, .16)
+    for x, f, r in ((-.52, -.2, .06), (.44, -.18, .075), (-.2, .34, .06)): mou(g, "fange", x, f, .112, [(0, r), (.009, r * .8), (.014, r * .3)], 14, .2)
+
+
 def caisse_eventree(g):
     """Une caisse crevée, son couvercle arraché, qui vomit sa paille et ses chiffons."""
     L, W, H = .37, .3, .56; v = lambda p: (p[0] + .05 * p[2], p[1], p[2])

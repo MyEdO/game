@@ -1,5 +1,6 @@
 /** Les feuilles d'un feuillage servi : ses masses pleines se couvrent de rameaux découpés, que le vent agite. MyEdO/game#7264 */
 import {
+  Box3,
   BufferGeometry,
   CanvasTexture,
   Color,
@@ -71,28 +72,32 @@ function coteDUnRameau(geometrie: BufferGeometry, essence: Essence): number {
   return ESSENCES[essence].cote * RAMEAUX.coteM * Math.sqrt(geometrie.boundingSphere!.radius);
 }
 
-/** Les masses pleines de `geometrie`, retirées sous leurs rameaux. */
+/** Les masses pleines de `geometrie`, retirées sous leurs rameaux : chacune se resserre sur son milieu, une masse plus mince que son retrait s'y perd. */
 export function massesSousLesRameaux(geometrie: BufferGeometry, essence: Essence): BufferGeometry {
-  const plans = geometrie.clone(), p = geometrie.getAttribute('position'), index = geometrie.index;
-  const cle = (i: number) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e3)).join(), normales = new Map<string, Vector3>();
-  const [a, b, c] = Array.from({ length: 3 }, () => new Vector3());
+  const plans = geometrie.clone(), p = geometrie.getAttribute('position'), index = geometrie.index, lieux = new Map<string, number>();
+  const parents = Array.from({ length: p.count }, (_, i) => {
+    const cle = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e3)).join();
+    return lieux.get(cle) ?? (lieux.set(cle, i), i);
+  });
+  const racine = (i: number): number => { while (parents[i] !== i) i = parents[i] = parents[parents[i]]; return i; };
   for (let i = 0; i < (index ?? p).count; i += 3) {
-    const [r, s, t] = [0, 1, 2].map((k) => index ? index.getX(i + k) : i + k);
-    a.fromBufferAttribute(p, r);
-    const n = b.fromBufferAttribute(p, s).sub(a).cross(c.fromBufferAttribute(p, t).sub(a)).clone();
-    for (const k of [r, s, t]) { const du = cle(k), somme = normales.get(du); if (somme) somme.add(n); else normales.set(du, n.clone()); }
+    const [r, s, t] = [0, 1, 2].map((k) => racine(index ? index.getX(i + k) : i + k));
+    parents[s] = parents[racine(t)] = r;
   }
-  const retrait = coteDUnRameau(geometrie, essence) * RAMEAUX.retrait, { center } = geometrie.boundingSphere!, retirees = new Float32Array(3 * p.count);
+  const masses = new Map<number, Box3>(), a = new Vector3();
   for (let i = 0; i < p.count; i++) {
-    a.fromBufferAttribute(p, i);
-    const n = normales.get(cle(i));
-    // Une masse plus mince que son retrait s'arrête à son axe.
-    if (n) {
-      const x = a.x - center.x, z = a.z - center.z;
-      a.addScaledVector(b.copy(n).normalize(), -retrait);
-      if ((a.x - center.x) * x + (a.z - center.z) * z < 0) [a.x, a.z] = [center.x, center.z];
-    }
-    a.toArray(retirees, 3 * i);
+    const r = racine(i);
+    if (!masses.has(r)) masses.set(r, new Box3());
+    masses.get(r)!.expandByPoint(a.fromBufferAttribute(p, i));
+  }
+  const retrait = coteDUnRameau(geometrie, essence) * RAMEAUX.retrait, retirees = new Float32Array(3 * p.count);
+  const resserrees = new Map([...masses].map(([r, boite]) => {
+    const part = boite.getSize(new Vector3()).toArray().map((d) => 1 - 2 * retrait / d);
+    return [r, { milieu: boite.getCenter(new Vector3()), part: new Vector3(...(part.every((k) => k > 0) ? part : [0, 0, 0])) }];
+  }));
+  for (let i = 0; i < p.count; i++) {
+    const { milieu, part } = resserrees.get(racine(i))!;
+    a.fromBufferAttribute(p, i).sub(milieu).multiply(part).add(milieu).toArray(retirees, 3 * i);
   }
   plans.setAttribute('position', new Float32BufferAttribute(retirees, 3));
   return plans;
@@ -112,8 +117,17 @@ function planche(essence: Essence): CanvasTexture {
     c.moveTo(-r * 0.8 * long, 0);
     c.quadraticCurveTo(-0.2 * r, large * r, 1.1 * r * long, 0);
     c.quadraticCurveTo(-0.2 * r, -large * r, -r * 0.8 * long, 0);
-    c.fillStyle = `hsl(${52 + rand() * 26} ${18 + rand() * 20}% ${clarte}%)`;
+    // Un limbe s'éclaircit d'un bord à l'autre, sa nervure en creux.
+    const [ton, force] = [52 + rand() * 26, 18 + rand() * 20], limbe = c.createLinearGradient(0, -large * r / 2, 0, large * r / 2);
+    [[0, 0.72], [0.48, 1.02], [0.52, 0.84], [1, 1.14]].forEach(([part, k]) => limbe.addColorStop(part, `hsl(${ton} ${force}% ${clarte * k}%)`));
+    c.fillStyle = limbe;
     c.fill();
+    c.beginPath();
+    c.moveTo(-r * 0.7 * long, 0);
+    c.lineTo(0.9 * r * long, 0);
+    c.lineWidth = 1.1;
+    c.strokeStyle = `hsl(${ton} ${force * 0.7}% ${clarte * 0.6}%)`;
+    c.stroke();
     c.restore();
   };
   for (const [cx, cy] of [[128, 128], [384, 128], [128, 384], [384, 384]]) for (let i = 0; i < brins; i++) {

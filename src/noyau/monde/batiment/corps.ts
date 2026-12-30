@@ -227,18 +227,21 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
     // D'une maison d'un seul niveau, il suffit d'une porte.
     if (!complet.passages?.length && !complet.pieces?.length && (corps.length > 1 || !seuils.length)) continue;
     let plan = planDuBatiment(complet, corps, seuils, balcons);
-    const { batisseur } = siennes[0].emprise;
+    const { batisseur } = siennes[0].emprise, siennesDuRez = seuils.filter((p) => b.emprises.includes(p.emprise));
     if (!nommees.has(b.emprises[0]) && batisseur?.type === 'maisonMarchande') {
       const genes = { vitres: vitres.get(b.emprises[0]) ?? [], souches: [...souchesDe(b.emprises[0]), ...poses.filter((f) => dansUn(f, corps.map((c) => c.contour)))] }, dUnTenant = { complet, plan };
       for (let essai = 0; essai <= DECOUPES_D_OFFICE; essai++) {
         complet = dedansDOffice(dUnTenant.complet, dUnTenant.plan, batisseur, genes, essai < DECOUPES_D_OFFICE ? essai : undefined);
         const coupe = planOuRien(() => planDuBatiment(complet, corps, seuils, balcons));
-        if (!coupe || !seParcourtSansGene(coupe, battantsOuverts([...seuils, ...portesDuDedans(coupe, b.emprises[0])]))) continue;
+        if (!coupe) continue;
+        const pendues = siennesDuRez.map((p) => ({ ...p }));
+        pendreLesPortesDuRez(coupe, pendues);
+        if (!seParcourtSansGene(coupe, battantsOuverts([...seuils.filter((p) => !siennesDuRez.includes(p)), ...pendues, ...portesDuDedans(coupe, b.emprises[0])]))) continue;
         plan = coupe;
         break;
       }
     }
-    if (complet.pieces?.length) pendreLesPortesDuRez(plan, seuils.filter((p) => b.emprises.includes(p.emprise)));
+    if (complet.pieces?.length) pendreLesPortesDuRez(plan, siennesDuRez);
     for (const { emprise } of siennes) ouvrirLesTourelles(plan, emprise, scene);
     batiments.push(complet);
     plans.push(plan);

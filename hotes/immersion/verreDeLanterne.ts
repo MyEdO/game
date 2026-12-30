@@ -13,7 +13,7 @@ export const ALLUMAGE = `float allumage(float nuit){return smoothstep(${S_ALLUME
 /** Fait de `matiere` un verre qu'éclaire une flamme de `teinte`, `energie` à son plus vif ; aucune, éteint. */
 export function enVerre(matiere: MeshStandardMaterial, teinte?: Color, energie = 0): void {
   matiere.color.set(VERRE);
-  Object.assign(matiere, { transparent: true, opacity: OPACITE, depthWrite: false, side: DoubleSide, roughness: 0.12, metalness: 0, map: null, emissiveMap: null, forceSinglePass: true, emissiveIntensity: energie });
+  Object.assign(matiere, { transparent: true, opacity: OPACITE, depthWrite: false, side: DoubleSide, roughness: 0.12, metalness: 0, map: null, emissiveMap: null, normalMap: null, roughnessMap: null, metalnessMap: null, forceSinglePass: true, emissiveIntensity: energie });
   if (teinte) matiere.emissive.copy(teinte);
 }
 

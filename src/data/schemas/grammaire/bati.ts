@@ -247,10 +247,10 @@ const tourDeTreuilSchema = nommerChamps(z.strictObject({
   chenalVers: { label: 'identifiant de la tour opposée', texte: { regime: 'technique' } },
 });
 
-export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois', fronton: 'Dans un cadre de pierre, sous un fronton' } as const;
+export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois', fronton: 'Dans un cadre de pierre, sous un fronton', ogive: 'Grillée, sous une ogive de pierre' } as const;
 const modeleDeFenetreSchema = enumNomme(MODELES_DE_FENETRE);
 export type ModeleDeFenetre = z.infer<typeof modeleDeFenetreSchema>;
-export const MODELES_DE_VITRAIL = { lancette: 'Lancette de verre peint', rose: 'Rose de verre peint' } as const;
+export const MODELES_DE_VITRAIL = { lancette: 'Lancette de verre peint', rose: 'Rose de verre peint, au marteau de Sigmar', roseDeMorr: 'Rose de verre peint, au portail de Morr' } as const;
 const modeleDeVitrailSchema = enumNomme(MODELES_DE_VITRAIL);
 export type ModeleDeVitrail = z.infer<typeof modeleDeVitrailSchema>;
 const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute', fleuron: 'À six pans, sous un fleuron', falot: 'Falot de tôle, pendu à un clou' });

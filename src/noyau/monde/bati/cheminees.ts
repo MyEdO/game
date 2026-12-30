@@ -12,7 +12,7 @@ import { atelierDeBati, patine, type AtelierDeBati, type PieceDeBati, type Point
 import { combleHabitable } from './combleHabitable';
 import type { EscalierDuBati } from './escaliersDuBati';
 import { boutsDeVolee, type PlanDuBatiment } from '../batiment/plan';
-import { accesAuxVolees } from '../batiment/volees';
+import { accesAuxPassages } from '../batiment/volees';
 import { contourDuFoyer, type DedansDeMaison, dimensionsDeGaine, implantationCheminee, passageDuConduit, type FoyerDuBati } from './implantationCheminee';
 import type { PorteDuBati } from './portesDuBati';
 import type { MaisonMarchande } from './comble';
@@ -273,7 +273,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
-  const acces = new Map(interieurs.map((plan) => [plan, accesAuxVolees(plan, portes)]));
+  const acces = new Map(interieurs.map((plan) => [plan, accesAuxPassages(plan, portes)]));
   const ajoutees: Souche[] = [];
   const poser = (emprise: string, { pieces: dessinees, fumee }: ReturnType<Souche['dessiner']>) => { pieces.push(...dessinees); cheminees.push({ emprise, bouche: fumee }); };
   for (const [indice, initiale] of souches.entries()) {

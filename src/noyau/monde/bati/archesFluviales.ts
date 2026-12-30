@@ -208,7 +208,7 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
       const largeur = Math.hypot(u[0] - v[0], u[1] - v[1]) / 3;
       face('stone', 0x918a7c, [u, v, cintre(i + 1, 0, 2), cintre(i, 0, 2)], largeur, 4 / 3);
       for (const s of [-1, 1]) {
-        const z = s * 2, d = s * (i % 2 ? 2.13 : 2.19);
+        const z = s * 2, d = s * (i % 2 ? 2.165 : 2.185);
         const flanc = (c: number, pts: PointDeBati[], h: number) => face('stone', c, s < 0 ? pts.reverse() : pts, largeur, h);
         flanc(pierre, [cintre(i, 0, z), cintre(i + 1, 0, z), [v[0], ronde, z], [u[0], ronde, z]], (ronde - u[1]) / 3);
         const cle = i === (n - 1) / 2, saillie = cle ? 1.02 : 0.72;

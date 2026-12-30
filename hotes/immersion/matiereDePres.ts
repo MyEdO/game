@@ -3,7 +3,7 @@
 import type { MeshStandardMaterial } from 'three';
 import { CHAMP, enrichir, normaleCreusee } from './matieres';
 
-type Genre = 'bois' | 'ecorce' | 'toile' | 'velours' | 'cuir' | 'poli' | 'papier' | 'terre' | 'cire';
+type Genre = 'bois' | 'ecorce' | 'toile' | 'velours' | 'cuir' | 'poli' | 'papier' | 'terre' | 'marbre' | 'cire' | 'corde' | 'viande' | 'eau';
 
 /** Les matières de chaque genre. */
 const MATIERES: Record<Genre, readonly string[]> = {
@@ -14,8 +14,12 @@ const MATIERES: Record<Genre, readonly string[]> = {
   cuir: ['cuir-tanne', 'cuir-use', 'couenne'],
   poli: ['or-fin', 'laiton-dore', 'cuivre', 'argenterie', 'bronze-poli', 'bronze-antique', 'acier-battu'],
   papier: ['papier'],
-  terre: ['terre-cuite', 'emaille', 'os', 'corne', 'albatre', 'gres-blond', 'granit-taille', 'prop-ardoise', 'croute', 'terre-battue'],
+  terre: ['terre-cuite', 'emaille', 'os', 'corne', 'gres-blond', 'granit-taille', 'prop-ardoise', 'croute', 'terre-battue'],
+  marbre: ['albatre'],
   cire: ['cire', 'cire-ambree', 'cire-a-cacheter'],
+  corde: ['corde'],
+  viande: ['peau-morte'],
+  eau: ['eau-dormante'],
 };
 const GENRE_DE = new Map(Object.entries(MATIERES).flatMap(([genre, noms]) => noms.map((nom) => [`prop--${nom}`, genre as Genre])));
 
@@ -55,10 +59,10 @@ const DE_PRES: Record<Genre, string> = {
     creuse=.0011*peau+.002*use;mat=.2*(use-.5);`,
   poli: `
     float terni=grain(f*vec2(6.1,8.3))*.45+grainNet(f*31.,net*31.)*.33+grainNet(f*113.,net*113.)*.22,raies=grainNet(vec2(f.x*21.,f.y*520.),net*520.);
-    float net2=smoothstep(.42,.66,terni);
-    diffuseColor.rgb*=mix(.34,.82,net2)*(.86+.28*raies);
-    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.02,.96,.8),.5-.28*net2);
-    creuse=.0011*terni;mat=.34*(1.-net2)+.06;`,
+    float net2=smoothstep(.3,.78,terni);
+    diffuseColor.rgb*=mix(.6,.84,net2)*(.8+.4*raies);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.02,.96,.8),.2-.12*net2);
+    creuse=.0011*terni;mat=.2*(1.-net2)+.08;`,
   papier: `
     float fibre=grainNet(f*vec2(120.,310.),net*310.),jauni=grain(f*7.)*.5+grain(f*29.)*.5;
     diffuseColor.rgb*=mix(vec3(.6,.5,.34),vec3(.93,.87,.74),smoothstep(.22,.62,jauni))*(.82+.36*fibre);
@@ -67,10 +71,31 @@ const DE_PRES: Record<Genre, string> = {
     float pate=grain(f*9.)*.4+grainNet(f*43.,net*43.)*.35+grainNet(f*170.,net*170.)*.25,tour=grainNet(vec2(f.x*3.,f.y*140.),net*140.);
     diffuseColor.rgb*=(.56+.88*pate)*(.88+.24*tour);
     creuse=.0016*pate+.0004*tour;mat=.2*(pate-.4);`,
+  marbre: `
+    float fil=grain(f*2.7+vec2(grain(f*6.1),grain(f*5.3+9.))*.9),veine=1.-smoothstep(.0,.045+net,abs(fil-.5)),nue=grain(f*1.7+5.)*.6+grainNet(f*23.,net*23.)*.4;
+    float coulure=smoothstep(.5,.78,grainNet(vec2(f.x*13.,f.y*1.6),net*13.)*.6+grain(f*4.3+2.)*.4),grenu=grainNet(f*160.,net*160.);
+    diffuseColor.rgb*=(.66+.34*nue)*(.84+.32*grenu)*(1.-.34*veine);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.51,.44),coulure);
+    creuse=.0007*grenu-.0004*veine;mat=.22*coulure+.08;`,
   cire: `
     float coule=grainNet(vec2(f.x*13.,f.y*90.),net*90.),nuage=grain(f*17.);
     diffuseColor.rgb*=(.74+.4*coule)*mix(vec3(.82,.72,.52),vec3(1.),smoothstep(.2,.7,nuage));
     creuse=.0014*coule;`,
+  corde: `
+    float voir=1.-smoothstep(.3,.8,net*76.),lay=2.*fract((f.x*.8+f.y)*60.)-1.,brin=mix(.66,sqrt(max(0.,1.-lay*lay)),voir);
+    float poil=grainNet(vec2((f.x*.8+f.y)*90.,(f.x-f.y*.8)*330.),net*330.),sale=grain(f*vec2(3.7,9.));
+    diffuseColor.rgb*=(.3+.82*brin)*(.6+.75*poil)*(.68+.5*sale);
+    creuse=.0024*brin*voir+.0005*poil;mat=.05;`,
+  viande: `
+    float chair=grain(f*vec2(11.,29.))*.55+grainNet(f*vec2(47.,130.),net*130.)*.45,gras=smoothstep(.56,.74,grain(f*vec2(7.,17.)+3.));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(1.5,1.,.72),chair)*(.6+.75*chair);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.27,.15)*(.7+.5*chair),.5*gras);
+    creuse=.002*chair;mat=.25*(chair-.7);`,
+  eau: `
+    float ride=grain(f*vec2(5.3,7.1))*.6+grainNet(f*23.,net*23.)*.4,depot=smoothstep(.56,.72,grain(f*vec2(3.1,4.7)+7.)*.6+grainNet(f*61.,net*61.)*.4);
+    diffuseColor.rgb*=.45+.7*grain(f*2.3);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.115,.05)*(.6+.8*grainNet(f*140.,net*140.)),.65*depot);
+    creuse=.0035*ride*(1.-depot)+.0016*depot;mat=.55*depot;`,
 };
 
 /** Donne à `m` ce que la matière `nom` montre de près, si elle en a un genre, ses UV à `parMetre` par mètre ; un bois ne garde

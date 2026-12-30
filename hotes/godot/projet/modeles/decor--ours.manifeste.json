@@ -27,10 +27,20 @@
       "nom": "collier",
       "palette": "vet2",
       "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "griffe",
+      "palette": "accent",
+      "matiere": "prop--corne"
     }
   ],
   "glb": {
-    "sha256": "72529523aef178d51dd8712b27ea996a073d027a5e195a05829f5bd6f21687db",
-    "octets": 396484
+    "sha256": "4e77ed8791b0eb60999fb140faddb093f7bb9b22007cf237bebd7dfc84043b9e",
+    "octets": 4108216
   }
 }

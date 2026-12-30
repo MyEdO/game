@@ -107,7 +107,7 @@ export function atteindre(plan: PlanDuBatiment, { interdite = () => false, plein
 export function seParcourtSansGene(plan: PlanDuBatiment, pleins: Pleins): boolean {
   const parcours = parcoursDe(plan, pleins), toutes = plan.planchers.flatMap((c) => c.pieces.map((p) => p.id));
   const { pieces, passages } = fouler(parcours, () => false, toutes, true).foulees();
-  if (pieces.size < toutes.length || recoins(plan, parcours).length) return false;
+  if (pieces.size < toutes.length || recoins(plan, parcours).length || baiesBarrees(plan).length) return false;
   if (passages.every(({ foules }) => foules.every(Boolean))) return true;
   const degages = atteindre(plan, { pleins }).passages;
   return !atteindre(plan).passages.some(({ foules }, i) => foules.some((foule, n) => foule && !degages[i].foules[n]));

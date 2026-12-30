@@ -121,7 +121,7 @@ export function croisements(p: Plan, q: Plan, lignes: Lignes): Plan[] {
 export function roofscape(atelier: AtelierDeBati): Toiture {
   const { base, box, cyl, pt, face, panel, rod } = atelier;
   const { abs, max } = Math;
-  const timber = 0x5d402c, lead = 0x67696b, sides = [-1, 1];
+  const timber = 0x5d402c, lead = 0x474a4d, sides = [-1, 1];
   const stacks: Souche[] = [];
 
   function flue(emprise: string, x: number, z: number, a: number, X: number, Z: number, h: number, rise: number, toit: Pick<Comble, 'hauteur' | 'lignes'>, seed: number, type: string, riverside = false, delabrement?: MaisonLue['delabrement']) {

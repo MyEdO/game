@@ -19,7 +19,7 @@ import {
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { distance, niveauDe, xy } from './geometrie';
 import { dessinsDeLaPage } from '../page';
-import type { Batiment, Emprise, SegmentTrace } from '../documentEmprises';
+import type { Emprise, SegmentTrace } from '../documentEmprises';
 import { estDInterieur, type monterLInterieur } from '../atelierInterieur';
 import { emprisesDe } from './ville';
 import { contourDuNiveau } from '../../../src/geometry/contour';
@@ -179,8 +179,6 @@ export const auNiveau = (atelier: Atelier, a: Ajout, maison: Maison): a is Ouver
   estOuverture(a) && a.cote !== undefined && niveauDe(a, maison) === niveauActif(atelier);
 /** Valide la liste aplatie `emprises` (`lireEmprises`), sans garder sa sortie. */
 export const valider = (atelier: Atelier, emprises: Emprise[]) => { atelier.options.trace.lireEmprises(emprises, atelier.repere, atelier.options.catalogue); };
-/** Le secteur du bâtiment `b` ; aucun si son emprise manque au tracé. */
-export const secteurDuBatiment = (atelier: Atelier, b: Batiment) => atelier.etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
 export function tenter(atelier: Atelier, action: () => void) {
   try { action(); } catch (e) { signaler(atelier, e); }
 }

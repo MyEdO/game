@@ -10,7 +10,7 @@ import { espaceLibre, pleinDe } from './espaceLibre';
 import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, passagesDuPlan, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
 import { atteindre, signalementsDuBatiment } from './verifications';
 import { profilDeLaVoute } from './voute';
-import { accesAuxVolees, desservir } from './volees';
+import { accesAuxPassages, desservir } from './volees';
 
 const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
 const releve = (...r: [number, number, number, number]) => rectangle(...r).map(({ x, y }) => ({ x, z: y }));
@@ -516,7 +516,7 @@ describe('desservir', () => {
   });
 
   it('refuse le conduit qui barre le pied de l’escalier, et lui seul', () => {
-    const porte = entree(2.2, 0, 0, -1), { plan } = monter(4.4, 6, porte), libre = accesAuxVolees(plan, [porte]);
+    const porte = entree(2.2, 0, 0, -1), { plan } = monter(4.4, 6, porte), libre = accesAuxPassages(plan, [porte]);
     const conduit = (...r: [number, number, number, number]) => [{ emprise: 'maison', bas: 0, haut: 2, contour: rectangle(...r) }];
     const { a } = plan.volees[0].troncons[0];
     expect(libre(conduit(a.x - 0.3, a.y - 1, a.x + 0.3, a.y - 0.3)) && libre(conduit(a.x - 0.3, a.y + 0.3, a.x + 0.3, a.y + 1))).toBe(false);

@@ -4,6 +4,7 @@ import math
 
 import geometrie
 from gestes import Gestes
+from marbre import drapee, piedestal
 
 TOUR = 2 * math.pi
 
@@ -167,6 +168,14 @@ def stele_au_corbeau(g):
     corbeau(g, .02, F - p * h + .075, .15 + h - .032)
     tertre(g, -.5, .95, .38, .17, .4)
     for k, (x, f) in enumerate(((-.1, .1), (.06, .22), (.0, -.05))): rose(g, (x - .16, f + .2, .16), (x + .1, f - .08, .2), .05, 2, .9 * k)
+
+
+def pleureuse_de_morr(g):
+    """Une pleureuse de pierre, voilée, mains jointes, sur son dé ; un corbeau et une rose noire à ses pieds."""
+    piedestal(g, 0, 0, 0, .92, .8, "granit", "granit"); g.t("granit", 0, 0, .8, [(0, .4), (.03, .42), (.07, .4), (.09, .36)], 28)
+    drapee(g, "granit", 0, 0, .88, 1.74, 11, colombe=False)
+    corbeau(g, .3, .3, .8)
+    for k, (x, f) in enumerate(((-.3, .36), (-.22, .4))): rose(g, (x - .06, f - .02, .815), (x + .2, f + .02 * k, .85), .045, 2, 1.3 * k)
 
 
 def tombe_au_portique(g):

@@ -146,6 +146,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       }
     }
     ciel.voile.value = 1 - transmission * resserrement;
+    ciel.eclaircie.value = jour * transmission * resserrement;
     ciel.voute.material.color.multiplyScalar(0.125 + 0.933 * jour);
     pleinCiel.reflets = (0.17 + 0.74 * jour) * transmission;
     pleinCiel.hemi = (0.50 + 1.26 * jour) * (0.6 + 0.4 * transmission);
