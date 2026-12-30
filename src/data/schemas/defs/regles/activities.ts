@@ -102,13 +102,18 @@ const doc = document(
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
     /** LDB 12 l.170-185 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional(),
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(),
+      /** Un seul Test par trajet, réussi ou non, dont l'ouvrage s'achève à la dernière Étape. DSLF 119 l.25-27 */
+      parTrajet: z.literal(true).optional(), acheve: executeesDe().optional(),
       /** Ce que vaut l'objet de l'achèvement, par Étape couverte, et son soin. DSLF 118 l.57 */
       valeurParEtape: moneyPartialSchema.optional(),
-      soin: soinDeLAchevementSchema.optional() })
-      .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' })
-      .refine((e) => (e.valeurParEtape === undefined && e.soin === undefined) || (!!e.reussiteParEtape && !!e.acheve && e.valeurParEtape !== undefined), { error: 'La valeur par Étape est celle de l’objet que donne une réussite à chaque Étape.' }),
-    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" }, valeurParEtape: { label: 'valeur par Étape couverte' }, soin: { label: 'ouvrage soigné' } }).optional(),
+      soin: soinDeLAchevementSchema.optional(),
+      /** Les Défauts de l'ouvrage au Test manqué. DSLF 119 l.27 */
+      defauts: refs('quality', { min: 1 }).optional() })
+      .refine((e) => [e.drPerStage, e.reussiteParEtape, e.parTrajet].filter((v) => v !== undefined).length === 1, { error: 'Un Test étendu d’Étape compte ses DR, une réussite par Étape, ou un seul Test par trajet.' })
+      .refine((e) => e.defauts === undefined || (!!e.parTrajet && !!e.acheve), { error: 'Les Défauts sont ceux de l’ouvrage d’un seul Test par trajet.' })
+      .refine((e) => (e.valeurParEtape === undefined && e.soin === undefined) || ((!!e.reussiteParEtape || !!e.parTrajet) && !!e.acheve && e.valeurParEtape !== undefined), { error: 'La valeur par Étape est celle de l’objet que donne une réussite à chaque Étape.' }),
+    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, parTrajet: { label: 'un seul Test par trajet' }, acheve: { label: "à l’achèvement" }, valeurParEtape: { label: 'valeur par Étape couverte' }, soin: { label: 'ouvrage soigné' }, defauts: { label: 'Défauts d’un ouvrage manqué' } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
     /** MDG 15 l.295 */
     prixParMarin: moneyPartialSchema.optional(),
@@ -120,6 +125,8 @@ const doc = document(
     fourrage: methodeDeFourrageSchema.optional(),
     /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
     rendement: quantiteDuTestSchema.optional(),
+    /** Ce qui multiplie le rendement à la réussite critique. DSLF 119 l.55 */
+    facteurAuCritique: z.number().int().min(2).optional(),
     /** DSLF 116 l.13 */
     jumelage: jumelageSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
@@ -250,6 +257,7 @@ const doc = document(
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
+    facteurAuCritique: { label: 'Rendement à la réussite critique', hint: 'Combien de fois le rendement ; absent, une fois' },
     jumelage: { label: 'Menée de front avec', hint: 'Un même voyageur peut mener de front deux Activités du même groupe hors des routes' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     reussite: { label: 'Effets de réussite' },
@@ -346,7 +354,7 @@ const doc = document(
     variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; rendement?: object; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; rendement?: object; facteurAuCritique?: number; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -356,6 +364,7 @@ const doc = document(
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
+        if (a.facteurAuCritique !== undefined && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['facteurAuCritique'], message: `${a.id} : la réussite critique multiplie un fourrage.` });
         if (a.rendement && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['rendement'], message: `${a.id} : un rendement propre est celui d’une méthode de fourrage.` });
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
@@ -410,8 +419,8 @@ const doc = document(
         }
         const offre = v as { flow?: unknown; temps?: unknown; when?: ConditionCondCtx; refus?: { texte: string } };
         if (offre.when && a.contexts.includes('voyage')) walkConditionLeaves(offre.when, (feuille) => {
-          if (feuille.kind !== 'hasItem' || feuille.portee !== undefined || feuille.duTrajet !== undefined)
-            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet), composé par « any », « all » et « not ».` });
+          if (feuille.kind !== 'talent' && (feuille.kind !== 'hasItem' || feuille.portee !== undefined || feuille.duTrajet !== undefined))
+            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet) ou un de ses Talents (« talent »), composé par « any », « all » et « not ».` });
         });
         if (offre.flow === undefined) {
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });

@@ -769,6 +769,7 @@ const champsDeLEtatDEtape = {
   }).optional(),
   extendedProgress: z.record(z.string(), z.number().nonnegative()).optional(),
   moindreDR: z.record(z.string(), z.number()).optional(),
+  auteurs: z.record(z.string(), z.string()).optional(),
   diseasesAtStart: z.array(z.string()).optional(),
   vivresGates: z.literal(true).optional(),
   etapeDesBetes: z.literal(true).optional(),

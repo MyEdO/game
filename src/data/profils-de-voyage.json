@@ -59,11 +59,23 @@
         "difficultyBy": [
           {
             "when": {
-              "kind": "hasItem",
-              "objet": {
-                "id": "carte"
-              },
-              "duTrajet": true
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "duTrajet": true
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "duTrajet": true
+                }
+              ]
             },
             "difficulty": "accessible"
           }
@@ -145,8 +157,14 @@
           "camper-en-pleine-nature",
           "veiller-en-pleine-nature",
           "recuperer-en-pleine-nature",
-          "cartographier-en-pleine-nature"
+          "cartographier-en-pleine-nature",
+          "cuisiner",
+          "pieger-en-pleine-nature",
+          "tenir-un-journal"
         ]
+      },
+      "maladieDuCru": {
+        "id": "courante-galopante"
       },
       "cadence": {
         "die": {
@@ -199,12 +217,25 @@
               }
             },
             {
-              "kind": "hasItem",
-              "objet": {
-                "id": "carte"
-              },
-              "duTrajet": true,
-              "facture": "soignee"
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "duTrajet": true,
+                  "facture": "soignee"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "duTrajet": true,
+                  "facture": "soignee"
+                }
+              ]
             }
           ]
         }
@@ -223,22 +254,48 @@
               }
             },
             {
-              "kind": "hasItem",
-              "objet": {
-                "id": "carte"
-              },
-              "duTrajet": true,
-              "facture": "ordinaire"
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "duTrajet": true,
+                  "facture": "ordinaire"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "duTrajet": true,
+                  "facture": "ordinaire"
+                }
+              ]
             },
             {
               "kind": "not",
               "of": {
-                "kind": "hasItem",
-                "objet": {
-                  "id": "carte"
-                },
-                "duTrajet": true,
-                "facture": "soignee"
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  }
+                ]
               }
             }
           ]
@@ -258,33 +315,72 @@
               }
             },
             {
-              "kind": "hasItem",
-              "objet": {
-                "id": "carte"
-              },
-              "duTrajet": true,
-              "facture": "defectueuse"
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "duTrajet": true,
+                  "facture": "defectueuse"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "duTrajet": true,
+                  "facture": "defectueuse"
+                }
+              ]
             },
             {
               "kind": "not",
               "of": {
-                "kind": "hasItem",
-                "objet": {
-                  "id": "carte"
-                },
-                "duTrajet": true,
-                "facture": "ordinaire"
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "duTrajet": true,
+                    "facture": "ordinaire"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "duTrajet": true,
+                    "facture": "ordinaire"
+                  }
+                ]
               }
             },
             {
               "kind": "not",
               "of": {
-                "kind": "hasItem",
-                "objet": {
-                  "id": "carte"
-                },
-                "duTrajet": true,
-                "facture": "soignee"
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  }
+                ]
               }
             }
           ]

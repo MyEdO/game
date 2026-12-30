@@ -1524,8 +1524,14 @@ export const DECLARATIONS_D_OPS = {
    *  baisse sur les seules Étapes qui restent à ouvrir. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 34 l.9 ; LSS 37 l.22 */
   etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),
   /** Les rations des voyageurs du porteur se perdent, hors celles que le fourrage leur donne à l'Étape en cours, et leur
-   *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119 */
-  vivresGates: nommerChamps(z.strictObject({ op: z.literal('vivresGates') }), { op: { label: "opération" } }),
+   *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119. Bornée, l'op ne perd que ces
+   *  rations, sans gâter le trajet : `count` et une part par DR (`parDR`), les crues (`estRationCrue`) d'abord, ou toutes les crues (`toutLeCru`). DSLF 119 l.9-19 */
+  vivresGates: nommerChamps(z.strictObject({
+    op: z.literal('vivresGates'), count: z.number().int().min(1).optional(), parDR: perSLSchema.optional(), toutLeCru: z.literal(true).optional(),
+  }).refine((o) => !o.toutLeCru || (o.count === undefined && o.parDR === undefined), { path: ['toutLeCru'], message: 'vivresGates : tout le cru, ou un nombre de rations.' }), {
+    op: { label: "opération" }, count: { label: "rations perdues", hint: "Absentes, comme la part par DR et le cru : toutes, et la Faim se teste à chaque Étape" },
+    parDR: { label: "rations perdues par DR" }, toutLeCru: { label: "tout le cru, et lui seul" },
+  }),
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`), que tend la `bande`

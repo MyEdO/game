@@ -13875,28 +13875,110 @@
         "difficulty": "intermediaire"
       }
     ],
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "poserLEtatDeLObjet",
+                "etat": {
+                  "id": "sain"
+                },
+                "cibleObjet": {
+                  "dans": "possessions",
+                  "nature": "sauvage",
+                  "count": "tous"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "echec",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "parDR": {
+                  "every": 1,
+                  "amount": 1,
+                  "enCasDEchec": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "vivresGates",
+                    "parDR": {
+                      "every": 1,
+                      "amount": 1,
+                      "enCasDEchec": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "echecs-critiques-en-cuisine"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "un repas, sans risque de Courante galopante."
+        "effet": "tout le cru que portent les voyageurs est cuit : il se mange sans risque de Courante galopante."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "un jour-personne de nourriture perdu par DR négatif."
+        "effet": "une ration perdue par DR négatif, les crues d’abord."
       },
       {
         "genre": "echecCritique",
-        "titre": "Échec critique",
-        "effet": "la table des échecs critiques en cuisine."
+        "titre": "Maladresse",
+        "effet": "de plus, un jet sur la table des échecs critiques en cuisine."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "maison": "Un seul repas réussi cuit tout le cru des voyageurs. La perte prend les rations crues d’abord, puis les autres à qui en porte le plus."
   },
   {
     "id": "tenir-un-journal",
@@ -13925,10 +14007,179 @@
     "contexts": [
       "voyage"
     ],
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Le voyage en étapes de DSLF (étapes de 8 heures, distances par terrain, Activités de voyage et de camp, Événements de voyage sauvage, DSLF 108-119) n’existe pas au moteur : le voyage joué est celui d’EDOC. Ces Activités n’ont aucune étape ni aucun trajet à modifier."
-    }
+    "tests": [
+      {
+        "skill": {
+          "id": "art",
+          "spec": "ecriture"
+        },
+        "difficulty": "accessible"
+      },
+      {
+        "skill": {
+          "id": "langue"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "extended": {
+      "parTrajet": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "journal"
+          }
+        }
+      ],
+      "valeurParEtape": {
+        "silver": 3
+      },
+      "soin": {
+        "drMin": 1,
+        "facteur": 2,
+        "qualities": [
+          "raffine"
+        ]
+      },
+      "defauts": [
+        "bacle"
+      ]
+    },
+    "stageOutcome": "mapMade",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Un seul Test",
+        "effet": "il se joue une fois par trajet ; le journal s’achève au soir de la dernière Étape."
+      },
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un journal du trajet, qui sert de carte à qui le refait. Il vaut 3 pistoles d’argent par Étape, le double avec au moins 1 DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le journal est plein d’erreurs : il trompe qui s’y fie."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "talent",
+      "id": "lire-ecrire"
+    },
+    "refus": {
+      "texte": "Il faut savoir lire et écrire pour tenir un journal.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 127
+      }
+    },
+    "maison": "DSLF 119 l.27 ne chiffre pas le Test de Langue : Intermédiaire (+0). Le journal vaut et guide comme la carte du trajet (DSLF 118 l.35-39, l.57), au DR de son seul Test ; manqué, il porte un Défaut. Valeurs maison révisables."
+  },
+  {
+    "id": "pieger-en-pleine-nature",
+    "type": "activities",
+    "label": "Piéger autour du camp",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "119",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trap-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f5d92ac93058e49a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.53"
+    },
+    "icon": "scenario/piege",
+    "contexts": [
+      "voyage"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "piegeage"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "issues": [
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "betes-en-chasse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "resolver": "forage",
+    "fourrage": "piegeage",
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "facteurAuCritique": 2,
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "au matin, de quoi nourrir 1 personne par DR : du cru, à cuire."
+      },
+      {
+        "genre": "palier",
+        "titre": "Réussite critique",
+        "effet": "le double."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "rien dans les pièges."
+      },
+      {
+        "genre": "echecCritique",
+        "titre": "Maladresse",
+        "effet": "un grand prédateur attiré au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "piege-a-animaux"
+      }
+    },
+    "refus": {
+      "texte": "Il faut un piège à animal pour piéger le gibier.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 131
+      }
+    },
+    "maison": "DSLF 119 l.55 : « could result in double that » et « may result » se jouent toujours. Le prédateur se tire à la table « Bêtes en chasse », et vient le soir même. Le piège à animal exigé : LDB 09 l.562."
   },
   {
     "id": "deforestation",

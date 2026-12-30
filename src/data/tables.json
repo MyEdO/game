@@ -64711,6 +64711,189 @@
     ]
   },
   {
+    "id": "echecs-critiques-en-cuisine",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Échecs critiques en cuisine",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.13"
+    },
+    "maison": "Qui ne peut avaler un repas infect gaspille une ration. Un repas gâté ou brûlé perd tout le cru du groupe, ce que la marmite contenait ; les rations de route restent dans les sacs. La fumée noire attire l’événement du lendemain. Valeurs maison révisables",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 3,
+        "id": "cuisine-infect",
+        "label": "Infect",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-cuisine-infect",
+                "entryId": "cuisine-infect",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "vivresGates",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "id": "cuisine-gate",
+        "label": "Gâté",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "toutLeCru": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "id": "cuisine-brule",
+        "label": "Brûlé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "vivresGates",
+                "toutLeCru": true
+              },
+              {
+                "op": "evenementDu"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "cuisine-intoxication",
+        "label": "Intoxication alimentaire",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empoisonne"
+                },
+                "value": 0,
+                "valueParDR": {
+                  "every": 1,
+                  "amount": 1,
+                  "enCasDEchec": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "cuisine-flux-sanglant",
+        "label": "Flux sanglant",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "flux-sanglant"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "cuisine-courante-galopante",
+        "label": "Courante galopante",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "courante-galopante"
+                },
+                "difficultyShift": -1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "antre-de-bete",
     "type": "tables",
     "kind": "tiree",

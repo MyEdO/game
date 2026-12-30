@@ -163,6 +163,7 @@ export const TABLES = {
         ...(label !== undefined ? { label } : {}),
         ...(porteur !== undefined ? { porteur } : {}),
         ...(source !== undefined ? { source } : {}),
+        ...(step.meta?.issue !== undefined ? { issue: step.meta.issue } : {}),
         ...(cotisation ? { cotisation } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));

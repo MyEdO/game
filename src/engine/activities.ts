@@ -511,7 +511,7 @@ interface OptionsDActivite {
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
  *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 8 l.133). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
-  const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
+  const drTarget = def.extended && opts.stages != null ? (def.extended.parTrajet ? 1 : (def.extended.drPerStage ?? 1) * opts.stages) : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
@@ -675,8 +675,8 @@ export const seJumellent = (a: Pick<ActivityDef, 'id' | 'jumelage'>, b: Pick<Act
   a.id !== b.id && a.jumelage !== undefined && a.jumelage === b.jumelage;
 
 /** Le fourrage de l'Activité `def` : sa méthode et son rendement. PUR. */
-export const fourrageDe = ({ id, fourrage, rendement }: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'>): Fourrage =>
-  ({ fourrage: garanti(fourrage, id, 'méthode de fourrage'), rendement });
+export const fourrageDe = ({ id, fourrage, rendement, facteurAuCritique }: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement' | 'facteurAuCritique'>): Fourrage =>
+  ({ fourrage: garanti(fourrage, id, 'méthode de fourrage'), rendement, facteurAuCritique });
 
 /** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
 export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';

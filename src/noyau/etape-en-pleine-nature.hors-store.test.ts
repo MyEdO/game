@@ -4,114 +4,43 @@
  * soir. DSLF 108 l.5 ; DSLF 113 l.5 ; DSLF 116 l.5-13 ; DSLF 118 l.7-69 ; DSLF 119 l.29-55
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { livreDeLaBete } from './betesDeFixture.testkit';
-import { avanceEtapeCascade, poseSansEffet, type PoseDe } from './cascade.testkit';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { avanceEtapeCascade, poseSansEffet } from './cascade.testkit';
 import { poserLEtat, stacks } from '../engine/conditions';
 import { testDeRecuperation } from '../engine/rest';
-import { applyOps } from '../engine/ops';
-import { campaignStart, dayIndex } from '../engine/clock';
+import { dayIndex } from '../engine/clock';
 import { expositionDeLaNuit } from './combat/meteo';
 import { setCadence } from '../engine/cadence';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items/gabarit';
 import { prixListeDeLObjet, unitesDuTrapping } from '../engine/items/inventaire';
 import { eauAssureeParmi } from '../engine/provisions';
 import type { StagePosting } from '../engine/activities';
-import type { Combatant, QualityInstance, SkillInstance } from '../engine/types';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { emptyScene } from './monde/scene';
 import { lireSave, snapshotSave } from './persistance/save';
 import { testOuvert } from './testDeScene.testkit';
+import { activitesSurLaRoute, groupeAuxAguets, marcheursEnVue } from './travelPostes';
 import {
-  activitesSurLaRoute,
-  groupeAuxAguets,
-  marcheursEnVue,
-} from './travelPostes';
-import { carteEcrite, type MapRoute } from './worldMap';
+  banc,
+  get,
+  plan,
+  partir,
+  type Jouee,
+  type AuPoste,
+  jouerLeJour,
+  egares,
+  resultat,
+  A_L_EAU,
+  RIEN,
+  hanter,
+  extenues,
+  GUIDE,
+  CAMPER,
+  VEILLER,
+  RECUPERER,
+  CARTO,
+  AUCUN,
+  UN_CHACUN,
+} from './pleineNature.testkit';
 
-let banc: Banc;
-const get = () => banc.getState();
-const plan = () => garanti(get().travelPlan, 'travelPlan', 'voyage en cours');
 beforeEach(() => { setCadence('manuel'); });
-
-/** Les postes de Hilda et de Karl ; d'office sans eux. */
-type Postes = Partial<Record<'h' | 'k', string | StagePosting>>;
-type Objet = { trappingId: string; spec?: string; qualities?: QualityInstance[] };
-/** Hilda et Karl, chacun les `objets` au sac et le Savoir `savoir` acquis, partent sur 120 km de `milieu` en pays du Moot, à cinq jours de marche, sous la pleine nature ou non (`actif`) et les `regles` de plus. */
-function partir(postes: Postes = {}, { actif = true, objets = [], savoir, milieu = 'colline', regles = {}, ...route }: Partial<MapRoute> & { actif?: boolean; objets?: readonly Objet[]; savoir?: string; milieu?: string; regles?: Record<string, boolean> } = {}): void {
-  const skills = savoir ? [{ id: 'savoir', spec: savoir, characteristic: 'intelligence', advances: 1 } as SkillInstance] : [];
-  banc = ouvrirLeBanc({ catalogue: catalogueAvec(livreDeLaBete(), { regles: { 'voyage-en-pleine-nature': actif, 'voyage-etapes': true, ...regles } }), desFixes: true });
-  banc.setState({ party: ['h', 'k'].map((id) => combattantDeTest({ id, kind: 'heros', label: id.toUpperCase(), skills, items: objets.map((objet, i) => ({ ...itemFromTrappingById(objet.trappingId, idsDeTest)!, ...objet, uid: `objet-${id}-${i}` })) })), gameTime: campaignStart() });
-  get().chargerLeProjet({
-    scenes: [
-      ...['scene-pa', 'scene-pb'].map((id) => ({ ...emptyScene(id, 24, 16), id, label: id })),
-      { ...emptyScene('plateau', 24, 16), id: 'plateau', label: 'plateau', entryPoints: { adverse: { x: 16, y: 8 } }, encounters: [{ id: 'rencontre', members: [], adversaire: { id: 'adverse' } }] } as never,
-    ], entryId: 'scene-pa', projet: null,
-    worldMap: carteEcrite({
-      id: 'c', label: 'c', places: ['pa', 'pb'].map((id, i) => ({ id, label: id, pos: { x: 100 * i, y: 20 }, scene: { id: `scene-${id}` } })),
-      routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 120, modes: ['pied'], horsPiste: true, region: { id: 'pays-du-moot' }, ...route }],
-      regions: [{ id: 'pays-du-moot', label: 'Pays du Moot', savoir: 'le-moot' }],
-      decor: { poses: [], traces: [], zones: [], milieu: { id: milieu }, provenanceDuMilieu: { maison: 'Banc de la pleine nature.' } },
-    } as never),
-  });
-  banc.setState({ gameTime: campaignStart() });
-  for (const [id, poste] of Object.entries(postes)) get().affecterAuRoleDeMarche(id as never, (typeof poste === 'string' ? { activityId: poste } : poste) as never);
-  get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-}
-
-/** Ce qu'un jour a joué : chaque étape, son id, sa table, le tirage de rencontre qu'elle est. */
-type Jouee = { id: string; kind: string; table?: string; tirage?: unknown; defaut?: string; difficultes?: unknown[]; porteurs?: string[] };
-type AuPoste<T> = Partial<Record<'h' | 'k', T>>;
-/** L'Activité de camp de chacun, celle par défaut sans lui, et ses dés : au poste, au prix de la double journée, à l'éveil ; le défaut du camp. */
-type Soir = { camp?: AuPoste<string>; auCamp?: AuPoste<number>; prix?: AuPoste<number>; eveil?: AuPoste<number>; defautDuCamp?: number };
-/** Joue le jour courant : le d100 de chacun au poste (`postes`), tout autre Test à `d100`, sous le temps au dé `ciel` (la pluie), le dé du terrain à `duJour`, puis son camp. */
-function jouerLeJour(postes: AuPoste<number>, { d100 = 1, duJour = 1, ciel = 45, camp = {}, auCamp = {}, prix = {}, eveil = {}, defautDuCamp = 1 }: { d100?: number; duJour?: number; ciel?: number } & Soir = {}): Jouee[] {
-  const jouees: Jouee[] = [];
-  const poser: PoseDe = (etape, rangee) => {
-    const table = etape.table?.tableId;
-    const des = etape.id.startsWith('stage-postes-camp') ? auCamp : etape.kind === 'etapePosteEnBande' ? postes : etape.kind === 'etapeCampPrix' ? prix : etape.kind === 'etapeCampEpreuve' ? eveil : undefined;
-    if (des) return des[rangee!.id as 'h' | 'k'] ?? 10;
-    if (rangee || etape.target != null) return d100;
-    if (etape.kind === 'etape-meteo') return ciel;
-    if (table === 'defauts-du-camp') return defautDuCamp;
-    if (table?.startsWith('rencontre-en-pleine-nature')) return duJour;
-    return table === 'rencontres-en-pays-decouvert' ? 8 : poseSansEffet(etape);
-  };
-  const index = (plan().stage?.index ?? -1) + 1;
-  const enRoute = () => get().travelPlan !== null;
-  for (let i = 0; i < 80 && (get().pendingCascade || (enRoute() && plan().stage?.index !== index)); i++) {
-    const p = get().pendingCascade;
-    const e = p?.participants[p.cursor];
-    if (e) jouees.push({ id: e.id, kind: e.kind, table: e.table?.tableId, tirage: e.meta?.tirageDeRencontre, defaut: e.defaultChoice, difficultes: e.participants?.map((r) => r.difficulty), porteurs: e.participants?.map((r) => r.id) });
-    if (p) avanceEtapeCascade(get, poser, (x) => (x.kind === 'choixDActiviteSupplementaire' ? camp[x.actorId as 'h' | 'k'] : undefined));
-    else if (get().pendingRest) get().fenetreValider('repos');
-    else banc.reprendreTout();
-  }
-  if (enRoute()) expect(plan().stage?.index, 'prémisse : l’Étape jouée').toBe(index);
-  return jouees;
-}
-/** Qui est égaré, de Hilda et de Karl. */
-const egares = () => get().party.map((h) => JSON.stringify(h.activeEffects ?? []).includes('egare-hors-des-routes'));
-const resultat = (heros: string) => garanti(plan().stage?.results.find((r) => r.actorId === heros), heros, 'résultat du poste');
-
-/** L'Activité de qui ne navigue pas. */
-const A_L_EAU = 'chercher-de-l-eau-en-pleine-nature';
-const [CAMPER, VEILLER, RECUPERER, CARTO] = ['camper', 'veiller', 'recuperer', 'cartographier'].map((id) => `${id}-en-pleine-nature`);
-/** Nul ne fait rien au camp. */
-const RIEN = { h: 'renoncer', k: 'renoncer' };
-/** Rend chacun des `heros` Exténué trois fois, de nuits hantées qui ne le délassent qu'au jour de repos. DSLF 113 l.45 */
-const hanter = (heros: readonly Combatant[], jeu: Pick<ReturnType<typeof get>, 'forgerUnId' | 'catalogue'>) => heros.forEach((h) => applyOps(h, [
-  { op: 'condition', id: { id: 'extenue' }, value: 3 },
-  { op: 'effetDurable', effet: 'nuits-hantees', sansEcheance: true, passive: [{ op: 'etatTenace', etat: { id: 'extenue' }, jusquAuJourDeRepos: true }] },
-], { idNeuf: jeu.forgerUnId, auteurId: null, catalogue: jeu.catalogue, source: { kind: 'regleOptionnelle', id: 'voyage-en-pleine-nature' } }));
-const extenues = () => get().party.map((h) => stacks(h, 'extenue'));
-/** Hilda navigue et cartographie de front. */
-const GUIDE = { activityId: 'naviguer', jumeau: { activityId: CARTO } };
-/** Qui est égaré. */
-const [AUCUN, UN_CHACUN] = [[false, false], [true, true]];
 
 describe('une Étape est une marche, DSLF 108 l.5', () => {
   it('le trajet compte ses jours de marche, sans plafond, à la vitesse de son sol', () => {
@@ -437,7 +366,7 @@ describe('le camp du soir, DSLF 116 l.5-7 ; DSLF 119', () => {
 
   it('un jour de repos : le groupe ne marche pas le lendemain, et ceux qui récupèrent se délassent', () => {
     const jours = (camp: AuPoste<string>) => {
-      partir({ h: 'naviguer', k: A_L_EAU });
+      partir({ h: 'naviguer', k: A_L_EAU }, { objets: Array.from({ length: 3 }, () => ({ trappingId: 'ration' })) });
       hanter(get().party, get());
       jouerLeJour({}, { camp, prix: { h: 1, k: 1 } });
       const [avant, soir] = [plan().kmDone, dayIndex(get().gameTime)];

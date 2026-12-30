@@ -49,9 +49,11 @@ const EN_PLEINE_NATURE = { raison: 'le voyage hors des routes, que seul le profi
 export const enPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   joursParEtape: z.number().int().min(1).optional(),
   activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }), camp: refs('activity', { min: 1 }).optional() }), { route: { label: 'en route' }, camp: { label: 'au camp', hint: 'Celles qu’offre la fin de la marche ; absentes, pas de camp' } }), EN_PLEINE_NATURE).optional(),
+  /** DSLF 117 l.13 */
+  maladieDuCru: ref('maladie').optional(),
   cadence: cadenceDeRencontreSchema,
   tables: refs('table', { min: 1 }),
-}), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), EN_PLEINE_NATURE);
+}).refine((v) => !v.maladieDuCru || !!v.activites?.camp, { path: ['maladieDuCru'], message: 'le cru ne rend malade que là où le camp offre de le cuire.' }), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, maladieDuCru: { label: 'maladie du cru', hint: 'Celle à laquelle s’expose qui mange cru ce qu’il a cueilli ou chassé' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), EN_PLEINE_NATURE);
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */

@@ -6896,5 +6896,22 @@
       "page": 121,
       "note": "DSLF 114 l.75"
     }
+  },
+  {
+    "id": "etape-rencontre-cuisine-infect",
+    "type": "stakes",
+    "label": "Repas infect — l’avaler",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage mange. Échec : il gaspille une ration.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.16"
+    }
   }
 ]

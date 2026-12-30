@@ -132,9 +132,10 @@ import { weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonD
 import { type StagePosting } from '../engine/activities';
 import {
   buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
-  suffixeDEtape, type StageContext, campDu, campeAuSoir, ouvrirLeCamp, passerLeJourAuCamp, finirLeJourAuCamp,
+  suffixeDEtape, type StageContext, campDu, campeAuSoir, ouvrirLeCamp,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
+import { finirLeJourAuCamp, passerLeJourAuCamp } from './campDuTrajet';
 import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
 import {
   choiceStep,
@@ -343,6 +344,8 @@ export interface TravelPlan {
   extendedProgress?: Record<string, number>;
   /** Le plus bas DR des Étapes réussies de chaque Activité à une réussite par Étape, par id. DSLF 118 l.57 */
   moindreDR?: Record<string, number>;
+  /** L'auteur de chaque ouvrage d'un seul Test par trajet, par id d'Activité, qui s'achève à la dernière Étape (`acheverLesOuvrages`). DSLF 119 l.25-27 */
+  auteurs?: Record<string, string>;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuTrajet.ts`),
    *  versé au `mod` de l'étape `etape-meteo` de la prochaine Étape ouverte (`etapesDuJour`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */

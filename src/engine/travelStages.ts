@@ -26,6 +26,7 @@ import { estRegleAUneRangee, RANGEES_DE_REGLE, type CibleEnVue } from './ruleRef
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
+import { isDoubleRoll } from './tests';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 /** EDOC 08 l.52-59 */
@@ -204,19 +205,20 @@ export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
 /** Ce qui fourrage : sa méthode, et le rendement qu'il porte en propre (`ActivityDef.rendement`). DSLF 118 l.7, l.15 */
-export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement'>;
+export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement' | 'facteurAuCritique'>;
 
 /** Le rendement du fourrage `f` : le sien, sinon celui de sa méthode à la fiche `trouver-de-la-nourriture` sous `cat`.
  *  LDB 09 l.562-564 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
 const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Catalogue) =>
   rendement ?? garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
 
-/** Les personnes que nourrit le Test `test` du fourrage `f` (`rendementDuFourrage`). LDB 09 l.562-564 ;
- *  CRB 030 l.25, l.27 */
-export function forageYield(test: { success: boolean; sl: number }, f: Fourrage, cat: Catalogue): number {
+/** Les personnes que nourrit le Test `test` du fourrage `f` (`rendementDuFourrage`), autant de fois à la réussite critique que le dit
+ *  `facteurAuCritique`. LDB 09 l.562-564 ; CRB 030 l.25, l.27 ; DSLF 119 l.55 */
+export function forageYield(test: { success: boolean; sl: number; roll?: number }, f: Fourrage, cat: Catalogue): number {
   if (!test.success) return 0;
   const { aLaReussite, parDR } = rendementDuFourrage(f, cat);
-  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
+  const fois = test.roll !== undefined && isDoubleRoll(test.roll) ? f.facteurAuCritique ?? 1 : 1;
+  return fois * (aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR));
 }
 
 /** Ce que rapporte au chasseur un Test réussi du fourrage `f`, au DR du Test : le `gibier` visé, autant de bêtes que
