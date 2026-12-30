@@ -642,12 +642,12 @@ function mancheCoupee(jointures: readonly [Jointure, Jointure, Jointure], coupe:
       + de('avant-bras', trait(`M${b(0.72, pr * 1.35)}L${b(0.72, -pr * 1.35)}`, ENCRE, 2.4) + trait(`M${b(0.72, pr * 1.2)}L${b(0.72, -pr * 1.2)}`, '#e4dcc8', 1.3));
   }
   if (coupe === 'amples') {
-    const R = pr * 3, creux = `M${b(0.8, R)}Q${b(0.94, R * 0.2)} ${b(0.8, -R)}Q${b(0.66, -R * 0.2)} ${b(0.8, R)}Z`;
-    const pan = `M${b(-0.2, cr)}Q${b(0.3, cr * 1.05)} ${b(0.8, R)}Q${b(0.94, R * 0.2)} ${b(0.8, -R)}Q${b(0.3, -cr * 1.1)} ${b(-0.2, -cr)}Z`;
-    return de('avant-bras', p(segment([n(cx + 0.55 * (px - cx)), n(cy + 0.55 * (py - cy)), pr * 1.05], [px, py, pr]), assombrir(peau, 0.9), contour))
-      + manche([epaule, coude, [n(cx + 0.3 * (px - cx)), n(cy + 0.3 * (py - cy)), n(cr * 0.98)]], etoffe, emmanchure, de)
-      + de('avant-bras', p(pan, etoffe, contour) + p(`M${b(-0.2, 0)}Q${b(0.4, cr * 0.2)} ${b(0.86, R * 0.2)}L${b(0.8, R)}Q${b(0.3, cr * 1.05)} ${b(-0.2, cr)}Z`, ombre, 'opacity=".6"') + trait(`M${b(0.1, -cr * 0.3)}L${b(0.7, -R * 0.4)}M${b(0.2, cr * 0.4)}L${b(0.72, R * 0.45)}`, pli, 0.5)
-        + p(creux, assombrir(etoffe, 0.3), contour) + trait(`M${b(0.74, R * 0.94)}Q${b(0.88, R * 0.2)} ${b(0.74, -R * 0.94)}`, doublure, 1.1));
+    const R = pr * 3, creux = `M${b(0.54, R)}Q${b(0.68, R * 0.2)} ${b(0.54, -R)}Q${b(0.4, -R * 0.2)} ${b(0.54, R)}Z`;
+    const pan = `M${b(-0.2, cr)}Q${b(0.2, cr * 1.05)} ${b(0.54, R)}Q${b(0.68, R * 0.2)} ${b(0.54, -R)}Q${b(0.2, -cr * 1.1)} ${b(-0.2, -cr)}Z`;
+    return manche([epaule, coude, [n(cx + 0.3 * (px - cx)), n(cy + 0.3 * (py - cy)), n(cr * 0.98)]], etoffe, emmanchure, de)
+      + de('avant-bras', p(pan, etoffe, contour) + p(`M${b(-0.2, 0)}Q${b(0.28, cr * 0.2)} ${b(0.6, R * 0.2)}L${b(0.54, R)}Q${b(0.2, cr * 1.05)} ${b(-0.2, cr)}Z`, ombre, 'opacity=".6"') + trait(`M${b(0.08, -cr * 0.3)}L${b(0.46, -R * 0.4)}M${b(0.16, cr * 0.4)}L${b(0.48, R * 0.45)}`, pli, 0.5)
+        + p(creux, assombrir(etoffe, 0.3), contour) + trait(`M${b(0.48, R * 0.94)}Q${b(0.62, R * 0.2)} ${b(0.48, -R * 0.94)}`, doublure, 1.1)
+        + p(`M${b(0.54, pr)}L${b(0.9, pr)}L${b(0.9, -pr)}L${b(0.54, -pr)}Z`, assombrir(peau, 0.9), '') + trait(`M${b(0.54, pr)}L${b(0.9, pr)}M${b(0.54, -pr)}L${b(0.9, -pr)}`, ENCRE, 0.8));
   }
   return de('avant-bras', p(segment(coude, poing), ENCRE, `stroke="${ENCRE}" stroke-width="1.6" stroke-linejoin="round"`) + p(segment(coude, poing), assombrir(peau, 0.74), '') + p(segment([cx + 0.3 * cr, cy, cr * 0.7], [px + 0.2 * pr, py, pr * 0.75]), peau, ''))
     + manche([epaule, [n(ex + 0.6 * (cx - ex)), n(ey + 0.6 * (cy - ey)), n(er * 0.86)], [cx, cy, n(cr * 1.02)]], etoffe, emmanchure, (_, s) => de('bras', s))
@@ -748,19 +748,24 @@ const MAINS_LIBRES: Readonly<Record<Exclude<PriseEnMain, 'poing' | 'pouce' | 'mo
     griffes: 'M-3.2,1.8L-2.6,4L-1.9,1.9ZM-1.6,2.3L-1,4.5L-.3,2.4ZM.1,2.4L.8,4.5L1.4,2.3ZM1.8,2.1L2.5,4.1L3,1.9Z',
   },
   paume: {
-    formes: ['M-6.7,-2.9C-7,-4.6 -5,-4.8 -4.4,-3.2C-3.9,-1.9 -3.2,-1 -2.1,-.5L-1.9,-1.8C-1.7,-3 -.3,-2.9 -.1,-1.9C.2,-3.1 1.6,-3 1.8,-1.8C2.1,-2.9 3.5,-2.7 3.6,-1.5C4.1,-2.4 5.4,-1.8 5.4,-.6C5.6,2.6 3.6,4.6 .4,4.6C-3.2,4.6 -6,1.6 -6.7,-2.9Z'],
-    plis: 'M-2.1,-.5Q-1.5,.8 -1.9,2.2M-.1,-1.6L.1,1.5M1.8,-1.5L1.8,1.6M3.6,-1.2L3.4,1.4',
-    griffes: 'M-1.9,-2.2L-1.3,-4.4L-.4,-2.3ZM0,-2.4L.7,-4.6L1.5,-2.3ZM1.9,-2.3L2.7,-4.4L3.4,-2ZM-6.6,-3.4L-6.4,-5.8L-4.9,-3.9Z',
+    formes: ['M-5.9,-.7C-6.5,-1.9 -5,-2.8 -4.1,-1.8C-3.5,-1.1 -2.9,-.5 -2.1,-.2L-1.9,-1.8C-1.7,-3 -.3,-2.9 -.1,-1.9C.2,-3.1 1.6,-3 1.8,-1.8C2.1,-2.9 3.5,-2.7 3.6,-1.5C4.1,-2.4 5.4,-1.8 5.4,-.6C5.6,2.5 3.8,4.2 1.2,4.2C-1.2,4.2 -2.8,3.5 -3.8,1.9C-4.7,1.3 -5.4,.3 -5.9,-.7Z'],
+    plis: 'M-2.1,-.1Q-1.7,.9 -2,2M-.1,-1.6L.1,1.5M1.8,-1.5L1.8,1.6M3.6,-1.2L3.4,1.4',
+    griffes: 'M-1.9,-2.2L-1.3,-4.4L-.4,-2.3ZM0,-2.4L.7,-4.6L1.5,-2.3ZM1.9,-2.3L2.7,-4.4L3.4,-2ZM-6.1,-1.4L-7,-3.4L-4.8,-2.2Z',
   },
 };
 
-/** Une main qui pince un objet plat, au repère de `MAIN_VIDE` : la paume et les doigts derrière lui, le pouce posé dessus. */
+/** Une main qui pince un objet plat, au repère de `MAIN_VIDE` : la paume et les doigts derrière lui, le pouce et le talon de la main devant ; le
+ *  poignet reste ouvert sur l'avant-bras. */
 const MAIN_QUI_PINCE = {
-  doigts: 'M-4.6,-1.9C-3,-2.2 -1.4,-3.2 .4,-3.4L4.6,-3.7C6,-3.7 6.2,-2.2 5.1,-1.9L6,-1.8C7.4,-1.6 7.3,-.1 6.1,0L6.2,.1C7.4,.4 7.1,1.8 5.9,1.8C6.4,2.3 5.8,3.5 4.6,3.5L.4,3.6C-1.4,3.4 -3,2.2 -4.6,1.9Z',
+  doigts: 'M-4.6,-1.9C-3,-2.2 -1.4,-3.2 .4,-3.4L4.6,-3.7C6,-3.7 6.2,-2.2 5.1,-1.9L6,-1.8C7.4,-1.6 7.3,-.1 6.1,0L6.2,.1C7.4,.4 7.1,1.8 5.9,1.8C6.4,2.3 5.8,3.5 4.6,3.5L.4,3.6C-1.4,3.4 -3,2.2 -4.6,1.9',
   ombre: 'M-4.6,1.1C-2.6,1.4 -1,2.4 .6,2.4L5.4,2.3Q6,2.1 5.9,1.8C6.4,2.3 5.8,3.5 4.6,3.5L.4,3.6C-1.4,3.4 -3,2.2 -4.6,1.9Z',
   plis: 'M5.1,-1.9L1.6,-1.8M6.1,0L1.6,0M5.9,1.8L1.6,1.8',
-  pouce: 'M-4.5,-1.8C-3.8,-2.2 -3.1,-2.8 -2.5,-3.5L-.4,-5.8C.7,-6.9 2.6,-5.9 1.9,-4.3L.4,-1.5C-.1,-.6 -.9,.5 -2,1',
-  ongle: 'M.2,-5.5Q1.2,-5.8 1.3,-4.7L.8,-3.9Q-.1,-4.2 -.3,-4.9Z',
+  talon: 'M-4.7,-1.6L-2.8,-2.4L-.4,-1.6C0,-.1 -.6,1.7 -2.2,2.7C-3,2.2 -3.8,1.8 -4.7,1.5Z',
+  repli: 'M-.3,.2C-.6,1.3 -1.2,2.1 -2.2,2.8',
+  pouce: 'M-4.6,-1.9C-3.8,-2.1 -3.3,-2.4 -2.8,-2.9L-1.2,-4.8C-.4,-5.7 1,-5 .5,-3.7L-.4,-1.6Q-.2,-.7 -.3,.2',
+  poignet: 'M-4.6,-1.7V1.7',
+  griffe: 'M-1.1,-4.8L.9,-7.2L.7,-4.2Z',
+  ongle: 'M-.6,-4.6Q.2,-4.8 .1,-3.9L-.2,-3.3Q-.9,-3.6 -1,-4.1Z',
 } as const;
 
 /** Les bras d'un humanoïde et ce qu'ils tiennent : `[le bras arrière, le bras avant]`, chacun en ses deux couches, partis
@@ -784,6 +789,8 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     return manche(jointures, g.manches, cousue, de)
       + de('avant-bras', g.manches === g.mains && nue ? revers(1.2 * e, assombrir(g.peau, 0.6), 0.5) : revers(1.9 * e, ENCRE, 2.9 * e) + revers(1.8 * e, assombrir(g.manches, 0.82), 1.6 * e));
   };
+  /** Le poignet que nulle étoffe ne serre : la peau de la main se fond dans celle du bras. */
+  const poignetNu = g.coupeDesManches === 'amples' || g.coupeDesManches === 'retroussees' || g.manches === g.mains;
   const nue = g.mains === g.peau, gant = g.manches === g.mains && !nue ? assombrir(g.mains, 0.88) : g.mains;
   /** La main de centre (`x`, `y`), au bout d'un avant-bras venu du coude `coude`. Vide, elle prolonge l'avant-bras, les
    *  doigts tendus et le pouce du côté du corps, `cote` le sien ; sur une arme penchée de `pente`, elle se ferme sur
@@ -795,7 +802,7 @@ function enArmes(g: Gabarit): [Bras, Bras] {
     const [creux, pli] = [assombrir(gant, 0.7), assombrir(gant, 0.4)], contour = `stroke="${ENCRE}" stroke-width="${n(0.9 / k)}" stroke-linejoin="round" stroke-linecap="round"`;
     if (prise === 'pouce') return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(cote * k)})">${derriere
       ? (g.griffes ? GRIFFES_TENDUES : '') + p(MAIN_QUI_PINCE.doigts, gant, contour) + p(MAIN_QUI_PINCE.ombre, creux, 'opacity=".5"') + trait(MAIN_QUI_PINCE.plis, pli, 0.42)
-      : p(MAIN_QUI_PINCE.pouce, gant, contour) + p(MAIN_QUI_PINCE.ongle, assombrir(gant, 0.86), '')}</g>`;
+      : (g.griffes ? griffes(MAIN_QUI_PINCE.griffe) : '') + p(MAIN_QUI_PINCE.talon, gant, '') + trait(MAIN_QUI_PINCE.repli, pli, 0.6) + (poignetNu ? '' : trait(MAIN_QUI_PINCE.poignet, ENCRE, 0.9 / k)) + p(MAIN_QUI_PINCE.pouce, gant, contour) + p(MAIN_QUI_PINCE.ongle, assombrir(gant, 0.86), '')}</g>`;
     if (prise !== 'poing') {
       const { formes, plis, griffes: ongles } = MAINS_LIBRES[prise];
       return `<g transform="translate(${n(x)},${n(y)}) scale(${n(-cote * k)},${n(k)})">${g.griffes ? griffes(ongles) : ''}${formes.map((d) => p(d, gant, contour)).join('')}${trait(plis, pli, 0.42)}</g>`;

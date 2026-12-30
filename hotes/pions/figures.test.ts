@@ -444,8 +444,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       { type: 'garde-robe', id: 'variante-nue-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante nue', piece: { id: id('dessus') } } as LigneDeGardeRobe<'variante'>,
       { type: 'garde-robe', id: 'variante-ferree-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante ferrée', piece: { id: id('soleret') }, dessins: { jambes: fig(T.botte) }, cacheDuCorps: 'pieds' } as LigneDeGardeRobe<'variante'>,
       { type: 'garde-robe', id: 'variante-pilon-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante au pilon', piece: { id: id('soleret') }, dessins: { jambes: fig(T.botte) }, cacheDuCorps: 'jambe-gauche' } as LigneDeGardeRobe<'variante'>,
-      ligne('crochet', { rang: 90, emplacement: { id: 'main_libre' as Id<'gardeRobe', 'emplacement'> }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'moignon' }),
-      ligne('gourdin', { rang: 90, emplacement: { id: 'main_libre' as Id<'gardeRobe', 'emplacement'> }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'poing' }),
+      ligne('crochet', { rang: 90, emplacement: { id: 'main_libre' }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'moignon' }),
+      ligne('gourdin', { rang: 90, emplacement: { id: 'main_libre' }, dessins: { main: fig(T.crochet) }, geste: 'bas', prise: 'poing' }),
       { type: 'garde-robe', id: 'variante-dessinee-des-figures' as Id<'gardeRobe', 'variante'>, kind: 'variante', label: 'Variante dessinée', piece: { id: id('dessus') }, dessins: { torse: fig(T.propre) } } as LigneDeGardeRobe<'variante'>,
     ]);
     poserLeDataset('raceAppearance', (livre) => [...livre, { type: 'raceAppearance', id: 'tete-des-figures', label: 'Race de test', gabarit: { id: 'moyen' } }]);
