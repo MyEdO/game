@@ -16,7 +16,7 @@ export const casqueAVisiere = (c: Pick<Combatant, 'items'>, cat: Catalogue): Ite
 export const visiereEstOuverte = (it: GabaritDObjet, cat: Catalogue): boolean =>
   it.visiereOuverte === true && qualiteACapacite(it, 'visiere', cat) !== undefined;
 
-/** `it` est-il une lampe à obturateurs (op `light`, `faisceau`) ? LDB 74 l.55 ; CRB 100 l.60 */
+/** `it` est-il une lampe à obturateurs (op `light`, `faisceau`) ? LDB 74 l.56 ; CRB 100 l.60 */
 export const aDesObturateurs = (it: Parameters<typeof passifsDeLaFiche>[0]): boolean =>
   passifsDeLaFiche(it).some((op) => op.op === 'light' && op.faisceau !== undefined);
 

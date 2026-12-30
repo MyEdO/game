@@ -172,11 +172,11 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
 
-/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.55 ; CRB 100 l.60 */
+/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.56 ; CRB 100 l.60 */
 export const faisceauDeLampeSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), arcDeg: z.number().positive().max(360) }), {
   radiusM: { label: 'Portée (m)' }, arcDeg: { label: 'Arc (degrés)' },
 });
 
-/** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.55 ; CRB 100 l.60 */
+/** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.56 ; CRB 100 l.60 */
 export const reglageDeLampeSchema = enumNomme({ ouverte: 'Éclairer à la ronde', dirigee: 'Diriger sa lumière', obscurcie: 'L’obscurcir' });
 export type ReglageDeLampe = z.infer<typeof reglageDeLampeSchema>;

@@ -80,7 +80,7 @@ export interface LightSource {
    *  saturé : le décor de la scène garde ses flaques, les porteurs remplissent le reste.
    *  Absent = posée. */
   carried?: boolean;
-  /** L'arc qu'éclaire la source dirigée, autour du cap de son porteur ; absent, elle éclaire à la ronde. LDB 74 l.55 ; CRB 100 l.60 */
+  /** L'arc qu'éclaire la source dirigée, autour du cap de son porteur ; absent, elle éclaire à la ronde. LDB 74 l.56 ; CRB 100 l.60 */
   faisceau?: { cap: Dir8; arcDeg: number };
   /** Dans son rayon, aucunes ténèbres (`sousLesTenebres`). VDM 07 l.341-354 */
   perceLesTenebres?: true;
@@ -348,7 +348,7 @@ export function eclairageDeLaCase(c: Pt, light: LightField, spectateur: Viewer |
 const bornes = (centre: number, rayon: number, max: number): [number, number] =>
   [Math.max(0, Math.ceil(centre - rayon)), Math.min(max, Math.floor(centre + rayon))];
 
-/** Le point `p` est-il dans l'arc qu'éclaire la source `s`, le sien compris ? LDB 74 l.55 ; CRB 100 l.60 */
+/** Le point `p` est-il dans l'arc qu'éclaire la source `s`, le sien compris ? LDB 74 l.56 ; CRB 100 l.60 */
 function dansSonFaisceau({ pos, faisceau }: Pick<LightSource, 'pos' | 'faisceau'>, p: { x: number; y: number }): boolean {
   if (!faisceau) return true;
   const x = p.x - pos.x, y = p.y - pos.y, { gx, gy } = DIR8_DELTA[faisceau.cap];

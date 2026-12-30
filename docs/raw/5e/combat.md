@@ -1592,13 +1592,13 @@ Sans griffes, crocs ou autre arme naturelle, les attaques **sans arme** sont ***
 
 Le livre dit ce que fait celui qui **commence son Turn** en lutte (`CRB 036 l.225`), mais pas comment la lutte **prend fin**, ni ce que peut faire l'adversaire agrippé à son propre Turn, au-delà de la règle générale de la Condition *Entangled* (retrait par Opposed Strength Test contre la source, `CRB 042 l.77`). Silence RAW, non tranché ici.
 
-### Silence RAW — la localisation tirée du Strength Test
-
-L'option de dégâts lit la localisation « using your Strength Test roll » (`CRB 036 l.227`) sans dire si ce jet s'inverse comme à l'étape 2 de l'attaque (`CRB 036 l.19`). Silence RAW, non tranché ici.
-
 ### Silence RAW — le tiers qui frappe un combattant en lutte
 
 Le CRB ne donne aucun modificateur à qui attaque un combattant en lutte sans l'être lui-même : le +20 / +10 selon l'Avantage des lutteurs est une règle du 4e (fiche `4e/combat.md`), sans équivalent au Grappling (`CRB 036 l.223-229`). Au 5e, seuls comptent les effets d'*Entangled* (`CRB 042 l.75-89`).
+
+### Silence RAW — la localisation tirée du Strength Test
+
+L'option de dégâts lit la localisation « using your Strength Test roll » (`CRB 036 l.227`) sans dire si ce jet s'inverse comme à l'étape 2 de l'attaque (`CRB 036 l.19`). Silence RAW, non tranché ici.
 
 **Sources RAW** :
 - `CRB 036 l.221` — Melee (Brawling) traité comme tout Test de combat, plus l'option de lutte

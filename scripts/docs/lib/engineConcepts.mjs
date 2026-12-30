@@ -139,6 +139,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/items/armure.ts', "Objets : Points d'Armure par emplacement, PA ignorés"],
   ['src/engine/items/charge.ts', "Objets : Encombrement porté et maximal"],
   ['src/engine/items/connaissance.ts', "Objets : ce que le groupe sait d'un objet, identification et Détection"],
+  ['src/engine/items/contenants.ts', "Objets : ce que tiennent les contenants d'un porteur, et leurs mains"],
   ['src/engine/items/don.ts', "Objets : don d'un objet (`giveTrapping`), objet sur mesure"],
   ['src/engine/items/dotations.ts', "Objets : préparation du catalogue et des dotations"],
   ['src/engine/items/fonte.ts', "Objets : fonte des armures"],

@@ -3917,7 +3917,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 303,
-          "note": "CRB 086 l.64, l.183"
+          "note": "CRB 086 l.183, l.64"
         },
         "qualities": [
           {
@@ -36642,7 +36642,7 @@
     "specsSource": "remedes",
     "source": {
       "book": "core-rulebook-5e",
-      "page": 154,
+      "page": 153,
       "note": "CRB 031 l.37, l.54-64"
     },
     "descRef": {

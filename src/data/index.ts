@@ -847,8 +847,6 @@ export function findMutationById(id: string | null | undefined): MutationData | 
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 
-/** AA 02 l.17, l.21 */
-export const trappingsEffectifs = (): TrappingData[] => collectionDuCatalogue('trappings', catalogueDuProcessus());
 
 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());

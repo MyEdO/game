@@ -41,6 +41,7 @@ import {
   refractionDObjetSchema,
   lectureDeSortSchema,
 } from '../../grammaire/mecanique/usages';
+import { armeDeriveeSchema } from '../../grammaire/armeDerivee';
 import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
 import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import {
@@ -49,7 +50,6 @@ import {
   manieAussiSchema,
   penaliteDePortSchema,
   qualiteDObjetRefSchema,
-  weaponSchema,
   type QualiteDObjetRef,
   gibierSchema,
   valeurDeReventeSchema,
@@ -372,7 +372,7 @@ const doc = document(
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.289 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
     /** LDB 73 l.19 ; AA 08 l.442, l.472 ; CRB 086 l.64 */
-    derivedWeapon: z.union([nommerNoeud(weaponSchema, { label: 'profil propre' }), nommerNoeud(ref('trapping'), { label: 'arme du catalogue' })]).optional(),
+    derivedWeapon: z.union([nommerNoeud(armeDeriveeSchema, { label: 'profil propre' }), nommerNoeud(ref('trapping'), { label: 'arme du catalogue' })]).optional(),
     capabilities: itemCapabilitiesSchema.optional(),
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     /** LDB 66 l.12-14 */

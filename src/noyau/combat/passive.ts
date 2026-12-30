@@ -76,7 +76,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
 
 /** Sous le réglage `arme-lachee`, `porteur` lâche au sol l'arme `arme` de sa Maladresse (op `disarm`) ; `false` hors du
  *  réglage, ou sans arme qui laisse un objet à ramasser (`laisseUnObjet`) ni que la main fixe (`fixeeALaMain`) : le Tableau
- *  se tire. CRB 036 l.80 ; ADE II 02 l.738 */
+ *  se tire. CRB 036 l.80 ; ADE II 02 l.735 */
 function armeLacheeParMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon): boolean {
   const cat = get().catalogue;
   if (regleActive('combat-maladresse', cat) !== 'arme-lachee') return false;

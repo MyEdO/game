@@ -7,7 +7,7 @@ import { nommerChamps } from '../../grammaire/meta';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
-import { gameOpSchema } from '../../grammaire/mecanique/opsRecursives';
+import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 
 export const file = 'oups.json';
 export const famille = 'config';
@@ -45,7 +45,7 @@ export const rangee = nommerChamps(z.strictObject({
   kind: enumNomme(KINDS),
   label: z.string(),
   /** LDB 14 l.26 ; CRB 036 l.88, l.91 */
-  ops: z.array(gameOpSchema).min(1).optional(),
+  ops: executeesDe().optional(),
   source: sourceRefSchema,
 }), {
   id: { label: 'identifiant' },

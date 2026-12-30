@@ -127,7 +127,7 @@ export interface GestesDeLObjet {
   mecanisme: { reparer: GesteFermable; forcer: GesteFermable } | null;
   /** Un casque à visière : si elle est ouverte (`visiereEstOuverte`). ADE3 25 l.34 */
   visiere: (GesteFermable & { ouverte: boolean }) | null;
-  /** Une lampe à obturateurs (`aDesObturateurs`) : chacun des réglages qu'elle n'a pas. LDB 74 l.55 ; CRB 100 l.60 */
+  /** Une lampe à obturateurs (`aDesObturateurs`) : chacun des réglages qu'elle n'a pas. LDB 74 l.56 ; CRB 100 l.60 */
   lampe: GesteAChoix<ReglageDeLampe> | null;
   /** En combat, un objet d'un héros dont une rune capricieuse dort (`runesAReveiller`) : chacune. DPG 33 l.60 */
   reveiller: GesteAChoix<EntreeDuDataset<'qualities'>> | null;

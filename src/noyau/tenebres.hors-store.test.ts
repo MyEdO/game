@@ -127,7 +127,7 @@ describe('porter la seule lumière (LSS 38 l.76)', () => {
   });
 });
 
-describe('une lampe à obturateurs (LDB 74 l.55 ; CRB 100 l.60)', () => {
+describe('une lampe à obturateurs (LDB 74 l.56 ; CRB 100 l.60)', () => {
   /** Les cases (rangée du banc, 2 m la case) qu'éclaire la lampe de `c`, tenue en 5. */
   const eclairees = (c: ReturnType<typeof ouvrir>) => {
     const { light } = sceneLightField(c.banc.getState(), CAT);

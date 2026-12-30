@@ -98,7 +98,7 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
 
 /** Refus de régler les obturateurs de la lampe `uid` : personne ne la porte ; une lampe sans obturateurs (op `light`, `faisceau`) ;
  *  en combat, le tour du porteur (`refusDuTourDe`). Verdict UNIQUE de `reglerLaLampe` et de son offre (`gestesDeLObjet`).
- *  LDB 74 l.55 ; CRB 100 l.60 */
+ *  LDB 74 l.56 ; CRB 100 l.60 */
 export function refusDeReglerLaLampe(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
   const porteurId = porteurDeLObjet(s, uid);
   if (porteurId === undefined) return { motif: 'objetSansPorteur' };
@@ -166,7 +166,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    /** Règle les obturateurs de la lampe `uid`, sans Action en combat : le livre n'en demande pas. LDB 74 l.55 ; CRB 100 l.60 */
+    /** Règle les obturateurs de la lampe `uid`, sans Action en combat : le livre n'en demande pas. LDB 74 l.56 ; CRB 100 l.60 */
     reglerLaLampe: (uid: string, reglage: ReglageDeLampe) => {
       const s = get();
       const refus = refusDeReglerLaLampe(s, uid);

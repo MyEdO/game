@@ -191,6 +191,8 @@ Ces règles s'appliquent en et hors combat.
   la Bögen, où l'on remonte « presque aussi facilement qu'en aval » (LDB 52 l.106).
 - Le livre donne ailleurs d'autres écarts : 25 % sur le Stir, qui remonte un ravin (MSR 06 l.46) ; 72 et 61 km par jour pour
   l'*Empereur Luitpold* (MSRC 18 l.39).
+- Le sens de l'eau de chaque route se lit au livre : la Teufel descend des montagnes vers Ubersreik puis le Reik
+  (LDB 53 l.11), les canaux relient deux eaux (LDB 53 l.7, l.15, l.21), le Stir naît à Waldenhof et en descend (SYL 27 l.7, l.170).
 - Donnée : `src/data/regles.json › courant-des-rivieres` ; le sens de l'eau est sur la route (`MapRoute.aval`,
   `MapRoute.sansCourant`).
 

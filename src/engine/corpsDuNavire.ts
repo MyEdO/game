@@ -4,6 +4,7 @@ import type { Formula } from './ops/formules';
 import type { PieceGardee } from './possession';
 import type { ActiveEffect, Combatant, NavalTraitRef } from './types';
 
+/** La coque, l'usure, les pièces et les effets qu'un navire à quai garde. MDG 12-15 */
 export interface CorpsDuNavire {
   vehicleId: string;
   /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage

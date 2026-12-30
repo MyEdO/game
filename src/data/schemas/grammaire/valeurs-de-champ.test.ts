@@ -250,6 +250,7 @@ const NOMMES = [
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
   'cimier|embleme',
   // `partieDuTroncSchema` (#6485) : la partie du tronc que redessine la coupe d'une pièce de la garde-robe à une allure (`allures{}.dessins`).
+  'dos|bandouliere',
   'dos|torse|jambes|epaules',
   // `partieDuCorpsSchema` (#6455) : la partie du corps que couvre chaque dessin d'une pièce de la garde-robe (`dessins`).
   'dos|torse|jambes|epaules|tete',
@@ -308,6 +309,7 @@ const NOMMES = [
   'blessures|degats',
   'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
   'main|bras',
+  'pied',
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
   // `regles.allure` (#6790) : l'allure du Mouvement du tour. CRB 035 l.9
@@ -444,6 +446,7 @@ const NOMMES = [
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',
+  'lacherLArme|fuir',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
@@ -685,6 +688,7 @@ const NOMMES = [
   'fourreau|sac',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
+  'porteur|derriere',
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.362 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.275
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',

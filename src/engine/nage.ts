@@ -8,6 +8,7 @@ import { requiredTerrains } from './ops/passifs';
 import { augmentationsDe } from './skills';
 import type { Combatant } from './types';
 
+/** La règle de nage du cœur de `cat`. LDB 15 l.80-82 ; CRB 032 l.45-49 */
 export const regleDeNage = (cat: Catalogue) => entreeDe('regles', 'nage', cat)?.nage;
 
 /** Les terrains d'eau où nul n'a pied, `undefined` sans règle de nage. LDB 09 l.374 ; CRB 032 l.47 */
