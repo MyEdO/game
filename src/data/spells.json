@@ -7272,7 +7272,8 @@
           "metres": {
             "bonusOf": "force-mentale"
           },
-          "excludesCaster": true
+          "excludesCaster": true,
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -12647,7 +12648,7 @@
                     ],
                     "addQualities": [
                       "magique",
-                      "percutante"
+                      "devastatrice"
                     ],
                     "damage": 6,
                     "onHitEffects": [
@@ -13320,9 +13321,11 @@
                         }
                       },
                       {
-                        "trigger": "onRoundEnd",
+                        "trigger": "onHorloge",
                         "on": "soi",
-                        "tousLes": 30,
+                        "tousLes": {
+                          "minutes": 30
+                        },
                         "flow": {
                           "kind": "test",
                           "test": {
@@ -18205,7 +18208,8 @@
                     },
                     "teinte": {
                       "id": "shyish"
-                    }
+                    },
+                    "plusBF": true
                   },
                   {
                     "op": "aura",
@@ -22313,9 +22317,7 @@
         "sable",
         "sol",
         "terre",
-        "tourbe",
-        "herbe-morte",
-        "terre-corrompue"
+        "tourbe"
       ]
     },
     "descRef": {
@@ -22512,9 +22514,11 @@
               }
             }
           ]
-        }
+        },
+        "maison": "Un carré de terre (« patch of earth ») se lit au sol naturel de la case, comme pour Sang de la Terre (CRB 071 l.333). Valeur maison révisable."
       }
-    ]
+    ],
+    "maison": "Un carré de terre se lit au sol naturel de la case, comme pour Sang de la Terre (LDB 48 l.747). Valeur maison révisable."
   },
   {
     "id": "graisse-de-la-terre",
@@ -26774,7 +26778,12 @@
           "range": {
             "kind": "distance",
             "value": {
-              "bonusOf": "force-mentale"
+              "times": {
+                "of": {
+                  "bonusOf": "force-mentale"
+                },
+                "facteur": 1.609
+              }
             },
             "unite": "km"
           },
@@ -26947,7 +26956,8 @@
         "range": {
           "kind": "distance",
           "value": 10,
-          "unite": "m"
+          "unite": "m",
+          "maximum": true
         },
         "effects": {
           "kind": "test",
@@ -27038,6 +27048,11 @@
               }
             ]
           }
+        },
+        "target": {
+          "kind": "count",
+          "n": 1,
+          "maximum": true
         }
       }
     ]
@@ -28452,7 +28467,8 @@
           "span": "diameter",
           "metres": {
             "bonusOf": "intelligence"
-          }
+          },
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -33224,7 +33240,12 @@
         "range": {
           "kind": "distance",
           "value": {
-            "bonusOf": "sociabilite"
+            "times": {
+              "of": {
+                "bonusOf": "sociabilite"
+              },
+              "facteur": 1.609
+            }
           },
           "unite": "km"
         },
@@ -33818,7 +33839,19 @@
           "page": 222,
           "note": "CRB 067 l.33"
         },
-        "maison": null
+        "maison": null,
+        "range": {
+          "kind": "distance",
+          "value": {
+            "times": {
+              "of": {
+                "bonusOf": "initiative"
+              },
+              "facteur": 1.609
+            }
+          },
+          "unite": "km"
+        }
       }
     ]
   },
@@ -35677,6 +35710,35 @@
           "book": "core-rulebook-5e",
           "page": 224,
           "note": "CRB 067 l.147"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "augmentWeapon",
+                    "requiresWeapon": [
+                      "lance",
+                      "lance_cavalerie",
+                      "demi_lance",
+                      "pique",
+                      "pertuisane_lance",
+                      "javelot"
+                    ],
+                    "addQualities": [
+                      "devastatrice",
+                      "magique"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -37737,7 +37799,8 @@
       "n": 1
     },
     "duration": {
-      "kind": "untilDawn"
+      "kind": "special",
+      "texte": "Spécial"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -37787,7 +37850,8 @@
                       }
                     }
                   }
-                ]
+                ],
+                "sansEcheance": true
               }
             ]
           }
@@ -37861,7 +37925,8 @@
           "book": "core-rulebook-5e",
           "page": 225,
           "note": "CRB 067 l.223"
-        }
+        },
+        "maison": "Se déplacer, c’est quitter le camp. Lecture révisable (CRB 067 l.229)."
       }
     ]
   },
@@ -39583,35 +39648,180 @@
             "on": "target",
             "ops": [
               {
-                "op": "delayed",
-                "afterMinutes": {
-                  "minimum": 1,
-                  "of": {
-                    "sum": [
-                      10,
-                      {
-                        "times": {
-                          "of": {
-                            "bonusOf": "sociabilite"
-                          },
-                          "facteur": -1
-                        }
-                      }
-                    ]
-                  }
-                },
-                "ops": [
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
                   {
-                    "op": "cureCriticalWound",
-                    "count": 1,
-                    "countParDR": {
-                      "every": 2,
-                      "amount": 1,
-                      "de": "option"
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "tousLes": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          10,
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "sociabilite"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "count": 1,
+                            "countParDR": {
+                              "every": 2,
+                              "amount": 1,
+                              "de": "option"
+                            }
+                          },
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
                     }
                   }
-                ],
-                "interruptible": true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "porteurs",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onGainCondition",
+                    "on": "porteurs",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onAttackResolved",
+                    "on": "porteurs",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "porteurs",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "tousLes": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          10,
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "sociabilite"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "spell": {
+                              "id": "larmes-de-shallya"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -39646,9 +39856,11 @@
           "book": "core-rulebook-5e",
           "page": 226,
           "note": "CRB 067 l.290"
-        }
+        },
+        "maison": "Valeur maison : la Prière s’interrompt quand le lanceur attaque, incante ou prie, perd une Blessure ou gagne un État (CRB 067 l.296). Lecture révisable."
       }
-    ]
+    ],
+    "maison": "Valeur maison : la Prière s’interrompt quand le lanceur attaque, incante ou prie, perd une Blessure ou gagne un État (LDB 43 l.97). Lecture révisable."
   },
   {
     "id": "martyr",
@@ -39885,7 +40097,8 @@
           "metres": {
             "bonusOf": "sociabilite"
           },
-          "lanceurSansEnnemi": true
+          "lanceurSansEnnemi": true,
+          "maximum": true
         },
         "effects": {
           "kind": "sequence",
@@ -40147,7 +40360,7 @@
                         "amount": 1
                       },
                       "onlyGroups": [
-                        "peau-verte",
+                        "orcs-et-gobelins",
                         "mort-vivant",
                         "chaos"
                       ],
@@ -40823,7 +41036,7 @@
                     "op": "grantTrait",
                     "trait": {
                       "id": "haine",
-                      "arg": "peau-verte"
+                      "arg": "orcs-et-gobelins"
                     }
                   },
                   {
@@ -40863,7 +41076,7 @@
                                 "who": "victime",
                                 "what": "group",
                                 "ref": {
-                                  "id": "peau-verte"
+                                  "id": "orcs-et-gobelins"
                                 }
                               },
                               {
@@ -40904,7 +41117,7 @@
                                   "unite": "dr",
                                   "attaque": "all",
                                   "groupes": [
-                                    "peau-verte",
+                                    "orcs-et-gobelins",
                                     "mort-vivant",
                                     "demon",
                                     "cultiste",
@@ -44668,7 +44881,7 @@
                           "who": "target",
                           "what": "group",
                           "ref": {
-                            "id": "peau-verte"
+                            "id": "orcs-et-gobelins"
                           }
                         },
                         {

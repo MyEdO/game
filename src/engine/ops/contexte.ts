@@ -41,7 +41,7 @@ import type { CibleEnVue, PsychAffliction } from '../psychology';
 import { type ActorView, type Flow, type FlowTestNode, type TriggeredEffect, reecrireFlow, reecrireLesOps } from '../flowCore';
 import type { OuvreurDeTemps } from '../disease';
 import type { Formula } from './formules';
-import { MINUTES_PER_DAY, minutesJusquALAube, minutesParSemaine } from '../clock';
+import { MINUTES_PER_DAY, estPeriodeDHorloge, minutesJusquALAube, minutesParSemaine } from '../clock';
 import { catalogueDu } from '../catalogueDu';
 import { caracDuCombattant, quantiteParDR, referentDuLancer, resolveFormula, slBonus } from '../formule';
 import { garanti } from '../../lib/garanti';
@@ -828,10 +828,11 @@ export function attribuerLesEffetsPoses(c: Combatant, avant: ReadonlySet<ActiveE
   }
 }
 
-/** `effects`, ce que leurs ops lisent du lancement figé à la pose : leurs Blessures au DR du Test d'Incantation, les heures des
- *  effets qu'ils posent. HEPG 42 l.107, l.139 */
-export const auDRDIncantation = (effects: TriggeredEffect[], sujets: Parameters<typeof formuleDuCtx>[1], ctx: OpsCtx): TriggeredEffect[] => effects.map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (o) => {
+/** `effects`, ce qu'ils lisent du lancement figé à la pose : leur période en Rounds, leurs Blessures au DR du Test d'Incantation, les
+ *  Blessures critiques qu'ils guérissent, les heures des effets qu'ils posent. HEPG 42 l.107, l.139 ; LDB 43 l.97 */
+export const auDRDIncantation = (effects: TriggeredEffect[], sujets: Parameters<typeof formuleDuCtx>[1], ctx: OpsCtx): TriggeredEffect[] => effects.map((e) => ({ ...e, ...(e.tousLes == null || estPeriodeDHorloge(e.tousLes) ? {} : { tousLes: formuleDuCtx(e.tousLes, sujets, ctx) }), flow: reecrireLesOps(e.flow, (o) => {
   if (o.op === 'effetsDeclenches') return { ...o, ...(o.durationHours === undefined ? {} : { durationHours: formuleDuCtx(o.durationHours, sujets, ctx) }), effects: auDRDIncantation(o.effects, sujets, ctx) };
+  if (o.op === 'cureCriticalWound') { const { countParDR, ...soin } = o; return { ...soin, count: (o.count ?? 1) + slBonus(ctx, countParDR) }; }
   if (o.op !== 'wounds' || o.parDR?.de !== 'incantation') return o;
   const { parDR, ...reste } = o;
   return { ...reste, amount: formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, parDR) };

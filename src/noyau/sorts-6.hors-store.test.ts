@@ -483,10 +483,13 @@ describe('Morr et ses morts', () => {
 });
 
 describe('l’abri que l’on quitte', () => {
-  it('Abri de Rhya protège des intempéries tant que l’on campe là, et finit au départ (LDB 43 l.9)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6)], { ambiance: 'exterieur' }, false);
+  it.each(['4e', '5e'] as const)('%s : Abri de Rhya protège des intempéries tant que l’on campe là, deux jours s’il le faut, et finit au départ (LDB 43 l.9 ; CRB 067 l.229)', (coeur) => {
+    const b = ouvrir(coeur, [mage(), pion('h', 'heros', 6)], { ambiance: 'exterieur' }, false);
     lancer(b, 'abri-de-rhya', { sur: ['mage', 'h'] });
     const abrites = () => ['mage', 'h'].map((x) => isWeatherWarded(lu(b, x), 'froid', cat(b)));
+    expect(abrites()).toEqual([true, true]);
+    b.getState().avancerLHorloge(2 * 1440);
+    draineCascade(b.getState, 40);
     expect(abrites()).toEqual([true, true]);
     emettreLeDeplacement(b.getState, b.setState, lu(b, 'mage'));
     expect(abrites()).toEqual([false, false]);

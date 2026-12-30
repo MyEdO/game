@@ -111,7 +111,7 @@ export const magie = {
   'spellFmt.distance': '{n} {unit}',
   'spellFmt.oneTarget': '1 cible',
   'spellFmt.targets': '{n} cibles',
-  'spellFmt.maximum': '{cibles} (maximum)',
+  'spellFmt.maximum': '{mesure} (maximum)',
   'spellFmt.navire': '1 navire',
   'spellFmt.structure': '1 structure',
   'spellFmt.batiment': '1 bâtiment',

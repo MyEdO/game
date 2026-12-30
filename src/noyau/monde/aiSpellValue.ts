@@ -622,7 +622,10 @@ const prendSurLeTour = (op: GameOp): boolean => estOpDuCombattant(op) && typeof 
 /** Ce que porte une fiche et que son coup ni son Mouvement ne montrent ; `tours` : ses effets qui prennent sur son Tour à chaque Round. */
 interface PortHorsDuCoup { tours: readonly TriggeredEffect[]; sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly GameOp[]; immunites: readonly string[]; voit: boolean }
 function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
-  const portees = effectSourcesOf(c, (id) => entreeDe('trappings', id, cat), undefined, cat);
+  // Un effet périodique vaut dès sa pose, à la fréquence que compte `foisParRound`. LDB 43 l.97
+  const auTerme = { ...c, activeEffects: c.activeEffects?.map((e) => (e.roundsDepuisLaPose === undefined ? e
+    : { ...e, roundsDepuisLaPose: (e.effects ?? []).reduce((n, { tousLes }) => n * (typeof tousLes === 'number' ? Math.max(1, tousLes) : 1), 1) })) };
+  const portees = effectSourcesOf(auTerme, (id) => entreeDe('trappings', id, cat), undefined, cat);
   const surSonTour = (e: TriggeredEffect): boolean => e.on === 'soi' && tireAuRound(e) && flowPorteUneOp(e.flow, prendSurLeTour);
   return {
     tours: portees.flatMap((s) => s.effects.filter(surSonTour)),

@@ -530,8 +530,8 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
   }
-  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269
-    return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
+  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269 ; LDB 43 l.97
+    return { cibles: acteursEnJeu(get()).filter((c) => (source?.kind === 'sort' || source?.kind === 'priere') && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
@@ -842,7 +842,9 @@ export function ciblesDeLEffet(
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
-  if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;
+  // Le lancement qui pose l'effet ne le tire pas, sauf sur la créature qu'il invoque. LDB 43 l.97 ; HEPG 42 l.197
+  if (trigger === 'onCastResolved' && eff.on !== 'invocation' && ctx.sortLance && (eff.source?.kind === 'sort' || eff.source?.kind === 'priere') && eff.source.id === ctx.sortLance.id) return aucune;
+  if (eff.domains && (!ctx.sortLance || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;
   if (eff.spells && !eff.spells.some((id) => id === ctx.sortLance?.id)) return aucune;
   if (eff.surLeSortOuvert && !actor.activeEffects?.some((e) => e.sortOuvert && e.sortOuvert.spell === ctx.sortLance?.id && e.source?.kind === eff.source?.kind && e.source?.id === eff.source?.id)) return aucune;
   if (eff.parLeLanceur && (!eff.lanceurId || eff.lanceurId !== ctx.victim?.id)) return aucune;

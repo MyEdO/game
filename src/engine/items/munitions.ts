@@ -1,5 +1,5 @@
 import type { Combatant, ItemInstance, Weapon, WeaponDamageSpec, QualityInstance, ShipPoste, AuthoredShipPoste } from '../types';
-import { bonus, bonusDeForce, effectiveChar } from '../characteristics';
+import { bonusDe, bonusDeForce } from '../characteristics';
 import { effectiveWeaponRange } from '../weaponDamage';
 import { groupeAPoudre, groupeLance } from '../weaponGroup';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -183,7 +183,7 @@ export function munitionQuiManque(resolveTrapping: TrappingResolver, c: Combatan
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
+  if (w.porteeDuBonus) return bonusDe(c, w.porteeDuBonus, undefined, cat);
   return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w, cat)?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 

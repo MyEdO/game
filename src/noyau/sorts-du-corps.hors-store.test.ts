@@ -41,7 +41,7 @@ import { effectiveChar } from '../engine/characteristics';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { spendableAdvantage } from './combat/advantagePool';
 import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet, reactionsALaPerte } from './combat/triggeredTest';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
@@ -49,7 +49,7 @@ import { applyOps } from '../engine/ops';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
-import { removeSurgicalTrauma } from '../engine/trauma';
+import { avecSequelles, removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { idDeLIncantation } from './incantation.testkit';
@@ -234,7 +234,7 @@ describe('Flétrissement (LRCC 23 l.303)', () => {
   it.each([[8, 5, 27], [2, 5, 30]] as const)('à %i DR, le soin d’une Blessure critique rend le %i du dé, borné à la perte', (dr, d10, rendue) => {
     const b = fletrir(dr);
     lancer(b, 'larmes-de-shallya', { sur: ['e'] });
-    lesDesA(d10, 1, () => attendre(b, 10));
+    lesDesA(d10, 1, () => { for (let i = 0; i < 6; i++) finDuRound(b); }); // LDB 43 l.97
     expect(E(b)).toBe(rendue);
   });
   it('qui survit par le Destin à 1 d’Endurance ne regagne que ce qui lui manque encore', () => {
@@ -337,7 +337,7 @@ describe('Fléau de la chair (PDTC 27 l.222)', () => {
   it('le soin magique d’une Blessure critique les ôte', () => {
     const b = fleau();
     lancer(b, 'larmes-de-shallya', { sur: ['e'] });
-    attendre(b, 10); // LDB 43 l.97
+    for (let i = 0; i < 6; i++) finDuRound(b); // LDB 43 l.97
     expect(chair(b)).toHaveLength(0);
   });
   it.each([['destin', 0, 0], ['garder', 1, 1]])('au choix « %s », il reste %i séquelle et %i Point de Destin', (choix, restent, destin) => {
@@ -574,7 +574,7 @@ describe('Trahison de Tzeentch au cœur 5e (CRB 074 l.91)', () => {
 
 describe('Vaincre les impies au cœur 5e (CRB 067 l.358)', () => {
   it('un tel ennemi tué, la Haine vaut +2 DR contre eux et rien contre un homme, jusqu’au terme du Miracle', () => {
-    const vert = { groups: ['peau-verte'] } as never;
+    const vert = { groups: ['orcs', 'peau-verte'] } as never;
     const b = ouvrir('5e', [mage(), pion('orc', 'ennemi', 6, { ...vert as object, wounds: blessuresDeBase(1) }), pion('gob', 'ennemi', 7, vert), pion('homme', 'ennemi', 8), loin()]);
     lancer(b, 'vaincre-les-impies', { sur: ['mage'] });
     const dr = (id: string) => psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b)) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
@@ -758,7 +758,7 @@ describe('Torpeur soporifique (AU2 24 l.102)', () => {
   });
 });
 
-describe('un soin différé se compte au lanceur et au DR de son lancer (LDB 43 l.20, l.97 ; CRB 067 l.245, l.296)', () => {
+describe('un soin différé se compte au lanceur et au DR de son lancer (LDB 43 l.20 ; CRB 067 l.245)', () => {
   const soin = (dr: number) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 40, sociabilite: 60 } } as never), pion('e', 'heros', 6, { wounds: { ...blessuresDeBase(60), current: 20 }, characteristics: { 'force-mentale': 40, sociabilite: 10 } } as never)], false);
     lancer(b, SOIN_DIFFERE.id, { sur: ['e'], dr });
@@ -775,6 +775,68 @@ describe('un soin différé se compte au lanceur et au DR de son lancer (LDB 43 
     const b = soin(4);
     attendre(b, 6);
     expect(lu(b, 'e').wounds.current).toBe(28);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('Larmes de Shallya au cœur %s (LDB 43 l.97 ; CRB 067 l.296)', (coeur) => {
+  const DECHIRURES = () => avecSequelles([], Array.from({ length: 4 }, () => ({ label: 'Déchirure mineure', traumaId: 'dechirure-jambe-mineure', location: 'jambeD', kind: 'dechirure', severity: 'mineur' }) as const));
+  /** Le Bonus de Sociabilité du lanceur est 6, celui de la cible 1. */
+  const prier = (enCombat = true, { option = 0, sur = 'e' } = {}) => {
+    const b = ouvrir(coeur, [mage({ characteristics: { 'force-mentale': 40, sociabilite: 60 }, criticalWounds: 4, traumas: DECHIRURES() } as never), pion('e', 'heros', 6, { characteristics: { 'force-mentale': 40, sociabilite: 10 }, criticalWounds: 4, traumas: DECHIRURES() } as never), loin()], enCombat);
+    lancer(b, 'larmes-de-shallya', { sur: [sur], option });
+    return b;
+  };
+  const plaies = (b: Banc, id = 'e') => lu(b, id).criticalWounds;
+  const reste = (b: Banc) => ['mage', 'e'].flatMap((id) => (lu(b, id).activeEffects ?? []).filter((e) => e.sourceSpellId === 'larmes-de-shallya')).length;
+  const rounds = (b: Banc, n: number) => { for (let i = 0; i < n; i++) finDuRound(b); };
+  it('10 − le Bonus de Sociabilité du lanceur fait le compte des Rounds de prière, puis une Blessure critique guérit et tout s’éteint', () => {
+    const b = prier();
+    rounds(b, 3);
+    expect([plaies(b), reste(b)]).toEqual([4, 2]);
+    rounds(b, 1);
+    expect([plaies(b), plaies(b, 'mage'), reste(b)]).toEqual([3, 4, 0]);
+    rounds(b, 4);
+    expect(plaies(b)).toBe(3);
+  });
+  it('chaque +2 DR guérit une Blessure critique de plus', () => {
+    const b = prier(true, { option: 4 });
+    rounds(b, 4);
+    expect(plaies(b)).toBe(1);
+  });
+  it('le lanceur prie aussi pour lui-même', () => {
+    const b = prier(true, { sur: 'mage' });
+    rounds(b, 4);
+    expect([plaies(b, 'mage'), reste(b)]).toEqual([3, 0]);
+  });
+  it('hors combat, l’horloge compte les mêmes Rounds', () => {
+    const b = prier(false);
+    const passer = (n: number) => { b.getState().avancerLeTemps(n); jouer(b); };
+    passer(3);
+    expect(plaies(b)).toBe(4);
+    passer(1);
+    expect([plaies(b), reste(b)]).toEqual([3, 0]);
+  });
+  it('un combat qui s’ouvre ne rompt pas la prière', () => {
+    const b = prier(false);
+    b.setState({ scene: testScene() });
+    b.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
+    expect([b.getState().mode, reste(b)]).toEqual(['battle', 2]);
+  });
+  const perdre = (b: Banc, id: string) => { reactionsALaPerte(b.getState, b.setState, lu(b, id), 1, []); };
+  const ROMPT: [string, (b: Banc) => void, number][] = [
+    ['une Blessure du lanceur', (b) => perdre(b, 'mage'), 4],
+    ['un État gagné par le lanceur', (b) => { applyLeafOps(b.getState, b.setState, lu(b, 'mage'), { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } as never, { catalogue: cat(b), auteurId: null, idNeuf: b.getState().forgerUnId } as never); }, 4],
+    ['un Sort du lanceur', (b) => lancer(b, 'flechette', { sur: ['loin'] }), 4],
+    ['une Blessure de la cible', (b) => perdre(b, 'e'), 3],
+    ['un Sort d’un autre', (b) => lancer(b, 'flechette', { sur: ['loin'], auteur: 'e' }), 3],
+  ];
+  it.each(ROMPT)('après %s, il reste à la cible le compte attendu de Blessures critiques', (_quoi, geste, attendu) => {
+    const b = prier();
+    rounds(b, 1);
+    geste(b);
+    jouer(b);
+    rounds(b, 3);
+    expect(plaies(b)).toBe(attendu);
   });
 });
 

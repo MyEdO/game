@@ -108,7 +108,7 @@ describe('l’Humeur de Manann', () => {
   });
 
   it.each([[-1, 'n', 12], [0, 'n', 10], [-1, 'autre', 10]])('Malédiction de la mer : Humeur %i, coque « %s », un humain du bord subit %i', (score, uid, degats) => {
-    const b = enMer([mage(), coque({ navireDeCampagneUid: uid }), pion('marin', 'heros', 9), pion('gob', 'heros', 9, { groups: ['peau-verte'] as never }), pion('loin', 'ennemi', 29)], score, true);
+    const b = enMer([mage(), coque({ navireDeCampagneUid: uid }), pion('marin', 'heros', 9), pion('gob', 'heros', 9, { groups: ['gobelins-et-snotlings', 'peau-verte'] as never }), pion('loin', 'ennemi', 29)], score, true);
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
     expect([subis('marin'), subis('gob'), subis('mage')]).toEqual([degats, 12, 10]);
