@@ -191,7 +191,7 @@ export function rencontresEnPleineNature(carte: WorldMap | null | undefined, rou
 
 /** Le dé de rencontre du jour des `voyageurs` hors des routes, sur la route `route` (`rencontresEnPleineNature`), qui fait tirer
  *  à l'adresse `id` la table du terrain où ils se tiennent alors (`tableDuTerrain`) ; aucun sur une route tracée. DSLF 113 l.5 */
-export function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
+function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
   const { worldMap, catalogue } = get();
   const rencontres = rencontresEnPleineNature(worldMap, route, trajetDEtape(get(), voyageurs)?.contourne, catalogue);
   if (!rencontres) return undefined;
@@ -210,38 +210,39 @@ function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursD
   return tablesNommees(ids, s.catalogue).filter((table) => vautAux(table, terrain === undefined ? [] : [terrain], s.catalogue)).slice(0, 1);
 }
 
-/** Les rencontres du jour sur la route `route` : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+/** Les rencontres du jour des `voyageurs` sur la route `route` : le dé du jour sur la table qu'elle nomme (`MapRoute.rencontres`), seule ; hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
  *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
  *  sien (`cadence`). LSS 37 l.7 */
-export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
-  const { party, catalogue, worldMap, travelPlan } = get();
-  const referent = party.find((h) => !h.dead);
+export function rencontresDuJour(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep[] {
+  const { catalogue, worldMap } = get();
+  const referent = effectifDesVoyageurs(get(), voyageurs).find((h) => !h.dead);
   if (!referent) return [];
   const { voyage } = modeleDe(referent);
-  if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), id, catalogue);
-  const enPleineNature = deEnPleineNature(get, 'groupe', route, id);
+  if (route.rencontres) return deDuJour(faceDuJour(voyage, worldMap, route), tablesNommees([route.rencontres.id], catalogue), voyageurs, id, catalogue);
+  const enPleineNature = deEnPleineNature(get, voyageurs, route, id);
   if (enPleineNature) return [enPleineNature];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
   if (profil.tablesDuJour) {
     const duJour = tableDuJourDuProfil(worldMap, route, catalogue);
     if (!duJour) return [];
-    const n = travelPlan && travelPlan.mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
-    return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, 'groupe', [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
+    const mode = trajetDEtape(get(), voyageurs)?.mode ?? 'pied';
+    const n = mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
+    return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, voyageurs, [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
   }
   const peril = perilDuJour(voyage, worldMap, route, catalogue);
-  return deDuJour(peril, peril?.tables ?? [], id, catalogue);
+  return deDuJour(peril, peril?.tables ?? [], voyageurs, id, catalogue);
 }
 
-/** Le dé du jour `jour`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */
-function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: readonly TableDeRencontre[], id: string, catalogue: Catalogue): BuiltCascadeStep[] {
+/** Le dé du jour `jour` des `voyageurs`, qui fait tirer l'une des `tables` à l'adresse `id` ; aucun sans lui. LDB 51 l.208 */
+function deDuJour(jour: { de: DeDeTable; face: number } | undefined, tables: readonly TableDeRencontre[], voyageurs: VoyageursDuTrajet, id: string, catalogue: Catalogue): BuiltCascadeStep[] {
   if (!jour) return [];
   const { de, face } = jour;
   const etape = tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
     stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
-    meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
+    meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table`, ...metaDesVoyageurs(voyageurs) },
   });
   return etape ? [etape] : [];
 }

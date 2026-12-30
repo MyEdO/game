@@ -4,24 +4,31 @@
  *
  * UNE offre par départ (`offreDePassage`), lue par l'écran de départ (`WorldMapView`) ET par le débit
  * (`travelFlow.partirEnVoyage`) : l'estimation et le paiement appellent la même fonction de prix
- * (`engine/travel.transportCost`). Le billet payé vit dans `billetEnMain` jusqu'à son dernier tronçon ;
- * l'issue de son Marchandage dans `marchandagesDeBillet` (un Test par billet).
+ * (`engine/travel.transportCost`). Le billet payé vit chez la compagnie qui l'a pris (`Compagnie.billet`), celle du groupe
+ * comprise, jusqu'à son dernier tronçon ; l'issue de son Marchandage aussi (`Compagnie.marchandagesDeBillet`, un Test par
+ * billet et par compagnie). MyEdO/game#6406
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
+import type { Compagnie, Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
+import type { DevisDeTrajet } from './travelFlow';
 import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
 import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
-import { entreeDeRefus } from '../engine/journal';
+import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
+import { garanti } from '../lib/garanti';
+import { faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { sansLesHais } from './accueil';
 import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
-/** Le billet payé que le groupe tient en main : ses routes restantes, dans l'ordre du trajet. */
+/** Le billet payé qu'une compagnie tient en main : ses routes restantes, dans l'ordre du trajet. */
 export interface BilletEnMain {
   routeId: string;
   vehicule: string;
@@ -69,29 +76,43 @@ function parcours(map: WorldMap, departId: IdDeLieu, routeIds: readonly string[]
 }
 
 /** Le billet en main couvre-t-il ce départ ? */
-function couvre(billet: BilletEnMain | null, routeId: string, mode: TravelMode): boolean {
+function couvre(billet: BilletEnMain | undefined, routeId: string, mode: TravelMode): billet is BilletEnMain {
   return !!billet && billet.vehicule === mode && billet.routesRestantes[0] === routeId;
 }
 
-/** Le billet en main APRÈS un départ sur `routeId` en `mode` : consommé d'un tronçon s'il le couvre
- *  (effacé au dernier), abandonné sinon. */
-export function billetApresDepart(billet: BilletEnMain | null, routeId: string, mode: TravelMode): BilletEnMain | null {
-  if (!billet || !couvre(billet, routeId, mode)) return null;
-  const routesRestantes = billet.routesRestantes.slice(1);
-  return routesRestantes.length ? { ...billet, routesRestantes } : null;
+/** Le billet en main après un départ sur `routeId` en `mode` à l'offre `offre`, à la classe `classeId` d'un achat : celui qu'on
+ *  tient, d'un tronçon de moins, ou celui qu'on achète, pour ses routes suivantes ; `undefined` : plus aucun tronçon payé. */
+export function billetApresDepart(billet: BilletEnMain | undefined, offre: OffreDePassage | null, routeId: string, mode: TravelMode, classeId: string): BilletEnMain | undefined {
+  if (!offre) return undefined;
+  const apres = offre.couvert ? { ...billet!, routesRestantes: billet!.routesRestantes.slice(1) } : { routeId, vehicule: mode, classeId, routesRestantes: offre.suite };
+  return apres.routesRestantes.length ? apres : undefined;
 }
 
-/** L'offre de passage payant au départ de `route` depuis `departId` en `mode` ; `null` si `mode` n'est
- *  pas un passage payant. */
+/** Ce que coûtent, en sous de cuivre, les passages d'un chemin dont chaque tronçon se devise seul : celui que couvre le billet
+ *  pris plus tôt sur ce chemin ne coûte rien. PUR. MyEdO/game#6406 */
+export function prixDesPassages(chemin: readonly { route: Pick<MapRoute, 'id'>; mode: TravelMode; passage: number; billet?: BilletEnMain }[]): number {
+  let total = 0;
+  let enMain: BilletEnMain | undefined;
+  for (const { route, mode, passage, billet } of chemin) {
+    if (couvre(enMain, route.id, mode)) enMain = { ...enMain, routesRestantes: enMain.routesRestantes.slice(1) };
+    else {
+      total += passage;
+      enMain = billet;
+    }
+  }
+  return total;
+}
+
+/** L'offre de passage payant au départ de `route` depuis `departId` en `mode`, au billet en main et aux Marchandages de la
+ *  compagnie qui part ; `null` si `mode` n'est pas un passage payant. */
 export function offreDePassage(
   map: WorldMap,
   route: MapRoute,
   mode: TravelMode,
   departId: IdDeLieu,
-  billet: BilletEnMain | null,
-  marchandages: Readonly<Record<string, BargainOutcome>>,
+  { billet, marchandagesDeBillet: marchandages = {} }: Pick<Compagnie, 'billet' | 'marchandagesDeBillet'> = {},
 ): OffreDePassage | null {
-  if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet!.routesRestantes).arriveeId, classeId: billet!.classeId };
+  if (couvre(billet, route.id, mode)) return { couvert: true, arriveeId: parcours(map, departId, billet.routesRestantes).arriveeId, classeId: billet.classeId };
   const auteur = billetDAuteur(route, mode, departId);
   const tarif: TarifDePassage | null = auteur ? { price: auteur.price, paliers: auteur.marchandage?.paliers } : billetImplicite(route.km, mode);
   if (!tarif) return null;
@@ -109,33 +130,48 @@ export function offreDePassage(
   };
 }
 
-/** L'offre de passage du lieu courant, sur `routeId` en `vehicule`, lue dans l'état. */
-function offreIci(get: Get, routeId: string, vehicule: string): OffreDePassage | null {
-  const { worldMap, billetEnMain, marchandagesDeBillet } = get();
-  const ici = lieuDuGroupe(get());
+/** L'offre de passage de la compagnie `id` au lieu où elle se tient, sur `routeId` en `vehicule`, lue dans l'état. */
+function offreDe(s: Jeu, id: IdDeCompagnie, routeId: string, vehicule: string): OffreDePassage | null {
+  const { worldMap } = s;
+  const ici = lieuDuGroupe(s, id);
   const route = worldMap?.routes.find((r) => r.id === routeId);
-  return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, billetEnMain, marchandagesDeBillet) : null;
+  return worldMap && ici && route ? offreDePassage(worldMap, route, vehicule, ici.id, compagnieParId(s, id)) : null;
 }
 
-/** « Marchander » le billet (EDO 01 l.142) : Test opposé contre le vendeur du preset, UN par billet. */
-export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string): void {
+/** Les `voyageurs` partent au passage `passage` de leur devis (`devisDeTrajet`) : leur billet présenté s'il couvre la route ; sinon
+ *  le prix payé d'avance de leur cotisation (`payFromGroup`), un fait d'argent au journal par porteur débité ; leur compagnie
+ *  garde en main ce qu'il en reste, ou rien. EDO 01 l.142 ; LDB 51 l.178 ; MyEdO/game#6406 */
+export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTrajet, mode: TravelMode, passage: DevisDeTrajet['passage']): void {
+  const groupe = voyageurs === 'groupe';
+  const id = groupe ? get().compagnieDuGroupe : voyageurs.compagnie;
+  if (passage?.offre?.couvert) get().ecrireAuJournal(entreeDeGeste(groupe ? null : designeLaCompagnie(get(), id), { verbe: 'presenterLeBillet', mode }));
+  if (passage?.cost) {
+    const debits = garanti(payFromGroup(get, set, passage.cost, { motif: 'passage' }, groupe ? undefined : voyageurs), id, 'passage payable (`refusDuTrajet`)');
+    get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
+  }
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ billet: _parti, ...c }) => (passage?.billet ? { ...c, billet: passage.billet } : c)) }));
+}
+
+/** « Marchander » le billet (EDO 01 l.142) d'une compagnie, par défaut celle du groupe, au lieu où elle se tient : Test opposé
+ *  de ses membres contre le vendeur du preset, UN par billet. MyEdO/game#6406 */
+export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
   if (get().battle || get().pendingCascade) return;
-  const offre = offreIci(get, routeId, vehicule);
-  if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
   const s = get();
+  const offre = offreDe(s, compagnie, routeId, vehicule);
+  if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
   const vendeur = vendeurAuPreset(s, offre.vendeurPresetId);
   if (!vendeur) return;
-  const negociateurs = sansLesHais(s, vendeur, s.party);
+  const negociateurs = sansLesHais(s, vendeur, effectifDesVoyageurs(s, compagnie === s.compagnieDuGroupe ? 'groupe' : { compagnie }));
   const refus = refusSansNegociateur(negociateurs, s.catalogue);
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
   ouvrirMarchandage(
-    get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
+    get, set, { kind: 'billet', compagnie, routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
     { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, negociateurs,
   );
 }
 
 export function creerActionsDuBillet(get: Get, set: Set) {
   return {
-    marchanderLeBillet: (routeId, vehicule) => marchanderLeBillet(get, set, routeId, vehicule),
+    marchanderLeBillet: (routeId, vehicule, compagnie) => marchanderLeBillet(get, set, routeId, vehicule, compagnie),
   } satisfies FabriqueDuNoyau;
 }

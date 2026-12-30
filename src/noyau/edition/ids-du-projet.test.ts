@@ -4,6 +4,7 @@
  * (`parseProject`, `projetSchema`) ; une scène dupliquée ré-identifie ses personnages, et chaque site qui les désigne les
  * suit (`sitesDeLaPortee`). Sur le paquet de test.
  */
+import { emplacementsDuGroupe, personnagesDeScene } from '../monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import paquetDeTest from '../../scenes/fixtures/paquet-de-test.json';
 import { parseProject } from '../worldMap';
@@ -63,7 +64,7 @@ describe('les gestes de l’éditeur qui posent un personnage gardent son id uni
     const doc = paquet();
     const rang = doc.scenes.findIndex((sc) => sc.id === 'scene-de-test-navale');
     const navale = doc.scenes[rang];
-    navale.entities[0].crewIds = ['matelot-de-test-1', 'heros-de-test'];
+    navale.entities[0].equipage = [...personnagesDeScene('matelot-de-test-1'), ...emplacementsDuGroupe(1)];
     navale.triggers = [{ id: 'declencheur-naval', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'matelot-de-test-1' } }, spell: { id: SORT.id }, target: { kind: 'entite', entityId: { id: 'matelot-de-test-2' } } } },
     ] } }];
@@ -71,7 +72,7 @@ describe('les gestes de l’éditeur qui posent un personnage gardent son id uni
     doc.scenes = [...p.avant, p.scene, ...p.apres];
     const copie = p.scene;
     expect(copie.entities.map((e) => e.id)).toEqual(['coque-de-test-0', 'matelot-de-test-1-0', 'matelot-de-test-2-0']);
-    expect(copie.entities[0].crewIds).toEqual(['matelot-de-test-1-0', 'heros-de-test']);
+    expect(copie.entities[0].equipage).toEqual([...personnagesDeScene('matelot-de-test-1-0'), ...emplacementsDuGroupe(1)]);
     expect(copie.triggers[0].flow).toMatchObject({ etapes: [{ effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'matelot-de-test-1-0' } }, target: { kind: 'entite', entityId: { id: 'matelot-de-test-2-0' } } } }] });
     expect(() => parseProject(doc)).not.toThrow();
   });

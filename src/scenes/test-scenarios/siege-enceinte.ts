@@ -1,3 +1,4 @@
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeDeScenario } from './_heros';
 import type { SceneEntity } from '../../noyau/monde/scene';
@@ -234,11 +235,11 @@ export function spec(cat: Catalogue): MapSpec {
         member: { enc: 'assaut', camp: 'groupe', ai: true },
       },
       // Pièces de REMPART : affûts INERTES (pas d'`ai`), servis par leur équipage QUALIFIÉ (crew), sur le chemin de ronde (z1).
-      B: { emplacement: 'baliste', crew: 'crew-baliste', facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
-      K: { emplacement: 'canon-petit', crew: 'crew-canon', facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
+      B: { emplacement: 'baliste', servants: personnagesDeScene('crew-baliste'), facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
+      K: { emplacement: 'canon-petit', servants: personnagesDeScene('crew-canon'), facing: 'N', member: { enc: 'assaut', camp: 'groupe' } },
       // BATTERIE assaillante (z0) : affûts INERTES servis par les mercenaires-équipage, camp ennemi.
-      k: { emplacement: 'canon-petit', crew: 'brg-canon', facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
-      p: { emplacement: 'catapulte-petite', crew: 'brg-cata', facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
+      k: { emplacement: 'canon-petit', servants: personnagesDeScene('brg-canon'), facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
+      p: { emplacement: 'catapulte-petite', servants: personnagesDeScene('brg-cata'), facing: 'S', member: { enc: 'assaut', camp: 'ennemis' } },
       // Fantassins gobelins (z0) : assaut ennemi qui traverse le pont et s'amasse à la porte.
       o: { entity: { kind: 'personnage', creature: { id: 'gobelin' }, facing: 'S' }, member: { enc: 'assaut', camp: 'ennemis' } },
       // CAMP assaillant (décor PUR, rangées 0-1) : tentes / braséros / étendards — POSÉS PAR L'ASCII (zéro coordonnée).

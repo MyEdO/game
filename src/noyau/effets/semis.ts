@@ -16,7 +16,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { bordQuiSepare } from '../monde/shipPostes';
 import { verdictApprentissage } from '../../engine/grimoire';
 import { acteurOuPnjDeScene } from '../monde/sceneNpc';
-import { labelEmplacement } from '../monde/seating';
+import { herosALEmplacement, labelEmplacement } from '../monde/acteurDeScene';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import type { IdDeCompagnie } from '../designations';
 import { viseUnGibier } from '../../engine/activities';
@@ -103,13 +103,12 @@ export const porteLaMaladie = (h: Combatant, disease: string): boolean => (h.dis
 /** Le lanceur — le héros de son rang, un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
 export function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: RaisonDuRefus } {
-  const duGroupe = (a: ActeurDeScene): Combatant | undefined => (a.kind === 'groupe' ? s.party[a.rang - 1] : undefined);
-  const idDeLActeur = (a: ActeurDeScene): string => (a.kind === 'groupe' ? labelEmplacement(a.rang) : a.entityId.id);
-  const caster = e.caster.kind === 'groupe' ? duGroupe(e.caster) : acteurOuPnjDeScene(s, e.caster.entityId.id, accueilDuGroupe(s));
-  if (!caster) return { refus: { motif: 'lanceurAbsent', id: idDeLActeur(e.caster) } };
+  const nomme = (a: ActeurDeScene): string => (a.kind === 'groupe' ? labelEmplacement(a.rang) : a.entityId.id);
+  const caster = e.caster.kind === 'groupe' ? herosALEmplacement(s.party, e.caster) : acteurOuPnjDeScene(s, e.caster.entityId.id, accueilDuGroupe(s));
+  if (!caster) return { refus: { motif: 'lanceurAbsent', id: nomme(e.caster) } };
   const { target: vise = e.caster } = e;
-  const target = vise.kind === 'groupe' ? duGroupe(vise) : vise.entityId.id === caster.id ? caster : actorIn(s, vise.entityId.id);
-  if (!target) return { refus: { motif: 'cibleAbsente', id: idDeLActeur(vise) } };
+  const target = vise.kind === 'groupe' ? herosALEmplacement(s.party, vise) : vise.entityId.id === caster.id ? caster : actorIn(s, vise.entityId.id);
+  if (!target) return { refus: { motif: 'cibleAbsente', id: nomme(vise) } };
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.spell.id, cat);
   if (!spell) return { refus: { motif: 'sortAbsent', id: e.spell.id } };

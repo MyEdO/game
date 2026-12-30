@@ -2,6 +2,7 @@
  * Un membre d'équipage lève l'État de sa coque (`EtatData.recover`), en combat par une Action, en voyage par une étape :
  * catalogue de fixture, gestes du noyau. MDG 13 l.489, l.586, l.670-674 ; MDG 14 l.39, l.53 ; MSRC 07 l.103
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -98,8 +99,8 @@ const scene = (metresPerTile: number, vehiculeDuGroupe: string, equipage: readon
   type: 'scene', id: 's', label: 'Rencontre', metresPerTile, dimensions: { w: 12, h: 12 }, ...reliefEtToitureDeTest(),
   layers: [{ z: 0, tiles: new Array(144).fill(metresPerTile >= 4 ? 'eau' : 'herbe') }],
   entities: [
-    { id: COQUE, kind: 'personnage', vehicule: { id: vehiculeDuGroupe }, pos: { x: 6, y: 6 }, facing: 'E', crewIds: [...equipage] },
-    { id: 'coque-ennemie', kind: 'personnage', vehicule: { id: vehiculeDuGroupe }, pos: { x: 1, y: 1 }, crewIds: ['gabier'] },
+    { id: COQUE, kind: 'personnage', vehicule: { id: vehiculeDuGroupe }, pos: { x: 6, y: 6 }, facing: 'E', equipage: personnagesDeScene(...equipage) },
+    { id: 'coque-ennemie', kind: 'personnage', vehicule: { id: vehiculeDuGroupe }, pos: { x: 1, y: 1 }, equipage: personnagesDeScene('gabier') },
     { id: 'gabier', kind: 'personnage', pos: { x: 1, y: 1 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 60, endurance: 30, agilite: 60, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},

@@ -3,11 +3,11 @@
  * Génère `projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json` (`projectDoc()` : paquet de projet au
  * schema courant, forme décidée par `documentDeProjet`).
  * Modelé sur `projets/jeu-de-role/campagnes/arene/generate.mjs` — RÉUTILISE `scene()`/`hero()`/`NPC()`/`P()`/`flowOf()`/
- * `flagWhen()`/`testNode()`/`poste()` de `projets/jeu-de-role/campagnes/lib.mjs` (IMPORT, zéro modification de ce fichier).
+ * `flagWhen()`/`testNode()`/`armedPoste()`/`hull()`/`seaRows()` de `projets/jeu-de-role/campagnes/lib.mjs` (IMPORT).
  *
  * `scene()` valide le corps des ennemis TERSE (`encounters[].enemies[]`) dans son catalogue (`corpsValide`) — un
  * `vehicule` de NAVIRE (`vehicles.json` : `cogue`/`langskip`/`loup-imperial`) passe (#218). Les entités-COQUE (Grimm/cogue/langskip) restent posées en `entities` BRUTES +
- * enrôlées via `encounters[].members` (ids explicites) car elles portent `crewIds`/`postes`/`upgrades`
+ * enrôlées via `encounters[].members` (ids explicites) car elles portent `equipage`/`postes`/`upgrades`
  * (équipage exposé, artillerie montée, améliorations d'instance) — plus riche que le terse `enemies[]`.
  *
  * DÉMO du produit : chaque dénouement (refus de la jetée, lecture d'Intuition, démasquage de Kramer) a
@@ -18,7 +18,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scene, hero, NPC, P, flowOf, flagWhen, testNode, poste, resetIds, projectDoc, remetLeDocument } from '../lib.mjs';
+import { scene, hero, NPC, P, flowOf, flagWhen, testNode, armedPoste, resetIds, hull, seaRows, projectDoc, remetLeDocument } from '../lib.mjs';
 import { dailyWaterLitres, effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
@@ -35,35 +35,9 @@ const DOCUMENTS = {
   kramerDemasquee: { id: 'document-kramer-demasquee', titre: 'Kramer démasquée', prose: 'Elle craque. Ce n’est pas une négociante de Kislev, mais une initiée de Stromfels — c’est elle qui minait le Grimm depuis Salzenmund. Prise à découvert, elle n’a plus les mains libres : ses manigances cessent. L’équipage gronde.' },
   nuitDuChat: { id: 'document-la-nuit-du-chat', titre: 'La nuit du chat', prose: '« Une insomnie de plus, capitaine. La traversée est éprouvante pour tous. »' },
 };
-/** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 12 l.412-426 */
-function armedPoste(trappingId, side, coffre) {
-  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
-}
-
 // #241 — fond de cale du Grimm au départ, pour 43 personnes et 4 jours.
 // MDG 14 l.242
 const GRIMM_WATER_LITRES = dailyWaterLitres('mediane') * 43 * 4;
-
-/** Entité-COQUE brute (navire = Combattant à PV, `vehicule` de `vehicles.json`) — chemin `entities` du
- *  MapSpec (jamais validé par `corpsValide`), cf. commentaire d'en-tête. `upgrades` = améliorations
- *  d'INSTANCE (`NavalTraitRef[]` : `{ id, value? }`, lues au spawn par `spawn.ts` puis par les Tests
- *  d'équipage de combat via `Combatant.upgrades`). */
-function hull(id, ref, x, y, facing, label, crewIds, postes, upgrades) {
-  return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, crewIds, postes, ...(upgrades ? { upgrades } : {}) };
-}
-/** Rangées ASCII d'une scène MER : `w`×`h` cases d'eau ('.') avec DEUX empreintes rectangulaires ('=')
- *  posées par coordonnées — construites par CODE (pas comptées à la main) pour éviter l'erreur de
- *  largeur de `parseAsciiRows` (chaque ligne DOIT faire exactement `w` caractères). */
-function seaRows(w, h, footprints) {
-  const rows = [];
-  for (let y = 0; y < h; y++) {
-    const chars = new Array(w).fill('.');
-    for (const f of footprints) if (y >= f.y && y < f.y + f.h) for (let x = f.x; x < f.x + f.w; x++) chars[x] = '=';
-    rows.push(chars.join(''));
-  }
-  return rows;
-}
 
 /** Compétences NAVALES d'un marin représentant (MDG 14 l.39) : le Timonier tient la Voile, l'Artilleur la
  *  Poudre noire — de quoi que le navire MANŒUVRE et FASSE FEU à la couche Mer (Tests d'équipage). */

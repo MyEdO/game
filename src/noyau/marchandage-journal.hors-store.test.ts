@@ -262,7 +262,7 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     const H = marchandeur();
     auDepartDuBillet([H]);
     creditBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
-    lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
+    lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', compagnie: get().compagnieDuGroupe, routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
     expect(validerLeMarchandage(get, reprendre, 5).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance')).toEqual([]);
     const j0 = get().lignesAuJournal;
     const avant = toBrass(partyMoneyTotal(get));

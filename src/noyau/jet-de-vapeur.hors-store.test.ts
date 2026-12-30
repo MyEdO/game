@@ -3,6 +3,7 @@
  * d'elle et entre elle et l'engin, au prix de la pièce. Et le tir indirect, qui paie comme le tir direct. Joué par les gestes du
  * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 10 l.169-171 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { datasetArray } from '../data/overrides';
@@ -102,7 +103,7 @@ function lancer({ engin = 'lance-de-test', type = 'blinde-de-test', en = VAPEUR,
   banc.setState((s) => ({ party, ...(camp === 'groupe' ? { net: { ...s.net, gmSeat: 0 } } : {}) }));
   const servants: Place[] = camp === 'ennemis' ? [{ id: 'servant', x: 5, y: 10, station: 'tir', allie: true }] : [];
   const corps = [...gens, ...servants], cote = (allie?: boolean) => (allie === (camp === 'groupe') ? { camp: 'groupe' as const } : {});
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'groupe' ? ['h0'] : ['servant']), ...gens.filter((x) => x.station && x.x === 5).map((x) => x.id)],
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: [...(camp === 'groupe' ? emplacementsDuGroupe(1) : personnagesDeScene('servant')), ...personnagesDeScene(...gens.filter((x) => x.station && x.x === 5).map((x) => x.id))],
     postes: [{ engin: { id: engin }, loaded: true, unParRound: true, cout: { en: { id: en }, points: prix }, station: { id: 'tir' }, ...(side ? { side } : {}) }] };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', ...(libre ? { deplacement: 'libre' as const } : {}), heroStart: { x: 2, y: 20 }, entities: [char, ...corps.map(homme), ...autres],
@@ -205,7 +206,7 @@ describe('le jet de vapeur (EW 19 l.66)', () => {
   });
   it('un bord fermé garde ceux du dedans, l’engin lui est frappé', () => {
     lancer({ gens: [{ id: 'cible', x: 13, y: 10 }, { id: 'passager', x: 11, y: 12, station: BANC }],
-      autres: [{ id: 'autre', kind: 'personnage', vehicule: { id: 'blinde-de-test' }, pos: { x: 11, y: 12 }, facing: 'E', crewIds: ['passager'] }] });
+      autres: [{ id: 'autre', kind: 'personnage', vehicule: { id: 'blinde-de-test' }, pos: { x: 11, y: 12 }, facing: 'E', equipage: personnagesDeScene('passager') }] });
     souffler();
     expect([pertes('cible') > 0, pertes('autre') > 0, pertes('passager')]).toEqual([true, true, 0]);
   });

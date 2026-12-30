@@ -13,6 +13,7 @@ import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/li
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { buildScene } from '../mapSpec';
 import type { AuthoredEnemy } from '../monde/encounterAuthoring';
+import { personnagesDeScene } from '../monde/acteurDeScene';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -114,7 +115,7 @@ function buildBoardingScene(coque: CoqueDuPont, b: SeaBoarding, wave: number, ca
   // Équipage EXPOSÉ de la coque ennemie = la vague (crew + chef).
   const crewIds = Array.from({ length: wave + chef }, (_, i) => idDAbordage(i + 1));
   const ennemis: AuthoredEnemy[] = [
-    { vehicule: { id: b.shipRef }, pos: { x: 14, y: 6 }, label: b.label, crewIds },
+    { vehicule: { id: b.shipRef }, pos: { x: 14, y: 6 }, label: b.label, equipage: personnagesDeScene(...crewIds) },
     ...Array.from({ length: wave }, (_, i) => ({ creature: { id: b.crewRef }, pos: { x: 12, y: 3 + (i % 6) } })),
     ...(b.chefRef ? [{ creature: { id: b.chefRef }, pos: { x: 16, y: 6 } }] : []),
   ];

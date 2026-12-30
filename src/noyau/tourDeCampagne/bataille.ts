@@ -25,7 +25,7 @@ import { bandesDesJoueurs, drapeauxDeLaBande, estTenueParUnSiege, tenuParUnHumai
 import { placeById } from '../worldMap';
 import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parParticipant } from '../partDesCles';
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
-import { journalAvec } from '../journal';
+import { journalAvec, vueParLaCompagnie } from '../journal';
 import type { JournalTenu } from '../journal';
 import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
@@ -572,7 +572,7 @@ function bandesDuRapport(s: Jeu, rapport: RapportDeRencontre): { compagnie: IdDe
 }
 
 /** Le journal du rapport `rapport`, joué depuis le monde `s`, que garde la bande de compagnie `compagnie`, qui a vu `personnesVues` : sans ce qu'un membre
- *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), l'introduction du scénario
+ *  d'un autre joueur y prend ou perd, ni le nom de ceux qu'elle n'a jamais vus (`sansLesNoms`), le camp des faits au sien (`vueParLaCompagnie`), l'introduction du scénario
  *  à son rôle. PUR. MyEdO/game#6358 */
 function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCompagnie, personnesVues: Jeu['personnesVues']): EntreeDuJournal[] {
   if (!('compagnies' in rapport)) return rapport.journal;
@@ -590,7 +590,8 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
   const rang = 'camps' in rencontre ? rencontre.camps.findIndex((camp) => camp.some((id) => participantDeLaCompagnie(s, id) === participant)) : 0;
   const { introductions = [] } = rapport;
-  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
+  const duSien = rapport.bande?.compagnieDuGroupe === compagnie ? rapport.journal : rapport.journal.map((e) => vueParLaCompagnie(s, e, compagnie));
+  return pourLeLecteur(duSien.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
 }
 
 /** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte

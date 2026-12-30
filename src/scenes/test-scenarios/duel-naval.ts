@@ -2,6 +2,7 @@ import { groupeVitrineDeScenario } from './_heros';
 import type { SkillRef } from '../../data';
 import type { AuthoredShipPoste } from '../../engine/types';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -42,12 +43,12 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   entities: [
     // Coque ALLIÉE (le Grimm) — cap EST, deux bordées de canons moyens + une chasse de proue ; passagers = 2 marins.
     { id: 'grimm-duel', kind: 'personnage', vehicule: { id: 'loup-imperial' }, pos: { x: 3, y: 7 }, facing: 'E', label: 'Le Grimm',
-      crewIds: ['grimm-helm', 'grimm-gun'], postes: [canon('tribord'), canon('babord'), canon('proue')] } as SceneEntity,
+      equipage: personnagesDeScene('grimm-helm', 'grimm-gun'), postes: [canon('tribord'), canon('babord'), canon('proue')] } as SceneEntity,
     marine('grimm-helm', 'Timonier du Grimm', 3, 6, HELM),
     marine('grimm-gun', 'Maître canonnier du Grimm', 3, 8, GUN),
     // Coque ENNEMIE (cogue) — cap OUEST, deux bordées ; passagers = 2 marins pirates compétents.
     { id: 'cogue-duel', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 7 }, facing: 'O', label: 'La cogue pirate',
-      crewIds: ['cogue-helm', 'cogue-gun'], postes: [canon('tribord'), canon('babord'), canon('proue')] } as SceneEntity,
+      equipage: personnagesDeScene('cogue-helm', 'cogue-gun'), postes: [canon('tribord'), canon('babord'), canon('proue')] } as SceneEntity,
     marine('cogue-helm', 'Barreur pirate', 18, 6, HELM),
     marine('cogue-gun', 'Canonnier pirate', 18, 8, GUN),
   ],

@@ -20,7 +20,7 @@ const mkCrew = (id: string): Combatant =>
     wounds: blessuresDeBase(12) })) as unknown as Combatant;
 
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
-  hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
+  ({ ...hydratePoste({ engin: { id: engineId }, side }, idsDeTest('it')), crewIds });
 
 const mkHull = (id: string, camp: Combatant['camp'], postes: ShipPoste[], pos = { x: 5, y: 7 }, footprint?: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, camp, pos, conditions: [], skills: [], talents: [], weapons: [], postes,

@@ -43,7 +43,7 @@ function siege(structure = 'mur-de-chateau', pieces: string[] = []) {
   Object.assign(assaillant, { pos: { ...EN_FACE } });
   loin.forEach((c, i) => Object.assign(c, { pos: { x: 12, y: 8 + i } }));
   for (const c of [dessus, derriere]) Object.assign(c, { items: [], armour: {}, characteristics: { ...c.characteristics, endurance: 30 } });
-  const engins = pieces.map((engin, i) => spawnEnemy({ engin }, `piece-${i}`, { ...DESSUS }, sourceDeLaGraine, { postes: [{ engin: { id: engin }, crewIds: [] }] }));
+  const engins = pieces.map((engin, i) => spawnEnemy({ engin }, `piece-${i}`, { ...DESSUS }, sourceDeLaGraine, { postes: [{ engin: { id: engin } }] }));
   banc.setState({ battle: { ...b, combatants: [...b.combatants, ...engins] } });
   const S = garanti(b.combatants.find((c) => c.bodyShape === 'structure'), 'siege', 'Structure');
   return { S, dessus: dessus.id, derriere: derriere.id, assaillant: assaillant.id };

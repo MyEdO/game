@@ -2,6 +2,7 @@
  * Le Critique d'un navire porte sur ce qu'il a : son moteur, ses pièces, ses Améliorations et tout son bord, en bataille et en
  * route. MDG 12 l.311-349 ; MDG 13 l.569-580, l.662-666, l.692-764 ; MSRC 07 l.48-94 ; DPG 28 l.27
  */
+import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitsDe } from '../engine/faits';
@@ -65,12 +66,12 @@ const HEROS = tousLesHerosDeScenario(idsDeTest).slice(0, 4).map((h): Combatant =
   ],
 }));
 
-const scene = (vehicule: string, crewIds: string[]): Scene => ({
+const scene = (vehicule: string, party: readonly Combatant[]): Scene => ({
   type: 'scene', id: 's', label: 'Rencontre', metresPerTile: 4, dimensions: { w: 24, h: 24 }, ...reliefEtToitureDeTest(),
   layers: [{ z: 0, tiles: new Array(576).fill('eau') }],
   entities: [
-    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E', crewIds },
-    { id: ENNEMI, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 18 }, facing: 'E', crewIds: [] },
+    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E', equipage: emplacementsDuGroupe(...party.map((_, i) => i + 1)) },
+    { id: ENNEMI, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 18, y: 18 }, facing: 'E' },
     { id: 'gabier', kind: 'personnage', pos: { x: 22, y: 2 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},
@@ -86,7 +87,7 @@ type Navire = Partial<Omit<CampaignVessel, 'uid' | 'vehicleId'>>;
 const ouvrir = (lieu: Lieu, vehicleId: string, navire: Navire = {}, catalogue = CAT) => {
   banc = ouvrirLeBanc({ catalogue, desFixes: true });
   const heros = structuredClone(HEROS);
-  get().lancerLaScene(scene(vehicleId, heros.map((h) => h.id)));
+  get().lancerLaScene(scene(vehicleId, heros));
   banc.setState({
     party: heros, battle: null, travelPlan: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 480, lastUpkeepDay: 0,
     vessel: { uid: 'bord-1', vehicleId, jauges: moralDeTest(), ...navire },

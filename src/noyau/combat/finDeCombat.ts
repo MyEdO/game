@@ -130,6 +130,7 @@ import { offrirLaPoursuite, poursuivreLesFuyards } from '../poursuiteDuCombat';
 import { balayerLesGrappins } from '../grappins';
 import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
+import { herosALEmplacement } from '../monde/acteurDeScene';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { applyEffects, EFFECT_HANDLERS, echoirLesReconstitutions } from '../effets/effets';
@@ -776,7 +777,7 @@ export function releaseSeatsOfDowned(get: Get, set: SetFn): void {
   const combattants = get().battle?.combatants;
   const next = releaseUnavailableSeats(scene, (o) => {
     if (o.kind === 'groupe') {
-      const hero = party[o.rang - 1];
+      const hero = herosALEmplacement(party, o);
       return !!hero && !hero.dead && !isOutOfAction(hero, get().catalogue);
     }
     const c = combattants?.find((x) => x.id === o.entityId.id);

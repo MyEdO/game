@@ -174,7 +174,7 @@ describe('la première activation, par genre de rune (DPG 33 l.51)', () => {
     expect(etat(porte(banc, 'plastron-en-gromril'))).toBe('capricieuse');
   });
   it('engin : le premier tir de la pièce servie ; le poste de la coque garde l’état', () => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', cat), crewIds: ['h'] };
     const servi = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, latente(PRECISION)] } };
     const coque = combattantDeTest({ id: 'coque', camp: 'neutre', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
     const banc = auCombat([combattant('h', [], { mannedPoste: servi }), ennemi([], { pos: { x: 4, y: 0 } }), coque]);
@@ -219,7 +219,7 @@ describe('le MJ à la table jette le dé du défaut (DPG 33 l.51)', () => {
     expect(dites(banc)).toHaveLength(2);
   });
   it('la pièce servie : l’issue s’écrit au poste de la coque, la rune révélée agit jusqu’au bout de l’Action', () => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', cat), crewIds: ['h'] };
     const servi = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, latente(PRECISION)] } };
     const coque = combattantDeTest({ id: 'coque', camp: 'neutre', bodyShape: 'vehicule', crewIds: ['h'], postes: [structuredClone(servi)], pos: { x: 0, y: 2 }, wounds: blessuresDeBase(60) });
     const banc = auCombat([combattant('h', [], { mannedPoste: servi }), ennemi([], { pos: { x: 4, y: 0 } }), coque]);
@@ -338,7 +338,7 @@ describe('la rune capricieuse (DPG 33 l.60)', () => {
     expect([motif(imitatrice, 'epee'), reveiller(imitatrice), enJeu(imitatrice).fortune]).toEqual(['orgueil', { motif: 'runeEveillee' }, 1]);
   });
   it('le chef de pièce réveille celle de l’engin qu’il sert, et la fiche offre le geste sur l’objet', () => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', cat), crewIds: ['h'] };
     const piece = { ...poste.item, qualities: [...poste.item.qualities, capricieuse(PRECISION)] };
     const chef = combattant('h', [], { fortune: 1, mannedPoste: { ...poste, item: piece } });
     const banc = auCombat([chef, ennemi()]);

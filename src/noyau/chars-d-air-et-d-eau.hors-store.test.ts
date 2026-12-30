@@ -3,6 +3,7 @@
  * bataille, le naufrage. Joués sur ceux du catalogue et sur un second char volant de fixture. SWC 05 l.143-149 ;
  * EER 014 l.7-45, l.109 ; MDG 13 l.672 ; #7491
  */
+import { emplacementsDuGroupe, personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -119,7 +120,7 @@ function combattre(type: string, creature: string, n = 1, { altitude, terrain = 
   banc.setState({ party: [h] });
   const a = altitude === undefined ? {} : { altitude };
   const siens: SceneEntity[] = [
-    { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [h.id, ...uids(n)], ...a },
+    { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', equipage: [...emplacementsDuGroupe(1), ...personnagesDeScene(...uids(n))], ...a },
     ...uids(n).map((id): SceneEntity => ({ id, kind: 'personnage', creature: { id: creature }, label: id, pos: { x: 5, y: 10 }, station: { id: 'attelage' }, ...a })),
   ];
   const adversaire: SceneEntity = { id: 'adversaire', kind: 'personnage', label: 'adversaire', pos: { x: 38, y: 22 }, statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 40, initiative: 30, endurance: 30, force: 30, agilite: 30 } } };

@@ -181,7 +181,7 @@ import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { lancerLesAssaillants } from './tourDeCampagne/assaillants';
+import { attaquerLaCompagnie } from './tourDeCampagne/assaillants';
 
 /** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement et du
  *  trajet se jouent sans. */
@@ -281,15 +281,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set) => ouvrirLActiviteSupplementaire(get, set),
   },
   embuscadeDeRoute: {
-    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.bande && (compagnieEnMarche(s, porteurId) || (s.scene && entreeDeLaBande(s.scene, s.partyPos)))) ? null : { motif: 'horsDeLaJournee' }),
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || compagnieEnMarche(s, porteurId) || (o.bande && s.scene && entreeDeLaBande(s.scene, s.partyPos)) ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o, ctx) => {
       const referent = () => garanti(ctx.referent(o), o.op, 'référent de la bande');
       const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent())), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
       const compagnie = compagnieEnMarche(get(), ctx.heros()[0]);
-      if (compagnie !== undefined) {
-        lancerLesAssaillants(set, compagnie, garanti(bande, o.op, 'bande des assaillants'));
-        return [];
-      }
+      if (compagnie !== undefined) return attaquerLaCompagnie(get, set, compagnie, bande, o.surpris);
       if (!journeeDuGroupe(get())) {
         faireSurvenirLaBande(get, set, garanti(bande, o.op, 'bande de la scène'), o.surpris);
         return [];

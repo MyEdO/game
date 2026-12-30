@@ -12,7 +12,7 @@
  */
 import { lotOuvert } from './cargaison.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -44,6 +44,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import { marchandEnVue } from './marchandEnVue';
 import { jouerPourLIA } from './cascade';
+import { MINUTES_PER_DAY } from '../engine/clock';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -333,9 +334,24 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
     expect([achetable(hausse(SUD)), achetable(hausse(NORD))]).toEqual([true, false]);
   });
 
-  it('la recherche active est refusée à la compagnie qui visite', () => {
+  it('la compagnie qui visite cherche une journée par jour : le meilleur des siens jette le Ragot, l’étal se réassortit, l’heure du groupe ne bouge pas (LDB 59 l.50, MyEdO/game#5685)', () => {
+    g().recruterLeHeros(engage('b2'), B);
+    const sociable = (id: string, valeur: number) => banc.setState((s) => ecrireActeur(s, id, (h) => ({ ...h, dead: false, characteristics: { ...h.characteristics, sociabilite: valeur } })));
+    sociable('a1', 99);
+    sociable('b1', 30);
+    sociable('b2', 90);
     g().ouvrirLaBoutique(ECHOPPE, B);
-    expect(reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus)).toEqual([{ motif: 'rechercheHorsDuGroupe' }]);
+    const [heure, avant] = [g().gameTime, g().merchantStocks[ETAL]];
+    const ecrites = capterLesEntrees(banc);
+    g().fenetreChoisir('marchand', 'chercher', true);
+    expect(ecrites.flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot' ? [e.camp.nom] : []))).toEqual([nomDe(heros('b2'))]);
+    expect(g().gameTime).toBe(heure);
+    expect(g().merchantStocks[ETAL]).toMatchObject({ recherche: { heure, compagnie: B }, arrivages: expect.any(Array) });
+    expect(g().merchantStocks[ETAL]!.stock, 'un stock neuf').not.toBe(avant!.stock);
+    const refus = () => reglageDuChoixDeFenetre(g(), 'marchand', 'chercher').valeurs?.map((v) => v.refus);
+    expect(refus(), 'sa journée est passée').toEqual([{ motif: 'journeeDeRecherchePassee' }]);
+    banc.setState({ gameTime: heure + MINUTES_PER_DAY });
+    expect(refus()).toEqual([null]);
   });
 
   it('le rabais d’intermède se propose aux seuls membres de la compagnie qui visite', () => {

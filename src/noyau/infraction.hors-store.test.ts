@@ -361,7 +361,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
 
   /** Le mortier que sert `h`, prêtre de Shallya, prêt à viser une case à dix cases de là. */
   function auMortier(): void {
-    const mortier = hydratePoste({ engin: { id: 'mortier' }, crewIds: ['h'] } as never, idsDeTest('it'));
+    const mortier = { ...hydratePoste({ engin: { id: 'mortier' } } as never, idsDeTest('it')), crewIds: ['h'] };
     const h = pretre('shallya', { pos: { x: 0, y: 0 }, weapons: [], characteristics: { ...CARS, 'capacite-de-tir': 90 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], items: [itemFromTrappingById('bombe-de-mortier', idsDeTest, undefined, undefined, CAT)!] } as never);
     const tous = [combattant({ id: 'affut', camp: 'ennemis', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
       ennemi({ pos: { x: 9, y: 0 } }), allie({ pos: { x: 11, y: 0 }, wounds: blessuresDeBase(60) } as never)];

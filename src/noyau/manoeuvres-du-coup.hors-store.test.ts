@@ -147,7 +147,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
   });
 
   it.each([null, 'corps'] as const)('un dé imposé par une rune : le Critique suit la Localisation choisie au palier, visée %s avant le jet (DPG 34 l.437)', (visee) => {
-    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat(coeur));
+    const poste = { ...hydratePoste({ engin: { id: 'baliste' }, side: 'tribord' }, 'poste', cat(coeur)), crewIds: ['h'] };
     const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });
     recomputeLoadout(lui(banc, 'h'));
     openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, fixtureText('Attaque'), 'action/attaquer');

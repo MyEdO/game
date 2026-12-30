@@ -536,7 +536,9 @@ export {
   aAgiCeRound,
 } from './monde/combatants';
 export { chanceDisponible } from './reserveCommune';
-export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
+export { seatSlotsOf } from './monde/seating';
+export { acteursOfferts, memeActeur } from './monde/acteurDeScene';
+export type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 export { assoirALaPlace } from './sceneEdit/entites';
 export { ECRITURES_DES_PORTEURS } from './sceneEdit/registres';
 export { retraitOffert, type PatchDeZone } from './sceneEdit/porteurs';

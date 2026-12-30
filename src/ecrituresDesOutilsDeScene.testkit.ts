@@ -161,7 +161,7 @@ function personnage(depart: SessionDEdition, outils: OutilsDuBanc, out: Ecriture
   const id = sceneEditee(pnj).entities[rang].id;
   const b = choix(navire, 'equipage').find((v) => v.id === `equipage/${id}`);
   if (!b) throw new Error('le personnage est absent des choix d’équipage');
-  ajout(navire, b, [...cheminNavire, 'crewIds'], presser, out);
+  ajout(navire, b, [...cheminNavire, 'equipage'], presser, out);
 }
 
 /** Le PNJ que tire un générateur, puis le dé que relance chacune de ses étapes, écrits au tirage du personnage. */

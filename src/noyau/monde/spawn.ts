@@ -322,8 +322,6 @@ export interface SpawnExtras {
   /** LDB 23 l.130 ; LDB 85 l.100-118 */
   learnedTraits?: string[];
   valeursDesTraitsAppris?: Record<string, number>;
-  /** Coque/navire : `id`s des Combattants d'ÉQUIPAGE exposés (MDG 14) — posés sur le `Combatant`. */
-  crewIds?: string[];
   /** Coque/navire : pièces d'artillerie MONTÉES (postes AUTHORÉS, MDG 12-13) — HYDRATÉES (`hydratePoste`)
    *  et posées sur le Combattant-coque au spawn. Réf catalogue → base résolue, jamais une base copiée (#222). */
   postes?: AuthoredShipPoste[];
@@ -920,7 +918,6 @@ export function spawnEnemy(
   const desGabarits = sortsConnusDesGabarits(gabarits, cat); // TT 10 l.227 ; MyEdO/game#6016
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
   if (sorts.length) c.spells = sorts;
-  if (opts?.crewIds) c.crewIds = opts.crewIds;
   const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)

@@ -1,9 +1,10 @@
-import { herosDeScenario, idDuHerosDeScenario } from './_heros';
+import { herosDeScenario } from './_heros';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
@@ -19,7 +20,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *    pastille de l'engin porte « Pousser », et son refus se lit si l'Équipe fond. `service-poste` n'y est
  *    PAS offert : le Soldat sert déjà l'unique pièce du banc (`servablePostes` écarte son propre poste).
  *
- * Le Soldat est CHEF du bélier (`crewIds[0]`) : c'est lui l'actif qui voit les quatre gestes. Les 5
+ * Le Soldat est CHEF du bélier (`servants[0]`) : c'est lui l'actif qui voit les quatre gestes. Les 5
  * servants PNJ (IA) complètent l'Équipe de 6 (ADE II 8 l.233) — sans eux, « Pousser » serait offert
  * mais REFUSÉ (gate `equipage-suffisant`), ce qui est l'autre moitié de la recette.
  */
@@ -29,14 +30,11 @@ const RAM_HEADING = 'N' as const;
 const SOLDAT_POS = { x: 5, y: 6 };
 // Ids RÉELS des membres de rencontre : `enemy-<encounterId>-<index>` (`spawnEnemy`) — l'affût est
 // l'index 0, la monture l'index 1, les cinq servants les index 2 à 6. Le CHEF est le Soldat (héros).
-const RAM_CREW = [
-  idDuHerosDeScenario('soldat'),
-  'enemy-enc-pastilles-2', 'enemy-enc-pastilles-3', 'enemy-enc-pastilles-4', 'enemy-enc-pastilles-5', 'enemy-enc-pastilles-6',
-];
+const RAM_CREW = [...emplacementsDuGroupe(1), ...personnagesDeScene(...[2, 3, 4, 5, 6].map((i) => `enemy-enc-pastilles-${i}`))];
 // Formation rigide autour de l'affût (jamais l'avant, où l'engin frappe) — on écarte la colonne du
 // Soldat et les deux cases que la recette réserve à la monture et au coffre.
 const RESERVE = [SOLDAT_POS, { x: 5, y: 5 }, { x: 5, y: 7 }];
-const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, { crewIds: RAM_CREW }, { heading: RAM_HEADING })
+const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING })
   .filter((p) => !RESERVE.some((r) => r.x === p.x && r.y === p.y));
 
 function construireScene(cat: Catalogue): Scene {
@@ -73,7 +71,7 @@ function construireScene(cat: Catalogue): Scene {
           // L'EMPLACEMENT du bélier — affût inerte 2×2, servi par l'Équipe `RAM_CREW` (le Soldat en tête).
           {
             engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, camp: 'groupe',
-            postes: [{ engin: { id: 'belier-ade2' }, crewIds: [...RAM_CREW] }],
+            postes: [{ engin: { id: 'belier-ade2' }, servants: RAM_CREW }],
           },
           { creature: { id: 'cheval-de-monte' }, pos: { x: 4, y: 4 }, mount: true, camp: 'groupe', label: 'Cheval de manœuvre' },
           { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },

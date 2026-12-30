@@ -415,7 +415,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reponseActiviteInconnue: [{ activite: 'absente' }],
   reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
   routeSansPlateau: [{ route: 'absente' }],
-  billetASuite: [{ route: 'absente' }],
   plateauDeRouteAbsent: [{ route: 'absente', scene: 'absente' }],
   routeSansRencontre: [{ route: 'absente', scene: 'absente', rencontre: 'absente' }],
   sceneDeLieuAbsente: [{ lieu: MULE, scene: 'absente' }],

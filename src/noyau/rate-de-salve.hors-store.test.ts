@@ -2,6 +2,7 @@
  * Le raté d'une pièce à Salve : après l'effet du raté, sa seconde table, les Dégâts à toute l'équipe ou les tirs perdus, et la
  * pièce détruite. Joué par les gestes du noyau, sur des pièces de fixture. AA 10 l.264-277 ; EW 19 l.97-106 ; #7491
  */
+import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { Combatant, ShipPoste } from '../engine/types';
@@ -55,7 +56,7 @@ const homme = (id: string, x: number, y: number): SceneEntity => ({
 function lancer({ engin = 'orgue-de-test', restants = 4, gens = [], dehors }: { engin?: string; restants?: number; gens?: [string, number, number][]; dehors?: [number, number] } = {}): void {
   const party: Combatant[] = [...EQUIPE, ...(dehors ? ['h3'] : [])].map((id) => ({ ...heroDuDuel(), id, label: id.toUpperCase(), wounds: blessuresPosees(heroDuDuel(), 200, 200), skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 10 }], ...(id === 'h3' ? {} : { station: 'tir' as const }) }));
   banc.setState({ party });
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: 'affut-de-test' }, pos: { x: 10, y: 10 }, facing: 'E', crewIds: EQUIPE,
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: 'affut-de-test' }, pos: { x: 10, y: 10 }, facing: 'E', equipage: emplacementsDuGroupe(...EQUIPE.map((_, i) => i + 1)),
     postes: [{ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 20 }, station: { id: 'tir' } }] };
   const corps: [string, number, number][] = [['cible', 10, 3], ...gens];
   g().lancerLaScene(buildScene({

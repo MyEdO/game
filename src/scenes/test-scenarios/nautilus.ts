@@ -3,6 +3,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { EncounterMember, Scene, SceneEntity } from '../../noyau/monde/scene';
+import { personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { groupeVitrineDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 
@@ -19,7 +20,7 @@ function marin(id: string, label: string, pos: { x: number; y: number }, skills:
   } as SceneEntity;
 }
 
-const servie = (id: string, side: AuthoredShipPoste['side'], ammo: AuthoredShipPoste['munitions'], ...crewIds: string[]): AuthoredShipPoste => ({ engin: { id }, side, munitions: ammo, crewIds });
+const servie = (id: string, side: AuthoredShipPoste['side'], ammo: AuthoredShipPoste['munitions'], ...servants: string[]): AuthoredShipPoste => ({ engin: { id }, side, munitions: ammo, servants: personnagesDeScene(...servants) });
 const ammo = { 'boulet-et-poudre': 10 }, torpilles = { 'torpille-du-nautilus': 2 };
 
 /** Un *Nautilus* et une cogue à 150 mètres l'un de l'autre, le Nautilus dans `camp`. */
@@ -32,16 +33,16 @@ export const chasseAuNautilus = (id: string, label: string, desc: string, startM
     ...gens('cogue', cogue, ['barre', 'Barreur de la cogue', BARRE], ['canonnier', 'Maître canonnier', PIECE], ['servant', 'Servant de pièce', PIECE]),
   ];
   const cote = (e: string): Camp => (e.startsWith('nautilus') ? camp : autre);
-  const bord = (navire: string): string[] => equipages.flatMap((e) => (e.id.startsWith(navire) ? [e.id] : []));
+  const bord = (navire: string) => personnagesDeScene(...equipages.flatMap((e) => (e.id.startsWith(navire) ? [e.id] : [])));
   return buildScene({
     id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 13 l.361
     heroStart: camp === 'groupe' ? [4, 8] : [19, 8], startMessage: { texte: startMessage },
     entities: [
-      { id: 'nautilus', kind: 'personnage', vehicule: { id: 'nautilus' }, pos: nautilus, facing: 'E', label: 'Le Nautilus', crewIds: bord('nautilus'), postes: [
+      { id: 'nautilus', kind: 'personnage', vehicule: { id: 'nautilus' }, pos: nautilus, facing: 'E', label: 'Le Nautilus', equipage: bord('nautilus'), postes: [
         servie('tube-lance-torpilles', 'proue', torpilles, 'nautilus-tube-1', 'nautilus-aide-1'), servie('tube-lance-torpilles', 'proue', torpilles, 'nautilus-tube-2', 'nautilus-aide-2'),
         servie('canon-briseur', 'proue', ammo, 'nautilus-tourelle'),
       ] } as SceneEntity,
-      { id: 'cogue', kind: 'personnage', vehicule: { id: 'cogue' }, pos: cogue, facing: 'O', label: 'La cogue pirate', crewIds: bord('cogue'), postes: [canon('proue'), canon('tribord'), canon('babord')] } as SceneEntity,
+      { id: 'cogue', kind: 'personnage', vehicule: { id: 'cogue' }, pos: cogue, facing: 'O', label: 'La cogue pirate', equipage: bord('cogue'), postes: [canon('proue'), canon('tribord'), canon('babord')] } as SceneEntity,
       ...equipages,
     ],
     encounters: [{

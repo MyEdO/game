@@ -2,6 +2,7 @@
  * La cloche de plongée, sans code qui la nomme : qui la met à l'eau, qui y descend, sa réserve qui se casse à l'heure, le bord qui
  * suffoque quand elle ne fonctionne plus, sa coque sous la pression, et le navire qui la porte en bataille. MDG 04 l.142-150 ; #7491
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -187,7 +188,7 @@ describe('en bataille, au bout du câble', () => {
     ...emptyScene('s', 30, 30, CAT), metresPerTile: 4, layers: [{ z: 0, tiles: Array.from({ length: 900 }, () => 'eau') }],
     entities: [
       { id: 'navire', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 8, y: 10 }, facing: 'E' },
-      { id: 'cloche', kind: 'personnage', vehicule: { id: CLOCHE }, pos: { x: 13, y: 10 }, facing: 'E', crewIds: ['plongeur'] },
+      { id: 'cloche', kind: 'personnage', vehicule: { id: CLOCHE }, pos: { x: 13, y: 10 }, facing: 'E', equipage: personnagesDeScene('plongeur') },
       { id: 'plongeur', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 13, y: 10 } },
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 28, y: 28 } },
     ],

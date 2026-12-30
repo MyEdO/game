@@ -1,4 +1,5 @@
 import type { Scene } from '../monde/scene';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import type { FireArc, AuthoredShipPoste } from '../../engine/types';
 import type { Dir8 } from '../../geometry/dir8';
 import { idDEntiteNeuf } from '../monde/idsDEntites';
@@ -26,9 +27,9 @@ function patchPoste0(scene: Scene, entityId: string, fn: (p: AuthoredShipPoste) 
   return ent ? editEntity(scene, entityId, { postes: ent.postes!.map((p, i) => (i === 0 ? fn(p) : p)) }, cat) : scene;
 }
 
-/** Affecte l'équipage du poste (ids d'entités, ORDRE = chef de pièce en tête → `crewIds[0]`). */
-export function setPosteCrew(scene: Scene, entityId: string, crewIds: string[], cat: Catalogue = catalogueDuProcessus()): Scene {
-  return patchPoste0(scene, entityId, (p) => ({ ...p, crewIds }), cat);
+/** Affecte l'équipage du poste (ORDRE = chef de pièce en tête). */
+export function setPosteCrew(scene: Scene, entityId: string, servants: ActeurDeScene[], cat: Catalogue = catalogueDuProcessus()): Scene {
+  return patchPoste0(scene, entityId, (p) => ({ ...p, servants }), cat);
 }
 
 /** Pose / retire l'arc de tir du créneau : `side` absent = tir OMNI (pivot libre) ; présent = arc relatif

@@ -1,24 +1,25 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { groupeVitrineDeScenario, idDuHerosDeScenario } from './_heros';
+import { groupeVitrineDeScenario } from './_heros';
 import { loadWeapon } from '../../engine/items/munitions';
 import type { AuthoredShipPoste, Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-// Ids STABLES des 2 canonniers (le Soldat + le Chasseur du groupe d'arène) qui SERVENT les pierriers.
-const GUNNERS = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')] as const;
+/** Les rangs des 2 canonniers du groupe d'arène, le Soldat et le Chasseur, qui SERVENT les pierriers. */
+const GUNNERS = [1, 4];
 
 /**
- * Un poste de PIERRIER (canon léger de pont, MDG 12) monté à tribord de la barge, servi par `chefId`,
+ * Un poste de PIERRIER (canon léger de pont, MDG 12) monté à tribord de la barge, servi par le héros au rang `chef`,
  * avec son STOCK DE MUNITIONS (l.410-424) : balles & poudre (Empaleuse/Perforante, Tir de zone 3) ET
  * petites munitions (Tir de zone 6) — le coffre appartient à la PIÈCE (sélecteur sur la fiche du navire),
  * plus à la besace du servant. La pièce appartient à la COQUE (source de vérité) ; au début du combat
  * `applyShipPostes` la sert au chef (`mannedPoste`) → l'attaque dédiée « Servir le pierrier ».
  */
-function pierrierPoste(chefId: string): AuthoredShipPoste {
-  return { engin: { id: 'pierrier' }, side: 'tribord', crewIds: [chefId], munitions: { 'balles-et-poudre-pierrier': 10, 'petites-munitions-et-poudre-pierrier': 6 }, selectedAmmo: { id: 'balles-et-poudre-pierrier' } };
+function pierrierPoste(chef: number): AuthoredShipPoste {
+  return { engin: { id: 'pierrier' }, side: 'tribord', servants: emplacementsDuGroupe(chef), munitions: { 'balles-et-poudre-pierrier': 10, 'petites-munitions-et-poudre-pierrier': 6 }, selectedAmmo: { id: 'balles-et-poudre-pierrier' } };
 }
 
 /**
@@ -28,9 +29,8 @@ function pierrierPoste(chefId: string): AuthoredShipPoste {
  */
 function makeNavalParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const party = groupeVitrineDeScenario(idNeuf);
-  for (const id of GUNNERS) {
-    const g = party.find((h) => h.id === id);
-    if (!g) continue;
+  for (const rang of GUNNERS) {
+    const g = party[rang - 1];
     // Valeur d'adaptation (#6968) : la Spé du servant, sans Augmentation. MDG 12 l.444
     if (!g.skills.some((k) => k.id === 'projectiles' && k.spec === 'poudre-noire'))
       g.skills = [...g.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
@@ -52,7 +52,7 @@ const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'] as const;
 //    porter le canon en inventaire ;
 //  - le NAVIRE ennemi (cogue, coque E45/B50) est un Combattant à PV : on le bombarde comme un ennemi ; un
 //    Coup Critique se résout sur les tables de NAVIRE (localisation par gréement → États Voie d'eau / En
-//    flammes) et son ÉQUIPAGE exposé (pirates, `crewIds`) encaisse les Éclats / un Critique « Équipage ».
+//    flammes) et son ÉQUIPAGE exposé (pirates) encaisse les Éclats / un Critique « Équipage ».
 // Valeurs d'adaptation (#6523) : la cogue à six cases d'eau de la barge, dans l'arc de sa bordée tribord (cap N) et à
 // portée de pierrier, hors de portée de mêlée ; l'équipage sur son pont principal.
 const construireScene = (cat: Catalogue): Scene => buildScene({
@@ -68,10 +68,10 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     'pirates restent exposés au feu et à l’abordage.' },
   entities: [
     // Amélioration d'INSTANCE « Blindage (fer) » (MDG 12 l.238) → +2 PA de coque.
-    { id: COGUE, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }], crewIds: [...EQUIPAGE] },
+    { id: COGUE, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 13, y: 6 }, label: 'Cogue pirate', upgrades: [{ id: 'blindage-fer' }], equipage: personnagesDeScene(...EQUIPAGE) },
     // Cap NORD : la cogue, plein EST, tombe dans l'arc de la bordée TRIBORD ; virer le cap l'en sort.
     { id: 'barge-du-groupe', kind: 'personnage', vehicule: { id: 'bateau-de-patrouille' }, pos: { x: 3, y: 6 }, facing: 'N', label: 'Barge des aventuriers',
-      crewIds: [...GUNNERS], postes: [pierrierPoste(GUNNERS[0]), pierrierPoste(GUNNERS[1])] },
+      equipage: emplacementsDuGroupe(...GUNNERS), postes: GUNNERS.map(pierrierPoste) },
     { id: 'pirate-1', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 13, y: 4 }, z: PONT, label: 'Pirate' },
     { id: 'pirate-2', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 13, y: 8 }, z: PONT, label: 'Pirate' },
     { id: 'jaego-roth', kind: 'personnage', creature: { id: 'jaego-roth' }, pos: { x: 15, y: 6 }, z: PONT },
@@ -99,7 +99,7 @@ export const scenario: TestScenario = {
     'Postes d’artillerie SERVIS : 2 héros servent les pierriers de leur barge (« Servir un ' +
     'poste », arc de bordée) au lieu de les porter en inventaire ; navire-Combattant à PV avec Amélioration ' +
     'd’instance « Blindage (fer) » (+2 PA de coque) ; Coup Critique → tables de NAVIRE (Voie d’eau / En flammes) ; ' +
-    'équipage lié (crewIds) → Éclats / critique « Équipage » sur de vrais marins ; le Tueur + le Sorcier abordent.',
+    'équipage lié → Éclats / critique « Équipage » sur de vrais marins ; le Tueur + le Sorcier abordent.',
   partyNote: 'Groupe d’arène ; le Soldat + le Chasseur servent les pierriers, le Tueur + le Sorcier abordent',
   construire: (idNeuf, cat) => ({ party: makeNavalParty(idNeuf, cat), scene: construireScene(cat) }),
   autoCombat: 'enc-naval',

@@ -458,7 +458,7 @@ const CREW_FORMATION_STEPS = [2, 6, 3, 5, 4] as const;
  */
 export function crewFormationSlots(
   hull: Pick<Combatant, 'pos' | 'footprint' | 'size'>,
-  poste: Pick<ShipPoste, 'side' | 'crewIds'>,
+  poste: Pick<ShipPoste, 'side'>,
   opts?: { heading?: Dir8 },
 ): Pt[] {
   if (!hull.pos) return [];

@@ -1,3 +1,4 @@
+import { emplacementsDuGroupe, personnagesDeScene } from '../monde/acteurDeScene';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -6,7 +7,7 @@ import { jouerLaFile } from '../critiqueDeNavire.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
-import { ficheDEntite } from '../../noyau/monde/sceneNpc';
+import { ficheExigeeDuPnjDeScene } from '../../noyau/monde/sceneNpc';
 import { applyCriticalToTarget } from '../combat/critique';
 import { firedAttackBlock } from '../combat/environnement';
 import { applyShipPostes } from '../../noyau/monde/shipPostes';
@@ -17,9 +18,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { idDuHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { BattleState } from '../../noyau/etat';
 import type { Combatant } from '../../engine/types';
-import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { poserLesNavires, provenanceDesNavires, pontsAuContact } from '../planDeNavire';
-import { sourceDeLaGraine } from '../rollSeam';
 import { bordeeEnCours } from '../equipageEnCombat.testkit';
 import { avanceEtapeCascade, jouerLInitiative } from '../cascade.testkit';
 
@@ -28,11 +27,7 @@ const CAT = catalogueDuBanc();
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Le résolveur de preset du narratif chargé sur le banc. */
-const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignNarratif)(id);
-
-/** Ids de PARTY pregen des 2 canonniers (Soldat + Chasseur) — chefs de pièce des pierriers de la barge amie.
- *  Couplage runtime `applyShipPostes` : ces ids ne changent PAS (ils réfèrent le groupe, pas la rencontre). */
+/** Les 2 canonniers du groupe, le Soldat et le Chasseur, chefs de pièce des pierriers de la barge amie. */
 const GUNNER_IDS: readonly string[] = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')];
 
 const scen = testScenarios.find((s) => s.id === 'combat-naval')!;
@@ -43,10 +38,10 @@ const BARGE = 'barge-du-groupe';
 const EQUIPAGE = ['pirate-1', 'pirate-2', 'jaego-roth'];
 
 /** Le roster des membres de la rencontre (la cogue, la barge du groupe, l'équipage de la cogue), par la fiche que
- *  `combat/ouverture.ts` spawne au démarrage (`ficheDEntite`). */
-function spawnRoster(): Combatant[] {
+ *  `combat/ouverture.ts` spawne au démarrage (`ficheExigeeDuPnjDeScene`). */
+function spawnRoster(party: Combatant[] = []): Combatant[] {
   const ids = [COGUE, BARGE, ...EQUIPAGE];
-  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheDEntite(e, presetPnjById, sourceDeLaGraine));
+  return scenConstruit.scene.entities.filter((e) => ids.includes(e.id)).map((e) => ficheExigeeDuPnjDeScene({ ...banc.getState(), scene: scenConstruit.scene, party }, e, null));
 }
 
 /** La Scène compilée par `buildScene(MapSpec)` : la mer, les deux navires posés par leurs ponts, l'équipage sur le pont
@@ -70,7 +65,7 @@ describe('Scène compilée par buildScene', () => {
       ...EQUIPAGE.map((id) => ({ entityId: { id } })),
     ]);
     const byId = (id: string) => scene.entities.find((e) => e.id === id)!;
-    expect(byId(COGUE).crewIds).toEqual(EQUIPAGE);
+    expect(byId(COGUE).equipage).toEqual(personnagesDeScene(...EQUIPAGE));
     expect(byId(COGUE).upgrades).toEqual([{ id: 'blindage-fer' }]);
   });
 
@@ -86,8 +81,8 @@ describe('Scène compilée par buildScene', () => {
     const barge = scene.entities.find((e) => e.id === BARGE)!;
     expect(barge.facing).toBe('N');
     expect(barge.postes!.map((p) => p.side)).toEqual(['tribord', 'tribord']);
-    expect(barge.postes!.map((p) => p.crewIds)).toEqual([[GUNNER_IDS[0]], [GUNNER_IDS[1]]]);
-    expect(barge.crewIds).toEqual(GUNNER_IDS);
+    expect(barge.postes!.map((p) => p.servants)).toEqual([emplacementsDuGroupe(1), emplacementsDuGroupe(4)]);
+    expect(barge.equipage).toEqual(emplacementsDuGroupe(1, 4));
   });
 
   it('au départ, la cogue n’est pas au contact de la barge (hors de portée de mêlée)', () => {
@@ -143,7 +138,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
 describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’inventaire)', () => {
   it('applyShipPostes pose le mannedPoste sur le Soldat + le Chasseur, et l’attaque « Servir » apparaît', () => {
     const party = scen.construire(idsDeTest, CAT).party;
-    const all = [...party, ...spawnRoster()];
+    const all = [...party, ...spawnRoster(party)];
     applyShipPostes(all); // comme combat/ouverture.ts au démarrage
     const gunners = party.filter((h) => h.mannedPoste);
     expect(gunners.length).toBe(2); // le Soldat (seed 101) + le Chasseur (seed 303)
@@ -160,13 +155,13 @@ describe('Artillerie jouable — 2 héros SERVENT un poste de pierrier (pas d’
 
   it('les 2 autres héros (Tueur + Sorcier) ne servent AUCUN poste — ils aborderont', () => {
     const party = scen.construire(idsDeTest, CAT).party;
-    applyShipPostes([...party, ...spawnRoster()]);
+    applyShipPostes([...party, ...spawnRoster(party)]);
     expect(party.filter((h) => !h.mannedPoste).length).toBe(2);
   });
 
   it('la bordée tribord PEUT TIRER sur la cogue (cap Nord = octant tribord + munition de siège + chargé)', () => {
     const party = scen.construire(idsDeTest, CAT).party;
-    const all = [...party, ...spawnRoster()];
+    const all = [...party, ...spawnRoster(party)];
     applyShipPostes(all);
     const gunner = party.find((h) => h.mannedPoste)!;
     gunner.pos = { x: 3, y: 6 }; // à bord de la barge

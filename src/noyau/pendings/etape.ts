@@ -120,7 +120,7 @@ export interface CascadeStepMeta {
     | EtapeDeVortex
     | EperonnageEnRoute
     | import('../recolte').EtatDeRecolte
-    | Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | import('../sites').VisiteDuSite
     | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
     | Extract<Effect, { type: 'engendrer' }>
     | import('../critiqueDeNavire').FileDeCritiques
@@ -450,9 +450,9 @@ export interface CascadeStepMeta {
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */
   chasse?: import('../recolte').Chasse;
-  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
-   *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
-  visite?: Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
+  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; ce que le site
+   *  en garde est à `sitesVisites` (`sites.ecrireLeSite`). Lustria 84 l.50 ; MyEdO/game#7129 */
+  visite?: import('../sites').VisiteDuSite;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
   contreSort?: readonly DeclarationDeContreSort[];

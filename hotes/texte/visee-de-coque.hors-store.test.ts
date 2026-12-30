@@ -1,5 +1,6 @@
 /** La visée d'une coque choisie par l'hôte texte (#7491) : la charrette du livre visée aux roues se renverse, ses occupants
  *  à terre ; un emplacement qu'elle n'a pas se refuse et rien ne s'écrit. EDOC 07 l.314, l.334-343 */
+import { personnagesDeScene } from '../../src/noyau/monde/acteurDeScene';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
 import { lireLeFichier, rejouer } from './partieTexte';
@@ -36,7 +37,7 @@ const SCENARIO: TestScenario = {
     scene: avecRencontres(arena({ id: 'cour', label: 'Cour', w: 20, h: 14, heroStart: { x: 3, y: 6 } }), [{
       id: 'enc',
       enemies: [
-        { vehicule: { id: 'charrette' }, pos: { x: 8, y: 6 }, label: 'Charrette', crewIds: [OCCUPANT] },
+        { vehicule: { id: 'charrette' }, pos: { x: 8, y: 6 }, label: 'Charrette', equipage: personnagesDeScene(OCCUPANT) },
         { creature: { id: 'humain' }, pos: { x: 15, y: 11 }, label: 'Charretier' },
       ],
     }]),

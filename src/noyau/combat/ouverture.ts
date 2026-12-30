@@ -382,9 +382,9 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
 function machinesEnBatterie({ get, cat, resolveTrapping }: OuvertureDuCombat, batteries: readonly Batterie[]): Combatant[] {
   return batteries.map(({ camp, facing, mise: { machine, pos, servants } }): Combatant => {
     const engin = garanti(machine.exemplaire.trappingId, machine.uid, 'fiche de la machine');
-    const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { crewIds: servants, facing }, cat), engin, 'emplacement de la machine');
+    const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { facing }, cat), engin, 'emplacement de la machine');
     const affut = ficheDEntite(emplacement, presetDuNarratif(get().campaignNarratif), sourceSansDe, resolveTrapping, cat);
-    return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), camp, pos };
+    return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, crewIds: [...servants], item: structuredClone(machine.exemplaire) })), camp, pos };
   });
 }
 

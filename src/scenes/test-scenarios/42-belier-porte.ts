@@ -1,15 +1,16 @@
-import { groupeDeScenario, idDuHerosDeScenario } from './_heros';
+import { groupeDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acteurDeScene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * BÉLIER — PORTE (ADE II 8 « Le théâtre de la guerre » l.233) : consommateur LIVE du modèle ENGIN DE
  * SIÈGE CREWÉ — le bélier n'est PAS une arme portée en solo : c'est un EMPLACEMENT (poste `ShipPoste`,
  * `Combatant.mannedPoste`/`postes`) servi par une ÉQUIPE (Qualité `equipe`, Indice 6), exactement comme les
- * autres machines de guerre. Le SOLDAT (héros, id STABLE `soldat-de-test`) est le CHEF de pièce (`crewIds[0]`,
+ * autres machines de guerre. Le SOLDAT (héros, id STABLE `soldat-de-test`) est le CHEF de pièce (`servants[0]`,
  * seul à tirer/manier) ; 5 servants PNJ (`brute`, IA) complètent l'Équipe de 6. `applyShipPostes`
  * sert le poste au chef au début du combat (aucune action « équiper » ni loadout) — le bélier SERVI est
  * assené contre une VRAIE porte (`porte-de-ville`, structure brèchable) : le jet d'attaque se résout sur la
@@ -29,10 +30,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * (`crewFormationSlots` en (px−1,py) pour un affût posé en (4,8)) — les 5 servants occupent les autres
  * cases de la formation, aucune sur la colonne des 3 autres héros ((3,9)/(3,10)/(3,11)) ni sur l'affût.
  */
-const RAM_CREW = [
-  idDuHerosDeScenario('soldat'), // chef de pièce (crewIds[0]) : un héros, seul à manier le bélier
-  'enemy-siege-belier-2', 'enemy-siege-belier-3', 'enemy-siege-belier-4', 'enemy-siege-belier-5', 'enemy-siege-belier-6', // 5 servants PNJ (Équipe 6, ADE II 8 l.233)
-];
+/** Le Soldat, chef de pièce, seul à manier le bélier, puis 5 servants PNJ. ADE II 8 l.233 */
+const RAM_CREW = [...emplacementsDuGroupe(1), ...personnagesDeScene(...[2, 3, 4, 5, 6].map((i) => `enemy-siege-belier-${i}`))];
 
 // Affût posé à (4,8), footprint 2×2 (`t.siegeFootprint`) couvrant les colonnes x=4..5 — la colonne x=5 EST
 // celle de la porte (5,4) : pousser plein Nord amène l'empreinte au contact DIRECT (dx=0), jamais en
@@ -44,7 +43,7 @@ const RAM_CREW = [
 const RAM_POS = { x: 4, y: 8 };
 const RAM_HEADING = 'N' as const;
 const HERO_COLUMN_X = 3; // heroStart=[4,8] → colonne du groupe (partyPos.x−1)
-const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, { crewIds: RAM_CREW }, { heading: RAM_HEADING })
+const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING })
   .filter((p) => p.x !== HERO_COLUMN_X); // écarte tout le flanc gauche (colonne des héros, dont le Soldat)
 
 function construireScene(cat: Catalogue): Scene {
@@ -75,10 +74,10 @@ function construireScene(cat: Catalogue): Scene {
           // orienté vers la porte (facing 'N'), servi par l'Équipe `RAM_CREW`.
           {
             engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, camp: 'groupe',
-            postes: [{ engin: { id: 'belier-ade2' }, crewIds: [...RAM_CREW] }],
+            postes: [{ engin: { id: 'belier-ade2' }, servants: RAM_CREW }],
           },
           // index 2-6 : les 5 servants PNJ (IA, agissent seuls) qui complètent l'Équipe (le 6e membre = le
-          // Soldat, crewIds[0] ci-dessus) — en FORMATION autour de l'affût (`crewFormationSlots`, jamais
+          // Soldat, servants[0] ci-dessus) — en FORMATION autour de l'affût (`crewFormationSlots`, jamais
           // éparpillés), aucun sur la colonne des 3 autres héros ni sur l'affût.
           { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
           { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },

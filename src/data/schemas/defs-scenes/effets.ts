@@ -80,6 +80,7 @@ import {
   acteurDeSceneSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  emplacementDuGroupeSchema,
   ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
   offreDeTaverneSchema,
@@ -121,8 +122,8 @@ export const pursuitPolicySchema = nommerChamps(z.strictObject({
   ecartM: z.number().optional(),
   arret: z.enum(['le-plus-lent', 'aucun']).optional(),
   /** LDB 15 l.94. */
-  prioritaires: z.array(z.string()).optional(),
-}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" , texte: { regime: "technique"} } });
+  prioritaires: z.array(emplacementDuGroupeSchema).optional(),
+}), { sacrifice: { label: "sacrifice"  }, ecartM: { label: "écart de Mouvement" }, arret: { label: "arrêt"  }, prioritaires: { label: "cibles prioritaires" } });
 /** ADE II 8. */
 const scenesDeBatailleSchema: z.ZodType<string[], string[]> = refs('sceneDeBataille');
 

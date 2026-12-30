@@ -102,7 +102,7 @@ const scene = (vehicule: string): Scene => ({
   type: 'scene', id: 's', label: 'Rencontre', metresPerTile: 4, dimensions: { w: 24, h: 24 }, ...reliefEtToitureDeTest(),
   layers: [{ z: 0, tiles: new Array(576).fill('eau') }],
   entities: [
-    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E', crewIds: [] },
+    { id: COQUE, kind: 'personnage', vehicule: { id: vehicule }, pos: { x: 6, y: 6 }, facing: 'E' },
     { id: 'gabier', kind: 'personnage', pos: { x: 22, y: 22 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 60, endurance: 30, agilite: 60, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},

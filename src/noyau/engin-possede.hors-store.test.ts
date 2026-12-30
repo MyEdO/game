@@ -1,5 +1,6 @@
 /** L'engin possédé et les pièces du navire de campagne : un exemplaire que le combat prend et rend, joué par les gestes du
  *  noyau. DPG 34 l.383, l.431, l.437 ; MDG 13 l.763 ; LDB 62 l.135 ; MyEdO/game#7464 */
+import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { resolveRanged } from '../engine/combat';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
@@ -213,12 +214,11 @@ describe('l’engin possédé', () => {
 });
 
 describe('les pièces du navire de campagne', () => {
-  const CHEFS = ['tueur-de-test', 'soldat-de-test', 'chasseur-de-test'];
   /** Le navire du groupe, armé de deux canons et d'un pierrier, sous l'id de scène `coque`, devant un navire et son pirate. */
   const navale = (coque: string, postes = ['canon-moyen', 'canon-moyen', 'pierrier']): Scene => ({
     ...buildScene({ id: `mer-${coque}`, label: 'Bataille navale', size: [30, 24], terrain: 'eau', ambientLight: 'jour', heroStart: [2, 2] }),
     entities: [
-      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, crewIds: [CHEFS[i]], ...(id === 'pierrier' ? { munitions: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
+      { id: coque, kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 7, y: 9 }, postes: postes.map((id, i) => ({ engin: { id }, servants: emplacementsDuGroupe(i + 1), ...(id === 'pierrier' ? { munitions: { 'balles-et-poudre-pierrier': 5 } } : {}) })) },
       { id: 'ennemie', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 9 } },
       { id: 'pirate', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 20, y: 10 } },
     ],

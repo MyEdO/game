@@ -78,7 +78,7 @@ import type { NarratifBlock, OuvertureBlock } from '../data/schemas/defs-scenes/
 import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
-import type { EtatDuSite } from './sites';
+import type { SiteConnu, SiteOuvert } from './sites';
 import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { HommeDuLieu, PosteDuLieu } from '../engine/effectifs';
 
@@ -798,6 +798,12 @@ export interface Compagnie {
    *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
    *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
+  /** Absent : aucun billet en main. Le billet payé dont il reste des tronçons, consommé au départ de chacun, sans débit
+   *  (`prendreLePassage`, `noyau/billetFlow.ts`). EDO 01 l.142 ; MyEdO/game#6406 */
+  readonly billet?: import('./billetFlow').BilletEnMain;
+  /** Absent : aucun billet marchandé. L'issue du Marchandage de chaque billet, par `cleDeBillet` : un Test par billet.
+   *  EDO 01 l.142 ; MyEdO/game#6406 */
+  readonly marchandagesDeBillet?: Readonly<Record<string, import('../engine/bargain').BargainOutcome>>;
   /** Absente : celle d'une partie neuve, et toujours sur la compagnie du groupe, dont la mémoire est celle de la partie. Reprise
    *  à sa sortie du groupe comme ses drapeaux (`flags`). MyEdO/game#5325 */
   readonly memoire?: MemoireDeCompagnie;
@@ -946,10 +952,11 @@ export interface EtatDeJeu {
   /** Le tour de campagne en cours (`noyau/tourDeCampagne/etat.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
-  /** Le site où se tient le groupe (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
-  site: EtatDuSite | null;
-  /** Les sites quittés, par lieu, avec leur rangée découverte et leurs fouilles épuisées. Lustria 84 l.9-11, l.44 */
-  sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, EtatDuSite>;
+  /** Le site ouvert du groupe et sa visite (`entrerAuSite`, `quitterLeSite`) ; null hors de tout site. Lustria 84 l.9 */
+  site: SiteOuvert | null;
+  /** Les sites visités, ouverts ou quittés, par lieu, avec leur rangée découverte et leurs fouilles épuisées (`ecrireLeSite`).
+   *  Lustria 84 l.9-11, l.44 ; MyEdO/game#7203 */
+  sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, SiteConnu>;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: SceneDeLaPartie | null;
@@ -1367,10 +1374,6 @@ export interface EtatDeJeu {
   enSceneDepuis: number | null;
   /** Voyage en cours/interrompu (progression km — « Reprendre le voyage » après une embuscade). */
   travelPlan: import('./travelFlow').TravelPlan | null;
-  /** Billet payé dont il reste des tronçons (EDO 01 l.142) — consommé au départ de chacun, sans débit. */
-  billetEnMain: import('./billetFlow').BilletEnMain | null;
-  /** Issue du Marchandage de chaque billet, par `cleDeBillet` — un Test par billet (EDO 01 l.142). */
-  marchandagesDeBillet: Record<string, import('../engine/bargain').BargainOutcome>;
   /** Récapitulatif du dernier segment de voyage (audit M4) — modale à l'arrivée/interruption. */
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
@@ -1471,8 +1474,6 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,
-    billetEnMain: null,
-    marchandagesDeBillet: {},
     travelRecap: null,
     party: [],
     participantsDeCampagne: [],
