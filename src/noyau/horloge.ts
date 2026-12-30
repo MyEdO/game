@@ -17,7 +17,14 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import {
+  daterLesPosesSansHeure,
+  garderPourLeBilan,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+} from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
@@ -70,6 +77,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      daterLesPosesSansHeure(get, set);
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);

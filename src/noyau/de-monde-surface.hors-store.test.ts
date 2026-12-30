@@ -523,7 +523,7 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
     return { tableId, def, faces: def.die.sides, mods: decalages ? Object.values(decalages.saison) : [0], degre: (total: number) => degreTire(total, id, axe, get().catalogue) };
   }));
 
-  it('Météo : chaque table du ciel couvre son dé d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14 ; EDOC 054 l.51 ; MDG 63 l.11)', () => {
+  it('Météo : chaque table du ciel couvre son dé d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14, EDOC 054 l.51 ; MDG 63 l.11)', () => {
     for (const { tableId, def } of tablesDuCiel()) {
       expect(def.rows[0].min, tableId).toBe(1);
       expect(def.rows[def.rows.length - 1].max, `${tableId} : la dernière rangée lit au-delà de la dernière face`).toBe(Number.POSITIVE_INFINITY);

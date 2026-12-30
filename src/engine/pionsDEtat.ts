@@ -1,5 +1,6 @@
 /** Les pions d’un État : lecture, gravité et réactions. */
 import { NARRATIVE_MARKERS } from './marqueursNarratifs';
+import type { PionLie } from './dureeDesEtats';
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, ActiveEffect, ConditionInstance, type ConditionLocks, type Difficulty, type ConditionId, type EffectSource, type Entrave } from './types';
 import { flowLitLaCondition } from './marcheDuFlux';
@@ -217,5 +218,3 @@ export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, '
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
 };
-
-export type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];

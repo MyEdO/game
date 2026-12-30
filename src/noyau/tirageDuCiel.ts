@@ -1,7 +1,7 @@
 /**
  * LE TIRAGE DU CIEL (#6655), à terre comme en mer : chaque table de `weather.json › saisons[]` jette un dé par axe qu'elle
  * tire, la rangée portant l'id du degré ; la route choisit la table (`saisonDeLaRoute`) et son décalage
- * (`decalageDuCielDeLaRoute`), borné à elle (MyEdO/game#5490). EDOC 052 l.5-21 ; EDOC 054 l.51 ; MDG 63 l.5-23
+ * (`decalageDuCielDeLaRoute`), borné à elle (MyEdO/game#5490). EDOC 052 l.5-21, EDOC 054 l.51 ; MDG 63 l.5-23
  */
 import { axesTires, deDuCiel, degreDuCiel, rangeesDuCiel, type Ciel } from '../engine/ciel';
 import type { SaisonDeMeteo } from '../engine/travelStages';
@@ -30,7 +30,7 @@ export const tablesDuCiel = memoParIdentite((cat: Catalogue) => new Map<string, 
 ));
 
 /** Le jet de l'axe `axe` pour les `voyageurs` de la route `route`, à la table `saison` de cette route, `enPlus` ajouté à ses
- *  décalages. EDOC 052 l.17-21 ; EDOC 054 l.51 ; MDG 63 l.5-7 */
+ *  décalages. EDOC 052 l.17-21, EDOC 054 l.51 ; MDG 63 l.5-7 */
 export function jetDuCiel(s: JeuDuNoyau, route: string, voyageurs: VoyageursDuTrajet, axe: AxeDuCiel, enPlus = 0, saison: SaisonDeMeteo = saisonDeLaRoute(s, route, s.catalogue)): TableSpec['table'] {
   const mod = decalageDuCielDeLaRoute(s, route, saison, axe, s.catalogue) + decalageDeMeteoDesVoyageurs(s, voyageurs) + enPlus;
   return { tableId: tableDeLAxe(axe, saison.id), ...(mod ? { mod, clamp: 'plage' } : {}) };

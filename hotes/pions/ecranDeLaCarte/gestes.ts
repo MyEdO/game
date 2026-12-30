@@ -155,6 +155,8 @@ export function brancherLaCarte(s: CarteOuverte, vie: AbortSignal): void {
   fond.addEventListener('dblclick', (e) => zoomer(s, 1, sousLePointeur(s, e.clientX, e.clientY)));
   fond.addEventListener('keydown', (e) => presserUneTouche(s, e));
   addEventListener('resize', () => {
+    // Retirée, la carte laisse son échelle à l'écran qui la remplace.
+    if (!racine.isConnected) return;
     filtrer(s);
     ajusterLaScene(720);
     if (Math.abs(echelleDuFond(s) - s.echelle) > 0.02) poserLaCarte(s);

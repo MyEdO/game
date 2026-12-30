@@ -37,7 +37,8 @@ import { herosPlaces, reserveSoumiseALEntretien } from '../compagnies';
 import { fichesGardees } from '../monde/sceneNpc';
 import { coquesHorsBataille } from '../clockHooks';
 import { persistHullWounds } from '../voyageEnMer/coque';
-import { differerReveilDuDormeur, echoirPionsLies, pionLieEchu } from '../../engine/poseDesEtats';
+import { daterLesDurees, differerReveilDuDormeur, echoirPionsLies } from '../../engine/poseDesEtats';
+import { pionLieEchu } from '../../engine/dureeDesEtats';
 import {
   echoirLesEffets,
   echuAHorloge,
@@ -91,6 +92,12 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
   });
   ecrireLesLignes(get, expiredLog);
   return expiredLog;
+}
+
+/** Date à l'heure courante, avant qu'elle avance, les durées d'horloge que les porteurs ont reçues sans elle (`daterLesDurees`). */
+export function daterLesPosesSansHeure(get: Get, set: Set): void {
+  const { gameTime } = get();
+  surLesPorteursDHorloge(get, set, (h) => daterLesDurees(h, gameTime));
 }
 
 /** Ajoute à l'âge de chaque porteur vivant les Nouvel An passés depuis la minute `depuis` (règle

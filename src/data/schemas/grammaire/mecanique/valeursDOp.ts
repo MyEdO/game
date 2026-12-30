@@ -22,8 +22,9 @@ import { marquerProduit } from '../interne/produits';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
-import { messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
+import { aUneHorloge, messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
+import { estOpQuiForge } from '../../../../engine/famillesDOps';
 import { NARRATIVE_MARKERS } from '../../../../engine/marqueursNarratifs';
 import { opsRetenues } from '../../../../engine/flowCore';
 import type { lireLesCiblesPsy } from '../reference';
@@ -190,6 +191,16 @@ export const refusDuDRPerduAuRound = <C extends string>(champ: C, relaieLOption 
 export function refuserLesDes(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
   (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
     if (opDemandeUnDe(o)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » à dé : elle se joue ici sans ouvrir de dé à la porte.` });
+  });
+}
+
+/** Refuse sous `champ`, liste que la sortie d'un État joue hors de toute op, ce qu'elle ne peut tenir : un dé (`refuserLesDes`), un
+ *  objet à forger (`estOpQuiForge`), une durée d'horloge que la pose d'un pion ne porte pas (`daterLesDurees`). #5101 */
+export function refuserHorsDUneSortie(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
+  refuserLesDes(ops, ctx, champ);
+  (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
+    for (const { op } of opsRetenues(o, estOpQuiForge)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${String(op)} » : la sortie d’un État ne crée aucun objet.` });
+    if (aUneHorloge(o as Parameters<typeof aUneHorloge>[0]) && (o.op !== 'condition' || o.carried || o.jusquALAube)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » : à la sortie d’un État, seule la pose d’un État dure un temps d’horloge, en minutes ou en heures, sans être portée par un effet.` });
   });
 }
 

@@ -11,13 +11,19 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import { poserLEtat, releaseConditionLocks, retirerLEtat } from '../engine/poseDesEtats';
+import { daterLesDurees, poserLEtat, releaseConditionLocks, retirerLEtat } from '../engine/poseDesEtats';
 import { stacks } from '../engine/pionsDEtat';
-import { tickDurations, removeActiveEffects, purgerLesEtats, projeterLesEtats } from '../engine/conditions';
+import {
+  tickDurations,
+  removeActiveEffects,
+  purgerLesEtats,
+  projeterLesEtats,
+} from '../engine/conditions';
 import { applyHealWounds } from '../engine/healing';
 import { applyOps } from '../engine/ops';
 import { carryOverState } from '../engine/persistence';
 import { purgeClockEffects } from './entretien/horloge';
+import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import type { Applique } from '../engine/faits';
 import type { Combatant, ConditionInstance } from '../engine/types';
 
@@ -33,6 +39,7 @@ const ligneDePose = (c: Combatant, id: string) => ligneDEtat(c, id, 1);
 
 declarerLesSorties({
   brise: [{ op: 'condition', id: { id: 'aveugle' } }],
+  assourdi: [{ op: 'condition', id: { id: 'extenue' }, value: 3, durationMinutes: 5 }],
   empoisonne: [{ op: 'condition', id: { id: 'assourdi' } }],
   hemorragique: [{ op: 'condition', id: { id: 'surpris' } }],
   inconscient: [{ op: 'condition', id: { id: 'a-terre' } }, { op: 'condition', id: { id: 'extenue' } }],
@@ -92,6 +99,46 @@ describe('retirerLEtat : son fait, puis la sortie au DERNIER pion', () => {
     const lignes = applyOps(c, [{ op: 'removeCondition', id: { id: 'empoisonne' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest });
     expect(portes(c)).toEqual({ assourdi: 1 });
     expect(lignes[lignes.length - 1]).toEqual(ligneDePose(c, 'assourdi'));
+  });
+});
+
+/** Les Exténués que chaque minute laisse à la seule fiche du groupe, l'horloge avancée d'elle à elle depuis midi. */
+const extenuesApres = (minutes: readonly number[]): number[] => {
+  let vecues = 0;
+  return minutes.map((m) => { banc.getState().avancerLHorloge(m - vecues); vecues = m; return stacks(banc.getState().party[0], 'extenue'); });
+};
+const ouvrirSur = (h: Combatant, gameTime = 12 * 60): void => { banc.setState({ party: [h], gameTime, lastUpkeepDay: 0, lastNightDay: 0 }); };
+
+describe('ce que l’op de sortie déclare vaut sans l’heure du retrait (#5101)', () => {
+  it('sa quantité et sa durée, que la prochaine avance d’horloge date', () => {
+    const c = porteur([{ id: 'assourdi', value: 1 }]);
+    expect(retirerLEtat(c, 'assourdi', 1, catalogueDuProcessus())).toEqual([ligneDEtat(c, 'assourdi', -1), expect.objectContaining({ fait: expect.objectContaining({ id: 'extenue', valeur: 3, duree: { minutes: 5 } }) })]);
+    ouvrirSur(c);
+    expect(extenuesApres([4, 5])).toEqual([3, 0]);
+  });
+
+  it('dans les Rounds d’un pas hors combat, elle se compte du Round où l’État sort, et finit avant le terme du pas', () => {
+    const c = porteur([{ id: 'assourdi', value: 1, roundsLeft: 2 }]);
+    c.activeEffects = [{ label: 'Témoin', bonus: 0, duration: { scale: 'rounds', left: 59 } }];
+    const extenue = (minutes: number): ConditionInstance | undefined => {
+      const h = structuredClone(c);
+      ouvrirSur(h, 1000);
+      jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, minutes, 1000 + minutes);
+      return banc.getState().party[0].conditions.find((x) => x.id === 'extenue');
+    };
+    expect(extenue(6)?.pionsLies?.map((p) => p.jusquA)).toEqual([1007, 1007, 1007]);
+    expect(extenue(7)).toBeUndefined();
+  });
+
+  it('une pose non cumulable garde la plus longue de ses durées, datée ou non', () => {
+    const c = porteur([]);
+    const poser = (minutes: number, depuis?: number) => poserLEtat(c, 'inconscient', 1, catalogueDuProcessus(), { auteur: null, duree: { minutes, ...(depuis !== undefined && { depuis }) } });
+    poser(20);
+    poser(10);
+    poser(15, 100);
+    expect(daterLesDurees(c, 100)).toBe(true);
+    expect(c.conditions).toEqual([expect.objectContaining({ id: 'inconscient', untilTime: 120 })]);
+    expect(daterLesDurees(c, 200)).toBe(false);
   });
 });
 

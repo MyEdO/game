@@ -605,7 +605,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(souffle('navire')).toBeUndefined();
   });
 
-  it('la table de météo de la mer (MDG 63 l.3-22) projette son tirage, axe par axe, et ses décalages, dans la catégorie des saisons', () => {
+  it('la table de météo de la mer (MDG 63 l.3-23) projette son tirage, axe par axe, et ses décalages, dans la catégorie des saisons', () => {
     const fiche = garanti(categoryByKey('weather')!.items.find((i) => i.id === 'mer-des-griffes'), 'mer-des-griffes', 'table de météo');
     const rangees = (titre: string) => garanti(fiche.sections?.find((s) => s.title === titre), titre, 'section').rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r));
     expect(rangees(t('codex.fiche.tirageDuJour'))[0]).toEqual(['1', 'Aucune · Caniculaire · Dégagé · Calme plat']);

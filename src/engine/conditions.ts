@@ -103,6 +103,7 @@ import {
 } from './poseDesEtats';
 import { etatNonCumulable, exigerUnEtatCompte, inscriptible, onWoundsLost, pionsPortes, type PorteurDEtats } from './pionsDEtat';
 import { COND } from './etatsNommes';
+import { aUneDuree } from './dureeDesEtats';
 
 /** Tous les Points de Blessure de `c` au-delà de `reste` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
  *  LDB 18 l.44, l.46 ; LRCC 23 l.301 */
@@ -312,11 +313,11 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   return sortie;
 }
 
-/** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
+/** `c` dort : son Inconscient porte une durée (`aUneDuree`) et il a des Blessures. Lu par le réveil à
  *  l'attaque. LDB 47 l.267 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
+  return !!inc && aUneDuree(inc) && c.wounds.current > 0;
 }
 export { passivePartLine };
 

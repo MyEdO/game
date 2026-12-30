@@ -1,6 +1,7 @@
 /** Le banc du véhicule attelé : la voiture, ses bêtes, son conducteur. */
 import { beforeEach, expect } from 'vitest';
 import { poserLEtat } from '../engine/poseDesEtats';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -12,6 +13,46 @@ import type { SceneEntity } from './monde/scene';
 
 export const SOURCE = { book: 'LDB', page: 0 };
 export const geste = (id: string, label: string, effects: object[]) => ({ id, type: 'maneuvers', label, kind: 'technique', activation: 'free', coutEnAvantage: 0, movement: 'entier', ciblage: 'soi', effects, rendu: null, source: SOURCE });
+
+const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
+const ops = (...liste: object[]) => [{ trigger: 'onHit', on: 'soi', flow: feuille(...liste) }];
+
+/** Pose, pour les tests du bloc qui l'appelle, les manœuvres, traits, États, stations et véhicules de fixture. */
+function poserLesFixtures(): void {
+  poserLeDataset('maneuvers', (l) => [...l,
+    geste('ruee-de-test', 'Ruée', ops({ op: 'avancerLaCoque' })),
+    geste('elan-de-test', 'Élan', ops({ op: 'avancerLaCoque' }, { op: 'condition', id: { id: 'aveugle' } }, { op: 'conduire', allure: 'accelerer' }, { op: 'condition', id: { id: 'assourdi' } })),
+    geste('caprice-de-test', 'Caprice', ops({ op: 'subirUnProbleme', tirage: true })),
+    geste('bride-de-test', 'Bride', ops({ op: 'conduire', arret: true })),
+    geste('embardee-de-test', 'Embardée', [{ trigger: 'onHit', on: 'soi', flow: { kind: 'sequence', etapes: [
+      { kind: 'test', test: { skill: { id: 'conduite-d-attelage' }, difficulty: 'accessible', contexte: 'conduite' }, reussite: { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 }, alors: feuille({ op: 'conduire', ecart: true }), sinon: feuille() }, echec: feuille() },
+      feuille({ op: 'avancerLaCoque' }),
+    ] } }]),
+    ...['incontrolable', 'endommage', 'casse'].map((id) => geste(`${id}-de-test`, `Fixture ${id}`, ops({ op: 'subirUnProbleme', id: { id } }))),
+    { ...geste('frolement-de-test', 'Frôlement', [{ trigger: 'onHit', on: 'victime', flow: { kind: 'sequence', etapes: [
+      feuille({ op: 'avancerLaCoque', vers: 'contact' }), feuille({ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }), feuille({ op: 'avancerLaCoque', reste: true }),
+    ] } }]), ciblage: 'surLaRoute', activation: 'action' },
+  ] as never);
+  poserLeDataset('traits', (l) => [...l, { id: 'sort-de-test', type: 'traits', label: 'Mauvais sort', grantsManeuvers: ['incontrolable', 'endommage', 'casse'].map((id) => ({ id: `${id}-de-test` })), source: SOURCE },
+    { id: 'menage-de-test', type: 'traits', label: 'Menage', grantsManeuvers: [{ id: 'ruee-de-test' }, { id: 'elan-de-test' }, { id: 'bride-de-test' }, { id: 'embardee-de-test' }, { id: 'frolement-de-test' }, { id: 'caprice-de-test' }], source: SOURCE,
+      effects: [{ trigger: 'onVehiculeBrise', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'patinage-de-test' } }] } } }] },
+    { id: 'bete-de-joug-de-test', type: 'traits', label: 'Bête de joug', source: SOURCE, effects: [{ trigger: 'onSlain', on: { station: { id: 'nacelle-de-test' }, enMarche: true }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] }] as never);
+  poserLeDataset('etats', (l) => [...l, { id: 'patine-de-test', type: 'etats', label: 'Patine', source: SOURCE, nonCumulable: true, aLEcheance: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'subirUnProbleme', id: { id: 'glissade-de-test' } }] } } }] as never);
+  poserLeDataset('problemesVehicule', (l) => [...l,
+    { id: 'patinage-de-test', label: 'Patinage', source: SOURCE, vehicleOps: [{ op: 'condition', id: { id: 'patine-de-test' }, durationRounds: 1 }] },
+    { id: 'glissade-de-test', label: 'Glissade', source: SOURCE, victimes: [{ crewTarget: { stations: ['nacelle-de-test'] }, ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }] }] as never);
+  poserLeDataset('stations', (l) => [...l,
+    { id: 'nacelle-de-test', type: 'stations', label: 'Nacelle', desc: 'Fixture.', source: SOURCE, passive: [{ op: 'grantTrait', trait: { id: 'menage-de-test' } }] },
+    { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE },
+    { id: 'joug-de-test', type: 'stations', label: 'Joug', desc: 'Fixture.', source: SOURCE, posee: true, passive: [{ op: 'grantTrait', trait: { id: 'bete-de-joug-de-test' } }] },
+  ] as never);
+  poserLeDataset('propulsions', (l) => [...l, { ...l.find((p) => p.id === 'attelage')!, id: 'joug-de-test', label: 'Joug', station: { id: 'joug-de-test' } }] as never);
+  poserLeDataset('vehicles', (l) => [...l, {
+    ...l.find((v) => v.id === 'charrette')!, id: 'traineau-de-test', label: 'Traîneau', manoeuvre: undefined,
+    propulsions: [{ propulsion: { id: 'joug-de-test' }, betes: { min: 1, max: 1 } }], stations: [{ station: { id: 'nacelle-de-test' } }, { station: { id: 'joug-de-test' } }],
+  }, ...((v) => [{ ...v, id: 'patache-de-test', label: 'Patache' }, { ...v, id: 'coche-de-test', label: 'Coche', choc: undefined }, { ...v, id: 'tombereau-de-test', label: 'Tombereau', choc: 7 }, { ...v, id: 'carriole-de-test', label: 'Carriole', choc: l.find((x) => x.id === 'charrette')!.choc }]
+    .map((x) => ({ ...x, stations: [...v.stations!, { station: { id: 'banc-de-test' } }] })))(l.find((v) => v.id === 'diligence')!)] as never);
+}
 
 export let banc: Banc;
 export const g = () => banc.getState();
@@ -84,5 +125,6 @@ export const allure = (): number => lu('char').conduite?.allure ?? 0;
 
 /** Le banc des essais, remonté avant chacun. */
 export function poserLeBanc(): void {
+  poserLesFixtures();
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 }

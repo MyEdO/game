@@ -43,6 +43,7 @@ import { chargeDuNavireDeCampagne } from './carriers';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { hasCondition } from '../engine/conditions';
 import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { aUneDuree } from '../engine/dureeDesEtats';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -235,7 +236,7 @@ function ouvrirLaJournee(get: Get, set: Set, route: MapRoute, apres?: 'secours' 
   const coque = garanti(travelPlan?.vehicle, VENT_DU_FLEUVE, 'bateau de la descente');
   const secours = (id: string, meta: CascadeStepMeta) => coutureStep({ id, kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: coque.id, ...meta } });
   const suite = (jouee: 'secours' | 'reparation') => coutureStep({ id: `fleuve-journee-${jouee}`, kind: VENT_DU_FLEUVE, icon: 'nautique/vent', label: t('fleuve.titreDeLaJournee'), meta: { apres: jouee } });
-  if (!apres && coque.conditions.some(({ id, roundsLeft, untilTime }) => roundsLeft !== undefined || untilTime !== undefined || entreeDe('etats', id, catalogue)?.recover)) {
+  if (!apres && coque.conditions.some((etat) => aUneDuree(etat) || entreeDe('etats', etat.id, catalogue)?.recover)) {
     return [secours('fleuve-equipage-d-urgence', { urgence: true }), suite('secours')];
   }
   const reparation = apres === 'reparation' ? undefined : reparationDeCommande(get);
@@ -295,7 +296,7 @@ function etapeDeBarre(
   const { catalogue, travelPlan, worldMap } = get();
   const coque = garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente');
   const navPenalty = worldMap?.routes.find((r) => r.id === travelPlan?.routeId)?.navPenalty;
-  const desEaux: ModLine[] = navPenalty ? [{ label: t('fleuve.modificateurDesEaux'), value: navPenalty, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } }] : [];
+  const desEaux: ModLine[] = navPenalty ? [{ label: t('fleuve.modificateurDesEaux'), value: navPenalty, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'river-navigation' } }] : [];
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
   const deLaCale = surchargeDuBateau(get);
@@ -314,7 +315,7 @@ export function competencesDuPilote(vehicleId: string | undefined, upgrades: Nav
 function etatsAReparer(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
   const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
-  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover 
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && !aUneDuree(etat) && !entreeDe('etats', etat.id, cat)?.recover 
     && (avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque || malusDeBarreDesEtats({ conditions: [etat] }, cat).length > 0)).map(({ id }) => id);
 }
 

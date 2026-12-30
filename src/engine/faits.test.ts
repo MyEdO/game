@@ -38,8 +38,9 @@ const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }
 const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}, rng = desDuTest): Applique => opsAuxDes(c, ops, ctx(x), rng);
 const sur = { cible: 'h', camp: 'groupe' } as const;
 
-/** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait. */
-interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: { libelle: string } }
+/** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait ; `sorti` : l'État
+ *  dont la sortie joue le dernier fait, que sa ligne nomme. */
+interface Cas { nom: string; jouer: () => Applique; faits: FaitApplique[]; source?: { libelle: string }; sorti?: string }
 
 const CORPUS: Cas[] = [
   { nom: 'Blessures d’un coup d’arme', jouer: () => appliquer([{ op: 'wounds', amount: 12, weaponHit: true }], heros(), { weapon: EPEE, location: 'corps' }),
@@ -64,7 +65,7 @@ const CORPUS: Cas[] = [
     const c = heros();
     poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null, pose: { ...{ unlockBy: 'medicalAid' } } });
     return appliquer([{ op: 'heal', amount: 1 }], c);
-  }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
+  }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }], sorti: COND.hemorragique },
   { nom: 'gain d’Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 2 }]),
     faits: [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }] },
   { nom: 'gain d’un Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 1 }]),
@@ -107,7 +108,7 @@ const CORPUS: Cas[] = [
     c.activeEffects = [{ label: 'Forme', effectId: 'forme', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'condition', id: { id: COND.sonne }, value: 1 }] }];
     syncDerivedConditions(c);
     return appliquer([{ op: 'endTransform', tag: 'forme' }], c);
-  }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
+  }, faits: [{ genre: 'effet', ...sur, op: { op: 'endTransform', tag: 'forme' }, valeur: 1 }, { genre: 'etat', ...sur, id: COND.sonne, valeur: -1, porte: {} }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }], sorti: COND.sonne },
   { nom: 'tout l’État retiré', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, all: true }], c); },
     faits: [{ genre: 'etat', ...sur, id: COND.extenue, valeur: -3, tous: true }] },
   { nom: 'pions d’État retirés', jouer: () => { const c = heros(); poserLEtat(c, COND.extenue, 3, catalogueDuProcessus()); return appliquer([{ op: 'removeCondition', id: { id: COND.extenue }, value: 2 }], c); },
@@ -204,10 +205,10 @@ describe('applyOps rend ses faits en entrées', () => {
     expect(c.items).toEqual([]);
   });
 
-  it('chaque fait est une entrée nommée par sa cible, avec le libellé de son lot', () => {
+  it('chaque fait est une entrée nommée par sa cible, avec le libellé de son lot, ou l’État sorti qui le laisse', () => {
     for (const cas of CORPUS) {
       const faits = cas.jouer().filter((e) => e.sorte === 'fait');
-      expect(faits.map((e) => [e.nom, e.source]), cas.nom).toEqual(faits.map(() => ['Cobaye', cas.source]));
+      expect(faits.map((e) => [e.nom, e.source]), cas.nom).toEqual(faits.map((_, i) => ['Cobaye', cas.sorti && i === faits.length - 1 ? { entite: { kind: 'etat', id: cas.sorti } } : cas.source]));
     }
   });
 

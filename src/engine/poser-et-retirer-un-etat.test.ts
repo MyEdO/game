@@ -44,6 +44,8 @@ const NOM = 'Combattant de test';
 const SRC = { category: 'spells', id: 'sort-x' } as const;
 const fait = (f: object, source?: object) => ({ sorte: 'fait', fait: { cible: 'p', camp: 'neutre', ...f }, nom: NOM, ...(source ? { source } : {}) });
 const etatDe = (id: string, valeur: number, x: object = {}, source?: object) => fait({ genre: 'etat', id, valeur, ...x }, source);
+/** La source d'un fait que joue la sortie de l'État `id`. */
+const suiteDe = (id: string) => ({ entite: { kind: 'etat', id } });
 const avantage = (valeur: number, source?: object) => fait({ genre: 'avantage', unite: 'avantage', valeur, total: 0 }, source);
 
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}, elan = 0): Combatant => {
@@ -111,7 +113,7 @@ describe('la porte du retrait dit son fait, `tous` lu au résultat, puis ses sui
   });
 
   it('le retrait dit son fait avant la pose de sortie', () => {
-    expect(retirerLEtat(porteur({ conditions: [{ id: 'brise', value: 1 }] }), 'brise', 1, LDB)).toEqual([etatDe('brise', -1), etatDe('extenue', 1)]);
+    expect(retirerLEtat(porteur({ conditions: [{ id: 'brise', value: 1 }] }), 'brise', 1, LDB)).toEqual([etatDe('brise', -1), etatDe('extenue', 1, {}, suiteDe('brise'))]);
   });
 
   it('un Inconscient verrouillé par l’Hémorragique ne se retire pas et ne dit rien (LDB 16 l.105)', () => {
@@ -124,7 +126,7 @@ describe('la porte du retrait dit son fait, `tous` lu au résultat, puis ses sui
   it('l’op `removeCondition` `all` sur 2 Sonné : le fait `tous` à la source du lot, puis la suite', () => {
     const c = porteur({ conditions: [{ id: 'sonne', value: 2 }] });
     expect(applyOps(c, [{ op: 'removeCondition', id: { id: 'sonne' }, all: true }], { ...CTX, label: 'Lot' }))
-      .toEqual([etatDe('sonne', -2, { tous: true }, { libelle: 'Lot' }), etatDe('extenue', 1)]);
+      .toEqual([etatDe('sonne', -2, { tous: true }, { libelle: 'Lot' }), etatDe('extenue', 1, {}, suiteDe('sonne'))]);
   });
 
   it('le retrait d’un effet porteur verse au recueil la chute de l’État qu’il portait (#1695)', () => {
@@ -132,7 +134,7 @@ describe('la porte du retrait dit son fait, `tous` lu au résultat, puis ses sui
     syncDerivedConditions(c, LDB);
     const recueil: Applique = [];
     removeActiveEffects(c, () => true, recueil, LDB);
-    expect(recueil).toEqual([etatDe('sonne', -1, { porte: { src: SRC } }), etatDe('extenue', 1)]);
+    expect(recueil).toEqual([etatDe('sonne', -1, { porte: { src: SRC } }), etatDe('extenue', 1, {}, suiteDe('sonne'))]);
     const sansRecueil = porteur({ activeEffects: [effetPorteur('sonne')] });
     syncDerivedConditions(sansRecueil, LDB);
     // @ts-expect-error le recueil est requis : la sortie d'un État porté a toujours où se dire
@@ -144,6 +146,6 @@ describe('la fin de rencontre dit chaque État purgé, sans l’élan d’une co
   it('Sonné 1 à 2 Avantages : la purge, puis sa suite', () => {
     const a: Applique = [];
     carryOverState(porteur({ conditions: [{ id: 'sonne', value: 1 }] }, 2), a, LDB);
-    expect(a).toEqual([etatDe('sonne', -1, { tous: true }), etatDe('extenue', 1)]);
+    expect(a).toEqual([etatDe('sonne', -1, { tous: true }), etatDe('extenue', 1, {}, suiteDe('sonne'))]);
   });
 });

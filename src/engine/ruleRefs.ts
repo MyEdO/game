@@ -119,6 +119,7 @@ export type RuleId =
   | 'propriete-inconnue'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 53-56`). */
   | 'exposition-hydrique'
+  /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 63`). */
   | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'salissures-navire'
