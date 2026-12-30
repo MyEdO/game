@@ -750,7 +750,7 @@ export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): numb
   if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
   const epargne = !!exceptionDeLEtat(c, id, cat);
   const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
-  const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre' }, cat));
+  const [nullifie, nullifieLaMagie] = [false, true].map((magique) => incomingDamageNullified(c, { types: type ? [type] : [], magique, provenance: 'autre', etat: id }, cat));
   if (nullifie && nullifieLaMagie) return 0;
   return epargne || nullifie ? inst.pionsLies?.filter((p) => (!epargne || p.blesse) && (!nullifie || p.magique)).length ?? 0 : inst.value ?? 1;
 }
@@ -1392,7 +1392,7 @@ function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Parti
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   const sansEffet = ctx.attaque ? etatsSansEffetSurLAttaque(c, cat) : undefined; // DPG 21 l.195
-  const ignores = opsDuPorteur(c, 'ignoreStatePenalties', cat).filter((o) => (o.skills || o.contexte) && (!o.enCombat || c.initiative !== undefined) && porteeDuTestMod({ contexte: o.contexte, skills: o.skills?.map((id) => ({ id })) }, ctx, cat)).flatMap((o) => o.etats ?? []);
+  const ignores = opsDuPorteur(c, 'ignoreStatePenalties', cat).filter((o) => (o.skills || o.contexte) && (!o.enCombat || c.initiative !== undefined) && porteeDuTestMod({ contexte: o.contexte, skills: o.skills }, ctx, cat)).flatMap((o) => o.etats ?? []);
   for (const m of etatTestMods(c, cat)) {
     if (m.src && (sansEffet?.has(m.src.id) || ignores.some((id) => id === m.src?.id))) continue;
     if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(c, m.op, ctx, cat)) continue;

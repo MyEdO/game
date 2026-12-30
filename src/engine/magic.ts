@@ -2097,8 +2097,8 @@ export function blessuresDuProjectile(caster: Combatant, target: Combatant, spel
   const subi = auDomaineDuLancement(caster, spell, cat);
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
-  const tb = spellDmg?.ignoreBE ? 0 : bonusContreLesDegats(target, cat);
   const source = sourceDesDegatsDuSort(caster, spell, cat);
+  const tb = spellDmg?.ignoreBE ? 0 : bonusContreLesDegats(target, cat, source);
   const { types } = source;
   const ignores = Math.max(domainMissileMods(target, subi, loc, totalAP, cat).apIgnored, bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat));
   const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - ignores) }, types, cat); // HEPG 09 l.82-85

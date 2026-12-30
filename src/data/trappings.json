@@ -34463,6 +34463,53 @@
                 "op": "charDRBonus",
                 "characteristic": "sociabilite",
                 "bonus": 1
+              },
+              {
+                "op": "tantQue",
+                "when": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "sequelle",
+                  "ref": {
+                    "id": "cicatrice-spectaculaire"
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "intimidation"
+                    },
+                    "bonus": -1
+                  }
+                ]
+              },
+              {
+                "op": "tantQue",
+                "when": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "sequelle",
+                  "ref": {
+                    "id": "cicatrice-nez-casse"
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "intimidation"
+                    },
+                    "bonus": -1
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "charme"
+                    },
+                    "bonus": 1
+                  }
+                ]
               }
             ]
           }
@@ -34485,7 +34532,8 @@
         "dr": -1,
         "jours": 16
       }
-    }
+    },
+    "maison": "VDM 12 l.486 réserve le bonus aux Personnages « qui seraient d’ordinaire attirés par sa race et son genre » : aucun Personnage du jeu ne porte ses attirances. Valeur maison, révisable : le bonus vaut envers tous. Les cicatrices disparaissent le temps de l’effet, et leurs modificateurs avec elles."
   },
   {
     "id": "nectar-de-veracite",

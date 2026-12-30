@@ -15,6 +15,7 @@ import { collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../da
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bonus, bonusDe } from '../engine/characteristics';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { deteriorationDe } from '../engine/deterioration';
 import { resolveFormula } from '../engine/formule';
 import { attenuationsSubies } from '../engine/mitigation';
@@ -22,7 +23,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
-import { passiveMods, traumaAvecConvalescence } from '../engine/trauma';
+import { passiveMods, traumaAvecConvalescence, traumaById } from '../engine/trauma';
 import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { apercoit } from '../engine/perception';
@@ -412,6 +413,29 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(porte(banc)).toContain(mot);
     passer(banc, 1);
     expect(porte(banc)).not.toContain(mot);
+  });
+
+  it('le Nectar de beauté efface les cicatrices le temps de son effet, et leurs modificateurs avec elles (VDM 12 l.486)', () => {
+    const drSociaux = (id: string) => {
+      const banc = boire('nectar-de-beaute', [100], { heros: { traumas: [{ uid: 'cicatrice', ...traumaById(id, 'tete') }] } });
+      draineCascade(banc.getState, 50, () => 5);
+      const dr = () => ['intimidation', 'charme'].map((skill) => skillDRBonus(lui(banc), { id: skill }));
+      const avant = dr();
+      passer(banc, H);
+      const pendant = dr();
+      passer(banc, 5 * H);
+      return [avant, pendant, dr()];
+    };
+    expect(drSociaux('cicatrice-spectaculaire')).toEqual([[1, 0], [0, 0], [1, 0]]);
+    expect(drSociaux('cicatrice-nez-casse')).toEqual([[1, -1], [0, 0], [1, -1]]);
+  });
+
+  it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 12 l.486)', () => {
+    const cat = catalogueDuProcessus();
+    const cicatrices = [...new Set([...JSON.stringify(cat['criticals.json']).matchAll(/"scar":"([^"]+)"/g)].map(([, id]) => id))];
+    const nectar = JSON.stringify(entreeDe('trappings', 'nectar-de-beaute', cat)?.consumable);
+    expect(cicatrices.length).toBeGreaterThan(0);
+    expect(cicatrices.filter((id) => !nectar.includes(`"${id}"`))).toEqual([]);
   });
 
   it('le Tonifiant passé laisse trois États Exténué', () => {

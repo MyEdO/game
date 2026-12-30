@@ -68,24 +68,28 @@ export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, ges
   return true;
 }
 
-/** Joue, sur chaque héros qui entre dans un lieu de nature `entree`, ses effets qui ne le retiennent pas. VDM 11 l.147 */
-export function eprouverLEntree(get: Get, set: SetFn, entree: NatureDEntree): void {
+/** Joue, sur chacun de `qui`, le groupe d'office, qui entre dans un lieu de nature `entree`, ses effets qui ne le retiennent pas. VDM 11 l.147 */
+export function eprouverLEntree(get: Get, set: SetFn, entree: NatureDEntree, qui?: readonly Combatant[]): void {
   const lignes: EntreeDuJournal[] = [];
-  for (const { h } of eprouvesPar(get(), entree)) lignes.push(...fireTriggers(get, h, 'onAvantDEntrer', { set, entree }));
+  for (const { h } of eprouvesPar(get(), entree, qui)) lignes.push(...fireTriggers(get, h, 'onAvantDEntrer', { set, entree }));
   if (lignes.length) journaliser(get, set, lignes, 'etat');
 }
 
 /** Le groupe entre-t-il dans un bâtiment : la scène `vers` est un intérieur, et il vient du dehors. */
 export const entreDansUnInterieur = (de: Scene | null, vers: Scene): boolean => isIndoor(vers) && !(de && isIndoor(de));
 
-/** Le pas du groupe de `de` à `vers`, dans une scène du dehors, passe-t-il sous un toit de `scene` ? */
+/** Le pas de `de` à `vers`, dans une scène du dehors, passe-t-il sous un toit de `scene` ? */
 export function passeSousUnToit(scene: Scene, de: Pt, vers: Pt, cat: Catalogue): boolean {
   if (isIndoor(scene)) return false;
   const quittes = toitsLeves(scene, [de], cat).map((cle) => cle.split('|')[0]);
   return toitsLeves(scene, [vers], cat).some((cle) => !quittes.includes(cle.split('|')[0]));
 }
 
-/** Le groupe vient de passer de `de` à `vers` : s'il entre sous un toit, ceux que cela éprouve le sont (`eprouverLEntree`). */
-export function eprouverLeSeuil(get: Get, set: SetFn, scene: Scene, de: Pt, vers: Pt): void {
-  if (eprouvesPar(get(), 'batiment').length && passeSousUnToit(scene, de, vers, catalogueDu(get()))) eprouverLEntree(get, set, 'batiment');
+/** `qui`, le groupe d'office, vient de suivre `trajet`, départ compris : s'il y entre sous un toit, ceux que cela éprouve le sont
+ *  (`eprouverLEntree`). Rend si l'un d'eux l'est. VDM 11 l.147 */
+export function eprouverLeSeuil(get: Get, set: SetFn, scene: Scene, trajet: readonly Pt[], qui?: readonly Combatant[]): boolean {
+  const cat = catalogueDu(get());
+  if (!eprouvesPar(get(), 'batiment', qui).length || !trajet.some((pt, i) => i > 0 && passeSousUnToit(scene, trajet[i - 1], pt, cat))) return false;
+  eprouverLEntree(get, set, 'batiment', qui);
+  return true;
 }
