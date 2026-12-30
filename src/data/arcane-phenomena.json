@@ -895,7 +895,8 @@
             "book": "vents-de-la-magie",
             "page": 194,
             "note": "VDM 14 l.179"
-          }
+          },
+          "windRestricted": true
         }
       ],
       "saturation": {
@@ -1043,6 +1044,33 @@
           }
         }
       ],
+      "influenceMalveillante": true
+    },
+    {
+      "id": "pierre-gorgee-de-dhar",
+      "label": "Pierre gardienne gorgée de *Dhar*",
+      "kind": "corruption",
+      "gatedByRule": {
+        "id": "magie-vdm-environnementale"
+      },
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 197
+      },
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "corruption-des-lignes-de-force-et-des-pierres-gardiennes",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 4,
+            "sum": "0e1faea1e0e8dbe2"
+          }
+        ]
+      },
       "influenceMalveillante": true
     },
     {

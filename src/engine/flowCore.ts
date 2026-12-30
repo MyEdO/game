@@ -1739,6 +1739,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'aura' && op.passive.some((p) => p.op === 'sentinelle' && p.metalOuGemme === ARG_TEMPLATE)) {
     return arg === undefined ? null : { ...op, passive: op.passive.map((p) => (p.op === 'sentinelle' ? opAvecLArgument(p, instance) as typeof p : p)) };
   }
+  if (op.op === 'phenomene' && op.pose?.ventsDeMagie?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, pose: { ...op.pose, ventsDeMagie: remplir(op.pose.ventsDeMagie) } };
   if (op.op === 'freeReroll' && op.skills?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, skills: remplir(op.skills) };
   if (op.op === 'deplacerCompagnie' && op.vers === ARG_TEMPLATE) return arg === undefined ? op : { ...op, vers: { lieu: { id: idDeLieuSchema.parse(arg) } } };
   if (op.op === 'aura' && op.objet === ARG_TEMPLATE && arg !== undefined) {

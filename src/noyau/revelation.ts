@@ -66,7 +66,7 @@ import { ouvrirDialogue } from './dialogue';
 import { lieuxALaRonde, naturelsALaRonde } from './milieuxDeLaCarte';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { acteursEnJeu, inBattleId } from './monde/combatants';
-import { sceneDuLieu } from './monde/registreDesScenes';
+import { phenomenesDeLaScene } from './magieDuLieu';
 import { indiceDuNarratif, objetDuNarratif } from './monde/resolveursDuNarratif';
 import { casesDeFace, dialoguesDeLaScene, porteMasquee, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -318,8 +318,8 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
       return (tailleDuLieu(p, ctx) ?? 0) >= TAILLE_D_UNE_VILLE ? [pres(p.id)] : [];
     }).slice(0, 1);
   }
-  const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ scene, lieu: undefined }] : []), ...alentour.map((p) => ({ scene: sceneDuLieu(scene, p), lieu: p.id }))];
-  return scenes.flatMap(({ scene: la, lieu }) => (la?.magie?.phenomena ?? [])
+  const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ id: scene.id, lieu: undefined }] : []), ...alentour.map((p) => ({ id: p.scene.id, lieu: p.id }))];
+  return scenes.flatMap(({ id: la, lieu }) => phenomenesDeLaScene(s, la)
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 

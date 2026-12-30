@@ -65518,7 +65518,241 @@
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-attraction"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 7,
+                  "retire": [
+                    "pierre-gardienne-attraction"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-amplification"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 4,
+                  "retire": [
+                    "pierre-gardienne-amplification"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-refraction"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 1,
+                  "retire": [
+                    "pierre-gardienne-refraction"
+                  ],
+                  "pose": {
+                    "id": "ligne-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-attenuation"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "retire": [
+                    "pierre-gardienne-attenuation"
+                  ],
+                  "pose": {
+                    "id": "pierre-gorgee-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-isolation"
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Quelle corruption s’échappe de la pierre ?",
+            "options": [
+              {
+                "id": "chaotique",
+                "label": "Corruption chaotique",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "retire": [
+                          "pierre-gardienne-isolation"
+                        ],
+                        "pose": {
+                          "id": "corruption-chaotique"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "necromantique",
+                "label": "Corruption nécromantique",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "retire": [
+                          "pierre-gardienne-isolation"
+                        ],
+                        "pose": {
+                          "id": "corruption-necromantique"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "ligne-de-force-artificielle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "retire": [
+                    "ligne-de-force-artificielle"
+                  ]
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      14,
+                      {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "chef-de-patrouille-d-asuryan"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    },
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "frere-d-asuryan"
+                      },
+                      "count": 3,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -65536,7 +65770,50 @@
       "components": "Aucun.",
       "conditions": "Aucune, hormis l'accès à une pierre gardienne.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "pierre-gardienne-attraction",
+        "pierre-gardienne-refraction",
+        "pierre-gardienne-attenuation",
+        "pierre-gardienne-isolation",
+        "pierre-gardienne-amplification"
+      ]
+    },
+    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.226-227), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. #6925",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
     }
   },
   {
@@ -65966,8 +66243,346 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "choix",
+      "invite": "Quelle propriété donner à la pierre gardienne ?",
+      "options": [
+        {
+          "id": "amplification",
+          "label": "Amplification",
+          "flow": {
+            "kind": "choix",
+            "invite": "Pour quelles couleurs de magie ?",
+            "options": [
+              {
+                "id": "toutes",
+                "label": "Toutes les couleurs",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "retire": [
+                          "pierre-gardienne-amplification"
+                        ],
+                        "pose": {
+                          "id": "pierre-gardienne-amplification"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "une",
+                "label": "Une seule couleur",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Quelle couleur ?",
+                  "options": [
+                    {
+                      "id": "couleur",
+                      "label": "Couleur",
+                      "parmi": {
+                        "de": "vents"
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "phenomene",
+                              "aDemeure": true,
+                              "retire": [
+                                "pierre-gardienne-amplification"
+                              ],
+                              "pose": {
+                                "id": "pierre-gardienne-amplification",
+                                "ventsDeMagie": [
+                                  "$arg"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deux",
+                "label": "Deux couleurs",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle première couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "retire": [
+                                    "pierre-gardienne-amplification"
+                                  ],
+                                  "pose": {
+                                    "id": "pierre-gardienne-amplification",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle seconde couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "pose": {
+                                    "id": "pierre-gardienne-amplification",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "isolation",
+          "label": "Isolation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-isolation"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "attenuation",
+          "label": "Atténuation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-attenuation"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "refraction",
+          "label": "Réfraction",
+          "flow": {
+            "kind": "choix",
+            "invite": "Pour quelles couleurs de magie ?",
+            "options": [
+              {
+                "id": "toutes",
+                "label": "Toutes les couleurs",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "retire": [
+                          "pierre-gardienne-refraction"
+                        ],
+                        "pose": {
+                          "id": "pierre-gardienne-refraction"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "une",
+                "label": "Une seule couleur",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Quelle couleur ?",
+                  "options": [
+                    {
+                      "id": "couleur",
+                      "label": "Couleur",
+                      "parmi": {
+                        "de": "vents"
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "phenomene",
+                              "aDemeure": true,
+                              "retire": [
+                                "pierre-gardienne-refraction"
+                              ],
+                              "pose": {
+                                "id": "pierre-gardienne-refraction",
+                                "ventsDeMagie": [
+                                  "$arg"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deux",
+                "label": "Deux couleurs",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle première couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "retire": [
+                                    "pierre-gardienne-refraction"
+                                  ],
+                                  "pose": {
+                                    "id": "pierre-gardienne-refraction",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle seconde couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "pose": {
+                                    "id": "pierre-gardienne-refraction",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -65982,7 +66597,60 @@
       "components": "Aucun.",
       "conditions": "Vous devez avoir accès à une pierre gardienne active faisant partie d'une ligne de force artificielle.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "phenomene",
+          "est": [
+            "pierre-gardienne-attraction",
+            "pierre-gardienne-refraction",
+            "pierre-gardienne-attenuation",
+            "pierre-gardienne-isolation",
+            "pierre-gardienne-amplification"
+          ]
+        },
+        {
+          "kind": "phenomene",
+          "est": [
+            "ligne-de-force-artificielle"
+          ]
+        }
+      ]
+    },
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
     }
   },
   {
@@ -66060,8 +66728,70 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "choix",
+      "invite": "Quelle propriété donner à la pierre d’ogham ?",
+      "options": [
+        {
+          "id": "attraction",
+          "label": "Attraction",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-attraction"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "isolation",
+          "label": "Isolation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-isolation"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "attenuation",
+          "label": "Atténuation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-attenuation"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -66076,7 +66806,40 @@
       "components": "Aucun, bien que vous ayez besoin d'un large bloc de granite veiné de quartz. La pierre devrait faire environ un mètre quatre-vingts de hauteur et trente centimètres de largeur ou plus.",
       "conditions": "Avant de lancer le Rituel, vous devez marquer la pierre avec des symboles appropriés qui attirent ou repoussent les énergies magiques selon l'objectif recherché. Vous devez avoir le Talent *Lire/Écrire*, faire un Test de **Langue (Magick) Complexe (−10)** et un Test d'**Art (Gravure) Accessible (+20)**. Si vous réussissez ces deux Tests, le Rituel peut commencer.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "maison": "Valeur maison : dans un cercle d’oghams, dont chaque pierre n’a qu’une propriété (VDM 14 l.187), la pierre neuve donne la sienne à tout le cercle, à la place de l’ancienne. #6925",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
     }
   },
   {

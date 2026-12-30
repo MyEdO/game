@@ -312,7 +312,9 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const appel = appelDe(get, caster, summon, opts);
-  if (!appel || estEnRencontre(get().battle, caster.id)) return poserLInvocation(get, set, caster, summon, opts);
+  // Un appel précédent des mêmes ops a pu ouvrir la rencontre : le héros y tient sa place.
+  const present = caster.pos ? caster : inBattleId(get().battle, caster.id) ?? caster;
+  if (!appel || estEnRencontre(get().battle, caster.id)) return poserLInvocation(get, set, present, summon, opts);
   const tenue = idDeLEtapeEnValidation() !== null || sequenceEnAttente(get()) || gesteOuvert(get());
   cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, ...appel }]);
   return [];

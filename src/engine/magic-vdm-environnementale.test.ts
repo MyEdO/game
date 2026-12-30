@@ -8,7 +8,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR } from './magicEnvironment';
+import { environmentNIMods, environmentWidensCrit, lieuChange, lignesDuLieu, modDR, phenomeneEnCours } from './magicEnvironment';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -31,6 +31,7 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 
@@ -503,5 +504,30 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     expect(rederive(23, -4, env)).toMatchObject({ sl: -2, cast: false });
     expect(rederive(53, 2, env)).toMatchObject({ sl: 2, cast: true });
     expect(rederive(53, 2, {})).toMatchObject({ sl: 1, cast: true });
+  });
+});
+
+describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
+  const cat = catalogueDuProcessus();
+  const [ATTRACTION, REFRACTION, RESERVE] = ['pierre-gardienne-attraction', 'pierre-gardienne-refraction', 'reserve-de-dhar'];
+  const change = (presents: Parameters<typeof lieuChange>[0], c: Parameters<typeof lieuChange>[1], des = 100) => lieuChange(presents, c, 100, des, cat);
+
+  it('ce qui cesse à l’échéance y reste jusque-là ; ce qui naît alors n’y est pas encore', () => {
+    const apres = change([{ id: ATTRACTION }], { retire: [ATTRACTION], pose: { id: RESERVE } }, 200);
+    const ids = (minute: number) => apres.filter((o) => phenomeneEnCours(o, minute)).map((o) => o.id);
+    expect([ids(199), ids(200)]).toEqual([[ATTRACTION], [RESERVE]]);
+  });
+
+  it('reposé, un phénomène garde la naissance la plus proche et réunit ses Vents, tous dès qu’il n’en restreint aucun', () => {
+    expect(change([{ id: RESERVE, pose: true, des: 150 }], { pose: { id: RESERVE } }, 200)).toEqual([{ id: RESERVE, pose: true, des: 150 }]);
+    expect(change([{ id: RESERVE }], { pose: { id: RESERVE } }, 200)).toEqual([{ id: RESERVE, pose: true }]);
+    expect(change([{ id: REFRACTION, ventsDeMagie: ['feu'] }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toEqual(['feu', 'mort']);
+    expect(change([{ id: REFRACTION }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toBeUndefined();
+  });
+
+  it('un phénomène posé joue sans la règle optionnelle de son entrée, un phénomène d’auteur non ; ses couleurs bornent l’Amplification', () => {
+    const sort = (domaine: string) => ({ id: 's', domain: { id: domaine } });
+    const dr = (domaine: string, occ: object) => lignesDuLieu(sort(domaine), 'incantation', 'toujours', { phenomena: [{ id: 'pierre-gardienne-amplification', ...occ }] }, undefined, cat).map((l) => l.dr);
+    expect([dr('feu', {}), dr('feu', { pose: true }), dr('feu', { pose: true, ventsDeMagie: ['mort'] }), dr('mort', { pose: true, ventsDeMagie: ['mort'] })]).toEqual([[], [2], [], [2]]);
   });
 });

@@ -2959,20 +2959,26 @@ export const DECLARATIONS_D_OPS = {
     parDR: formuleParDRSchema.optional(),
   }), { op: { label: "opération" }, radiusM: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, mod: { label: "modificateur" }, spells: { label: "Sorts gênés", hint: "Absent : tous", texte: { regime: "technique" } }, parDR: { label: "rayon par DR" } }),
   /** Un phénomène arcanique posé, ceux dont le bonus d'Incantation et de Focalisation est neutralisé, ou le Flux magique que nul ne choisit plus : pour les Tests du
-   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve. HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 */
+   *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve ; `aDemeure`, le lieu lui-même gagne `pose` et perd `retire`, sur-le-champ ou
+   *  `dansJours` jours plus tard (`Scene.magie`). HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 ; VDM 02 l.414-426 ; VDM 14 l.223-229 */
   phenomene: nommerChamps(z.strictObject({
     op: z.literal('phenomene'),
     pose: ref('phenomeneArcanique', {
       dr: nommerNoeud(formulaSchema.optional(), { nom: 'DR retenu' }),
-      ventsDeMagie: nommerNoeud(refs('domain', { min: 1 }).optional(), { nom: 'Vents du phénomène', texte: { regime: 'technique' } }),
+      ventsDeMagie: nommerNoeud(z.array(ouReserve(idDe('domain'), ARG_TEMPLATE)).min(1).optional(), { nom: 'Vents du phénomène', texte: { regime: 'technique' } }),
     }).optional(),
     neutralise: refs('phenomeneArcanique', { min: 1 }).optional(),
     fluxSansMaitre: z.literal(true).optional(),
     auLieu: z.literal(true).optional(),
+    aDemeure: z.literal(true).optional(),
+    retire: refs('phenomeneArcanique', { min: 1 }).optional(),
+    dansJours: formulaSchema.optional(),
     durationRounds: formulaSchema.optional(),
-  }).refine((o) => [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître'), {
+  }).refine((o) => o.aDemeure || [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître')
+    .refine((o) => o.aDemeure ? (o.pose || o.retire) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.retire && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `retire`, sans autre portée ni durée ; hors de là, ni `retire` ni `dansJours`'), {
     op: { label: "opération" }, pose: { label: "phénomène posé" }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" },
-    auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, durationRounds: META_D_ECHEANCE.durationRounds,
+    auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, aDemeure: { label: "à demeure", hint: "Le lieu lui-même change, sans terme" }, retire: { label: "phénomènes qui cessent", texte: { regime: "technique" } },
+    dansJours: { label: "délai en jours", hint: "Vide : sur-le-champ", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   incomingAdvantage: nommerChamps(z.strictObject({
     op: z.literal('incomingAdvantage'),

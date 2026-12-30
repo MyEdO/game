@@ -62,8 +62,36 @@ function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: 
   const presents = [...(env.phenomena ?? []).map((occ) => ({ occ, pose: false })), ...(env.poses ?? []).map((occ) => ({ occ, pose: true }))];
   return presents.flatMap(({ occ, pose }) => {
     const phenomene = findArcanePhenomenonById(occ.id, cat);
-    return phenomene && (pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
+    return phenomene && (pose || occ.pose || ouvertParSaRegle(phenomene, cat)) ? [{ phenomene, occ }] : [];
   });
+}
+
+/** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 14 l.223-229 */
+export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
+
+/** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd. */
+export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[] }
+
+/** Les phénomènes `presents` d'un lieu une fois `retire` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
+ *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; où les propriétés de pierre ont un plafond
+ *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 14 l.156-187, l.223-229 */
+export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
+  const sans = (liste: readonly ArcaneOccurrence[], ids: readonly string[]): ArcaneOccurrence[] =>
+    liste.map((o) => (ids.includes(o.id) ? { ...o, jusquA: Math.min(o.jusquA ?? Infinity, des) } : o)).filter((o) => (o.jusquA ?? Infinity) > Math.max(maintenant, o.des ?? -Infinity));
+  const restent = sans(presents, retire);
+  if (!pose) return restent;
+  const plafond = (o: ArcaneOccurrence): number | undefined => findArcanePhenomenonById(o.id, cat)?.stonePropertySlots?.max;
+  const estUnePropriete = (o: ArcaneOccurrence): boolean => findArcanePhenomenonById(o.id, cat)?.kind === 'pierre-gardienne' && plafond(o) === undefined;
+  const autres = restent.filter((o) => o.id !== pose.id && estUnePropriete(o));
+  const max = estUnePropriete(pose) ? Math.min(...restent.flatMap((o) => plafond(o) ?? [])) : Infinity;
+  const chassees = autres.slice(0, Math.max(0, autres.length + 1 - max)).map((o) => o.id);
+  const deja = restent.find((o) => o.id === pose.id);
+  const { jusquA: _fin, des: ne, ventsDeMagie: vents, ...garde } = deja ?? pose;
+  const naissance = deja ? ne !== undefined && ne > maintenant ? Math.min(ne, des) : undefined : des > maintenant ? des : undefined;
+  const reunis = vents && pose.ventsDeMagie && [...new Set([...vents, ...pose.ventsDeMagie])];
+  return [...sans(restent, chassees).filter((o) => o.id !== pose.id), {
+    ...garde, ...(pose.dr === undefined ? {} : { dr: pose.dr }), pose: true, ...(reunis ? { ventsDeMagie: reunis } : {}), ...(naissance === undefined ? {} : { des: naissance }),
+  }];
 }
 
 /** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en
