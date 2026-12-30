@@ -11,7 +11,8 @@ import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
 import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
-import type { CampDeLaRencontre } from '../../engine/relations';
+import { campOf, type CampDeLaRencontre } from '../../engine/relations';
+import { cibleDeMeleeOuverte } from '../../engine/engagement';
 import { blocDuCamp, blocsDe, campDesigne, campsPresents } from '../blocs';
 import type { Get } from '../flowTypes';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -144,6 +145,11 @@ export function priseDuRenversement(gagnant: Combatant, perdant: Combatant, pris
 /** Le Renversement que `attaquant` peut jouer sur `cible` dans l'état de `battle`. PUR. */
 export const renversementAPrendre = (battle: Parameters<typeof reserveDe>[0], attaquant: Combatant, cible: Combatant, cat: Catalogue): boolean =>
   !!priseDuRenversement(attaquant, cible, elanDe(cible), reserveDe(battle), cat);
+
+/** Un adversaire debout, que sa mêlée atteint (`cibleDeMeleeOuverte`), offre-t-il à `attaquant` un Renversement (`renversementAPrendre`) ? PUR.
+ *  LDB 10 l.1008 ; AA 86 l.93 */
+export const aUnAdversaireARenverser = (battle: Pick<BattleState, 'combatants'> & Parameters<typeof reserveDe>[0], attaquant: Combatant, cat: Catalogue): boolean =>
+  battle.combatants.some((f) => campOf(f) !== campOf(attaquant) && !isOutOfAction(f, cat) && cibleDeMeleeOuverte(attaquant, f, battle.combatants, cat) && renversementAPrendre(battle, attaquant, f, cat));
 
 /**
  * L'AVANTAGE D'UN COUP, au jet comme à l'application ; ne tire rien. `touche` : celui de l'attaquant vainqueur, sauf

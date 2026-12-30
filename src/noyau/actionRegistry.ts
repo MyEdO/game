@@ -58,7 +58,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { designeGaranti } from './ligneDeJet';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
-import { cibleDeMeleeOuverte, engagesDe } from '../engine/engagement';
+import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale, tirInterdit } from '../engine/combat';
 import { passageARamper } from './monde/passages';
@@ -115,7 +115,7 @@ import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
-import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
+import { aUnAdversaireARenverser, spendableAdvantage } from './combat/advantagePool';
 import { adversairesDuCoup } from './combat/coupsDAvantage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
@@ -624,11 +624,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
   /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
   'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
-  /** LDB 10 l.1008 ; AA 86 l.93 */
   'renversement-connu': (ctx) => (sourceDeLaCapacite(ctx.active, 'stealAdvantage', catalogueDu(ctx)) || sourceDeLaCapacite(ctx.active, 'stealOne', catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
-  'adversaire-a-renverser': (ctx) =>
-    (ctx.battle.combatants.some((f) => campOf(f) !== campOf(ctx.active) && !isOutOfAction(f, catalogueDu(ctx)) && cibleDeMeleeOuverte(ctx.active, f, ctx.battle.combatants, catalogueDu(ctx))
-      && renversementAPrendre(ctx.battle, ctx.active, f, catalogueDu(ctx))) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
+  'adversaire-a-renverser': (ctx) => (aUnAdversaireARenverser(ctx.battle, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
   /** LDB 10 l.304 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215 */
