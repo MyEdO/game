@@ -37,7 +37,7 @@ const FRUGAL = 'frugal-du-banc';
 const catalogue = (coeur: Coeur, regles: Regles = [...LIVRE_D_EXPOSITION['regles.json'], ...REGLES_DE_FAIM_ET_SOIF]) => composer({
   ...LIVRE_D_EXPOSITION,
   'regles.json': [...regles, ...REGLES_DE_GUERISON],
-  'talents.json': [{ id: FRUGAL, type: 'talents', label: 'Frugal du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
+  'talents.json': [{ id: FRUGAL, type: 'talents', label: 'Frugal du banc', source, max: 1, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
 }, { coeur, regles: {} });
 
 type Cat = ReturnType<typeof catalogue>;

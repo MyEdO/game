@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { renderWeaponsFromTraits, weaponFromTrait, weaponsFromTraits } from './creatureEquip';
+import { ajusterTraitsDuProfil, renderWeaponsFromTraits, weaponFromTrait, weaponsFromTraits } from './creatureEquip';
+import { itemFromTrappingById } from './items/gabarit';
+import { recomputeLoadout } from './items/armesDuPorteur';
+import { resolveQualities } from './qualities/dispatch';
+import { effectiveWeaponRange } from './weaponDamage';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { idsDeTest } from './idsDeTest.testkit';
+import type { Combatant, ItemInstance, Weapon } from './types';
 import { armourPhysiqueAt } from './armourBypass';
 import { apparencesCandidates, formeResolue } from './items/apparence';
 import { emptyArmour } from './items/charge';
 import type { TraitInstance } from './statEntry';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { tableTotale } from '../lib/tableTotale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 
@@ -169,5 +177,88 @@ describe('profil d’arme dans le Trait posé', () => {
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'a-distance' }, cat).success).toBe(false);
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, id: 'morsure' }, cat).success).toBe(false);
     expect(parserSousCatalogue(traitInstanceSchema, { ...melee, profilDArme: { removeQualities: ['Inconnue'] } }, cat).success).toBe(false);
+  });
+});
+
+/** Un objet du catalogue donne la même arme par ses deux canaux : la Possession équipée (`recomputeLoadout`) et le Trait qui la
+ *  nomme (`weaponFromTrait`). */
+describe('armement — la projection catalogue → arme est UNE, quel que soit le canal', () => {
+  type Fiche = NonNullable<LivreDeTest['trappings.json']>[number];
+  const fiche = (id: string, champs: Partial<Fiche>): Fiche => ({
+    id, type: 'trappings', label: id, accord: 'masculin', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source,
+    reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, ...champs,
+  } as Fiche);
+  const DU_GROUPE = 'du-groupe' as Id<'quality'>;
+  const GROUPE = 'groupe-de-fixture' as Id<'weaponGroup'>;
+  const BRULE = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }] as Fiche['onHitEffects'];
+  const canaux = catalogueDeTest({
+    ...livreDe(cat),
+    'qualities.json': [
+      ...livreDe(cat)['qualities.json']!,
+      { id: 'recharge', type: 'qualities', label: 'recharge', polarite: 'defaut', subType: 'arme', desc: 'Qualité de la fixture.', source, capabilities: { aRecharger: true } },
+      { id: 'encaisse-de-fixture', type: 'qualities', label: 'encaisse', polarite: 'atout', subType: 'objet', desc: 'Qualité de la fixture.', source },
+      { id: DU_GROUPE, type: 'qualities', label: 'du groupe', polarite: 'atout', subType: 'arme', desc: 'Qualité de la fixture.', source },
+    ],
+    'weaponGroups.json': [{ id: GROUPE, type: 'weaponGroups', label: 'Groupe', kind: 'weapon', source, qualities: [{ id: DU_GROUPE }] }],
+    'trappings.json': [
+      ...livreDe(cat)['trappings.json']!,
+      fiche('lame', { qualities: [{ id: 'percutante' }], subType: { id: GROUPE } }),
+      fiche('trait-a-rechargement', { categorie: 'distance', range: 60, reach: null, qualities: [{ id: 'recharge', value: 1 }], onHitEffects: BRULE }),
+      fiche('jet', { categorie: 'distance', range: { bf: 3 }, reach: null }),
+      fiche('entrave', { categorie: 'distance', range: 5, reach: null, damage: { aucun: true } }),
+      fiche('masse-de-geant', { sizeFor: 'grande' }),
+      fiche('prothese-armee', { categorie: 'trapping', subType: { id: GROUPE }, damage: null, reach: null, derivedWeapon: { label: 'Prothèse armée', type: 'melee', damage: { plusBF: true, flat: 2 }, reach: 'Très courte', qualities: [], hands: 1 } }),
+    ],
+  });
+  const porter = (id: string): ItemInstance => ({ ...itemFromTrappingById(id as never, idsDeTest, undefined, undefined, canaux)!, equipped: true });
+  const parPossession = (id: string): Weapon => {
+    const c = combattantDeTest({ items: [porter(id)] });
+    recomputeLoadout(c, canaux);
+    return c.weapons.find((w) => w.trappingId === id)!;
+  };
+  const parTrait = (id: string, trait: 'arme' | 'a-distance', plus: Partial<TraitInstance> = {}): Weapon =>
+    weaponFromTrait(t({ id: trait, arg: id, value: 9, ...plus }), undefined, undefined, canaux)!;
+
+  it.each([['trait-a-rechargement', 'a-distance'], ['jet', 'a-distance'], ['masse-de-geant', 'arme'], ['lame', 'arme']] as const)(
+    '%s : identité, mains, Portée, Allonge, Recharge, Taille prévue, Qualités et effets au toucher', (id, trait) => {
+      const profil = (w: Weapon) => [w.trappingId, w.type, w.hands, w.range, w.reach, w.reload, w.sizeFor, w.onHitEffects?.length, resolveQualities(w, canaux).map((q) => q.instance)];
+      expect(profil(parTrait(id, trait))).toEqual(profil(parPossession(id)));
+    });
+
+  it('les Dégâts sont ceux de la fiche pour la Possession, ceux que le Trait imprime pour lui, même sur une arme sans Dégâts (LDB 62 l.76 ; LDB 85 l.9)', () => {
+    expect([parPossession('entrave').damage, parTrait('entrave', 'a-distance').damage]).toEqual([{ aucun: true }, { plusBF: false, flat: 9 }]);
+  });
+
+  it('la Portée d’une arme de jet se résout au Bonus de Force du porteur, par l’un et l’autre canal (LDB 62)', () => {
+    for (const w of [parPossession('jet'), parTrait('jet', 'a-distance')]) expect(effectiveWeaponRange(w, undefined, 4)).toBe(12);
+  });
+
+  it('la Recharge suit l’Indice posé sur l’attaque, sans changer l’entrée du catalogue', () => {
+    const arme = parTrait('trait-a-rechargement', 'a-distance', { profilDArme: { qualities: [{ id: 'recharge', value: 2 }] } });
+    expect([arme.qualities, arme.reload, parPossession('trait-a-rechargement').reload]).toEqual([[{ id: 'recharge', value: 2 }], 2, 1]);
+  });
+
+  /** Le porteur de `objet` que son Trait `arme` au `profilDArme` désigne, son équipement recalculé. */
+  const porteurDuTrait = (objet: ItemInstance, profilDArme: TraitInstance['profilDArme']): Combatant => {
+    const c = combattantDeTest({ items: [objet], traits: [{ id: 'arme', arg: objet.trappingId, value: 9, profilDArme }] });
+    ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, canaux);
+    recomputeLoadout(c, canaux);
+    return c;
+  };
+
+  it('le profil du Trait ajoute, retire et fixe l’Allonge, garde les Qualités de l’objet et de son Groupe, et n’écrit pas l’objet', () => {
+    const objet = porter('lame');
+    objet.qualities.push({ id: 'encaisse-de-fixture', value: 2 });
+    const arme = porteurDuTrait(objet, { reach: 'Courte', removeQualities: ['percutante'], qualities: [{ id: 'defensive' }] }).weapons.find((w) => w.uid === objet.uid)!;
+    expect(arme).toMatchObject({ reach: 'Courte', damage: { plusBF: false, flat: 9, bfInclus: true } });
+    expect(new Set(resolveQualities(arme, canaux).map((q) => q.id))).toEqual(new Set(['encaisse-de-fixture', 'defensive', 'du-groupe']));
+    expect([objet.reach, objet.qualities]).toEqual(['Moyenne', [{ id: 'percutante' }, { id: 'encaisse-de-fixture', value: 2 }]]);
+  });
+
+  it('l’arme qu’un objet porté dérive reçoit le profil du Trait qui désigne l’objet', () => {
+    const objet = porter('prothese-armee');
+    const arme = porteurDuTrait(objet, { qualities: [{ id: 'defensive' }] }).weapons.find((w) => w.derivedFromItem === objet.uid)!;
+    expect(arme).toMatchObject({ reach: 'Très courte', damage: { plusBF: false, flat: 9, bfInclus: true }, qualities: [{ id: 'defensive' }] });
+    expect(objet.derivedWeapon?.qualities).toEqual([]);
   });
 });

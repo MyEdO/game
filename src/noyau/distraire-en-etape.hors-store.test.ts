@@ -26,11 +26,11 @@ function catalogueDuDistraire() {
   return catalogueDeTest({
     ...base,
     'talents.json': [...(base['talents.json'] ?? []), {
-      id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
+      id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
       combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
       effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }, {
-      id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
+      id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
       combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {

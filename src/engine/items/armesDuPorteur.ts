@@ -110,7 +110,7 @@ export function objetsDeLInventaire(
 }
 
 /** Objets ÉQUIPÉS en conflit de port avec `it` : armure qui ne s'y superpose pas (`seSuperpose`), ou qu'une armure d'une
- *  pièce de l'un remplace chez l'autre, sur ≥1 localisation commune (pas deux justaucorps de cuir l'un sur l'autre), ou autre cape déjà portée. Équiper `it` doit
+ *  pièce de l'un remplace chez l'autre, sur ≥1 localisation commune (pas deux justaucorps de cuir l'un sur l'autre), autre cape déjà portée, ou autre contenant au même endroit du corps. Équiper `it` doit
  *  d'abord les retirer (échange façon jeu vidéo). */
 export function equipConflicts(
   c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
@@ -124,6 +124,7 @@ export function equipConflicts(
     );
   }
   if (isCapeItem(it)) return others.filter(isCapeItem);
+  if (it.container?.porte) return others.filter((o) => o.container?.porte === it.container!.porte);
   if (peutSeSangler(it, cat)) return others.filter((o) => peutSeSangler(o, cat));
   if (estUnGanteletVerrouille(it)) {
     const { tenus, portes } = ganteletsAuxMains(c, it, cat);

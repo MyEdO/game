@@ -32,7 +32,7 @@ const a = catalogueDeTest({
   ],
   'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
   'talents.json': [{
-    type: 'talents', id: 'fuite', label: 'Fuite !', max: null, test: null, source,
+    type: 'talents', id: 'fuite', label: 'Fuite !', max: null, source,
     combat: { fleeBonus: true },
     variants: [{ when: { rule: RULE }, combat: { fleeBonus: true, poursuite: { role: 'fleeing', movement: 1 } } }],
   }],

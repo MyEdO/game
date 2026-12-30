@@ -110,7 +110,7 @@ const doc = document(
   famille,
   {
     max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiParSpecialisation, maxiSortsDuDomaine]).nullable(),
-    test: talentTestSchema.nullable(),
+    test: talentTestSchema.optional(),
     /** DPG 21 l.37 */
     races: refs('race').optional(),
     /** DPG 32 l.17 */
@@ -213,7 +213,7 @@ const doc = document(
   // `specsOpen` et `sansSpecialisation` : lus par `entreeOuverte` et `admiseSansSpecialisation` (`catalogue/marqueurs.ts`) ;
   // `destinee`, par `chargeDuTalent` (`grammaire/reference.ts`).
   {
-    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
+    exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, nullables: ['test'], espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };

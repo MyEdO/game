@@ -86,7 +86,7 @@ import {
 import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
 import { procedureDeLaVoie } from '../engine/coque';
-import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
+import { abriterDeLExposition, abritesParLaTente, exposureFirstFailChars, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -583,16 +583,16 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
 }
 
 /** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
- *  groupe fourni ou non (`abri`) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
+ *  groupe donné aux `abrites` : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 08 l.90 ; LDB 18 l.326-334 */
 function expositionDeLEtape(
-  heros: readonly Combatant[], stage: StageContext, abri: boolean, id: string, cat: Catalogue,
+  heros: readonly Combatant[], stage: StageContext, abrites: readonly string[], id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
   const temperature = weatherCondition(stage.weather, cat).temperature;
   const def = temperature && temperatureDef(temperature.id, cat);
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
-    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abri },
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abrites },
     temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
   }, cat);
 }
@@ -608,7 +608,7 @@ export function buildExposureSteps(
   if (!def || !!def.aLOuverture !== (moment === 'ouverture') || !ouvertParSaRegle(def, cat)) return { bande: [], applique: [] };
   const effectif = effectifDesVoyageurs(state, voyageurs);
   const heros = stage.livingIds.flatMap((id) => effectif.filter((h) => h.id === id && !h.dead));
-  return expositionDeLEtape(heros, stage, partyHasTent(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
+  return expositionDeLEtape(heros, stage, abritesParLaTente(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
 }
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
@@ -618,7 +618,7 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
   const stage = garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
   if (dispenseParLePleinAir(stage) || severiteDExposition(stage.weather, cat) === 'clement') return [];
   const chercheurs = heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((x) => !x.dead);
-  const { bande, applique } = expositionDeLEtape(chercheurs, stage, false, idDansLaSequence(get, 'etapeExposition'), cat);
+  const { bande, applique } = expositionDeLEtape(chercheurs, stage, [], idDansLaSequence(get, 'etapeExposition'), cat);
   if (applique.length) get().ecrireAuJournal(applique);
   for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];

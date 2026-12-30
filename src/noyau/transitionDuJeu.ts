@@ -130,7 +130,7 @@ function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalog
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
-const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel', 'travelPlan', 'tourDeCampagne', 'compagnieDuGroupe'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel', 'travelPlan', 'tourDeCampagne', 'compagnieDuGroupe', 'facing'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Les champs qui gardent la fiche d'un PNJ hors d'une rencontre. */
 const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];

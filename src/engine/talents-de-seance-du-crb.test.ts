@@ -23,7 +23,7 @@ type Combat = NonNullable<NonNullable<LivreDeTest['talents.json']>[number]['comb
 const TALENT = 'talent-de-fixture';
 const COEURS = ['4e', '5e'] as const;
 const livre = (combat: Combat, coeur: Coeur = '5e'): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, test: null, combat }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, combat }],
 }, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
   id: 'porteur', kind: 'heros', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,

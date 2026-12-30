@@ -35,9 +35,14 @@ export type FamilleDocument = 'entite' | 'config' | 'record';
 export const CLES_ENVELOPPE = ['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'variants', 'maison', 'icon', 'accord'] as const;
 export type CleEnveloppe = (typeof CLES_ENVELOPPE)[number];
 
+/** Le NOM d'une entrée : ce que toute variante peut republier, quand son livre renomme l'entrée. L'`id` ne change
+ *  jamais. #7361 */
+export const CLES_DU_NOM = ['label', 'labelF', 'accord'] as const;
+type CleDuNom = (typeof CLES_DU_NOM)[number];
+
 /** Clés hors d'une variante COMPLÈTE (`options.variantes: 'completes'`) : l'identité et l'affichage neutre de
  *  l'entrée, sa marque (`champsDeMarque`) et son rendu de geste comprises. #6165 */
-const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'accord', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
+const CLES_NEUTRES_D_UNE_VARIANTE = [...CLES_DU_NOM, 'id', 'type', 'icon', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
 type CleNeutreDUneVariante = (typeof CLES_NEUTRES_D_UNE_VARIANTE)[number];
 
 /**
@@ -233,13 +238,13 @@ type SortieAffinee<O extends OptionsDocument, E> = O extends { readonly affinerE
 type SurLesClesDe<T, K extends PropertyKey> = T extends unknown ? { [P in keyof T as P extends K ? P : never]: T[P] } : never;
 
 /** Les `variants` que la fabrique compose depuis `options.variantes` (`variantOf`) : chaque variante, les champs
- *  déclarés de l'entrée `E` en partiel, et sa garde `when` ; une variante COMPLÈTE déclare chaque champ `C` du def hors
- *  affichage neutre, `null` disant l'absence. Rien sans `options.variantes`. */
+ *  déclarés de l'entrée `E` et son nom (`CLES_DU_NOM`) en partiel, et sa garde `when` ; une variante COMPLÈTE déclare chaque champ `C` du def hors
+ *  affichage neutre, `null` disant l'absence d'un champ facultatif (#7362). Rien sans `options.variantes`. */
 type VariantesDuDocument<E, C, O extends OptionsDocument> = O extends { readonly variantes: 'completes' }
-  ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: Exclude<E[K], undefined> | null }
-    & Partial<Pick<E, Exclude<CleEnveloppe, CleNeutreDUneVariante> & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
+  ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: undefined extends E[K] ? Exclude<E[K], undefined> | null : Exclude<E[K], null> }
+    & Partial<Pick<E, (CleDuNom | Exclude<CleEnveloppe, CleNeutreDUneVariante>) & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
   : O extends { readonly variantes: readonly (infer K extends string)[] }
-    ? { variants?: ({ [P in K & keyof E]?: E[P] | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
+    ? { variants?: ({ [P in (K | CleDuNom) & keyof E]?: (undefined extends E[P] ? E[P] : Exclude<E[P], null>) | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
     : unknown;
 
 /** Les champs qu'`options.nullables` nomme ; aucun sans elle. */
@@ -745,7 +750,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDUneVariante }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDUneVariante }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), [...CLES_DU_NOM, ...declarees], exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,

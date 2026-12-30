@@ -40,7 +40,7 @@ const LIVRE: Livre = {
   ...LIVRE_D_UNE_RECRUE,
   'traits.json': [trait(HORS_CREATION, { horsDeLaCreation: true }), trait(ORDINAIRE), trait(PORTE),
     trait(TAILLE, { specsSource: 'sizes' }), trait(MUTATION, { capabilities: { mutationAtSpawn: 'physique' } })],
-  'talents.json': [{ id: TALENT_DE_TAILLE, type: 'talents', label: 'Talent de taille de test', max: 1, test: null, size: TAILLE_DU_TALENT, source: SOURCE }],
+  'talents.json': [{ id: TALENT_DE_TAILLE, type: 'talents', label: 'Talent de taille de test', max: 1, size: TAILLE_DU_TALENT, source: SOURCE }],
   'mutations.json': [MUTATION_PHYSIQUE, AUTRE_MUTATION_PHYSIQUE, MUTATION_A_SOUS_TABLE, MUTATION_DE_LA_SOUS_TABLE].map((id) => ({
     id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'physique', source: SOURCE,
   })),

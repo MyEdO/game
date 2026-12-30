@@ -67,7 +67,7 @@ const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
   sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
 

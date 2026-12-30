@@ -518,6 +518,11 @@
       {
         "id": "fausse-jambe",
         "cancels": "movement"
+      },
+      {
+        "id": "faux-pied",
+        "cancels": "movement",
+        "partieDeJambe": "pied"
       }
     ],
     "desc": "Réduisez de façon permanente votre Mouvement de moitié, et subissez une pénalité de -20 à tous les Tests qui impliquent la mobilité, comme une Esquive. Utilisez les mêmes règles que pour le pied. De plus, vous ne pouvez pas utiliser le talent Esquive du tout.",
@@ -594,6 +599,10 @@
       {
         "id": "merveille-d-ingenierie",
         "cancels": "all"
+      },
+      {
+        "id": "crochet",
+        "cancels": "deuxMains"
       }
     ],
     "descRef": {

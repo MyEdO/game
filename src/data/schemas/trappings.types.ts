@@ -32,8 +32,9 @@ export interface ItemCapabilities {
   /** Protège des intempéries (Cape/Manteau, LDB 65 l.44) — annule le malus de Test d'Exposition au
    *  froid (GATÉ sur le port). */
   weatherProtection?: boolean;
-  /** Abri de campement (Tente, LDB 74 l.39) — annule/atténue l'Exposition d'une nuit dehors (NON gaté). */
-  isShelter?: boolean;
+  /** Dormeurs qu'abrite l'objet au camp (Tente) — l'abri annule/atténue l'Exposition d'une nuit dehors (NON gaté).
+   *  LDB 74 l.62 ; CRB 100 l.62 */
+  placesDAbri?: number;
   /** Couchage individuel contre le froid au repos, dans le paquetage. LDB 74 l.60 ; CRB 100 l.46 */
   couchage?: boolean;
   /** Ration de voyage (LDB 66 l.20) — consommée par l'entretien de Faim (NON gaté). */
@@ -80,6 +81,8 @@ export interface ItemCapabilities {
   waterContainer?: boolean;
   /** Ce que l'objet a perdu ne se répare pas (`engine/repair.ts`). TOS 20 l.9 */
   irreparable?: boolean;
+  /** L'objet avec lequel celui-ci ouvre une paroi qui exige le Talent Grimpeur (Grappin, NON gaté). LDB 74 l.45 ; CRB 100 l.52 */
+  accrocheAvec?: { id: string };
 }
 export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'atoutsPayants' | 'sousLaFlottaison' | 'incidentDeTir' | 'qualitesHorsArme' | 'traverse' | 'contre' | 'groupes' | 'gatedByRule' | 'avantagesDuModele' | 'remplace' | 'valeurDeRevente' | 'clientele' | 'horsCommerce' | 'consequences' | 'aliment' | 'liquide' | 'lassitude' | 'reutilisable' | 'doses' | 'dosesParUsage' | 'permanentAuNiemeUsage' | 'payeDuMouvement' | 'roundsDeTraitement' | 'milieux' | 'gibier' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'refraction' | 'outillage' | 'extinction' | 'modsDOuvrage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive' | 'preparation' | 'preparations' | 'fabrication'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
@@ -170,12 +173,13 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** PROTHÈSE (LDB 73) : ses PALIERS d'entraînement, achetés dans l'ordre déclaré. `cost` = PX ;
    *  `label` = libellé JOUEUR du palier (éditable — aucun texte de palier en dur à l'écran) ;
    *  `reduces` = points de pénalité rachetés par ce palier (`ItemInstance.prosthesisReduced`, cumulés) ;
+   *  `reduitDR` = DR de pénalité rachetés, au même cumul (CRB 098 l.26) ;
    *  `grants` = aspect ENTIÈREMENT levé (`movement` → `prosthesisMoveTrained`, `all` → `prosthesisTrained`).
    *  Les deux formes du RAW : Fausse jambe = 2 paliers à `grants` (100 PX Mouvement puis 200 PX Esquive,
    *  l.23) ; Crochet = rachat GRADUÉ (l.19 « 100 PX pour chaque tranche de 5, soustraite de la pénalité,
    *  retirant la pénalité entière pour 400 PX ») = 4 paliers `reduces:5`, le dernier portant `grants:'all'`.
    *  Lu par `nextProsthesisTier` (engine/trauma) — l'écran et le flux d'achat ne nomment aucune prothèse. */
-  prosthesisTraining?: { px: number; label: string; reduces?: number; grants?: 'movement' | 'all' }[];
+  prosthesisTraining?: { px: number; label: string; reduces?: number; reduitDR?: number; grants?: 'movement' | 'all' }[];
   /** Encombrement (Points d'Encombrement). Honnête : la donnée porte aussi des STRINGS pour des cas
    *  NON-ENCOMBRANTS / non chiffrés — `'ND'` (ateliers : on ne les transporte pas) et `'Variable'`
    *  (arme improvisée). Ces strings sont traitées comme 0 au calcul (`itemFromTrappingById`). */
@@ -230,7 +234,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Les crans dont une unité allège le Savoir (Magie) d'une séance d'artefact (`cransDeLIngredient`). HEPG 45 l.169 */
   ingredientDArtefact?: number;
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */
-  container?: { capacity: number };
+  container?: import('zod').infer<typeof import('./grammaire/valeurs/objets').contenantSchema>;
+  /** LDB 64 ; CRB 088 l.25-41 */
+  litres?: number;
   /** NI d'énergie magique qu'UN GRAMME de cet objet apporte à un Test d'Incantation/Focalisation en
    *  malepierre (`VDM 02 l.165` : « 1 gramme de malepierre équivaut à 20 NI »). Éditable — jamais une
    *  constante de code. Absent = objet non consommable comme réserve de NI. */
@@ -260,7 +266,7 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   /** Capacités IRRÉDUCTIBLES de l'objet (drapeaux NON exprimables en GameOp) — canal `capabilities`,
    *  MÊME logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id
    *  (`engine/capabilities`), jamais par le nom FR de l'objet. Couvre les 5 marqueurs de catégorie :
-   *  `weatherProtection` (Cape/Manteau), `isShelter` (Tente), `isRations` (Vivres), `isGrimoire`
+   *  `weatherProtection` (Cape/Manteau), `placesDAbri` (Tente), `isRations` (Vivres), `isGrimoire`
    *  (Grimoire), `preventForcedDrop` (Gantelet verrouillé). Édité au Compendium. */
   capabilities?: ItemCapabilities;
   /** Modificateurs PASSIFS continus de l'objet (OpPassive[], MÊME vocabulaire que traits/qualités/sorts) —

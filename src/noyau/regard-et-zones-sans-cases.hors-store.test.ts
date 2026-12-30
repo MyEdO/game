@@ -238,7 +238,7 @@ describe('ce que voit le groupe', () => {
   const scene = bati([maison('m', M_10_20)]);
   const heros = (p: Lieu) => pose(scene, p, { id: 'h', kind: 'heros' }), ennemi = pose(scene, en(15, 18), { id: 'e', kind: 'ennemi' });
   const etat = (p: Lieu, over: Partial<VisionInput> = {}) => ({
-    catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null,
+    catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null, facing: {},
     partyPos: en(p.x, p.y), gameTime: 12 * 60, lightLevel: 1, explored: {}, ...over,
   }) as VisionInput & { explored: Record<string, string[]> };
 

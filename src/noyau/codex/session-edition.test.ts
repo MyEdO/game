@@ -54,7 +54,7 @@ const livreDuCoeur = (id: string, abbr: string, coeur: Coeur) => ({ id, type: 'b
 const au4e = { book: 'livre-4e', page: 1 } as const;
 const au5e = { book: 'livre-5e', page: 1 } as const;
 const talent = (id: string, label: string, src: typeof au4e | typeof au5e, editionExclusive?: true) =>
-  ({ id, type: 'talents', label, max: 1, test: null, source: src, ...(editionExclusive ? { editionExclusive } : {}) }) as const;
+  ({ id, type: 'talents', label, max: 1, source: src, ...(editionExclusive ? { editionExclusive } : {}) }) as const;
 const carriere = { type: 'careers', class: { id: 'citadins' }, source: au4e } as const;
 const PAR_EDITION = catalogueDeTest({
   'books.json': [livreDuCoeur('livre-4e', 'L4', '4e'), livreDuCoeur('livre-5e', 'L5', '5e')],

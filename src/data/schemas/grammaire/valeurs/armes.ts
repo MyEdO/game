@@ -3,6 +3,7 @@ import { tableTotale } from '../../../../lib/tableTotale';
 import { z } from 'zod';
 import { REACH_LABELS, REACH_VARIABLE } from '../../../../engine/types';
 import { enumNomme } from './enums';
+import { ref } from '../ref';
 
 /** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.156-164) ou
  *  « Variable » (Arme improvisée, l.31). Vocabulaire FERMÉ, validé au CHARGEMENT (fail-fast) : hors de
@@ -32,7 +33,7 @@ export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ facteur
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   preventForcedDrop: z.boolean().optional(),
   weatherProtection: z.boolean().optional(),
-  isShelter: z.boolean().optional(),
+  placesDAbri: z.number().int().min(1).optional(),
   couchage: z.boolean().optional(),
   isRations: z.boolean().optional(),
   isGrimoire: z.boolean().optional(),
@@ -50,10 +51,11 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: z.boolean().optional(),
   improvisedWithoutCharge: z.boolean().optional(),
   irreparable: z.boolean().optional(),
+  accrocheAvec: ref('trapping').optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
-  isShelter: { label: 'Abri' },
+  placesDAbri: { label: 'Places d’abri', hint: 'Dormeurs que l’objet abrite au camp' },
   couchage: { label: 'Couchage contre le froid' },
   isRations: { label: 'Rations' },
   isGrimoire: { label: 'Grimoire' },
@@ -71,7 +73,8 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: { label: 'Récipient d’eau' },
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
   irreparable: { label: 'Dégâts irréparables' },
+  accrocheAvec: { label: 'Accroche avec', hint: 'L’objet qui, porté avec celui-ci, ouvre l’escalade d’une paroi fermée à qui n’a pas le Talent Grimpeur' },
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

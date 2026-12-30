@@ -13,17 +13,17 @@ const doc = document(
   famille,
   {
     tier: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
-    movePenalty: z.number().nullable(),
+    movePenalty: z.number().optional(),
     moveFloor: z.number(),
     agilityPenalty: z.number(),
-    agilityFloor: z.number().nullable(),
+    agilityFloor: z.number().optional(),
     travelFatigue: z.number(),
     extenueSupplementaire: z.number(),
     immobile: z.boolean(),
   },
   {
     tier: { label: 'Palier', hint: 'Palier de surcharge, de 0 (aucune) à 3 (immobilisé)' },
-    movePenalty: { label: 'Réduction de Mouvement', hint: 'Cases de Mouvement retirées ; null au palier immobilisé (immobile court-circuite)' },
+    movePenalty: { label: 'Réduction de Mouvement', hint: 'Cases de Mouvement retirées ; absente au palier immobilisé (immobile court-circuite)' },
     moveFloor: {
       label: 'Plancher de Mouvement',
       hint: 'Plancher sous lequel la réduction ne fait pas descendre le Mouvement (il ne relève jamais un Mouvement déjà inférieur)',
@@ -31,7 +31,7 @@ const doc = document(
     agilityPenalty: { label: 'Malus d’Agilité', hint: 'Modificateur de la Caractéristique Agilité à ce palier' },
     agilityFloor: {
       label: 'Plancher d’Agilité',
-      hint: 'Plancher sous lequel le malus ne fait pas descendre l’Agilité (il ne relève jamais une Agilité déjà inférieure) ; null : aucun',
+      hint: 'Plancher sous lequel le malus ne fait pas descendre l’Agilité (il ne relève jamais une Agilité déjà inférieure) ; absent : aucun',
     },
     travelFatigue: { label: 'États gagnés en voyage', hint: 'États Exténué gagnés par journée de voyage à ce palier' },
     extenueSupplementaire: {

@@ -55,7 +55,7 @@ const cat = catalogueDeTest({
     psy('peur', { targets: undefined, resolution: 'etendu' }),
   ],
   'talents.json': [{
-    id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1, test: null,
+    id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1,
     source, specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
   }],
 });

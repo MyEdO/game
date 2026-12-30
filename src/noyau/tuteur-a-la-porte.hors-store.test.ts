@@ -41,7 +41,7 @@ poserLeDataset('activities', (livre) => [
   activite(ENTRAINER_4E, 'entrainement', source4e),
   activite(ENTRAINER_5E, 'entrainement', source5e),
 ]);
-poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, test: null, specs: [], source: source4e }]);
+poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, specs: [], source: source4e }]);
 poserLeDataset('skills', (livre) => [
   ...livre,
   { id: COMPETENCE, type: 'skills', label: 'Compétence du tuteur', characteristic: 'intelligence', acces: 'base', specs: [], source: source4e },

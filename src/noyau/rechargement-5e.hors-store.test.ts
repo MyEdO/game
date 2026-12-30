@@ -29,7 +29,7 @@ const TALENT_RR = 'talent-de-test-recharge-reduite';
 /** Le catalogue du jeu des tests sous `composition`, augmenté du talent de fixture `TALENT_RR`. */
 function catalogueAvecLeTalent(composition: Parameters<typeof composer>[1]): Catalogue {
   const bib = bibliothequeDe(catalogueDuJeu5e());
-  const talent = { id: TALENT_RR, type: 'talents', label: 'Recharge réduite (test)', max: 1, test: null, desc: 'Fixture.', specs: [], source: { book: 'livre-de-base', page: 0 }, combat: { reduitLaRecharge: true } };
+  const talent = { id: TALENT_RR, type: 'talents', label: 'Recharge réduite (test)', max: 1, desc: 'Fixture.', specs: [], source: { book: 'livre-de-base', page: 0 }, combat: { reduitLaRecharge: true } };
   return composer({ ...bib, 'talents.json': [...(bib['talents.json'] as unknown[]), talent] }, composition);
 }
 const CAT_5E = catalogueAvecLeTalent(JEU_DE_TEST_5E.composition);

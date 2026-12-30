@@ -60,7 +60,7 @@ const TALENT_AU_DR: Talent = {
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
-const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', test: null, combat: { sansMalusParSeance: true } };
+const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', combat: { sansMalusParSeance: true } };
 const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),

@@ -554,7 +554,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it.each([[false, 'sans le mode'], [true, 'au Désarmement, l’après-coup suspendu par la saisie puis repris']])(
       'une touche malgré la Parade réussie déclenche une fois `onToucheMalgreLaDefense` (%s : %s) (CRB 021 l.522)', (desarme) => {
-        const compteur = { id: 'compteur-de-test', type: 'talents', label: 'Compteur de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, rendu: null,
+        const compteur = { id: 'compteur-de-test', type: 'talents', label: 'Compteur de test', source: { book: 'livre-de-base', page: 1 }, max: 1, rendu: null,
           effects: [{ trigger: 'onToucheMalgreLaDefense', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'corruption', amount: 1 }] } } }] };
         const { H: [H], E } = duel(catalogueDuDuel(DUEL_5E.composition, { talents: [compteur] }));
         apprendre(vif(H), DESARMER);

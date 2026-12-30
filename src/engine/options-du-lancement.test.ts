@@ -183,7 +183,7 @@ describe('schéma des options d’un Sort', () => {
 
 describe('schéma des options d’un Talent', () => {
   const lire = (surincantation: unknown) => parserSousCatalogue(talentsSchema, [{
-    id: 't', type: 'talents', label: 'T', max: null, test: null, source, surincantation,
+    id: 't', type: 'talents', label: 'T', max: null, source, surincantation,
   }], CAT).error?.issues.map((i) => i.message) ?? [];
   const pose = option('a', { effects: ops('caster', ZONE) });
   it('nomme un Domaine et ses groupes, sans échelle ; une zone y remplace les effets du sort', () => {
@@ -202,7 +202,7 @@ describe('schéma des options d’un Talent', () => {
 });
 
 describe('optionsDuLancement', () => {
-  const PACTE = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source,
+  const PACTE = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, source,
     surincantation: { domain: { id: 'feu' }, groupes: [{ options: [option('a')] }] } };
   const avecPacte = livre({ 'talents.json': [PACTE] });
   const DEUX_GROUPES = donnee({ domain: { id: 'feu' }, surincantation: [

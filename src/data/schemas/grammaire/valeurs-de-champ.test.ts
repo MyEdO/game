@@ -660,6 +660,7 @@ const NOMMES = [
   'plusProche|lanceur|objet|point',
   // `armourBypassCategorieSchema` (`grammaire/valeurs/armure.ts`) : l'armure qu'une frappe ignore.
   'all|metal|nonMagic|nonMetal|magic|pointsFaibles',
+  'all|movement|deuxMains',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
   // `coucheDArmureSchema` (#7468) : la couche d'une armure portée (`weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`).
@@ -889,7 +890,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'action|mouvement|gratuit|aucun',
   'allyTestMod|firstRoundBonus|planningBonus',
   'all|blackpowder',
-  'all|movement',
   'armyMight',
   'arriere|cote|contraire',
   'auberge|maison|camp',

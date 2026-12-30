@@ -45,6 +45,6 @@ export function passifsDuSeulPorteur(s: EtatObserve & Partial<CatalogueDeLaParti
   const portees = (s.battle?.combatants ?? s.party).flatMap((c) =>
     combatantLights({ ...c, pos: caseDuRegard(s, c) }, sceneMetresPerTile(scene)).map((source) => ({ source, id: c.id })));
   const [seule] = portees;
-  if (portees.length !== 1 || seule.source.dirigee) return new Map();
+  if (portees.length !== 1 || seule.source.faisceau) return new Map();
   return new Map([[seule.id, structuredClone(regle.tenebres.seulPorteur).map((op) => ({ op, src: { category: 'regles', id: regle.id }, label: regle.label }))]]);
 }

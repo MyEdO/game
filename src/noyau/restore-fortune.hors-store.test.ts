@@ -14,7 +14,7 @@ const talent = 'chance-du-test';
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'talents.json': [{
-    id: talent, type: 'talents', label: 'Chance du test', max: 2, test: null, specs: [],
+    id: talent, type: 'talents', label: 'Chance du test', max: 2, specs: [],
     source: { book: 'livre-de-base', page: 122 }, passive: [{ op: 'attrMod', attr: 'fortune', mod: 1 }],
   }],
 });

@@ -54,7 +54,7 @@ poserLeDataset('traits', (livre) => [...livre, ...[
   trait('cri-de-test', ['cri-de-test']),
   trait('fureur-de-test', [], { capabilities: { frenzyCapable: true } }),
 ]] as never);
-poserLeDataset('talents', (livre) => [...livre, { id: 'ecole-de-test', type: 'talents', label: 'École', max: 1, test: null, confereTrait: { id: 'figure-de-test' }, source: SOURCE }] as never);
+poserLeDataset('talents', (livre) => [...livre, { id: 'ecole-de-test', type: 'talents', label: 'École', max: 1, confereTrait: { id: 'figure-de-test' }, source: SOURCE }] as never);
 poserLeDataset('trappings', (livre) => {
   const modele = livre.find((x) => x.categorie === 'melee' && x.damage)!;
   const lame = (id: string, label: string, traits: string[]) => ({ ...modele, id, label, passive: traits.map((t) => ({ op: 'grantTrait', trait: { id: t } })) });

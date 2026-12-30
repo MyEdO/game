@@ -46,7 +46,7 @@ const TRAIT_DE_FEU = {
 /** Un Trait et un Talent qui portent la même op, pour un autre État. */
 const passive = [{ op: 'conditionWard', etats: ['sonne', 'brise'] }];
 const TRAIT = { type: 'traits', id: 'trait-immunisant-du-banc', label: 'Trait du banc', desc: 'Texte.', source, passive };
-const TALENT = { type: 'talents', id: 'talent-immunisant-du-banc', label: 'Talent du banc', max: 1, test: null, specs: [], source, passive };
+const TALENT = { type: 'talents', id: 'talent-immunisant-du-banc', label: 'Talent du banc', max: 1, specs: [], source, passive };
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,

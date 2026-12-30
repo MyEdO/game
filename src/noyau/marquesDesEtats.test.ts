@@ -28,7 +28,7 @@ const CATALOGUE = catalogueDeTest({
     action('focalisation', 'focaliserLeSort', { marqueVisuel: 'concentration' }),
     action('dissipation-sort', 'dissiperLeSort', { marqueVisuel: 'concentration' }),
   ],
-  'talents.json': [{ id: 'distraire', type: 'talents', label: 'Distraire', max: null, test: null, marqueCouleur: '#e8b830', marqueVisuel: 'sursaut', source: SOURCE }],
+  'talents.json': [{ id: 'distraire', type: 'talents', label: 'Distraire', max: null, marqueCouleur: '#e8b830', marqueVisuel: 'sursaut', source: SOURCE }],
   'rendus.json': [
     { id: 'sort-arcane', type: 'rendus', label: 'Arcane', couleur: '#9b7bff' },
     { id: 'sort-de-feu', type: 'rendus', label: 'Feu', couleur: '#ff6a2a' },

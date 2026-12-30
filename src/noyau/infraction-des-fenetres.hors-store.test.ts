@@ -1474,7 +1474,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     });
 
     describe('l’incantation en Action gratuite passe la même porte', () => {
-      const LIBRE = { id: 'libre-de-test', type: 'talents', label: 'Libre', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { incantationLibre: { niMax: 5 } } };
+      const LIBRE = { id: 'libre-de-test', type: 'talents', label: 'Libre', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { incantationLibre: { niMax: 5 } } };
       const etatDuGeste = () => [kinds()[0] ?? null, !!incantationEnCours(g()), vif().sinPoints ?? 0, elanDe(vif())];
       function ouvrir(tenu: Tenu, de: number) {
         const cat = catalogueFacile5e();

@@ -1444,7 +1444,8 @@ export interface Trauma {
    *  `nez-dore`/`cache-oeil`/`oeil-de-verre`/`dents-en-bois`) — matchée contre `ItemInstance.trappingId`.
    *  `cancels: 'all'` annule toute la pénalité (Merveille d'ingénierie : « ignorer complètement la
    *  perte… d'une jambe » ; Nez doré ; Œil de verre…) ; `'movement'` rétablit le déplacement seul
-   *  (Fausse jambe : « ignorer 1 Point de Mouvement perdu »). L'Esquive se réapprend SÉPARÉMENT pour 200 PX
+   *  (Fausse jambe : « ignorer 1 Point de Mouvement perdu ») ; `'deuxMains'` l'usage des deux mains seul, la pénalité
+   *  rachetée (Crochet). L'Esquive se réapprend SÉPARÉMENT pour 200 PX
    *  (LDB 73) : `ItemInstance.prosthesisTrained` (posé par `entrainerLaProthese`, noyau/partyFlow.ts) élève l'effet
    *  de CETTE prothèse à `'all'` pour `prosthesisCancels` (trauma.ts), sans changer `cancels` en donnée. */
   prosthesis?: import('zod').z.input<typeof import('../data/schemas/defs/combat/traumas').protheseSchema>[];
@@ -1648,6 +1649,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   mesures?: { pour?: { id: string; taille: import('./size').SizeCategory }; essais: Record<string, EssaiDArmure>; ouvrage?: number };
   /** La visière de ce casque est ouverte (capacité `visiere` de ses Qualités). ADE3 25 l.34 */
   visiereOuverte?: true;
+  /** Ce que ses obturateurs font de cette lampe (op `light`, `faisceau`) ; absent : ouverts. LDB 74 l.55 ; CRB 100 l.60 */
+  reglageDeLampe?: Exclude<import('../data/schemas/grammaire/valeurs/objets').ReglageDeLampe, 'ouverte'>;
   /** Le mécanisme de fermeture de cette pièce est bloqué. ADE3 27 l.28 */
   mecanismeBloque?: true;
   /** Le Talent dont vient cet objet fait à la hâte, qui se perd à l'ouverture de l'intermède suivant. CRB 021 l.149 */
@@ -1705,7 +1708,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   prosthesisMoveTrained?: boolean;
   /** Points de pénalité RACHETÉS sur cette prothèse par les paliers gradués déjà achetés (LDB 73 l.19,
    *  Crochet : « 100 PX pour chaque tranche de 5, soustraite de la pénalité ») — cumul des `reduces`
-   *  des paliers acquis (`TrappingData.prosthesisTraining`), lu par `amputationCombatPenalty`. */
+   *  des paliers acquis (`TrappingData.prosthesisTraining`), lu par `rachatDeLaProthese` ; en DR sous des
+   *  paliers `reduitDR` (CRB 098 l.26). */
   prosthesisReduced?: number;
   /** Arme INVOQUÉE temporaire (op `grantWeapon`) : objet ordinaire mais TENU d'office (injecté en
    *  tête de `c.weapons` par recomputeLoadout) et retiré à l'expiration du Sort. */
@@ -1736,7 +1740,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Un vivre cueilli ou chassé dans la nature. DSLF 079 l.25 */
   sauvage?: true;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
-  container?: { capacity: number };
+  container?: import('../data/schemas/trappings.types').TrappingData['container'];
   /** Rangé DANS un contenant (uid de l'ItemInstance porteur d'un `container`) : son Enc est absorbé par le
    *  contenant (LDB 64 l.5) → ne compte pas au total porté. Absent = en vrac / porté / tenu. */
   inside?: string;

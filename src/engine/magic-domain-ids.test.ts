@@ -29,10 +29,10 @@ const CATALOGUE = catalogueDeTest({
   }],
   'talents.json': [
     { id: 'magie-des-arcanes', label: 'Magie des Arcanes', type: 'talents', specsSource: 'arcaneDomains',
-      combat: { castingKind: 'arcane' }, source, max: 1, test: null, desc: '' },
-    { id: 'beni', label: 'Béni', type: 'talents', specsSource: 'cultBlessings', source, max: 1, test: null, desc: '' },
-    { id: 'invocation', label: 'Invocation', type: 'talents', specsSource: 'cultMiracles', source, max: 1, test: null, desc: '' },
-    { id: 'magie-du-chaos', label: 'Magie du Chaos', type: 'talents', specsSource: 'cultChaos', source, max: 1, test: null, desc: '' },
+      combat: { castingKind: 'arcane' }, source, max: 1, desc: '' },
+    { id: 'beni', label: 'Béni', type: 'talents', specsSource: 'cultBlessings', source, max: 1, desc: '' },
+    { id: 'invocation', label: 'Invocation', type: 'talents', specsSource: 'cultMiracles', source, max: 1, desc: '' },
+    { id: 'magie-du-chaos', label: 'Magie du Chaos', type: 'talents', specsSource: 'cultChaos', source, max: 1, desc: '' },
   ],
   'gods.json': [
     { id: 'sigmar', label: 'Sigmar', type: 'gods', titre: 'Culte témoin', blessings: [], miracles: [], associatedSkills: ['priere'], source, desc: '' },

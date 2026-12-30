@@ -32,7 +32,7 @@ const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const
 const FUYARD = 'fuyard-de-fixture';
 const TENACE = 'tenace-de-fixture';
 const COUVREUR = 'couvreur-de-fixture';
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: sourceDuCoeur('4e'), max: 1, test: null, variants: [{ ...QUAND_5E, combat }] });
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: sourceDuCoeur('4e'), max: 1, variants: [{ ...QUAND_5E, combat }] });
 /** Des fiches de fixture, de forme libre. */
 const fiches = (...f: ({ id: string } & Record<string, unknown>)[]) => f;
 const LIVRE = {

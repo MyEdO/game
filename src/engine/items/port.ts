@@ -77,7 +77,8 @@ export function sertAuPorteur(c: Combatant, it: ItemInstance, cat: Catalogue = c
 /** Les objets portés dès la remise. LDB 61 l.21 ; AA 08 l.234 */
 export function sePorteAReception(it: GabaritDObjet): boolean {
   if (it.kind === 'armor' || estUnGanteletVerrouille(it)) return true;
-  // misc porté sur le corps : Vêtements et Accessoires (LDB 61 l.21) + prothèses (LDB 73) ; le reste se transporte.
+  // misc porté sur le corps : Vêtements et Accessoires (LDB 61 l.21), prothèses (LDB 73), sac au dos ou en bandoulière (LDB 64 l.25, l.37) ; le reste se transporte.
+  if (it.container?.porte) return true;
   return it.kind === 'misc' && (it.subType === 'vetements-et-accessoires' || it.subType === 'protheses');
 }
 

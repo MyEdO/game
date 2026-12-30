@@ -36,6 +36,7 @@ import { encDeLObjet, resolveQualities } from '../../../engine/qualities/dispatc
 import { trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { groupeDeLArme, groupeLuSous } from '../../../data/schemas/catalogue/objets';
 import { prixDeLaFiche } from '../../../engine/qualities/craftEconomy';
+import { contenantSchema } from '../../../data/schemas/grammaire/valeurs/objets';
 import { availabilitySchema, genreDArmeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { difficultySchema } from '../../../data/schemas/grammaire/valeurs/difficulte';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
@@ -140,7 +141,10 @@ export const CATEGORIES_EQUIPEMENT = {
       const caps = t.capabilities;
       const props = [
         caps?.weatherProtection ? tr('codex.fiche.protegeDesIntemperies') : null,
-        caps?.isShelter ? tr('codex.fiche.abriDeCampement') : null,
+        caps?.placesDAbri ? tr('codex.fiche.abriDeCampement', { places: caps.placesDAbri }) : null,
+        caps?.accrocheAvec ? tr('codex.fiche.accrocheAvec', { objet: refLabelAuCatalogue('trappings', caps.accrocheAvec, undefined, cat) }) : null,
+        t.container?.porte ? tr('codex.fiche.sePorte', { ou: libelleDeValeur(contenantSchema.shape.porte.unwrap(), t.container.porte) }) : null,
+        t.container?.mains ? tr(t.container.mainsPlein ? 'codex.fiche.mainsDuContenantPlein' : 'codex.fiche.mainsDuContenant') : null,
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
@@ -156,7 +160,7 @@ export const CATEGORIES_EQUIPEMENT = {
       const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
-        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.localisation), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
+        meta: facts(fact(tr('codex.fiche.prix'), priceLabel(prixDeLaFiche(t, 1, cat) ?? t.price)), fact(tr('codex.fiche.enc2'), typeof t.enc === 'number' ? Math.max(0, encDeLObjet({ enc: t.enc, qualities: t.qualities }, cat)) : t.enc), fact(tr('codex.fiche.contenu'), t.container?.capacity), fact(tr('codex.fiche.litres'), t.litres), fact(tr('codex.fiche.lot'), t.packSize), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.localisation), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact,
           fact(tr('codex.fiche.clientele'), t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' })),
           fact(tr('codex.fiche.sousLaFlottaison'), t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: sections(

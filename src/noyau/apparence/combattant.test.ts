@@ -132,7 +132,7 @@ const cat = catalogueDeTest({
     { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, localisation: 'Corps' },
   ],
   'talents.json': [
-    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
+    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, max: 1 },
   ],
   'gods.json': [
     { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], associatedSkills: ['priere'], source: SOURCE },

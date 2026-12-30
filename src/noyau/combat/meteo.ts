@@ -26,7 +26,7 @@ import {
   weatherCondition,
   temperatureDef,
 } from '../../engine/travelStages';
-import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
+import { abritesDeLExposition, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -40,19 +40,19 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
 }
 
 /** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du temps du lieu
- *  (`meteoDuLieu`), la Tente qui l'abrite et le nombre de Tests qu'elle laisse. #2533 c.6071899887 ; LDB 18 l.328 */
+ *  (`meteoDuLieu`), ceux que ses tentes abritent (`abritesDeLExposition`) et le nombre de Tests de qui l'est ou non. #2533 c.6071899887 ; LDB 18 l.328 */
 export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
-  severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
+  severite: ExposureSeverity; abrites: string[]; tests: (abrite: boolean) => number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
 } {
   const catalogue = catalogueDu(get());
-  const tente = exposureShelterFromTent(get().party, catalogue);
+  const abrites = abritesDeLExposition(get().party, catalogue);
   const { temps } = meteoDuLieu(get());
   const severite = temps && !nuitDispenseeParPleinAir(get) ? severiteDExposition(temps, catalogue) : 'clement';
-  if (!temps || severite === 'clement') return { severite, tente, tests: 0 };
+  if (!temps || severite === 'clement') return { severite, abrites, tests: () => 0 };
   const id = garanti(weatherCondition(temps, catalogue).temperature, temps, 'température du temps').id;
   const def = temperatureDef(id, catalogue);
   return {
-    severite, tente, tests: exposureTestCount(severite, tente, catalogue),
+    severite, abrites, tests: (abrite) => exposureTestCount(severite, abrite, catalogue),
     temperature: def.exposure && { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
   };
 }

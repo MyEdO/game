@@ -29,7 +29,7 @@ import { passiveMods } from '../engine/trauma';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
-import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
+import { capDuGroupe, corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
@@ -47,7 +47,7 @@ import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catal
 import { effetsAgissants } from '../engine/suspension';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vuesDeLaScene`. */
-export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe'> {
+export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne' | 'compagnieDuGroupe' | 'facing'> {
   catalogue?: Catalogue;
   scene: SceneDeLaPartie | null;
   battle: (Pick<BattleState, 'zones' | 'lumieres'> & { combatants: Combatant[] }) | null;
@@ -62,7 +62,7 @@ export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCam
  *  camps en combat, le groupe en exploration — une torche révèle son porteur). SOURCE UNIQUE : le champ
  *  mécanique (`sceneLightField`) et le rendu (les lampes du monde volumique) lisent la MÊME liste, donc
  *  le même gate de port et les mêmes rayons. PUR. */
-export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
+export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue' | 'facing'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   for (const { lumiere, vortex } of zonesEnJeu(s)) {
@@ -72,7 +72,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
   }
   if (s.battle) {
     sources.push(...(s.battle.lumieres ?? []));
-    for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat));
+    for (const c of s.battle.combatants) sources.push(...combatantLights({ ...c, cap: s.facing[c.id] }, mpt, cat));
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -85,6 +85,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
   sources.push(...combatantLights({
     id: meneurDuMonde({ party, meneurChoisi: s.meneurChoisi })?.id,
     pos: s.partyPos,
+    cap: capDuGroupe(s),
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
@@ -142,7 +143,7 @@ export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): Ligh
   if (!scene) return [];
   const cat = s.catalogue ?? catalogueDuProcessus();
   const cases = [...computeStateVisible(s)].map((k) => k.split(',').map(Number));
-  return porteurs.flatMap((c) => combatantLights(c, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
+  return porteurs.flatMap((c) => combatantLights({ ...c, cap: s.facing[c.id] }, sceneMetresPerTile(scene))).map(({ srcId: _porteur, ...source }) => source).filter((source) => {
     const champ = computeLightField(scene, 0, [source], [], undefined, cat);
     return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
   });
@@ -329,7 +330,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
     vues.set(vise, vue);
     return vue;
   };
-  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, cat, REVEAL_ALL], () => new Map());
+  const vues = vuesDeLaScene(scene, [s.battle, s.party, s.meneurChoisi, s.partyPos, s.gameTime, s.lightLevel, s.travelPlan, s.tourDeCampagne?.trajets, s.compagnieDuGroupe, s.facing, cat, REVEAL_ALL], () => new Map());
   const vue = vues.get(altitude) ?? calculer();
   vues.set(altitude, vue);
   return vue;

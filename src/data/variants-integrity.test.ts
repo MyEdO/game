@@ -53,6 +53,7 @@ import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { CLES_DU_NOM } from './schemas/grammaire/document';
 import { violationsDesLivres, violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
@@ -370,10 +371,10 @@ function variantFieldsOf(node: unknown, path = ''): { key: string; fields: strin
   return out;
 }
 
-/** Champs déclarés hors de la liste blanche du dataset. */
+/** Champs déclarés hors du nom de l'entrée (`CLES_DU_NOM`) et de la liste blanche du dataset. */
 function unresolvedVariantFields(node: unknown, resolved: readonly string[] | undefined) {
   return variantFieldsOf(node)
-    .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved ?? []).includes(f)) }))
+    .map((v) => ({ key: v.key, extra: v.fields.filter((f) => !(resolved && [...CLES_DU_NOM, ...resolved].includes(f))) }))
     .filter((v) => v.extra.length > 0);
 }
 

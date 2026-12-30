@@ -47,7 +47,7 @@ const catalogue = (coeur: Coeur): Catalogue => catalogueAvec({ 'talents.json': [
   { id: MARIN, passive: [SUR_LA_MER] },
   { id: GARDIEN, specs: ['corruption', 'magie'].map((id) => ({ id, label: id })), passive: [{ op: 'issueDeSeance', issues: ['reussite'], moment: 'toutMoment', menaceDeLInstance: true }],
     effects: [{ trigger: 'onIssueChoisie', on: 'soi', flow: etat('sonne') }] },
-].map((t) => ({ type: 'talents', label: t.id, source: sourceDuCoeur(coeur), max: 1, test: null, ...t }) as unknown as Talent),
+].map((t) => ({ type: 'talents', label: t.id, source: sourceDuCoeur(coeur), max: 1, ...t }) as unknown as Talent),
   'spells.json': [{ id: SORT, label: SORT, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0, desc: '', source: sourceDuCoeur(coeur),
     range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, opposed: { characteristic: 'force-mentale' } }],
 } as never, { regles: {}, coeur });

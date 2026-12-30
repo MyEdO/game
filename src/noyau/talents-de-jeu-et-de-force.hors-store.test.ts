@@ -18,7 +18,7 @@ type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
 const [TRICHE, LECTURE, FORCE] = ['triche-de-test', 'lecture-de-test', 'force-de-test'];
 const [CARTES, BRAS] = ['cartes-de-test', 'bras-de-test'];
-const talent = (id: string, combat: Talent['combat']): Talent => ({ id, type: 'talents', label: id, source, max: 2, test: null, combat });
+const talent = (id: string, combat: Talent['combat']): Talent => ({ id, type: 'talents', label: id, source, max: 2, combat });
 const CAT = catalogueAvec({
   'talents.json': [
     talent(TRICHE, { relanceAdverseSurDouble: [{ id: 'pari' }] }), talent(LECTURE, { doubleLeProgresEtendu: [{ id: 'recherche' }] }),

@@ -33,7 +33,7 @@ const CAT = catalogueDeTest({
     { id: 'haine', type: 'traits', label: 'Haine', source },
   ],
   'talents.json': [{
-    id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', max: 1, test: null,
+    id: 'magie-des-arcanes', type: 'talents', label: 'Magie des Arcanes', max: 1,
     specs: [{ id: 'feu', label: 'Feu' }], source,
   }],
 });
@@ -236,8 +236,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source },
     ],
     'talents.json': [
-      { id: 'beni', type: 'talents', label: 'Béni', max: 1, test: null, source },
-      { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, test: null, source },
+      { id: 'beni', type: 'talents', label: 'Béni', max: 1, source },
+      { id: 'invocation', type: 'talents', label: 'Invocation', max: 1, source },
     ],
     'groups.json': [['nain', 'Nain'], ['peau-verte', 'Peau-Verte'], ['demon', 'Démon']].map(([id, label]) => ({ id, type: 'groups', label })) as never,
     'qualities.json': [['perforante', 'Perforante'], ['percutante', 'Percutante']].map(([id, label]) => ({ id, type: 'qualities', label, polarite: 'atout', source })) as never,

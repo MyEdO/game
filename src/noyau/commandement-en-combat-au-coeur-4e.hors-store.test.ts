@@ -45,7 +45,7 @@ afterEach(() => { vi.restoreAllMocks(); });
  *  résistée par le Commandement du chef à son cœur 5e. LDB 10 l.1085 ; CRB 021 l.720 */
 const SEIGNEUR = idDeFixture('talent', 'seigneur-de-la-fixture');
 const TALENT_SEIGNEUR = {
-  id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3, test: null,
+  id: SEIGNEUR, type: 'talents', label: 'Seigneur de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 3,
   chefDeGuerre: { kind: 'niveauAuDR', niveauAuDR: 'force-mentale' },
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { kind: 'resiste', resiste: { id: 'peur' }, valideSi: { kind: 'not', of: { kind: 'any', of: [] } } } }],
 };
@@ -55,12 +55,12 @@ const SEIGNEUR_5E = catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TAL
 /** Un Talent de fixture qui décide une fois par séance l'issue d'un Test contre un Trait Psychologique. HEPG 17 l.21 */
 const IMPERTURBABLE = idDeFixture('talent', 'imperturbable');
 const TALENT_IMPERTURBABLE = {
-  id: IMPERTURBABLE, type: 'talents', label: 'Imperturbable de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: IMPERTURBABLE, type: 'talents', label: 'Imperturbable de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   passive: [{ op: 'issueDeSeance', issues: ['reussite', 'echec'], moment: 'toutMoment', contexte: 'psych' }],
 };
 const SENSIBLE = idDeFixture('talent', 'sensible');
 const TALENT_SENSIBLE = {
-  id: SENSIBLE, type: 'talents', label: 'Sensible de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: SENSIBLE, type: 'talents', label: 'Sensible de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }],
 };
 const IMPERTURBABLE_4E = catalogueDuDuel({ regles: {} }, { talents: [TALENT_IMPERTURBABLE, TALENT_SENSIBLE] });
