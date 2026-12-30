@@ -2,12 +2,15 @@
 // MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage, uneFois } from './page';
+import { buste } from './figures';
 import { partieDuScenario } from './partie.testkit';
 import { ligneDeListe } from '../kit/listes';
 import { defile } from '../kit/pages';
 import { listeAChoisir } from '../kit/saisies';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
+import { apparenceEnVue } from '../../src/hote/projection';
+import { seMontreParLeMonde } from '../../src/noyau/planDeNavire';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
 import type { Portrait } from '../../src/hote/elements';
 
@@ -80,6 +83,20 @@ describe('la page de l’hôte 2D', () => {
     o.partie.fermer();
     expect((['menu', 'petit', 'affiche'] as const).map((x) => taille(d.portrait(id, x))?.contains(x))).toEqual([true, true, true]);
     expect(taille(d.portrait(id))?.contains('moyen')).toBe(true);
+  });
+
+  it('au tour d’un véhicule, son portrait est son dessin entier, jamais un corps nu (#7491)', () => {
+    const o = partieDuScenario('coque-terrestre', 7, 'auto');
+    (o.partie.etat() as unknown as { lancerLeCombat(id: string): void }).lancerLeCombat('enc-diligence');
+    const { battle, scene } = o.partie.etat();
+    const { id } = battle!.combatants.find((c) => seMontreParLeMonde(scene, c.id))!;
+    const d = dessinsDeLaPage(() => o.partie.etat());
+    const cadre = (html: string) => new DOMParser().parseFromString(html, 'text/html').querySelector('.buste-fig')?.getAttribute('viewBox');
+    const vue = apparenceEnVue(o.partie.etat(), battle!.combatants.find((c) => c.id === id)!);
+    o.partie.fermer();
+    expect(vue.vue, 'la diligence a son dessin').not.toBeNull();
+    expect(cadre(d.portrait(id))).toBe(cadre(buste(vue, 'groupe')));
+    expect(cadre(d.portrait(id))).not.toBe(cadre(buste({ ...vue, vue: null }, 'groupe')));
   });
 
   it('dessine le portrait du pré-tiré que la nouvelle partie offre, à la page de sa carte (#7160)', () => {

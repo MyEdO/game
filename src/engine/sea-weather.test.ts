@@ -87,7 +87,7 @@ const catMeteo = catalogueDeTest({
     ] },
     effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
     affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
 });
 

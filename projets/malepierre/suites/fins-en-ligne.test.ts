@@ -7,12 +7,11 @@ import { t } from '../../../src/i18n';
 import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { lire, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
-import { demarrer } from '../page';
-import { partie } from '../partie';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
+import { RESUMEE } from './resumee.testkit';
 
 const { enCite, fermerLesPages, joueur, monde, recue, tenirLesPages } = pagesEnLigne({
-  demarrer, partie, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
+  ...RESUMEE, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
 });
 
 type Joueur = ReturnType<typeof joueur>;
@@ -70,7 +69,8 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     await anna.ordonner();
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
-      return { tenants: Object.fromEntries(s.worldMap!.places.map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
+      // Sans la Fosse : tenue avec le reste, la cité aurait un maître au bout des huit jours de la semaine.
+      return { tenants: Object.fromEntries(s.worldMap!.places.filter((p) => p.id !== 'fosse').map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
     });
     await lireSaFin(MITTHERBST.perdu, carl, marc, anna);
     await lireSaFin(MITTHERBST.gagne, anna, marc, carl);

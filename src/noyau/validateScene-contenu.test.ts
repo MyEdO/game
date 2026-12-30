@@ -13,6 +13,7 @@ import { RefIrresoluble, spawnEnemy } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDuBanc } from './banc.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
@@ -344,4 +345,15 @@ it('un effet qui ne se joue pas en combat, à un déclencheur de camp ou à un �
   s.encounters = [{ id: 'enc', members: [], onVictory: quitter, auRound: [{ round: 2, flow: quitter }] }];
   expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => [w.scope, w.refId, w.message]))
     .toEqual([['trigger', 'combat', expect.stringContaining('ne se joue pas en combat')], ['encounter', 'enc', expect.stringContaining('Round 2')]]);
+});
+
+it('un combat ou un dialogue ouvert avant un changement de scène, dans la même suite, est une erreur ; après lui, non (#4123)', () => {
+  const erreurs = (effects: Effect[]) => {
+    const s = scene();
+    s.triggers = [{ id: 'zone', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects(effects) }];
+    s.dialogues = [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] }] as never;
+    return validateScene([s, { ...scene(), id: 'ailleurs' }], undefined, undefined, CAT).filter((w) => w.level === 'error' && w.refId === 'zone').length;
+  };
+  const parler: Effect = { type: 'startDialogue', dialogue: { id: 'd' } }, partir: Effect = { type: 'transition', scene: { id: 'ailleurs' } };
+  expect([erreurs([parler, partir]), erreurs([parler, { type: 'transitionBack' }]), erreurs([partir, parler]), erreurs([parler])]).toEqual([1, 1, 0, 0]);
 });

@@ -49,8 +49,9 @@ export const vivreUnJour = (
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Applique => tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, peutDeclarer, cat, soigne);
 
-/** L'ouvreur qui tire chaque temps dû par `rng` et le pose sur-le-champ ; les entrées de la pose vont à `sortie`. */
+/** L'ouvreur qui tire chaque temps dû par `rng` et le pose sur-le-champ, sauf l'offre du Destin, laissée au test ; les entrées de la pose vont à `sortie`. */
 export const auxDes = (rng: RNG, cat: Catalogue = catalogueDuProcessus(), sortie: Applique = []): OuvreurDeTemps => (p, maladieId, du) => {
+  if (du.sur === 'destin') return;
   sortie.push(...poserLeTemps(p, maladieId, du.sur, rollDice(du.temps.dice, rng), auxDes(rng, cat, sortie), undefined, cat));
 };
 

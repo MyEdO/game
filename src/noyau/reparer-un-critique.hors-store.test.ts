@@ -314,7 +314,7 @@ describe('un navire percé en mer (MDG 13 l.668-674)', () => {
     expect(bord === undefined || stacks(bord, 'naufrage', CAT) > 0).toBe(true);
   });
 
-  it('le jour en mer s’arrête à la coque qui sombre malgré l’équipage', () => {
+  it('le jour en mer s’arrête à la coque qui sombre malgré l’équipage, et le bord nage', () => {
     ouvrir('route', { crew: [{ role: 'mousse', count: 12 }] }, CHARPENTIERS);
     frapper('coque', 8);
     runSeaDay(get, banc.setState);
@@ -323,7 +323,8 @@ describe('un navire percé en mer (MDG 13 l.668-674)', () => {
       const perdu = !get().travelPlan?.vehicle || stacks(coque(), 'naufrage', CAT) > 0;
       joues.push([jouer((e) => (e.target === undefined ? undefined : 100)), perdu]);
     }
-    expect([get().travelPlan, joues.length > 0, joues.filter(([, perdu]) => perdu)]).toEqual([null, true, []]);
+    expect([get().travelPlan, joues.some(([, perdu]) => !perdu), joues.filter(([, perdu]) => perdu).map(([genre]) => genre)])
+      .toEqual([null, true, get().party.map(() => 'naufrageNatation')]);
   });
 
   it('les jets de la manche se résument au journal', () => {

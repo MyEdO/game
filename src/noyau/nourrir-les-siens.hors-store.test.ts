@@ -302,7 +302,7 @@ describe('la Faim à la fin d’une Étape aux vivres gâtés (`epreuvesDeFaimDe
 
 describe('au tour de campagne', () => {
   it('la dernière journée courte d’un trajet à 8 h par jour n’est pas une marche forcée', () => {
-    const trajet = { route: 'sentier', mode: 'pied', depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
+    const trajet = { route: 'sentier', mode: 'pied', depuis: { lieu: 'camp' }, vers: { lieu: 'etang' }, depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
     expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour))).toEqual([8, 2, 0]);
     expect(heuresDuJour({ ...trajet, mode: 'monture' }, 0)).toBe(0);
     const b = banc([chasseur()], { ou: { lieu: 'camp' }, heures: 0 });

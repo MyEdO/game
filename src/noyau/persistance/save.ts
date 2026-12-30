@@ -77,6 +77,7 @@ import { coeurSchema, etatPoseAuLieuSchema } from '../../data/schemas/grammaire/
 import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
 import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
+import { gabaritAppliqueSchema } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { meteoImposeeSchema, meteoMarineSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -822,7 +823,9 @@ const tourDeCampagneSchema = z.strictObject({
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
+    contourne: z.literal(true).optional(),
     piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
+    assaillants: z.array(z.strictObject({ profil: ref('creature'), effectif: z.int().positive(), gabarits: z.array(gabaritAppliqueSchema).min(1).optional() })).min(1).optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
@@ -1054,7 +1057,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
-    if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats, compagnie.garde].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && r.camps.flat().includes(compagnie.id))))) return true;
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;

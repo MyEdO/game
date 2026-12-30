@@ -34,6 +34,7 @@ import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
+import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
@@ -381,7 +382,7 @@ export function refusDuLargage(s: JeuAvecCatalogue, tireur: Combatant, arme: Wea
   const { porteur: coque, poste } = servie;
   if ((coque.altitude ?? 0) <= 0) return { motif: 'auSol', qui: nomDe(coque) };
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const enMain = { ...tireur, mannedPoste: poste };
+  const enMain = auService(tireur, poste);
   const munition = libelleMunitionRequise(resolveTrapping, arme, cat);
   if (munition !== undefined && !loadedAmmo(resolveTrapping, enMain, arme, cat)) return { motif: 'sansMunition', arme: dataLabel(arme.label), munition };
   const portee = porteeDeTir(resolveTrapping, enMain, arme, cat);

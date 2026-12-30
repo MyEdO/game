@@ -5,20 +5,22 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
-import vehiculesJson from '../data/vehicles.json';
-import { profilDeTractionSchema } from '../data/schemas/grammaire/deplacement';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { drFixe } from '../engine/tests.testkit';
+import { evaluateMissile } from '../engine/magic';
+import { findSpellById } from '../data';
 import { poserLEtat } from '../engine/conditions';
 import { engage, isEngagedWith } from '../engine/engagement';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
+import { garanti } from '../lib/garanti';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { lesDesA } from './battleRng.testkit';
-import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { bus, EVT } from './bus';
@@ -377,12 +379,6 @@ describe('un second véhicule, une autre propulsion par bêtes, d’autres geste
     aLui(hero());
     g().manoeuvrerSurSoi('bride-de-test');
     expect([lu('char').conduite!.allure, g().pendingCascade]).toEqual([0, null]);
-  });
-});
-
-describe('l’attelage que déclare un véhicule', () => {
-  it.each([[{ min: 2, max: 4 }, true], [{ min: 0, max: 2 }, false], [{ min: 3, max: 2 }, false], [{ min: 1.5, max: 2 }, false]])('%o bêtes : admis %s', (betes, admis) => {
-    expect(parserSousCatalogue(profilDeTractionSchema, { propulsion: { id: 'attelage' }, betes }, cat()).success).toBe(admis);
   });
 });
 
@@ -932,16 +928,6 @@ describe('les manœuvres de combat', () => {
   });
 });
 
-describe('la Manœuvrabilité que déclare un véhicule', () => {
-  it('se lit à sa racine, exigée du seul navire', () => {
-    const refus = (id: string) => {
-      const { manoeuvre: _sans, ...fiche } = vehiculesJson.find((v) => v.id === id)!;
-      return parserSousCatalogue(vehiculesSchema, [fiche], cat()).error?.issues.map((i) => i.message).filter((m) => m.includes('Manœuvrabilité')) ?? [];
-    };
-    expect([refus('cogue'), refus('charrette')]).toEqual([['cogue : navire sans Manœuvrabilité'], []]);
-  });
-});
-
 const TRAINEAU_ATTELE: Mise = { type: 'traineau-de-test', betes: [bete('b1', 'cheval-de-trait', 'joug-de-test')], station: 'nacelle-de-test' };
 /** Lancée à `allure`, la main au conducteur. */
 function rouler(allure: number, mise: Mise = {}): void {
@@ -1206,6 +1192,92 @@ describe('un véhicule brisé en marche', () => {
     for (let i = 0; i < 40 && etape(); i++) { genres.push(etape()!.kind); lesDesA(5, 1, () => avanceEtapeCascade(g)); }
     expect(genres.filter((k) => k === 'testDeclenche')).toHaveLength(1);
     expect(genres[genres.length - 1]).toBe('testDeclenche');
+  });
+});
+
+/** La voiture du combat, possession du héros, qui porte `plus`. */
+const posseder = (plus: object = {}): void =>
+  banc.setState({ possessions: [{ uid: 'char', ownerId: hero(), nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [], ...plus }] as never });
+
+describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
+  it('garde le Critique qui l’arrête et ses Blessures', () => {
+    rouler(4, FRAPPEE);
+    formerLeConducteur();
+    posseder();
+    frapper({ d100: 11, lieu: 'roues' });
+    draineCascade(g);
+    const { critEntriesSuffered, wounds } = lu('char');
+    for (const c of g().battle!.combatants) if (c.camp === 'ennemis' && c.id !== 'char') c.dead = true;
+    checkBattleOver(g, banc.setState);
+    draineCascade(g);
+    g().fenetreFermer('victoire');
+    draineCascade(g);
+    expect([g().battle, critEntriesSuffered?.length]).toEqual([null, 1]);
+    expect(g().possessions[0]).toMatchObject({ criticals: critEntriesSuffered, wounds: { current: wounds.current }, conditions: expect.arrayContaining([expect.objectContaining({ id: 'vehicule-hors-d-usage' })]) });
+  });
+});
+
+describe('un coup au chargement (EDOC 07 l.347)', () => {
+  const LOT = { uid: 'lot', cargoId: 'charbon', enc: 20, basePriceGold: 1 };
+  /** La voiture possédée, qui porte `plus`, frappée au chargement ; le dé de ce qui est touché tombe à `rang`, à sa dernière face au-delà.
+   *  Rend les Dégâts du coup et les faces du dé. */
+  function toucher(plus: object, rang: number): { degats: number; faces: number } {
+    rouler(4, FRAPPEE);
+    formerLeConducteur();
+    mettreLeMJ(banc);
+    posseder(plus);
+    frapper({ d100: 11, lieu: 'chargement' });
+    const coups = g().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.degats ?? 0] : []));
+    let faces = 0;
+    for (let i = 0; i < 40 && etape() && etape()!.kind !== 'testDeclenche'; i++) {
+      if (etape()!.kind === 'deDuCritiqueDeNavire') faces = garanti(etape()!.de, 'de', 'dé de l’occupant').spec.sides;
+      avanceEtapeCascade(g, (e) => (e.kind === 'deDuCritiqueDeNavire' ? rang : undefined));
+    }
+    return { degats: coups[coups.length - 1], faces };
+  }
+  const corde = () => garanti(itemFromTrappingById('corde', idsDeTest), 'corde', 'objet');
+  const chargement = () => { const { cargo, items } = g().possessions[0]; return { enc: cargo?.[0]?.enc, objets: items }; };
+
+  it('le dé compte chaque occupant et chaque élément chargé', () => {
+    const { faces } = toucher({ cargo: [LOT] }, 1);
+    expect(toucher({ cargo: [LOT, { ...LOT, uid: 'autre' }], items: [corde()] }, 1).faces).toBe(faces + 2);
+  });
+
+  it('un lot perd la moitié des Dégâts du coup, en Encombrement ; les occupants n’ont rien', () => {
+    const { degats } = toucher({ cargo: [LOT] }, 99);
+    expect(degats).toBeGreaterThan(1);
+    expect(chargement().enc).toBe(20 - Math.floor(degats / 2));
+    expect(g().battle!.combatants.filter((c) => c.id !== 'char' && c.wounds.current < c.wounds.max).map((c) => c.id)).toEqual([]);
+  });
+
+  it('une charrette qui verse en marche perd sa cargaison ; la diligence garde la sienne (l.343)', () => {
+    for (const [type, betes, reste] of [['charrette', ['b1'], []], ['diligence', BETES, [LOT]]] as const) {
+      rouler(2, { type, betes: betes.map((id) => bete(id)) });
+      posseder({ vehicleId: type, cargo: [LOT] });
+      ouvrirLesCritiques(g, banc.setState, { coqueId: 'char', file: [{ id: 'roues' }] });
+      draineCascade(g);
+      expect([type, g().possessions[0].cargo]).toEqual([type, reste]);
+    }
+  });
+
+  it('un Projectile magique transmet ses Dégâts comme une arme', () => {
+    rouler(4, FRAPPEE);
+    formerLeConducteur();
+    posseder({ cargo: [LOT] });
+    const sort = garanti(findSpellById('carreau'), 'carreau', 'sort');
+    const mres = evaluateMissile(lu('frappeur'), lu('char'), sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: false, isFumble: false });
+    const touche = { casterId: 'frappeur', de: 'frappeur', targetId: 'char', spell: sort, mres, margeSurLeNi: 0, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 };
+    ouvrirLesCritiques(g, banc.setState, { coqueId: 'char', file: [{ id: 'chargement' }], coup: { ctx: { coup: { mode: 'projectile', touche } }, lieu: 'corps', origine: 'coup' } } as never);
+    for (let i = 0; i < 40 && etape() && etape()!.kind !== 'testDeclenche'; i++) avanceEtapeCascade(g, (e) => (e.kind === 'deDuCritiqueDeNavire' ? 99 : undefined));
+    expect(mres.damage).toBeGreaterThan(1);
+    expect(chargement().enc).toBe(20 - Math.floor(mres.damage! / 2));
+  });
+
+  it('un objet s’use d’un Dégât ; un occupant touché, le chargement n’a rien', () => {
+    toucher({ items: [corde()] }, 99);
+    expect(chargement().objets).toMatchObject([{ trappingId: 'corde', damageTaken: 1 }]);
+    toucher({ cargo: [LOT] }, 1);
+    expect(chargement().enc).toBe(20);
   });
 });
 

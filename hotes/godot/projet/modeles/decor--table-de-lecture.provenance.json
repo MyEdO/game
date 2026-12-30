@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-lecture.glb",
+  "model_sha256": "829d6ebd4eab30c7b32344b623455257c50c042b79d6c9750d4be9b60eb1430a",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

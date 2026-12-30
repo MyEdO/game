@@ -69,7 +69,7 @@ import {
   servablePostes,
   equipeComplete,
   crewPosteOf,
-  bordQuiSepare,
+  bordQuiSepare, quiConduit,
   motifDeSeparation,
   isPosteManned,
 } from '../monde/shipPostes';
@@ -239,13 +239,15 @@ export function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   if (prise) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(prise.vehicule.id, prise.station.id));
 }
 
-/** `c` gagne-t-il à monter en `station` sur `vehicule` ? Sa meilleure arme de mêlée y attend, de l'engin que son conducteur ne défendra plus
- *  ou de l'un de ceux que la trappe ouverte lui livre, au moins ce que sa meilleure arme attend de l'engin. EW 19 l.13, l.116 */
+/** `c` gagne-t-il à monter en `station` sur `vehicule` ? Sa meilleure arme de mêlée y attend de l'engin ou de ses gens, trappe ouverte comprise,
+ *  plus que sa meilleure arme n'attend de ceux qu'elle atteint à pied, ou autant de l'engin que son conducteur ne défendra plus (`quiConduit`).
+ *  EW 19 l.13, l.116 */
 function abordageVoulu({ combatants }: BattleState, c: Combatant, vehicule: Combatant, station: string, cat: Catalogue): boolean {
   const monte = { ...c, station }, abordes = combatants.map((x) => (x === c ? monte : x === vehicule ? { ...x, crewIds: [...(x.crewIds ?? []), c.id] } : x));
-  const vises = abordes.filter((x) => (x.id === vehicule.id || vehicule.crewIds?.includes(x.id)) && effectivelyHostile(x, c) && !isOutOfAction(x, cat) && !bordQuiSepare(abordes, monte, x, cat));
-  const espere = Math.max(0, ...vises.flatMap((x) => c.weapons.filter((w) => w.type === 'melee').map((w) => expectedDamage(monte, x, w, { kind: 'melee' }, cat) || 0)));
-  return espere > 0 && espere >= bestAttackEV(c, vehicule, cat);
+  const vises = (corps: readonly Combatant[], de: Combatant) => corps.filter((x) => (x.id === vehicule.id || vehicule.crewIds?.includes(x.id)) && effectivelyHostile(x, c) && !isOutOfAction(x, cat) && !bordQuiSepare(corps, de, x, cat));
+  const espere = Math.max(0, ...vises(abordes, monte).flatMap((x) => c.weapons.filter((w) => w.type === 'melee').map((w) => expectedDamage(monte, x, w, { kind: 'melee' }, cat) || 0)));
+  const defendu = !!quiConduit(combatants, vehicule, cat);
+  return espere > 0 && vises(combatants, c).every((x) => { const aPied = bestAttackEV(c, x, cat); return espere > aPied || (defendu && x === vehicule && espere === aPied); });
 }
 
 /** Le prix que les pièces prêtes et servies de `coque` prendront à sa réserve `jauge` en tirant ce Round. EW 16 l.17-31 */

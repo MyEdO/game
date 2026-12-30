@@ -22,6 +22,7 @@ import { encombrementPorte, totalEncumbrance } from './charge';
 import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
 import { recevoirLObjet } from './reception';
+import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
 /** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
 export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, cat: Catalogue): number {
@@ -117,6 +118,9 @@ export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true;
   const aPrix = objetsAPrix(c, cat, o.encMax);
   return valeurMin === undefined ? aPrix : aPrix.filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
 };
+
+/** L'objet est-il en métal : sa fiche, sinon la matière de son Groupe d'armure ? */
+export const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappings', i.trappingId, cat)?.matiere ?? matiereDuGroupe(i.subType, cat)) === 'metal';
 
 /** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined` : une pile compte pour
  *  un seul de ses achats, dix jours de vivres pour un jour. LDB 22 l.107 ; Lustria 83 l.116 ; MyEdO/game#7967 */

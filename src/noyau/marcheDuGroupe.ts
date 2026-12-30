@@ -14,6 +14,7 @@ import { atterrissagesDeSaut, dUnPas, pasAutour, type MoveEnv, type Pt } from '.
 import { planJump } from './monde/jumpMove';
 import { chebyshev } from '../engine/grid';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -97,9 +98,10 @@ export const gesteDuPas = (scene: Scene, chemin: readonly Pt[], i: number): { ve
 export const cheminMarchable = (scene: Scene, chemin: readonly Pt[], cat: Catalogue = catalogueDuProcessus(), sols?: MoveEnv['swim']): boolean =>
   chemin.every((p, i) => i === 0 || gesteDuPas(scene, chemin, i).verbe === 'sauter' || dUnPas(scene, chemin[i - 1], p, cat, sols));
 
-/** La marche du groupe est-elle ouverte : en exploration, hors dialogue. La garde de tout pas du groupe (`pasDeLaMarche`,
- *  `avancerDUnPas`), de la marche tenue de l'écran et de son aperçu au survol. */
-export const marcheOuverte = (s: Pick<Jeu, 'mode' | 'dialogue'>): boolean => s.mode === 'exploration' && !s.dialogue;
+/** La marche du groupe est-elle ouverte : en exploration, hors dialogue, aucune fenêtre ne tenant la main
+ *  (`surfaceTientLaMain`, #4123). La garde de tout pas du groupe (`pasDeLaMarche`, `avancerDUnPas`), de la marche tenue de
+ *  l'écran et de son aperçu au survol. */
+export const marcheOuverte = (s: Pick<Jeu, 'mode' | 'dialogue'> & ArbiterState): boolean => s.mode === 'exploration' && !s.dialogue && !surfaceTientLaMain(s);
 
 /** Le pas d'une case du groupe vers `dest` : refusé (`MOVE_BLOCKED`) sans case, sinon le meneur glisse d'une case par
  *  l'anim de marche (`ANIM_MOVE`) et le groupe s'y pose (`deplacerLeGroupe`). Rend `false` au refus. */
@@ -153,11 +155,13 @@ export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'bat
   return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s), Math.max(0, ...mains.map((c) => allongeDeLaPrise(c, 0, catalogueDu(s)))))] : [];
 }
 
-/** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; `null` sinon.
+/** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; hors combat, une
+ *  fenêtre qui tient la main (`surfaceTientLaMain`, #4123) ; `null` sinon.
  *  Sans coût : LDB 13 l.106 ; CRB 034 l.39. */
 export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
-  const tour = s.mode === 'battle' && s.battle ? actifDuTour(s, s.battle) : null;
-  return tour && 'refus' in tour ? refusDuTour(tour) : null;
+  if (s.mode !== 'battle' || !s.battle) return surfaceTientLaMain(s) ? { motif: 'mainTenue' } : null;
+  const tour = actifDuTour(s, s.battle);
+  return 'refus' in tour ? refusDuTour(tour) : null;
 }
 
 /** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
@@ -250,9 +254,9 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
     },
     sauter: (chemin, indice) => {
-      const { scene, mode, partyPos, party, catalogue } = get();
+      const { scene, partyPos, party, catalogue } = get();
       const cur = chemin[indice];
-      if (!scene || mode !== 'exploration' || !cur) return false;
+      if (!scene || !marcheOuverte(get()) || !cur) return false;
       // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait. LDB 15 l.76 ; CRB 032 l.39
       if (indice < 1 || !memeCase(chemin[indice - 1], partyPos)) {
         refuserGeste(get, set, { motif: 'sautHorsDeLaCaseDuGroupe' });

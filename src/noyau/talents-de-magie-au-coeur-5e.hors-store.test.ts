@@ -30,6 +30,8 @@ import { emptyScene } from './monde/scene';
 import { buildAdvancementView } from './monde/advancement';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { DEUX_JETS } from './rollSeam';
+import { evaluateMissile } from '../engine/magic';
+import { jet } from './sortsJoues.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
@@ -38,6 +40,7 @@ const talent = (nom: string, champs: object) => ({ id: idDeFixture('talent', `ta
 const REDUIT = talent('imparfaite-reduite', { combat: { imparfaiteMineure: -20 } });
 const DOUBLE = talent('imparfaite-doublee', { max: 2, combat: { parPrise: [{ deuxJets: ['imparfaiteMineure'] }, { deuxJets: ['imparfaiteMineure', 'imparfaiteMajeure'] }] } });
 const ZELE = talent('miracle-qui-blesse', { combat: { blessuresDeMiracle: 2 } });
+const HAINE = talent('miracle-haineux', { max: 3, combat: { degatsDeMiracle: 1 } });
 const GUERRE = talent('incantation-gratuite', { combat: { incantationLibre: { niMax: 5 } } });
 const INSTINCT = talent('sorcier-instinctif', {
   rachat: 100, combat: { castingKind: 'arcane', apprentissage: { offerts: 1, cout: 200, pas: 100, tranche: 1, domains: ['feu', 'mort'] } },
@@ -52,8 +55,9 @@ const ASSOURDIR = sortDeTest('assourdir', { ...vise, ...FEU, cn: 5, effects: ops
 const PUISSANT = sortDeTest('puissant', { ...vise, ...FEU, cn: 6, effects: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }) });
 const ECLAIR = sortDeTest('eclair', { ...vise, ...FEU, cn: 4, missile: true, damage: 6 } as Partial<SpellData>);
 const MIRACLE = sortDeTest('miracle', { ...vise, famille: 'invocation', cn: undefined });
-poserLesSorts(ASSOURDIR, PUISSANT, ECLAIR, MIRACLE);
-poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, GUERRE, INSTINCT, FOI] as unknown as typeof livre]);
+const TRAIT = sortDeTest('trait-miraculeux', { ...vise, famille: 'invocation', cn: undefined, missile: true, damage: 6 } as Partial<SpellData>);
+poserLesSorts(ASSOURDIR, PUISSANT, ECLAIR, MIRACLE, TRAIT);
+poserLeDataset('talents', (livre) => [...livre, ...[REDUIT, DOUBLE, ZELE, HAINE, GUERRE, INSTINCT, FOI] as unknown as typeof livre]);
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -151,6 +155,32 @@ describe('les Blessures d’un Miracle (CRB 021 l.316)', () => {
     const nue = perte(MIRACLE.id, []);
     expect(nue, 'prémisse : il blesse').toBeGreaterThan(0);
     expect([perte(MIRACLE.id), perte(ASSOURDIR.id), perte(undefined), perte(MIRACLE.id, undefined, 0)]).toEqual([nue + 2, nue, nue, 0]);
+  });
+});
+
+describe('ce qu’un Talent ajoute à un Miracle ne se compte qu’une fois par cible (LDB 10 l.554 ; LDB 43 l.121 ; CRB 021 l.316)', () => {
+  const DOUBLE_TOUCHE = [{ op: 'wounds', amount: 5 }, { op: 'wounds', amount: 2 }];
+  const perte = (talents: object[], liste: object[], sort: string = MIRACLE.id, soi = false) => {
+    const auteur = pion('a', 'groupe', 1, { talents }), cible = soi ? auteur : pion('c', 'ennemis', 2);
+    applyOps(cible, liste as GameOp[], { idNeuf: idsDeTest, auteurId: auteur.id, caster: auteur, catalogue: g().catalogue, sourceSpellId: sort } as Parameters<typeof applyOps>[2]);
+    return 60 - cible.wounds.current;
+  };
+  it('+1 Dégât par niveau, avant le Bonus d’Endurance ; rien d’un Sort, sur soi, ni quand il ne blesse pas', () => {
+    const [{ amount }] = DOUBLE_TOUCHE;
+    const nue = [{ op: 'wounds', amount }], sousBE = [{ op: 'wounds', amount: 1, ignoreTB: false }];
+    expect([perte([porte(HAINE, 1)], nue), perte([porte(HAINE, 3)], nue)]).toEqual([amount + 1, amount + 3]);
+    expect([perte([porte(HAINE, 3)], sousBE), perte([porte(HAINE, 1)], sousBE)]).toEqual([1, 0]);
+    expect([perte([porte(HAINE, 3)], nue, ASSOURDIR.id), perte([porte(HAINE, 3)], nue, MIRACLE.id, true), perte([porte(HAINE, 3)], [{ op: 'wounds', amount: 0 }])]).toEqual([amount, amount, 0]);
+  });
+  it.each([['Dégâts', () => HAINE, 1], ['Blessures', () => ZELE, 2]] as const)('en %s, une seule fois pour deux pertes de la même touche', (_quoi, t, plus) => {
+    expect(perte([porte(t())], DOUBLE_TOUCHE)).toBe(7 + plus);
+  });
+  it('un Miracle qui est un Projectile magique les ajoute à ses Dégâts', () => {
+    const blesse = (talents: object[], sort: typeof TRAIT) => {
+      const [a, c] = [pion('a', 'groupe', 1, { talents }), pion('c', 'ennemis', 2)];
+      return evaluateMissile(a, c, sort, jet(3), 'corps', 0, g().catalogue).damage!;
+    };
+    expect([blesse([porte(HAINE, 2)], TRAIT) - blesse([], TRAIT), blesse([porte(HAINE, 2)], ECLAIR) - blesse([], ECLAIR)]).toEqual([2, 0]);
   });
 });
 

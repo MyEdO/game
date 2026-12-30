@@ -21,6 +21,7 @@ import type { ContexteDeTest } from './types';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import {
   blessuresInfligeesPar,
+  bonusDeMiracle,
   incomingDamageNullified,
   degatsReduits,
   vientDUnSort,
@@ -1981,12 +1982,13 @@ export function resolveMagicMissile(
 }
 
 /** Dégâts d'un Projectile magique contre une cible qui en subit `sl` DR (`spellSLFor`), Bonus de Force Mentale du lanceur
- *  compris — SITE UNIQUE. Le DR s'y ajoute (LDB 46 l.101), ou sous une table les seuls DR versés à sa colonne Dégâts
- *  (`missileOvercastDamageBonus` ; VDM 02 l.68, l.198 ; CRB 070 l.31, l.77). */
+ *  et ce que ses Talents ajoutent à un Miracle (`bonusDeMiracle`) compris — SITE UNIQUE. Le DR s'y ajoute (LDB 46 l.101),
+ *  ou sous une table les seuls DR versés à sa colonne Dégâts (`missileOvercastDamageBonus` ; VDM 02 l.68, l.198 ; CRB 070 l.31, l.77). */
 export function degatsDuProjectile(
   caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat));
+  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat))
+    + (source === 'miracle' ? bonusDeMiracle(caster, 'degatsDeMiracle', cat) : 0);
 }
 
 /** L'Incantation que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort, son

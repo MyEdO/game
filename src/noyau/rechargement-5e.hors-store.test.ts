@@ -124,7 +124,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
       banc.getState().approvisionnerLArme('am2', 'w-arb');
       const h = enJeu(banc, 'h');
-      return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, undefined, CAT_5E)?.arme.uid };
+      return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, null, undefined, CAT_5E)?.arme.uid };
     };
     expect(bascule([{ talentId: TALENT_RR, times: 1 }] as never)).toEqual({ charge: true, coup: 'am2', offerte: undefined });
     expect(bascule([])).toEqual({ charge: false, coup: undefined, offerte: 'w-arb' });
@@ -133,11 +133,11 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   it('Repeater à coups restants : offert, une Action de moins (CRB 086 l.264-266, l.296) ; au 4e, rien à recharger', () => {
     const repetition = (): Weapon => arme(4, { qualities: [{ id: 'recharge', value: 4 }, { id: 'a-repetition', value: 4 }], loaded: true, chambered: 2 });
     const banc5 = auTour(CAT_5E, tireur('h', 'groupe', [repetition()]), tireur('e', 'ennemis', [EPEE]));
-    expect(rechargeDuTour(objetDuNarratif(null, CAT_5E), enJeu(banc5, 'h'), banc5.getState().battle!, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
+    expect(rechargeDuTour(objetDuNarratif(null, CAT_5E), enJeu(banc5, 'h'), banc5.getState().battle!, null, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
     banc5.getState().rechargerLArme();
     expect(recharges(banc5)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 3 }]);
     const banc4 = auTour(CAT_4E, tireur('h', 'groupe', [repetition()]), tireur('e', 'ennemis', [EPEE]));
-    expect(rechargeDuTour(objetDuNarratif(null, CAT_4E), enJeu(banc4, 'h'), banc4.getState().battle!, undefined, CAT_4E)).toBeUndefined();
+    expect(rechargeDuTour(objetDuNarratif(null, CAT_4E), enJeu(banc4, 'h'), banc4.getState().battle!, null, undefined, CAT_4E)).toBeUndefined();
   });
 
   it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.335)', () => {

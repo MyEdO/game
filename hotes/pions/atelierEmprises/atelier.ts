@@ -100,7 +100,7 @@ export function atelierOuvert(cadre: HTMLElement, options: OptionsAtelier) {
   const cleVue = 'atelier-emprises-' + JSON.stringify([repere, fond.centre, fond.largeur]);
   const gestes: Gestes = {
     etat: { secteurs: options.secteurs, selection: options.selection }, mode: 'choisir', rang: -1, points: [], pans: [],
-    aimante: false, diagonaleArmee: false, coins: [], source: '', chargement: 0, ...vueDeDepart(cleVue, fond),
+    aimante: false, diagonaleArmee: false, coins: [], source: '', fondTrace: '', chargement: 0, ...vueDeDepart(cleVue, fond),
   };
   return {
     ...pieces, ...gestes, options, repere, fond, terrains, cleVue,

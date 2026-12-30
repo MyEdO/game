@@ -25,6 +25,7 @@ import {
   obeitALaBarre,
   occupantsExposes,
   propulsionAvarieeDuNavire,
+  remorqueDuBord,
   tireLaCoque,
   plafondEnVigueur,
 } from '../engine/shipCritical';
@@ -125,10 +126,13 @@ export interface ManeuverParams {
 }
 export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverParams {
   const contenance = contenanceDuNavire(ship.creatureId, ship.upgrades, cat);
-  const { m: baseM, competence, avarie, propulsion } = garanti(
+  const enVigueur = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
+  const { m: baseM, avarie, propulsion } = enVigueur;
+  const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
+  const competence = remorque?.competence ?? enVigueur.competence;
   const procedure = procedureDeLaVoie(voie, cat);
   // Répartition des pièces, hors de la voie des airs (MDG 12 l.434-435 ; DPG 29 l.34-40) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
@@ -146,8 +150,8 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
   const mult = navalMoveMult(ship, cat);
   const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
-  // MDG 13 l.261-297
-  const auVent = vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
+  // MDG 13 l.261-299
+  const auVent = remorque ? remorque.m : vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
   const { facteurDeVitesse } = avarie;
   const baseApresAvarie = avarie.mMod !== 0 || avarie.facteur !== 1
     ? Math.max(0, (auVent ?? 0) + avarie.mMod) * (avarie.facteur / facteurDeVitesse)
@@ -156,7 +160,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), cat) : baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
-    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
+    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans `rangeesDEquipage`, pour ne pas double-compter.

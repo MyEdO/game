@@ -123,7 +123,7 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     for (const [id, gold] of Object.entries(prix)) {
       const objet = itemFromTrappingById(id, idsDeTest)!;
       expect(sellRefusal(objet, findTrappingById)).toBeNull();
-      expect(sellGain(objet, merchant([]), findTrappingById)).toEqual({ gold, silver: 0, brass: 0 });
+      expect(sellGain(objet, merchant([], { archetype: 'marche-couvert' }), findTrappingById)).toEqual({ gold, silver: 0, brass: 0 });
       expect(barterQuote(findTrappingById(id), findTrappingById('dague'), 1)).toBeNull();
     }
   });

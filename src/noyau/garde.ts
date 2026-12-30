@@ -13,6 +13,7 @@ import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { RaisonDuRefus } from '../engine/journal';
 import {
   apresLesPertes,
@@ -220,11 +221,11 @@ export function mettreSurPied(get: Get, set: Set, lieu: IdDeLieu, camps: readonl
   }
 }
 
-/** Engage en fiche, au siège du monde, un combattant du profil `ref` dans la compagnie `id`, sous le nom `nom`, absent : le sien, et, dans sa réserve, d'où il vient (`homme`) ou le poste
+/** Engage en fiche, au siège du monde, un combattant du profil `ref`, sous les gabarits `gabarits`, dans la compagnie `id`, sous le nom `nom`, absent : le sien, et, dans sa réserve, d'où il vient (`homme`) ou le poste
  *  qu'il commande (`chef`) ; rend faux si le recrutement le refuse. */
-export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], { nom, ...marque }: { nom?: string } & Pick<MembreDeLaReserve, 'homme' | 'chef'>): boolean {
+export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], { nom, gabarits, ...marque }: { nom?: string; gabarits?: GabaritApplique[] } & Pick<MembreDeLaReserve, 'homme' | 'chef'>): boolean {
   const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
-  const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref } }, id));
+  const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref, ...(gabarits && { gabarits }) } }, id));
   const recrue = effectifDeLaCompagnie(get(), id).find((h) => !avant.has(h.id));
   if (refus !== null || !recrue) return false;
   if (nom !== undefined) set((s: Jeu) => ecrireActeur(s, [recrue.id], (h) => ({ ...h, label: nom })));

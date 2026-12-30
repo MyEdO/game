@@ -395,13 +395,12 @@ export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: 
  * COQUE par id — un navire vit dans la file de COMBAT quand il se bat (2026-07-16, verbatim
  * utilisateur : « Les navires sont des combattants oui, c’est déjà le cas non ? », fiche
  * `.claude/memory/user-arbitrage-navires-combattants.md`), et dans le PLAN DE TRAJET pendant un voyage
- * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents). Ces deux hôtes sont les
- * seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
+ * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents, et `travelPlan.aLEau`, celle qu'elle a mise à l'eau).
+ * Ces hôtes sont les seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
  * contexte d'une étape de cascade née d'un Critique de coque (`meta.hullId` → `OpsCtx.hull`).
  */
 export function coqueParId(state: Jeu, id: string): Combatant | undefined {
-  const vehicule = state.travelPlan?.vehicle;
-  return actorIn(state, id) ?? (vehicule?.id === id ? vehicule : undefined);
+  return actorIn(state, id) ?? [state.travelPlan?.vehicle, state.travelPlan?.aLEau].find((c) => c?.id === id);
 }
 
 /**

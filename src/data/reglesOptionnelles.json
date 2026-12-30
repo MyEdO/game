@@ -2527,6 +2527,20 @@
     "hint": "Durée en minutes pendant laquelle un symptôme est ignoré après la dépense d’un point de Détermination. L’État qu’il portait, comme l’Inconscience d’une Fièvre grave, revient ensuite ; les autres symptômes de la maladie ne changent pas."
   },
   {
+    "id": "porte-peste-du-corps",
+    "type": "reglesOptionnelles",
+    "label": "Porte-Peste jailli du corps",
+    "ref": "LRCC 65 l.84",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 77
+    },
+    "group": "Maladies",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, un Porte-Peste jaillit du corps de celui que la Pourriture de Nurgle vient de tuer et attaque ceux qui l’entourent ; si la mort survient en route, il attaque dès la prochaine halte du groupe. Désactivée, il naît dans le Royaume du Chaos, loin des personnages."
+  },
+  {
     "id": "voyage-etapes",
     "type": "reglesOptionnelles",
     "label": "Voyage par Étapes",
@@ -3545,6 +3559,21 @@
     "max": 100,
     "step": 1,
     "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
+  },
+  {
+    "id": "voyage-en-pleine-nature",
+    "type": "reglesOptionnelles",
+    "label": "Voyage en pleine nature",
+    "ref": "DSLF 108 l.10",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 113,
+      "note": "DSLF 108 l.5-34 ; DSLF 113 l.5 ; DSLF 117 l.20-30"
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors des routes, le terrain dessiné sur la carte compte : la forêt, les marais et les montagnes ralentissent la marche, chaque terrain a ses événements, et il aide ou gêne l’orientation, le camp, la garde, la chasse et la cueillette. Si elle est désactivée, le hors-piste va partout au même pas."
   },
   {
     "id": "choix-du-creancier",

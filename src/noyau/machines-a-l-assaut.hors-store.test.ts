@@ -6,7 +6,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { buildScene } from './mapSpec';
 import { unitIdsOfKind, catalogEntryOf } from '../engine/articles';
-import { livrerLUnite } from './merchantFlow';
+import { livrerLUnite } from './commerceDesUnites';
 import { inBattleId } from './monde/combatants';
 
 /** Le groupe de quatre héros devant une porte, son premier propriétaire d'un bélier, dans une rencontre où `siege` donne l'assaut. */

@@ -28,7 +28,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { IssueDuCoupDeFuite } from './pendings/gels';
 import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
-import { pursuitOf } from './pursuitFlow';
+import { pursuitOf, startGroundPursuit } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { startDisengage } from './rompreLeContact';
@@ -87,6 +87,17 @@ describe('fuir un combat ouvre une poursuite', () => {
     const banc = rencontre(['h1']);
     fuir(banc, ['h1'], rupture);
     expect(poursuite(banc)!.distance).toBe(avance);
+  });
+
+  it('une poursuite déjà ouverte attend sous le combat : le fuir le clôt, et elle reste seule en cours (#4123)', () => {
+    const banc = rencontre(['h1']);
+    startGroundPursuit(banc.getState, banc.setState, { partyRole: 'fleeing', distance: 4, skill: 'athletisme', foes: [{ id: 'gobelin' }] });
+    const attend = banc.getState().sequence;
+    expect(attend, 'prémisse : une poursuite est ouverte').not.toBeNull();
+    fuir(banc, ['h1']);
+    draineCascade(banc.getState);
+    expect(banc.getState().battle?.over?.groupe).toBe('fuite');
+    expect(banc.getState().sequence).toEqual(attend);
   });
 
   it('semés, le combat est fui, sans autre poursuite', () => {

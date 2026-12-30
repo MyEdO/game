@@ -97,6 +97,7 @@ import {
   gardes,
 } from './rencontre';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
+import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
 import type { IssuesDuTour, RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
@@ -104,7 +105,7 @@ import { aUnMembreDebout } from './presence';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
- *  ni clore (MyEdO/game#5904) ; sinon, chaque ordre de pister, les autres partis (`prendreLaPiste`, MyEdO/game#7875), le partage des sacs de chaque compagnie que l'IA pilote (`partagerLesSacs`), la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
+ *  ni clore (MyEdO/game#5904) ; sinon, chaque ordre de pister, les autres partis (`prendreLaPiste`, MyEdO/game#7875), le partage des sacs de chaque compagnie que l'IA pilote (`partagerLesSacs`), la fatigue de marche et les périls de chaque trajet (`jugerLaMarche`), qui rendent la main à la séquence qu'ils ouvrent, les bandes qu'ils lancent (`poserLesAssaillants`) et les arrivées échues
  *  (`arriverALaMinute`), dont la visite qui ouvre une séquence lui confie aussi sa suite ; une affaire en attente
  *  suspend le pas, les morts de son temps depuis `morts` (`journaliserLesMorts`) dits, la première résumée si elle
  *  peut l'être (`resumerLaRencontre`), sinon jusqu'à son rendu (`rendreLaRencontre`, MyEdO/game#7015, MyEdO/game#7201) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
@@ -125,7 +126,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
     }
     for (const { id, pilotage } of get().compagnies) if (pilotage && !estTenueParUnSiege(get(), id)) partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
-    if (ouvrirLesEtapesAuPas(get, set)) return suite();
+    if (get().pendingCascade || get().suspendedCascades.length || ouvrirLesEtapesAuPas(get, set)) return suite();
+    if (poserLesAssaillants(get, set)) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     arriverALaMinute(get, set);
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
     if (get().tourDeCampagne!.rencontres.length) {
@@ -325,6 +330,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     avecLeTour(set, (tour) => ({ ...tour, rencontres: [{ ...reste, camps: [premier, second, ...autres], enfuis, vaincus }, ...tour.rencontres.slice(1)] }));
     return resumerLaRencontre(get, set);
   }
+  retirerLesAssaillants(get, set, rencontre);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) {
     apresLaRencontreDeLieu(get, set, rencontre, alaFin);
@@ -405,7 +411,7 @@ export function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreD
       return true;
     }
     const vit = fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
-    if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+    if (h.mortEnSuspens) survivreParLeDestin(h, h.mortEnSuspens.cause, null, false, a, cat);
     return !vit;
   };
   const chefTombe = abattu !== undefined && tombe(abattu, 1);

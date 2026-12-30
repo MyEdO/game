@@ -25,6 +25,7 @@ import { refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { progressionMovement } from '../engine/shipNavigation';
+import { windEffect } from '../engine/seaWeather';
 import type { TravelPlan } from './travelFlow';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
@@ -527,5 +528,26 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
     expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(true); // Succès Minime → le navire vire
     expect(deriveManeuverFromCrew(shipC, crewTotal - 1, 'maritime', banc.getState().catalogue).success).toBe(false); // −1 reste un échec
+  });
+});
+
+describe('navire encalminé que remorque son embarcation de bord (MDG 13 l.299)', () => {
+  const cogue = (upgrades: NavalTraitRef[]): Combatant =>
+    combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', upgrades, crewIds: [], wounds: blessuresDeBase(60), conditions: [], weapons: [] });
+  const manoeuvre = (upgrades: NavalTraitRef[], vent: string) => {
+    const cat = banc.getState().catalogue;
+    const { baseM, manoeuvre: man, competence } = shipManeuverParams(cogue(upgrades), 'maritime', cat, undefined, windEffect(vent, 'arriere', 'none', cat));
+    return { m: baseM, man, competence: competence.id };
+  };
+  const barque: NavalTraitRef[] = [{ id: 'embarcation-de-bord' }];
+
+  it('sans vent, elle avance à la rame au Mouvement 1, sa Manœuvre à −4 DR', () => {
+    const [seule, remorquee] = [manoeuvre([], 'calme-plat'), manoeuvre(barque, 'calme-plat')];
+    expect(remorquee).toEqual({ m: 1, man: seule.man - 4, competence: 'ramer' });
+    expect(seule.competence).toBe('voile');
+  });
+
+  it('dès qu’il y a du vent, elle va à la voile comme sans embarcation', () => {
+    expect(manoeuvre(barque, 'brise-fraiche')).toEqual(manoeuvre([], 'brise-fraiche'));
   });
 });

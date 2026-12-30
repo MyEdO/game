@@ -511,6 +511,8 @@ const STAKE_ENTRY_POOLS = {
   lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
   // La méthode d'intrigue dont un acte se joue : sa fiche porte ses issues. HEPG 51
   methodesDIntrigue: (id) => methodesDIntrigue.some((m) => m.id === id),
+  // L'Amélioration que le groupe pose à son véhicule (`install.parLeGroupe`) : le foyer de son enjeu. EW 20
+  navalTraits: (id) => NAVAL_TRAITS.some((n) => n.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */

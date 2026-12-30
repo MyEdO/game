@@ -15,7 +15,7 @@ import { itemFromTrappingById, sertLeMetier } from '../engine/items/gabarit';
 import { lacherLaTenue } from '../engine/items/lacher';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unloadWeapon } from '../engine/items/munitions';
-import { hydratePoste, hydraterLesPostes } from '../engine/items/postes';
+import { hydratePoste } from '../engine/items/postes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { runCombatFlow } from './combat/triggeredTest';
 import { spellOps, type Condition } from '../engine/flowCore';
@@ -64,9 +64,8 @@ import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { entiteDeLaLigne } from './combatLog';
 import { isVehicle } from '../engine/coque';
 import { structureCombatant } from '../engine/structures';
-import { postesDeLaCoque, vehicleCombatant } from '../engine/vehicle';
-import { VOIE_D_EAU } from './voyageEnMer/coque';
 import { RAISONS_D_ABSENCE, sansInteret, STOCK, type Famille } from './iaDuContenu.stock.testkit';
+import { coqueQuiPrendLEau, METIERS_DE_L_ENGIN, servantsDUnEngin, type PoseDeCoque } from './iaDuContenu.engins.testkit';
 import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -162,12 +161,7 @@ function situationsSous(cat: Catalogue) {
   const desarme = (c: Combatant): Combatant => { c.items = []; recomputeLoadout(c, cat); return c; };
   /** `c` porte les Groupes et les Traits que lisent les Conditions du sort. */
   const nomme = (e: Exigences, c: Combatant): Combatant => ({ ...c, groups: [...c.groups ?? [], ...e.groupes], traits: [...c.traits ?? [], ...e.traits.map((id) => ({ id }))] });
-  /** La coque d'un navire qui prend l'eau, que son équipage monte. */
-  const coque = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, crewIds: string[], modele = 'cogue'): Combatant => {
-    const c = { ...garanti(vehicleCombatant(garanti(entreeDe('vehicles', modele, cat), modele, 'véhicule'), id, 'maritime', cat), modele, 'coque'), camp, pos: { x, y }, crewIds, postes: hydraterLesPostes(postesDeLaCoque(undefined, entreeDe('vehicles', modele, cat)) ?? [], id, cat) };
-    poserLEtat(c, VOIE_D_EAU, 1, cat, { auteur: null });
-    return c;
-  };
+  const coque = (...pose: PoseDeCoque): Combatant => coqueQuiPrendLEau(cat, ...pose);
   const auContact = (a: Combatant, b: Combatant, ...reste: Combatant[]) => { engage(a, b); return [a, b, ...reste]; };
   const vise = (e: Exigences): SurchargeDeCombattant => ({ groups: [...new Set(['mort-vivant', 'demon', ...e.groupes])], traits: [{ id: 'mort-vivant' }, { id: 'demoniaque', value: 8 }, ...e.traits.map((id) => ({ id }))], corruption: 3 });
   const BETE: SurchargeDeCombattant = { groups: ['bete'], characteristics: { ...PROFIL, intelligence: 10, 'force-mentale': 15 } };
@@ -581,10 +575,10 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
     const symptome = collectionDuCatalogue('symptoms', cat).find((t) => t.grantsManeuvers?.some((x) => x.id === m.id));
     const armes = portesParLaCondition(m.ouverte, 'arme');
     const exigees = (valeursDuChamp(m.effects, 'skill') as { id: string; spec?: string }[]).filter((k) => !competences.some((c) => c.id === k.id));
-    const poses: Pick<Pose, 'nom' | 'situation'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation }))];
+    const poses: Pick<Pose, 'nom' | 'situation' | 'scene'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation })), ...(trait ? servantsDUnEngin(trait.id, cat) : []).map(({ nom, station, adversaires, engin, scene }) => ({ nom, scene, situation: (e: Exigences) => [porteur(e, { station, skills: [...competences, ...METIERS_DE_L_ENGIN] }), ...adversaires.map(([x, y], n) => adversaire(n + 1, x, y)), engin(PORTEUR)] }))];
     // L'élan plein, puis celui du seul prix.
     const elans = [...new Set([5, m.coutEnAvantage])];
-    return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation }) => elans.map((elan) => () => {
+    return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => () => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
       if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptom === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];
@@ -597,7 +591,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
         recomputeLoadout(moi, cat);
       }
       poserLElan(moi, elan);
-      return releverLeTour(banc, [moi, ...autres], { graine });
+      return releverLeTour(banc, [moi, ...autres], { graine, scene });
     }))));
   });
 }

@@ -1,9 +1,9 @@
 """Tests de la chaîne de production 3D, dans le venv épinglé (gate `personnage-3d:tests` de ci.yml, #3145) :
 
-    npm run personnage-3d:tests
+    npm run personnage-3d:tests [-- test_decor …]
 
 Chaque module `test_*.py` joue dans son processus, menés de front, un par cœur ; sa sortie s'imprime à sa fin, d'un
-bloc (#3412).
+bloc (#3412). Des noms de modules n'en jouent que ceux-là.
 """
 import os
 import subprocess
@@ -23,7 +23,7 @@ def jouer(module):
 
 
 if __name__ == '__main__':
-    modules = sorted(chemin.stem for chemin in ICI.glob('test_*.py'))
+    modules = sorted({chemin.stem for chemin in ICI.glob('test_*.py')} & set(sys.argv[1:])) if sys.argv[1:] else sorted(chemin.stem for chemin in ICI.glob('test_*.py'))
     if not modules:
         print(f'[personnage-3d] aucun test collecté sous {ICI} (test_*.py)', file=sys.stderr)
         sys.exit(1)

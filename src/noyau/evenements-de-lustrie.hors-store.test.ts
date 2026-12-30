@@ -325,6 +325,7 @@ describe('la jungle qui avance (Lustria 87 l.91)', () => {
   it('refuse la Construction jusqu’à trois Déforestations, sans cumuler deux avancées', () => {
     const banc = monter();
     draineCascade(ouvrir(banc).getState, 50, poser());
+    banc.getState().fenetreValider('interlude'); // les achats au port de la colonie
     const chantier = entreeDe('activities', CHANTIER, catalogueDu(banc.getState()))!;
     const refus = () => refusDeLActivite(banc.getState(), 'colon', chantier);
     const avant = refus();
