@@ -94037,7 +94037,7 @@
        "entityId": {
         "id": "barge-du-groupe"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
@@ -94058,13 +94058,13 @@
        "entityId": {
         "id": "batelier-1"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "batelier-2"
        },
-       "side": "allie"
+       "camp": "groupe"
       }
      ],
      "adversaire": {
@@ -94255,6 +94255,13 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "chantier-spee",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Chantier naval Spee"
      },
      {
       "id": "donjon-mundsen",
@@ -95282,6 +95289,13 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "chantier",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Constructeurs de bateaux"
      }
     ],
     "presenceDuGuet": 0,
@@ -95492,6 +95506,13 @@
        "id": "tableau-d-annonces"
       },
       "label": "Tableau d’annonces"
+     },
+     {
+      "id": "constructeurs-de-bateaux",
+      "kind": {
+       "id": "chantier"
+      },
+      "label": "Guilde des Constructeurs de bateaux et des Accastilleurs"
      },
      {
       "id": "gangs-du-baron",

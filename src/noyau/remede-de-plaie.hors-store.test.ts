@@ -55,7 +55,7 @@ function partie(plaies: number, malade = false, aa = false, coeur: '4e' | '5e' =
   const cat = composer(aa ? { ...livre, ...AUX_ARMES_DE_TEST } : livre, {
     coeur, regles: aa ? { 'combat-aa-blessures': 'aa' } : {},
   });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', infectionsDePlaie: plaies,
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', infectionsDePlaie: plaies,
     items: ['a', 'b'].map((uid) => ({ ...itemFromTrappingById(produit, idsDeTest, undefined, undefined, cat)!, uid })),
     diseases: malade ? [{ id: maladie, phase: 'active', symptoms: [{ symptom: symptome }], minutesLeft: 5000, durationMinutes: 5000 }] : [],
   });

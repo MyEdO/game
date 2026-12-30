@@ -4,26 +4,29 @@
  * de sa table de coque, à la porte du combat (`ouvrirLesCritiques`). EW 16 l.35-41 ; EW 17
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { fichePossedee } from '../engine/navalTraits';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { retirerLEtat } from '../engine/conditions';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { equipeDeLaMachine, machineDeRoute, rythmesDeRoute, vehiculeDuGroupeEnRoute, type VehiculePossede } from './attelage';
+import { equipeDeLaMachine, machineDeRoute, propulsionDeRoute, rythmesDeRoute, vehiculeDuGroupeEnRoute, type VehiculePossede } from './attelage';
 import { pushStep } from './cascade';
+import { stationDeConduite } from './combatManeuvers';
 import { revealPurpose } from './effets/journal';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielSubiPar } from './meteoDuLieu';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { monoStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { finirLaChaine, hoursTravelledToday, travelDayBudget, vitesseDuTrajet } from './travelFlow';
+import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
+import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeForceATerreMachine', 'rythmeForceATerreRattrapage'] as const;
@@ -52,13 +55,13 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   const resteDuJour = plan ? travelDayBudget(plan.hoursPerDay, hoursTravelledToday(s)) - hours : 0;
   if (!plan?.vehicle || !possede || !machine || resteDuJour < 1e-9 || kmLeft - km < 1e-9 || vehiculeHorsDUsage(plan.vehicle, cat)) return { marche };
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const temps = (h: Combatant) => tempsSubiPar(get(), h.id);
+  const ciel = (h: Combatant) => cielSubiPar(get(), h.id);
   const emporte = etatAReprendre(plan.vehicle, cat);
   if (emporte) {
     return { marche, etape: monoStep({
       id: `machine-reprise-${Math.round(hours * 60)}`, kind: 'rythmeForceATerreRattrapage', icon: 'voyage/charrette', label: t('step.reprendreControle'),
       difficulty: emporte.recover.difficulty ?? DIFFICULTE_PAR_DEFAUT, stake: stakeRef('voyage', 'route-machine-reprise', undefined, cat),
-      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { temps }, meta: { ...marche },
+      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { ciel }, meta: { ...marche },
     }, cat) };
   }
   const kmh = vitesseDuTrajet(s);
@@ -73,7 +76,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   return { marche: suivante, ...(eprouvee ? { etape: monoStep({
     id: `machine-${Math.round(suivante.hours * 60)}`, kind: 'rythmeForceATerreMachine', icon: 'feu/flamme', label: t('step.machineEnRoute'),
     difficulty: pousse?.difficulty ?? machine.machiniste.difficulty, stake: stakeRef('voyage', 'route-machine', undefined, cat),
-    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { temps }, meta: { ...suivante },
+    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { ciel }, meta: { ...suivante },
   }, cat) } : {}) };
 }
 
@@ -96,20 +99,22 @@ function poursuivreLaMarche(get: Get, set: Set, { marche }: Extract<Cloture, { v
 }
 
 /** Chacun du groupe prend sa station à bord du véhicule possédé `p` : le meilleur machiniste à la machine, le meilleur conducteur à la
- *  conduite, les autres aux places qui restent, bord fermé d'abord. EW 16 l.11-31 */
+ *  conduite, les autres aux places qui restent, bord fermé d'abord ; sans place, on va à pied. EW 16 l.11-31 ; SWC 05 l.99, l.165 ; EDOC 07 l.190-223 */
 export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePossede): Jeu['party'] {
   const { party, catalogue: cat } = s;
-  const fiche = entreeDe('vehicles', p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);
-  if (!machine || !fiche?.stations) return party;
-  const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const meilleur = (membres: readonly Combatant[], skill: typeof machine.skill) => testeurPrevu({ membres, sansSoutien: true }, { skill }, cat)?.id;
-  const aLaMachine = meilleur(machinistes, machine.machiniste.skill);
-  const aLaConduite = meilleur(conducteurs.filter((h) => h.id !== aLaMachine), machine.skill);
+  const fiche = fichePossedee(p, cat), propulsion = propulsionDeRoute(p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);
+  if (!propulsion || !fiche?.stations) return party;
+  const vivants = party.filter((h) => !h.dead && !h.outOfRencontre);
+  const meilleur = (membres: readonly Combatant[], skill: typeof propulsion.skill) => testeurPrevu({ membres, sansSoutien: true }, { skill }, cat)?.id;
+  const aLaMachine = machine && meilleur(equipeDeLaMachine(s, machine, cat).machinistes, machine.machiniste.skill);
+  const conduite = stationDeConduite(p.vehicleId, cat);
+  const aLaConduite = conduite && meilleur(vivants.filter((h) => h.id !== aLaMachine), propulsion.skill);
   const tenues: Record<string, string | undefined> = {
-    ...(aLaMachine ? { [aLaMachine]: machine.machiniste.station.id } : {}), ...(aLaConduite ? { [aLaConduite]: fiche.defense?.station.id } : {}),
+    ...(machine && aLaMachine ? { [aLaMachine]: machine.machiniste.station.id } : {}), ...(aLaConduite ? { [aLaConduite]: conduite } : {}),
   };
   const bordDe = (station: string | undefined) => fiche.stations?.find((x) => x.station.id === station)?.bord?.id;
-  const places = [...(fiche.bords ?? [])].sort((a, b) => Number(!!b.closed) - Number(!!a.closed)).flatMap(({ id, places: n }) => {
+  const places = !fiche.bords ? fiche.stations.flatMap(({ station: { id }, count }) => (id === conduite || entreeDe('stations', id, cat)?.posee ? [] : Array.from({ length: count ?? party.length }, () => id)))
+    : [...fiche.bords].sort((a, b) => Number(!!b.closed) - Number(!!a.closed)).flatMap(({ id, places: n }) => {
     const libre = fiche.stations?.find((x) => x.bord?.id === id && !x.unParRound && !x.count)?.station.id;
     return libre ? Array.from({ length: Math.max(0, n - Object.values(tenues).filter((x) => bordDe(x) === id).length) }, () => libre) : [];
   });

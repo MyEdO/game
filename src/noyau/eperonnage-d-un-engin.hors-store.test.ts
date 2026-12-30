@@ -146,7 +146,7 @@ it('un second engin éperonne à ses propres chiffres, sans code', () => {
 
 it('la machine passe sur ses adversaires, jamais sur les siens', () => {
   const tour = (allie: boolean): [boolean, boolean] => {
-    const banc = poser({ camp: 'ennemi', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion'), homme('p1', 9, 10)], allies: allie ? [] : ['p1'], reserve: 4 });
+    const banc = poser({ camp: 'ennemis', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion'), homme('p1', 9, 10)], allies: allie ? [] : ['p1'], reserve: 4 });
     corpsDuBanc(banc, 'h0').pos = { x: 30, y: 10 };
     lesDesA(5, 35, () => { jouerLeTourDeLIA(banc, 'h0', 'pilote'); draineCascade(banc.getState); });
     return [corpsDuBanc(banc, 'char').pos!.x > 7, pv(banc, 'p1') < 60];
@@ -163,7 +163,7 @@ it('l’écran du tracé nomme ceux que l’engin éperonne', () => {
 
 describe('reprise et table à plusieurs', () => {
   it('relue entre deux Esquives, la marche finit à l’identique', () => {
-    const banc = poser({ camp: 'ennemi', heros: [undefined, undefined], gens: [homme('pilote', 5, 10, 'locomotion')] });
+    const banc = poser({ camp: 'ennemis', heros: [undefined, undefined], gens: [homme('pilote', 5, 10, 'locomotion')] });
     corpsDuBanc(banc, 'h0').pos = { x: 9, y: 10 };
     corpsDuBanc(banc, 'h1').pos = { x: 11, y: 10 };
     const pvAvant = pv(banc, 'h0');

@@ -25,6 +25,6 @@ it('un pas au-delà de la corde fait entrer le gobelin de l’alarme, le Round 2
   draineEtapes(g, 60);
   expect(presents()).toEqual(['enemy-enc-alarme-0', 'enemy-enc-garde-0', 'enemy-enc-guet-0', 'enemy-enc-guet-1']);
   const { combatants, order } = g().battle!;
-  expect(combatants.find((c) => c.id === 'enemy-enc-garde-0')!.kind).toBe('heros');
+  expect(combatants.find((c) => c.id === 'enemy-enc-garde-0')!.camp).toBe('groupe');
   expect([...order].sort()).toEqual(combatants.map((c) => c.id).sort());
 });

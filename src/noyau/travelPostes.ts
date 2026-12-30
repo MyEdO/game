@@ -15,11 +15,13 @@
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
+import { maxBy } from '../engine/pick';
 import {
   abriTrouve,
   specsAuTest,
   travelActivitySpec,
   travelActivitySpecs,
+  type TravelActivitySpec,
   activitesDeVoyage,
   activitiesFor,
   aggregateActivityOutcomes,
@@ -65,7 +67,7 @@ import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
+import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, type PorteurAVoies } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import {
@@ -80,12 +82,15 @@ import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
-  stageCount, forageYield, priseDeChasse, severiteDExposition,
-  weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
+  stageCount,
+  forageYield,
+  priseDeChasse,
+  type Weather,
+  type SaisonDeMeteo,
+  type GroupeEnRoute,
 } from '../engine/travelStages';
 import { issueDeMarge } from '../engine/issueDeTest';
-import { weatherTestMods } from '../engine/weatherTestMod';
-import { procedureDeLaVoie } from '../engine/coque';
+import { degreDuCiel, lignesDuCiel, refDuDegre, severiteDExposition } from '../engine/ciel';
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
@@ -98,7 +103,6 @@ import { testDeFaim } from './entretien/tests';
 import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
-import { weatherRef } from '../engine/travelStages';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
@@ -138,7 +142,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
-import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeSansEtape, type OuSurLaCarte } from './worldMap';
+import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
@@ -209,8 +213,8 @@ function weatherModOf(def: ActivityDef, weather: Weather): number {
  *  par `RollLine`. `undefined` si aucun mod (rien à détailler). */
 function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Catalogue): ModLine[] | undefined {
   const mods: ModLine[] = [
-    ...(wMod !== 0 ? [{ label: t('tp.modWeather', { weather: weatherCondition(weather, cat).label }), value: wMod, famille: 'circonstance' as const, ref: weatherRef(weather) }] : []),
-    ...(pMod !== 0 ? [{ label: t('tp.modPhysical'), value: pMod, famille: 'circonstance' as const, ref: weatherRef(weather) }] : []),
+    ...(wMod !== 0 ? [{ label: t('tp.modWeather', { weather: degreDuCiel('temps', weather, cat).label }), value: wMod, famille: 'circonstance' as const, ref: refDuDegre('temps', weather) }] : []),
+    ...(pMod !== 0 ? [{ label: t('tp.modPhysical'), value: pMod, famille: 'circonstance' as const, ref: refDuDegre('temps', weather) }] : []),
   ];
   return mods.length ? mods : undefined;
 }
@@ -269,7 +273,7 @@ export const activitesSurLaRoute = (s: Pick<Jeu, 'worldMap'>, route: string, tem
 function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: Weather, gibier: readonly string[], activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
   const epingle = posteEpingle({ ...hero, travelRole: poste }, activites, cat);
   if (epingle) return posteAuGibier(epingle, gibier);
-  if (weatherCondition(temps, cat).activitesSeules) {
+  if (degreDuCiel('temps', temps, cat).activitesSeules) {
     const imposee = meilleureActivite(hero, activites, cat);
     return imposee ? { activityId: imposee.option.id } : undefined;
   }
@@ -296,13 +300,13 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
     quitterLAbriDeLEtape(h);
   }
   const livingIds = enRoute.map((h) => h.id);
-  const stage: StageContext = { index, weather, season, livingIds, results: [], relevesDuCamp: [], ravitailles: {}, integrite: structuredClone(weatherCondition(weather, cat).integrite) };
+  const stage: StageContext = { index, weather, season, livingIds, results: [], relevesDuCamp: [], ravitailles: {}, integrite: structuredClone(degreDuCiel('temps', weather, cat).integrite) };
   ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage }));
   const stages = etapesDuPlan(plan);
   const suffixe = suffixeDEtape(index);
   const gibier = gibierDeLaRoute(get(), plan);
   const activites = activitesSurLaRoute(get(), plan.routeId, weather, cat);
-  const impose = weatherCondition(weather, cat).activitesSeules !== undefined;
+  const impose = degreDuCiel('temps', weather, cat).activitesSeules !== undefined;
   const postes = enRoute.flatMap((hero) => {
     const tenu = plan.postes?.[hero.id];
     const poste = tenu || impose ? posteDuMoment(hero, tenu, weather, gibier, activites, cat) : undefined;
@@ -335,6 +339,9 @@ function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: Voyageurs
   return soutiens;
 }
 
+/** La spec d'un poste à Test, tentable ou non. */
+type SpecPosee = Exclude<TravelActivitySpec, { target: null }>;
+
 /** Les étapes d'une BANDE de postes des `voyageurs` (`postes` : chaque héros et le poste qu'il tient), ids suffixés de
  *  `suffixe` : un jet par poste TESTÉ, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG. */
@@ -355,7 +362,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     const wMod = weatherModOf(def, weather);
     // EDOC 08 l.82
     const duTemps = (test: TestDesigne): ModLine[] => {
-      const pMod = weatherTestMods(subi, effectiveSkillCharKey(hero, test, undefined, cat), cat).reduce((n, l) => n + l.value, 0);
+      const pMod = lignesDuCiel({ temps: subi }, { ck: effectiveSkillCharKey(hero, test, undefined, cat) }, cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
     };
     const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) }, cat);
@@ -363,7 +370,29 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   });
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
     (spec.test && !spec.refus && chasseAvecDesBetes(def, posting.gibier, cat) ? [{ hero, test: spec.test }] : [])));
-  for (const { hero, posting, def, spec, specs } of tenus) {
+  // Test ÉTENDU (Établir des cartes) : la rangée porte sa progression cumulée (drDone AVANT ce jet, `spec.drTarget`),
+  // que `etapeBilan` accumule. EDOC 08 l.161
+  const rangeeDe = ({ hero, posting, def, specs }: (typeof tenus)[number], spec: SpecPosee, groupe?: PorteurAVoies['groupe']): BatchParticipant => ({
+    ...garanti(rangeeDuPorteur({
+      actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(groupe ? { groupe } : {}),
+      meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
+    }, spec.difficulty, cat), hero.id, 'rangée du poste'),
+    ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
+  });
+  // Ceux d'une même Activité à Test étendu : le plus sûr jette, soutenu de ceux qui le peuvent ; qui ne soutient personne
+  // jette le sien. LDB 12 l.189, l.195-198 ; CRB 076 l.115
+  const etendues = new Map<string, BatchParticipant>();
+  const soutiensDUnAutre = new Set<string>();
+  for (let reste = tenus.flatMap((tenu) => (tenu.spec.drTarget != null && tenu.spec.target != null && !tenu.spec.refus ? [{ tenu, spec: tenu.spec }] : [])); reste.length;) {
+    const meneur = garanti(maxBy(reste, ({ spec }) => spec.target), 'postes', 'meneur d’un Test étendu').item;
+    const autres = reste.filter((t) => t !== meneur && t.tenu.def === meneur.tenu.def).map((t) => t.tenu.hero);
+    const rangee = rangeeDe(meneur.tenu, meneur.spec, { soutiens: () => autres, etendu: true });
+    etendues.set(meneur.tenu.hero.id, rangee);
+    for (const id of rangee.support?.ids ?? []) soutiensDUnAutre.add(id);
+    reste = reste.filter((t) => t !== meneur && !soutiensDUnAutre.has(t.tenu.hero.id));
+  }
+  for (const tenu of tenus) {
+    const { hero, posting, def, spec } = tenu;
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
     if (spec.drTarget != null && cumul >= spec.drTarget) {
@@ -374,17 +403,9 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     if (spec.target == null) {
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
       steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon, label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
-    } else {
-      // Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la rangée porte sa progression cumulée (drDone AVANT ce jet,
-      // `spec.drTarget`), que `etapeBilan` accumule.
+    } else if (!soutiensDUnAutre.has(hero.id)) {
       const betes = soutiens.get(hero.id);
-      batchParts.push({
-        ...garanti(rangeeDuPorteur({
-          actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(betes ? { groupe: { dresses: betes.ids } } : {}),
-          meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
-        }, spec.difficulty, cat), hero.id, 'rangée du poste'),
-        ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
-      });
+      batchParts.push(etendues.get(hero.id) ?? rangeeDe(tenu, spec, betes && { dresses: betes.ids }));
     }
   }
   // Une bande par le mint (`bandStep`) : jets INDÉPENDANTS (#351, cf. l'applier) et POSSESSION posée —
@@ -442,7 +463,7 @@ export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermab
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
   const ou = ouSeTient(s);
   if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => procedureDeLaVoie(r.voie?.id, catalogueDu(s)) !== 'mer' && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
+  return (s.worldMap?.routes ?? []).filter((r) => !routeEnMer(r, catalogueDu(s)) && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;
@@ -576,7 +597,7 @@ function applyPoste(
 /** L'épreuve de traversée du temps `weather` (`WeatherCondition.epreuve`) à l'ouverture de l'Étape de rang `index`,
  *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
 export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
-  const { epreuve, label } = weatherCondition(weather, cat);
+  const { epreuve, label } = degreDuCiel('temps', weather, cat);
   return epreuve
     ? [coutureStep({ id: `etape-epreuve${suffixeDEtape(index)}`, kind: 'etapeEpreuve', icon: 'repos/froid', label: stepDetail(t('step.traversee'), dataLabel(label)), meta: { temps: weather, ...metaDesVoyageurs(voyageurs) } })]
     : [];
@@ -588,8 +609,8 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
 function expositionDeLEtape(
   heros: readonly Combatant[], stage: StageContext, abri: boolean, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
-  const temperature = weatherCondition(stage.weather, cat).temperature;
-  const def = temperature && temperatureDef(temperature.id, cat);
+  const temperature = degreDuCiel('temps', stage.weather, cat).temperature;
+  const def = temperature && degreDuCiel('temperature', temperature.id, cat);
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
     route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abri },
@@ -603,8 +624,8 @@ export function buildExposureSteps(
   state: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, stage: StageContext, moment: 'ouverture' | 'fin',
 ): ReturnType<typeof exposureWaveBand> {
   const { catalogue: cat } = state;
-  const temperature = weatherCondition(stage.weather, cat).temperature;
-  const def = temperature && temperatureDef(temperature.id, cat);
+  const temperature = degreDuCiel('temps', stage.weather, cat).temperature;
+  const def = temperature && degreDuCiel('temperature', temperature.id, cat);
   if (!def || !!def.aLOuverture !== (moment === 'ouverture') || !ouvertParSaRegle(def, cat)) return { bande: [], applique: [] };
   const effectif = effectifDesVoyageurs(state, voyageurs);
   const heros = stage.livingIds.flatMap((id) => effectif.filter((h) => h.id === id && !h.dead));
@@ -616,7 +637,7 @@ export function buildExposureSteps(
 export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[]): [] {
   const { catalogue: cat } = get();
   const stage = garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
-  if (dispenseParLePleinAir(stage) || severiteDExposition(stage.weather, cat) === 'clement') return [];
+  if (dispenseParLePleinAir(stage) || severiteDExposition({ temps: stage.weather }, cat) === 'clement') return [];
   const chercheurs = heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((x) => !x.dead);
   const { bande, applique } = expositionDeLEtape(chercheurs, stage, false, idDansLaSequence(get, 'etapeExposition'), cat);
   if (applique.length) get().ecrireAuJournal(applique);
@@ -881,7 +902,7 @@ export const TABLES = {
     /** EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
     etapeEpreuve: (get, set, step) => {
       const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
-      const { epreuve, label } = weatherCondition(temps, get().catalogue);
+      const { epreuve, label } = degreDuCiel('temps', temps, get().catalogue);
       return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageursDuMeta(step.meta)), garanti(epreuve, temps, 'épreuve de traversée'), label);
     },
     /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 ; Lustria 83 l.56, l.60, l.80, l.108 ; LSS 37 l.5 */
@@ -894,9 +915,9 @@ export const TABLES = {
       if (!referentDesVoyageurs(get(), voyageurs)) return solde;
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       const profil = profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue);
-      if (plan.stage && weatherCondition(plan.stage.weather, catalogue).consequence) {
+      if (plan.stage && degreDuCiel('temps', plan.stage.weather, catalogue).consequence) {
         pousseSi(solde.insert, coutureStep({ id: `etape-suite-du-temps${suffixeDEtape(plan.stage.index)}`, kind: 'etapeSuiteDuTemps', icon: 'voyage/vague',
-          label: stepDetail(t('step.stageWeather'), dataLabel(weatherCondition(plan.stage.weather, catalogue).label)), meta: metaDesVoyageurs(voyageurs) }));
+          label: stepDetail(t('step.ciel.temps'), dataLabel(degreDuCiel('temps', plan.stage.weather, catalogue).label)), meta: metaDesVoyageurs(voyageurs) }));
       }
       const results = plan.stage?.results ?? [];
       const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route, catalogue, plan.mode), stageEncounterCategory(results), catalogue);
@@ -972,7 +993,7 @@ export const TABLES = {
     etapeSuiteDuTemps: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, step.id, 'Étape en cours');
-      const { consequence, label } = weatherCondition(stage.weather, get().catalogue);
+      const { consequence, label } = degreDuCiel('temps', stage.weather, get().catalogue);
       return jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), voyageurs), garanti(consequence, stage.weather, 'suite du temps à l’Étape'), dataLabel(label));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

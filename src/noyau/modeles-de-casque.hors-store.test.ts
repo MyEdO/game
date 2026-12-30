@@ -62,10 +62,10 @@ const porte = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ob
 /** Un banc : `h`, qui a `items`, et `b`, forgeron outillé, sur une place où tient un armurier. */
 function place(items: ItemInstance[], { catalogue = ADE3, metier = true } = {}) {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', items });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', items });
   recomputeLoadout(h, catalogue);
   const b = combattantDeTest({
-    id: 'b', kind: 'heros', items: [objet('outils-professionnels-forgeron')],
+    id: 'b', camp: 'groupe', items: [objet('outils-professionnels-forgeron')],
     skills: metier ? [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 20 }] : [],
   });
   const scene = emptyScene('place', 6, 6);
@@ -84,7 +84,7 @@ function place(items: ItemInstance[], { catalogue = ADE3, metier = true } = {}) 
 function bataille(items: ItemInstance[], { cap = 'N' as Dir8, catalogue = ADE3 } = {}) {
   const f = place(items, { catalogue });
   const h = { ...f.s().party[0], pos: { x: 2, y: 2 }, wounds: blessuresDeBase(10) };
-  const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [], pos: { x: 2, y: 0 }, traits: [{ id: 'vomissement', value: 0 }] });
+  const e = combattantDeTest({ id: 'e', camp: 'ennemis', items: [], pos: { x: 2, y: 0 }, traits: [{ id: 'vomissement', value: 0 }] });
   f.banc.setState({ battle: { ...batailleDeTest([h, e]), order: ['h', 'e'], turn: 0, round: 1, movementUsed: 0, acted: false, over: null, log: [] }, party: [h, f.s().party[1]], facing: { h: cap } });
   return { ...f, e };
 }
@@ -139,7 +139,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
       f.banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, nav] } });
       const jet = { label: 'CT', base: 60, modifier: 0, difficulty: 'intermediaire' as const, ...evaluateTest(40, cibleDuJetDeCombat(60)) };
       const res = toucheAuJetPose(f.e, nav, ARC, jet, 8, { deFace: false, catalogue: ADE3 });
-      const ctx = { attackerId: 'e', attackerKind: 'ennemi' as const, coup: { mode: 'melee' as const, weapon: ARC, res } };
+      const ctx = { attackerId: 'e', coup: { mode: 'melee' as const, weapon: ARC, res } };
       subirLesCritiques(f.banc, { coqueId: nav.id, auteurId: 'e', file: ['aTirer'], coup: { ctx, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
       return 40 - f.lu().wounds.current;
     };
@@ -223,7 +223,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
 
   it('un armet magique sous une pierre de l’aube : la pierre se brise, puis le premier Dégât du jour s’ignore, puis le dé menace (ADE II 04 l.349, l.480)', () => {
     const { qualities } = objet('armet');
-    const h = combattantDeTest({ id: 'h', kind: 'heros', items: [porte('armet', { qualities: [...qualities, { id: 'armure-magique' }] }), porte('pierre-de-l-aube')] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', items: [porte('armet', { qualities: [...qualities, { id: 'armure-magique' }] }), porte('pierre-de-l-aube')] });
     recomputeLoadout(h, ADE3);
     expect([1, 2, 3].map(() => damageArmour(h, 'tete', ADE3)?.issue)).toEqual(['brisee', 'epargnee', 'menacee']);
     expect([h.items![0].usure, h.items![1].destroyed]).toEqual([undefined, true]);
@@ -450,7 +450,7 @@ describe('le mécanisme bloqué (ADE3 27 l.28)', () => {
 
   it('pris sur un vaincu, il ne se porte pas avant sa réparation', () => {
     const f = place([]);
-    const e = combattantDeTest({ id: 'e', kind: 'ennemi', items: [bloque()], dead: true });
+    const e = combattantDeTest({ id: 'e', camp: 'ennemis', items: [bloque()], dead: true });
     const [ligne] = butinDesVaincus([e], idsDeTest, ADE3);
     livrerLeButin(f.banc.getState, f.banc.setState, [ligne], { [ligne.uid]: 'h' });
     const lu = () => garanti(f.s().party[0].items!.find((i) => i.trappingId === 'armet'), 'armet', 'butin');

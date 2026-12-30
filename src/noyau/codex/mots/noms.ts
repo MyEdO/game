@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { PlayerText } from '../../../i18n/playerText';
 import { libelleDeLaCible, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { t } from '../../../i18n';
-import type { ActorRef } from '../../../engine/flowCore';
+import { designeLArgument, type ActorRef } from '../../../engine/flowCore';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../../engine/ops/formules';
 import { traitLisible } from '../../../engine/traits/dispatch';
@@ -113,9 +113,12 @@ export const libelleDeLaRangee = (id: string, cat: Catalogue): string => rangees
 export const sourceNommee = (id: string, cat: Catalogue): string =>
   sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
-/** Le nom de l'effet durable `effet`, avec le Sort ou la Localisation qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 */
-export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue, localisation?: Extract<GameOp, { op: 'effetDurable' }>['localisation']): string => {
+/** Le nom de l'effet durable `effet`, avec le Sort, la Localisation ou le Groupe qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 02 l.269 */
+export const effetDesigne = (
+  { effet, surLeSort, localisation, groupe }: Pick<Extract<GameOp, { op: 'effetDurable' }>, 'effet' | 'surLeSort' | 'localisation' | 'groupe'>, cat: Catalogue,
+): string => {
   const nom = libelleDeValeur(effetDurableSchema, effet);
+  if (groupe) return designeLArgument(groupe) ? t('codex.effetDeLInstance', { effet: nom }) : t('codex.effetDuGroupe', { effet: nom, groupe: refLabel('groups', groupe, undefined, cat) });
   return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : localisation ? t('codex.effetALaLocalisation', { effet: nom, localisation: libelleDeValeur(hitLocationSchema, localisation) }) : nom;
 };
 
@@ -126,3 +129,7 @@ export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catal
 /** Le libellé du facteur `facteur` de la jauge `jauge`, sinon son id. */
 export const libelleDuFacteur = (jauge: string, facteur: string, cat: Catalogue): string =>
   entreeDe('jauges', jauge, cat)?.facteurs.find((f) => f.id === facteur)?.label ?? facteur;
+
+/** Le libellé du palier `palier` de la jauge `jauge`, sinon son id. */
+export const libelleDuPalier = (jauge: string, palier: string, cat: Catalogue): string =>
+  entreeDe('jauges', jauge, cat)?.paliers?.find((p) => p.id === palier)?.label ?? palier;

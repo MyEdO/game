@@ -7,6 +7,7 @@ import { echeancesFranchies } from './clock';
 import { totalDuDe, totalSigne, type DiceSpec } from './dice';
 import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { hullNavalTraits, navalPassiveOps } from './navalTraits';
 import type { PassiveMod } from './ops/passifs';
 import { findTableEntry, tableOuverte } from './tables';
 import { opsDuPorteur } from './trauma';
@@ -85,7 +86,7 @@ export const jaugesTenues = (c: TenantDeJauge, cat: Catalogue): Jauge[] => [...j
  *  jauge sans plage. EW 17 l.28 ; EW 18 l.11-15 */
 export function sureteDe(coque: Combatant, jauge: Jauge, cat: Catalogue): { min: number; max: number } | undefined {
   const { surete } = jauge;
-  return surete && { min: surete.min, max: opsDuPorteur(coque, 'jaugeSurete', cat).reduce((max, o) => (o.jauge.id === jauge.id ? max + o.amount : max), surete.max) };
+  return surete && { min: surete.min, max: [...opsDuPorteur(coque, 'jaugeSurete', cat), ...navalPassiveOps(hullNavalTraits(coque, cat), cat)].reduce((max, o) => (o.op === 'jaugeSurete' && o.jauge.id === jauge.id ? max + o.amount : max), surete.max) };
 }
 
 /** Les jauges d'un `porteur` qui naît à `now` : ses jauges à `cadence`, à leur base, leur première période ouverte. */
@@ -126,15 +127,30 @@ export function passifsDesRoles(porteur: Jauge['porteur'], portees: JaugesPortee
   return parRole;
 }
 
-/** Les effets passifs des paliers que tiennent les jauges posées sur un personnage, chacun au nom de son palier. */
-export function passifsDesJaugesDuPersonnage(c: PorteurDeGroupes & Pick<Combatant, 'jauges' | 'details'>, cat: Catalogue): PassiveMod[] {
-  const { jauges } = c;
-  if (!jauges) return [];
-  return jaugesDuPorteur('personnage', cat).flatMap((jauge) => {
-    const palier = jauges[jauge.id] && tientLaJauge(c, jauge, cat) ? palierDeLaJauge(jauge, jauges[jauge.id].score) : undefined;
-    return palier ? passifsDuPalier(palier, c.details?.age).map((op) => ({ op, kind: 'intrinseque', src: { category: 'jauges', id: jauge.id } as const, label: palier.label })) : [];
+/** Les effets passifs des paliers que tiennent les jauges `jauges`, celles posées parmi `portees`, chacun au nom de son palier. */
+const passifsDesJaugesPosees = (jauges: readonly Jauge[], portees: JaugesPortees, age?: number): PassiveMod[] =>
+  jauges.flatMap((jauge) => {
+    const palier = portees[jauge.id] && palierDeLaJauge(jauge, portees[jauge.id].score);
+    return palier ? passifsDuPalier(palier, age).map((op) => ({ op, src: { category: 'jauges', id: jauge.id } as const, label: palier.label })) : [];
   });
-}
+
+/** Les effets passifs des paliers que tiennent les jauges posées sur un personnage, chacun au nom de son palier. */
+export const passifsDesJaugesDuPersonnage = (c: PorteurDeGroupes & Pick<Combatant, 'jauges' | 'details'>, cat: Catalogue): PassiveMod[] =>
+  (c.jauges ? passifsDesJaugesPosees(jaugesDuPorteur('personnage', cat).filter((j) => tientLaJauge(c, j, cat)), c.jauges, c.details?.age).map((m) => ({ ...m, kind: 'intrinseque' })) : []);
+
+/** Les effets passifs que les jauges de campagne `portees` d'une compagnie donnent à ses membres. EER 007 l.226-240 */
+export const passifsDesJaugesDeCampagne = (portees: JaugesPortees, cat: Catalogue): PassiveMod[] =>
+  passifsDesJaugesPosees(jaugesDuPorteur('campagne', cat), portees);
+
+/** Le palier `palier` de `jauge` se dit-il au joueur : celui d'une jauge de campagne, s'il change quelque chose. MyEdO/game#7486 */
+export const palierSeDit = (jauge: Jauge, palier: PalierDeJauge): boolean => jauge.porteur !== 'campagne' || !!palier.passive;
+
+/** Les jauges de campagne posées parmi `portees` dont le palier se dit au joueur (`palierSeDit`), leur palier et ses effets. EER 007 l.226-240 */
+export const jaugesDeCampagneDites = (portees: JaugesPortees, cat: Catalogue): { jauge: Jauge; palier: PalierDeJauge; effets: readonly OpPassive[] }[] =>
+  jaugesDuPorteur('campagne', cat).flatMap((jauge) => {
+    const palier = portees[jauge.id] && palierDeLaJauge(jauge, portees[jauge.id].score);
+    return palier && palierSeDit(jauge, palier) ? [{ jauge, palier, effets: passifsDuPalier(palier) }] : [];
+  });
 
 /** Le `score` de `jauge` déplacé de `delta`, arrêté aux bornes extrêmes chiffrées de ses paliers. */
 function deplacer(jauge: Jauge, score: number, delta: number): number {

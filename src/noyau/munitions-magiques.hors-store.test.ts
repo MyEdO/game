@@ -44,10 +44,10 @@ const RANGEES = 9;
 /** Le tireur `h` (ses flèches de qualités `ids`) vise `cible` ; `voisin` est au contact d'elle, `loin` à quatre cases. */
 function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = false, sol, seule = false, d10 = 3, d100 = 12, tirImmobile = false }: { tirImmobile?: boolean;  machine?: boolean; sol?: string; seule?: boolean; d10?: number; d100?: number } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [structuredClone(arc), fleches(...ids)], loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items: [structuredClone(arc), fleches(...ids)], loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
-  if (machine) h.kind = 'pnj';
-  const e = (id: string, x: number, y: number) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, wounds: blessuresDeBase(90) });
+  if (machine) h.camp = 'neutre';
+  const e = (id: string, x: number, y: number) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(90) });
   const vide = emptyScene('s', RANGEES, RANGEES, cat);
   const scene: Scene = sol ? { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map(() => sol) })) } as Scene : vide;
   const combatants = [h, e('cible', 4, 1), ...(seule ? [] : [e('voisin', 4, 2)]), e('loin', 8, 8)];

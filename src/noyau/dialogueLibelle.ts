@@ -6,7 +6,7 @@
  * (`testAnnonce`), le montant de son `prix` ; un libellé qui le répète est une seconde vérité.
  *
  * Aucun vocabulaire n'est redéclaré ici : l'appelant INJECTE le libellé des Compétences (donnée
- * `skills.json`), des Caractéristiques et des Difficultés (`CHAR_LABELS`, `libelleDeDifficulte`), et les
+ * `skills.json`), des Caractéristiques et des Difficultés (`CHAR_LABELS`, `libelleDeDifficulte`), l'écriture du DR cumulé, et les
  * deux écritures canon de la monnaie (`formatMoney`, `spellMoney`).
  */
 
@@ -18,6 +18,8 @@ export interface VocabulaireDuTag {
   competence: (id: string) => string | undefined;
   carac: Readonly<Record<string, string>>;
   difficultes: Readonly<Record<string, string>>;
+  /** L'écriture du DR cumulé d'un Test étendu (« 5 DR »). */
+  drCumule: (dr: number) => string;
   /** Écritures canon d'un montant : la notation de la puce (« 4 sc », « 1 CO », « 4/– ») et
    *  l'épellation (« 4 pistoles d'argent »). */
   monnaie: { formater: (m: Montant) => string; epeler: (m: Montant) => string };
@@ -58,7 +60,7 @@ function termesDuFlux(flow: NoeudBrut, voc: VocabulaireDuTag, out: string[] = []
     if (typeof n.characteristic === 'string' && voc.carac[n.characteristic]) out.push(voc.carac[n.characteristic]);
     const diff = typeof n.difficulty === 'string' ? voc.difficultes[n.difficulty] : undefined;
     if (diff) out.push(diff, diff.replace(/\s*\(.*$/, ''));
-    if (typeof n.drCible === 'number') out.push(`${n.drCible} DR`);
+    if (typeof n.drCible === 'number') out.push(voc.drCumule(n.drCible));
     out.push(MOT_DU_JET);
   };
   const effet = flow.effet as NoeudBrut;

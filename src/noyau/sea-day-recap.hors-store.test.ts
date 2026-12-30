@@ -14,7 +14,7 @@ import type { WorldMap } from './worldMap';
 import { entreeDeMaladie } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { planEnMer } from './aubeDeVoyage.testkit';
+import { planEnMer, tenirLeConseil } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const carte: WorldMap = {
@@ -104,7 +104,7 @@ it.each([
   expect(interrompu.sea!.lines.filter(estLaPanne)).toHaveLength(vapeur ? 1 : 0);
   expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55, 1] : []);
 
-  set({ battle: { ...combat!, combatants: combat!.combatants.map((c) => c.kind === 'ennemi' ? { ...c, dead: true } : c) } });
+  set({ pendingRoundStart: null, battle: { ...combat!, combatants: combat!.combatants.map((c) => c.camp === 'ennemis' ? { ...c, dead: true } : c) } });
   checkBattleOver(get, set);
   expect(get().pendingVictory).toBeTruthy();
   get().fenetreFermer('victoire');
@@ -113,6 +113,7 @@ it.each([
   const jouerJusquALaHalte = () => {
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (get().pendingCascade) avanceEtapeCascade(get);
+      else if (get().pendingCouncil) tenirLeConseil(get);
       else if (get().travelPlan?.interrupted) get().reprendreLeVoyage();
       else break;
       banc.reprendreTout();
@@ -175,6 +176,7 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
     banc.reprendreTout();
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (get().pendingCascade) avanceEtapeCascade(get);
+      else if (get().pendingCouncil) tenirLeConseil(get);
       else if (get().travelPlan?.interrupted) get().reprendreLeVoyage();
       else break;
       banc.reprendreTout();

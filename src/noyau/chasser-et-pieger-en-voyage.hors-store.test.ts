@@ -13,7 +13,7 @@ import { stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { LIVRE_DES_PROFILS, avecLesTablesDEtape, saisonsDuCalendrierDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
+import { LIVRE_DES_PROFILS, avecLesTablesDEtape, meteoAuCalendrierDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { garanti } from '../lib/garanti';
@@ -106,14 +106,14 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu, betes }: { coeur?: 
     'talents.json': [...(fond['talents.json'] ?? []), TALENT],
     'regles.json': [...fond['regles.json']!.filter((r) => r.id !== FOURRAGE.id), FOURRAGE],
     'reglesOptionnelles.json': [...fond['reglesOptionnelles.json']!.filter((r) => r.id !== OUTILS.id), OUTILS],
-    'weather.json': { ...fond['weather.json']!, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
+    'weather.json': meteoAuCalendrierDeFixture(fond['weather.json']!, [{ min: 1, max: null, temps: { id: 'beau' } }], { n: 1, sides: 100 }),
     'tables.json': avecLesTablesDEtape(fond['tables.json']!, { n: 1, sides: 6 }, (c) => [{ min: 1, max: 6, id: `rencontre-${c}`, label: 'Une rencontre', ...(tempsLibre ? { consequence: TEMPS_LIBRE } : {}) }]),
   }));
 }
 
 const porte = (id: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet de fixture'), uid: `uid-${id}` });
 const heros = (items: string[], travelRole?: Combatant['travelRole']): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [], weapons: [],
   skills: [{ id: 'survie-en-exterieur', advances: 20 }, { id: 'piegeage', advances: 10 }] as Combatant['skills'],

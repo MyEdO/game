@@ -1001,7 +1001,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(coque().exitReason).toBeUndefined();
     const montes = coque().crewIds!.slice(aBord);
     expect(faitsDuJournal(get().battle!.log, 'presence').map((e) => e.fait), 'chaque marin monté, une fois')
-      .toEqual(montes.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'abordage', valeur: 1 })));
+      .toEqual(montes.map((cible) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'abordage', valeur: 1 })));
     expect(get().battle!.log).toContainEqual(expect.objectContaining({ entree: entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: coque().id, nom: nomDe(coque()) }, restant: 24 - 2 * vague }) }));
     for (const id of montes) sortirDeLaRencontre(get().battle!.combatants.find((x) => x.id === id)!, 'fuite', null, [], get().catalogue);
     checkBattleOver(get, set);
@@ -1574,7 +1574,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
   const d = (n: number, sides: number) => ({ dice: { n, sides } });
   /** En mer, sur la route `r1` : la coque de campagne porte le pont. */
   const enMer = () => set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })! });
-  const ennemis = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = () => get().battle!.combatants.filter((c) => c.camp === 'ennemis');
   const aDemi = (c: Combatant) => { c.wounds = { ...c.wounds, current: Math.floor(c.wounds.max / 2) }; };
   const retraits = () => faitsDuJournal(get().battle!.log, 'presence');
 
@@ -1636,7 +1636,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     for (const c of ennemis()) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
-    expect(get().battle!.over).toBe('victoire');
+    expect(get().battle!.over?.groupe).toBe('victoire');
     const apres = scoreDHumeur(get().vessel!.jauges, get().catalogue);
     const ecart = Math.abs(apres - avant);
     expect(ecart).toBeGreaterThanOrEqual(2);
@@ -1648,10 +1648,10 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     enMer();
     const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
-    expect(get().battle!.combatants.some((x) => x.kind === 'heros' && isInanimate(x)), 'prémisse : la coque du groupe').toBe(true);
-    for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros' && !isInanimate(x))) c.dead = true;
+    expect(get().battle!.combatants.some((x) => x.camp === 'groupe' && isInanimate(x)), 'prémisse : la coque du groupe').toBe(true);
+    for (const c of get().battle!.combatants.filter((x) => x.camp === 'groupe' && !isInanimate(x))) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
-    expect(get().battle!.over).toBe('defaite');
+    expect(get().battle!.over?.groupe).toBe('defaite');
     expect(scoreDHumeur(get().vessel?.jauges, get().catalogue)).toBe(avant);
   });
 
@@ -1666,12 +1666,12 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.135, l.137, l.145)', 
     expect(a.outOfRencontre).toBe(true);
     expect(a.exitReason).toBe('repousse');
     expect(b.outOfRencontre).toBeFalsy();
-    expect(retraits()).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: a.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
+    expect(retraits()).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: a.id, camp: 'ennemis', raison: 'repousse', valeur: -1 } }]);
     aDemi(b);
     c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
-    expect(get().battle!.over).toBe('victoire');
+    expect(get().battle!.over?.groupe).toBe('victoire');
   });
 
   it('une créature au-dessus de la moitié de ses Blessures reste au combat', () => {

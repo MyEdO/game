@@ -1,7 +1,7 @@
 /** LA TÊTE D'UNE TOUR : chemin de ronde crénelé sur mâchicoulis, haut parapet à peine crénelé, hourd de bois ou tête de pierre sous un toit évasé, en encorbellement
  *  du mur ; et le TALUS de son pied. Guide VF, vue générale d'Ubersreik et porte de la ville. MyEdO/game#7264 */
 import type { PlanDeCoupe } from './angles';
-import { FENTE, JOUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import type { MaisonMarchande } from './comble';
 import { couleur, type Plan } from './lot';
 
@@ -82,11 +82,9 @@ export function couronner(atelier: AtelierDeBati, emprise: string, maison: Maiso
     atelier.base(x, z, a);
     if (hourd) {
       pan('oak', patine(BOIS, 0.6), ring, h - 0.35, bord, h - 0.35);
-      pan('worn', BOIS, bord, h - 0.35, bord, h + 1.35, 2.4);
       pan('roof', couleur(maison.couleurDuToit), egout, h + 1.05, fleche, h + rise * part);
     } else if (couronne === 'poivriere') {
       pan('stone', patine(pierre, 0.8), ring, h - 0.9, bord, h - 0.2);
-      pan('stone', pierre, bord, h - 0.2, bord, h + 1.35);
       pan('roof', couleur(maison.couleurDuToit), egout, h + 1.05, fleche, h + rise * part);
     } else {
       const nu = ecarter(ring, debord - 0.35), pied = couronne === 'parapet' ? h - 0.75 : h - 0.5;
@@ -103,14 +101,23 @@ export function couronner(atelier: AtelierDeBati, emprise: string, maison: Maiso
       const m = Math.max(2, Math.round(longueur / pas)), l = longueur / m;
       for (let i = 0; i < m; i++) poser((i + 0.5) * l - longueur / 2, l);
     };
+    /** Le mur du côté, de `y` à `Y`, percé au pas des tirs de fentes larges de `large`, de `bas` à `haut`. */
+    const percer = (mat: string, c: number, [y, Y]: Plan, large: number, [bas, haut]: Plan, echelle: number) => semer(1.7, (u, l) => {
+      const mur = (x0: number, x1: number, v: number, V: number) => atelier.panel(mat, c, (x0 + x1) / 2, v, debord, x1 - x0, V - v, (x1 - x0) / echelle, (V - v) / echelle, x0 / echelle, v / echelle);
+      const [g, d] = [u - large / 2, u + large / 2];
+      mur(u - l / 2, g, y, Y);
+      mur(d, u + l / 2, y, Y);
+      mur(g, d, y, bas);
+      mur(g, d, haut, Y);
+    });
     if (hourd) {
+      percer('worn', BOIS, [h - 0.35, h + 1.35], 0.36, [h + 0.25, h + 0.97], 2.4);
       semer(1.7, (u) => {
         atelier.rod([u, h - 1.6, 0], [u, h - 0.4, debord - 0.12], 0.15, 0.15, patine(BOIS, 0.75), 'oak');
-        atelier.panel(FENTE, JOUR, u, h + 0.25, debord + 0.02, 0.36, 0.72);
       });
       for (const y of [h - 0.35, h + 1.3]) atelier.box(0, y, debord + 0.03, longueur + 0.16, 0.18, 0.16, 'oak', patine(BOIS, 0.75));
     } else if (couronne === 'poivriere') {
-      semer(1.7, (u) => atelier.panel(FENTE, JOUR, u, h + 0.05, debord + 0.02, 0.2, 0.9));
+      percer('stone', pierre, [h - 0.2, h + 1.35], 0.2, [h + 0.05, h + 0.95], 3);
       atelier.box(0, h - 0.2, debord + 0.03, longueur + 0.1, 0.2, 0.14, 'stone', patine(pierre, 1.15));
     } else if (couronne === 'parapet') {
       semer(1.7, (u, l) => atelier.box(u, h + 0.89, debord - 0.175, l * 0.74, 0.28, 0.35, 'stone', patine(pierre, 1.1)));

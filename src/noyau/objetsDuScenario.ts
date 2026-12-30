@@ -4,12 +4,13 @@
  * ne se lâche. Valeur d'adaptation MyEdO/game#5215
  */
 import { sceneZoneTiles } from './monde/zones';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/combat';
 import { pireExposition } from '../engine/corruption';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { recevoirLObjet } from '../engine/items/reception';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
+import { bandeDe, campOf, CAMPS_ADVERSES } from '../engine/relations';
 import type { ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { journaliser } from './combatLog';
@@ -49,7 +50,7 @@ function fouillerLesLieux(get: Get, set: Set): void {
   for (const lieu of battle?.scenario?.cache?.aFouiller ?? []) {
     const zone = garanti(scene!.effectZones?.find((z) => z.id === lieu), lieu, 'lieu à fouiller');
     const cases = sceneZoneTiles(zone);
-    const fouilleur = battle!.combatants.find((c) => (tientSonCamp(get(), c, 'groupe', cat) || tientSonCamp(get(), c, 'hostile', cat))
+    const fouilleur = battle!.combatants.find((c) => campOf(c) !== 'neutre' && tientSonCamp(get(), c, campOf(c), cat)
       && cases.some((p) => p.x === c.pos?.x && p.y === c.pos.y && (p.z ?? 0) === (c.pos.z ?? 0)));
     if (!fouilleur) continue;
     const { lots, aFouiller } = get().battle!.scenario!.cache!;
@@ -89,16 +90,16 @@ function exposerLesPorteurs(get: Get, set: Set): void {
   set((s) => ({ battle: { ...s.battle!, scenario: { ...s.battle!.scenario!, exposes: [...exposes, ...neufs.map((c) => c.id)] } } }));
 }
 
-/** Remet au premier combattant debout du camp vainqueur, à l'issue `issue`, ce que le scénario laisse au sol ou caché,
- *  et l'y expose (`exposerLesPorteurs`) ; un camp sans combattant debout fait entrer sa réserve (`faireEntrerLaReserve`). */
-export function remettreAuVainqueur(get: Get, set: Set, issue: IssueDuGroupe): void {
+/** Remet au premier combattant debout d'un camp vainqueur, aux issues `issues`, ce que le scénario laisse au sol ou caché,
+ *  et l'y expose (`exposerLesPorteurs`) ; un camp vainqueur sans combattant debout fait entrer sa réserve (`faireEntrerLaReserve`). */
+export function remettreAuVainqueur(get: Get, set: Set, issues: IssuesDesCamps): void {
   const { battle, catalogue } = get();
   if (!battle?.scenario) return;
   const caches = battle.scenario.cache?.lots ?? [];
   if (!caches.length && !objetsDuScenarioAuSol(get(), battle).length) return;
-  const camp = issue === 'victoire' ? 'groupe' : 'hostile';
-  const debout = () => get().battle!.combatants.find((c) => tientSonCamp(get(), c, camp, catalogue));
-  if (!debout() && reserveDuCamp(get(), battle, camp, catalogue)) {
+  const vainqueurs = CAMPS_ADVERSES.filter((camp) => issues[camp] === 'victoire');
+  const debout = () => vainqueurs.flatMap((camp) => get().battle!.combatants.find((c) => tientSonCamp(get(), c, camp, catalogue, bandeDe)) ?? [])[0];
+  if (!debout() && vainqueurs.some((camp) => reserveDuCamp(get(), battle, camp, catalogue))) {
     const { journal } = faireEntrerLaReserve(get, battle);
     set({ battle: { ...battle } });
     journaliser(get, set, [...journal], 'detail');

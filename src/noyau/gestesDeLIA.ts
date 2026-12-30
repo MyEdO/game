@@ -10,7 +10,7 @@ import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, defenseValue, hitLocation } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -72,15 +72,14 @@ import { adversairesEngages } from './combat/surnombre';
 import { spendableAdvantage } from './combat/advantagePool';
 import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from './combat/coupsDAvantage';
 import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
-import { attackEnv } from './combat/environnement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
-import { buildAiInput } from './combat/vueIA';
+import { buildAiInput, contexteDesCoups } from './combat/vueIA';
 import { crowdEligible, firedWeapon } from './combat/arme';
 import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
 import { immuniseALaPeurDe } from './combat/psychologie';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
-  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
+  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, valeurDeSaDefense, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
 } from './combatManeuvers';
@@ -96,8 +95,8 @@ import { nouveauMemoDeLaDecision, type CauseDeLaDecision, type DecisionDeLIA, ty
 import {
   bestAttackEV,
   cloneSousLesOps,
-  expectedDamage,
   FRIENDLY_FIRE_AVERSION,
+  poidsDuMal,
   harmOfOps,
   HORIZON_DE_BENEFICE,
   issuesDeLaManoeuvre,
@@ -116,6 +115,7 @@ import { decorInapercu } from './visionDuGroupe';
 import { alliesAEncourager, gainAuCalme, teamCommandTargets } from './monde/commandTeam';
 import { aPorteeDe } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { echelleDe } from '../geometry/grid';
@@ -597,7 +597,7 @@ function noteDeLAttaque(x: Plateau, o: AttackOption, def: ManoeuvreComposee, cib
   const siens = (c: Combatant): boolean => !effectivelyHostile(moi, c);
   const tousComptes = sur(atteints);
   const tort = Math.max(0, sur(atteints.filter((c) => !siens(c))) - tousComptes);
-  const fumee = roundsDeLaFumee(moi, def, cat) > 0 ? atteints.reduce((n, c) => n + (siens(c) ? -FRIENDLY_FIRE_AVERSION : 1) * malDeLaFumee(moi, def, c, cat, x.input.lieu), 0) : 0;
+  const fumee = roundsDeLaFumee(moi, def, cat) > 0 ? atteints.reduce((n, c) => n + poidsDuMal(moi, c) * malDeLaFumee(moi, def, c, cat, x.input.lieu), 0) : 0;
   return {
     cible, economie: o.cost.action ? 'action' : 'gratuit', valeur: tousComptes - (FRIENDLY_FIRE_AVERSION - 1) * tort + fumee,
     blessures: () => sur([cible], true),
@@ -639,7 +639,8 @@ const viser: ValeurDuGeste = (x) => {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const arme = moi.weapons.find((w) => w.type === 'distance' && munitionQuiManque(resolveTrapping, moi, w, cat) === undefined);
   if (!arme || !s.scene) return [];
-  const frappe = (c: Combatant, tireur: Combatant): number => degatsDeLaFrappe({ combattants: battle.combatants, scene: s.scene, resolveTrapping }, tireur, c, arme, { dist: distanceDeContact(s.scene, tireur, c, cat) });
+  const ctx = contexteDesCoups(x.get);
+  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat) }, cat));
   const retenues = ciblesDeLaVisee(battle, s.scene, voileDuLieu(s, moi), moi, cat);
   return (retenues ?? adversairesDe(input).slice(0, 1)).map((c) => ({
     cible: c, ...(retenues ? { choix: c.id } : {}), valeur: frappe(c, { ...moi, aiming: retenues ? { cible: c.id } : true }) - frappe(c, moi),
@@ -660,7 +661,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
   battement: (x, c) => {
-    if (bestDefenseMode(c, x.cat) !== 'parade' || plusGrand(x, c)) return 0;
+    if (bestDefenseMode(c, x.cat, x.battle.combatants) !== 'parade' || plusGrand(x, c)) return 0;
     const battu = cloneSousLesOps(c, opsAuDeclencheur(x, 'onBattement'), { kind: 'action', id: 'battement-de-lame' }, x.cat);
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
@@ -672,7 +673,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
 
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
 const chanceDeDesarmer = (x: Plateau, c: Combatant, arme: Weapon): number =>
-  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, defenseValue(c, bestDefenseMode(c, x.cat), undefined, undefined, x.cat));
+  chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeSaDefense(c, x.cat, x.battle.combatants));
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {
   const { action } = x.decision;
@@ -695,11 +696,9 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   const arme = action.kind === 'tir' ? x.moi.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === 'distance')) : undefined;
   if (!stance || !cible || !arme || x.battle.stances?.[x.moi.id]?.[stance]) return [];
   const tir = (opts?: { dansLeTas?: boolean; tirImmobile?: boolean }): number => {
-    const { env, blocked } = attackEnv(x.get, x.moi, cible, arme, opts);
-    if (blocked) return 0;
     const crowd = opts?.dansLeTas ? crowdEligible(x.s.scene, x.battle, x.moi, cible, x.cat) : [];
     const exposes = crowd.filter((c) => c.id !== x.moi.id && !effectivelyHostile(x.moi, c)).length / Math.max(1, crowd.length);
-    return expectedDamage(x.moi, cible, arme, { kind: 'distance', env }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
+    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
   };
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
@@ -745,13 +744,14 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
   if (!arme || !foe || chambrePleine(moi, arme)) return [];
   const servi = moi.mannedPoste?.item.uid === weaponUid;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const ctx = contexteDesCoups(x.get);
   const tir = (choisir: boolean): number => {
     const tireur = structuredClone(moi);
     const arc = garanti(tireur.weapons.find((w) => w.uid === weaponUid), ammoUid ?? '', 'arme à approvisionner');
     const poste = servi ? tireur.mannedPoste : undefined;
     if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
     loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return degatsDeLaFrappe({ combattants, scene: s.scene, resolveTrapping }, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeContact(s.scene, moi, foe, cat) });
+    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeCombat(s.scene, moi, foe, cat) }, cat));
   };
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };

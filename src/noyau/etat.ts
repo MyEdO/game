@@ -1,4 +1,4 @@
-import type { Camp } from '../engine/relations';
+import type { Camp, CampDeLaRencontre } from '../engine/relations';
 import type { CreationEnCours, LeveeEnCours } from './creation/creationEnCours';
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -8,13 +8,12 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { Formula } from '../engine/ops/formules';
 import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TenueDeLaReserve } from '../engine/magic';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -49,13 +48,14 @@ import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex, jourDeLaDerniereAube } from '../engine/clock';
 import { t } from '../i18n';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, type AdversaireDuCombat } from './compagnies';
-import type { Possession } from '../engine/possession';
+import type { CorpsDuNavire } from '../engine/corpsDuNavire';
+import type { Possession, TitreDuNavire } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { PendingShoreLeave } from './voyageEnMer/escale';
 import type * as tavernFlow from './tavernFlow';
 import type { ChargeDeChoc } from './pendings/fuite';
-import type { PendingVictory, PertesDuMembre, ScheduledEffect } from './pendings/echeances';
+import type { PendingVictory, PertesDesCamps, ScheduledEffect } from './pendings/echeances';
 import type { PendingLoot } from './pendings/butin';
 import type { AttaqueDue, PendingSiegeAim, PendingZoneADeplacer, PendingCleave, PendingDualStrike } from './pendings/attaque';
 import type { PendingDesignationHeros } from './pendings/testEtendu';
@@ -69,7 +69,7 @@ import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
 import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
-import type { RaisonDeLIssue } from './objectifDeBataille';
+import type { RaisonDeLIssue, SortieDuGroupe } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
@@ -199,7 +199,7 @@ export interface Amarrage {
 /** La réserve d'un camp, hors du plateau : ses compagnies et les membres qu'elles y tiennent, le Round à partir duquel
  *  elle entre, son départ, celui de son camp, et le point que vise sa formation. MyEdO/game#5215 */
 export interface ReserveDeScenario {
-  camp: import('./objectifDeBataille').CampDeLaRencontre;
+  camp: CampDeLaRencontre;
   compagnies: AdversaireDuCombat[];
   auRound: number;
   depart: Pt;
@@ -211,13 +211,13 @@ export interface ReserveDeScenario {
  *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
-  annonce: Record<import('./objectifDeBataille').CampDeLaRencontre, string>;
+  annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: string[];
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
   cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
   reserve?: ReserveDeScenario;
-  renforce?: import('./objectifDeBataille').CampDeLaRencontre;
+  renforce?: CampDeLaRencontre;
 }
 
 export interface BattleState {
@@ -318,11 +318,17 @@ export interface BattleState {
    *  `AttaqueDue` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
-  over: null | IssueDuGroupe;
-  /** Les pertes du combat reporté, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
-  pertes?: PertesDuMembre[];
-  /** Les pertes des membres d'un joueur au camp adverse (`pertesDuCombat`), comme `pertes`. MyEdO/game#6358 */
-  pertesAdverses?: PertesDuMembre[];
+  over: null | IssuesDesCamps;
+  /** Ce que les camps ont en propre dans cette bataille (`noyau/blocs.ts`) ; absent, deux camps sans rien à eux. MyEdO/game#5210 */
+  camps?: Partial<Record<CampDeLaRencontre, import('./blocs').CampDeBataille>>;
+  /** Par zone d'effet de la scène, les Rounds de suite à la fin desquels chaque camp du bloc qui la tient l'a tenue
+   *  (`tenuesDuRound`), que lit la Condition `lieuTenu`. MyEdO/game#5210 */
+  tenues?: Readonly<Record<string, Readonly<Partial<Record<CampDeLaRencontre, number>>>>>;
+  /** Le groupe sorti d'une bataille que d'autres camps finissent sans lui (`checkBattleOver`) : son issue. MyEdO/game#5210 */
+  groupeSorti?: SortieDuGroupe;
+  /** Les pertes du combat reporté, par camp, le groupe et ceux où un joueur a une bande, et par membre touché, dans l'ordre de
+   *  `herosPlaces` (`pertesDuCombat`). #5742 ; MyEdO/game#6358 */
+  pertes?: PertesDesCamps;
   /** Chez le joueur battu par un autre joueur (`partieVueDuSiege`) : le porteur au siège de qui l'écran de son issue se ferme,
    *  et si c'est fait. Absent : le siège du monde le ferme. MyEdO/game#6358 */
   sortie?: { porteur: string; faite: boolean };
@@ -331,7 +337,7 @@ export interface BattleState {
   /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
   raison?: RaisonDeLIssue;
   onVictory?: Flow;
-  /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) dont le Round ne s'est pas encore ouvert. MyEdO/game#5211 */
+  /** Les évènements de Round de la rencontre (`EncounterDef.auRound`) qui n'ont pas encore joué. MyEdO/game#5211 */
   auRound?: import('./monde/scene').EncounterDef['auRound'];
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
@@ -352,7 +358,7 @@ export interface BattleState {
   butinDesVaincus?: true;
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
-  bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  bandes?: Partial<Record<Camp, BandeDeRencontre>>;
   /** Les exemplaires (`ItemInstance.uid`) déjà utilisés dans ce combat (`noyau/combat/objetsEnCombat.ts`). ADE II 04 l.212 */
   objetsUtilises?: string[];
   /** Les runes capricieuses éveillées dans ce combat (`runesReveilleesDe`). DPG 33 l.60 */
@@ -441,7 +447,7 @@ export interface BattleState {
 
 /** Le porteur d'un objectif hors de la partie : une compagnie autre que celle du groupe, que l'Effet `setObjective` résout
  *  (`porteurDuFlow`) ; la compagnie du groupe n'y est jamais, elle est la partie. Ou un héros placé, porteur d'une étape
- *  d'Ambition que pose l'Effet `poserAmbition`. MyEdO/game#7017 ; MyEdO/game#7019 */
+ *  d'Ambition que pose l'Effet `poserAmbition`, ou d'un objectif secret. MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#5278 */
 export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHerosPlace };
 
 /** Un objectif de la pile (#238), à sa clé (`porteur`, `id`) (`memeCleDObjectif`) : re-poser la même clé met à jour le
@@ -481,6 +487,9 @@ export interface Objective {
   /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
    *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
   intrigue?: EtatDIntrigue & { demasque?: Flow };
+  /** Posé par `setObjective` : celui d'un héros n'est vu que de son siège (`objectifsEnVue`) ; levé par `revelerLesObjectifs`.
+   *  MyEdO/game#5278 */
+  secret?: true;
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
@@ -545,120 +554,19 @@ export type RegistreDuBord = (typeof REGISTRES_DU_BORD)[number];
 
 /** Navire que le groupe possède/commande en campagne — survit aux jours et aux combats (≠ la coque
  *  transitoire d'un combat). */
-export interface CampaignVessel {
+export interface CampaignVessel extends CorpsDuNavire {
   /** Identité de l'instance, distincte de la fiche de véhicule : l'id de sa coque et de son porteur de cargaison. I1 (#6869) */
   uid: string;
-  vehicleId: string;
   /** #230 — Nom d'instance authoré. Sans nom, l'affichage reprend le libellé du type. */
   label?: string;
-  /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage
-   *  maritime (`persistHullWounds`) et les réparations ; la coque de trajet en repart. */
-  wounds?: { current: number; max: number };
-  /** MDG 15 l.158 */
-  usure?: number;
-  /** Ses pièces telles que son dernier combat les a rendues (`rendreLesPieces`), la pièce perdue `destroyed` ; absent, celles
-   *  de ses postes (`postesDeLaCoque`). L'avitaillement rend ce qui manque à l'armement de sa fiche. MyEdO/game#7464 ;
-   *  MDG 12 l.412-426 ; MDG 13 l.763 ; AA 10 l.270-277 ; DPG 34 l.431 */
-  pieces?: import('../engine/possession').PieceGardee[];
-  /** Améliorations d'INSTANCE posées au chantier (MDG 12 — Clinfoc, Blindage, Ancre…), recopiées
-   *  sur la coque au départ (`voyageShip`). */
-  upgrades?: import('../engine/types').NavalTraitRef[];
-  /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
-  fouling?: { niveau: number; lastTestDay?: number };
-  /** Ceux de ses États (`conditions`) qu'ôte son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
-  etatsJusquAuNettoyage?: string[];
-  /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
-   *  MDG 14 l.141-143 ; MDG 15 l.85 */
-  jauges: import('../engine/jauges').JaugesPortees;
-  /** MDG 15 l.15, l.19 */
-  daysToEvent?: number;
-  /** L'Humeur de Manann se calcule : posé quand un Miracle s'offre avant le dé, levé au dé (`calculerLHumeur`). MDG 10 l.284 */
-  humeurACalculer?: true;
-  /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
-   *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
-  saboteurDR?: number;
-  /** Les usages pris de son matériel de bord (`Combatant.materielUse`), rendus par l'avitaillement. EER 014 l.79 */
-  materielUse?: Combatant['materielUse'];
-  /** L'ouvrage entamé de ses Critiques (`Combatant.reparationsEnCours`). MDG 13 l.690 */
-  reparationsEnCours?: Combatant['reparationsEnCours'];
-  /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
-   *  (`purgeAdventureEffects`). DPG 28 l.25 */
-  blessuresRafistolees?: number;
-  /** Les leçons que ses inscrits ont reçues, dans leur ordre : les Augmentations gagnées, et celles de l'instructeur
-   *  (`plafond`), que le gain ne passe pas (`membreDuBord`). MDG 15 l.295-299 */
-  formation?: { id: string; spec?: string; advances: number; plafond: number }[];
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
   cargo?: import('../engine/cargo').CargoLot[];
-  /** MDG 13 l.690, l.708-716 */
-  criticals?: string[];
-  /** Les États persistants de sa coque (`EtatData.persistsAfterCombat`), écrits avec ses Blessures (`persistHullWounds`),
-   *  recopiés sur la coque au départ (`voyageShip`). MDG 13 l.649, l.668-674 ; MSRC 07 l.72-105 */
-  conditions?: import('../engine/types').Combatant['conditions'];
-  /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.151, l.153 */
-  modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
-  /** Les effets que la coque porte à l'horloge, un sort lancé sur elle : écrits par `ecrireLesEffetsDuNavire`, rechargés par
-   *  `rechargerLesAvariesDuNavire`, purgés par `purgeSurAvanceDHorloge`. HEPG 46 l.137, l.175 */
-  effets?: import('../engine/types').ActiveEffect[];
-  /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.247 */
-  meteosImposees?: import('../engine/seaVoyage').MeteoImposeeDuNavire[];
-  /** Eau douce embarquée (litres — tonneau : 145 L, MDG 14 l.242). Absent = eau non suivie, l'accès
-   *  à l'eau suit la règle `penurie-d-eau` (`entretien/faits.ts`, `eauDuPays`). */
-  waterLitres?: number;
-  /** Les tonneaux d'eau du bord, pleins et vides, notés quand on y boit (`boireLEauDuBord`) ; absent : ceux que `waterLitres` remplit.
-   *  MDG 14 l.242 ; MDG 02 l.212 */
-  tonneauxDEau?: number;
-  /** VIVRES de bord embarqués, en lots datés de la cale (`LotDeVivres`), mangés en mer par l'équipage PNJ
-   *  (`consumeCrewProvisions`, `voyageEnMer/coque.ts`) et par les héros (`runDailyUpkeep`), le périssable pourri purgé
-   *  par `purgeSurAvanceDHorloge`. MDG 14 l.171, l.238, l.245-252. Absent = vivres de bord non suivis, les héros
-   *  mangent leur sac. #245 ; #4058 ; #4453 */
-  provisions?: import('../engine/provisions').LotDeVivres[];
-  /** Milles de la DERNIÈRE traversée accomplie — vente à un port PRODUCTEUR : « Si le bateau a
-   *  parcouru plus de 100 milles » (MDG 15 l.365). Absent = navire à quai depuis sa mise à l'eau. */
-  lastVoyageMilles?: number;
-  /** L'équipage PNJ, un porteur de maladies collectif lu et écrit par `porteursABord`.
-   *  LDB 20 l.127-129 ; MDG 14 l.172, l.208-209, l.230-232 */
-  porteurDeLEquipage?: import('../engine/disease').MaladiesDuPorteur;
-  /** #216 — Équipage SALARIÉ embauché (barème `crew-roles.json`). Absent/vide = aucun équipage salarié
-   *  = aucune paie prélevée à l'entretien hebdomadaire. */
-  crew?: import('../engine/crewMorale').CrewHire[];
-  /** #216 — Solde hebdomadaire NON payée cumulée (sous de cuivre) : bourse insuffisante au tick →
-   *  `pas-de-paie` et dette accumulée ici. Absent = aucune dette. */
-  wagesOwed?: number;
-  /** Recueillis à un rôle d'équipage qui servent SANS SOLDE (op `equipage`, `sansSolde`) : jusqu'au prochain port, où ils
-   *  rejoignent `crew` (`accosterLeNavire`), ou jusqu'à la minute `jusqua` de `gameTime`, où ils le rejoignent
-   *  (`purgeSurAvanceDHorloge`). MDG 15 l.160, l.164 */
-  recueillisSansSolde?: import('../engine/crewMorale').CrewHireATerme[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.128 ; MSRC 7 l.109-111 */
   escale?: IdDeLieu;
-  /** Colis à livrer (op `commission`) : le lieu de destination (`placeId`), le montant reçu à l'accostage dans ce
-   *  lieu (sous de cuivre) et la source ; chaque commission tombe à sa livraison. MDG 15 l.259 */
-  commissions?: { label: string; placeId: IdDeLieu; brass: number }[];
-  /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
-   *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
-   *  MDG 15 l.253 */
-  constructeurDEscale?: { value: number; duration: Formula };
-  /** Prix de la ration-jour de vivres frais à l'escale (op `rationsDEscale`), en sous de cuivre ; levé à l'appareillage.
-   *  MDG 15 l.260 */
-  rationsDEscale?: number;
-  /** Enc de cargaison perdus au PROCHAIN déchargement dans le port de l'escale (op `cargaison`,
-   *  `perteAuDechargement`) ; levé à l'accostage suivant. MDG 15 l.249 */
-  perteAuDechargement?: number;
-  /** INFESTATION de la cale (op `infestation`) jusqu'à son extermination : `progres` DR cumulés au Test
-   *  étendu `crewTestType` ; `chaqueNuit` joue à chaque nuit en mer ; `assaillie`, posé par une étape à DR
-   *  négatif, fait jouer `surDRNegatif` au soir. MDG 15 l.144, l.148 ; MDG 14 l.98-104 */
-  infestation?: {
-    label: string;
-    crewTestType: string;
-    difficulty: import('../engine/types').Difficulty;
-    drCible: number;
-    progres: number;
-    chaqueNuit: import('../engine/flowCore').Flow;
-    /** MDG 15 l.144, l.148 */
-    surDRNegatif?: import('../engine/flowCore').Flow;
-    /** MDG 15 l.144, l.148 */
-    assaillie?: true;
-  };
+  /** Ce que le registre tient du navire et que son voyage n'écrit pas, qui lui revient quand il désarme (`desarme`) ; absent :
+   *  le récit l'a confié au groupe. MyEdO/game#7899 */
+  titre?: TitreDuNavire;
 }
 
 /** État réseau SÉRIALISABLE (dans l'état du jeu). `ownership` : heroId → siège (0 = hôte).
@@ -933,9 +841,9 @@ export type CaptifARegler =
   | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
 
 /** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son
- *  journal et ses repères, ses indices et ses dialogues.
+ *  journal et ses repères, ses indices et ses dialogues, ses jauges de campagne.
  *  MyEdO/game#5325 ; MyEdO/game#6357 */
-export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees'>;
+export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees' | 'jauges'>;
 
 /** Un héros retenu loin des siens, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la minute où il l'a quittée, et le
  *  `terme` (minute de jeu) qui le rend, s'il en a un. */
@@ -1032,6 +940,9 @@ export interface EtatDeJeu {
   /** Le réglage du tour de campagne que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans tour. MyEdO/game#5753 */
   reglageDuTour: ReglageDuTour | null;
+  /** Le niveau de difficulté de la partie, parmi ceux que le jeu déclare (`JeuOuvert.niveaux`) ; `null` : ce que le jeu déclare, tel quel.
+   *  MyEdO/game#5215 */
+  niveau: string | null;
   /** Le tour de campagne en cours (`noyau/tourDeCampagne/etat.ts`), posé au tour 1 par l'ouverture d'une partie neuve d'un jeu
    *  qui déclare un réglage ; `null` : aucun tour. MyEdO/game#5753 */
   tourDeCampagne: TourDeCampagne | null;
@@ -1121,6 +1032,9 @@ export interface EtatDeJeu {
   /** Les Ambitions soldées, à la sorte de leur porteur (`sorteDe`), depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
    *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
   ambitionsSoldees: { ambition: string; sorte: string; perdue?: true }[];
+  /** Les jauges de porteur `campagne` que l'op `jaugeDeCampagne` a posées sur la compagnie du groupe, par id
+   *  (`noyau/jaugesDeCampagne.ts`). MyEdO/game#7486 */
+  jauges: import('../engine/jauges').JaugesPortees;
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1275,6 +1189,9 @@ export interface EtatDeJeu {
    *  `openCombatEndCascade` (fin de combat) — jamais roulés en silence. La garde `lastUpkeepDay` reste la
    *  référence anti-double-résolution (l'entretien lui-même n'est appliqué qu'une fois). */
   deferredUpkeepQueue: import('./stepBrand').BuiltCascadeStep[];
+  /** Les lignes que la couture du temps (`avancerLHorloge`) a produites et qu'aucun bilan d'entretien n'a reprises
+   *  (`runDailyUpkeep`) : dissipations, maladies, jauges. #5159 */
+  dissipationsDHorloge: import('./entretien/lignes').LigneDEntretien[];
   /** SÉQUENCE EN COURS (socle `noyau/sequenceCore`, #1279) : la situation qui se joue en MANCHES
    *  jusqu'à une issue — poursuite terrestre (LDB 15), jeu de taverne opposé (NADJ 16), demain les
    *  crises de mer. État GÉNÉRIQUE (id de définition, rang de manche, cumuls par camp, paramètres
@@ -1573,6 +1490,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     richesseDeDepartDeCompagnie: null,
     profilsDeCompagnie: {},
     reglageDuTour: null,
+    niveau: null,
     tourDeCampagne: null,
     site: null,
     sitesVisites: {},
@@ -1602,6 +1520,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     abattus: [],
     combatsRapportes: [],
     ambitionsSoldees: [],
+    jauges: {},
     contratsOffertsAuGroupe: [],
     exclusifsTenus: [],
     personnagesTenus: [],

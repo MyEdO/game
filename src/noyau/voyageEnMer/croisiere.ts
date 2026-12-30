@@ -1,5 +1,5 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { propulsionEnJeu } from '../shipCrew';
+import { propulsionEnJeu, type EtatDuVent } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -13,7 +13,8 @@ import { navalMoveMod, navalTraitsDe, contenanceDuNavire } from '../../engine/na
 import { mApresAvarie, propulsionAvarieeDuNavire, obeitALaBarre } from '../../engine/shipCritical';
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
-import type { CampaignVessel, Jeu } from '../etat';
+import type { CorpsDuNavire } from '../../engine/corpsDuNavire';
+import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { NavireEnRoute } from './coque';
@@ -39,7 +40,7 @@ export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: 
 
 /** Blessures de coque d'un navire de campagne : maximum, courantes, à restaurer. SOURCE UNIQUE du devis de
  *  chantier et des réparations. PUR. */
-export function blessuresDeCoqueARestaurer(vessel: CampaignVessel, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
+export function blessuresDeCoqueARestaurer(vessel: Pick<CorpsDuNavire, 'wounds' | 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): { max: number; current: number; missing: number } {
   const max = vessel.wounds?.max ?? entreeDe('vehicles', vessel.vehicleId, cat)?.hull?.char.B ?? 0;
   const current = vessel.wounds?.current ?? max;
   return { max, current, missing: max - current };
@@ -57,5 +58,5 @@ export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
 
 /** Le nom de l'avarie qui immobilise la coque `hull`, aucune propulsion ne la mouvant ; `null` : elle avance.
  *  MDG 13 l.713-716, l.749-754 */
-export const avarieImmobilisante = (get: () => Pick<Jeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie, hull: Combatant): string | null =>
+export const avarieImmobilisante = (get: () => Pick<Jeu, 'vessel'> & EtatDuVent, hull: Combatant): string | null =>
   propulsionEnJeu(get, hull).avarie.arret;

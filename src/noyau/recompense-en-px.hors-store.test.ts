@@ -17,7 +17,7 @@ import type { Combatant } from '../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', xp: 0, ...over });
+const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', xp: 0, ...over });
 const pxDuGroupe = (amount: Formula): Effect => ({ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount }] });
 const xp = (id: string) => banc.getState().party.find((h) => h.id === id)!.xp;
 

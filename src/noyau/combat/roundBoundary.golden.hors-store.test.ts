@@ -29,7 +29,7 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const enemy = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const enemy = b.combatants.find((c) => c.camp === 'ennemis')!;
     poserLEtat(enemy, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null }); // exerce endOfRound (dégâts périodiques + RNG)
     const beforeLen = banc.getState().battle!.log.length;
     seedBattleRng(424242); // RNG du franchissement fixé, indépendant du setup
@@ -58,7 +58,7 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
-    const enemy = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const enemy = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     poserLEtat(enemy, COND.sonne, 1, catalogueDuProcessus());
     const beforeLen = banc.getState().battle!.log.length;
     seedBattleRng(424242);

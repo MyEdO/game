@@ -641,7 +641,7 @@
     "type": "stakes",
     "label": "Réparation du gréement",
     "cascade": "voyage",
-    "template": "Réussi : malus de Navigation levés ({malusDeDerive} dérive, {malusHorsDeControle} hors de contrôle).",
+    "template": "Réussi : malus de Navigation levé ({malusDeDerive} en dérive, ou {malusHorsDeControle} hors de contrôle).",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -3205,6 +3205,20 @@
     }
   },
   {
+    "id": "pose-d-une-amelioration",
+    "type": "stakes",
+    "label": "Pose d’une Amélioration",
+    "cascade": "flux",
+    "template": "Chaque Test prend un jour et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible, les pièces se paient et l’Amélioration est posée. Un arrêt ne pose rien et ne coûte que les jours passés.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 19 l.143 ; EW 20 l.23-38"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -4226,6 +4240,40 @@
     }
   },
   {
+    "id": "critique-rafistole-par-l-artisan",
+    "type": "stakes",
+    "label": "Critique rafistolé par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
+    "id": "reparation-de-fortune-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation de fortune par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
     "id": "reperage-de-critique",
     "type": "stakes",
     "label": "Repérer les dégâts",
@@ -4328,6 +4376,74 @@
     }
   },
   {
+    "id": "vehicule-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie",
+    "type": "stakes",
+    "label": "Réparer une avarie de véhicule",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon. Réussite ou échec : {heures} h de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie-par-l-artisan",
+    "type": "stakes",
+    "label": "Avarie de véhicule confiée à un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon, pour {prix}. Réussite ou échec : {heures} h de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
     "id": "souffle-a-bord",
     "type": "stakes",
     "label": "Éviter l’explosion à bord",
@@ -4378,13 +4494,27 @@
     "type": "stakes",
     "label": "Critique de Structure",
     "cascade": "combat",
-    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ; un Effondrement la met à 0 Blessure.",
+    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ou s’y abrite ; à l’Effondrement, elle s’écroule, et ses Blessures restantes font les Dégâts de qui était dessus.",
     "form": "descripteur",
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
       "page": 121,
       "note": "AA 10 l.114"
+    }
+  },
+  {
+    "id": "structure-coup-aux-siens",
+    "type": "stakes",
+    "label": "Critique de Structure — coup à qui s’y tient",
+    "cascade": "combat",
+    "template": "Échec : ce que la ligne tirée fait subir à qui se tient sur la Structure.",
+    "form": "descripteur",
+    "entryCategory": "structureCriticals",
+    "source": {
+      "book": "aux-armes",
+      "page": 121,
+      "note": "AA 10 l.116-127"
     }
   },
   {
@@ -4688,9 +4818,9 @@
     }
   },
   {
-    "id": "interlude-rangee-test",
+    "id": "rangee-test",
     "type": "stakes",
-    "label": "Test d'un événement de la période",
+    "label": "Test d'un événement tiré",
     "cascade": "combat",
     "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
     "form": "descripteur",

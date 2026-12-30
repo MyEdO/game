@@ -181,7 +181,7 @@ export const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: Narratif
     return { base: premiere && { id: premiere.id } };
   },
   documents: () => ({ titre: tr('ecran.editeur.narratif.documentNeuf'), prose: '' }),
-  etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
+  etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'membre' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
   ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), sorte: { id: 'ambition-longue' }, etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), when: { kind: 'always' } }] }),
   origines: () => ({ titre: tr('ecran.editeur.narratif.origineNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf') }),

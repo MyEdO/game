@@ -15,7 +15,7 @@ import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/ch
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
 import type { PorteDuBati } from './bati/portesDuBati';
-import { ENJAMBEE_M, espaceLibre, type MilieuDesBatiments, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
+import { espaceLibre, type MilieuDesBatiments, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
 import { bande, boutsDeVolee, HAUTEUR_DE_TETE_M, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
 import {
   auLargeDe,
@@ -28,7 +28,7 @@ import {
   semerLesEbauches,
   type SourceDEbauches,
 } from './cheminsLibres';
-import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
+import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt, TraverseCapability } from './path';
 import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
@@ -204,7 +204,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     .map(({ a, b, bas, haut }) => bas + (haut - bas) * abscisseSurLeSegment(p, a, b));
   const plancherAu = (p: Point, vaut: (c: typeof plans[number]['planchers'][number]) => boolean) => {
     let trouve: typeof plans[number]['planchers'][number] | undefined;
-    unPlan(p, p, (plan) => !!(trouve = plan.planchers.find((c) => vaut(c) && surLePlancher(p, c))));
+    const ici = (c: typeof plans[number]['planchers'][number]) => vaut(c) && surLePlancher(p, c);
+    unPlan(p, p, ({ planchers }) => !!(trouve = planchers.find((c) => c.releve && ici(c)) ?? planchers.find(ici)));
     return trouve;
   };
   /** La cote du sol sous un point de la scène, à son étage ; `null` s'il n'en a pas. */
@@ -266,7 +267,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       for (const c of plan.planchers) {
         const autour = [...c.trous, ...plan.volees.filter((v) => v.bas === c.sol).flatMap((v) => v.troncons.map((t) => t.contour)),
           ...[...bati.conduits, ...vis, ...meubles].filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
-        for (const contour of [...c.parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
+        const parois = c.releve ? plan.planchers.filter((q) => q.niveau === c.niveau).flatMap((q) => q.parois) : c.parois;
+        for (const contour of [...parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
       }
       for (const v of plan.volees) {
         const { chaine, cotes } = passagesDuPlan({ ...plan, planchers: [], volees: [v] }, recul)[0], fin = chaine.length - 1;
@@ -516,8 +518,9 @@ export interface Espace {
   solSous(p: Point, h: number): number | null;
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
-  /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris. LDB 13 l.114 */
-  regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[] }): VueDUnPoint;
+  /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris ; `sansStructure`, le bâti
+   *  arrête sans couvrir. LDB 13 l.114 ; AA 10 l.23 */
+  regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[]; sansStructure?: boolean }): VueDUnPoint;
   /** Les portes qu'un corps posé touche à `porteeM` mètres au plus. */
   portesAPortee(p: PiedPose, porteeM: number): PorteDuBati[];
   /** Aucun des `corps` n'est-il sur la course de la porte ? */
@@ -551,9 +554,9 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
     bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }), solSous: (c, h) => socle.solSous(enReleve(c), h),
     pieceA(c) { const h = coteDe(c); return h === null ? undefined : socle.pieceA(enReleve(c), h); },
     separe: (a, b) => separe(pied(a), pied(b), (id) => portesOuvertes.has(id)),
-    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [] } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
+    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [], sansStructure } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
       corps: corps.map((c) => ({ ...enReleve(c.p), h: piedDe(c.p), rayonM: c.rayonM })),
-      voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })),
+      voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })), sansStructure,
     }),
     portesAPortee(c, porteeM) {
       const de = pied({ ...c, h: piedDe(c) });
@@ -601,6 +604,9 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
 
 /** La cote (m) où se pose un pied en `p`, sur une scène sans cases. */
 export const coteDuPied = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => p.h ?? espaceDeLaScene(scene, cat).coteDe(p) ?? 0;
+
+/** La cote (m) du sol sous le pied `p`, sur une scène à cases ou sans. */
+export const coteDuSol = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => (scene.deplacement === 'libre' ? coteDuPied(scene, p, cat) : hauteurDe(scene, p));
 
 /** Où tombe en `p` ce qui vole de la cote de `depuis` : l'étage de cette cote s'il va jusque-là, sinon le sol dessous. */
 export function pointDeChute(scene: Scene | null, p: Point, depuis: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt {

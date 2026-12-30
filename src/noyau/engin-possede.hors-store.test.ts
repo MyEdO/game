@@ -22,7 +22,8 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { finalizeBattle } from './combat/finDeCombat';
 import { DESIGNATIONS } from './designations';
 import { buildScene } from './mapSpec';
-import { livrerLUnite, objetsAReparer } from './merchantFlow';
+import { livrerLUnite } from './commerceDesUnites';
+import { objetsAReparer } from './merchantFlow';
 import { ecrireLExemplaire, exemplairesDuHeros, resolveCarrier } from './monde/carrier';
 import { inBattleId } from './monde/combatants';
 import type { Scene } from './monde/scene';
@@ -90,7 +91,7 @@ describe('l’engin possédé', () => {
       banc.actions.lancerLeCombat('assaut');
       return garanti(enJeu(banc, uid).postes?.[0], uid, 'poste');
     };
-    const gobelin = () => garanti(banc.getState().battle?.combatants.find((c) => c.kind === 'ennemi'), 'gobelin', 'cible').id;
+    const gobelin = () => garanti(banc.getState().battle?.combatants.find((c) => c.camp === 'ennemis'), 'gobelin', 'cible').id;
     const heros = () => banc.getState().party[0];
     return { banc, id, uid, possession, assaut, gobelin, heros };
   }
@@ -221,7 +222,7 @@ describe('les pièces du navire de campagne', () => {
       { id: 'ennemie', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 20, y: 9 } },
       { id: 'pirate', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 20, y: 10 } },
     ],
-    encounters: [{ id: 'enc', members: [{ entityId: { id: 'ennemie' }, side: 'ennemi' }, { entityId: { id: 'pirate' }, side: 'ennemi' }, { entityId: { id: coque }, side: 'allie', navireDeCampagne: true }] }],
+    encounters: [{ id: 'enc', members: [{ entityId: { id: 'ennemie' }, camp: 'ennemis' }, { entityId: { id: 'pirate' }, camp: 'ennemis' }, { entityId: { id: coque }, camp: 'groupe', navireDeCampagne: true }] }],
   });
   function enMer() {
     const banc = ouvrirLeBanc({ graine: 2 });

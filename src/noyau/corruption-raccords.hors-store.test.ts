@@ -27,7 +27,7 @@ beforeEach(() => {
 
 describe('Corruption personnelle au combat (#4096)', () => {
   function commencerUneRencontre(membre: AuthoredEnemy, campaignNarratif: NarratifBlock | null = null) {
-    const a = combattantDeTest({ id: 'joueur', label: 'Héros du groupe', kind: 'heros', species: 'humains-reiklander' });
+    const a = combattantDeTest({ id: 'joueur', label: 'Héros du groupe', camp: 'groupe', species: 'humains-reiklander' });
     const decor = testScene();
     const scene = avecRencontres({ ...decor, entities: [decor.entities[0]] }, [{
       id: 'corruption-personnelle',
@@ -68,12 +68,12 @@ describe('Corruption personnelle au combat (#4096)', () => {
     const pos = { x: 7, y: 11 };
     const presetId = 'pnj-fixture-exclu';
     const { membre, heros } = origine === 'campagne'
-      ? commencerUneRencontre({ pos, side: 'allie', presetId }, {
+      ? commencerUneRencontre({ pos, camp: 'groupe', presetId }, {
         ...emptyNarratif(),
         presetsPnj: [{ id: presetId, base: { id: fiche.id }, appearance: { species: 'humain' } }],
       })
-      : commencerUneRencontre({ pos, side: 'allie', creature: { id: fiche.id }, appearance: { species: 'humain' } });
-    expect(membre).toMatchObject({ kind: 'heros', species: 'humain', creatureId: fiche.id });
+      : commencerUneRencontre({ pos, camp: 'groupe', creature: { id: fiche.id }, appearance: { species: 'humain' } });
+    expect(membre).toMatchObject({ camp: 'groupe', species: 'humain', creatureId: fiche.id });
     expect(followsCharacterRules(membre)).toBe(true);
     expect(membre.traits?.map((t) => t.id)).toContain('corruption');
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: membre.id }]);
@@ -89,9 +89,9 @@ describe('Corruption personnelle au combat (#4096)', () => {
   it('la reprise sur une créature devenue alliée ne déclenche pas la Corruption de Personnage', () => {
     const { membre } = commencerUneRencontre({
       statblock: { type: 'statblock', char: { endurance: 20, 'force-mentale': 20 }, label: 'Créature alliée' },
-      appearance: { species: 'cheval' }, pos: { x: 7, y: 11 }, side: 'allie',
+      appearance: { species: 'cheval' }, pos: { x: 7, y: 11 }, camp: 'groupe',
     });
-    expect(membre).toMatchObject({ kind: 'heros', species: 'cheval' });
+    expect(membre).toMatchObject({ camp: 'groupe', species: 'cheval' });
     expect(reprendreLaCorruption(membre).map((e) => texteRedige(e))).toEqual([]);
     expect(corruptionDue(banc.getState())).toBeNull();
     expect(membre.corruption ?? 0).toBe(0);
@@ -108,7 +108,7 @@ describe('Corruption personnelle au combat (#4096)', () => {
 
     const { membre } = commencerUneRencontre({
       statblock: { type: 'statblock', char: { endurance: 20, 'force-mentale': 20 }, label: 'PNJ nain', followsCharacterRules: true },
-      appearance: { species: 'nain' }, pos: { x: 7, y: 11 }, side: 'allie',
+      appearance: { species: 'nain' }, pos: { x: 7, y: 11 }, camp: 'groupe',
     });
     membre.corruption = 4;
     setDesFixes(true);

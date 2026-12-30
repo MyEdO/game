@@ -47,6 +47,8 @@ import { regle } from '../../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
+import { contexteDesCoups } from './vueIA';
+import { posteDeLaBataille } from '../monde/shipPostes';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
 import type { CoupRetenu, FreeAttackFreeze } from '../pendings/gels';
@@ -107,7 +109,8 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
     return true;
   }
   const { scene, campaignNarratif, catalogue: cat } = get();
-  const weapon = armeALaBandeDuTir(tir.weapon, {
+  const chambered = tir.weapon.uid === undefined ? undefined : posteDeLaBataille(tir.weapon.uid, battle.combatants)?.poste.chambered; // DPG 24 l.19
+  const weapon = armeALaBandeDuTir({ ...tir.weapon, chambered }, {
     distanceTiles: distanceDeCombat(scene, tireur, cible, cat), rangeM: porteeDeTir(objetDuNarratif(campaignNarratif, cat), tireur, tir.weapon, cat), metresPerTile: sceneMetresPerTile(scene), ignorees: reglesIgnorees(tireur, tir.weapon, cat), tireur, cible,
   }, cat);
   const res: AttackResult = toucheAuJetPose(tireur, cible, weapon, jetDePiece(tir.issue, tir.de), tir.issue.sl, { ...provenanceDuCoup(get(), tireur, cible), catalogue: cat });
@@ -206,8 +209,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
  *  Rend `true` quand la frappe suspend (fenêtre, ou suspension de son propre coup). LDB 10 l.767-773 */
 export function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatant, off: Weapon, cibles: Combatant[], jet: number, premiere: QueueDuCoup): boolean {
   const s = get();
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
-  const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
+  const ctx = contexteDesCoups(get);
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined, get().catalogue, true);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
   const offWeaponUid = garanti(off.uid, attacker.id, 'arme de la main secondaire');

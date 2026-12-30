@@ -1,0 +1,13 @@
+{
+  "model": "decor--seau-sous-la-fuite.glb",
+  "model_sha256": "21a71bdb61ac71b4b91b9b6428e9fb8ed0561c96a561e3ddb51d672a83c19faf",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -31,11 +31,11 @@ import { plageSchema } from '../../grammaire/valeurs/plages';
 export const file = 'jauges.json';
 export const famille = 'entite';
 
-const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personnage', lieu: 'Lieu', pays: 'Pays d’un lieu', vehicule: 'Véhicule', chef: 'Chef', avisDeChef: 'Avis d’un chef sur une compagnie', relation: 'Une faction envers une autre' });
+const porteurDeJaugeSchema = enumNomme({ navire: 'Navire', personnage: 'Personnage', lieu: 'Lieu', pays: 'Pays d’un lieu', vehicule: 'Véhicule', chef: 'Chef', avisDeChef: 'Avis d’un chef sur une compagnie', relation: 'Une faction envers une autre', campagne: 'Une compagnie, le long de la campagne' });
 
 /** Les porteurs qui lisent chaque champ réservé d'une jauge. */
 const RESERVES: Readonly<Record<string, readonly z.output<typeof porteurDeJaugeSchema>[]>> = {
-  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], remiseAuCombat: ['vehicule'],
+  gatedByRule: ['personnage', 'chef', 'avisDeChef', 'relation', 'pays'], onlyGroups: ['personnage'], revueA: ['personnage'], effects: ['personnage', 'vehicule'], surete: ['vehicule'], reparation: ['vehicule'], remiseAuCombat: ['vehicule'],
 };
 /** Les porteurs dont la partie constate ce qui leur arrive. */
 const CONSTATES = { lieu: 'lieu', pays: 'lieu', chef: 'chef', avisDeChef: 'chef', relation: 'relation' } as const;
@@ -51,6 +51,8 @@ const doc = document(
     base: z.number().int(),
     surete: plageSchema.optional(),
     remiseAuCombat: z.literal(true).optional(),
+    /** MDG 04 l.150 ; #7491 */
+    reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     gatedByRule: ref('regleOptionnelle').optional(),
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
     once: z.literal(true).optional(),
@@ -66,6 +68,7 @@ const doc = document(
     base: { label: 'Base', hint: 'Le score de départ' },
     surete: { label: 'Plage sûre', hint: 'Hors d’elle, le score continue de varier et l’incident de la jauge se joue' },
     remiseAuCombat: { label: 'À sa base au combat', hint: 'À l’ouverture de chaque combat, le score revient à sa base ; sans elle, il passe d’un combat à l’autre' },
+    reparation: { label: 'Réparation', hint: 'Hors du combat : une réussite rend un point, jusqu’à la base' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : nul ne tient la jauge sans cette règle optionnelle active' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présents : seul un membre de l’un de ces Groupes tient la jauge, visible dès sa base' },
     once: { label: 'Chaque facteur une seule fois', hint: 'Un facteur déjà compté sur un porteur n’y compte plus' },
@@ -85,7 +88,7 @@ const doc = document(
     espace: { discriminant: 'porteur' },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const { id, porteur, base, surete, once: uneFois, effects, cadence, revueA, facteurs, circonstances, paliers } = v as {
-        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; once?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string; aBord?: unknown }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
+        id: string; porteur: z.output<typeof porteurDeJaugeSchema>; base: number; surete?: z.output<typeof plageSchema>; effects?: { trigger: string; on: unknown; flow: unknown }[]; once?: true; cadence?: unknown; revueA?: unknown; facteurs: { id: string; groupe?: string; aBord?: unknown; effet: { dice: { n: number } } }[]; circonstances?: { fait: ConstatDeJauge; caractere?: unknown; facteur: { id: string } }[];
         paliers?: { id: string; min: number | null; max: number | null; passive?: unknown; parRole?: unknown; conduite?: unknown; attitude?: Attitude; pays?: unknown; parAge?: z.output<typeof palierDeJaugeSchema>['parAge'] }[];
       };
       for (const [champ, porteurs] of Object.entries(RESERVES)) {
@@ -105,6 +108,12 @@ const doc = document(
       facteurs.forEach((f, i) => {
         if (f.aBord && (porteur !== 'navire' || !uneFois)) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'aBord'], message: 'Seule une jauge de navire où chaque facteur compte une seule fois compte les occupants du bord.' });
       });
+      if (porteur === 'campagne') {
+        if (cadence) ctx.addIssue({ code: 'custom', path: ['cadence'], message: 'Une jauge de campagne n’a pas de recalcul périodique : l’op « jaugeDeCampagne » la déplace aussitôt.' });
+        facteurs.forEach((f, i) => {
+          if (f.effet.dice.n) ctx.addIssue({ code: 'custom', path: ['facteurs', i, 'effet'], message: 'Le facteur d’une jauge de campagne est un nombre : un dé se tire par le « delta » de l’op « jaugeDeCampagne ».' });
+        });
+      }
       const sujet = Object.entries(CONSTATES).find(([p]) => p === porteur)?.[1];
       if (circonstances && (!sujet || !cadence)) ctx.addIssue({ code: 'custom', path: ['circonstances'], message: 'Seule une jauge de lieu, de chef ou de relation à recalcul périodique lit des constats.' });
       else circonstances?.forEach((c, i) => {

@@ -7,6 +7,7 @@
  * du jour se clôt sur le calcul de la progression puis enchaîne la halte
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
+import { degreTire, axesTires } from '../engine/ciel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -27,8 +28,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
-import { findTableEntry, tableOuverte } from '../engine/tables';
-import { prevoirLaMeteo, stageWeatherRows } from './travelFlow';
+import { prevoirLaMeteo } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
 import { garanti } from '../lib/garanti';
@@ -66,7 +66,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
-import { currentSeason, saisonDuProfil, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
+import { currentSeason, saisonDuProfil, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -110,7 +110,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -213,7 +213,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     // La SAISON choisit la TABLE — jamais un `mod` : un décalage saisonnier rendrait des lignes
     // faussement inatteignables à la pose (les N premiers naturels seraient morts).
     const saison = currentSeason(get().gameTime);
-    expect(meteo.table!.tableId).toBe(`stage-weather-${saison}`);
+    expect(meteo.table!.tableId).toBe(`ciel-temps-${saison}`);
     expect(meteo.table!.mod ?? 0).toBe(0);
   });
 
@@ -232,8 +232,8 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     expect(meteo.table).toMatchObject({ mod: 20, clamp: 'plage' });
     const saison = currentSeason(get().gameTime);
     const rng = makeRNG(1);
-    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(weatherFromRoll(100, saison));
-    expect(rollTableStep({ tableId: `stage-weather-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(weatherFromRoll(1, saison));
+    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: 30, clamp: 'plage', forcedRoll: 95 }, rng).id).toBe(degreTire(100, saison, 'temps'));
+    expect(rollTableStep({ tableId: `ciel-temps-${saison}`, mod: -30, clamp: 'plage', forcedRoll: 5 }, rng).id).toBe(degreTire(1, saison, 'temps'));
   });
 
   it('la rangée APPLIQUÉE est celle que la ligne AFFICHÉE annonce — 100 jets × 4 saisons (#1463 L4)', () => {
@@ -245,9 +245,9 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     const saisons: Season[] = ['printemps', 'ete', 'automne', 'hiver'];
     for (const s of saisons) {
       for (let jet = 1; jet <= 100; jet++) {
-        const applique = rollTableStep({ tableId: `stage-weather-${s}`, forcedRoll: jet }, rng).id;
+        const applique = rollTableStep({ tableId: `ciel-temps-${s}`, forcedRoll: jet }, rng).id;
         expect(applique, `saison ${s}, jet ${jet} : la rangée appliquée n’est pas celle qu’annonce la ligne affichée`).toBe(
-          weatherFromRoll(jet, s),
+          degreTire(jet, s, 'temps'),
         );
       }
     }
@@ -258,11 +258,12 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     // rendrait les MÊMES chiffres — c'est ce qui la rendait indétectable. On mesure donc la
     // construction sur une saison RÉORDONNÉE (ce que le Codex permet) : la rangée trouvée doit rester
     // celle que la fourchette authorée désigne.
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const desordre = [...saison.entries].reverse();
-      const rows = stageWeatherRows(desordre);
+    const { catalogue } = get();
+    const meteo = catalogue['weather.json'];
+    const desordre = catalogueDeTest({ ...livreDe(catalogue), 'weather.json': { ...meteo, saisons: meteo.saisons.map((s) => ({ ...s, entries: [...s.entries].reverse() })) } });
+    for (const saison of meteo.saisons) for (const axe of axesTires(saison.id, catalogue)) {
       for (let jet = saison.die.n; jet <= saison.die.n * saison.die.sides; jet++) {
-        expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather.id);
+        expect(degreTire(jet, saison.id, axe, desordre), `table ${saison.id}, jet ${jet}`).toBe(degreTire(jet, saison.id, axe, catalogue));
       }
     }
   });
@@ -744,7 +745,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
   /** Ouvre l'épreuve du temps `temps` et rend la bande de Tests qu'elle a poussée. */
   const ouvrirLEpreuve = (temps: Weather) => {
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
+    startCascade(get, set, { title: fixtureText('Traversée'), purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
     if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
     return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'testDeChacun'), temps, 'bande de l’épreuve');
   };
@@ -1618,7 +1619,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([
-          { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
+          { min: 1, max: 60, temps: { id: 'beau' } }, { min: 61, max: 90, temps: { id: 'pluie' } }, { min: 91, max: null, temps: { id: 'blizzard' } },
         ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau' })),
         physicalTestChars: [],
@@ -1779,7 +1780,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([
-          ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
+          ...(pluie ? [] : [{ min: 1, max: 60, temps: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, temps: { id: 'pluie' as const } },
         ], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
@@ -2113,7 +2114,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'etapePoste', actor: a, label: t('step.stagePostes'), difficulty: 'accessible',
         stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
-      jouerLaJournee(get, set, [bande, peril], { title: 'Jour', purpose: 'travelDay' }, commandee);
+      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, commandee);
       const pc = get().pendingCascade;
       if (!commandee) {
         expect(pc?.participants[pc.cursor].kind, 'jour par jour : arrêt sur la bande').toBe('etapePosteEnBande');
@@ -2449,7 +2450,7 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
     for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
   };
   /** Les profils que le combat de l'embuscade oppose au groupe, un par ennemi. */
-  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.kind !== 'heros').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
+  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.camp !== 'groupe').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
   const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
   const candidat = (profil: string) => garanti(candidats().find((c) => c.profil === profil), profil, 'agresseur de la route');
 
@@ -2521,7 +2522,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
-        saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
+        saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: meteo } }], { n: 1, sides: 100 }),
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],

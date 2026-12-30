@@ -174,6 +174,17 @@ describe('le dossier d’une possession', () => {
     expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'embarquer', args: ['p1', 'n1'] });
   });
 
+  it('la liste des postes pressée dit la pièce que l’engin remplace et le navire qui la porte', () => {
+    const liste: Choix = { type: 'liste', id: 'armement', ton: 'neutre', libelle: 'Monter à bord, à la place de', focus: false, refus: null, valeurs: [
+      { ...bouton('armement/0', 'Canon (proue), La Mouette', { type: 'monterLaPiece', args: ['p1', 'c1'] }), page: entite('navire', 'Canon (proue)', [figure('navire'), puce('modele', 'Modèle', 'La Mouette')]) },
+      { ...bouton('armement/1', 'Canon (poupe)', { type: 'monterLaPiece', args: ['p1', 'c2'] }), refus: 'Le navire n’est pas à quai.', page: entite('navire', 'Canon (poupe)', [figure('navire')]) }] };
+    const page = poser(sterne('etat', [], [liste]), 'armement');
+    expect(textes(page, '.carte')).toEqual(['Canon (proue)La Mouette', 'Canon (poupe)']);
+    expect([...page.querySelectorAll<HTMLElement>('.carte')].map((c) => c.dataset.bulle), 'le poste fermé dit pourquoi').toEqual([undefined, 'Le navire n’est pas à quai.']);
+    expect(textes(page, '.quantite .plaque')).toEqual(['Remplacer Canon (proue)']);
+    expect(jeuDuClic(page.querySelector('.quantite .plaque'))).toEqual({ type: 'monterLaPiece', args: ['p1', 'c1'] });
+  });
+
   it('la liste d’attelage pressée dit les véhicules où la bête a sa place ; l’attelage dit chaque bête, sa charge, son palier et le geste qui la dételle', () => {
     const liste: Choix = { type: 'liste', id: 'attelage', ton: 'neutre', libelle: 'Atteler', focus: false, refus: null, valeurs: [
       { ...bouton('attelage/0', 'La Patache', { type: 'attelerLaBete', args: ['p1', 'v1'] }), page: entite('vehicule', 'La Patache', [figure('vehicule'), puce('modele', 'Modèle', 'Charrette'), jauge('charge', 'Charge (Enc.)', 4, 25)]) }] };

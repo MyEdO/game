@@ -26,7 +26,7 @@ const unParTaille = auRez.filter((s, i) => auRez.findIndex((x) => x.dimensions.w
 const alliesAuDepart = new Map<Scene, ReturnType<typeof poser>>();
 function alliesDe(scene: Scene): ReturnType<typeof poser> {
   const auDepart: Ancrage = (s) => startOf(sceneEditee(s))!;
-  const allies = alliesAuDepart.get(scene) ?? poser(editionDeLaRencontre('Essai', scene), [{ entite: petit, fois: 4 }], { combat: null, camp: 'allie', ancrage: auDepart });
+  const allies = alliesAuDepart.get(scene) ?? poser(editionDeLaRencontre('Essai', scene), [{ entite: petit, fois: 4 }], { combat: null, camp: 'groupe', ancrage: auDepart });
   alliesAuDepart.set(scene, allies);
   return allies;
 }
@@ -34,7 +34,7 @@ function alliesDe(scene: Scene): ReturnType<typeof poser> {
 /** Les alliés de `alliesDe`, puis quatre petits et un grand ennemis à l'ancrage `ancrage`. */
 function rencontre(scene: Scene, ancrage: Ancrage) {
   const allies = alliesDe(scene);
-  const ennemis = poser(allies.session, [{ entite: petit, fois: 4 }, { entite: grand, fois: 1 }], { combat: allies.combat, camp: 'ennemi', ancrage });
+  const ennemis = poser(allies.session, [{ entite: petit, fois: 4 }, { entite: grand, fois: 1 }], { combat: allies.combat, camp: 'ennemis', ancrage });
   return { allies, ennemis, scene: sceneEditee(ennemis.session) };
 }
 
@@ -49,8 +49,8 @@ describe.each([['face à l’autre camp', faceALAutreCamp, auRez], ['au coin nor
     const autres = plateau.entities.filter((e) => e.kind === 'personnage' && !e.z).flatMap((e) => cases(e.id));
     expect(poses.filter((c) => !debout(c.x, c.y))).toEqual([]);
     expect(new Set([...poses, ...autres].map((c) => `${c.x},${c.y}`)).size).toBe(poses.length + autres.length);
-    expect(scene.encounters.find((r) => r.id === ennemis.combat)!.members!.map((m) => [m.entityId.id, m.side ?? 'ennemi']))
-      .toEqual([...allies.ids.map((id) => [id, 'allie']), ...ennemis.ids.map((id) => [id, 'ennemi'])]);
+    expect(scene.encounters.find((r) => r.id === ennemis.combat)!.members!.map((m) => [m.entityId.id, m.camp ?? 'ennemis']))
+      .toEqual([...allies.ids.map((id) => [id, 'groupe']), ...ennemis.ids.map((id) => [id, 'ennemis'])]);
     expect(scene.entities.length).toBe(plateau.entities.length + 9);
   });
 });
@@ -58,22 +58,22 @@ describe.each([['face à l’autre camp', faceALAutreCamp, auRez], ['au coin nor
 describe('la pose', () => {
   it('l’ancrage face à l’autre camp garde huit cases où le plateau les offre', () => {
     const depart = startOf(arene)!;
-    expect(chebyshev(faceALAutreCamp(editionDeLaRencontre('Essai', arene), null, 'ennemi')!, depart)).toBe(8);
+    expect(chebyshev(faceALAutreCamp(editionDeLaRencontre('Essai', arene), null, 'ennemis')!, depart)).toBe(8);
   });
 
   it('un allié posé, l’ancrage se compte de lui, plus du départ', () => {
     const coin = { x: 0, y: 0 };
-    const { session, combat, ids } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois: 1 }], { combat: null, camp: 'allie', ancrage: () => coin });
+    const { session, combat, ids } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois: 1 }], { combat: null, camp: 'groupe', ancrage: () => coin });
     const allie = sceneEditee(session).entities.find((e) => e.id === ids[0])!;
-    expect(chebyshev(faceALAutreCamp(session, combat, 'ennemi')!, allie.pos)).toBe(8);
+    expect(chebyshev(faceALAutreCamp(session, combat, 'ennemis')!, allie.pos)).toBe(8);
   });
 
   it('un départ sur le pont d’un navire pose les deux camps sur ce pont, joignables à pied, et le combat s’y joue', () => {
     const plateau = plateaux.find((s) => s.id === 'combat-fleuve')!;
     const depart = startOf(plateau)!;
     expect(depart.z).toBeGreaterThan(0);
-    const allies = poser(editionDeLaRencontre('Essai', plateau), [{ entite: petit, fois: 3 }], { combat: null, camp: 'allie', ancrage: faceALAutreCamp });
-    const ennemis = poser(allies.session, [{ entite: petit, fois: 3 }], { combat: allies.combat, camp: 'ennemi', ancrage: faceALAutreCamp });
+    const allies = poser(editionDeLaRencontre('Essai', plateau), [{ entite: petit, fois: 3 }], { combat: null, camp: 'groupe', ancrage: faceALAutreCamp });
+    const ennemis = poser(allies.session, [{ entite: petit, fois: 3 }], { combat: allies.combat, camp: 'ennemis', ancrage: faceALAutreCamp });
     const scene = sceneEditee(ennemis.session);
     expect([allies.refus, ennemis.refus]).toEqual([[], []]);
     const poses = [...allies.ids, ...ennemis.ids].map((id) => scene.entities.find((e) => e.id === id)!);
@@ -85,7 +85,7 @@ describe('la pose', () => {
 
   it('un plateau plein dit combien ont tenu', () => {
     const fois = arene.dimensions.w * arene.dimensions.h + 1;
-    const { ids, refus } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois }], { combat: null, camp: 'ennemi', ancrage: faceALAutreCamp });
+    const { ids, refus } = poser(editionDeLaRencontre('Essai', arene), [{ entite: petit, fois }], { combat: null, camp: 'ennemis', ancrage: faceALAutreCamp });
     expect(ids.length).toBeLessThan(fois);
     expect(refus).toEqual([expect.stringContaining(`posé ${ids.length} fois sur ${fois}`)]);
   });

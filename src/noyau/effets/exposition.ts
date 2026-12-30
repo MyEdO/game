@@ -1,4 +1,3 @@
-import { avecSigne } from '../../lib/avecSigne';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -6,14 +5,15 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, ModLine } from '../../engine/types';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { avecLesDus } from '../maladiesALaPorte';
-import { applyContraction, expositionSansObjet } from '../../engine/disease';
+import { applyContraction } from '../../engine/disease';
+import { expositionSansObjet } from '../../engine/expositionDeMaladie';
 import { dayIndex } from '../../engine/clock';
 import type { CascadeApplier, TableStepDef } from '../cascade';
-import { rollStep, monoStep, openSequence, tableStep } from '../rollSeam';
+import { buildBand, openSequence, tableStep } from '../rollSeam';
+import { bandeDeNuit } from '../nightBands';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { designeGaranti } from '../ligneDeJet';
 import { waterExposureDe, sourceExposureMod, autoExposureMods, seRetire } from '../../engine/waterExposure';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
@@ -25,32 +25,32 @@ import type { WaterExposureMode } from './contratDesEffets';
 export const WATER_EXPOSURE_KINDS = ['expositionHydrique', 'fleuveExposition'] as const;
 export type WaterExposureKind = (typeof WATER_EXPOSURE_KINDS)[number];
 
-export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind, cat: Catalogue): BuiltCascadeStep[] {
+/** La bande des Tests d'exposition à l'eau de `heroes`, chacun à ses modificateurs ; rien sans porteur. MSRC 16 l.13-49 */
+export function etapesDExpositionHydrique(get: Get, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind): BuiltCascadeStep[] {
   if (!heroes.length) return [];
+  const { catalogue: cat } = get();
   const { test } = waterExposureDe(cat);
-  const sujet = { skill: test.skill, contexte: 'toxineAmbiante' } as const;
   const src = sourceExposureMod(e.source, cat);
-  return heroes.flatMap((actor) => {
-    const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];
-    const detail = parts.map((m) => `${m.label} ${avecSigne(m.mod)}`).join(' · ');
-    const surLaCible = parts.map((m): ModLine => ({
-      label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
-    }));
-    const step = monoStep({
-      id: `${kind}-${actor.id}`, kind, actor, icon: 'voyage/vague',
-      rollLabel: refLabel('skills', test.skill, undefined, cat),
-      label: t('eff.expositionHydrique', { mode: e.mode === 'immersion' ? 'immersion' : 'ingestion', detail: detail ? ` (${detail})` : '' }),
-      difficulty: test.difficulty,
-      teste: designeGaranti(sujet, kind),
-      montee: rollStep({ actor, test: sujet, difficulty: test.difficulty, surLaCible }, cat),
-      stake: combatStakeRef('exposition-a-l-eau', undefined, cat),
-    }, cat);
-    return step ? [step] : [];
+  const bande = buildBand(get, {
+    id: kind, kind, icon: 'voyage/vague',
+    label: t('eff.expositionHydrique', { mode: e.mode === 'immersion' ? 'immersion' : 'ingestion' }),
+    stake: combatStakeRef('exposition-a-l-eau', undefined, cat),
+    difficulty: test.difficulty,
+    porteurs: heroes.map((actor) => ({
+      actor,
+      ligne: {
+        test: { skill: test.skill, contexte: 'toxineAmbiante' },
+        surLaCible: [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)].map((m): ModLine => ({
+          label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
+        })),
+      },
+    })),
   });
+  return bande ? [bande] : [];
 }
 
 export function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }): void {
-  const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique', get().catalogue);
+  const steps = etapesDExpositionHydrique(get, heroes, e, 'expositionHydrique');
   if (steps.length) openSequence(get, set, { title: t('eff.titreDeLEau'), icon: 'voyage/vague', purpose: 'test', steps });
 }
 
@@ -77,13 +77,12 @@ const etapeDeMaladieDeLEau = (hero: Combatant, exposition: string, mod: number, 
 }), exposition, 'tirage de la maladie de l’eau');
 
 // MSRC 16 l.49
-export const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => {
-  if (!hero || !step.result) return;
-  if (step.result.success) return { applique: [] };
+export const appliquerLExpositionHydrique = bandeDeNuit((get, _set, bande, { id, result }, hero) => {
+  if (!result || result.success) return;
   const cat = get().catalogue;
-  const mod = waterExposureDe(cat).modDuJetParDRNegatif * Math.max(0, -step.result.sl);
-  return { insert: [etapeDeMaladieDeLEau(hero, step.id, mod, 0, cat)] };
-};
+  const mod = waterExposureDe(cat).modDuJetParDRNegatif * Math.max(0, -result.sl);
+  return { insert: [etapeDeMaladieDeLEau(hero, `${bande.id}-${id}`, mod, 0, cat)] };
+});
 
 /** La maladie tirée : retirée quand la rangée ne prend qu'un blessé, contractée sinon. MSRC 16 l.49-57 */
 export const appliquerLaMaladieDeLEau: CascadeApplier = (get, set, step, hero) => {

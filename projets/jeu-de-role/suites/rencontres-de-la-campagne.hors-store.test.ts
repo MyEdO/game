@@ -84,7 +84,7 @@ describe.each([
   it('une bande y attaque par le bout le plus proche', () => {
     const profils = new Set(rangeesDe(table).flatMap(({ min }) => manieres.flatMap(([d100, rang]) => {
       passer(min!, d100, rang);
-      return get().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId) ?? [];
+      return get().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.creatureId) ?? [];
     })));
     expect([...profils]).toContain(adversaire);
   });
@@ -163,7 +163,7 @@ function jouer(id: string, action: string, d100: number, option?: string, refus:
 const px = () => get().party.map((h) => h.xp ?? 0);
 /** Les ennemis tombés, la rencontre se gagne et son écran se ferme. */
 function vaincre(): void {
-  banc.setState({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => (campOf(c) === 'hostile' ? { ...c, dead: true, wounds: { ...c.wounds, current: 0 } } : c)) } });
+  banc.setState({ battle: { ...get().battle!, combatants: get().battle!.combatants.map((c) => (campOf(c) === 'ennemis' ? { ...c, dead: true, wounds: { ...c.wounds, current: 0 } } : c)) } });
   expect(checkBattleOver(get, banc.setState)).toBe(true);
   draineEtapes(get);
   get().fenetreFermer('victoire');
@@ -211,7 +211,7 @@ describe('la Maria Borger', () => {
     const avant = px();
     demander(1);
     jouer('caisse', 'ouvrir', 1, 'frapper');
-    expect(get().battle?.combatants.filter((c) => campOf(c) === 'hostile').map((c) => c.creatureId)).toEqual(['graf-orlok', 'vampire']);
+    expect(get().battle?.combatants.filter((c) => campOf(c) === 'ennemis').map((c) => c.creatureId)).toEqual(['graf-orlok', 'vampire']);
     vaincre();
     expect([flag(REGLEE), px().map((p, i) => p - avant[i])]).toEqual([true, avant.map(() => 50)]);
   });
@@ -293,7 +293,7 @@ describe('la Couronne Rouge', () => {
   it('la garde montée à quai surprend les deux incendiaires', () => {
     auQuai('garde');
     const avant = px();
-    expect(get().battle?.combatants.filter((c) => campOf(c) === 'hostile').map((c) => c.creatureId)).toEqual(['humain-malfrat', 'humain-malfrat']);
+    expect(get().battle?.combatants.filter((c) => campOf(c) === 'ennemis').map((c) => c.creatureId)).toEqual(['humain-malfrat', 'humain-malfrat']);
     vaincre();
     expect(px().map((p, i) => p - avant[i])).toEqual(avant.map(() => 10));
   });
@@ -324,7 +324,7 @@ describe('les bandes de Karak Skygg (LRC 093 l.26-61)', () => {
   const TABLE = 'rencontres-dans-karak-skygg';
   const GARDES = Array.from({ length: 6 }, () => 'vermine-de-choc');
   const meute = (esclaves: number) => ['chef-de-meute-du-clan-moulder', ...Array.from({ length: esclaves }, () => 'esclave-skaven')];
-  const hostiles = () => (get().battle?.combatants ?? []).filter((c) => campOf(c) === 'hostile');
+  const hostiles = () => (get().battle?.combatants ?? []).filter((c) => campOf(c) === 'ennemis');
   const profils = () => hostiles().map((c) => c.creatureId).sort();
   /** Entre dans la première salle : la table tombe à `face`, chaque Test au d100 `d100`, chaque autre dé au d100 `autre`, l'option `option` prise. */
   const entrer = (face: number, option: string, d100 = 99, autre = d100): void => {

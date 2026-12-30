@@ -49,8 +49,9 @@ export const vivreUnJour = (
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Applique => tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, peutDeclarer, cat, soigne);
 
-/** L'ouvreur qui tire chaque temps dû par `rng` et le pose sur-le-champ ; les entrées de la pose vont à `sortie`. */
+/** L'ouvreur qui tire chaque temps dû par `rng` et le pose sur-le-champ, sauf l'offre du Destin, laissée au test ; les entrées de la pose vont à `sortie`. */
 export const auxDes = (rng: RNG, cat: Catalogue = catalogueDuProcessus(), sortie: Applique = []): OuvreurDeTemps => (p, maladieId, du) => {
+  if (du.sur === 'destin') return;
   sortie.push(...poserLeTemps(p, maladieId, du.sur, rollDice(du.temps.dice, rng), auxDes(rng, cat, sortie), undefined, cat));
 };
 
@@ -88,7 +89,7 @@ export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'
 export function maladieAuxDes(id: string, rng: RNG, opts: Parameters<typeof contractDisease>[1] = undefined, cat: Catalogue = catalogueDuProcessus()): Disease | null {
   const dz = contractDisease(id, opts, cat);
   if (!dz?.tempsDus) return dz;
-  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', kind: 'heros', diseases: [dz] };
+  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', camp: 'groupe', diseases: [dz] };
   auxDes(rng, cat)(porteur, id, dz.tempsDus[0]);
   return dz;
 }

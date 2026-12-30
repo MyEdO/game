@@ -14,6 +14,7 @@ import { objetsPoses } from '../monde/auras';
 import { inBattleId } from '../monde/combatants';
 import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
+import { adverseAuGroupe } from '../../engine/relations';
 import { utiliserLObjetPorte } from '../triggeredEffects';
 
 /** `porteur` use de chacun de ses `objets` dont la magie veille et qu'il n'a pas déjà utilisé dans ce combat. */
@@ -61,9 +62,9 @@ const lesRunesSeReveillent: CombatHook = {
   id: 'reveil-des-runes-capricieuses',
   phase: 'onCombatStart',
   run: ({ get, set, audience = [] }) => {
-    for (const { id, kind, aiControlled } of audience) {
+    for (const { id, camp, aiControlled } of audience) {
       const c = garanti(inBattleId(get().battle, id), id, 'combattant');
-      if ((kind === 'ennemi' || aiControlled) && aiDriven(get(), c)) reveillerDOffice(get, set, c);
+      if ((adverseAuGroupe(camp) || aiControlled) && aiDriven(get(), c)) reveillerDOffice(get, set, c);
     }
   },
 };
@@ -78,7 +79,7 @@ const lesRunesVeillent: CombatHook = {
       if (qualitesQuiServent(c, it, cat).length) for (const entree of revelerLesDefauts(get, set, c, it, 'combat')) sink(entree, c);
     }
     // DPG 34 l.265
-    const temoin = audience.find((c) => c.kind === 'heros');
+    const temoin = audience.find((c) => c.camp === 'groupe');
     const dites = temoin ? objetsPoses(scene, objetsAuSol, cat).flatMap(({ objet }) => revelerLesDefauts(get, set, temoin, objet, 'combat')) : [];
     for (const entree of dites) sink(entree);
     if (dites.length) set({ objetsAuSol: { ...objetsAuSol } });

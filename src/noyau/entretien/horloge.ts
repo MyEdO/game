@@ -50,7 +50,7 @@ import { isWeatherWarded, mettreALAbri, perilDExposition } from '../../engine/ex
 import type { Applique } from '../../engine/faits';
 import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
-import { severiteDExposition } from '../../engine/travelStages';
+import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
 import { jouerLesFinsDEffet } from '../combat/triggeredTest';
 import { reunirLesBourses } from '../../engine/bourse';
@@ -138,7 +138,7 @@ export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void 
       equipage.ecrire();
     }
     ecrireLesLignes(get, lignes);
-    dissipationsEnAttente(get).push(...lignes);
+    garderPourLeBilan(set, lignes);
   });
 }
 
@@ -211,8 +211,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
-    const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    const meteo = meteoDuLieu(get());
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || ((meteo.temps ?? meteo.temperature) !== undefined && severiteDExposition(meteo, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }
@@ -251,7 +251,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
  *  dissipations attendent le prochain bilan comme celles de la couture du temps (`purgeSurAvanceDHorloge`). */
 export function purgerLHorlogeAuRound(get: Get, set: Set, h: Combatant, a: number): EntreeDuJournal[] {
   const { lignes } = purgerLHorlogeDuPorteur(get, set, h, a);
-  dissipationsEnAttente(get).push(...lignesDEntretien(lignes, h.id));
+  garderPourLeBilan(set, lignesDEntretien(lignes, h.id));
   return lignes;
 }
 
@@ -260,15 +260,16 @@ export function garderSousLeursScenes(get: Get, set: Set, gardees: readonly Fich
   for (const sceneId of new Set(gardees.map((g) => g.sceneId))) garderLesFichesDesPnj(get, set, gardees.flatMap((g) => (g.sceneId === sceneId ? [g.fiche] : [])), sceneId);
 }
 
-/** Dissipations et effets d'horloge PRODUITS par la couture du temps (`avancerLHorloge`) et pas encore
- *  repris dans un bilan d'entretien, par état (`Get`, #4862) — drainées par `runDailyUpkeep`. */
-export const dissipationsDHorloge = new WeakMap<Get, LigneDEntretien[]>();
+/** Garde `lignes` pour le prochain bilan d'entretien (`Jeu.dissipationsDHorloge`). #5159 */
+export function garderPourLeBilan(set: Set, lignes: readonly LigneDEntretien[]): void {
+  if (lignes.length) set((s) => ({ dissipationsDHorloge: [...s.dissipationsDHorloge, ...lignes] }));
+}
 
-/** Les dissipations d'horloge de l'état `get` qui attendent leur bilan (`dissipationsDHorloge`). */
-export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
-  const enAttente = dissipationsDHorloge.get(get) ?? [];
-  dissipationsDHorloge.set(get, enAttente);
-  return enAttente;
+/** Rend les lignes gardées pour le bilan (`garderPourLeBilan`), et les retire de l'état. #5159 */
+export function reprendreLesDissipations(get: Get, set: Set): LigneDEntretien[] {
+  const { dissipationsDHorloge } = get();
+  if (dissipationsDHorloge.length) set({ dissipationsDHorloge: [] });
+  return dissipationsDHorloge;
 }
 
 /** Purge d'horloge tirée par la COUTURE UNIQUE de l'avance du temps : tout chemin qui la signale
@@ -278,12 +279,12 @@ export function dissipationsEnAttente(get: Get): LigneDEntretien[] {
 export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): void {
   rouvrirLesPremiersDuJour(get, set, minutes);
   rendreLeCiel(get, set);
-  dissipationsEnAttente(get).push(
+  garderPourLeBilan(set, [
     ...purgeClockEffects(get, set, minutes),
     ...lignesDEntretien(purgerLesEffetsDuNavire(get, set)),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
-  );
+  ]);
   const { vessel, gameTime } = get();
   const jauges = vessel && relacherLesTenues(vessel.jauges, gameTime);
   if (vessel && jauges && jauges !== vessel.jauges) set({ vessel: { ...vessel, jauges } });

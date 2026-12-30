@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { rotateDir8 } from '../geometry/dir8';
+import { actionGate } from './actionRegistry';
 import { inFireArc, targetArc } from './monde/fireArc';
 import { directionDesCorps } from './monde/footprint';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -25,6 +26,7 @@ import { refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { progressionMovement } from '../engine/shipNavigation';
+import { windEffect } from '../engine/navigationAuVent';
 import type { TravelPlan } from './travelFlow';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
@@ -38,6 +40,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
 import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 import { setCadence } from '../engine/cadence';
+import { garanti } from '../lib/garanti';
 import { jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 
 let banc: Banc;
@@ -84,7 +87,7 @@ describe('Manœuvre → re-mapping des bordées (aligner / désaligner sa bordé
 
 describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () => {
   const ship = (): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Cogue', kind: 'ennemi', pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
+    combattantDeTest({ id: 'ship', label: 'Cogue', camp: 'ennemis', pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
   it('vire tribord 90° (N → E)', () => {
     banc.setState({ battle: { combatants: [ship()], order: ['ship'], turn: 0, log: [] } as never, facing: { ship: 'N' } });
@@ -129,14 +132,14 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
 describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
   const helmsman = (): Combatant =>
     combattantDeTest({
-      id: 'helm', label: 'Timonier', kind: 'pnj',
+      id: 'helm', label: 'Timonier', camp: 'neutre',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
       skills: [{ id: 'voile', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 },
     });
   const ship = (): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
+    combattantDeTest({ id: 'ship', label: 'Barge', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
   const coque = () => banc.getState().battle!.combatants.find((c) => c.id === 'ship')!;
   /** Joue la manœuvre de `navire` par son meilleur barreur, à la graine `graine`, depuis le cap Nord ; rend le journal du combat. */
@@ -162,8 +165,8 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
 
   it('deux marins savent barrer : le meilleur est proposé, l’autre prend la barre sur demande (LDB 12 l.189)', () => {
     setCadence('manuel');
-    const marin = (id: string, advances: number) => ({ ...helmsman(), id, label: id, kind: 'heros', skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances }] }) as Combatant;
-    manoeuvrer({ ...ship(), kind: 'heros', crewIds: ['a', 'b'] } as Combatant, [marin('a', 10), marin('b', 40)], 7);
+    const marin = (id: string, advances: number) => ({ ...helmsman(), id, label: id, camp: 'groupe', skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances }] }) as Combatant;
+    manoeuvrer({ ...ship(), camp: 'groupe', crewIds: ['a', 'b'] } as Combatant, [marin('a', 10), marin('b', 40)], 7);
     expect(jeteursAuChoix(banc.getState)).toEqual({ retenu: 'b', candidats: ['a', 'b'] });
     retenirLesParticipants(banc.getState, ['a']);
     expect(jeteursAuChoix(banc.getState).retenu).toBe('a');
@@ -216,14 +219,6 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     expect(lisse.movement).toBe(derive(ship(), 0).movement + 1);
   });
 
-  it('« Bouteur » : +20 au Test de Navigation pour diriger, donc +2 DR (MSRC 12 l.66)', () => {
-    expect(derive({ ...ship(), upgrades: [{ id: 'bouteur' }] as NavalTraitRef[] }, 0).dr).toBe(derive(ship(), 0).dr + 2);
-  });
-
-  it('« Gréement de course » : −10 au Test de Navigation, donc −1 DR (MSRC 12 l.140)', () => {
-    expect(derive({ ...ship(), upgrades: [{ id: 'greement-de-course' }] as NavalTraitRef[] }, 0).dr).toBe(derive(ship(), 0).dr - 1);
-  });
-
   it('pièces massées sur un bord (poids > 50 % de la Contenance) : −2 M, −2 Man, −2 DR de Navigation (MDG 12 l.434-435)', () => {
     const postes = [{ side: 'tribord', item: { enc: 100000 }, crewIds: [] } as unknown as ShipPoste];
     const lourd = derive({ ...ship(), postes }, 0);
@@ -234,9 +229,18 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
   it('la réussite du virage est celle du Test : ni le Man ni le DR final ne la changent (LDB 12 l.11 ; MDG 13 l.119)', () => {
     const cogue = { ...ship(), creatureId: 'cogue' };
     expect(derive(cogue, 1)).toMatchObject({ success: true, dr: -1 });
-    const { catalogue } = banc.getState();
-    expect(deriveManeuver({ ...ship(), upgrades: [{ id: 'bouteur' }] as NavalTraitRef[] }, jet(-1, false), 'maritime', catalogue)).toMatchObject({ success: false, dr: 1 });
+    expect(deriveManeuver({ ...ship(), creatureId: 'barque-fluviale' }, jet(-1, false), 'maritime', banc.getState().catalogue)).toMatchObject({ success: false, dr: 1 });
   });
+
+  it.each([[{ upgrades: [{ id: 'bouteur' }] }, 'bouteur', 20], [{ conditions: [{ id: 'gouvernail-brise', value: 1 }] }, 'gouvernail-brise', -30]] as const)(
+    '%s pèse sur la cible du barreur, jamais en DR (MSRC 12 l.66 ; MSRC 07 l.86)', (porte, id, value) => {
+      const navire = { ...ship(), ...structuredClone(porte) } as Combatant;
+      setCadence('manuel');
+      manoeuvrer({ ...navire, camp: 'groupe' } as Combatant, [{ ...helmsman(), camp: 'groupe', skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }] }], 7);
+      const [{ mods = [] }] = garanti(banc.getState().pendingCascade, id, 'cascade').participants;
+      expect(mods.filter((m) => m.ref?.id === id).map((m) => m.value)).toEqual([value]);
+      expect(derive(navire, 0).dr).toBe(derive(ship(), 0).dr);
+    });
 
   it('succès : le barreur, à bord, suit la coque du même déplacement', () => {
     const h = { ...helmsman(), pos: { x: 5, y: 4 } };
@@ -265,20 +269,28 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
   });
 
   it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man (MDG 12 l.52 ; MDG 13 l.68-75, l.119)', () => {
-    const esquif = { ...ship(), creatureId: 'esquif', crewIds: [] };
+    const esquif = { ...ship(), creatureId: 'esquif' };
     const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
     expect(manoeuvre).toBeGreaterThan(0);
     expect(maneuverSansJet(esquif, 'maritime', banc.getState().catalogue)).toMatchObject({ success: false, dr: ECHEC_SANS_JET.sl, movement: baseM });
-    manoeuvrer(esquif, [], 7);
+    manoeuvrer(esquif, [{ ...helmsman(), skills: [] }], 7);
     expect(coque().pos).toEqual({ x: 5, y: 5 - baseM });
+  });
+
+  it('sans personne à bord en état de tenir la barre, la coque ne manœuvre pas (MDG 13 l.119)', () => {
+    const mort = { ...helmsman(), dead: true };
+    for (const [navire, equipage] of [[{ ...ship(), crewIds: [] }, []], [ship(), [mort]]] as [Combatant, Combatant[]][]) {
+      expect(manoeuvrer(navire, equipage, 7)).toEqual([]);
+      expect([coque().pos, banc.getState().facing.ship]).toEqual([{ x: 5, y: 5 }, 'N']);
+    }
   });
 });
 
 describe('avancerLeNavire (action store) — avance coque + équipage le long du cap (MDG 13)', () => {
   const hull = (over: Partial<Combatant> = {}): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Cogue', kind: 'pnj', pos: { x: 5, y: 5 }, crewIds: ['m1', 'm2'], conditions: [], weapons: [], ...over });
+    combattantDeTest({ id: 'ship', label: 'Cogue', camp: 'neutre', pos: { x: 5, y: 5 }, crewIds: ['m1', 'm2'], conditions: [], weapons: [], ...over });
   const sailor = (id: string, pos: { x: number; y: number }): Combatant =>
-    combattantDeTest({ id, label: id, kind: 'pnj', pos, conditions: [], weapons: [] });
+    combattantDeTest({ id, label: id, camp: 'neutre', pos, conditions: [], weapons: [] });
 
   it('cap E, 3 cases → coque +3x ; équipage translaté du MÊME delta (offsets conservés) ; renvoie 3', () => {
     const m1 = sailor('m1', { x: 4, y: 4 });
@@ -316,13 +328,13 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   // ── Séparation jet ⟂ application (patron des flux différés) : le jet ne mute RIEN ; l'application vire+avance. ──
   const helm2 = (): Combatant =>
-    combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
+    combattantDeTest({ id: 'helm', label: 'Timonier', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [],
       skills: [{ id: 'voile', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const ship2 = (): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
+    combattantDeTest({ id: 'ship', label: 'Barge', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
   it('applyShipManeuver avance de 2 m par point de M, en cases à l’échelle de la scène, plancher d’une case (MDG 13 l.49 ; LDB 15 l.12)', () => {
     for (const [metresPerTile, movement, cases] of [[10, 4, 1], [10, 6, 1], [2, 4, 4], [10, 0, 0]] as const) {
@@ -335,7 +347,7 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
   // Coque COMPLÈTE pour l'éperonnage : characteristics/PB (IC), creatureId (M), bodyShape (détection de coque).
   const navHull = (id: string, x: number, creatureId: string, E: number, pb: number): Combatant =>
-    combattantDeTest({ id, label: id, kind: 'pnj', creatureId, bodyShape: 'vehicule', pos: { x, y: 5 }, crewIds: [],
+    combattantDeTest({ id, label: id, camp: 'neutre', creatureId, bodyShape: 'vehicule', pos: { x, y: 5 }, crewIds: [],
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
       wounds: blessuresDeBase(pb), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [] });
 
@@ -361,13 +373,13 @@ describe('avancerLeNavire (action store) — avance coque + équipage le long du
 
 describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (MDG 13)', () => {
   const helm = (): Combatant =>
-    combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
+    combattantDeTest({ id: 'helm', label: 'Timonier', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
       skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const ship = (): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
+    combattantDeTest({ id: 'ship', label: 'Barge', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
 
   it('manoeuvrerLeNavire ouvre le Test d’équipage (participants) ; setTurn ; roll PJ ; confirm → Action consommée', () => {
     seedBattleRng(7);
@@ -431,7 +443,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   });
 
   it('la fenêtre règle le virage, et l’annule sans rien coûter (MDG 13 l.49-75 ; MDG 14 l.53)', () => {
-    const ennemi = combattantDeTest({ id: 'ennemi', label: 'Ennemi', kind: 'ennemi', pos: { x: 20, y: 20 } });
+    const ennemi = combattantDeTest({ id: 'ennemi', label: 'Ennemi', camp: 'ennemis', pos: { x: 20, y: 20 } });
     banc.setState({ battle: { combatants: [ship(), helm(), ennemi], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     const ouverts = fenetreADessiner(banc.getState())!.gestes.filter((e) => e.ouvert).map((e) => e.cle);
@@ -442,9 +454,21 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     expect([pendingCascade, facing.ship, battle!.acted, battle!.log, battle!.combatants[0].pos]).toEqual([null, 'N', false, [], { x: 5, y: 5 }]);
   });
 
+  it('« Bouteur » : +20 nommé sur la cible du timonier de l’équipage, aucun DR plat (MSRC 12 l.66)', () => {
+    const rangee = (upgrades: NavalTraitRef[]) => {
+      banc.setState({ pendingCascade: null, battle: { combatants: [{ ...ship(), upgrades }, helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [helm()], facing: { ship: 'N' }, scene: null as never });
+      banc.getState().manoeuvrerLeNavire('helm');
+      const etape = manoeuvreEnCours(banc.getState())!;
+      return { ...rangeeDe(etape, 'helm'), plat: etape.meta?.aggregateFlatDR };
+    };
+    const sans = rangee([]), avec = rangee([{ id: 'bouteur' }]);
+    expect(avec.mods).toContainEqual({ label: 'Bouteur', value: 20, famille: 'circonstance', ref: { category: 'navalTraits', id: 'bouteur' } });
+    expect([avec.target! > sans.target!, avec.plat]).toEqual([true, sans.plat]);
+  });
+
   it('sans joueur à bord, qui a la main attend à la fenêtre et choisit le virage (MDG 14 l.13)', () => {
-    const coque = { ...ship(), kind: 'heros' as const };
-    banc.setState({ battle: { combatants: [coque, { ...helm(), kind: 'pnj' }], order: ['ship'], turn: 0, acted: false, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
+    const coque = { ...ship(), camp: 'groupe' as const };
+    banc.setState({ battle: { combatants: [coque, { ...helm(), camp: 'neutre' }], order: ['ship'], turn: 0, acted: false, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
     banc.getState().manoeuvrerLeNavire('ship');
     const etape = manoeuvreEnCours(banc.getState())!;
     expect([etape.decideur, modalOwnerOf(banc.getState()), !!rangeeDe(etape, 'helm').result]).toEqual(['ship', 'ship', true]);
@@ -455,7 +479,7 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
   });
 
   it('un marin embauché seul à la barre : qui a la main choisit le virage, le monde tient la rangée (MDG 14 l.13, l.41)', () => {
-    const coque = { ...ship(), id: 'campagne', kind: 'heros' as const, crewIds: [], navireDeCampagneUid: 'campagne' };
+    const coque = { ...ship(), id: 'campagne', camp: 'groupe' as const, crewIds: [], navireDeCampagneUid: 'campagne' };
     banc.setState({
       battle: { combatants: [coque], order: ['campagne'], turn: 0, acted: false, log: [] } as never, party: [], facing: { campagne: 'N' }, scene: null as never,
       vessel: { uid: 'campagne', vehicleId: 'bateau-de-patrouille', wounds: coque.wounds, crew: [{ role: 'timonier', count: 1 }] } as never,
@@ -469,6 +493,17 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [], facing: {}, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
+  });
+
+  it('au tour de la coque : manœuvre, bordée et chant ne s’offrent que si quelqu’un la sert (MDG 13 l.119 ; MDG 14 l.128)', () => {
+    const offertes = (equipage: Combatant[]) => {
+      banc.setState({ battle: { combatants: [ship(), ...equipage], order: ['ship'], turn: 0, acted: false, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
+      const { battle, catalogue, gameTime } = banc.getState();
+      const gate = (id: string) => actionGate(id, { active: battle!.combatants[0], battle: battle!, scene: null, netMode: 'solo', gameTime, catalogue, state: banc.getState() });
+      return ['manoeuvre-du-navire', 'bordee', 'chanson-de-marin'].map((id) => { const g = gate(id); return g.ok || (g.reason as { motif?: string }).motif; });
+    };
+    expect(offertes([])).toEqual(['notAtHelm', 'notAVessel', 'notAVessel']);
+    expect(offertes([helm()])).toEqual([true, 'noLoadedPostes', 'noShantySinger']);
   });
 
   it('Action déjà dépensée → manoeuvrerLeNavire n’ouvre rien', () => {
@@ -527,5 +562,26 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
     expect(deriveManeuverFromCrew(shipC, crewTotal, 'maritime', banc.getState().catalogue).success).toBe(true); // Succès Minime → le navire vire
     expect(deriveManeuverFromCrew(shipC, crewTotal - 1, 'maritime', banc.getState().catalogue).success).toBe(false); // −1 reste un échec
+  });
+});
+
+describe('navire encalminé que remorque son embarcation de bord (MDG 13 l.299)', () => {
+  const cogue = (upgrades: NavalTraitRef[]): Combatant =>
+    combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', upgrades, crewIds: [], wounds: blessuresDeBase(60), conditions: [], weapons: [] });
+  const manoeuvre = (upgrades: NavalTraitRef[], vent: string) => {
+    const cat = banc.getState().catalogue;
+    const { baseM, manoeuvre: man, competence } = shipManeuverParams(cogue(upgrades), 'maritime', cat, undefined, windEffect(vent, 'arriere', 'none', cat));
+    return { m: baseM, man, competence: competence.id };
+  };
+  const barque: NavalTraitRef[] = [{ id: 'embarcation-de-bord' }];
+
+  it('sans vent, elle avance à la rame au Mouvement 1, sa Manœuvre à −4 DR', () => {
+    const [seule, remorquee] = [manoeuvre([], 'calme-plat'), manoeuvre(barque, 'calme-plat')];
+    expect(remorquee).toEqual({ m: 1, man: seule.man - 4, competence: 'ramer' });
+    expect(seule.competence).toBe('voile');
+  });
+
+  it('dès qu’il y a du vent, elle va à la voile comme sans embarcation', () => {
+    expect(manoeuvre(barque, 'brise-fraiche')).toEqual(manoeuvre([], 'brise-fraiche'));
   });
 });

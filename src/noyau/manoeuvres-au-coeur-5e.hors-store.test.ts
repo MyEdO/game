@@ -180,9 +180,9 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, cat);
       apprendre(vif(H), DISTRAIRE);
       apprendre(vif(H), depense.id);
-      banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { allies: 1, adversaires: 2 } } });
+      banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { groupe: 1, ennemis: 2 } } });
       distraire(E, true);
-      expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { allies: 1, adversaires: 0 }]);
+      expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { groupe: 1, ennemis: 0 }]);
     });
 
     it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.364)', () => {

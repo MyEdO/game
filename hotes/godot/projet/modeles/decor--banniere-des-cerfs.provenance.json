@@ -1,0 +1,13 @@
+{
+  "model": "decor--banniere-des-cerfs.glb",
+  "model_sha256": "bb4e7d1b5a79d3767767d0280f885a7457b974f280a6eaf89b3eaf6162ca254c",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

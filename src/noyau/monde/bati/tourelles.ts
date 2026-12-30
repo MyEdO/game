@@ -24,6 +24,7 @@ import { appareilDe, couleur, G, N, type Plan, W } from './lot';
 import { enTerrasse } from './comble';
 import type { Menuiserie } from './menuiserie';
 import { poserLaFigure } from './pilierNoble';
+import type { Point } from '../batiment/plan';
 import type { TourelleDeToit } from './tracerEmprise';
 import type { Toiture } from './toiture';
 
@@ -51,6 +52,8 @@ const SUD = 180;
 type Troncon = { boite: Boite; op: OpDAngle };
 
 const doublureM = 0.045;
+/** L'épaisseur d'une coupole ouverte, en part de son rayon, et la teinte de son enduit. */
+const JEU_DU_DEDANS = 0.03, ENDUIT_DU_DEDANS = 0xe7d5b9;
 const courbes = { poivriere: profil, coupole: calotte, cheminee: conduit };
 const courbeDeCoiffe = (t: TourelleDeToit) => courbes[t.coiffe ?? 'poivriere'];
 const sousFaceM = (t: TourelleDeToit) => (t.coiffe ?? 'poivriere') === 'poivriere' ? t.futM - doublureM : t.futM;
@@ -79,6 +82,16 @@ export function octogoneDeTourelle(e: Emprise, scene: Releve, tour: TourelleDeTo
     return [x + tour.radiusM * Math.cos(a), z + tour.radiusM * Math.sin(a)];
   });
 }
+
+/** De combien (m) l'enduit du dedans d'un fût de rayon `r` se retire de ses pans. */
+const retraitDuFut = (r: number) => Math.min(0.24, 2 * r * Math.sin(pas / 2) * 0.34);
+/** Le rapport du rayon de cet enduit à celui du fût. */
+const ratioDuDedans = (r: number) => 1 - retraitDuFut(r) / (r * apotheme);
+
+/** Ce que les coupoles de `e` ouvertes sur la salle ôtent à son plafond. */
+export const coupolesOuvertes = (e: Emprise, scene: Releve): Point[][] =>
+  (e.batisseur?.type === 'maisonMarchande' ? e.batisseur.tourelles ?? [] : []).filter((t) => t.ouverte)
+    .map((t) => octogoneDeTourelle(e, scene, { ...t, radiusM: t.radiusM * ratioDuDedans(t.radiusM) }).map(([x, y]) => ({ x, y })));
 
 /** La porte d'une tourelle, de plain-pied avec sa terrasse. */
 export const PORTE_DE_TOURELLE = { largeurM: 0.8, hauteurM: 2.1 };
@@ -205,7 +218,7 @@ function doublageDuFut(a: AtelierDeBati, pans: PieceDeBati[], garni: string, vol
   for (const p of pans) {
     if (p.faces.length > 1 || p.faces[0].mat !== garni) continue;
     const { pts, uv } = p.faces[0];
-    a.face('mortar', 0xe7d5b9, pts.map((q) => dedans(q)).reverse(), 1, 1, 0, 0, [...uv].reverse());
+    a.face('torchis', ENDUIT_DU_DEDANS, pts.map((q) => dedans(q)).reverse(), 1, 1, 0, 0, [...uv].reverse());
     for (const [j, u] of pts.entries()) {
       const v = pts[(j + 1) % pts.length];
       if (Math.hypot(u[0] - v[0], u[2] - v[2]) < 0.001) continue;
@@ -326,7 +339,8 @@ function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: 
   return a.pieces.slice(debut);
 }
 
-function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: number, fleche: number, metal?: string) {
+/** La coupole, et son dedans enduit de la teinte `dedans` quand elle s'ouvre sur la salle. */
+function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: number, fleche: number, metal?: string, dedans?: number) {
   const { face, cyl, rod } = atelier;
   const plaques = metal ? [0.96, 0.92, 1, 1.05, 0.89].map((k) => couleur(shade(metal, k))) : [0x4d6152, 0x46594c, 0x4a5d50, 0x536656, 0x5c5a43];
   const [creux, arete] = metal ? [0.5, 1.2].map((k) => couleur(shade(metal, k))) : [0x33423a, 0x768a72];
@@ -347,6 +361,7 @@ function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: num
       const bas = calotte[i - 1], haut = calotte[i];
       face('iron', plaques[(j + 3 * i) % plaques.length], [point(b, bas), point(a, bas), point(a, haut), point(b, haut)],
         0.29, 0.29, j * 0.29, i * 0.29);
+      if (dedans !== undefined) face('torchis', dedans, [point(a, bas, -JEU_DU_DEDANS), point(b, bas, -JEU_DU_DEDANS), point(b, haut, -JEU_DU_DEDANS), point(a, haut, -JEU_DU_DEDANS)], 0.6, 0.6, j * 0.6, i * 0.6);
       if (j % 2 !== 0) continue;
       const saillie = (p: Plan) => point(a, p, Math.min(0.02, 1.2 / p[1] - 1));
       for (const s of [-1, 1]) {
@@ -433,16 +448,18 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       atelier.rattacher(e.id, null, 'masse');
       base(x, z);
       const debut = atelier.pieces.length;
-      const retombee = Math.min(1.7, r * 1.16, h * 0.45);
-      const assises = [[0, 1], [0.09, 1.07], [0.15, 1.07], [0.19, 0.94], [0.34, 0.91],
-        [0.39, 0.83], [0.72, 0.53], [0.79, 0.53], [0.84, 0.4], [1, 0.22], [1, 0]];
-      for (let i = 1; i < assises.length; i++) {
-        const [y, bas] = assises[i], [Y, haut] = assises[i - 1];
-        bande(h - retombee * y, h - retombee * Y, r * bas, r * haut, i === 6 ? 'fieldstone' : 'stone', pierre);
-      }
-      for (let j = 0; j < 8; j++) {
-        const p = sommet(j, h, r), q = sommet(j + 1, h, r);
-        face('worn', 0xb28b62, [[0, h, 0], q, p], 1, 1, 0, 0, [[0, 0], [q[0] / 2.8, q[2] / 2.8], [p[0] / 2.8, p[2] / 2.8]]);
+      if (!tour.ouverte) {
+        const retombee = Math.min(1.7, r * 1.16, h * 0.45);
+        const assises = [[0, 1], [0.09, 1.07], [0.15, 1.07], [0.19, 0.94], [0.34, 0.91],
+          [0.39, 0.83], [0.72, 0.53], [0.79, 0.53], [0.84, 0.4], [1, 0.22], [1, 0]];
+        for (let i = 1; i < assises.length; i++) {
+          const [y, bas] = assises[i], [Y, haut] = assises[i - 1];
+          bande(h - retombee * y, h - retombee * Y, r * bas, r * haut, i === 6 ? 'fieldstone' : 'stone', pierre);
+        }
+        for (let j = 0; j < 8; j++) {
+          const p = sommet(j, h, r), q = sommet(j + 1, h, r);
+          face('worn', 0xb28b62, [[0, h, 0], q, p], 1, 1, 0, 0, [[0, 0], [q[0] / 2.8, q[2] / 2.8], [p[0] / 2.8, p[2] / 2.8]]);
+        }
       }
       ajouter(horsDuLogis(atelier.pieces.slice(debut), murs));
 
@@ -480,7 +497,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
         continue;
       }
       const largeurPan = 2 * r * Math.sin(pas / 2);
-      const retrait = Math.min(0.24, largeurPan * 0.34), ratio = 1 - retrait / (r * apotheme);
+      const retrait = retraitDuFut(r), ratio = ratioDuDedans(r);
       const pans = axes.flatMap(([u, v], j) => {
         base(x + r * apotheme * u, z + r * apotheme * v, Math.atan2(-u, v));
         return panDuFut(parer(atelier, b.parement), menuiserie, h, futM, largeurPan, mur, e.graine + j, combles, retrait, ratio, sol, b.sansFenetres, j === dePlainPied[indice]?.porte);
@@ -501,7 +518,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       }
       const coiffe = atelier.pieces.length;
       base(x, z);
-      bande(couronne, couronne, r * ratio, r, 'oak', W);
+      bande(couronne, couronne, r * ratio, r, tour.ouverte ? 'ashlar' : 'oak', tour.ouverte ? pierre : W);
       bande(couronne - 0.09, couronne, r, 1.2 * r, mur.taille === undefined ? 'oak' : 'ashlar', mur.taille ?? W);
       if (tour.couronnement) {
         base(x, z, Math.PI * ((tour.lacetDeLaFigure ?? SUD) / 180 - 1));
@@ -509,7 +526,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
         base(x, z);
       }
       if (tour.coiffe === 'coupole') {
-        coupole(atelier, e.repere!.a, couronne, r, flecheM, tour.couleurDeCoiffe);
+        coupole(atelier, e.repere!.a, couronne, r, flecheM, tour.couleurDeCoiffe, tour.ouverte ? ENDUIT_DU_DEDANS : undefined);
         ajouter(horsDuLogis(atelier.pieces.slice(coiffe), passage));
         continue;
       }

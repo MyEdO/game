@@ -20,7 +20,7 @@ import { hasQuality } from '../engine/qualities/dispatch';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { effectiveSize } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { varierLaReserve } from '../engine/talentEffects';
+import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
@@ -47,6 +47,7 @@ import type { VoyageursDuTrajet } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
+import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
@@ -152,19 +153,23 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 /** `id` peut-il payer un Point de Destin : il en a, et un siège le tient. LSS 38 l.106 ; EER 014 l.109 */
 export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
 
-/** Offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ; EER 014 l.109 */
-export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {
-  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
-  pushStep(set, (index) => choiceStep({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute', options, defaultChoice: 'non' }), ancreDuDeclencheur);
+/** L'étape qui offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ;
+ *  EER 014 l.109 ; LRCC 65 l.84 */
+export const etapeDuDestin = (spec: Pick<Parameters<typeof choiceStep>[0], 'id' | 'kind' | 'actorId' | 'icon' | 'label' | 'stake' | 'stakeRule' | 'meta'>, cat: Catalogue): BuiltCascadeStep | undefined =>
+  choiceStep({ ...spec, options: offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), cat).options, defaultChoice: 'non' });
+
+/** Offre à `actorId`, à la chute d'un lieu ou d'un arbre, l'étape du Destin (`etapeDuDestin`). LSS 38 l.106 ; EER 014 l.109 */
+export function offrirLeDestin(get: Get, set: Set, spec: Omit<Parameters<typeof etapeDuDestin>[0], 'id' | 'icon'>): void {
+  pushStep(set, (index) => etapeDuDestin({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute' }, get().catalogue), ancreDuDeclencheur);
 }
 
-/** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`.
- *  LSS 38 l.106 ; EER 014 l.109 */
-export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait, a: Applique): boolean {
-  const sacrifice = hero && step.chosen === 'oui' ? varierLaReserve(hero, 'fate', -1) : null;
-  if (!hero || !sacrifice) return false;
-  a.push(entreeDeFait(hero, sacrifice, { libelle: garanti(step.label, step.id, 'offre du Destin') }));
-  if (get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
+/** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`,
+ *  s'il y en a une. LSS 38 l.106 ; EER 014 l.109 ; LRCC 65 l.84 */
+export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait | null, a: Applique): boolean {
+  const sacrifice = hero && step.chosen === 'oui' ? varierLIndice(hero, 'fate', -1, get().catalogue) : [];
+  if (!hero || !sacrifice.length) return false;
+  a.push(...sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: garanti(step.label, step.id, 'offre du Destin') })));
+  if (raison && get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
   return true;
 }
 

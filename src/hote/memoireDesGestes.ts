@@ -14,6 +14,7 @@ import {
   type SaveGame,
 } from '../noyau/index';
 import { ecartDeJson, rendreLEcart, type EcartDeJson } from '../lib/ecartDeJson';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { EntreesDeLEntete } from './partie';
 
@@ -22,7 +23,7 @@ import type { EntreesDeLEntete } from './partie';
 const MEMBRES = {
   reprojeterLEquipement: 'geste', tirerUnBrouillon: 'geste', leverLeBrouillon: 'geste', leverLeTirage: 'geste', leverUneRecrue: 'geste', leverLeDeDuPlan: 'geste',
   reprendreLaCadence: 'geste', envoyer: 'geste', lancer: 'geste', entrer: 'geste', poserLeGroupe: 'geste', jouerLeFlowDeScene: 'geste', installerLeReserviste: 'geste',
-  transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', relever: 'geste',
+  transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rappelerLesPretes: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', relever: 'geste',
   recevoir: 'depart', recomposer: 'depart', envoyerLaBande: 'depart', rendreLaBande: 'depart',
   etat: null, abonner: null, suspendre: null, fermer: null,
 } as const satisfies Record<keyof Partie, 'geste' | 'depart' | null>;
@@ -57,12 +58,15 @@ export interface DepartRetenu {
 const poseParLeJeu = (campagne: BuiltinCampaign): Record<(typeof DU_PAQUET)[number], unknown> =>
   JSON.parse(JSON.stringify(campagneEnPartie(campagne))) as ReturnType<typeof poseParLeJeu>;
 
+/** `poseParLeJeu`, une fois par campagne : l'écart d'un départ le lit sans l'emporter (`ecartDeJson`). */
+const poseLue = memoParIdentite(poseParLeJeu);
+
 /** Le départ de la sauvegarde `save`, sous les campagnes `campagnes` du jeu. */
 function departDe(save: SaveGame, campagnes: readonly BuiltinCampaign[]): DepartRetenu {
   const campagne = campagnes.find((c) => c.id === save.data.campaignDoc?.projet?.id);
   if (!campagne) return { save, campagne: null };
   const { campaignDoc, worldMap, ...data } = save.data;
-  const pose = poseParLeJeu(campagne);
+  const pose = poseLue(campagne);
   return { save: { ...save, data }, campagne: { id: campagne.id, ecarts: { campaignDoc: ecartDeJson(pose.campaignDoc, campaignDoc), worldMap: ecartDeJson(pose.worldMap, worldMap) } } };
 }
 

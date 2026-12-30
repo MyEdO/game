@@ -1,4 +1,4 @@
-/** `FAMILLE_PAR_DEFAUT`, `FAMILLE_DES_UNITES`, `FAMILLE_DES_BOUCLIERS`, `FAMILLE_PAR_CATEGORIE` (`src/noyau/marchandEnVue.ts`). */
+/** `familleDeLArticle` (`src/noyau/marchandEnVue.ts`). */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
 import merchantFamiliesJson from '../../../merchantFamilies.json';
@@ -29,9 +29,9 @@ describe('merchantFamilies — exactement une famille de repli (`match` vide)', 
 });
 
 describe('merchantFamilies — un critère de `match` ne range que dans une famille', () => {
-  it('une seconde famille `uniteVendue` est refusée, ses porteurs nommés', () => {
+  it('une seconde famille du même genre d’unité est refusée, ses porteurs nommés', () => {
     const doc = reel();
-    expect(validateDataset('merchantFamilies.json', [...doc, cloneDe(doc, 'unites', 'unites-bis')], catalogueDuProcessus())).toContain('AU PLUS UNE famille `match.uniteVendue` — 2 mesurées : unites, unites-bis');
+    expect(validateDataset('merchantFamilies.json', [...doc, cloneDe(doc, 'navires', 'navires-bis')], catalogueDuProcessus())).toContain('l’unité « navire » est classée par 2 familles (navires, navires-bis)');
   });
   it('une seconde famille `shield` est refusée, ses porteurs nommés', () => {
     const doc = reel();

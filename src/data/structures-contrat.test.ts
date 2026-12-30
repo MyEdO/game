@@ -627,7 +627,7 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
 
   it('la forme d’un état n’est revendiquée qu’au SITE des projets, à ses clés réelles', () => {
     const projet = DATASETS_DES_PROJETS.find((d) => d === PAQUET_DE_TEST)!;
-    expect(classement({ kind: 'heros' }, 'forme', projet)).toMatchObject({ concept: 'forme-d-etat', signature: 'kind', statut: 'cible' });
+    expect(classement({ kind: 'membre' }, 'forme', projet)).toMatchObject({ concept: 'forme-d-etat', signature: 'kind', statut: 'cible' });
     expect(classement({ kind: 'enum', valeurs: [] }, 'forme', projet)).toMatchObject({ concept: 'forme-d-etat', signature: 'kind,valeurs', statut: 'cible' });
     expect(classement({ couleur: 'x', taille: 1 }, 'forme', 'creatures.json')).toBeNull();
   });

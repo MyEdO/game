@@ -454,6 +454,12 @@
         ]
       },
       {
+        "titre": "Armes des Skavens",
+        "sections": [
+          "4e/equipement#armes-du-clan-skryre-et-des-autres-clans--lrc-008-073--lrcc-21"
+        ]
+      },
+      {
         "titre": "Auberges et tavernes",
         "sections": [
           "4e/economie#taverne-engendrée-tav",
@@ -884,6 +890,7 @@
           "4e/maladies#litanie-de-la-pestilence--9-maladies-ldb",
           "4e/maladies#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie",
           "4e/maladies#poux--msr-6",
+          "4e/maladies#pourriture-de-nurgle--lrcc-65",
           "4e/forteresses-naines#maladies-du-clan-morbidus",
           "4e/maladies#maladies-de-la-lustrie--lustria-79",
           "4e/maladies#symptômes--12-kinds-ldb-20",
@@ -1875,6 +1882,7 @@
           "4e/equipement#construction-navale-mdg",
           "4e/equipement#traits-de-navire-mdg",
           "4e/equipement#améliorations-de-navire-mdg",
+          "4e/submersible#cloche-de-plongée",
           "4e/elfes#navires-de-guerre-des-hauts-elfes",
           "4e/elfes#navires-marchands-des-hauts-elfes",
           "4e/elfes#améliorations-du-chantier-silverwave--voiles-elfiques",
@@ -1916,7 +1924,8 @@
           "5e/social#public-speaking--la-foule",
           "5e/social#entertain-perform-play--donner-un-spectacle",
           "5e/social#gossip-and-rumours--répandre-une-rumeur",
-          "4e/contacts#un-lieu-et-son-statut--gmb-33"
+          "4e/contacts#un-lieu-et-son-statut--gmb-33",
+          "4e/psychologie#lallégeance-dun-groupe-entre-deux-camps"
         ],
         "dites": [
           "4e/psychologie#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind",
@@ -2171,7 +2180,8 @@
           "4e/tank-a-vapeur#armes-dun-tank",
           "4e/tank-a-vapeur#combattre-un-tank",
           "4e/tank-a-vapeur#réparer-un-tank",
-          "4e/tank-a-vapeur#modifications-dun-tank"
+          "4e/tank-a-vapeur#modifications-dun-tank",
+          "4e/tank-a-vapeur#tanks-nommés"
         ]
       },
       {

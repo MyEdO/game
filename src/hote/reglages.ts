@@ -18,7 +18,6 @@ import {
   regleOffertePour,
   reglesMaisonMutables,
   valeurConforme,
-  nommerLesRetraits,
   type Catalogue,
   type JeuDuNoyau,
   type Difficulty,
@@ -27,8 +26,9 @@ import {
   type PrefValue,
   type RuleValue,
 } from '../noyau/index';
+import { nommerLesRetraits } from './retraits';
 import { avecSigne } from '../lib/avecSigne';
-import { t, type MsgKey } from '../i18n';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
 import { entite, ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
@@ -259,14 +259,9 @@ export interface PreferenceEnScene { controle: Choix | Curseur; aide: string | n
 /** Les réglages d'une partie en scène : ses préférences par volet, celles à garder sous la main, ses règles par famille, ce qui les ferme
  *  et ce que le registre en a retiré. */
 export interface ReglagesEnScene {
-  volets: Record<Preference['volet'], PreferenceEnScene[]>; aPortee: { nom: string; controle: Choix | Curseur }[];
+  volets: Record<Preference['volet'], PreferenceEnScene[]>;
   familles: { nom: string; regles: RegleEnScene[] }[]; verrou: string | null; retraits: string | null;
 }
-
-/** Ce qui se règle le plus en jouant. */
-const A_PORTEE: readonly (readonly [Preference['id'], MsgKey])[] = [
-  ['volume-musique', 'ecran.reglages.musique'], ['volume-effets', 'ecran.reglages.effets'], ['volume-ambiance', 'ecran.reglages.ambiances'], ['combat-cadence', 'ecran.reglages.cadence'],
-];
 
 function preferenceEnScene(p: Preference): PreferenceEnScene {
   const aide = p.aides?.[String(p.get())] ?? p.hint ?? null;
@@ -279,7 +274,7 @@ export function reglagesEnScene(stockage: Stockage | null, regles: Readonly<Reco
   const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, regles, etat);
   const deVolet = (volet: Preference['volet']) => PREFERENCES.filter((p) => p.volet === volet).map(preferenceEnScene);
   return {
-    volets: { son: deVolet('son'), jeu: deVolet('jeu') }, aPortee: A_PORTEE.map(([id, nom]) => ({ nom: t(nom), controle: preferenceEnScene(preferenceDef(id)!).controle })),
+    volets: { son: deVolet('son'), jeu: deVolet('jeu') },
     familles: [...new Set(offertes.map((r) => r.group))].map((nom) => ({ nom, regles: offertes.filter((r) => r.group === nom).map((r): RegleEnScene => {
       const depart = duJeu[r.id] ?? r.default, valeur = surcharges[r.id] ?? depart;
       const lire = (v: RuleValue): string => (r.kind === 'param' ? lecture(r, v as number).replace('.', ',') : r.kind === 'flag' ? t(v ? 'valeur.oui' : 'valeur.non') : libelleDuChoix(r, String(v)));

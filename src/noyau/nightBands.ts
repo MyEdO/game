@@ -45,7 +45,7 @@ import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } f
 import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { temperatureDef } from '../engine/travelStages';
+import { degreDuCiel, type Ciel } from '../engine/ciel';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
@@ -67,7 +67,7 @@ function bandEntry(step: CascadeStep): string {
 /** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
  *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.200 ; LDB 17 l.29-32 */
 export const ISSUES_DUES: ReadonlySet<string> = new Set([
-  'temps-de-maladie', 'epreuve-de-maladie', 'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome',
+  'temps-de-maladie', 'destin-de-maladie', 'epreuve-de-maladie', 'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome',
 ]);
 
 /** CLÉ de bande d'une étape de nuit : (`kind`, entrée de règle, JOUR). */
@@ -251,7 +251,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
     route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
     difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
     etape: typeof m.abri === 'boolean' ? { abri: m.abri } : null,
-    ...(typeof m.pont === 'string' ? { pont: m.pont } : {}),
+    ...(m.ciel ? { ciel: m.ciel } : {}),
     ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
     ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
@@ -277,15 +277,15 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],
-  { route, id = route, volet, difficulte, vagues, stake, pont, temperature, etape, differeLaSuite, auRepos }: {
-    route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
+  { route, id = route, volet, difficulte, vagues, stake, ciel, temperature, etape, differeLaSuite, auRepos }: {
+    route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; ciel?: Ciel;
     temperature?: Id<'temperature'>; etape: { abri: boolean } | null; differeLaSuite?: true;
     /** La scène peut emprunter la bande de nuit sans que le groupe se repose. CRB 100 l.46 */
     auRepos?: boolean;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {
-  const def = temperature === undefined ? undefined : temperatureDef(temperature, cat);
+  const def = temperature === undefined ? undefined : degreDuCiel('temperature', temperature, cat);
   const equipement = etape && def && ouvertParSaRegle(def, cat) ? def.equipement : undefined;
   const applique: Applique = [];
   const steps: BuiltCascadeStep[] = [];
@@ -307,7 +307,7 @@ export function exposureWaveBand(
       stake, contexte: volet,
       ligne: {
         test: { skill: { id: 'resistance' }, ...(volet === 'chaleur' ? { contexte: 'etat' as const } : {}) }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
-        surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
+        surLeDR: drDExposition(h, volet, cat, auRepos), ciel, sources: surcharge ? [surcharge] : [],
       },
       meta: { kind: volet },
     }, cat);
@@ -320,7 +320,7 @@ export function exposureWaveBand(
       return [];
     }
     const band = bandStep({ ...bandSpecOf(b), meta: {
-      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(pont ? { pont } : {}),
+      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(ciel ? { ciel } : {}),
       ...(auRepos === undefined ? {} : { auRepos }), ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}),
     } }, b.participants);
     return band ? [band] : [];

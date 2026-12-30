@@ -10,6 +10,9 @@ import { isVehicle } from '../engine/coque';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
@@ -152,6 +155,21 @@ describe('la fiche en données (#4574)', () => {
       expect([tenue, rangee, besace, vrac].map((x) => par.get(x.uid)?.icone), 'le Groupe, la forme, la fiche, le repli')
         .toEqual(['objet/fleau', 'objet/masque', 'objet/couronne', 'objet/divers']);
       expect(f.armes.map((a) => a.icone), 'l’arme tenue, puis la rangée, par la même icône').toEqual(['objet/fleau', 'objet/masque']);
+    });
+  });
+
+  it('les Sorts connus : ceux d’un Domaine accordé un temps comptés, celui qu’un effet fait oublier non (#6537 ; EDOC 13 l.245, l.507)', () => {
+    auLancement('dome', (etat) => {
+      const h = structuredClone(etat.party[0]);
+      h.spells = ['mur-de-feu'];
+      const sorts = () => ficheDuCombattant(h, () => undefined, etat.catalogue)!.sorts.map((s) => s.renvoi?.id);
+      expect(sorts()).toEqual(['mur-de-feu']);
+      const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue: etat.catalogue, now: 0 };
+      applyOps(h, [{ op: 'oublierLeSort', auHasard: true, durationDays: 1 }], ctx);
+      expect(sorts()).toEqual([]);
+      applyOps(h, [{ op: 'grantTrait', trait: { id: 'lanceur-de-sorts', arg: 'vie' }, durationRounds: 3 }], ctx);
+      expect(sorts().length).toBeGreaterThan(0);
+      expect(sorts()).toEqual(sortsConnus(h, etat.catalogue));
     });
   });
 

@@ -9,7 +9,7 @@ import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import type { ModLine } from '../../engine/combat';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf, tirInterdit } from '../../engine/combat';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
@@ -26,7 +26,7 @@ import { garanti } from '../../lib/garanti';
 import { progresDeRecharge } from '../progresEtendu';
 import { touchActors, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { reloadProgressOf } from '../../engine/weaponLoad';
-import { mannedPosteWeapon } from '../../engine/items/postes';
+import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { acheverLaRecharge, setReloadProgress } from '../../engine/items/munitions';
 import { entreeDeZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
@@ -167,7 +167,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
   const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
   const equipage = (piece?.crewIds ?? []).flatMap((id) => {
     const c = inBattleId(battle, id);
-    return c && c.id !== porteur.id && aUneActionADonner(battle, c) ? [c] : [];
+    return c && c.id !== porteur.id && aUneActionADonner(battle, c) && !tirInterdit(c, w, cat) ? [c] : [];
   });
   return monoStep({
     id: idDansLaSequence(get, RECHARGE_KIND), kind: RECHARGE_KIND, label: dataLabel(w.label), difficulty: 'intermediaire',
@@ -239,7 +239,9 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
-  const porteur = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const marin = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(String(step.meta?.arme), battle.combatants)?.poste;
+  const porteur = servie ? auService(marin, servie) : marin;
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');

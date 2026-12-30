@@ -26,7 +26,7 @@ const CAPE = 'cape-de-dragon-des-mers';
 const porte = (id: string, uid: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CINQ)!, uid, ...over });
 
 const banc5e = (items: ItemInstance[], over: SurchargeDeCombattant = {}): Banc => {
-  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items, wounds: blessuresDeBase(40, 5), ...over });
+  const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items, wounds: blessuresDeBase(40, 5), ...over });
   recomputeLoadout(h, CINQ);
   return ouvrirLeBanc({ catalogue: CINQ, desFixes: true, etat: { party: [h] } });
 };

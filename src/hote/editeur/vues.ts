@@ -10,7 +10,7 @@
  * que l'hôte pose sur le monde, et le calque du plan ouvert, à l'affichage du calque (`calqueAffiche`), avec la planche
  * qu'il garde (`cheminDeLaPlanche`) et ce qu'il garde des calques (`memoireDesCalques`).
  */
-import { projetEdite, sceneEditee, avertissementsDeLaSession, PLAN_DEFECT_FAMILIES, versLaFautive, procedureDeLaVoie } from '../../noyau/index';
+import { casesDuRect, projetEdite, sceneEditee, avertissementsDeLaSession, PLAN_DEFECT_FAMILIES, versLaFautive, procedureDeLaVoie } from '../../noyau/index';
 import type { Scene, SessionDEdition, SorteDeDocument } from '../../noyau/index';
 import { t } from '../../i18n';
 import { ligne } from '../elements';
@@ -22,7 +22,6 @@ import { boutonDEdition } from './champs';
 import { logique } from './logique';
 import { inspecteurDeLaSession } from './scene';
 import { nomALEcran } from './selection';
-import { casesDuRect } from './zonesDeScene';
 
 /** Les zones propres au document ouvert, par document : la scène (`zonesDeLaScene`), la carte du monde
  *  (`zonesDeLaCarte`) ; le narratif et le projet, aucune. */

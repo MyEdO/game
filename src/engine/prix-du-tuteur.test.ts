@@ -12,7 +12,7 @@ import type { Combatant } from './types';
 import type { CleDeProgression } from './modeleDeProgression';
 import type { Prix } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
-const heros = (cle: CleDeProgression): Combatant => combattantDeTest({ kind: 'heros', ...(cle === '5e' ? { progression: cle } : {}) });
+const heros = (cle: CleDeProgression): Combatant => combattantDeTest({ camp: 'groupe', ...(cle === '5e' ? { progression: cle } : {}) });
 
 /** Le prix `prix` de `h`, chaque dé à la face `face`. */
 const auxDes = (prix: Prix, h: Combatant, face: (s: DiceSpec) => number): number =>

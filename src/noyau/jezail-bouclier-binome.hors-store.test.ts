@@ -40,11 +40,11 @@ const JEZAIL = 'jezail-a-malepierre';
 const BOUCLIER = 'bouclier-de-jezail';
 const LIBELLE = 'Bouclier de jezaïl';
 
-/** `id`, du camp `kind`, en `pos`, qui tient en main le premier des objets `objets` du catalogue. */
-function porteur(id: string, kind: Combatant['kind'], pos: { x: number; y: number }, objets: string[]): Combatant {
+/** `id`, du camp `camp`, en `pos`, qui tient en main le premier des objets `objets` du catalogue. */
+function porteur(id: string, camp: Combatant['camp'], pos: { x: number; y: number }, objets: string[]): Combatant {
   const items = objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, ...(o === JEZAIL ? { loaded: true } : {}) }));
   const c = combattantDeTest({
-    id, label: id, kind, pos, movement: 4, items,
+    id, label: id, camp, pos, movement: 4, items,
     skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 0 }],
     loadouts: [{ id: 'l', main: items[0].uid }] as never, activeLoadoutId: 'l' });
   recomputeLoadout(c);
@@ -57,22 +57,22 @@ function technomage(pos: { x: number; y: number }): Combatant {
 }
 
 const tenu = (c: Combatant, trappingId: string): Weapon => c.weapons.find((w) => w.trappingId === trappingId)!;
-const adverse = (kind: Combatant['kind']): Combatant['kind'] => (kind === 'heros' ? 'ennemi' : 'heros');
+const adverse = (camp: Combatant['camp']): Combatant['camp'] => (camp === 'groupe' ? 'ennemis' : 'groupe');
 const combat = (combatants: Combatant[]) => ({ combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, movementUsed: 0, action: null, reachable: new Map(), log: [] }) as unknown as BattleState;
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [] } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 12 }, qualities: [] } as Weapon;
 
 describe.each([
-  { camp: 'héros', kind: 'heros' as const, tireur: (pos: { x: number; y: number }) => porteur('tireur', 'heros', pos, [JEZAIL]) },
-  { camp: 'PNJ', kind: 'ennemi' as const, tireur: technomage },
-])('le binôme au bouclier du jezaïl, $camp — ZI 13 l.193', ({ kind, tireur }) => {
+  { nom: 'héros', camp: 'groupe' as const, tireur: (pos: { x: number; y: number }) => porteur('tireur', 'groupe', pos, [JEZAIL]) },
+  { nom: 'PNJ', camp: 'ennemis' as const, tireur: technomage },
+])('le binôme au bouclier du jezaïl, $nom — ZI 13 l.193', ({ camp, tireur }) => {
   function binome(): { T: Combatant; P: Combatant } {
-    return { T: tireur({ x: 5, y: 5 }), P: porteur('partenaire', kind, { x: 6, y: 5 }, [BOUCLIER]) };
+    return { T: tireur({ x: 5, y: 5 }), P: porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]) };
   }
 
   it('formé : le tireur et le partenaire parent un tir en Ligne de Vue, et gagnent 2 PA en Parade', () => {
     const { T, P } = binome();
-    const archer = combattantDeTest({ id: 'archer', label: 'archer', kind: adverse(kind), pos: { x: 15, y: 5 } });
+    const archer = combattantDeTest({ id: 'archer', label: 'archer', camp: adverse(camp), pos: { x: 15, y: 5 } });
     expect(rangedDefenseModes(findTrappingById, archer, T, ARC, 10, true, 2), 'le jezaïl seul ne pare aucun tir').not.toContain('parade');
     for (const X of [T, P]) {
       const b = bouclierDuBinome(null, [T, P], X);
@@ -89,11 +89,11 @@ describe.each([
 
   it('pas de binôme : partenaire à 2 cases, Bouclier du livre de base, partenaire hors de combat, adversaire', () => {
     const T = tireur({ x: 5, y: 5 });
-    const loin = porteur('loin', kind, { x: 7, y: 5 }, [BOUCLIER]);
-    const ordinaire = porteur('ordinaire', kind, { x: 6, y: 5 }, ['bouclier']);
-    const inconscient = porteur('inconscient', kind, { x: 4, y: 5 }, [BOUCLIER]);
+    const loin = porteur('loin', camp, { x: 7, y: 5 }, [BOUCLIER]);
+    const ordinaire = porteur('ordinaire', camp, { x: 6, y: 5 }, ['bouclier']);
+    const inconscient = porteur('inconscient', camp, { x: 4, y: 5 }, [BOUCLIER]);
     poserLEtat(inconscient, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
-    const ennemi = porteur('ennemi', adverse(kind), { x: 5, y: 6 }, [BOUCLIER]);
+    const ennemi = porteur('ennemi', adverse(camp), { x: 5, y: 6 }, [BOUCLIER]);
     const tous = [T, loin, ordinaire, inconscient, ennemi];
     expect(tous.map((c) => bouclierDuBinome(null, tous, c))).toEqual(tous.map(() => undefined));
   });
@@ -113,7 +113,7 @@ describe.each([
 
   it('ne quitte pas le combat, au bord du plateau, tant qu’il tient (MyEdO/game#7448)', () => {
     const T = tireur({ x: 0, y: 5 });
-    const P = porteur('partenaire', kind, { x: 0, y: 6 }, [BOUCLIER]);
+    const P = porteur('partenaire', camp, { x: 0, y: 6 }, [BOUCLIER]);
     const quitter = (active: Combatant) => refusDeQuitterLeCombat({ scene: emptyScene('plateau', 12, 12), battle: combat([T, P]), active }, catalogueDuProcessus());
     expect([quitter(T), quitter(P)]).toMatchObject([{ motif: 'binomeAuBouclier' }, { motif: 'binomeAuBouclier' }]);
     laisserTomber(P, tenu(P, BOUCLIER), idsDeTest, []);
@@ -122,19 +122,19 @@ describe.each([
 
   it('sa propre monture n’est pas son partenaire : seul un autre allié au contact l’est — arbitrage du 2026-11-16, #4202', () => {
     const T = tireur({ x: 5, y: 5 });
-    const monture = porteur('monture', kind, { x: 5, y: 5 }, [BOUCLIER]);
+    const monture = porteur('monture', camp, { x: 5, y: 5 }, [BOUCLIER]);
     mountUp(T, monture, []);
     const jezail = tenu(T, JEZAIL);
     expect(tireSansEquipe(null, T, jezail, [T, monture]), 'monté, sans autre allié : sans équipe').toBe(true);
     expect(bouclierDuBinome(null, [T, monture], T), 'le bouclier de sa monture ne forme pas le binôme').toBeUndefined();
-    const P = porteur('partenaire', kind, { x: 6, y: 5 }, [BOUCLIER]);
+    const P = porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]);
     expect(tireSansEquipe(null, T, jezail, [T, monture, P]), 'un allié à pied au contact fait l’équipe').toBe(false);
     expect(bouclierDuBinome(null, [T, monture, P], T)).toBe(tenu(P, BOUCLIER));
   });
 
   it('le servant d’une baliste avec ce bouclier n’est pas en binôme', () => {
-    const servant = combattantDeTest({ id: 'servant', kind, pos: { x: 5, y: 5 } });
-    const P = porteur('partenaire', kind, { x: 6, y: 5 }, [BOUCLIER]);
+    const servant = combattantDeTest({ id: 'servant', camp, pos: { x: 5, y: 5 } });
+    const P = porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]);
     const affut = spawnEnemy({ engin: 'baliste' }, 'affut', { x: 5, y: 4 }, sourceDeLaGraine, {
       postes: [{ engin: { id: 'baliste' }, crewIds: [servant.id] }],
     });
@@ -146,7 +146,7 @@ describe.each([
 
   it('en binôme et Engagés : la Fuite fermée, le Désengagement par l’Esquive offert ; Brisé, la fuite forcée l’ouvre', () => {
     const { T, P } = binome();
-    const ennemi = porteur('ennemi', adverse(kind), { x: 5, y: 4 }, ['bouclier']);
+    const ennemi = porteur('ennemi', adverse(camp), { x: 5, y: 4 }, ['bouclier']);
     const battle = combat([T, P, ennemi]);
     for (const X of [T, P]) {
       X.engagedWith = [ennemi.id];
@@ -162,9 +162,9 @@ describe.each([
   it('IA : le partenaire en binôme charge encore, mais ne court pas', () => {
     const scene = { id: 's', label: '', dimensions: { w: 30, h: 21 }, layers: [{ z: 0, tiles: Array(630).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
     const plan = (cibleX: number, avecTireur: boolean) => {
-      const P = porteur('partenaire', kind, { x: 2, y: 10 }, [BOUCLIER]);
+      const P = porteur('partenaire', camp, { x: 2, y: 10 }, [BOUCLIER]);
       const T = tireur({ x: 2, y: 11 });
-      const cible = combattantDeTest({ id: 'cible', label: 'cible', kind: adverse(kind), pos: { x: cibleX, y: 10 } });
+      const cible = combattantDeTest({ id: 'cible', label: 'cible', camp: adverse(camp), pos: { x: cibleX, y: 10 } });
       const input: EnemyTurnInput = { enemy: P, heroes: [cible], scene, env: { blocked: new Set([`${cibleX},10`, '2,11']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], squad: avecTireur ? [T] : [] };
       const action = chooseEnemyAction(input);
       // Les budgets que la porte du joueur laisse (`budgetsDAllure`), comme le tour de l'IA les passe.
@@ -183,15 +183,15 @@ describe.each([
 
 describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110 ; arbitrage du 2026-11-16, #4202', () => {
   it('cavalier + monture au contact : 1 ; + un allié à pied : 2 ; une monture libre compte', () => {
-    const cible = combattantDeTest({ id: 'cible', label: 'cible', kind: 'heros', pos: { x: 5, y: 5 } });
-    const cavalier = combattantDeTest({ id: 'cavalier', label: 'cavalier', kind: 'ennemi', pos: { x: 6, y: 5 } });
-    const monture = combattantDeTest({ id: 'monture', label: 'monture', kind: 'ennemi', pos: { x: 6, y: 5 } });
-    const libre = combattantDeTest({ id: 'libre', label: 'libre', kind: 'ennemi', pos: { x: 4, y: 4 } });
-    expect(auContactParmi(null, [cible, cavalier, monture, libre], cible, 'hostile').map((c) => c.id), 'monture libre : un combattant').toEqual(['cavalier', 'monture', 'libre']);
+    const cible = combattantDeTest({ id: 'cible', label: 'cible', camp: 'groupe', pos: { x: 5, y: 5 } });
+    const cavalier = combattantDeTest({ id: 'cavalier', label: 'cavalier', camp: 'ennemis', pos: { x: 6, y: 5 } });
+    const monture = combattantDeTest({ id: 'monture', label: 'monture', camp: 'ennemis', pos: { x: 6, y: 5 } });
+    const libre = combattantDeTest({ id: 'libre', label: 'libre', camp: 'ennemis', pos: { x: 4, y: 4 } });
+    expect(auContactParmi(null, [cible, cavalier, monture, libre], cible, 'ennemis').map((c) => c.id), 'monture libre : un combattant').toEqual(['cavalier', 'monture', 'libre']);
     mountUp(cavalier, monture, []);
-    expect(effectifAuContactParmi(null, [cible, cavalier, monture], cible, 'hostile')).toBe(1);
-    const fantassin = combattantDeTest({ id: 'fantassin', label: 'fantassin', kind: 'ennemi', pos: { x: 5, y: 6 } });
-    expect(auContactParmi(null, [cible, cavalier, monture, fantassin], cible, 'hostile').map((c) => c.id)).toEqual(['cavalier', 'fantassin']);
+    expect(effectifAuContactParmi(null, [cible, cavalier, monture], cible, 'ennemis')).toBe(1);
+    const fantassin = combattantDeTest({ id: 'fantassin', label: 'fantassin', camp: 'ennemis', pos: { x: 5, y: 6 } });
+    expect(auContactParmi(null, [cible, cavalier, monture, fantassin], cible, 'ennemis').map((c) => c.id)).toEqual(['cavalier', 'fantassin']);
   });
 
   it('un PNJ allié de la rencontre (`side: \'allie\'`) compte au contact pour le camp des héros', () => {
@@ -201,7 +201,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
         id: 'enc',
         enemies: [
           { creature: { id: 'brute' }, pos: { x: 8, y: 8 } },
-          { creature: { id: 'brute' }, pos: { x: 9, y: 8 }, side: 'allie' },
+          { creature: { id: 'brute' }, pos: { x: 9, y: 8 }, camp: 'groupe' },
         ],
       }],
     });
@@ -220,10 +220,10 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
   it('un partenaire PNJ Brisé lâche le bouclier à sa case et s’éloigne', () => {
-    const P = porteur('partenaire', 'ennemi', { x: 6, y: 5 }, [BOUCLIER]);
+    const P = porteur('partenaire', 'ennemis', { x: 6, y: 5 }, [BOUCLIER]);
     poserLEtat(P, COND.brise, 1, catalogueDuProcessus());
     const T = technomage({ x: 5, y: 5 });
-    const heros = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 9, y: 5 } });
+    const heros = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: 9, y: 5 } });
     const scene = { id: 's', label: '', dimensions: { w: 14, h: 12 }, layers: [{ z: 0, tiles: Array(168).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
     banc.setState({ scene, party: [], pendingCascade: null, actorMove: null, battle: { ...combat([P, T, heros]), over: null } as never });
     runEnemyAI(banc.getState, banc.setState, P.id);
@@ -236,7 +236,7 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
     expect(p.pos!.x).toBeLessThan(6);
     const objets = banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'fait' && l.entree.fait.genre === 'objet' ? [{ kind: l.kind, fait: l.entree.fait }] : []));
     expect(objets, 'le journal dit une fois le bouclier lâché, par son fait').toEqual([
-      { kind: 'fuite', fait: { genre: 'objet', cible: P.id, camp: 'hostile', objet: { id: BOUCLIER, nom: LIBELLE }, valeur: 0, issue: 'lachee' } },
+      { kind: 'fuite', fait: { genre: 'objet', cible: P.id, camp: 'ennemis', objet: { id: BOUCLIER, nom: LIBELLE }, valeur: 0, issue: 'lachee' } },
     ]);
   });
 });
@@ -244,9 +244,9 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
 describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 13 l.193', () => {
   it('le tireur héros seul ne pare pas le tir ; au contact de son partenaire, la fenêtre s’ouvre', () => {
     const banc = ouvrirLeBanc();
-    const T = porteur('tireur', 'heros', { x: 5, y: 5 }, [JEZAIL]);
-    const P = porteur('partenaire', 'heros', { x: 6, y: 5 }, [BOUCLIER]);
-    const archer = combattantDeTest({ id: 'archer', label: 'archer', kind: 'ennemi', pos: { x: 12, y: 5 }, weapons: [ARC] });
+    const T = porteur('tireur', 'groupe', { x: 5, y: 5 }, [JEZAIL]);
+    const P = porteur('partenaire', 'groupe', { x: 6, y: 5 }, [BOUCLIER]);
+    const archer = combattantDeTest({ id: 'archer', label: 'archer', camp: 'ennemis', pos: { x: 12, y: 5 }, weapons: [ARC] });
     const scene = { id: 's', label: '', dimensions: { w: 14, h: 12 }, layers: [{ z: 0, tiles: Array(168).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
     banc.setState({ scene, party: [T, P], battle: { ...combat([archer, T, P]), over: null } as never });
     expect(refusDeDefenseReactive(banc.getState(), archer, T, ARC)).toBeNull();

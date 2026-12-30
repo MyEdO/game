@@ -116,12 +116,12 @@ export function sEquiperDeSaBourse(actions: ActionsDuNoyau, get: Get, heroId: st
 }
 
 /** Refus du verbe `suivreLePlanDuHeros` au membre `membreId` : membre inconnu, en combat, ou sous une fenêtre qui tient la
- *  main (`surfaceTientLaMain`, l'étal ouvert compris, son panier intact) ; `null` : il suit son plan. Verdict UNIQUE du
+ *  main (`surfaceTientLaMain`, l'étal ouvert compris, son panier intact), hors l'écran du lieu ; `null` : il suit son plan. Verdict UNIQUE du
  *  verbe et de son offre (`planEnVue`). PUR. MyEdO/game#5214 */
 export function refusDeSuivreLePlan(s: Jeu, membreId: string): RaisonDuRefus | null {
   if (!membreParId(s, membreId)) return { motif: 'horsDesPlaces' };
   if (s.battle) return { motif: 'planEnCombat' };
-  return surfaceTientLaMain(s) ? { motif: 'mainTenue' } : null;
+  return surfaceTientLaMain(s, 'ecranDuLieu') ? { motif: 'mainTenue' } : null;
 }
 
 type SuiteDuPlan = Extract<Cloture, { verbe: 'suivreLePlan' }>;

@@ -32,7 +32,9 @@ import { applyOps } from '../../engine/ops';
 import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/formules';
 import { durationFromCtx, type OpsCtx, type ReconstitutionTiree } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { applySummon } from '../summonFlow';
+import { sceneDuLieu } from '../magieDuLieu';
+import { blocDuCamp } from '../blocs';
+import { applySummon, campDeLInvoque } from '../summonFlow';
 import { casterTalents, domaineDeLaFamille, domaineDuLancement } from '../../engine/grimoire';
 import { effectiveChar } from '../../engine/characteristics';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -73,7 +75,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
-import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
+import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
 import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
@@ -637,7 +639,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
-    + (occupant ? menace(surLOccupant.etats, [occupant]) * (effectivelyHostile(c, occupant) ? 1 : -FRIENDLY_FIRE_AVERSION) : 0)
+    + (occupant ? menace(surLOccupant.etats, [occupant]) * poidsDuMal(c, occupant) : 0)
     + (op.depuisLeLanceur ? Math.max(0, ...auContact.map((o) => bestAttackEV(c, o, cat))) : 0)
     - (surLesEngages?.arrivee ? 0 : auContact.reduce((n, o) => n + bestAttackEV(o, c, cat), 0));
 }
@@ -674,26 +676,35 @@ function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
  *  (`BattleState.reconstitutions`), délai, nombre et Blessures tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
  *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
- *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 ; SWC 06 l.85 */
+ *  scène. Hors combat, ce qui naît d'un membre du groupe vient à la case du groupe dans la scène où il se trouve, ou en route à la première
+ *  scène où le groupe se tient. Tout autre défunt sans case ne programme rien.
+ *  Middenheim 04 p.115 ; SWC 06 l.85 ; LRCC 65 l.84 */
 function programmerLaReconstitution(
   get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance, nombre, blessures }: ReconstitutionTiree, source: EffectSource | undefined,
 ): EntreeDuJournal[] {
-  if (!actor.pos || actor.ameBannie || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
+  const s = get();
+  const soi = op.creature.id === SELF_REF;
+  const duGroupe = !soi && !actor.pos && !s.battle && s.party.some((h) => h.id === actor.id);
+  const enRoute = duGroupe && !sceneDuLieu(s);
+  const pos = actor.pos ?? (duGroupe && !enRoute ? s.partyPos : undefined);
+  if ((!pos && !enRoute) || actor.ameBannie || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
   // LDB 76 l.11 ; #1882
-  const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
+  const porteur = soi ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
-    sceneId: garanti(get().scene, actor.id, 'scène du défunt').id,
-    caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }) },
+    ...(enRoute ? {} : { sceneId: garanti(s.scene, actor.id, 'scène du défunt').id }),
+    caster: { id: actor.id, label: actor.label, camp: actor.camp, ...(pos ? { pos: { ...pos } } : {}) },
+    summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }), ...(soi ? {} : { naissance: true as const }) },
     ...(source ? { source } : {}),
   };
   const { battle, gameTime } = get();
   const programmee = (delai: number): ScheduledEffect => ({ executeAt: Math.max(gameTime + delai, actor.corpsPerdu?.jusqua ?? 0), cancelFlag: op.cancelFlag, respawn });
   if ('jours' in echeance) set((s: Jeu) => avecLaMinuterie(s, programmee(echeance.jours * MINUTES_PER_DAY), porteurDuFlow(s, actor.id)?.compagnie));
   else if (battle) battle.reconstitutions = [...(battle.reconstitutions ?? []), programmee(echeance.rounds * TIME_COST.combatRound)];
-  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
-  return [{ sorte: 'differe', echeance, fait, nom: nomDe(actor) }];
+  const surLeChamp = 'jours' in echeance && echeance.jours === 0;
+  if (surLeChamp && !enRoute) return [];
+  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : blocDuCamp(battle ?? {}, campDeLInvoque(battle, actor, op.camp)), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
+  return [{ sorte: 'differe', echeance: surLeChamp ? 'prochaineScene' : echeance, fait, nom: soi ? nomDe(actor) : refLabel('creatures', op.creature, undefined, get().catalogue) }];
 }
 
 /** Le Type de Souffle du Sort et sa ligne de Dégâts : le Type fixé du Sort, sinon celui que donne le Domaine où `caster` le lance,

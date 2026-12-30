@@ -19,7 +19,7 @@ let banc: Banc;
 const g = () => banc.getState();
 const bataille = () => g().battle!;
 const survenir = (count: number, surpris = false): Extract<Effect, { type: 'ops' }> => ({ type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris, bande: [{ id: 'mutant', count }] }] });
-const ennemis = () => bataille().combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+const ennemis = () => bataille().combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
 
 /** La scène du banc sans ses mutants : la bande y entre par `loin` ou par `pres`, le groupe en (6,10). */
 function scene(attendue: Partial<EncounterDef> = {}): Scene {
@@ -47,7 +47,7 @@ describe('une bande survient dans la scène explorée', () => {
     const avant = g().scene!.encounters.map((e) => e.id);
     jouer(2);
     expect(ennemis()).toHaveLength(2);
-    for (const c of bataille().combatants) if (c.kind === 'ennemi') expect(chebyshev(c.pos!, { x: 9, y: 9 })).toBeLessThanOrEqual(2);
+    for (const c of bataille().combatants) if (c.camp === 'ennemis') expect(chebyshev(c.pos!, { x: 9, y: 9 })).toBeLessThanOrEqual(2);
     expect(bataille().onVictory).toEqual(onVictory);
     expect(g().scene!.encounters.map((e) => e.id).slice(0, avant.length), 'celles de la scène restent').toEqual(avant);
   });

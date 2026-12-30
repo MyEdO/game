@@ -38,8 +38,8 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
       { regles: {}, ...(coeur === '5e' ? { coeur } : {}) },
     );
     const banc = ouvrirLeBanc({ desFixes: true, cadence: 'manuel', catalogue: cat });
-    const cible = blesseDeTest(12, { id: 'c', kind: 'heros', traits: [{ id: 'farouche-de-test' }], pos: { x: 2, y: 1 } });
-    const attaquant = combattantDeTest({ id: 'a', kind: 'ennemi', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 } });
+    const cible = blesseDeTest(12, { id: 'c', camp: 'groupe', traits: [{ id: 'farouche-de-test' }], pos: { x: 2, y: 1 } });
+    const attaquant = combattantDeTest({ id: 'a', camp: 'ennemis', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 } });
     banc.setState({ scene: emptyScene('duel'), party: [cible], mode: 'battle', battle: {
       combatants: [attaquant, cible], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

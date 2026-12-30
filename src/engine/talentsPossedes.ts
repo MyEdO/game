@@ -18,17 +18,20 @@ import {
   passifsRecus,
   acquisSuspendus,
 } from './suspension';
+import { groupMatch } from './groups';
+import { crewedTeamIndice, resolveQualities } from './qualities/dispatch';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TestVise } from '../data/schemas/grammaire/mecanique/tests';
 import type { Condition } from './flowCore';
-import type { MenaceId } from './menace';
-import { contexteTenu, DIFFICULTY_LADDER } from './tests';
+import type { TestDesigne } from './skills';
+import { contexteTenu, DIFFICULTY_LADDER, type JetDeTest } from './tests';
 import type {
   ActiveEffect,
   CharKey,
   Combatant,
-  ContexteDeTest,
+  CirconstanceDuTest,
   Difficulty,
+  HitLocation,
   LigneDeDR,
   TalentInstance,
   ItemInstance,
@@ -37,7 +40,12 @@ import type {
 } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
-export type SujetDeLaLigneTests = SujetDuJet & { value?: number; contexte?: ContexteDeTest; menace?: MenaceId };
+export type SujetDeLaLigneTests = SujetDuJet & { value?: number }
+  & Pick<JetDeTest, 'contexte' | 'menace' | 'sense' | 'vsGroups' | 'vsStatus' | 'psychGroups' | 'competenceAdverse' | 'etat' | 'enDefense' | 'autrePartie' | 'arme' | 'etendu'> & { visee?: HitLocation };
+
+/** Le Test que la ligne « Tests » d'un Talent juge dans le jet `jet`. LDB 10 l.19 */
+export const sujetDuJet = ({ teste, attaque, contexte, menace, sense, vsGroups, vsStatus, psychGroups, competenceAdverse, etat, enDefense, autrePartie, arme, etendu }: Omit<JetDeTest, 'porteur' | 'teste'> & { teste: TestDesigne }): SujetDeLaLigneTests =>
+  ({ ...teste, contexte, menace, sense, vsGroups, vsStatus, psychGroups, competenceAdverse, etat, enDefense, arme, etendu, autrePartie: attaque?.contre ?? autrePartie, visee: attaque?.visee });
 
 /** Le Maxi numérique ou par spécialisation de chaque Talent qui en a un, par id ; un Maxi lu d'un Bonus ou d'un Domaine
  *  borne l'achat (`refusDeLaPrise`). CRB 021 l.5, l.13 */
@@ -199,7 +207,7 @@ export function niveauDuTalent(c: Combatant, id: string, cat: Catalogue): number
 }
 
 /** Le juge des Conditions `when` d'une ligne « Tests », pour le porteur du Talent. */
-export type JugeDesConditions = (cond: Condition, porteur: Combatant) => boolean;
+export type JugeDesConditions = (cond: Condition, porteur: Combatant, q: SujetDeLaLigneTests) => boolean;
 
 /** Le Test visé `m` couvre-t-il le Test joué `q` ? `voulue` : la spécialisation demandée, celle que `m` nomme par défaut.
  *  CRB 021 l.105, l.366, l.612 */
@@ -214,6 +222,19 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, cat: Catalogue, 
   return !m.contexte || contexteTenu(m.contexte, q, cat);
 }
 
+/** Le Test `q` de `c` se fait-il dans la circonstance `k` ? LDB 10 l.28, l.76, l.166, l.222, l.479, l.905 ; LDB 11 l.99 */
+const circonstanceTenue: Record<CirconstanceDuTest, (c: Combatant, q: SujetDeLaLigneTests, cat: Catalogue) => boolean> = {
+  defense: (_c, q) => !!q.enDefense,
+  charge: (c, q) => !!c.chargedThisTurn || !!q.arme?.enCharge,
+  auContact: (c, q) => !!c.contactWith?.some((id) => id === q.autrePartie),
+  attaqueSupplementaire: (_c, q) => q.arme?.horsDeLAction === 'attaqueSupplementaire',
+  tirRapide: (_c, q) => q.arme?.horsDeLAction === 'tirRapide',
+  viseLaTete: (_c, q) => q.visee === 'tete',
+  armeDEquipe: (_c, q, cat) => !!q.arme && (!!q.arme.servieEnEquipe || crewedTeamIndice(q.arme, cat) > 0),
+  enSelle: (c) => c.mountId !== undefined,
+  testEtendu: (_c, q) => !!q.etendu,
+};
+
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
  *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
@@ -226,8 +247,14 @@ export function matchApplies(
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
   if (m.siAugmentee && !c.skills.some((s) => s.advances > 0 && q.skill !== undefined && refCouvre(q.skill, s))) return false;
+  if (m.sensDeLInstance && (q.sense === undefined || t.spec !== q.sense)) return false;
+  if (m.groupeDeLInstance && !(t.spec !== undefined && groupMatch(t.spec, [...(q.vsGroups ?? []), ...(q.psychGroups ?? [])], cat))) return false;
+  if (m.contre && m.contre.id !== q.competenceAdverse) return false;
+  if (m.etat && m.etat.id !== q.etat) return false;
+  if (m.arme && !(q.arme && (!m.arme.objet || m.arme.objet.id === q.arme.trappingId) && (!m.arme.qualite || resolveQualities(q.arme, cat).some((r) => r.id === m.arme?.qualite?.id)))) return false;
+  if (m.circonstance && !circonstanceTenue[m.circonstance](c, q, cat)) return false;
   if (!viseLeTest(m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
-  return m.when ? whenHolds(m.when, c) : true;
+  return m.when ? whenHolds(m.when, c, q) : true;
 }
 
 /** Le DR qu'un Niveau de Talent donne au Test réussi que vise sa ligne « Tests ». LDB 10 l.19 ; CRB 021 l.5 */

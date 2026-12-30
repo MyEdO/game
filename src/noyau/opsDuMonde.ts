@@ -39,6 +39,7 @@ import {
   estOpDePiste,
   estOpDeLAlliePerdu,
   estOpDeLevee,
+  estOpDeJaugeDeCampagne,
   estOpDeRangeeDeTable,
   estOpDeRumeur,
   type NomDOpDuTrajet,
@@ -61,7 +62,7 @@ import {
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
-import { weatherRef } from '../engine/travelStages';
+import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectiveSize } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
@@ -150,6 +151,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
+import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import {
   crediterLesPx,
@@ -238,7 +240,7 @@ const beteEnFuite = (s: Jeu, porteurId: string | undefined): (Possession & { nat
  *  jour (`rangeeDeRencontreDuJour`). EDOC 08 l.233 ; Lustria 83 l.56 */
 const causeDeLaFuite = (s: Jeu & CatalogueDeLaPartie, o: Extract<GameOp, { op: 'montureEnFuite' }>, porteurId: string | undefined): CodexTarget =>
   (o.auTrait
-    ? weatherRef(garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
+    ? refDuDegre('temps', garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
     : garanti(rangeeDeRencontreDuJour(s), o.op, 'rangée de Rencontre du jour'));
 
 /** Écrit la bête en fuite `montureEnFuite` du trajet des voyageurs du héros `heroId`, ou l'efface. */
@@ -499,6 +501,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
+  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
   if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));

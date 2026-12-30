@@ -37,6 +37,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { fixtureText } from '../i18n/fixtureText';
 
 const SORT = sortDeTest('sort-dissipe-par-resistance', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -61,7 +62,7 @@ const courante = (banc: Banc): CascadeStep => { const p = banc.getState().pendin
 function auCombat(combatants: Combatant[], banc = ouvrirLeBanc(), scene = testScene()): Banc {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   return banc;
@@ -69,8 +70,8 @@ function auCombat(combatants: Combatant[], banc = ouvrirLeBanc(), scene = testSc
 
 describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-225, l.361)', () => {
   const nain = (runes: string[], talents = [RESISTANCE], reste: Partial<Combatant> = {}): Combatant =>
-    combattantDeTest({ id: 'nain', kind: 'heros', pos: { x: 0, y: 0 }, groups: ['nain'], characteristics: { 'force-mentale': 40, endurance: 30 }, talents, items: [grave('amulette', ...runes)], ...reste });
-  const chamane = (): Combatant => combattantDeTest({ id: 'chamane', kind: 'ennemi', pos: { x: 3, y: 0 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] });
+    combattantDeTest({ id: 'nain', camp: 'groupe', pos: { x: 0, y: 0 }, groups: ['nain'], characteristics: { 'force-mentale': 40, endurance: 30 }, talents, items: [grave('amulette', ...runes)], ...reste });
+  const chamane = (): Combatant => combattantDeTest({ id: 'chamane', camp: 'ennemis', pos: { x: 3, y: 0 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] });
 
   /** Le chamane a incanté sur le nain, son Test figé au DR `sl`, ou jeté au dé `de` ; qui peut contrer déclare. */
   function contrer(h: Combatant, sl: number, banc = ouvrirLeBanc(), allies: Combatant[] = [], de?: number): Banc {
@@ -148,7 +149,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
   });
 
   /** Le nain allié `n` d'un porteur d'une relique gravée des `runes`, hors de toute rune propre. */
-  const porteur = (...runes: string[]): Combatant => combattantDeTest({ id: 'porteur', kind: 'heros', pos: { x: 1, y: 0 }, groups: ['nain'], items: [grave('relique', ...runes)] });
+  const porteur = (...runes: string[]): Combatant => combattantDeTest({ id: 'porteur', camp: 'groupe', pos: { x: 1, y: 0 }, groups: ['nain'], items: [grave('relique', ...runes)] });
 
   it('Sanctuaire : +10 par rune au Test de dissipation de l’allié nain de l’aura (DPG 34 l.319)', () => {
     const cible = (...runes: string[]) => declarer(contrer(nain([]), 1, undefined, [porteur(...runes)]), 'solo', 50).target;
@@ -172,7 +173,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
       expect(options(incante([EQUILIBRE]))).toEqual(['solo', 'inverser', 'soutenu', 'passer']);
       expect(jouer(incante([EQUILIBRE]), 'solo')).toMatchObject({ sien: 73, adverse: inverse });
       expect(jouer(incante([EQUILIBRE]), 'inverser')).toEqual({ sien: 37, adverse: naturel, dr: attendu.sl });
-      const tiers = combattantDeTest({ id: 'tiers', kind: 'heros', pos: { x: 1, y: 0 }, items: [grave('amulette', EQUILIBRE)] });
+      const tiers = combattantDeTest({ id: 'tiers', camp: 'groupe', pos: { x: 1, y: 0 }, items: [grave('amulette', EQUILIBRE)] });
       expect(jouer(incante([EQUILIBRE], tiers), 'inverser'), 'un tiers l’impose encore').toMatchObject({ sien: 37, adverse: inverse });
     });
   });
@@ -181,7 +182,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
   const effetDuSort = (casterId: string) => [{ label: SORT.label, bonus: 0, duration: { scale: 'rounds', left: 5 }, spell: { spellId: SORT.id, ni: 0, casterId, label: SORT.label } }] as Combatant['activeEffects'];
   /** Un Sort persistant du chamane sur un allié lointain, que le nain `h` entreprend de dissiper. */
   function persistant(h: Combatant, ...allies: Combatant[]): Banc {
-    const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
+    const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
     const banc = auCombat([h, { ...chamane(), pos: { x: 31, y: 0 } }, allie, ...allies], undefined, emptyScene('plaine', 40, 4));
     banc.actions.dissiperLeSort('nain', SORT.id, 'chamane');
     return banc;
@@ -209,7 +210,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
   });
 
   it('hors combat aussi, le lanceur du groupe est privé du Sort persistant dissipé (DPG 34 l.225, l.361)', () => {
-    const mage = combattantDeTest({ id: 'mage', kind: 'heros', activeEffects: effetDuSort('mage') });
+    const mage = combattantDeTest({ id: 'mage', camp: 'groupe', activeEffects: effetDuSort('mage') });
     const banc = ouvrirLeBanc();
     banc.setState({ battle: null, scene: emptyScene('plaine', 10, 4), partyPos: { x: 1, y: 1 }, party: [nain([DEVORATION]), mage, porteur(VALAYA)], pendingCascade: null });
     banc.actions.dissiperLeSort('nain', SORT.id, 'mage');
@@ -240,7 +241,7 @@ describe('dissiper par la Résistance à la Magie (DPG 21 l.139 ; DPG 34 l.219-2
 
   it('Valaya : le porteur contre au-delà de sa portée, et dissipe un Sort persistant', () => {
     const jouer = (runes: string[]) => {
-      const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
+      const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 30, y: 0 }, activeEffects: effetDuSort('chamane') });
       const h = nain(runes);
       const banc = auCombat([h, { ...chamane(), pos: { x: 31, y: 0 } }, allie], undefined, emptyScene('plaine', 40, 4));
       const { battle, scene, catalogue } = banc.getState();
@@ -258,9 +259,9 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
   const piece = (...runes: string[]): { chef: Combatant; cible: Combatant; arme: Weapon; objet: ItemInstance } => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', catalogueDuBanc());
     const objet = { ...poste.item, qualities: [...poste.item.qualities, ...runes.map((id) => ({ id }))] };
-    const chef = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 0, y: 0 }, characteristics: { 'capacite-de-tir': 30 }, wounds: blessuresDeBase(20), mannedPoste: { ...poste, item: objet } });
+    const chef = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 0, y: 0 }, characteristics: { 'capacite-de-tir': 30 }, wounds: blessuresDeBase(20), mannedPoste: { ...poste, item: objet } });
     recomputeLoadout(chef);
-    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 0 }, wounds: blessuresDeBase(200) });
+    const cible = combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 4, y: 0 }, wounds: blessuresDeBase(200) });
     return { chef, cible, arme: chef.weapons.find((w) => w.uid === 'poste')!, objet };
   };
 
@@ -268,7 +269,7 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
     const { chef, cible } = piece(EMBROCHEMENT);
     const ouvrir = (): Banc => {
       const banc = auCombat([chef, cible]);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: null, result: null }, 'Attaque', 'action/attaquer' as never);
+      openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer' as never);
       return banc;
     };
     const banc = ouvrir();
@@ -302,9 +303,9 @@ describe('runes d’ingénierie à usage compté (DPG 34 l.383, l.437)', () => {
 
 describe('Épouvante : une fois par jour (LSS 09 l.59)', () => {
   it('-10 aux Tests des ennemis à deux fois l’Endurance, ni aux alliés, ni à qui est immunisé à la Psychologie', () => {
-    const a = (id: string, kind: Combatant['kind'], x: number, reste: Partial<Combatant> = {}) => combattantDeTest({ id, kind, pos: { x, y: 0 }, characteristics: { endurance: 5 }, ...reste });
-    const h = a('h', 'heros', 0, { items: [grave('amulette', EPOUVANTE)] });
-    const banc = auCombat([h, a('allie', 'heros', 1), a('pres', 'ennemi', 5), a('loin', 'ennemi', 6), a('immunise', 'ennemi', 3, { psychImmune: true })], undefined, emptyScene('plaine', 12, 4));
+    const a = (id: string, camp: Combatant['camp'], x: number, reste: Partial<Combatant> = {}) => combattantDeTest({ id, camp, pos: { x, y: 0 }, characteristics: { endurance: 5 }, ...reste });
+    const h = a('h', 'groupe', 0, { items: [grave('amulette', EPOUVANTE)] });
+    const banc = auCombat([h, a('allie', 'groupe', 1), a('pres', 'ennemis', 5), a('loin', 'ennemis', 6), a('immunise', 'ennemis', 3, { psychImmune: true })], undefined, emptyScene('plaine', 12, 4));
     const malus = () => ['allie', 'pres', 'loin', 'immunise'].map((id) => testValue(enJeu(banc, id), { characteristic: 'endurance' }, undefined, banc.getState().catalogue) - 5);
     utiliserLObjetPorte(banc.getState, banc.setState, enJeu(banc, 'h'), enJeu(banc, 'h').items![0]);
     expect(malus(), 'le combat n’use pas la rune').toEqual([0, 0, 0, 0]);

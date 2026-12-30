@@ -29,9 +29,10 @@ import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
 import { evenementDeRoundSchema } from '../grammaire/evenementDeRound';
-import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
-import { amateurSchema, dir8Schema, enumNomme, equipeSchema, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
+import { arriveeSchema, campDeRencontreSchema, tenirLesZonesSchema } from '../grammaire/objectif';
+import { amateurSchema, campSchema, dir8Schema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
 import { charKeySchema } from '../grammaire/valeurs/profil';
+import { cielEcritSchema } from '../grammaire/valeurs/meteo';
 import { deckCoverSchema } from '../grammaire/valeurs/combat';
 import { entityAppearanceSchema } from '../grammaire/valeurs/apparence';
 import {
@@ -40,10 +41,10 @@ import {
   majorationDAchatSchema,
   tauxDeRachatSchema,
 } from '../defs/commerce/merchants';
-import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
+import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
-import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
-import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema, refuserLesDes } from '../grammaire/mecanique/valeursDOp';
+import { conditionSchema, conditionSurLaVue, ZONES_DE_LA_SCENE } from '../grammaire/mecanique/conditions';
 import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
   dotationDeTexteSchema,
@@ -226,13 +227,14 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   qualitesMinimales: qualitesMinimalesSchema.optional(),
   tarifs: tarifsSchema.optional(),
   exclus: exclusSchema.optional(),
+  acheteur: acheteurSchema.optional(),
   restockDays: joursDeReassortSchema.optional(),
   licencesDeGuilde: licencesDeGuildeSchema.optional(),
   guild: z.boolean().optional(),
   marketMode: marketModeSchema.optional(),
   tenirComptes: z.boolean().optional(),
   portee: porteeDeCotisationSchema.optional(),
-}), { merchantArchetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, qualitesMinimales: { label: "qualités minimales", hint: "Remplace celles de l’archétype" }, tarifs: { label: "tarifs propres", hint: "Remplace ceux de l’archétype" }, exclus: { label: "objets exclus", hint: "Remplace ceux de l’archétype", texte: { regime: "technique" } }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
+}), { merchantArchetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, qualitesMinimales: { label: "qualités minimales", hint: "Remplace celles de l’archétype" }, tarifs: { label: "tarifs propres", hint: "Remplace ceux de l’archétype" }, exclus: { label: "objets exclus", hint: "Remplace ceux de l’archétype", texte: { regime: "technique" } }, acheteur: { label: "ce qu’il recherche", hint: "Remplace ce que recherche l’archétype" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
 
 /** L'inventaire d'auteur d'un personnage : chaque objet par son id (`objetDAuteurSchema` ; une arme se tient par les
  *  sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */
@@ -337,9 +339,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
       gabarits: listeSansCle(z.array(gabaritAppliqueSchema)).optional(),
       /** Ses emplacements rapides au début du combat (`Combatant.barre`). MyEdO/game#7796 */
       barre: barreSchema.optional(),
-      /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. */
+      /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand un effet la déplace (`moveEntity`). */
       hiddenUntilCombat: z.boolean().optional(),
-    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat" } })
+    }), { optionals: { label: "options" }, spells: { label: "sorts" , texte: { regime: "technique"} }, randomChars: { label: "caractéristiques aléatoires" }, graineDuTirage: { label: "graine du tirage" }, skills: { label: "Compétences" }, talents: { label: "Talents" }, charAdvances: { label: "Augmentations de Caractéristiques" }, gabarits: { label: "gabarits de créature" }, barre: { label: "raccourcis de combat" }, hiddenUntilCombat: { label: "caché jusqu’au combat ou à son entrée en scène" } })
     .optional(),
   couvre: couvreSchema.optional(),
 }), { ...META_DE_PLACE, label: { label: "libellé" , texte: { regime: "designation"} }, statblock: { label: "profil" }, presetId: { label: "profil précomposé" , texte: { regime: "technique"} }, crewIds: { label: "membres d’équipage" , texte: { regime: "technique"} }, postes: { label: "postes" }, upgrades: { label: "améliorations" }, dialogueId: { label: "dialogue" , texte: { regime: "technique"} }, amateur: { label: "amateur des arts", hint: "arbitrage maison (ACE 12 l.60-62) : contrepartie d’un Test de Sociabilité, lue par les jetons de Mécénat" }, appearance: { label: "apparence" }, anim: { label: "animation" , texte: { regime: "technique"} }, inventaire: { label: "inventaire" , texte: { regime: "technique"} }, objetsLibres: { label: "objets hors catalogue" }, carrieres: { label: "carrières", texte: { regime: "technique" } }, talentsDeCarriere: { label: "Talents de carrière", texte: { regime: "technique" } }, competencesDeCarriere: { label: "Compétences de carrière", texte: { regime: "technique" } }, dotationsDeCarriere: { label: "dotations de carrière", texte: { regime: "technique" } }, tirage: { label: "tirage du générateur" }, individu: { label: "identité des tirages" , texte: { regime: "technique"} }, light: { label: "lumière" }, merchant: { label: "marchand" }, etablissement: { label: "établissement tenu", texte: { regime: "technique"} }, tavernGame: { label: "jeu de taverne" }, usable: { label: "utilisable" }, combat: { label: "rôle au combat" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
@@ -769,18 +771,23 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
 export const encounterMemberSchema = nommerChamps(z.strictObject({
   /** La `SceneEntity` enrôlée. */
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
-  /** Camp au spawn : 'allie' pose un combattant du côté des héros (ex. monture prêtée). Défaut 'ennemi'. */
-  side: equipeSchema.optional(),
+  /** Camp où il se bat ; absent : `ennemis`. MyEdO/game#5210 */
+  camp: campSchema.optional(),
   /** Coque qui représente le navire de campagne dans cette rencontre. */
   navireDeCampagne: z.boolean().optional(),
-  /** PNJ allié piloté par l'IA (`Combatant.aiControlled`) : un allié qui AGIT SEUL (défenseur de siège,
-   *  équipage d'une pièce…) au lieu d'être contrôlé par le joueur. Sans effet sur un membre 'enemy'. */
+  /** PNJ du groupe piloté par l'IA (`Combatant.aiControlled`) : un allié qui AGIT SEUL (défenseur de siège,
+   *  équipage d'une pièce…) au lieu d'être contrôlé par le joueur. Sans effet sur un membre d'un autre camp. */
   ai: z.boolean().optional(),
   /** Combat monté (`LDB 14`) : cet acteur est une MONTURE rideable (peut être enfourché). */
   mount: z.boolean().optional(),
   /** La monture chevauchée au spawn (pré-monté), parmi les montures de la rencontre. */
   ridesEntityId: ref(MONTURES_DE_LA_RENCONTRE).optional(),
-}), { entityId: { label: "entité" , texte: { regime: "technique"} }, side: { label: "côté"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} } });
+  /** Ce que le membre subit à l'ouverture de la rencontre (`applyOps`) : ses Blessures déjà perdues, ses États. EDO 02 l.27, l.83, l.239-261 */
+  ops: executeesDe().optional(),
+}).superRefine((m, ctx) => {
+  refuserLesDes(m.ops, ctx, 'ops');
+  for (const n of lecturesDuDR(m.ops)) ctx.addIssue({ code: 'custom', path: ['ops'], message: `participant « ${m.entityId.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
+}), { entityId: { label: "entité" , texte: { regime: "technique"} }, camp: { label: "camp"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} }, ops: { label: "à l’ouverture" } });
 
 /** `EncounterDef` — les circonstances d'Avantage initial (`AA 11 l.53-65`) et la fin de combat. */
 export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
@@ -801,6 +808,10 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  font un Test opposé de Perception vs la meilleure Discrétion des embusqueurs ; les vaincus gagnent
    *  l'État `Surpris`. Absent = personne n'est surpris. */
   surprise: campSchema.optional(),
+  /** Le camp embusqueur ; absent, l'adversaire du camp surpris, à deux camps. LDB 13 l.51, l.67 ; MyEdO/game#5210 */
+  embuscade: campSchema.optional(),
+  /** Ce qu'un camp a en propre dans cette rencontre. MyEdO/game#5210 */
+  camps: listeCle(campDeRencontreSchema, { nom: 'camp', de: (c) => c.camp }).optional(),
   /** Avantage initial — Manœuvrabilité (`AA 11 l.53-65`) : le camp indiqué possède un avantage de
    *  mouvement au début du combat (monté, terrain arboricole/aérien favorable…) → +2 à sa réserve
    *  d'Avantage en mode « Avantage de groupe » (`startAdvantagePools`). Absent = pas de circonstance. */
@@ -832,7 +843,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  (`structureImmune`), ni le ciblage JOUEUR. HOMONYMES sans rapport : `siegesRequis` (sièges de
    *  coop, `noyau/netOwnership.ts`), le décor `siege` (fauteuil), l'Atout d'arme `siege`
    *  (`ADE II 08 l.292`). MyEdO/game#7566 */
-  siege: z.enum(['groupe', 'ennemis']).optional(),
+  siege: campSchema.optional(),
   couvre: couvreSchema.optional(),
   /** LDB 75 l.7 ; MyEdO/game#5222 */
   dangereuse: z.literal(true).optional(),
@@ -848,7 +859,11 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   grappins: z.array(grappinsDeRencontreSchema).optional(),
   /** MSRC 14 l.163-165 */
   deroute: moraleDeRencontreSchema.optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}).superRefine((r, ctx) => {
+  const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis');
+  if (r.surprise && !r.embuscade && tiers) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'à plus de deux camps, le camp embusqueur se nomme' });
+  if (r.embuscade && r.embuscade === r.surprise) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'un camp ne se surprend pas lui-même' });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 
@@ -953,10 +968,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
   milieux: refs('milieu', { min: 1 }).optional(),
   provenanceDesMilieux: provenanceDeValeurSchema.optional(),
-  /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
-  weather: ref('weatherCondition').optional(),
-  /** Sa visibilité (MDG 13 l.226-242), absente = non spécifiée ; lue par `meteoDuLieu`. */
-  visibilite: ref('visibilite').optional(),
+  /** Le ciel qu'il y fait, les axes qu'il ne dit pas non spécifiés ; lu par `meteoDuLieu`. EDOC 08 l.52-59 ; MDG 13 l.162-170 */
+  meteo: cielEcritSchema.optional(),
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite: integriteDuLieuSchema.optional(),
   /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
@@ -1118,7 +1131,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groupes: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, meteo: { label: "météo" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groupes: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

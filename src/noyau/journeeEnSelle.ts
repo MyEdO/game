@@ -28,10 +28,10 @@ import { RESISTANCE_DE_LA_BETE } from '../engine/vehicle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { TableStepDef } from './cascade';
+import { pushStep, type TableStepDef } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
 import { routeTriggeredTest } from './combat/triggeredTest';
-import { drainPendingLog } from './effets/journal';
+import { drainPendingLog, revealPurpose } from './effets/journal';
 import { ouvrirChute } from './effets/ops';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
@@ -92,7 +92,7 @@ function heureDeTrop(get: Get, set: Set, uid: string, heures: number): Suite {
   pousseSi(insert, monoStep({
     id: `en-selle-${uid}-${heures}`, kind: 'rythmeEnSelle', icon: 'voyage/en-selle',
     label: stepDetail(t('step.auDelaDeLEndurance'), dataLabel(possessionLabel(possessionDeLaBete(get, uid), get().catalogue))),
-    actor: bete, difficulty: 'intermediaire', ligne: { test: RESISTANCE_DE_LA_BETE, temps: meteoDuLieu(get()).subi },
+    actor: bete, difficulty: 'intermediaire', ligne: { test: RESISTANCE_DE_LA_BETE, ciel: meteoDuLieu(get()).subi },
     stake: stakeRef('voyage', 'route-monture-poussee', undefined, get().catalogue),
     meta: { beteLiee: uid, hours: heures - 1 },
   }, get().catalogue));
@@ -112,7 +112,7 @@ function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
     id: `en-selle-${uid}-effondree`, kind: 'rythmeEnSelleEpuisement', icon: 'voyage/en-selle',
     label: stepDetail(t('step.effondrementDeLaMonture'), dataLabel(possessionLabel(possession, cat))),
     actor: bete, difficulty: 'intermediaire',
-    ligne: { test: RESISTANCE_DE_LA_BETE, valeur: skillBaseValue(bete, RESISTANCE_DE_LA_BETE, cat), valeurEtrangere: true, temps: meteoDuLieu(get()).subi },
+    ligne: { test: RESISTANCE_DE_LA_BETE, valeur: skillBaseValue(bete, RESISTANCE_DE_LA_BETE, cat), valeurEtrangere: true, ciel: meteoDuLieu(get()).subi },
     stake: stakeRef('voyage', 'route-monture-effondree', undefined, cat),
     meta: { beteLiee: uid },
   }, cat));
@@ -218,7 +218,7 @@ export const TABLES = {
       pousseSi(insert, monoStep({
         id: `${step.id}-chute`, kind: 'rythmeEnSelleChute', icon: 'voyage/en-selle', label: t('step.resterEnSelle'),
         actor: cavalier, difficulty,
-        ligne: { test, temps: meteoDuLieu(get()).subi, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test) }) },
+        ligne: { test, ciel: meteoDuLieu(get()).subi, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test) }) },
         stake: stakeRef('voyage', 'route-chute-de-selle', undefined, cat),
         meta: { beteLiee: uid, hours, chuteMetres: suites.riderTest.fallM },
       }, cat));
@@ -232,7 +232,11 @@ export const TABLES = {
         ouvrirChute(get, set, cavalier, Number(garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute')));
         risquerLEtrier(get, set, cavalier, laBete(get, uid), { reussi: step.result.success, sl: step.result.sl }, get().travelPlan?.allure === 'pas');
       }
-      return suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      const suite = suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      if (step.result.success) return suite;
+      // L'heure suivante attend, après la chute et l'étrier qui viennent de se pousser. EDOC 07 l.167, l.180
+      suite.insert.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
+      return { ...suite, insert: [] };
     },
     /** EDOC 07 l.159 */
     rythmeEnSelleBete: (get, set, step) => {

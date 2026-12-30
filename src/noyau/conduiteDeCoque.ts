@@ -15,7 +15,7 @@ import { defenseDuVehicule, isVehicle, metresParPoint, seDeplace, voieEnVigueur 
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../engine/flowCore';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
 import { buildWeapon } from '../engine/items/arme';
-import { hullNavalTraits } from '../engine/navalTraits';
+import { ficheDeLaCoque, hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { mouvementDeLAttelage } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
@@ -24,7 +24,7 @@ import { etatDeLaJauge, jaugeDuCatalogue } from '../engine/jauges';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { rangeesDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { campOf } from '../engine/relations';
-import { isInanimate } from '../engine/structures';
+import { isInanimate, structureFaceCells } from '../engine/structures';
 import { estJete, hydrateTR, issueAgregee, type TestResult } from '../engine/tests';
 import type { Combatant, Weapon } from '../engine/types';
 import { armeSousLaConsequence } from '../engine/weaponDamage';
@@ -41,19 +41,21 @@ import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/mots/flux';
+import { collapseStructure } from './combat/critiqueDeStructure';
 import { runCombatFlow } from './combat/triggeredTest';
 import { comptePorteursDeSuite, jouerLesClotures } from './effets/suites';
 import { enfilerAuJournal } from './effets/journal';
 import { payerDeLaReserve } from './effets/ops';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
+import { removeEntities } from './combatPlacement';
 import { piloteQuiSOppose } from './airVoyageFlow';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { auContact, footprintN, footprintTiles } from './monde/footprint';
+import { auContact, entiteFootTiles, footprintN, footprintTiles } from './monde/footprint';
 import { tileKey, type Pt } from './monde/path';
-import type { Scene } from './monde/scene';
+import { sansLesEntites, setStructureDown, type Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import {
   bordDe,
@@ -134,7 +136,7 @@ export const prixDeLAllure = (coque: Combatant, cat: Catalogue) =>
     (effects ?? []).flatMap(({ trigger, flow }) => (trigger === 'onAllureForcee' ? [{ etat: dataLabel(label), flow }] : [])));
 
 /** L'allure `quoi`, plus vive que le pas, dite avec son prix (`prixDeLAllure`). EDOC 07 l.280 */
-const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
+export const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
   prixDeLAllure(coque, cat).reduce((dit, { etat, flow }) => t('opt.conduite.forcee', { allure: dit, etat, effet: humanizeFlow(flow, [], cat) }), quoi);
 
 /** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 07 l.284 */
@@ -272,7 +274,7 @@ function finirLAvance(get: Get, set: Set, coque: Combatant, cible: Combatant | u
 /** Ce que la réserve de `coque` lui fait parcourir (`vehicles.json › marche`), ses points et la jauge qui les tient ; `undefined`
  *  pour un véhicule que sa réserve ne meut pas. EW 18 l.31-35 */
 export function marcheDe(coque: Combatant | undefined, cat: Catalogue) {
-  const fiche = entreeDe('vehicles', coque?.creatureId, cat);
+  const fiche = ficheDeLaCoque(coque, cat);
   if (!coque || !fiche?.marche || !fiche.reserve) return undefined;
   const { reserve } = fiche, jauge = jaugeDuCatalogue(reserve.id, cat);
   return { ...fiche.marche, reserve, jauge: dataLabel(jauge.label), points: Math.max(0, etatDeLaJauge(coque.jauges, jauge).score) };
@@ -295,38 +297,67 @@ const pasAdmis = (scene: Scene, coque: Combatant, { virage }: Marche, cat: Catal
   (['avant', 'arriere'] as const).flatMap((sens) => viragesAdmis(scene, coque.id, cat, virage * DIR8_ORDER.length / 360).map((n) => ({ sens, virage: n })));
 
 /** Où un tracé a mené un engin : sa case, son cap, les mètres payés qu'aucune case n'a pris, chaque déplacement et chaque virage
- *  joués, les ancres passées, ceux qu'il traverse dans l'ordre de sa route ; `arrete` : ce qui barre la route l'y retient. */
-interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas & { cases: number })[]; chemin: Pt[]; traverses: readonly Combatant[]; arrete: boolean }
+ *  joués, les ancres passées, ceux qu'il traverse et ce qu'il renverse dans l'ordre de sa route ; `arrete` : ce qui barre la route l'y retient. */
+interface Etape { pos: Pt; cap: Dir8; reste: number; cases: number; gestes: (Pas & { cases: number })[]; chemin: Pt[]; traverses: readonly Combatant[]; renverses: Renverses; arrete: boolean }
+interface Renverses { structures: readonly Combatant[]; decors: readonly string[] }
 
 /** Ceux de `combatants` que `coque`, qui éperonne (`vehicles.json › choc`), ne contourne ni n'écrase : un objet, un véhicule et
  *  qui est à bord d'un véhicule ; tous pour un engin sans choc. EW 18 l.37 */
 const quiArrete = (combatants: readonly Combatant[], coque: Combatant, cat: Catalogue): Combatant[] =>
   combatants.filter((c) => !entreeDe('vehicles', coque.creatureId, cat)?.choc || isInanimate(c) || !!vehiculeDeBord(combatants, c, cat));
 
-/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › terrainDifficile`) ? EW 18 l.35 */
-const terrainGenant = (scene: Scene, coque: Combatant, pos: Pt, cat: Catalogue): boolean =>
-  footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => !!terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat)?.terrainDifficile);
+/** Ce que `coque` renverse d'elle-même en allant de `de` à `vers` : les Structures de `combatants` (`marche.renverse`) dont l'arête sépare deux
+ *  cases qu'elle y tient, et les décors de `scene` (`marche.abat`) sur l'une d'elles. EW 18 l.35 */
+function renversesSurLaRoute(scene: Scene, combatants: readonly Combatant[], coque: Combatant, { renverse = [], abat = [] }: Marche, de: Pt, vers: Pt, cat: Catalogue): Renverses {
+  const tenues = new Set([de, vers].flatMap((p) => footprintTiles(p, footprintN(coque, cat))).map(({ x, y }) => tileKey(x, y))), z = coque.pos?.z ?? 0;
+  const tenue = ({ x, y }: Pt): boolean => tenues.has(tileKey(x, y));
+  return {
+    structures: combatants.filter((c) => c.structureEdge && renverse.some((id) => id === c.creatureId) && (c.structureEdge.z ?? 0) === z && structureFaceCells(c).every(tenue)),
+    decors: scene.entities.filter((e) => e.kind === 'prop' && abat.some((id) => id === e.decor?.id) && (e.z ?? 0) === z && entiteFootTiles(e, sceneMetresPerTile(scene), cat).some(tenue)).map((e) => e.id),
+  };
+}
+
+/** `coque` entrerait-elle, l'ancre en `pos`, sur un terrain qui gêne (`terrains.json › terrainDifficile`), hors ceux que sa marche foule (`foule`) ? EW 16 l.41 ; EW 18 l.35 */
+const terrainGenant = (scene: Scene, coque: Combatant, { foule }: Marche, pos: Pt, cat: Catalogue): boolean =>
+  footprintTiles(pos, footprintN(coque, cat)).some(({ x, y }) => {
+    const terrain = terrainEntree(terrainSousLeCorps(scene, { x, y, z: coque.pos?.z }, cat), cat);
+    return !!terrain?.terrainDifficile && !foule?.some((id) => id === terrain.id);
+  });
 
 /** `etape`, un pas plus loin : les mètres de son point s'ajoutent au reste et paient chaque case, au double sur un terrain qui
  *  gêne ; un mur, une coque ou un corps l'arrête (`laCoqueTient`), le pas non viré ; un engin qui éperonne passe sur un corps
- *  (`quiArrete`). EW 18 l.33-37 */
-function pasSuivant(scene: Scene, battle: BattleState, coque: Combatant, marche: Marche, etape: Etape, pas: Pas, cat: Catalogue): Etape {
+ *  (`quiArrete`) et abat ce qu'il renverse (`renversesSurLaRoute`). EW 18 l.33-37 */
+function pasSuivant(depart: Scene, battle: BattleState, coque: Combatant, marche: Marche, etape: Etape, pas: Pas, cat: Catalogue): Etape {
   if (etape.arrete) return etape;
   const { gx, gy } = DIR8_DELTA[pas.sens === 'avant' ? etape.cap : rotateDir8(etape.cap, 4)];
+  const percee = ({ structures, decors }: Renverses, s: Scene): Scene =>
+    structures.reduce((x, { structureEdge: e }) => (e ? setStructureDown(x, e.x, e.y, e.side, e.z ?? 0, true) : x), decors.length ? sansLesEntites(s, new Set(decors)) : s);
+  let scene = percee(etape.renverses, depart);
   const libre = scene.deplacement === 'libre', unite = libre ? 1 / Math.hypot(gx, gy) : 1;
   let { pos, reste } = etape, cases = 0, arrete = false;
   const chemin = [...etape.chemin], traverses = [...etape.traverses];
-  const arretent = quiArrete(battle.combatants, coque, cat);
+  let renverses = etape.renverses;
+  const debout = () => battle.combatants.filter((c) => !renverses.structures.includes(c));
+  let arretent = quiArrete(debout(), coque, cat);
   const heurte = (qui: Combatant[], vers: Pt): boolean => !laCoqueTient(scene, { combatants: qui }, coque, pos, vers, cat);
   for (reste += marche[pas.sens]; ;) {
     const vers = (n: number): Pt => ({ ...pos, x: pos.x + gx * unite * n, y: pos.y + gy * unite * n });
-    const prix = sceneMetresPerTile(scene) * (terrainGenant(scene, coque, vers(1), cat) ? 2 : 1);
+    const prix = sceneMetresPerTile(scene) * (terrainGenant(scene, coque, marche, vers(1), cat) ? 2 : 1);
     const part = libre ? Math.min(1, reste / prix) : Math.floor(Math.min(1, reste / prix));
     if (part < 1e-9) break;
     arrete = heurte(arretent, vers(part));
+    const abattus = arrete ? renversesSurLaRoute(scene, arretent, coque, marche, pos, vers(part), cat) : undefined;
+    if (abattus?.structures.length || abattus?.decors.length) {
+      const intacte = scene, tenaient = arretent;
+      scene = percee(abattus, scene);
+      arretent = arretent.filter((c) => !abattus.structures.includes(c));
+      arrete = heurte(arretent, vers(part));
+      if (arrete) [scene, arretent] = [intacte, tenaient];
+      else renverses = { structures: [...renverses.structures, ...abattus.structures], decors: [...renverses.decors, ...abattus.decors] };
+    }
     if (arrete) break;
-    if (arretent.length < battle.combatants.length && heurte(battle.combatants, vers(part)))
-      traverses.push(...battle.combatants.filter((c) => !arretent.includes(c) && !traverses.includes(c) && heurte([...arretent, c], vers(part))));
+    if (arretent.length < debout().length && heurte(debout(), vers(part)))
+      traverses.push(...debout().filter((c) => !arretent.includes(c) && !traverses.includes(c) && heurte([...arretent, c], vers(part))));
     pos = vers(part);
     reste -= part * prix;
     cases += part;
@@ -335,13 +366,13 @@ function pasSuivant(scene: Scene, battle: BattleState, coque: Combatant, marche:
   const dernier = etape.gestes[etape.gestes.length - 1], virage = arrete ? 0 : pas.virage;
   const gestes = dernier?.sens === pas.sens && !dernier.virage
     ? [...etape.gestes.slice(0, -1), { ...dernier, virage, cases: dernier.cases + cases }] : [...etape.gestes, { ...pas, virage, cases }];
-  return { pos, reste, cases: etape.cases + cases, cap: rotateDir8(etape.cap, virage), gestes, chemin, traverses, arrete };
+  return { pos, reste, cases: etape.cases + cases, cap: rotateDir8(etape.cap, virage), gestes, chemin, traverses, renverses, arrete };
 }
 
 /** `coque` avant son premier pas ; `null` hors d'une scène ou sans cap. */
 function departDuTrace(scene: Scene | null, coque: Combatant, cat: Catalogue): Etape | null {
   const cap = capEnCombat({ scene, catalogue: cat }, coque.id);
-  return scene && cap && coque.pos ? { pos: coque.pos, cap, reste: 0, cases: 0, gestes: [], chemin: [coque.pos], traverses: [], arrete: false } : null;
+  return scene && cap && coque.pos ? { pos: coque.pos, cap, reste: 0, cases: 0, gestes: [], chemin: [coque.pos], traverses: [], renverses: { structures: [], decors: [] }, arrete: false } : null;
 }
 
 /** La route du tracé `trace` de `coque`, vide compris, et ce que son point suivant peut lui ajouter (`suites`), rien une fois arrêtée ;
@@ -386,6 +417,8 @@ function suivreLeTrace(get: Get, set: Set, coque: Combatant, trace: string, aute
   if (!marche || !route?.points || route.points > marche.points || coque.conduite?.avanceAuRound === battle?.round) return false;
   const corps = route.traverses.map((c) => c.id);
   journaliser(get, set, payerDeLaReserve(get, set, auteur, coque, { en: marche.reserve, points: route.points }), 'detail', { actorId: coque.id });
+  for (const structure of route.renverses.structures) collapseStructure(get, set, structure);
+  removeEntities(get, set, [...route.renverses.decors]);
   for (const { sens, virage, cases } of route.gestes) {
     if (cases > 0) get().avancerLeNavire(coque.id, cases, undefined, corps, sens === 'arriere');
     if (virage) get().virerLeNavire(coque.id, virage);
@@ -473,7 +506,7 @@ export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Ex
 function subirLaVacance(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || emballements(coque, cat).length) return;
-  for (const { station } of entreeDe('vehicles', coque.creatureId, cat)?.stations ?? []) {
+  for (const { station } of ficheDeLaCoque(coque, cat)?.stations ?? []) {
     if (battle.combatants.some((c) => c.station === station.id && !isOutOfAction(c, cat) && vehiculeDeBord(battle.combatants, c, cat) === coque)) continue;
     for (const { id, label, effects } of (entreeDe('stations', station.id, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? entreeDe('traits', op.trait.id, cat) ?? [] : [])))
       for (const { on, flow } of effects ?? []) if (typeof on === 'object' && 'station' in on && on.vacante && on.station.id === station.id)

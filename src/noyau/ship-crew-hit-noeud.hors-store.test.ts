@@ -55,7 +55,7 @@ const coupsResolus = () =>
 /** Marin minimal — assez pour `testValue` (Ag/I) + `applyOps` wounds (BE=3, PA=0). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind: 'pnj',
+    id, name: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
     armour: { corps: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0), ...over,
@@ -139,7 +139,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const cible = hit.crewTarget;
       const epingle = 'poste' in cible ? {} : 'occupants' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
-      const designe = 'poste' in cible || ('occupants' in cible && cible.occupants === 'un');
+      const designe = 'poste' in cible || ('occupants' in cible && (cible.occupants === 'un' || cible.occupants === 'unOuChargement'));
       // La barge n’a ni station « dedans » ni poste de chaudière : le coup qui les vise n’y trouve personne. EW 17 l.24, l.36
       const absente = 'occupants' in cible ? !!cible.bord : 'stations' in cible && !cible.stations.some((s) => stationOuverte('barge-fluviale', hullNavalTraits(coqueAvecPostes(ids), catalogue), s, catalogue));
       const attendues = absente ? [] : designe ? ['m2'] : ids;

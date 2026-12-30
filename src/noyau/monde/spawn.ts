@@ -55,7 +55,7 @@ import {
 import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
-import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
+import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
@@ -65,6 +65,7 @@ import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
+import { sansCaracteristique, type PorteurDeProfil } from '../../engine/caracteristiqueInexistante';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
@@ -203,7 +204,7 @@ function charsFrom(src: Partial<Record<string, number | null>>, fallback = 30): 
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
     const v = src[k];
-    chars[k] = typeof v === 'number' ? v : fallback;
+    chars[k] = v === null ? 0 : v ?? fallback;
   }
   return chars;
 }
@@ -423,6 +424,15 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
 const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
   charsRolled ? { ...charsRolled } : aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
 
+/** `profil` à 0 sur chaque Caractéristique que l'individu n'a pas : celles que le tirage de sa naissance en Personnage laisse
+ *  à 0 (`charsRolled`), sinon celles que son profil d'origine `origine` n'a pas (`sansCaracteristique`) et que ni
+ *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.109 ; EERC 027 l.17 ; ZI 02 l.140-142 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
+const sansLesInexistantes = <P extends Partial<Record<CharKey, number>>>(profil: P, origine: PorteurDeProfil, { fixees, charsRolled }: { fixees?: Partial<Record<CharKey, number>>; charsRolled?: Characteristics }, cat: Catalogue): P => {
+  const out = { ...profil };
+  for (const k of CHAR_KEYS) if (out[k] && (charsRolled ? !charsRolled[k] : fixees?.[k] === undefined && sansCaracteristique(origine, k, cat))) out[k] = 0;
+  return out;
+};
+
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
 function withTraitChars(chars: Characteristics, live: TraitsDesignes | undefined, cat: Catalogue): Characteristics {
@@ -451,13 +461,16 @@ const ajoute = (profil: Characteristics, mods: Partial<Record<CharKey, number>>)
   return out;
 };
 
+/** Les bonus de Caractéristique des notes « swap » de l'auteur, qui donnent à la créature celle qu'elle n'a pas. ZI 02 l.140-142 */
+function bonusDesVariantes(extras: SpawnExtras | undefined): Partial<Record<CharKey, number>> {
+  const out: Partial<Record<CharKey, number>> = {};
+  for (const g of swapsDe(extras).flatMap((s) => s.grant)) if ('characteristic' in g) out[g.characteristic] = (out[g.characteristic] ?? 0) + g.value;
+  return out;
+}
+
 /** Le profil `base` avant le tirage, aux bonus de Caractéristique des notes « swap » de l'auteur : celui où se lisent les
  *  avances des Compétences imprimées. ZI 02 l.140-142 */
-const avantLeTirage = (base: Characteristics, extras: SpawnExtras | undefined): Characteristics => {
-  const out = { ...base };
-  for (const g of swapsDe(extras).flatMap((s) => s.grant)) if ('characteristic' in g) out[g.characteristic] += g.value;
-  return out;
-};
+const avantLeTirage = (base: Characteristics, extras: SpawnExtras | undefined): Characteristics => ajoute(base, bonusDesVariantes(extras));
 
 /** `extras` aux gabarits de créature dépliés dans ses canaux (`deplierLeProfil`) : Augmentations sommées, Compétences sur
  *  le profil de l'auteur, Talents sous ceux de l'auteur, notes « swap » des Traits retirés. Les Compétences `livre` et les
@@ -589,11 +602,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const apports = apportsDesTalents(talentsImprimes, cat);
   const dejaComptes = extras?.charsRolled ? {} : apports.caracteristiques;
   const fixe = aLaValeurFixee(auteur, avecGabarits?.caracteristiquesFixees, [...posees.slice(sousLesGabarits.gardes.length), ...gagnes], talentsPortes, dejaComptes, cat);
-  const { augmentations, forceAjoutee } = fixe;
+  const existantes = <P extends Partial<Record<CharKey, number>>>(profil: P): P => sansLesInexistantes(profil, { porteurDeFiche: { presetCreature: creature, presetId: id } }, { fixees: { ...bonusDesVariantes(extras), ...avecGabarits?.caracteristiquesFixees }, charsRolled: extras?.charsRolled }, cat);
+  const augmentations = existantes(fixe.augmentations);
+  const { forceAjoutee } = fixe;
   let { chars } = fixe;
   const talents = talentsFromBook(talentsPortes, cat);
   const poses = posesALaForceAugmentee(posees, chars.force, forceAjoutee, cat);
-  const charsEff = withTraitChars(chars, [...optPoses, ...gagnes], cat);
+  const charsEff = existantes(withTraitChars(chars, [...optPoses, ...gagnes], cat));
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.40). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
@@ -607,13 +622,13 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const skills = parDessus(skillsFromBook(livreDesigne.skills, auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
   const swarm = isSwarm(traits, cat);
   if (swarm && !isSwarm(creature.traits, cat)) chars = applySwarmBuild(chars);
-  chars = ote(chars, dejaComptes);
+  chars = existantes(ote(chars, dejaComptes));
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: nomDuCorps(creature),
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
-    kind: 'ennemi',
+    camp: 'ennemis',
     ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
@@ -651,7 +666,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
 }
 
 /** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
- *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » → 0, #2304) ramené au profil de
+ *  `creatureToCombatant` rend `c` sous cet `id` (#5762, #5766) : son profil imprimé (« – » gardé) ramené au profil de
  *  base, ôté de ce que le spawn du statbloc réapplique (`traitPassiveMods`, `apportsDesTalents`, `CONSTRUCTION_DE_NUEE`), les
  *  Blessures d'une Nuée à celles d'une créature type (`blessuresDUneCreatureType`), ses Compétences et Talents
  *  désignés pour `id` (`imprimesDesignes`), les premières à leur valeur sur ce profil ; ses Traits, sorts et sa dotation, par id. */
@@ -660,13 +675,17 @@ export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDe
   const retire = modsDuProfilImprime(c.traits, talents, cat);
   const nuee = isSwarm(c.traits, cat);
   const char: CustomStatblock['char'] = {};
-  for (const k of CHAR_KEYS) char[k] = (c.char[k] ?? 0) - (retire[k] ?? 0);
+  const imprimee = (k: CharKey) => typeof c.char[k] === 'number';
+  for (const k of CHAR_KEYS) char[k] = imprimee(k) ? c.char[k]! - (retire[k] ?? 0) : null;
   const mouvement = traitPassiveMods(c.traits, cat).reduce((n, m) => (m.op.op === 'moveMod' ? n + m.op.mod : n), apportsDesTalents(talentsFromBook(talents, cat), cat).mouvement);
   if (typeof c.char.M === 'number') char.M = c.char.M - mouvement;
   if (typeof c.char.B === 'number') char.B = nuee ? blessuresDUneCreatureType(creatureToCombatant(c, id, des, undefined, undefined, cat), cat) : c.char.B;
   return {
     type: 'statblock', label: c.label, char, traits: c.traits,
-    ...(skills.length ? { skills: skills.map((s) => ({ ...s, value: s.value - (retire[skillCharacteristicById(s.id, cat)] ?? 0) })) } : {}),
+    ...(skills.length ? { skills: skills.map((s) => {
+      const k = skillCharacteristicById(s.id, cat);
+      return { ...s, value: s.value - (imprimee(k) ? retire[k] ?? 0 : 0) };
+    }) } : {}),
     ...(talents.length ? { talents } : {}),
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
@@ -692,7 +711,9 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const posees = [...sousLesGabarits.poses, ...auteur.optPoses];
   const gagnes = posesGagnees(posees, avecGabarits, auteur.retires, cat);
   const fixe = aLaValeurFixee(auteur, avecGabarits?.caracteristiquesFixees, [...posees, ...gagnes], talentsPortes, {}, cat);
-  const { augmentations, forceAjoutee } = fixe;
+  const existantes = <P extends Partial<Record<CharKey, number>>>(profil: P): P => sansLesInexistantes(profil, { porteurDeFiche: { statblock: sb } }, { fixees: { ...bonusDesVariantes(extras), ...avecGabarits?.caracteristiquesFixees }, charsRolled: extras?.charsRolled }, cat);
+  const augmentations = existantes(fixe.augmentations);
+  const { forceAjoutee } = fixe;
   let { chars } = fixe;
   const poses = posesALaForceAugmentee(posees, chars.force + (imprimesSurLeProfil.force ?? 0), forceAjoutee, cat);
   const designes = [...poses, ...gagnes];
@@ -701,17 +722,17 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   // Blessures : `char.B` saisi, réputé final avec ses Traits (LDB 77 l.91-95), écart figé à la naissance
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
-  const charsEff = withTraitChars(ajoute(chars, apportsImprimes), designes, cat);
+  const charsEff = existantes(withTraitChars(ajoute(chars, apportsImprimes), designes, cat));
   const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // Middenheim 04 l.40
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
   const traits = individu.filter((t) => !auteur.retires.has(t.id));
   const swarm = isSwarm(traits, cat);
-  if (swarm) chars = applySwarmBuild(chars);
+  chars = existantes(swarm ? applySwarmBuild(chars) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: sb.label,
-    kind: 'ennemi',
+    camp: 'ennemis',
     ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
     characteristics: chars,
     ...augmentationsGardees(augmentations),
@@ -761,18 +782,18 @@ export class RefIrresoluble extends Error {
 function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehicule: string } | { engin: string }>, cat: Catalogue, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, opts?: SpawnExtras): Combatant {
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
-    // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `kind: 'ennemi'`, que
-    // `side: 'allie'` du membre change en `'heros'` (`combat/ouverture.ts`).
-    const coque = entreeDe('vehicles', porteur.vehicule, cat);
+    // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `camp: 'ennemis'`, que
+    // `camp: 'groupe'` du membre change en `'heros'` (`combat/ouverture.ts`).
+    const coque = fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
-    return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+    return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   if (porteur.engin !== undefined) {
     // AA 10 l.175-193
     const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
-    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
@@ -833,7 +854,8 @@ function equiperDeLInventaire(
       redefinis.push(redefini);
     }
   }
-  const dotations = [...carriere, ...duProfil];
+  // À arme égale, celle de la fiche prend la main (`ensureDefaultLoadout`).
+  const dotations = [...duProfil, ...carriere];
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
@@ -871,15 +893,15 @@ function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance
 /** Un PNJ de la fiche `porteur` nommé `label`, aux dés de `des`, sans case, rencontre ni bourse, à ses `specialisations`
  *  (`SpawnExtras`) : le marin d'un rôle, l'exécutant d'une tâche payée. */
 export const pnjSansCase = (porteur: PorteurDeFiche, id: string, label: string, des: SourceDeDes, cat: Catalogue, specialisations?: readonly RefDesignee[]): Combatant =>
-  ({ ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, specialisations }, cat), kind: 'pnj', label: dataLabel(label) });
+  ({ ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, specialisations }, cat), camp: 'neutre', label: dataLabel(label) });
 
-/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
+/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`). Son nom
  *  d'appoint est celui de son espèce. #5704 */
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
   let n = 0;
   const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
   const c = heroDeFiche({ ...partDeLaFiche(fiche), id, label }, () => `${id}-heros-${n++}`, cat);
-  return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+  return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
 }
 
 /** Le combattant `id` de la fiche `porteur`, en `pos`, sous ce que l'auteur pose (`opts`) ; tout dé que sa fiche laisse à
@@ -907,7 +929,7 @@ export function spawnEnemy(
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], des, cat, quotasDesGabarits(gabarits, cat));
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
-  const vehicule = 'vehicule' in porteur ? entreeDe('vehicles', porteur.vehicule, cat) : undefined;
+  const vehicule = porteur.vehicule === undefined ? undefined : fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
   const pieces = postesDeLaCoque(opts?.postes, vehicule);
   if (pieces) c.postes = hydraterLesPostes(pieces, id, cat); // #222 — réf catalogue → base HYDRATÉE (couture unique)
   if (opts?.upgrades) c.upgrades = opts.upgrades;
@@ -1046,7 +1068,7 @@ export const ficheDeLaBete = (p: PossessionVivante, pos: { x: number; y: number;
 export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = ficheDeLaBete(p, pos, sourceAuxFaces(new Map(Object.entries(p.faces ?? {}))).des, cat, true);
   c.label = possessionLabel(p, cat);
-  c.kind = 'heros';
+  c.camp = 'groupe';
   const { activeEffects, psychTraits: acquis, loadouts: _sets, activeLoadoutId: _actif, ...corps } = structuredClone(p.corps ?? {});
   const tirees = c.mutations;
   if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);

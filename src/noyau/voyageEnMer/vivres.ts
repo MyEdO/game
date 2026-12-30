@@ -4,9 +4,10 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { dayIndex } from '../../engine/clock';
-import { windForces } from '../../engine/seaWeather';
+import { windForces } from '../../engine/navigationAuVent';
 import { groupsFor } from '../../engine/groups';
-import { expositionDue, diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
+import { diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
+import { expositionDue } from '../../engine/expositionDeMaladie';
 import type { Difficulty } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
@@ -24,15 +25,15 @@ import { meteoDuJour, tell } from './journal';
 
 /** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord
  *  (`porteursABord` : PJ et équipage collectif) sont les RANGÉES : (a) EXPOSITION de qui boit AUJOURD'HUI au tonneau
- *  contaminé la veille (`sea.waterContaminated`) ; (b) sinon, Test de Résistance de chaque porteur d'une maladie
+ *  contaminé la veille (`CampaignVessel.tonneauContamine`) ; (b) sinon, Test de Résistance de chaque porteur d'une maladie
  *  DÉCLARÉE qui `contaminatesWaterBarrel` (`maladies.json`). Ne lit QUE `vessel.waterLitres`. MDG 14 l.209 */
-export function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: CampaignVessel | null): BuiltCascadeStep[] {
-  if (vessel?.waterLitres == null) return [];
+export function buildBarrelSteps(get: Get, set: Set, vessel: CampaignVessel | null): BuiltCascadeStep[] {
+  if (!vessel?.waterLitres) return [];
   const { catalogue } = get();
   const maladies = diseaseDefs(catalogue);
   const aBord = porteursABord(get, set);
-  if (sea.waterContaminated) {
-    const diseaseId = sea.waterContaminated.diseaseId;
+  if (vessel.tonneauContamine) {
+    const { maladie: diseaseId } = vessel.tonneauContamine;
     const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue);
     const bande = buildBand(get, {
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),

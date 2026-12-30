@@ -35,7 +35,7 @@ const cat = catalogueDeTest({
 });
 const objet = (uid: string, kind: ItemInstance['kind'], ids: string[], over: Partial<ItemInstance> = {}): ItemInstance =>
   ({ uid, label: uid, kind, qualities: ids.map((id) => ({ id })), enc: 1, equipped: true, ...over });
-const porteur = (...items: ItemInstance[]) => combattantDeTest({ kind: 'heros', characteristics: { endurance: 30 }, items });
+const porteur = (...items: ItemInstance[]) => combattantDeTest({ camp: 'groupe', characteristics: { endurance: 30 }, items });
 const endurance = (...items: ItemInstance[]) => effectiveChar(porteur(...items), 'endurance', cat);
 const qualitesLues = (c: ReturnType<typeof porteur>) => passiveMods(c, cat).filter((m) => m.src?.category === 'qualities');
 

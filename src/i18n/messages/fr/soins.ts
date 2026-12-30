@@ -8,6 +8,8 @@ export const soins = {
   'dz.deDIncubation': 'Incubation de « {disease} »',
   'dz.deDeDuree': 'Durée de « {disease} »',
   'dz.deDAllonge': 'Prolongation de « {disease} »',
+  'dz.destinEviter': 'Dépenser un Point de Destin pour ne pas contracter « {disease} »',
+  'dz.destinRetarder': 'Dépenser un Point de Destin pour retarder les symptômes de « {disease} »',
   // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.132) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
@@ -17,6 +19,7 @@ export const soins = {
   'dz.unitHours': 'heures',
   'dz.unitMinutes': 'minutes',
   'dz.jusquAuTraitement': 'jusqu’au traitement',
+  'dz.jusquALaMort': 'jusqu’à la mort',
   'dz.incubationInstantanee': 'incubation instantanée',
   'dz.incubationDe': 'incubation {n}',
   'dz.dureeDe': 'durée {n}',
@@ -111,6 +114,9 @@ export const soins = {
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
   'plaie.traitee': '{name} guérit d’une Infection de plaie.',
+  'upkeep.quotidien': 'Entretien quotidien',
+  'upkeep.exposition': 'Entretien — Exposition',
+  'upkeep.maladies': 'Entretien — Maladies',
   'upkeep.plaieOuverte': 'Plaie ouverte',
   'upkeep.infection': 'Infection',
   'upkeep.couvert': 'Repas et coucher',

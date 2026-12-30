@@ -7,12 +7,11 @@ import { valeurLiee } from '../../engine/formule';
 import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import type { Formula } from '../../engine/ops/formules';
 import { MINUTES_PER_DAY } from '../../engine/clock';
-import { windAdjustedM } from '../../engine/seaWeather';
-import { foulingEffects } from '../../engine/seaNavigation';
+import { windAdjustedM } from '../../engine/navigationAuVent';
 import { hasCondition, poserLEtat, sourceDeLEtat } from '../../engine/conditions';
 import { findSeaHazard, findWhirlpool, penaliteDEmpetrement } from '../../engine/seaPerils';
 import type { SeaHazardDef } from '../../engine/seaPerils';
-import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs } from '../../engine/seaVoyage';
+import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril } from '../../engine/seaVoyage';
 import type { SeaEventDef } from '../../engine/seaVoyage';
 import { navalMoveMod, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie } from '../../engine/shipCritical';
@@ -31,7 +30,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { coqueParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { referentDuNavire } from '../navireOps';
+import { referentDeScene } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
 import { entreeDeCompte, entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -39,11 +38,11 @@ import type { Applique } from '../../engine/faits';
 import { meteoDuJour, noteSeaLine, patchSea } from './journal';
 import { SEA_BOARD_EVENT_TABLE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE } from './tirages';
 import { blessuresDeCoqueARestaurer } from './croisiere';
-import { damageVesselHull, persistHullWounds } from './coque';
+import { careneDuNavire, damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
- *  meut pas sous ce vent. MDG 13 l.261-297, l.708-716, l.749-754 ; MDG 12 l.72-77, l.248-266, l.293 */
+ *  meut pas sous ce vent, et rien ne remorque le navire. MDG 13 l.261-299, l.708-716, l.749-754 ; MDG 12 l.72-77, l.248-266, l.293 */
 export function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVigueur; affaler: boolean } {
   const { travelPlan, vessel, catalogue: cat, gameTime } = get();
   const plan = travelPlan!;
@@ -52,7 +51,6 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const propulsion = propulsionEnJeu(get, hull);
   const { propulsion: { vent }, avarie } = propulsion;
   const croisiere = propulsion.m + navalMoveMod(hull, cat);
-  const fouling = foulingEffects(vessel?.fouling?.niveau ?? 0, cat);
   // Forcer le rythme (MDG 13 l.95-107) : le bonus de M du jour n'est acquis que si le Test du jour a été RÉUSSI
   // ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
@@ -60,13 +58,11 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), contenanceDuNavire(hull.creatureId, hull.upgrades, cat), procedureDeLaVoie(voieEnVigueur(hull, plan, cat), cat), cat).mMod;
   // MDG 13 l.485-487
   const entangleM = empetrementDuNavire(hull, cat)?.penalite.mMod ?? 0;
-  // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.151, l.153, l.170
-  const modsM = sommeDesModificateurs(vessel?.modificateurs, gameTime, 'm');
-  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
+  const baseM = croisiere + careneDuNavire(vessel, gameTime, cat).m + pace + overloadM + entangleM;
   const cell = effetDuVentDuJour(hull, { heading: sea.heading, ...meteoDuJour(sea) }, cat);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, vent);
   return {
-    m: avarie.bloque ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
+    m: avarie.bloque ? 0 : propulsion.remorque ? propulsion.remorque.m : mAuVent === null ? null : mApresAvarie(mAuVent, avarie),
     propulsion,
     affaler: !!cell.affaler && vent === 'voiles',
   };
@@ -191,6 +187,6 @@ export function ouvrirLesTravaux(get: Get, set: Set, jours: Formula, label: Play
 
 /** Les travaux d'une durée liée passent, au moins un jour. MDG 15 l.253 ; MDG 12 l.232, l.293 */
 export function cloreLesTravaux(get: Get, _set: Set, { duree }: Extract<Cloture, { verbe: 'passerLesTravaux' }>): void {
-  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDuNavire(get()), 'navire', 'référent du navire au chantier'))));
+  const jours = Math.max(1, Math.round(valeurLiee(duree, garanti(referentDeScene(get()), 'groupe', 'référent des travaux du chantier'))));
   get().ecrireAuJournal(passerLesTravaux(get, jours * MINUTES_PER_DAY));
 }

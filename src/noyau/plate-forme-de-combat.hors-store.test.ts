@@ -117,10 +117,12 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     const banc = surLeChar();
     for (const id of ['char', 'b1']) corpsDuBanc(banc, id).characteristics.endurance = 200; // ni la coque ni la bête ne la tentent
     corpsDuBanc(banc, 'h0').dead = true;
-    corpsDuBanc(banc, 'h1').weapons = [];
+    for (const id of ['h1', 'b1']) corpsDuBanc(banc, id).skills.push({ id: 'calme', characteristic: 'force-mentale', advances: 200 }); // rien à intimider
+    for (const id of ['h1', 'b1']) corpsDuBanc(banc, id).weapons = [];
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
     corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
+    expect(corpsDuBanc(banc, 'adversaire').station, 'du char ouvert, il atteint à pied tout ce qu’il atteindrait à bord').toBeUndefined();
     const defense = defenseEnCours(banc.getState());
     expect([defense?.defenderId, defense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);
     expect(JSON.stringify(zonesDeLEtat(banc.getState()))).toContain('Esquive en selle ou à bord d’un char');
@@ -211,12 +213,12 @@ describe('une plate-forme d’un autre nom, sans code', () => {
 describe('la coque Grande (EDOC 07 l.332)', () => {
   it('+20 au tir, +10 en mêlée, et n’inspire aucune Peur', () => {
     expect([attaqueDuChar(ARC), attaqueDuChar(MELEE)]).toEqual([20, 10]);
-    const banc = surLeChar({ camp: 'ennemi', heros: [undefined], gens: [bete('b1')], allies: [] });
+    const banc = surLeChar({ camp: 'ennemis', heros: [undefined], gens: [bete('b1')], allies: [] });
     expect(fearSourceFor(corpsDuBanc(banc, 'h0'), { genre: 'combattant', c: corpsDuBanc(banc, 'char') }, undefined, banc.getState().catalogue)).toBeNull();
   });
   /** Le modificateur de Taille de l'attaque de `h0`, à pied, sur la coque ennemie. */
   function attaqueDuChar(arme: Weapon): number {
-    const banc = surLeChar({ camp: 'ennemi', heros: [undefined], gens: [bete('b1')], allies: [] });
+    const banc = surLeChar({ camp: 'ennemis', heros: [undefined], gens: [bete('b1')], allies: [] });
     Object.assign(corpsDuBanc(banc, 'h0'), { pos: { x: 4, y: 11 }, weapons: [{ ...arme, hand: 'main' }] });
     const { difficultyParts = [], mods } = previewAttack(banc.getState, corpsDuBanc(banc, 'h0'), corpsDuBanc(banc, 'char'));
     return [...difficultyParts, ...mods].filter((m) => m.ref?.id.startsWith('taille')).reduce((n, m) => n + m.value, 0);

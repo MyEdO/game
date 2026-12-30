@@ -1,3 +1,4 @@
+import type { Id } from '../data/schemas/grammaire/ref';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { nomDe } from '../engine/nom';
@@ -24,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // ── Flux JOUABLE (noyau) : Test d'équipage MULTI des Artilleurs → volée sur la coque (jumeau de la manœuvre). ──
 const gunnerPJ = (): Combatant =>
-  combattantDeTest({ id: 'gunner', label: 'Artilleur', kind: 'heros',
+  combattantDeTest({ id: 'gunner', label: 'Artilleur', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], talents: [], weapons: [],
@@ -32,9 +33,9 @@ const gunnerPJ = (): Combatant =>
 const battPoste = (): ShipPoste =>
   ({ side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['gunner'] }) as unknown as ShipPoste;
 const firingShip = (): Combatant =>
-  combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['gunner'], postes: [battPoste()], pos: { x: 5, y: 5 }, wounds: blessuresDeBase(60), conditions: [], weapons: [] });
+  combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['gunner'], postes: [battPoste()], pos: { x: 5, y: 5 }, wounds: blessuresDeBase(60), conditions: [], weapons: [] });
 const enemyHull = (pos = { x: 9, y: 5 }): Combatant =>
-  combattantDeTest({ id: 'target', label: 'Caraque', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos,
+  combattantDeTest({ id: 'target', label: 'Caraque', camp: 'ennemis', bodyShape: 'vehicule', creatureId: 'knarr', pos,
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 40, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], crewIds: [] });
 
@@ -156,14 +157,14 @@ const navScene = () =>
     layers: [{ z: 0, tiles: new Array(400).fill('eau') }], entities: [], dialogues: [], triggers: [], encounters: [] });
 /** Marin exposé de la coque cible (pour être balayé par l'aire). */
 const sailor = (id: string): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(6), advantage: elanFixe(0),
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(6), advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 0, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, conditions: [], traits: [], talents: [], skills: [], weapons: [] });
 /** Coque cible AVEC équipage exposé. */
 const crewedHull = (crewIds: string[]): Combatant => ({ ...enemyHull(), crewIds } as Combatant);
 
 describe('Visibilité maritime de la bordée jouée (MDG 13 l.233-242 ; MDG 14 l.128)', () => {
-  const jouer = (distance: number, visibilite: string, mode: 'joueur' | 'ia') => {
+  const jouer = (distance: number, visibilite: Id<'visibilite'>, mode: 'joueur' | 'ia') => {
     banc.abandonner();
     seedBattleRng(7);
     const cible = enemyHull({ x: 5 + distance, y: 5 });
@@ -242,12 +243,12 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
     expect(touched).toBe(2); // EXACTEMENT Indice (2) marins (≠ rayon métrique, dégénéré à 10 m/case)
   });
 
-  it('Explosion → TOUT l’équipage exposé est pris dans le souffle', () => {
+  it('Explosion → un marin exposé par point d’Indice est pris dans le souffle, comme les Éclats', () => {
     const crew = [sailor('m1'), sailor('m2'), sailor('m3')];
-    setupNaval(aireePoste([{ id: 'a-explosion', value: 4 }]), crewedHull(['m1', 'm2', 'm3']), crew);
+    setupNaval(aireePoste([{ id: 'a-explosion', value: 2 }]), crewedHull(['m1', 'm2', 'm3']), crew);
     draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants;
-    expect(['m1', 'm2', 'm3'].every((id) => after.find((c) => c.id === id)!.wounds.current < 6)).toBe(true);
+    expect(['m1', 'm2', 'm3'].map((id) => after.find((c) => c.id === id)!.wounds.current < 6)).toEqual([true, true, false]);
   });
 
   it('munition SIMPLE (sans atout d’aire) → SEULE la coque encaisse, l’équipage est épargné (non-régression)', () => {
@@ -273,7 +274,7 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
 
 describe('Cumul de rôles d’équipage (Manque de bras, MDG 14 l.53)', () => {
   it('cumul → +2 crans de Difficulté : cible PLUS DURE (−20)', () => {
-    const cap = combattantDeTest({ id: 'cap', label: 'Cap', kind: 'heros', skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }] });
+    const cap = combattantDeTest({ id: 'cap', label: 'Cap', camp: 'groupe', skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 30 }] });
     const [normal, cumul] = [false, true].map((engage) => rangeeDuRole(banc.getState, cap, 'capitaine', { cumul: engage }));
     expect(cumul.target).toBe(normal.target! - 20);
   });
@@ -330,9 +331,9 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
   });
 
   it('dirigeable : chaque pièce porte où son dé inversé tombe, au côté d’où vient la bordée (EER 014 l.49)', () => {
-    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, kind: 'ennemi', pos: { x: 9, y: 5 } });
+    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, camp: 'ennemis', pos: { x: 9, y: 5 } });
     const battle = banc.getState().battle!;
-    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), kind: 'ennemi' }] }, facing: { ship: 'N', target: 'O' } });
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), camp: 'ennemis' }] }, facing: { ship: 'N', target: 'O' } });
     jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });
     draineCascade(banc.getState, 10);
     const portees = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []));
@@ -389,7 +390,7 @@ describe('bordée et véhicule routier réel (chariot-lourd) — EDOC 07 l.332-3
 
   it('en TIREUR : un chariot ne lâche pas de bordée — refus dit, aucun Test ouvert', () => {
     seedBattleRng(7);
-    const tireur = lourd({ id: 'ship', kind: 'pnj', crewIds: ['gunner'], postes: [battPoste()], pos: { x: 5, y: 5 } });
+    const tireur = lourd({ id: 'ship', camp: 'neutre', crewIds: ['gunner'], postes: [battPoste()], pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [tireur, gunnerPJ(), enemyHull()], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
       party: [gunnerPJ()], facing: { ship: 'N' }, refus: null, scene: navScene() as never });
     expect(() => banc.getState().ouvrirLaBordee('ship', 'target')).not.toThrow();

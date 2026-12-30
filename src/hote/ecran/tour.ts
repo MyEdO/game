@@ -3,7 +3,9 @@ import {
   campOf,
   testSkillLabel,
   DESSINS_DES_PARTS,
+  dessinDuSort,
   findSpellById,
+  humanizeFlowSentence,
   niDuSortPour,
   apercuDuPreview,
   referenceDuSujet,
@@ -52,6 +54,7 @@ import {
   jaugesTenues,
   palierDeLaJauge,
   shipOfCrew,
+  ficheDeLaCoque,
 } from '../../noyau/index';
 import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -114,7 +117,7 @@ function munitionsDeLActif(porteur: Combatant): Puce[] {
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
-  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const fiche = ficheDeLaCoque(coque, cat);
   const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
@@ -145,7 +148,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
   const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
   const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
-  const recharge = rechargeDuTour(resolveTrapping, porteur, b, undefined, cat);
+  const recharge = rechargeDuTour(resolveTrapping, porteur, b, etat.scene, undefined, cat);
   const vers = recharge && armeDeLaRecharge(resolveTrapping, recharge.porteur, recharge.arme, b.combatants, cat);
   return {
     type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
@@ -233,22 +236,34 @@ const REFUS_DITS: ReadonlySet<RaisonDuRefus['motif']> = new Set(['horsDIssue', '
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
 const EMPLACEMENTS_FIXES: ReadonlySet<string> = new Set(['action', 'aucun']);
 
+/** Les lettres que l'aide d'un sort laisse à son effet. */
+const LETTRES_DE_L_EFFET = 170;
+/** L'effet `dit` en ses premières propositions, autant que l'aide en tient ; `null` si la première la déborde. */
+function enPeuDeMots(dit: string): string | null {
+  const parts = dit.replace(/\*/g, '').split(' ; ');
+  let n = parts.length;
+  while (n > 0 && parts.slice(0, n).join(' ; ').length > LETTRES_DE_L_EFFET) n--;
+  return n === 0 ? null : parts.slice(0, n).join(' ; ') + (n < parts.length ? ' ; …' : '');
+}
+
 /** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
  *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
  *  nom puis une ligne « libellé : valeur » par fait de la page. Son NI est celui que `lanceur` y oppose
  *  (`niDuSortPour`). */
-function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
+function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page' | 'dessin'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
   const ni = niDuSortPour(etat, lanceur, s, cat);
   const r = renvoyable('spells', id, s.label, cat);
   const { portee, cible, duree } = faitsDeLancement(s, cat);
+  const effet = s.effects ? enPeuDeMots(humanizeFlowSentence(s.effects, [], cat)) : null;
   const faits = ([
+    [t('codex.fiche.effet'), effet],
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
     [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
     ...[portee, cible, duree].flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])),
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
   const page = garanti(voletDuTerme(`sort/${id}`, r, ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
-  return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
+  return { page, dessin: dessinDuSort(s, lanceur, cat), detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }
 
 /** La place de la barre de l'actif où se dessine l'action de chaque surface (`surface` d'`actions.json`) : ses trois
@@ -320,7 +335,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     apercu: apercuDeLAction(action(o)), ...place(o), ...porteePar(o, o.porteur),
   });
   if (raison !== null) return [tourTenu(raison, offres.map(bouton))];
-  const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
+  const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail' | 'dessin'> => {
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
@@ -353,6 +368,12 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
 /** La touche du rang `i` des emplacements rapides (`TOUCHES_RAPIDES`). */
 const toucheDuRang = (i: number): Touche => garanti(TOUCHES_RAPIDES[i], String(i), 'touche du rang');
 
+/** Le nom d'un sort `id` sous sa case, où toutes les Bénédictions commenceraient pareil : ce qui les distingue. */
+function nomSousLaCase(id: string, nom: string): string {
+  const genre = t('ecran.rapide.benediction');
+  return findSpellById(id)?.famille === 'beni' && nom.startsWith(genre) ? nom.slice(genre.length) : nom;
+}
+
 /** Les emplacements rapides de l'actif d'une barre ouverte (`etatDeLaBarre`, la condition des offres), rang par rang : une
  *  case pleine en bouton qui joue le geste de son offre (une suite vide sans offre), pressé quand elle est armée, refusé
  *  de sa raison, ouvert sur la page de son sort et détaillé d'elle (`ficheDuSort`), sinon détaillé de son nom entier ;
@@ -363,7 +384,7 @@ export function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }):
   const cat = catalogueDu(etat);
   return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
     ? {
-      type: 'bouton', id: `rapide/${i}`, libelle: r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon,
+      type: 'bouton', id: `rapide/${i}`, libelle: r.sort ? nomSousLaCase(r.sort, r.label) : r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon,
       ...(r.sort ? ficheDuSort(etat, barre.active, r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));

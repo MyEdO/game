@@ -4,7 +4,7 @@
  * Le mode de panne fermé ici est la 4ᵉ CLÉ posée sur un descripteur de dé : `miscast.json` a écrit
  * quatre ans durant `{n, sides, sinPlus:true}` — un dé porteur d'un drapeau que seul
  * `engine/miscast.ts` savait lire, invisible au `DiceSpec` du moteur (`src/engine/dice.ts`) comme à
- * `rollDice`/`formatDice`. Un dé authoré n'a que les clés de `diceSpecSchema` (`{n, sides, fois?, plus?}`,
+ * `rollDice`/`formatDice`. Un dé authoré n'a que les clés de `diceSpecSchema` (`{n, sides, fois?, plus?, minimum?, relanceAuMax?}`,
  * toutes lues par `rollDice`/`formatDice`) ; ce que le RAW ajoute au dé hors de ces clés
  * (« 1d10 + (Points de Péché) », LDB 40 l.58/62/65/66/70/72) est un TERME DE FORMULE
  * (`{sum:[{dice}, {sinPoints:true}]}`), jamais une clé de plus sur le dé.
@@ -57,10 +57,10 @@ describe('dé — forme UNIQUE dans la donnée authorée (#1463)', () => {
 
     expect(offenders, 'dé(s) portant une clé HORS `DiceSpec` — ce que le RAW ajoute au dé est un terme de formule').toEqual([]);
 
-    // Les SIGNATURES écrites sont les cinq formes du `DiceSpec`, et rien d'autre. Aucun compte n'est
+    // Les SIGNATURES écrites sont les six formes du `DiceSpec`, et rien d'autre. Aucun compte n'est
     // figé ici : un dé authoré de plus est une donnée neuve, pas une régression — le cardinal, lui,
     // est asserté par la migration (`scripts/migrations/2026-09-01-1463-de-sin-points.mjs`).
-    expect(Object.keys(signatures).sort(), 'signatures de dé observées').toEqual(['fois,n,plus,sides', 'fois,n,sides', 'n,plus,sides', 'n,relanceAuMax,sides', 'n,sides']);
+    expect(Object.keys(signatures).sort(), 'signatures de dé observées').toEqual(['fois,n,plus,sides', 'fois,n,sides', 'minimum,n,plus,sides', 'n,plus,sides', 'n,relanceAuMax,sides', 'n,sides']);
     expect(
       Object.values(signatures).reduce((a, b) => a + b, 0),
       'le corpus de dés a FONDU sous la mesure de référence (134) : la sonde ne mesure plus ce qu’elle croit.',

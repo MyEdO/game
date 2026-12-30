@@ -46,8 +46,8 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables', 'arcanePhenomena',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement',
-  'profilsDeVoyage', 'incidentsMonture', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'especes', 'careers', 'stars', 'regles', 'activities', 'skills', 'effectTableRows', 'rangeesDeCritiqueDeCoque', 'imparfaiteRows', 'actions', 'domains', 'gods', 'motivations', 'sortesDAmbition', 'jauges', 'optionsDeCreation', 'voiesDeDeplacement', 'plansDeCarriere',
+  'profilsDeVoyage', 'incidentsMonture', 'weatherConditions', 'reglesOptionnelles', 'stations', 'lieuxServices', 'methodesDIntrigue', 'navalTraits',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];

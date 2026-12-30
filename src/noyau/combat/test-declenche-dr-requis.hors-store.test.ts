@@ -22,6 +22,7 @@ import { hasCondition } from '../../engine/conditions';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { imposerLesD100 } from '../battleRng.testkit';
 import type { TriggeredEffect } from '../../engine/flowCore';
+import { fixtureText } from '../../i18n/fixtureText';
 
 /** L'État de la fixture, que la branche `echec` pose sur son porteur. */
 const MARQUE = 'marque-de-la-fixture';
@@ -72,7 +73,7 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
     const H = heros();
     const step = bandeTriggeredTest(banc.getState, banc.setState, [H], { kind: 'test', test: TEST, reussite: EMPTY_FLOW, echec: ECHEC }, 'bande-dr-exige');
     expect(step?.requireSL, 'la bande porte le DR exigé de la donnée').toBe(3);
-    startCascade(banc.getState, banc.setState, { title: 'DR exigé', purpose: 'test', steps: [step!] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('DR exigé'), purpose: 'test', steps: [step!] });
     expect(jouer()).toBe('testDeclencheEnBande');
     expect(marque(H), 'branche échec jouée').toBe(true);
   });
@@ -142,7 +143,7 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
     if (voie === 'bande') {
       const aT = rollFrozenOpposedAttacker(adverse, sujetDeLOpposition(OPPOSE.opposed!), 'intermediaire', SANS_CONDITION, CAT);
       const step = frozenOpposedBatchStep([porteur], OPPOSE, { onSuccess: branches.reussite, onFail: branches.echec }, EMPTY_FLOW, adverse, aT, SANS_CONDITION, CAT)!;
-      startCascade(banc.getState, banc.setState, { title: 'Opposé', purpose: 'test', steps: [step] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Opposé'), purpose: 'test', steps: [step] });
     } else {
       resolveFlowTest({ get: banc.getState, set: banc.setState, target: porteur, caster: adverse, label: 'Opposé' }, { kind: 'test', test: OPPOSE, ...branches }, EMPTY_FLOW);
     }

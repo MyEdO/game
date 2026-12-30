@@ -40,8 +40,8 @@ function ouvrir(entities: SceneEntity[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   const vide = emptyScene('scene-test', 20, 11);
   const scene: Scene = { ...vide, metresPerTile: 1, entities, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 20 === 12 ? 'eau' : t)) }] };
-  const pion = (id: string, x: number, kind: 'heros' | 'ennemi'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, wounds: blessuresDeBase(20) });
-  const combatants = [pion('mage', 2, 'heros'), pion('assis', 6, 'ennemi'), pion('loin', 16, 'ennemi')], order = combatants.map((c) => c.id);
+  const pion = (id: string, x: number, camp: 'groupe' | 'ennemis'): Combatant => combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, wounds: blessuresDeBase(20) });
+  const combatants = [pion('mage', 2, 'groupe'), pion('assis', 6, 'ennemis'), pion('loin', 16, 'ennemis')], order = combatants.map((c) => c.id);
   banc.setState({ mode: 'battle', scene, party: [combatants[0]], battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } });
   return banc;
 }

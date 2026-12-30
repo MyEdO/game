@@ -77,6 +77,7 @@ export function legenderCoiffe(atelier: Atelier) {
   atelier.chercher('[data-couverture]').hidden = !sansTeinte;
   atelier.chercher('[data-vers]').hidden = !atelier.figureDuSommet.value;
   atelier.chercher('[data-bardeaux]').hidden = coiffeChoisie(atelier) !== 'poivriere';
+  atelier.chercher('[data-dome]').hidden = coiffeChoisie(atelier) !== 'coupole';
   atelier.teinteCoiffe.disabled = atelier.heritageCoiffe.checked;
   const bati = selection(atelier)?.batisseur;
   if (atelier.heritageCoiffe.checked && bati?.type === 'maisonMarchande') atelier.teinteCoiffe.value = bati.couleurDuToit;
@@ -87,6 +88,7 @@ export function chargerHauteurs(atelier: Atelier) {
   atelier.heritageCoiffe.checked = !t?.couleurDeCoiffe;
   if (t?.couleurDeCoiffe) atelier.teinteCoiffe.value = t.couleurDeCoiffe;
   atelier.entree('recourbee').checked = !!t?.recourbee;
+  atelier.entree('ouverte').checked = !!t?.ouverte;
   atelier.entree('tortueuse').checked = !!t?.tortueuse;
   atelier.figureDuSommet.value = t?.couronnement ?? '';
   atelier.entree('lacet-de-la-figure').valueAsNumber = t?.lacetDeLaFigure ?? 180;

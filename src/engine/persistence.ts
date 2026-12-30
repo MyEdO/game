@@ -55,8 +55,8 @@ const SUIT_LA_BASCULE = 'garde d’unicité d’une bascule (`notifySlain`), qui
 
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
-  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
-  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE),
+  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, camp: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
+  crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
   commandePar: rencontre(REGLE), // AA 13 l.29-35 ; CRB 021 l.720
@@ -98,7 +98,7 @@ export const REPORT_DE_COMBATTANT = {
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
   ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
-  motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
+  motivation: PERSISTE, culteBorne: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
@@ -114,7 +114,7 @@ export const REPORT_DE_COMBATTANT = {
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
-  diseaseExposure: rencontre(REGLE), // LDB 20 l.25
+  diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
   corruptionContenue: rencontre(REGLE), // VDM 04 l.511
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
@@ -163,10 +163,11 @@ export const REPORT_DE_COMBATTANT = {
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 13 l.674
-  envWeather: rencontre(REGLE), // EDOC 8 l.82
-  envPrecipitation: rencontre(REGLE), // MDG 13 l.185
+  ciel: rencontre(REGLE), // EDOC 08 l.82 ; MDG 13 l.185
+  bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
+  limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 10 l.125
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,

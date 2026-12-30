@@ -104,7 +104,7 @@ describe('le groupe en exploration', () => {
   });
 
   it('un geste qui part d’ailleurs à l’étage se donne avec le clic de la case qui mène le groupe jusqu’à lui (`cliquerLaCase`)', () => {
-    const lointains = gestesDuTexte(ligneDuFichier(nouvelEntete(CATALOGUE, 'fenetre-ecuries', {}))).filter((g) => g.gestes.length === 2);
+    const lointains = gestesDuTexte(apresLEntreeEnScene(ligneDuFichier(nouvelEntete(CATALOGUE, 'fenetre-ecuries', {})))).filter((g) => g.gestes.length === 2);
     expect(lointains.map((g) => g.gestes.map((x) => x.verbe))).toContainEqual(['cliquerLaCase', 'franchirLArete']);
   });
 
@@ -134,11 +134,12 @@ describe('le groupe en exploration', () => {
 
   it('la carte d’exploration nomme les héros du groupe avec leur id', () => {
     const t = table(fixture('croisee-ecuries.jsonl'));
-    expect(t.lire('carte').texte).toMatch(/^groupe \(\d+,\d+\) · \d+ héros · \d+ entité\(s\)\n {2}soldat-de-test · heros · Soldat$/m);
+    expect(t.lire('carte').texte).toMatch(/^groupe \(\d+,\d+\) · \d+ héros · \d+ entité\(s\)\n {2}soldat-de-test · groupe · Soldat$/m);
   });
 
   it('la fenêtre qui tient la main se lit hors combat, avec ses verbes', () => {
-    const r = table(fixture('croisee-ecuries.jsonl')).lire('vue');
+    const ouvertures = CATALOGUE.filter((s) => !s.autoCombat).map((s) => ligneDuFichier(nouvelEntete(CATALOGUE, s.id, {})));
+    const r = table(ouvertures.find((texte) => gestesDuTexte(texte).some((g) => g.refus?.motif === 'mainTenue'))).lire('vue');
     expect(r.erreur, r.texte).toBeNull();
     expect(r.texte.split('\n  ').join(' '), 'une offre refusée se lit fermée, avec son refus').toContain(`(fermé : ${message('refus.mainTenue')})`);
     expect(r.texte).toMatch(/^fenêtre \S+ \(à /m);

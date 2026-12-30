@@ -35,8 +35,8 @@ function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; taille
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
   H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
@@ -98,6 +98,14 @@ describe('Piétinement : une manœuvre, une liste de gratuites', () => {
     expect(option?.cost.advantage).toBe(PIETINEMENT.coutEnAvantage);
     expect(option?.label).toBe(PIETINEMENT.label);
     expect(porteOuverte(H)).toBe(true);
+  });
+
+  it('un héros que son Talent Massif fait Grand a le Piétinement, sans le Trait Taille (#6044)', () => {
+    const ogre = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'ratier', label: 'O', seed: 3 });
+    expect(ogre.talents.map((t) => t.talentId)).toContain('massif');
+    expect(ogre.traits?.some((t) => t.id === 'taille')).toBe(false);
+    const { H } = engage('heros', { tailleE: 'moyenne', tailleH: ogre.size!, traitsH: ogre.traits });
+    expect(optionDe(H)?.cost).toEqual({ action: false, advantage: 1 });
   });
 
   it('Se cabrer, Mouvement inutilisé : le Piétinement coûte l’Action de Mouvement', () => {

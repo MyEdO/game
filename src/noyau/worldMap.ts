@@ -59,7 +59,6 @@ import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { trouveDans } from '../engine/milieux';
-import { saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -237,6 +236,9 @@ export type MapRoute = MapRouteTrace & Acces;
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
+
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
+export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
 
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
@@ -640,14 +642,6 @@ export function dansLaRegion(carte: Pick<WorldMap, 'regions'> | null | undefined
   return lignee(carte, ici).some((r) => r.id === portee);
 }
 
-/** Le décalage du jet de météo d'étape sur la route `route` : celui de sa région la plus interne qui en déclare un, 0
- *  sans, ou quand le profil de voyage de la route (`profilDeVoyageDeLaRoute`) n'admet pas le décalage de latitude.
- *  EDOC 08 l.62-66 */
-export function decalageMeteoDeLaRoute(carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!profilDeVoyageDeLaRoute(carte, route, cat).decalageDeLatitude) return 0;
-  return lignee(carte, regionDe(carte, { route })).find((r) => r.decalageMeteo !== undefined)?.decalageMeteo ?? 0;
-}
-
 /** La région `region` est-elle au Nouveau Monde : l'une de sa lignée le déclare. Lustria 88 l.9 */
 export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): boolean {
   return lignee(carte, region).some((r) => r.nouveauMonde);
@@ -657,25 +651,21 @@ export function auNouveauMonde(carte: Pick<WorldMap, 'regions'> | null | undefin
 export const maladiesALArrivee = (carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Id<'maladie'>[] =>
   [...new Set(lignee(carte, region).flatMap((r) => r.maladiesALArrivee ?? []))];
 
+/** Le profil de voyage `parDefaut` (`profils-de-voyage.json`, qui en garantit exactement un). */
+export const profilParDefaut = (cat: Catalogue) => garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut');
+
 /** Le profil de voyage où se tient `ou` : celui de sa région la plus interne qui en déclare un, le profil `parDefaut`
  *  sans (`profils-de-voyage.json`, qui en garantit exactement un). EDOC 08 l.25 ; MyEdO/game#6498 */
 export function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
   const id = lignee(carte, regionDe(carte, ou)).find((r) => r.profilDeVoyage !== undefined)?.profilDeVoyage?.id;
   return id === undefined
-    ? garanti(collectionDuCatalogue('profilsDeVoyage', cat).find((p) => p.parDefaut), 'parDefaut', 'profil de voyage par défaut')
+    ? profilParDefaut(cat)
     : garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage');
 }
 
 /** Le profil de voyage de la route `route` (`profilDeVoyageOu`). */
 export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
   profilDeVoyageOu(carte, { route }, cat);
-
-/** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
- *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
-export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
-  const milieux = milieuxDe(worldMap, regionDe(worldMap, { route }));
-  return saisonDuProfil(gameTime, profilDeVoyageDeLaRoute(worldMap, route, cat), (m) => trouveDans(milieux, [m], cat), cat);
-}
 
 /** Le profil de voyage où se tient la compagnie `compagnie` : en route, ou à un lieu à explorer (`MapPlace.site`) ; aucun
  *  ailleurs. Lustria 83 l.66 ; LSS 36 l.9 */
@@ -694,11 +684,6 @@ export const routeSansEtape = (carte: WorldMap | null | undefined, route: string
 /** L'Étape du trajet sur la route `route` résume-t-elle ses journées (`journeesResumees`) ? Lustria 83 l.17 */
 export const etapeResumee = (carte: WorldMap | null | undefined, route: string, cat: Catalogue): boolean =>
   !routeSansEtape(carte, route) && !!profilDeVoyageDeLaRoute(carte, route, cat).journeesResumees;
-
-/** La route maritime `route` traverse-t-elle une mer plus chaude : l'une de ses régions la déclare. MDG 13 l.166 */
-export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: string): boolean {
-  return lignee(carte, regionDe(carte, { route })).some((r) => r.merChaude);
-}
 
 /** Les milieux de la région `region` : ceux de la région la plus interne de sa lignée qui en déclare, aucun sans.
  *  VDM 12 l.147 ; MSRC 04 l.17 */
@@ -823,7 +808,7 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+export function placeServiceMerchantId(ref: { lieu: IdDeLieu; etablissement: ServiceResolu['id'] }): string {
   return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
@@ -907,7 +892,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {

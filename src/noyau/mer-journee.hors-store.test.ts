@@ -1,21 +1,24 @@
 /** La journée en mer : le plan de traversée, sa cascade, sa clôture et sa chronique. */
+import { garanti } from '../lib/garanti';
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
+import type { CielDeMer } from '../engine/ciel';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CALENDRIER_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
-import { windForces, type SeaWeather } from '../engine/seaWeather';
+import { windForces } from '../engine/navigationAuVent';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion } from './voyageEnMer/journee';
 import { damageVesselHull, healVesselHull } from './voyageEnMer/coque';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
-import { battleRng } from './battleRng';
+import type { MapRoute } from './worldMap';
+import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects } from './effets/effets';
 import { dayIndex, EPOCH_YEAR, fromDate, joursParSemaine, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { seaMilesPerDay } from '../engine/seaNavigation';
 import { entreeDeDonnee } from '../engine/journal';
@@ -42,7 +45,7 @@ it('le départ, son annonce et les crans du lendemain lisent le catalogue du voy
     });
     const getDuVoyage = () => ({ ...get(), catalogue: cat });
     const a = version === 'A';
-    const weather: SeaWeather = a
+    const weather: CielDeMer = a
       ? { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' }
       : { precipitations: 'legeres', temperature: 'chaude', visibilite: 'brume', vent: 'brise-fraiche' };
     const windFrom = a ? 'nord' : 'sud';
@@ -59,7 +62,7 @@ it('le départ, son annonce et les crans du lendemain lisent le catalogue du voy
       expect(get().travelPlan!.sea).toMatchObject({ weather, windFrom, heading: 'est' });
       des.mockClear().mockImplementation(aucunDe.int);
       expect(get().travelPlan!.sea!.lines, 'la météo ne s’inscrit qu’au journal').toEqual([]);
-      expect(get().journal.filter(estLaMeteo)).toEqual([entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: 'est' })]);
+      expect(get().journal.filter(estLaMeteo)).toEqual([entreeDeDonnee({ category: 'weather', id: 'mer-des-griffes' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: 'est' })]);
       const cascade = get().pendingCascade!;
       const choix = cascade.participants[cascade.cursor];
       expect(choix).toMatchObject({ id: 'merProgressionChoix', kind: 'merProgressionChoix' });
@@ -240,27 +243,35 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
   });
 });
 
-// MDG 13 l.293, l.297 ; sea-weather.json `encalmine.maison` (#6869)
+// MDG 13 l.293, l.297 ; sea-navigation.json `vent.encalmine.maison` (#6869)
 describe('le jour de mer clos porte la cause de sa Progression dans son chrome, la distance dans kmFrom/kmTo', () => {
   beforeEach(freshState);
 
   /** Le jour dont l'état naval passe par `poser`, joué jusqu'à la halte du soir ; rend son relevé. */
-  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>) {
+  function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>, upgrades?: { id: string }[]) {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
+    set({ travelPlan: { ...plan, ...(upgrades ? { vehicle: { ...plan.vehicle!, upgrades } } : {}), kmDone: 100, log: [{ kmFrom: 0, kmTo: 100, hours: 24, lines: [] }], sea: { ...plan.sea!, ...poser(plan.sea!) } } });
     runSeaDay(get, set);
     for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) stepCascade();
     expect(get().pendingRest, 'prémisse : le jour se clôt sur la halte').toBeTruthy();
-    return get().travelPlan!.log![0];
+    return get().travelPlan!.log![1];
   }
 
   it('encalminé sans ancre : la cause porte la dérive au courant de la donnée, et le jour ne gagne aucun mille (C8-a)', () => {
     const origine = get().catalogue;
-    const meteo = origine['sea-weather.json'];
-    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'sea-weather.json': { ...meteo, encalmine: { ...meteo.encalmine, currentM: 3 } } }));
+    const navigation = garanti(origine['sea-navigation.json'], 'sea-navigation.json', 'document');
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'sea-navigation.json': { ...navigation, vent: { ...navigation.vent, encalmine: { ...navigation.vent.encalmine, currentM: 3 } } } }));
     const jour = jourClos((sea) => ({ weather: { ...sea.weather!, vent: 'calme-plat' } }));
     expect(jour.sea!.progression).toEqual({ cause: 'encalmine', derive: Math.round(seaMilesPerDay(3, true, 0, get().catalogue)) });
     expect(jour.kmTo).toBe(jour.kmFrom);
+  });
+
+  it('encalminé, son embarcation de bord le remorque au Mouvement 1 (MDG 13 l.299)', () => {
+    const jour = jourClos((sea) => ({ weather: { ...sea.weather!, vent: 'calme-plat' } }), [{ id: 'embarcation-de-bord' }]);
+    expect(jour.sea!.progression).toEqual({ cause: 'remorque' });
+    const [avance, aUn] = [jour.kmTo - jour.kmFrom, seaMilesPerDay(1, true, 0, get().catalogue)];
+    expect(avance).toBeGreaterThan(0);
+    expect(Math.abs(avance / aUn - 1), 'dix pour cent par DR, du Mouvement 1').toBeLessThan(1);
   });
 
   it('affalé sous un vent de face : la cause porte la dérive et le vent, et le jour recule d’autant (C8-b)', () => {
@@ -298,13 +309,19 @@ describe('Clôture du jour de mer — le récap porte les events, `travelPlan.ev
 describe('#5168 — la chronique du trajet en mer porte chaque journée, celle de l’accostage comprise', () => {
   beforeEach(freshState);
 
-  it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
+  it.each(([
+    ['en haute mer', {}],
+    ['contre le courant d’un Détroit (MDG 13 l.505)', { detroit: { id: 'faible' }, courantDuDetroit: 'ouest' }],
+  ] as [string, Pick<MapRoute, 'detroit' | 'courantDuDetroit'>][]).flatMap(([eaux, detroit]) => [1, 3, 4, 6].map((graine) => [eaux, graine, detroit] as const)))(
+    '%s, graine %i : une journée par jour de mer, chacune où la veille a fini, la dernière au récit de l’arrivée, jusqu’au port', (_eaux, graine, detroit) => {
+    seedBattleRng(graine);
+    set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], ...detroit }] } });
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
     // imposé au navire (MDG 15 l.152) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
     // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.330.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ annee: EPOCH_YEAR, mois: debut.mois, jour: debut.jour, heure: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
-    const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
+    const merTenue: CielEcrit = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
     set({ gameTime: t, lastUpkeepDay: dayIndex(t), vessel: {
       ...get().vessel!, jauges: { ...moralDeTest({ semaine: semainesCompletes(dayIndex(t), get().catalogue) }), 'humeur-de-manann': { score: 1000 } }, daysToEvent: 99,
       meteosImposees: [{ label: 'Mer tenue de fixture', jusqua: t + 400 * MINUTES_PER_DAY, meteo: merTenue }],

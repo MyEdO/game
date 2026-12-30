@@ -43,7 +43,7 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 //     (b) les structures que le geste pose, chacune comparée sur le même porteur. Monter, insérer ou retirer peut
 //         écrire la collection, sans écrire ce que portaient déjà les éléments déplacés ;
 //     (c) les scalaires incidents présents avant et après sous un porteur apparié dans la même variante.
-//     Le banc conserve le rang du geste et lit les clés du schéma. Le choix d'une VARIANTE crédite son discriminant
+//     Le banc conserve le rang du geste et lit les clés du schéma. Le choix d’une VARIANTE, ou de la clé d’un élément ajouté, crédite son discriminant
 //     et les structures qu'il pose. Le chemin correspondant dans chaque document est joint au type de sa racine
 //     (idsDuChemin) ; deux déclarations qui ne coïncident pas avant et après ne prouvent pas une écriture incidente.
 //     Les champs calculés restent dans la mesure (#4289) : l'empreinte de fragment reçoit son crédit du rescellement,
@@ -95,7 +95,7 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 // rattache par l'annotation de la collection. Une colonne vide est donc un INDICE d'orphelin, jamais une preuve de champ
 // mort.
 //
-// Module ESM pur — consommé par les gardes des trois racines (`garderLaRacine`, `src/ecrituresJouees.testkit.ts`) et
+// Module ESM pur — consommé par les gardes des trois racines (`garderLesRacines`, `src/ecrituresJouees.testkit.ts`) et
 // par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
 import path from 'node:path';
 import * as ts from 'typescript/ast';
@@ -1107,7 +1107,7 @@ export function champsEcritsDans(root, program, racine, fichier) {
  * @param {string} root racine du dépôt
  * @param {import('./tsProgram.mjs').SessionProgramme} [program] programme déjà construit — absent, bâti pour CET appel
  * @param {{ racine: import('./editabiliteDesChamps.mjs').Racine, ecrituresJouees?: readonly import('./editabiliteDesChamps.mjs').EcritureJouee[] }} options
- * @returns {{ id: string, owner: string, field: string, at: string, authors: string[], pipeline: string[] }[]}
+ * @returns {import('./editabiliteDesChamps.mjs').FieldEditability[]}
  */
 export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [] }) {
   if (!program) {
@@ -1130,6 +1130,7 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
         e.id,
         {
           id: e.id,
+          cle: e.porteur !== undefined ? cleDuChamp(e) : `${norm(path.relative(root, sf.fileName))}#${e.decl.pos}${e.position ?? ''}`,
           owner: e.owner,
           field: e.field,
           at: `${norm(path.relative(root, sf.fileName))}:${line}`,
@@ -1174,7 +1175,9 @@ export function auditerLEditabilite(root, program, { racine, ecrituresJouees = [
   return [...rows.values()];
 }
 
-/** Champs sans AUCUN écrivain sur le chemin de l'auteur — le défaut de #841. */
+/** Champs sans AUCUN écrivain sur le chemin de l'auteur — le défaut de #841. Les audits de plusieurs racines, tirés d'un même
+ *  programme, se jugent ensemble : un champ que deux racines portent (`cle`) est crédité dès que l'une l'écrit. */
 export function orphanFields(rows) {
-  return rows.filter((r) => r.authors.length === 0);
+  const credites = new Set(rows.filter((r) => r.authors.length).map((r) => r.cle));
+  return rows.filter((r) => !credites.has(r.cle));
 }

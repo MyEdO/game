@@ -17,7 +17,7 @@ import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noy
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la
- * durée de la CHAÎNE La Diligence → La route principale → Auberge des Sept Rayons → Altdorf est calculée
+ * durée de la CHAÎNE La Diligence → La croisée des chemins → La route principale → Auberge des Sept Rayons → Altdorf est calculée
  * tronçon par tronçon par le chemin du moteur que consomme l'écran de carte (`travelSpeed` +
  * `travelPlanCalc` + `baseHoursPerDay`).
  *
@@ -37,7 +37,7 @@ const chars = (): Characteristics => ({
 /** Héros HUMAIN nu (Mouvement 4, aucun Encombrement) : `LDB 51 l.193`. */
 function hero(id: string): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind: 'heros', characteristics: chars(),
+    id, label: id, camp: 'groupe', characteristics: chars(),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [], skills: [], talents: [], movement: 4,
@@ -47,7 +47,8 @@ function hero(id: string): Combatant {
 const party = ['a', 'b', 'c', 'd'].map(hero);
 const map = paquetDuJeu(diligenceCampaign).worldMap!;
 const CHAINE = [
-  'route-la-diligence-route-principale',
+  'route-la-diligence-croisee',
+  'route-croisee-route-principale',
   'route-route-principale-sept-rayons',
   'route-sept-rayons-altdorf',
 ];
@@ -70,12 +71,13 @@ function jours(mode: string): number {
 describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient la promesse de durée du RAW', () => {
   it('la chaîne est continue, praticable à pied ET en diligence, et totalise 190 km', () => {
     expect(troncons.map((r) => [r.a.id, r.b.id])).toEqual([
-      ['la-diligence', 'route-principale'],
+      ['la-diligence', 'croisee-des-chemins'],
+      ['croisee-des-chemins', 'route-principale'],
       ['route-principale', 'auberge-des-sept-rayons'],
       ['auberge-des-sept-rayons', 'altdorf'],
     ]);
     for (const r of troncons) expect(r.modes, r.id).toEqual(['pied', 'diligence']);
-    expect(troncons.map((r) => r.km)).toEqual([40, 35, 115]);
+    expect(troncons.map((r) => r.km)).toEqual([10, 30, 35, 115]);
     expect(troncons.reduce((n, r) => n + r.km, 0)).toBe(190);
   });
 
@@ -87,9 +89,9 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
   });
 
   // `LDB 51 l.208` (#2533).
-  it('les trois tronçons ont le d10 de péripétie éteint (`perilDie: 0`), chacun cité au passage d’EDO qui le dit', () => {
-    expect(troncons.map((r) => r.perilDie)).toEqual([0, 0, 0]);
-    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 02 l.13', 'EDO 02 l.180', 'EDO 02 l.189']);
+  it('les quatre tronçons ont le d10 de péripétie éteint (`perilDie: 0`), chacun cité au passage d’EDO qui le dit', () => {
+    expect(troncons.map((r) => r.perilDie)).toEqual([0, 0, 0, 0]);
+    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 02 l.13', 'EDO 02 l.13', 'EDO 02 l.180', 'EDO 02 l.189']);
     for (const r of troncons) expect(r.provenances?.speed?.maison, r.id).toBeTruthy();
   });
 

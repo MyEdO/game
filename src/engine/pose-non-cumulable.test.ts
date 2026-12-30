@@ -6,7 +6,7 @@ import { faitsDe } from './faits';
 import { campOf } from './relations';
 
 /** « Gunther », héros à 8 PB sur 10, sans État. */
-const gunther = () => combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, 8) });
+const gunther = () => combattantDeTest({ id: 'gunther', label: 'Gunther', camp: 'groupe', wounds: blessuresDeBase(10, 8) });
 
 describe('pose NEUVE d’un État non cumulable : un pion (LDB 16 l.37, l.115, l.137)', () => {
   it.each(['a-terre', 'inconscient', 'surpris'])('%s posé à 2 : un seul pion', (id) => {

@@ -34,10 +34,10 @@ const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } 
 
 function etatDuDernierCoup(): EtatDeJeu {
   const victime = combattantDeTest({
-    id: 'v', kind: 'heros', progression: '5e', fate: 1,
+    id: 'v', camp: 'groupe', progression: '5e', fate: 1,
     talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
   });
-  const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi' });
+  const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis' });
   const battle: BattleState = {
     combatants: [structuredClone(victime), ennemi], order: ['e', 'v'], baseOrder: ['e', 'v'], turn: 0, round: 1,
     action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -56,14 +56,14 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     { choix: 'conforme', participantId: undefined, droit: [] },
   ])('une mort réelle, sauvegarde et verdict $choix pour le participant $participantId', ({ choix, participantId, droit }) => {
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const allie = combattantDeTest({
-      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, usagesDeSeance: { 'resistance|maladie': 1 },
+      id: 'a', camp: 'groupe', progression: '5e', fortune: 0, fortuneDeBase: 2, usagesDeSeance: { 'resistance|maladie': 1 },
     });
     poserLEtat(allie, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
-    const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
+    const temoin = combattantDeTest({ id: 't', camp: 'neutre', progression: '5e', fortune: 0, fortuneDeBase: 3 });
     const banc = ouvrirLeBanc({ etat: {
       party: [victime, allie, temoin],
       succession: { titulaireParHeros: participantId === undefined ? {} : { v: participantId }, droits: [] },
@@ -102,8 +102,8 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   });
 
   it('en 4e, une mort conforme laisse au joueur la moitié des PX du défunt, sans rendre de Chance aux alliés (LDB 10 l.315)', () => {
-    const victime = combattantDeTest({ id: 'v', kind: 'heros', fate: 0, xpGagnes: 705, talents: [{ talentId: 'destinee', times: 1 }], destinee: prediction });
-    const allie = combattantDeTest({ id: 'a', kind: 'heros', fate: 2, fortune: 0 });
+    const victime = combattantDeTest({ id: 'v', camp: 'groupe', fate: 0, xpGagnes: 705, talents: [{ talentId: 'destinee', times: 1 }], destinee: prediction });
+    const allie = combattantDeTest({ id: 'a', camp: 'groupe', fate: 2, fortune: 0 });
     for (const [choix, droits] of [['conforme', [{ sortantId: 'v', participantId: 0, don: 'px', px: 352 }]], ['ecartee', []]] as const) {
       const banc = ouvrirLeBanc({ etat: { party: [victime, allie], succession: { titulaireParHeros: { v: 0 }, droits: [] } } });
       applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
@@ -115,8 +115,8 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   });
 
   it('sans joueur, la mort s’écarte de la prédiction et la cascade se ferme', () => {
-    const victime = combattantDeTest({ id: 'v', kind: 'heros', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction });
-    const { getState, setState, actions } = ouvrirLeBanc({ etat: { party: [victime, combattantDeTest({ id: 'a', kind: 'heros' })] } });
+    const victime = combattantDeTest({ id: 'v', camp: 'groupe', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction });
+    const { getState, setState, actions } = ouvrirLeBanc({ etat: { party: [victime, combattantDeTest({ id: 'a', camp: 'groupe' })] } });
     applyEffects(getState, setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
     expect(fenetreDuJeu(getState())?.etape?.kind).toBe('choixDeDestinee');
     for (let n = 0; n < 4 && getState().pendingCascade; n++) {
@@ -128,10 +128,10 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('le pilote immédiat conserve l’action suivante derrière le verdict apposé par la première', () => {
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
-    const allie = combattantDeTest({ id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2 });
+    const allie = combattantDeTest({ id: 'a', camp: 'groupe', progression: '5e', fortune: 0, fortuneDeBase: 2 });
     const { getState, setState } = ouvrirLeBanc({ etat: { party: [victime, allie] } });
     const mort = displayStep({
       id: 'coup-fatal', kind: 'effet', label: fixtureText('Coup fatal'), actorId: WORLD_STEP_OWNER,
@@ -157,7 +157,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   it('un décès à la première aube garde les nuits et la clôture de l’interlude après rechargement', () => {
     const [bourseDeDepart, revenus] = [500, 145];
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const allie = withBourseMoney({
@@ -217,10 +217,10 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it.each([true, false])('un décès à l’auberge garde la nuit réglée après rechargement (allié : %s)', (avecAllie) => {
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
-    const allie = combattantDeTest({ id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2 });
+    const allie = combattantDeTest({ id: 'a', camp: 'groupe', progression: '5e', fortune: 0, fortuneDeBase: 2 });
     allie.wounds.current -= 3;
     const blessuresAvant = allie.wounds.current;
     const payeur = avecAllie ? allie : victime;
@@ -271,9 +271,9 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('la rangée tirée porte sa prédiction dans la décision de concordance', () => {
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }],
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }],
     });
-    const allie = combattantDeTest({ id: 'a', kind: 'heros' });
+    const allie = combattantDeTest({ id: 'a', camp: 'groupe' });
     const { getState, setState } = ouvrirLeBanc({ desFixes: true, etat: { party: [victime, allie] } });
     const table = findEffectTableById('tableau-des-destinees-5e');
     const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
@@ -296,7 +296,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const partie = creerPartie(etatDuDernierCoup(), ENTREES_DU_BANC);
     try {
       expect(partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
-      expect(partie.etat().battle?.over).toBe('defaite');
+      expect(partie.etat().battle?.over?.groupe).toBe('defaite');
       expect(fenetreDuJeu(partie.etat())?.cle).toBe('cascade');
       const id = fenetreDuJeu(partie.etat())?.etape?.id;
       expect(id).toBe('instruction-destinee-v');
@@ -323,7 +323,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const partie = creerPartie({ ...etat, massBattle }, ENTREES_DU_BANC);
     try {
       expect(partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
-      expect(partie.etat().battle?.over).toBe('defaite');
+      expect(partie.etat().battle?.over?.groupe).toBe('defaite');
       expect(fenetreDuJeu(partie.etat())?.cle).toBe('repli');
       expect(partie.envoyer({ type: 'fenetreFermer', args: ['repli'] }).issue).toBe('appliquee');
       expect(partie.etat().party[0].dead).toBeFalsy();
@@ -337,11 +337,11 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('la sauvegarde refuse un dossier malformé ou attribué au mauvais participant', () => {
     const victime = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const banc = ouvrirLeBanc({ etat: {
-      party: [victime, combattantDeTest({ id: 'a', kind: 'heros' })],
+      party: [victime, combattantDeTest({ id: 'a', camp: 'groupe' })],
       participantsDeCampagne: [{ id: 1, nom: 'Autre participant' }],
       succession: { titulaireParHeros: { v: 0 }, droits: [] },
     } });
@@ -365,9 +365,9 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('un sauvetage et une prédiction encore proposée n’ouvrent aucun dossier', () => {
     const talents = [{ talentId: 'destinee-5e', times: 1 }];
-    const sauve = combattantDeTest({ id: 's', fate: 1, kind: 'heros', progression: '5e', talents, destinee: prediction });
+    const sauve = combattantDeTest({ id: 's', fate: 1, camp: 'groupe', progression: '5e', talents, destinee: prediction });
     const propose = combattantDeTest({
-      id: 'p', fate: 0, kind: 'heros', progression: '5e', talents, destinee: { ...prediction, nature: 'proposee' },
+      id: 'p', fate: 0, camp: 'groupe', progression: '5e', talents, destinee: { ...prediction, nature: 'proposee' },
     });
     const banc = ouvrirLeBanc({ etat: { party: [sauve, propose] } });
     for (const heroId of ['s', 'p']) {
@@ -381,7 +381,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('la mort d’un héros que tient l’IA n’ouvre aucun dossier ; au groupe, elle en ouvre un (MyEdO/game#7827)', () => {
     const mort = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0, dead: true, deces: { genre: 'effet' },
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0, dead: true, deces: { genre: 'effet' },
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const ouvrir = (pose: (s: Jeu) => Partial<Jeu>) => {
@@ -394,7 +394,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
   it('la mort datée ouvre un dossier que la sauvegarde relit, sa cause sans la minute', () => {
     const mort = combattantDeTest({
-      id: 'v', kind: 'heros', progression: '5e', fate: 0, dead: true, deces: { genre: 'hemorragie', a: 120 },
+      id: 'v', camp: 'groupe', progression: '5e', fate: 0, dead: true, deces: { genre: 'hemorragie', a: 120 },
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const banc = ouvrirLeBanc({ etat: { party: [mort] } });

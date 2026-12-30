@@ -70,7 +70,7 @@ const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'gue
 
 /** Un porteur à 43 partout dont un effet porte `bonus` DR à chaque Compétence des Tests joués ici. */
 const porteur = (bonus: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', weapons: [MELEE],
+  id: 'h', label: 'H', camp: 'groupe', weapons: [MELEE],
   characteristics: { 'capacite-de-combat': 43, force: 43, intelligence: 42, sociabilite: 42 },
   skills: [{ id: 'priere', advances: 1, characteristic: 'sociabilite' }, { id: 'guerison', advances: 1, characteristic: 'intelligence' }, { id: 'commandement', advances: 1, characteristic: 'sociabilite' }],
   activeEffects: bonus ? [{ label: 'DR', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: COMPETENCES.map((id) => ({ skill: { id }, bonus })) }] : [],
@@ -126,14 +126,14 @@ const SITES: Record<string, (bonus: number, de: number, coeur: Coeur) => Issue> 
   attaque: (bonus, de, coeur) => {
     const h = porteur(bonus);
     banqueAvec([h], coeur);
-    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', wounds: blessuresDeBase(50) });
+    const cible = combattantDeTest({ id: 'e', camp: 'ennemis', wounds: blessuresDeBase(50) });
     const r = resolveMelee(h, cible, MELEE, desDe(deFixe(de)), { defense: 'aucune' }, CATALOGUES[coeur]);
     return { success: r.hit, sl: r.netSL };
   },
   soin: (bonus, de, coeur) => {
     const banc = banqueAvec([
       porteur(bonus, { items: [{ uid: 'b', label: 'Bandage', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }] }),
-      combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) }),
+      combattantDeTest({ camp: 'groupe', id: 'patient', wounds: blessuresDeBase(24, 2) }),
     ], coeur, true);
     banc.getState().ouvrirLeMedecin('patient');
     imposerLesD100(de);
@@ -212,7 +212,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     const frequence = (site: string) => Array.from({ length: 100 }, (_, i) => SITES[site](bonus, i + 1, '5e').success).filter(Boolean).length / 100;
     const h = porteur(bonus);
     expect(castLandProbability(h, PRIERE, { env: {} }, CATALOGUES['5e'])).toBeCloseTo(frequence('incantation'), 10);
-    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', wounds: blessuresDeBase(50) });
+    const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis', wounds: blessuresDeBase(50) });
     expect(hitProbability(h, ennemi, MELEE, { kind: 'melee' }, CATALOGUES['5e'])).toBeCloseTo(frequence('attaque'), 10);
   });
 
@@ -339,7 +339,7 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
 describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modificateurs du Test ordinaire de sa Compétence, une fois (LDB 14 l.95)', (coeur) => {
   const cat = CATALOGUES[coeur];
   const mage = (over: Partial<Combatant> = {}) => combattantDeTest({
-    id: 'h', kind: 'heros', characteristics: { sociabilite: 40, intelligence: 40, 'force-mentale': 40 },
+    id: 'h', camp: 'groupe', characteristics: { sociabilite: 40, intelligence: 40, 'force-mentale': 40 },
     skills: [
       { id: 'priere', characteristic: 'sociabilite', advances: 5 },
       { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 },
@@ -501,7 +501,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     soin: ['intelligence', (portee, leve) => {
       const h = porteur(0, { items: [{ uid: 'b', label: 'Bandage', trappingId: 'bandages', kind: 'misc', enc: 0, equipped: false, qualities: [] }] });
       subir(h, portee);
-      const banc = banqueAvec([h, combattantDeTest({ kind: 'heros', id: 'patient', wounds: blessuresDeBase(24, 2) })], coeur, true);
+      const banc = banqueAvec([h, combattantDeTest({ camp: 'groupe', id: 'patient', wounds: blessuresDeBase(24, 2) })], coeur, true);
       banc.getState().ouvrirLeMedecin('patient');
       etapeDuSoinDe(banc);
       return lancer(banc, undefined, leve);
@@ -509,7 +509,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     'Chanson de marin': ['sociabilite', (portee, leve) => {
       const { banc, H } = combat('H', portee);
       Object.assign(H, { characteristics: { ...H.characteristics, sociabilite: 60 }, skills: [{ ...TEST_DE_CHANSON.skill, advances: 1, characteristic: 'sociabilite' }], talents: [{ talentId: 'chanson-de-marin', spec: 'tous-a-la-vigie', times: 1 }] });
-      ouvrirLaChanson(banc.getState, banc.setState, combattantDeTest({ id: 'navire', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: [H.id] }), 'tous-a-la-vigie');
+      ouvrirLaChanson(banc.getState, banc.setState, combattantDeTest({ id: 'navire', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: [H.id] }), 'tous-a-la-vigie');
       return lancer(banc, undefined, leve);
     }],
     'rôle d’équipage': ['initiative', (portee) => {

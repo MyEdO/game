@@ -71,7 +71,7 @@ const HACHE = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }
 const EXPLOSIF = { ...ARC, qualities: [{ id: 'a-explosion', value: 4 }], onHitEffects: [assourdi] } as unknown as Weapon;
 
 const corps = (id: string, x: number, over: Fiche = {}): Combatant => combattantDeTest({
-  id, kind: 'heros', label: id, pos: { x, y: 5 }, wounds: blessuresDeBase(40), fate: 0, items: [], important: true,
+  id, camp: 'groupe', label: id, pos: { x, y: 5 }, wounds: blessuresDeBase(40), fate: 0, items: [], important: true,
   characteristics: { endurance: 30, force: 30, agilite: 1, 'capacite-de-tir': 60, initiative: 60 }, ...over,
 });
 const DEMON = { id: 'demoniaque', value: 8 };
@@ -81,7 +81,7 @@ function monter(combatants: Combatant[], catalogue: Catalogue = CAT): Banc {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('s', 30, 12), party: combatants.filter((c) => c.kind === 'heros'), facing: {}, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
+    mode: 'battle', scene: emptyScene('s', 30, 12), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
   });
   return banc;
@@ -100,7 +100,7 @@ function drainer(b: Banc, sauvegardes: Record<string, number> = {}, defaut = 99)
 
 const JET = { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never;
 /** Le Souffle électrique d'Indice 12 : des Dégâts et un État. */
-const cracheur = (): Combatant => corps('l', 5, { kind: 'ennemi', traits: [{ id: 'souffle', value: 12, arg: 'electrique' }] });
+const cracheur = (): Combatant => corps('l', 5, { camp: 'ennemis', traits: [{ id: 'souffle', value: 12, arg: 'electrique' }] });
 function souffler(victime: Fiche, catalogue: Catalogue = CAT): Banc {
   const b = monter([cracheur(), corps('v', 8, victime)], catalogue);
   const a = attaqueDeCle(relu(b, 'l').traits!, 'souffle', catalogue)!;
@@ -136,7 +136,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
 
   /** Un Sort Souffle du Domaine de la Lumière sur `v`, son voisin `w` dans la zone. */
   const souffleLumineux = (v: Combatant, catalogue: Catalogue = CAT): Banc => {
-    const mage = corps('l', 5, { kind: 'ennemi', characteristics: { endurance: 60, force: 60, 'capacite-de-tir': 60 }, talents: [{ talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] });
+    const mage = corps('l', 5, { camp: 'ennemis', characteristics: { endurance: 60, force: 60, 'capacite-de-tir': 60 }, talents: [{ talentId: 'magie-des-arcanes', spec: 'lumiere', times: 1 }] });
     const b = monter([mage, v, corps('w', 9, { characteristics: { endurance: 30, agilite: 99 } })], catalogue);
     const lance: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false };
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], entreeDe('spells', souffleDeSort.id, catalogue)!, lance, false, undefined, { overcastDamageSteps: 0, drDOption: 0 });
@@ -182,7 +182,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
   it.each([['sauve', 30, 0], ['rate', 31, 1]] as const)('Souffle d’un Sort contre la pierre d’obsidienne : %s au dé %i (LDB 47 l.509 ; ADE II 04 l.479)', (_nom, de, blesse) => {
     const v = corps('v', 8, { items: [{ ...itemFromTrappingById('obsidienne-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'pierre', equipped: true }] });
     recomputeLoadout(v, CAT);
-    const b = monter([corps('l', 5, { kind: 'ennemi', characteristics: { endurance: 60, 'capacite-de-tir': 100 } }), v]);
+    const b = monter([corps('l', 5, { camp: 'ennemis', characteristics: { endurance: 60, 'capacite-de-tir': 100 } }), v]);
     const lance: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(3), isCritical: false, isFumble: false };
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], entreeDe('spells', souffleDeSort.id, CAT)!, lance, false, undefined, { overcastDamageSteps: 0, drDOption: 0 });
     const etapes = draineEtapes(b.getState, 60, (e) => (e.kind === 'sauvegarde' ? de : e.kind === 'souffleDeSort' ? 10 : 99));
@@ -191,7 +191,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
   });
 
   it.each([['ni Test ni magie : aucun dé', {}, []], ['magique : la sauvegarde se jette', { magic: true }, ['v:demoniaque']]] as const)('Hurlement — %s (LDB 85 l.170)', (_nom, champs, jetees) => {
-    const b = monter([corps('l', 5, { kind: 'ennemi' }), corps('v', 7, { traits: [DEMON] })]);
+    const b = monter([corps('l', 5, { camp: 'ennemis' }), corps('v', 7, { traits: [DEMON] })]);
     const def = { ...entreeDe('maneuvers', 'hurlement-fantomatique', CAT)!, ...champs };
     resolveManeuver(b.getState, b.setState, PASSE, relu(b, 'l'), def, 0, null, 0, relu(b, 'v'));
     expect(drainer(b, { demoniaque: 10 })).toEqual(jetees);
@@ -200,7 +200,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
 
   it.each([['magique', true, ['v:protection']], ['d’acier', false, []]] as const)('le Dôme contre une mêlée %s, venue du dehors (LDB 47 l.410)', (_nom, magic, jetees) => {
     const dome = [{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusM: 2, ward: { id: 'protection', value: 6 } } }] as unknown as Combatant['activeEffects'];
-    const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8), corps('mage', 9, { activeEffects: dome })]);
+    const b = monter([corps('l', 7, { camp: 'ennemis' }), corps('v', 8), corps('mage', 9, { activeEffects: dome })]);
     const { magic: _, ...def } = entreeDe('maneuvers', 'etreinte-glaciale', CAT)!;
     resolveManeuver(b.getState, b.setState, PASSE, relu(b, 'l'), magic ? { ...def, magic } : def, 0, JET, 0, relu(b, 'v'));
     expect(drainer(b, { protection: 6 })).toEqual(jetees);
@@ -227,7 +227,7 @@ function toutAccepter(b: Banc, sauvegardes: Record<string, number> = {}, defaut 
 
 /** L'Explosion d'un tir dont `v` est la cible secondaire. */
 function exploser(victime: Fiche, auteur: Fiche = {}, catalogue: Catalogue = CAT): Banc {
-  const b = monter([corps('auteur', 1, { kind: 'ennemi', ...auteur }), corps('cible', 10), corps('v', 11, victime)], catalogue);
+  const b = monter([corps('auteur', 1, { camp: 'ennemis', ...auteur }), corps('cible', 10), corps('v', 11, victime)], catalogue);
   journaliser(b.getState, b.setState, resolveWeaponArea(b.getState, b.setState, { passe: PASSE, issue: issueDeMarge(0),
     attacker: relu(b, 'auteur'), primaryTarget: relu(b, 'cible'), weapon: EXPLOSIF, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 9,
   }, () => () => [relu(b, 'v')]).lines);
@@ -243,7 +243,7 @@ describe('la touche sans jet propre passe par les modificateurs de touche (LDB 6
   });
 
   it('l’allié touché : ses Blessures tombent, le mode de touche armé de l’auteur reste armé (LDB 14 l.30)', () => {
-    const b = monter([corps('auteur', 7, { modeDeTouche: 'battement' }), corps('v', 8), corps('e', 15, { kind: 'ennemi' })]);
+    const b = monter([corps('auteur', 7, { modeDeTouche: 'battement' }), corps('v', 8), corps('e', 15, { camp: 'ennemis' })]);
     applyOups(b.getState, b.setState, relu(b, 'auteur'), HACHE, { id: 'allie', roll: 38, kind: 'hitAlly', label: 'Oups' });
     drainer(b);
     expect([perdues(b, 'v') > 0, relu(b, 'auteur').modeDeTouche]).toEqual([true, 'battement']);
@@ -318,7 +318,7 @@ describe('le Martyr d’une touche sans jet propre (LDB 43 l.107)', () => {
 
 describe('la bombe d’acide : ses Dégâts tirés sont ceux du coup déjà jugé (LDB 85 l.98 ; CRB 025 l.25)', () => {
   const jeter = (cat: Catalogue, victime: Fiche, voie: 'directe' | 'secondaire'): Banc => {
-    const l = corps('l', 5, { kind: 'ennemi', items: [{ ...itemFromTrappingById('bombe-d-acide', idsDeTest, undefined, undefined, cat)!, uid: 'bombe', equipped: true }] });
+    const l = corps('l', 5, { camp: 'ennemis', items: [{ ...itemFromTrappingById('bombe-d-acide', idsDeTest, undefined, undefined, cat)!, uid: 'bombe', equipped: true }] });
     recomputeLoadout(l, cat);
     const bombe = l.weapons.find((w) => w.uid === 'bombe')!;
     const b = monter([l, corps('c', 8, voie === 'directe' ? victime : {}), ...(voie === 'secondaire' ? [corps('v', 9, victime)] : [])], cat);
@@ -346,7 +346,7 @@ describe('le rebond d’« Attaques en chaîne » est un autre coup (LDB 47 l.34
     { op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 6 },
   ] } }] } } as Partial<SpellData>) as SpellData;
   const enchainer = (premier: Combatant, second: Fiche, catalogue: Catalogue = CAT) => {
-    const b = monter([corps('l', 1, { kind: 'ennemi', characteristics: { 'force-mentale': 90, endurance: 30 } }), premier, corps('t1', 7, second)], catalogue);
+    const b = monter([corps('l', 1, { camp: 'ennemis', characteristics: { 'force-mentale': 90, endurance: 30 } }), premier, corps('t1', 7, second)], catalogue);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 't0')], CHAINE, evaluateMissile(relu(b, 'l'), relu(b, 't0'), CHAINE, INCANTATION, undefined, 0, catalogue), true, undefined, undefined);
     return { b, ...toutAccepter(b, { demoniaque: 1 }) };
   };
@@ -373,7 +373,7 @@ describe('le Critique d’un échange perdu est un coup reçu (LDB 14 l.3 ; LDB 
    *  renonce au piège. */
   const croiser = (sens: Sens, victime: Fiche, catalogue: Catalogue): Banc => {
     const aLaParade = sens !== 'attaque';
-    const b = monter([corps('l', 7, aLaParade ? victime : { kind: 'ennemi' }), corps('v', 8, aLaParade ? { kind: sens === 'piège' ? 'heros' : 'ennemi', weapons: [PIEGE] } : victime)], catalogue);
+    const b = monter([corps('l', 7, aLaParade ? victime : { camp: 'ennemis' }), corps('v', 8, aLaParade ? { camp: sens === 'piège' ? 'groupe' : 'ennemis', weapons: [PIEGE] } : victime)], catalogue);
     const jet = (roll: number, sl: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(sl), difficulty: 'intermediaire' as const });
     const res: AttackResult = {
       hit: false, attackerRoll: aLaParade ? 31 : 33, attackerDetail: jet(aLaParade ? 31 : 33, 1), defenderDetail: { ...jet(aLaParade ? 22 : 21, 3), mode: 'parade' }, parryWeapon: sens === 'piège' ? PIEGE : HACHE,
@@ -425,7 +425,7 @@ describe('le Critique d’un échange perdu est un coup reçu (LDB 14 l.3 ; LDB 
 describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 62 l.272 ; LDB 14 l.3)', () => {
   it('l’arme Perturbante au double : les seules Blessures sont celles de la Blessure critique', () => {
     const arme = { ...HACHE, qualities: [{ id: 'perturbante' }] } as unknown as Weapon;
-    const b = monter([corps('l', 7, { kind: 'ennemi', modeDeTouche: 'repousse' }), corps('v', 8)]);
+    const b = monter([corps('l', 7, { camp: 'ennemis', modeDeTouche: 'repousse' }), corps('v', 8)]);
     const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 33, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
     applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), arme, toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), arme, jet, 2, { deFace: false }, false), { suite: { passe: PASSE } });
     drainer(b, {}, 5);
@@ -440,7 +440,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
     hit: true, attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
   const tirer = (cible: Fiche, res = tir(), catalogue: Catalogue = CAT): Banc => {
-    const b = monter([corps('auteur', 1), corps('cible', 10, { kind: 'ennemi', ...cible }), corps('v', 12, { kind: 'ennemi' })], catalogue);
+    const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', ...cible }), corps('v', 12, { camp: 'ennemis' })], catalogue);
     applyAttackResult(b.getState, b.setState, relu(b, 'auteur'), relu(b, 'cible'), EXPLOSIF, res, { suite: { passe: PASSE } });
     return b;
   };
@@ -455,7 +455,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
 
   it('la cible nie par son Destin : son voisin prend les Dégâts pleins (CRB 025 l.25)', () => {
     const issues = (['accepter', 'eviter'] as const).map((issue) => {
-      const b = monter([corps('auteur', 1, { kind: 'ennemi' }), corps('cible', 10, { fate: 1 }), corps('v', 11)], DESTIN_5E);
+      const b = monter([corps('auteur', 1, { camp: 'ennemis' }), corps('cible', 10, { fate: 1 }), corps('v', 11)], DESTIN_5E);
       applyAttackResult(b.getState, b.setState, relu(b, 'auteur'), relu(b, 'cible'), EXPLOSIF, tir(), { suite: { passe: PASSE } });
       b.getState().fenetreChoisir('destin', 'issue', issue);
       drainer(b);
@@ -476,7 +476,7 @@ describe('l’aire d’un tir (LDB 62 l.254 ; AA 08 l.93 ; LDB 47 l.24)', () => 
 describe('la bordée sur une cible déjà à terre (MDG 14 l.128 ; LDB 47 l.24)', () => {
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
     const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
-    const b = monter([corps('auteur', 1), corps('cible', 10, { kind: 'ennemi', dead: true }), corps('mage', 9, { kind: 'ennemi', activeEffects }), corps('v', 12, { kind: 'ennemi' })]);
+    const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', dead: true }), corps('mage', 9, { camp: 'ennemis', activeEffects }), corps('v', 12, { camp: 'ennemis' })]);
     relu(b, 'cible').wounds.current = 0;
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: EXPLOSIF, issue: { success: verdictFixe(true), sl: drFixe(3) }, de: 31, depense: {} }] });
     drainer(b);
@@ -488,7 +488,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
   const FILET = { ...HACHE, label: 'Filet', damage: { aucun: true }, onHitEffects: [assourdi] } as unknown as Weapon;
   const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 31, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
   const lancer = (victime: Fiche, catalogue: Catalogue = CAT, over: Partial<AttackResult> = {}): Banc => {
-    const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8, victime)], catalogue);
+    const b = monter([corps('l', 7, { camp: 'ennemis' }), corps('v', 8, victime)], catalogue);
     const res = toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), FILET, jet, 2, { deFace: false }, false);
     expect(res.sansPrise).toBe('sans-degats');
     applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), FILET, { ...res, ...over }, { suite: { passe: PASSE } });
@@ -514,7 +514,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
   });
 
   it.each([['sauvé', 8, false], ['non sauvé', 7, true]] as const)('l’Empoignade d’un coup %s (LDB 14 l.159)', (_nom, de, tenue) => {
-    const b = monter([corps('l', 7, { kind: 'ennemi' }), corps('v', 8, { traits: [DEMON] })]);
+    const b = monter([corps('l', 7, { camp: 'ennemis' }), corps('v', 8, { traits: [DEMON] })]);
     const poings = unarmedWeapon(undefined, CAT);
     applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), poings, toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), poings, jet, 2, { deFace: false }, false), { suite: { passe: PASSE, grapple: true } });
     expect(drainer(b, { demoniaque: de })).toEqual(['v:demoniaque']);
@@ -525,7 +525,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
 describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 ; LDB 46 l.101)', () => {
   const BE = 3;
   it('le premier Projectile est amorti, le second non', () => {
-    const b = monter([corps('l', 1, { kind: 'ennemi' }), amortir(corps('v', 8))]);
+    const b = monter([corps('l', 1, { camp: 'ennemis' }), amortir(corps('v', 8))]);
     const pertes = [0, 1].map(() => {
       const avant = relu(b, 'v').wounds.current;
       applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], TRAIT_MAGIQUE, evaluateMissile(relu(b, 'l'), relu(b, 'v'), TRAIT_MAGIQUE, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
@@ -538,13 +538,13 @@ describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 
 
   it('le marin que le Projectile atteint à travers la coque', () => {
     const pertes = [false, true].map((amorti) => {
-      const att = corps('att', 4, { kind: 'ennemi' });
+      const att = corps('att', 4, { camp: 'ennemis' });
       const marin = corps('marin', 5);
       const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
       nav.crewIds = ['marin'];
       const b = monter([att, nav, amorti ? amortir(marin) : marin]);
       const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: 'att', de: 'att', targetId: 'nav', spell: TRAIT_MAGIQUE, mres: evaluateMissile(att, nav, TRAIT_MAGIQUE, INCANTATION, undefined, 0, CAT), margeSurLeNi: 0, zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 } };
-      subirLesCritiques(b, { coqueId: 'nav', auteurId: 'att', file: ['aTirer'], coup: { ctx: { attackerId: 'att', attackerKind: 'ennemi', weapon: 'Trait', coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
+      subirLesCritiques(b, { coqueId: 'nav', auteurId: 'att', file: ['aTirer'], coup: { ctx: { attackerId: 'att', attackerKind: 'ennemis', weapon: 'Trait', coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
       drainer(b);
       return perdues(b, 'marin');
     });
@@ -556,7 +556,7 @@ describe('le premier coup amorti vaut contre un Projectile magique (LSS 42 l.65 
 describe('l’arme retournée contre son porteur (LDB 14 l.29-34)', () => {
   const explosion: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident', explosion: { dr: 4 } };
   it.each([['sauvée', 8, false], ['ratée', 7, true]] as const)('%s : le journal ne promet aucune Blessure avant le dé', (_nom, de, touche) => {
-    const b = monter([corps('h', 1, { traits: [DEMON] }), corps('e', 12, { kind: 'ennemi' })]);
+    const b = monter([corps('h', 1, { traits: [DEMON] }), corps('e', 12, { camp: 'ennemis' })]);
     applyOups(b.getState, b.setState, relu(b, 'h'), ARC, explosion);
     expect(drainer(b, { demoniaque: de }, 1)).toEqual(['h:demoniaque']);
     expect(perdues(b, 'h') > 0).toBe(touche);
@@ -577,13 +577,13 @@ describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.
     },
   };
   it.each(Object.keys(coups).flatMap((nom) => [[nom, 'sauve', 8, false], [nom, 'rate', 7, true]] as const))('%s, le marin %s', (nom, _issue, de, touche) => {
-    const att = corps('att', 4, { kind: 'ennemi' });
+    const att = corps('att', 4, { camp: 'ennemis' });
     const marin = corps('marin', 5, { traits: [DEMON] });
     const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
     nav.crewIds = ['marin'];
     const b = monter([att, nav, marin]);
     const coup = coups[nom]!(att, nav);
-    subirLesCritiques(b, { coqueId: 'nav', auteurId: 'att', file: ['aTirer'], coup: { ctx: { attackerId: 'att', attackerKind: 'ennemi', weapon: 'Hache', coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
+    subirLesCritiques(b, { coqueId: 'nav', auteurId: 'att', file: ['aTirer'], coup: { ctx: { attackerId: 'att', attackerKind: 'ennemis', weapon: 'Hache', coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
     expect(perdues(b, 'marin'), 'rien avant le dé').toBe(0);
     expect(drainer(b, { demoniaque: de })).toEqual(['marin:demoniaque']);
     expect(perdues(b, 'marin') > 0).toBe(touche);

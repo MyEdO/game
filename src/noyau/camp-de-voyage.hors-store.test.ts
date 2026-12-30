@@ -44,11 +44,11 @@ function preparerVoyage(options: {
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
-    id: 'campeur', label: 'Campeur', kind: 'heros', aiControlled: options.campeurIA,
+    id: 'campeur', label: 'Campeur', camp: 'groupe', aiControlled: options.campeurIA,
     skills: [{ id: options.competence, characteristic: 'intelligence', advances: 20 }],
   });
   const marcheur = combattantDeTest({
-    id: 'marcheur', label: 'Marcheur', kind: 'heros', characteristics: { intelligence: 40 },
+    id: 'marcheur', label: 'Marcheur', camp: 'groupe', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }],
   });
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
@@ -57,7 +57,7 @@ function preparerVoyage(options: {
     contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), { incubation: 'instant' }, catalogue);
     syncDerivedConditions(marcheur, catalogue);
   }
-  const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;
+  const profilDuBlesse = { id: 'blesse', label: 'Blessé', camp: 'groupe' } as const;
   const blesse = options.blessures ? blesseDeTest(3, profilDuBlesse) : combattantDeTest(profilDuBlesse);
   if (options.plaies) {
     marcheur.plaieOuverte = true;

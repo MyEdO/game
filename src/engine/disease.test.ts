@@ -19,10 +19,10 @@ import {
   applyDiseasePersist,
   symptomOnTick,
   diseaseTestModLines,
-  expositionSansObjet,
   contractionSansObjet,
   localiserLaMaladie,
 } from './disease';
+import { expositionSansObjet } from './expositionDeMaladie';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from './ops';
@@ -543,7 +543,7 @@ import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveMods } from './trauma';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'p', label: 'Cobaye', kind: 'heros',
+  id: 'p', label: 'Cobaye', camp: 'groupe',
   characteristics: { endurance: 40, agilite: 40, sociabilite: 35 },
   wounds: blessuresDeBase(12), items: [], diseases: [],
   ...over,

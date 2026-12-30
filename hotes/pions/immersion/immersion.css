@@ -19,7 +19,7 @@ body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--
 @media (min-width: 641px) {
   .vue-de-la-visite .commandes-de-ville { max-width: calc(100% - 210px); }
 }
-.commandes-de-ville [data-horloge] { font-variant-numeric: tabular-nums; }
+[data-horloge] { font-variant-numeric: tabular-nums; }
 .climat-de-ville {
   position: absolute; top: calc(100% + 8px); right: 0; width: min(282px, calc(100vw - 16px));
   box-sizing: border-box; padding: 12px 14px; max-height: calc(100dvh - 110px); overflow: auto;
@@ -30,7 +30,7 @@ body:has(> #immersion) { margin: 0; background: var(--chene-nuit); color: var(--
 .climat-de-ville > :is(header, label) { display: flex; align-items: center; gap: 8px; }
 .climat-de-ville > header { justify-content: space-between; color: var(--or); font: 18px "Fell", serif; }
 .climat-de-ville input { accent-color: var(--or); margin: 0; }
-.climat-de-ville input[type="time"], .commandes-de-ville .climat-de-ville select {
+.climat-de-ville input[type="time"], nav .climat-de-ville select {
   width: auto; margin-left: auto; color: var(--ivoire); border: 1px solid var(--or-moyen);
   background: #0003; border-radius: 3px; font: inherit; padding: 4px 7px;
 }

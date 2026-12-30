@@ -148,7 +148,7 @@
     "type": "maneuvers",
     "label": "Cornes",
     "kind": "cornes",
-    "activation": "charge",
+    "activation": "chargeAvecAvantage",
     "coutEnAvantage": 0,
     "stat": "capacite-de-combat",
     "defense": "auto",
@@ -174,11 +174,34 @@
           "page": 358,
           "note": "CRB 115 l.130"
         },
+        "activation": "charge",
         "subType": {
           "id": "bagarre"
         }
       }
     ]
+  },
+  {
+    "id": "pointes",
+    "type": "maneuvers",
+    "label": "Pointes",
+    "kind": "cornes",
+    "activation": "charge",
+    "coutEnAvantage": 0,
+    "stat": "capacite-de-combat",
+    "defense": "auto",
+    "ciblage": "melee",
+    "effects": [],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 67,
+      "note": "EDOC 12 l.121"
+    },
+    "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "cornes"
+    }
   },
   {
     "id": "tentacules",
@@ -3013,27 +3036,74 @@
                 "tire": "points"
               },
               "puis": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "jauge",
-                      "jauge": {
-                        "id": "points-de-vapeur"
-                      },
-                      "delta": {
-                        "times": {
-                          "of": {
-                            "tire": "ajuste"
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "jauge",
+                          "jauge": {
+                            "id": "points-de-vapeur"
                           },
-                          "facteur": -1
+                          "delta": {
+                            "times": {
+                              "of": {
+                                "tire": "ajuste"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "event-d-urgence"
+                      }
+                    },
+                    "alors": {
+                      "kind": "pourChaque",
+                      "who": {
+                        "near": "sonVehicule",
+                        "radiusM": 3
+                      },
+                      "faire": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "ignoreTB": false,
+                              "ignoreAP": true
+                            }
+                          ]
                         }
                       }
+                    },
+                    "sinon": {
+                      "kind": "sequence",
+                      "etapes": []
                     }
-                  ]
-                }
+                  }
+                ]
               }
             },
             "echec": {
@@ -3140,7 +3210,98 @@
       "note": "EW 18 l.17-27, l.9"
     },
     "maison": "EW 18 l.23 laisse au MJ le sens de l’écart d’un Échec : la règle optionnelle « Chaudière : Test manqué » le fixe.",
-    "stake": "Test de Métier (Ingénieur) Accessible (+20). Réussi, la réserve baisse de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la baisse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une hausse. Hors de sa plage sûre, la réserve cause un incident.",
+    "stake": "Test de Métier (Ingénieur) Accessible (+20). Réussi, la réserve baisse de la quantité annoncée, à un écart d’un point par DR au plus, au choix ; manqué, la baisse s’écarte de l’annonce d’autant de points que de DR négatifs, un au moins, sans jamais devenir une hausse. Hors de sa plage sûre, la réserve cause un incident. Avec un évent d’urgence, la réussite ébouillante aussi quiconque se tient à 3 mètres du véhicule ou dessus.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "autodetruire",
+    "type": "maneuvers",
+    "label": "Autodestruction",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "jeteur": "auteur",
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "pourChaque",
+                "who": {
+                  "near": "sonVehicule",
+                  "radiusM": 3,
+                  "horsDuBord": true
+                },
+                "faire": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "shipCritical",
+                      "localisation": {
+                        "id": "rouages"
+                      },
+                      "rangee": {
+                        "par": "engin-fusion"
+                      },
+                      "count": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.74-76 ; EW 17 l.40"
+    },
+    "maison": "EW 20 l.76 compte en yards : un yard vaut un mètre.",
+    "stake": "Test de Métier (Ingénieur) Intermédiaire (+0). Réussi, la chaudière entre en fusion : le véhicule et ceux qu’il porte en subissent l’incident, et quiconque se tient à 3 mètres ses Dégâts. Manqué, rien ne se passe.",
     "stakeForm": "descripteur",
     "rendu": null
   },

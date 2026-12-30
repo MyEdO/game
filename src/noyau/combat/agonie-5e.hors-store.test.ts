@@ -41,7 +41,7 @@ const livre = {
 const crb = composer(livre, { coeur: '5e', regles: {} });
 const ldb = composer(livre, { coeur: '4e', regles: {} });
 const aa = composer({ ...livre, ...AUX_ARMES_DE_TEST }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
-const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { kind: 'heros', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
+const blesse = (criticalWounds = 5, pb = 2) => blesseDeTest(pb, { camp: 'groupe', id: 'h', criticalWounds, characteristics: { endurance: 30 } });
 const ctx = { catalogue: crb, auteurId: null, idNeuf: idsDeTest };
 function assommer(c: Combatant, origine: Pick<OpsCtx, 'origineDuCoup' | 'source'> = { origineDuCoup: 'critique' }, catalogue: Catalogue = crb) {
   applyOps(c, [{ op: 'condition', id: { id: COND.inconscient } }], { ...ctx, ...origine, catalogue });
@@ -147,7 +147,7 @@ describe('Agonie à la pose d’Inconscient', () => {
     expect(inDeathCondition(c, crb)).toBe(false);
     c.activeEffects = [];
     expect(inDeathCondition(c, crb)).toBe(true);
-    expect(survivreParLeDestin(c, null, false, [], crb)).toBe(true);
+    expect(survivreParLeDestin(c, { genre: 'agonie' }, null, false, [], crb)).toBe(true);
     tickDeath(c, [], crb);
     expect(inDeathCondition(c, crb)).toBe(false);
   });

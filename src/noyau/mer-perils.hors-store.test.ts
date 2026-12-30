@@ -12,8 +12,12 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { applierDe } from './cascade';
 import { membresHorsDifficulte, avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
@@ -91,6 +95,20 @@ describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 
     expect(Number(st.meta?.aggregateFlatDR ?? 0)).toBe(reference);
   });
 
+  it('l’Évasion d’un tourbillon compte la Man du navire, ses Salissures et ses crabes (MDG 13 l.115-119, l.150-159 ; MDG 15 l.151)', () => {
+    const plat = (vessel: object) => {
+      freshState();
+      set({ vessel: { ...get().vessel!, ...vessel } });
+      return Number(evasion('tourbillon').meta?.aggregateFlatDR ?? 0);
+    };
+    const propre = plat({});
+    expect(plat({ modificateurs: [{ label: 'Crabes', m: -1, manDR: -1, jusqua: 'carenage' }] }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 1 } }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 5 } }) - propre).toBe(-4);
+    const man = (id: string) => entreeDe('vehicles', id, get().catalogue)?.manoeuvre ?? 0;
+    expect([man('navire-epervier'), plat({ vehicleId: 'navire-epervier' }) - plat({ vehicleId: 'bateau-de-patrouille' })]).toEqual([3, 3 - man('bateau-de-patrouille')]);
+  });
+
   // MSRC 12 l.66/140 ; Test de Navigation = Compétence de propulsion (MDG 13 l.17-19), Manœuvre comprise (l.119).
   it.each([
     ['bouteur', 'Bouteur', 20],
@@ -159,7 +177,8 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     // celui du péril à 100 % du cas précédent — on la déroule jusqu'à ce que la traversée s'arrête.
     if (interrupt) set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt } } as never);
     for (let i = 0; i < 30 && get().pendingCascade && (interrupt || !get().travelPlan!.interrupted); i++) stepCascade();
-    expect(get().travelPlan!.interrupted).toBe(true); // la traversée s’arrête sur le péril d’auteur
+    // La traversée s’arrête sur le péril d’auteur ; une journée finie dans sa scène ne l'interrompt plus (MyEdO/game#6189).
+    expect([get().travelPlan!.interrupted, get().travelPlan!.interrupt]).toEqual([!interrupt, interrupt]);
     expect(get().scene!.id).toBe(arrivee); // la mer applique ses effets sur-le-champ
   });
 });
@@ -505,5 +524,38 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     expect(st).toBeTruthy();
     expect(enjeuDe(st!.stake).text).toContain('Survitesse M+6');
     expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 10, get().catalogue)!.damage);
+  });
+});
+
+describe('Une scène quittée par l’horloge sous une traversée (MyEdO/game#6190)', () => {
+  beforeEach(freshState);
+  const jusquAuSlotLibre = () => { for (let i = 0; i < 80 && get().pendingCascade; i++) { avanceEtapeCascade(get); banc.reprendreTout(); } };
+  /** Les journées comptées, les jours dénoués, la halte ouverte. */
+  const jourFini = () => [get().travelPlan!.sea!.daysAtSea, get().travelPlan!.log?.length, !!get().pendingRest];
+
+  it('une transition que l’horloge joue dans le jour ou la nuit de mer : aucune halte dans la scène d’arrivée, la reprise finit la halte ou part au jour suivant (MyEdO/game#6190)', () => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    for (const deNuit of [false, true]) {
+      const vessel = get().vessel;
+      get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: carteDeMer, projet: null });
+      set({ vessel: { ...vessel!, daysToEvent: 5 } });
+      set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'commande' })! });
+      const attente = deNuit ? minutesUntilNext(get().gameTime, duskMinute()) + 60 : 30;
+      jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: attente, flow: { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } } } }, 'minuterie'));
+      runSeaDay(get, set);
+      jusquAuSlotLibre();
+      if (deNuit) {
+        expect(jourFini(), 'prémisse : la halte du départ').toEqual([1, 1, true]);
+        expect(get().scene!.id).toBe('port-a');
+        get().fenetreValider('repos');
+        jusquAuSlotLibre();
+      }
+      expect([get().scene!.id, get().travelPlan!.interrupted, get().travelPlan!.sea!.daysAtSea, get().pendingRest, get().suspendedCascades]).toEqual(['ilot', true, 1, null, []]);
+      set({ travelRecap: null, pendingCouncil: null });
+      get().reprendreLeVoyage();
+      jusquAuSlotLibre();
+      if (deNuit) expect(get().travelPlan!.sea!.daysAtSea).toBe(2);
+      else expect(jourFini(), 'la halte que l’interruption faisait attendre').toEqual([1, 1, true]);
+    }
   });
 });

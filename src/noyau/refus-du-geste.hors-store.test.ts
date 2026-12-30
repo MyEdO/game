@@ -35,7 +35,7 @@ import type { Scene } from './monde/scene';
 /** Pour chaque verbe à argument omissible, l'appel qui l'omet et celui qui désigne le candidat que son CORPS prend alors
  *  (`combat/gestes/champ.ts`), lu aux fonctions mêmes que lit le corps. */
 const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
-  rechargerLArme: (a, b, _scene, s) => [{ omis: [], designe: rechargeDuTour(objetDuNarratif(s.campaignNarratif, s.catalogue), a, b, undefined, s.catalogue)?.arme.uid }],
+  rechargerLArme: (a, b, scene, s) => [{ omis: [], designe: rechargeDuTour(objetDuNarratif(s.campaignNarratif, s.catalogue), a, b, scene, undefined, s.catalogue)?.arme.uid }],
   desarmerLaPiece: (a, b, _scene, s) => [{ omis: [], designe: pieceADesamorcer(a, b, undefined, s.catalogue)?.poste.item.uid }],
   aspergerDEau: (a, b, scene, s) => [{ omis: [], designe: waterSprayCandidates(a, campAuContact(scene, b, a), s.catalogue)[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],
@@ -114,7 +114,7 @@ describe('#3610 — refusDuGeste : l’offre est la projection du refus de son g
 
 describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipable porte son geste (LDB 46 l.158-162)', () => {
   const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-    id, name: id, kind: 'heros',
+    id, name: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -125,7 +125,7 @@ describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipabl
   it('dissipation une fois, dissipation-sort par Sort, son geste admis par le corps qu’il déclare', () => {
     const banc = ouvrirLeBanc();
     const sort = (spellId: string, casterId: string) => ({ label: spellId, characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId, ni: 2, casterId, label: spellId } });
-    const cible = mk('cible', { kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [sort('malefice', 'e1'), sort('aveuglement', 'e2')] } as never);
+    const cible = mk('cible', { camp: 'ennemis', pos: { x: 5, y: 5 }, activeEffects: [sort('malefice', 'e1'), sort('aveuglement', 'e2')] } as never);
     banc.setState({ battle: { combatants: [mk('mage'), cible], order: ['mage', 'cible'], turn: 0, round: 1, acted: false, over: null, log: [], reachable: new Map(), movementUsed: 0 } as never });
     const s = banc.getState();
     const offres = offresDeLActif({ scene: s.scene, active: s.battle!.combatants[0], battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s });

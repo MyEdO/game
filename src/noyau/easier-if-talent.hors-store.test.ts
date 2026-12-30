@@ -21,7 +21,7 @@ const CHARS = {
 };
 
 const hero = (talents: Combatant['talents']): Combatant => (blessuresSurLeProfil({
-  id: 'h1', name: 'h1', label: 'h1', kind: 'heros',
+  id: 'h1', name: 'h1', label: 'h1', camp: 'groupe',
   characteristics: { ...CHARS },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: 'charme', characteristic: 'sociabilite', advances: 5 }], talents, items: [], weapons: [], psychState: [], engagedWith: [],

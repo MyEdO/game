@@ -13,9 +13,9 @@ import type { AtelierDeBati } from './atelier';
 import { habillerAiles } from './devantures/ailes';
 import { habillerTour } from './devantures/ajouts';
 import { dressLanes } from './devantures/cotes';
-import type { SceneDuReleve } from './devantures/poste';
+import type { PosteDesDevantures, SceneDuReleve } from './devantures/poste';
 import { canvasRoof } from './devantures/toiles';
-import { joinery, type Menuiserie } from './menuiserie';
+import { type InjectionDeMenuiserie, joinery, type Menuiserie } from './menuiserie';
 
 export interface Devantures {
   /** Le corps par côté de `dressLanes` pour une maison marchande sans annexe, au niveau proche. */
@@ -27,9 +27,11 @@ export interface Devantures {
   readonly menuiserie: Menuiserie;
 }
 
-export function devantures(atelier: AtelierDeBati): Devantures {
-  const menuiserie = joinery(atelier, { canvasRoof: (...toile) => canvasRoof(atelier, ...toile) });
-  const poste = { atelier, menuiserie, appliques: poseDesAppliques(atelier) };
+/** `delabrementDe` : l'usure de l'emprise que porte l'atelier. */
+export function devantures(atelier: AtelierDeBati, delabrementDe: InjectionDeMenuiserie['delabrementDe']): Devantures {
+  const estGrillee = (x: number, y: number) => poste.grilles.some((g) => Math.abs(g.x - x) < g.w / 2 && Math.abs(g.y - y) < g.h / 2);
+  const menuiserie = joinery(atelier, { canvasRoof: (...toile) => canvasRoof(atelier, ...toile), delabrementDe, estGrillee });
+  const poste: PosteDesDevantures = { atelier, menuiserie, appliques: poseDesAppliques(atelier), grilles: [] };
   return {
     dressLanes: (emprise, scene, entreeTracee) => dressLanes(poste, emprise, scene, entreeTracee),
     habillerTour: (emprise, scene) => habillerTour(poste, emprise, scene),

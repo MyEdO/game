@@ -67,7 +67,7 @@ describe('un déclencheur de zone en combat', () => {
 
   it('le camp des ennemis joue le sien, sous sa condition', () => {
     combattre(scene({ triggers: [zone('ennemis', 'ennemis', drapeau('e')), zone('fermee', 'ennemis', drapeau('f'), { when: { kind: 'flag', expr: 'jamais' } }), zone('groupe', 'groupe', drapeau('g'))] }));
-    const e = bataille().combatants.find((c) => c.kind === 'ennemi')!;
+    const e = bataille().combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: 4, y: 10 };
     expect(applyZoneCrossings(g, banc.setState, e, { x: 5, y: 10 }, [e.pos])).toBe(true);
     expect([g().flags.e, g().flags.f, g().flags.g]).toEqual([true, undefined, undefined]);
@@ -139,9 +139,9 @@ describe('une rencontre entre en renfort', () => {
   });
 
   it('un allié combat pour le groupe ; l’issue de sa rencontre s’ajoute à celle de la bataille', () => {
-    combattre(scene({ principale: { onVictory: drapeau('v1'), auRound: [{ round: 2, flow: engager('garde') }] }, renforts: [{ id: 'garde', enemies: [mutant(8, 3, { side: 'allie' })], onVictory: drapeau('v2') }] }));
+    combattre(scene({ principale: { onVictory: drapeau('v1'), auRound: [{ round: 2, flow: engager('garde') }] }, renforts: [{ id: 'garde', enemies: [mutant(8, 3, { camp: 'groupe' })], onVictory: drapeau('v2') }] }));
     ouvrirLeRound(2);
-    expect(qui('enemy-garde-0').kind).toBe('heros');
+    expect(qui('enemy-garde-0').camp).toBe('groupe');
     expect(bataille().onVictory).toEqual({ kind: 'sequence', etapes: [drapeau('v1'), drapeau('v2')] });
     expect(bataille().bandes!.groupe!.effectif).toContain('enemy-garde-0');
   });
@@ -158,7 +158,7 @@ describe('une rencontre entre en renfort', () => {
 
   it('un renfort à venir tient son camp ouvert, sauf si sa condition est fausse', () => {
     const attendu = (when?: Trigger['when']) => scene({ principale: { auRound: [{ round: 2, ...(when ? { when } : {}), flow: { kind: 'si', condition: { kind: 'flag', expr: '!jamais' }, alors: engager('renfort') } }] }, renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] });
-    const abattre = () => { for (const c of bataille().combatants) if (c.kind === 'ennemi') c.dead = true; return checkBattleOver(g, banc.setState); };
+    const abattre = () => { for (const c of bataille().combatants) if (c.camp === 'ennemis') c.dead = true; return checkBattleOver(g, banc.setState); };
     combattre(attendu());
     expect(abattre(), 'la bataille attend le renfort').toBe(false);
     ouvrirLeRound(2);
@@ -173,6 +173,12 @@ describe('une rencontre entre en renfort', () => {
     const h = combattre(scene({ renforts: [{ id: 'renfort', enemies: [mutant(6, 10)] }] }));
     g().faireEntrerLaRencontre('renfort');
     expect(qui('enemy-renfort-0').pos).not.toMatchObject({ x: qui(h).pos!.x, y: qui(h).pos!.y });
+  });
+
+  it('il entre sous le ciel du lieu, comme les présents (EDOC 08 l.82)', () => {
+    const h = combattre({ ...scene({ renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] }), ambiance: 'exterieur', meteo: { temps: { id: 'pluie' } } });
+    g().faireEntrerLaRencontre('renfort');
+    expect([qui(h).ciel, qui('enemy-renfort-0').ciel]).toEqual([{ temps: 'pluie' }, { temps: 'pluie' }]);
   });
 
   it('au cœur 5e, il jette son d10 avant que le Round ne s’ouvre, puis agit dans ce Round', () => {

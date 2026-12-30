@@ -47,6 +47,8 @@ function launch(seed: number) {
 }
 
 const rangeM = (p: ShipPoste) => (typeof p.item.range === 'number' ? p.item.range : 0);
+/** Les boulets de `coque` sans l’Explosion qui prend de l’équipage exposé (MDG 13 l.582) : seul le coup sur la coque compte. */
+const sansExplosion = (coque: Combatant): void => coque.postes!.forEach((p) => p.ammo?.forEach((m) => { m.qualities = m.qualities?.filter((q) => q.id !== 'a-explosion'); }));
 const ship = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 /** Draine TOUTE cascade en attente par le kit (`draineCascade`), quel que soit son `purpose` (Critique de navire en
@@ -137,7 +139,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);
-    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'ennemis', raison: 'reddition', valeur: -1 } }]);
   });
 
   it('IA DE COQUE (runShipAI) : cogue alignée & à portée → BORDÉE décidée et résolue ; la coque joueur perd des Blessures ssi le Test d’équipage réussit', () => {
@@ -193,6 +195,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     cogue.pos = { x: 8, y: 3 };
     const marin = 'soldat-de-test';
     grimm.crewIds = [marin, ...grimm.crewIds!.filter((id) => id !== marin)];
+    sansExplosion(cogue);
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, ...laCogueFermeLeRound(b) } });
@@ -232,6 +235,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const cogue = ship('cogue-duel');
     cogue.pos = { x: 8, y: 3 };
     ship('grimm-duel').pos = { x: 8, y: 9 };
+    sansExplosion(cogue);
     const tribord = cogue.postes!.find((p) => p.side === 'tribord')!;
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     const pirate = { ...structuredClone(ship('soldat-de-test')), id: 'pirate', label: 'Pirate', pos: { x: 8, y: 5 }, traits: [{ id: 'demoniaque', value: 9 }] } as unknown as Combatant;

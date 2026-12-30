@@ -44,7 +44,7 @@ import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
 import { alliesDuHeros } from './compagnies';
 import type { Jeu } from './etat';
-import { animauxDuHeros } from './dressageDInterlude';
+import { animauxDuHeros } from './dressage';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { actorIn, ecrireLePorteur, porteurParId, possessionEnJeu } from './monde/combatants';

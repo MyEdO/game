@@ -26,7 +26,7 @@ describe('l’Effet `fall` dit la chute par son fait (LDB 15 l.80, l.84)', () =>
   it('4 m, dé de Dégâts posé à 5 : aucune entrée à l’ouverture, puis la chute, la perte et l’À Terre', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const h = combattantDeTest({
-      id: 'h1', label: 'Hardi', kind: 'heros', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(200),
+      id: 'h1', label: 'Hardi', camp: 'groupe', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(200),
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     });

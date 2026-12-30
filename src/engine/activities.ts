@@ -5,6 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
+import { degreDuCiel } from './ciel';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type {
@@ -19,6 +20,7 @@ import type {
 } from './types';
 import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
@@ -79,7 +81,7 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './typ
 import { drDesEffets } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
-import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { forageYield, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -415,7 +417,7 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
  *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
  *  Lustria 83 l.60, l.68 */
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
-  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : weatherCondition(temps, cat);
+  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
   return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
 }
@@ -1265,7 +1267,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 }
 
 /** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`), sous l'une de ses clés
- *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
+ *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule, navire ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
  *  LDB 23 l.178-184 ; VDM 12 l.42 ; ADE3 69 l.13 */
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
@@ -1277,7 +1279,7 @@ export function articleACommander(cle: string, cat: Catalogue = catalogueDuProce
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
  *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
-  return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
+  return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...uniteAchetableSchema.options.flatMap((kind) => unitIdsOfKind(kind, cat))]
     .flatMap((id) => {
       const a = articleACommander(id, cat);
       return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: toBrass(prixDeLaFiche(a, 1, cat) ?? fromBrass(0)) }] : [];

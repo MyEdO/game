@@ -31,9 +31,9 @@ it.each([
     minutesLeft: debutIncubee,
     durationMinutes: 20,
   };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [declaree] } };
-  const releve = { id: 'releve', porteur: { id: 'releve', label: fixtureText('Relève'), kind: 'heros' as const, diseases: [incubee] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [declaree] } };
+  const releve = { id: 'releve', porteur: { id: 'releve', label: fixtureText('Relève'), camp: 'groupe' as const, diseases: [incubee] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const jour = dayIndex(banc.getState().gameTime);
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 90, [[source, releve, temoin]])).toEqual([
     { porteurId: temoin.id, diseaseName: maladieId, difficulty: 'accessible', nombre, jour },
@@ -51,8 +51,8 @@ it.each([
     ...contractDisease(maladieId, { incubation: enJours(phase === 'incubation' ? 1 : 0), duration: enJours(1) })!,
     minutesLeft,
   };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const nombres = segments.map((minutes) => {
     const dus = calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]);
     vivre(banc, source.porteur, minutes);
@@ -66,16 +66,16 @@ it.each([
 it('expose à chaque heure tant qu’elle court jusqu’au traitement (LDB 20 l.13, l.206 ; MSR 08 l.74)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('poux', { incubation: 'instant' })!, symptoms: contractDisease(maladieId)!.symptoms };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   expect(heures(calculerLesTestsDExposition(banc.getState, banc.setState, 180, [[source, temoin]]))).toBe(3);
 });
 
 it('ouvre une nouvelle heure après une séparation réelle malgré une phase inchangée', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease(maladieId, { incubation: 'instant', duration: enJours(1) })!, minutesLeft: 60 };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const parcours = [
     { minutes: 20, groupes: [[source, temoin]] },
     { minutes: 5, groupes: [[source], [temoin]] },
@@ -94,8 +94,8 @@ it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 14
   ({ segments }) => {
     const banc = ouvrirLeBanc();
     const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
-    const source = { id: 'equipage', porteur: { id: 'equipage', label: fixtureText('Équipage'), kind: 'heros' as const, diseases: [maladie] } };
-    const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+    const source = { id: 'equipage', porteur: { id: 'equipage', label: fixtureText('Équipage'), camp: 'groupe' as const, diseases: [maladie] } };
+    const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
     let nombre = 0;
     for (const minutes of segments) {
       nombre += heures(calculerLesTestsDExposition(banc.getState, banc.setState, minutes, [[source, temoin]]));
@@ -108,8 +108,8 @@ it.each([{ segments: [1550] }, { segments: [50, 1500] }, { segments: [50, 20, 14
 it('démarre la durée à l’arrivée pour une incubation différée (EDOC 09 l.21)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const groupe = [[source, temoin]];
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 100, groupe, () => false)).toEqual([]);
   const depuis = banc.getState().gameTime;
@@ -123,8 +123,8 @@ it('démarre la durée à l’arrivée pour une incubation différée (EDOC 09 l
 it('part de la déclaration observée quand la phase bascule sans temps d’infection écoulé', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease('rhume-commun', { incubation: enJours(1), duration: enJours(1) })!, minutesLeft: 30 };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const groupe = [[source, temoin]];
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 10, groupe)).toEqual([]);
   banc.getState().avancerLHorloge(100);
@@ -136,8 +136,8 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
 it('attend l’heure d’éclosion, le minuit franchi compris (LDB 20 l.12, l.206)', () => {
   const banc = ouvrirLeBanc();
   const maladie = { ...contractDisease(maladieId, { incubation: enJours(1), duration: enJours(8) })!, minutesLeft: 1380 };
-  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), kind: 'heros' as const, diseases: [maladie] } };
-  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), kind: 'heros' as const } };
+  const source = { id: 'source', porteur: { id: 'source', label: fixtureText('Source'), camp: 'groupe' as const, diseases: [maladie] } };
+  const temoin = { id: 'temoin', porteur: { id: 'temoin', label: fixtureText('Témoin'), camp: 'groupe' as const } };
   const groupe = [[source, temoin]];
   const pas = (minutes: number) => calculerLePasDExposition(banc.getState, banc.setState, minutes, groupe);
   expect(pas(960)).toEqual({ minutes: 960, tests: [] });

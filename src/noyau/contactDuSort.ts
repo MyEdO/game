@@ -1,7 +1,7 @@
 /** Ce qu'une incantation réussie tranche encore sur ses cibles avant de s'appliquer : le Test de contact, puis le choix de
  *  la Localisation ou de l'objet visé. LDB 46 l.105 ; VDM 02 l.99-103 ; CRB 070 l.35-37 ; CRB 071 l.65, l.444 ; #2669 */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -22,7 +22,7 @@ import { reachTiles } from '../engine/engagement';
 import { objetViseDOffice } from '../engine/items/usure';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { issueDeLaCible, issueDeMarge } from '../engine/issueDeTest';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationsDeLaForme } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { castAfterCrit, castInfo, castTestOf, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
@@ -37,7 +37,7 @@ import { evalCondition } from '../engine/flowCore';
 import { peutLancerLeTest } from '../engine/structures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDe, estJete, verdictNaturel } from '../engine/tests';
-import { locationLabel, verser, type Combatant, type Difficulty, type HitLocation, type ModificateursDuTest, type Weapon } from '../engine/types';
+import { locationLabel, verser, type Combatant, type Difficulty, type ModificateursDuTest, type Weapon } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import { t as tr } from '../i18n';
@@ -45,7 +45,8 @@ import { pushStep } from './cascade';
 import { revealPurpose } from './effets/journal';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
 import { applyCast } from './combat/resolutionDuSort';
-import { armeDeLaParade, testMaladroit } from './combat/oups';
+import { armeDeLaParade } from './combat/oups';
+import { testMaladroit } from '../engine/oups';
 import { attackEnv, defenseEnv } from './combat/environnement';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
 import { departagerLElan } from './combat/crochets';
@@ -54,7 +55,7 @@ import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
-import { bestDefenseMode } from './combatManeuvers';
+import { defenseDeMelee, substitutionDe } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
@@ -135,11 +136,11 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
     ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}),
   });
   if (genre === 'simple') return duLanceur();
-  const mode = bestDefenseMode(cible, cat);
+  const choisie = defenseDeMelee(cible, undefined, cat, get().battle?.combatants ?? []), { mode } = choisie, sub = substitutionDe(cible, choisie, cat); // EDOC 07 l.314
   const parryWeapon = defaultParryWeapon(cible, cat);
   const vsWeapon = arme ?? unarmedWeapon(undefined, cat);
-  const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, undefined, cat), 'défense contre le contact');
-  const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon) }, cat);
+  const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, sub?.competence, cat), 'défense contre le contact');
+  const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon), sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
     aT: figerLeJet(cible, defense, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
@@ -168,14 +169,10 @@ function oppositionDue(get: Get, pc: LancerRetenu, lanceur: Combatant, cibles: r
   });
 }
 
-/** Les Localisations que porte la forme de `c`. LDB 76 l.17-29 */
-const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] =>
-  [...new Set(Array.from({ length: 100 }, (_, i) => hitLocationByShape(i + 1, c.bodyShape, cat)))];
-
 /** L'étape où `caster` choisit la Localisation que frappe son sort, la moins protégée d'abord. CRB 071 l.65 */
 function etapeDeLocalisation(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const lieux = localisationsDe(cible, cat).map((loc) => {
+  const lieux = localisationsDeLaForme(cible, cat).map((loc) => {
     const pa = effectiveArmourAt(cible, loc, cat);
     return { loc, pa: Math.max(0, pa - bypassedAP(cible, loc, spell.bypass, pa, cat)) };
   }).sort((a, b) => a.pa - b.pa);

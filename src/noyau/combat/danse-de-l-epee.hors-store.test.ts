@@ -49,8 +49,8 @@ const ouvrir = (plus: Parameters<typeof ouvrirLeBanc>[0] = {}): void => { banc =
 beforeEach(() => ouvrir());
 
 const armeDe = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest)!)!;
-function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number, arme: string = kind === 'heros' ? EPEE : 'epee'): Combatant {
-  const c = combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30 }, weapons: [], groups: ['elfe', 'haut-elfe'] } as never);
+function de(id: string, camp: 'groupe' | 'ennemis', x: number, y: number, arme: string = camp === 'groupe' ? EPEE : 'epee'): Combatant {
+  const c = combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30 }, weapons: [], groups: ['elfe', 'haut-elfe'] } as never);
   c.items = [{ ...itemFromTrappingById(arme, idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
   recomputeLoadout(c, g().catalogue);
   c.wounds = blessuresDeBase(200, 200, c);
@@ -62,7 +62,7 @@ function combattre(combatants: Combatant[], engages: Combatant[] = []): void {
   for (const c of engages) { c.engagedWith = [actif.id]; actif.engagedWith = [...(actif.engagedWith ?? []), c.id]; }
   const order = combatants.map((c) => c.id);
   const battle: BattleState = { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null };
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('danse', 20, 20), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros') });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('danse', 20, 20), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe') });
 }
 const etape = () => g().pendingCascade?.participants[g().pendingCascade!.cursor];
 const etats = (c: Combatant): string[] => reluDans(g, c).conditions.map((x) => x.id);
@@ -106,7 +106,7 @@ describe('le Test de la danse', () => {
   it.each([
     ['voie-de-la-pluie', 2, 55, 45], ['voie-des-eaux-vives', 3, 45, 35], ['coup-final-du-maitre', 4, 35, 25],
   ])('« %s » ne vient qu’à %i DR', (id, requis, sous, atteint) => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E], [E]);
     const m = entreeDe('maneuvers', id, g().catalogue)!;
     const cible = m.ciblage === 'melee' ? E : undefined;
@@ -119,7 +119,7 @@ describe('le Test de la danse', () => {
   });
 
   it('manqué, tout l’Avantage est perdu ; réussi, il reste', () => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E], [E]);
     const elanApres = (d100: number) => { poserLElan(reluDans(g, H), 3); tenter(H, 'voie-de-la-pluie', d100); return elanDe(reluDans(g, H)); };
     // CC 60, +30 d'Avantage.
@@ -128,7 +128,7 @@ describe('le Test de la danse', () => {
 
   it.each([['4e', 88, 0], ['4e', 92, 1], ['5e', 72, 0], ['5e', 82, 1]] as const)('%s, d100 %i : %i jet au Tableau des Oups !', (coeur, d100, jets) => {
     ouvrir({ catalogue: composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur }) });
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 9, 9)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 9, 9)];
     H.characteristics['capacite-de-combat'] = 35;
     combattre([H, E]);
     tenter(H, 'voie-de-la-pluie', d100);
@@ -137,14 +137,14 @@ describe('le Test de la danse', () => {
 
   it.each([[true, 77, 1], [true, 76, 0], [false, 77, 0]] as const)('règle des doubles %s : l’Échec au d100 %i tire %i fois le Tableau des Oups ! (LDB 12 l.127)', (regle, d100, jets) => {
     ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'test-critiques-doubles': regle }) });
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E]);
     tenter(H, 'voie-de-la-pluie', d100);
     expect(g().pendingCascade?.participants.filter((s) => s.kind === 'jetDeMaladresse').length ?? 0).toBe(jets);
   });
 
   it('sans la grande épée de Hoeth, aucune n’est offerte', () => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     H.traits = [{ id: 'voie-de-la-pluie' }];
     combattre([H, E], [E]);
     expect(offertes()).toEqual([['Voie de la Pluie', null]]);
@@ -157,7 +157,7 @@ describe('le Test de la danse', () => {
 
   it.each([['Sombre', -1, true, 'tresDifficile'], ['Équilibré', 0, true, 'intermediaire'], ['Sombre, la règle éteinte', -1, false, 'intermediaire']] as const)('yenlui %s : Difficulté %s', (_nom, etat, regle, difficulte) => {
     ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, yenlui: regle }) });
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     H.traits = [{ id: 'voie-de-la-pluie' }];
     H.jauges = { yenlui: { score: etat } };
     combattre([H, E], [E]);
@@ -169,7 +169,7 @@ describe('le Test de la danse', () => {
 describe('ce que fait chaque technique', () => {
   it('l’adversaire se désigne d’un clic sur la carte, et « Valider » attend ce clic', () => {
     const essai = (geste: () => void) => {
-      const [H, A, B] = [de('H', 'heros', 1, 5), de('A', 'ennemi', 5, 5), de('B', 'ennemi', 5, 6)];
+      const [H, A, B] = [de('H', 'groupe', 1, 5), de('A', 'ennemis', 5, 5), de('B', 'ennemis', 5, 6)];
       combattre([H, A, B]);
       return [frappes(() => { tenter(H, 'envol-du-phenix', 45); geste(); }), etape()?.kind];
     };
@@ -178,7 +178,7 @@ describe('ce que fait chaque technique', () => {
   });
   it('Envol du Phénix : la lame part vers l’adversaire désigné après le Test, à BF + BFM + DR mètres, jamais au contact', () => {
     const essai = (x: number) => {
-      const [H, A, B] = [de('H', 'heros', 1, 5), de('A', 'ennemi', x, 5), de('B', 'ennemi', x, 6)];
+      const [H, A, B] = [de('H', 'groupe', 1, 5), de('A', 'ennemis', x, 5), de('B', 'ennemis', x, 6)];
       combattre([H, A, B]);
       return frappes(() => {
         tenter(H, 'envol-du-phenix', 45);
@@ -190,7 +190,7 @@ describe('ce que fait chaque technique', () => {
     };
     // BF 3 + BFM 3 + DR 2 = 8 m, soit quatre cases.
     expect([essai(5), essai(6)]).toEqual([[['H', 'B']], []]);
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     H.traits = [{ id: 'envol-du-phenix' }];
     combattre([H, E], [E]);
     expect(offertes()).toEqual([['Envol du Phénix', expect.stringContaining('n’est pas Engagé')]]);
@@ -198,7 +198,7 @@ describe('ce que fait chaque technique', () => {
 
   it('Envol du Phénix : derrière une fumée, seul l’auteur qui la perce désigne (HEPG 30 l.31 ; DPG 34 l.183)', () => {
     const coups = (perce: boolean) => {
-      const [H, E] = [de('H', 'heros', 1, 5), de('E', 'ennemi', 5, 5)];
+      const [H, E] = [de('H', 'groupe', 1, 5), de('E', 'ennemis', 5, 5)];
       if (perce) H.items![0].qualities.push({ id: 'rune-de-clairvoyance' });
       combattre([H, E]);
       banc.setState({ battle: { ...g().battle!, zones: [{ label: 'Fumée' as never, tiles: [{ x: 3, y: 5 }], duration: { scale: 'rounds', left: 9 }, blocksLoS: true, vapeur: true }] } });
@@ -209,7 +209,7 @@ describe('ce que fait chaque technique', () => {
 
   it('Voie du Soleil : le joueur partage ses DR entre niveaux et Rounds ; les niveaux prêtés s’éteignent, l’acquis reste', () => {
     const partager = (acquis: number, plus: number) => {
-      const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+      const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
       if (acquis) H.talents = [{ talentId: 'seigneur-de-guerre', times: acquis }];
       combattre([H, E], [E]);
       tenter(H, 'voie-du-soleil', 35);
@@ -226,7 +226,7 @@ describe('ce que fait chaque technique', () => {
   });
 
   it('Voie du Givre : l’arme ignore 1 PA et ses Critiques ajoutent 10 par DR, BCC Rounds', () => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E], [E]);
     tenter(H, 'voie-du-givre', 35);
     const arme = () => reluDans(g, H).weapons[0];
@@ -237,7 +237,7 @@ describe('ce que fait chaque technique', () => {
   });
 
   it('Voie de la Tempête : un tir de loin, d’une arme sans opposition comprise, se pare jusqu’à l’échéance', () => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 15, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 15, 5)];
     combattre([H, E]);
     const modes = (arme: string) => rangedDefenseModes(trappingDuCatalogue(g().catalogue), reluDans(g, E), reluDans(g, H), armeDe(arme), 10, true, 2, undefined, g().catalogue);
     expect(modes('arc-long')).toEqual([]);
@@ -248,7 +248,7 @@ describe('ce que fait chaque technique', () => {
   });
 
   it('Ombres de Loec : chaque Engagé surpris s’il manque son Initiative, puis le pas à Mouvement × DR mètres', () => {
-    const [H, E, F] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5), de('F', 'ennemi', 9, 9)];
+    const [H, E, F] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5), de('F', 'ennemis', 9, 9)];
     combattre([H, E, F], [E]);
     lesDesA(5, 90, () => tenter(H, 'ombres-de-loec', 45));
     expect([etats(E), etats(F)]).toEqual([['surpris'], []]);
@@ -256,7 +256,7 @@ describe('ce que fait chaque technique', () => {
   });
 
   it('Voie du Faucon : 1 + DR adversaires à BFM + DR mètres, 10 + DR Dégâts malgré l’armure, et 2 Assourdi', () => {
-    const [H, E, F] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 7, 5), de('F', 'ennemi', 15, 15)];
+    const [H, E, F] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 7, 5), de('F', 'ennemis', 15, 15)];
     combattre([H, E, F]);
     lesDesA(5, 96, () => tenter(H, 'voie-du-faucon', 35));
     // DR 3 : 13, moins BE 3.
@@ -264,7 +264,7 @@ describe('ce que fait chaque technique', () => {
   });
 
   it('Voie des Eaux vives : une attaque par Engagé, trois contre une Nuée', () => {
-    const [H, E, N] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5), de('N', 'ennemi', 5, 6)];
+    const [H, E, N] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5), de('N', 'ennemis', 5, 6)];
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
     combattre([H, E, N], [E, N]);
     expect(frappes(() => { tenter(H, 'voie-des-eaux-vives', 35); finir(35); })).toEqual([['H', 'E'], ['H', 'N'], ['H', 'N'], ['H', 'N']]);
@@ -273,7 +273,7 @@ describe('ce que fait chaque technique', () => {
 
 describe('Voie de la Pluie', () => {
   it('1 DR et 1 par DR à la seule Esquive, BAg + DR Rounds', () => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E], [E]);
     tenter(H, 'voie-de-la-pluie', 45);
     const dr = (skill: string) => [...drDesEffets(reluDans(g, H), { skill: { id: skill } }, g().catalogue), ...drPassifs(reluDans(g, H), { skill: { id: skill } }, g().catalogue)].reduce((n, l) => n + l.dr, 0);
@@ -286,10 +286,10 @@ describe('l’IA et la technique qui coûte son Action', () => {
   /** Ce que joue E, maître d'armes conduit par l'IA, au contact de `n` héros : ses techniques, puis ses victimes. */
   const tourDuMaitre = (n: number, technique: string): [string[], string[]] => {
     ouvrir();
-    const E = de('E', 'ennemi', 5, 5, EPEE);
+    const E = de('E', 'ennemis', 5, 5, EPEE);
     E.traits = [{ id: technique }];
     E.characteristics = { ...E.characteristics, 'capacite-de-combat': 95 };
-    const heros = [[6, 5], [5, 6], [4, 5], [5, 4]].slice(0, n).map(([x, y], i) => Object.assign(de(`H${i}`, 'heros', x, y), { aiControlled: true }));
+    const heros = [[6, 5], [5, 6], [4, 5], [5, 4]].slice(0, n).map(([x, y], i) => Object.assign(de(`H${i}`, 'groupe', x, y), { aiControlled: true }));
     combattre([E, ...heros], heros);
     const joues: string[] = [];
     const verbe = g().manoeuvrerSurSoi;
@@ -303,7 +303,7 @@ describe('l’IA et la technique qui coûte son Action', () => {
 });
 
 it('une école liée à une autre arme joue le même système (fixture)', () => {
-  const [H, E] = [de('H', 'heros', 5, 5, 'dague'), de('E', 'ennemi', 6, 5)];
+  const [H, E] = [de('H', 'groupe', 5, 5, 'dague'), de('E', 'ennemis', 6, 5)];
   combattre([H, E], [E]);
   // Ag 50, DR 2 exigé.
   tenter(H, PASSE.id, 45);
@@ -326,7 +326,7 @@ it('le Talent ouvre neuf techniques à 100 PX par technique connue : la cinquiè
 
 it.each([['à l’aube', true, 'lever', 1, 1], ['au couchant', true, 'coucher', 1, -1], ['à 0 DR', true, 'lever', 0, 0], ['Test manqué', false, 'lever', -2, 0]] as const)('Rituel de purification %s', (_nom, reussi, choix, dr, yenlui) => {
   ouvrir({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, yenlui: true }), desFixes: true });
-  const H = de('H', 'heros', 5, 5);
+  const H = de('H', 'groupe', 5, 5);
   H.talents = [{ talentId: 'danse-de-l-epee', times: 1 }];
   banc.setState({ party: [H], screen: 'interlude' });
   banc.actions.ouvrirLInterlude(1);

@@ -95,7 +95,7 @@ describe('Ce que la donnée seule joue', () => {
   it('Tempête de Shemtek : qui la voit et n’est pas des Cieux passe la Peur, allié compris ; la variante, personne (VDM 07 l.479-481)', () => {
     const effrayes = (choix: string) => {
       const cieux = { talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
-      const c = auCombat(E('a', 4, {}, 'heros'), E('astromancien', 6, cieux, 'heros'), ...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 8 + i)));
+      const c = auCombat(E('a', 4, {}, 'groupe'), E('astromancien', 6, cieux, 'groupe'), ...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 8 + i)));
       lancer(c, 'tempete-de-shemtek', { choix, de: RATE });
       passerLeRound(c, RATE);
       return ['a', 'astromancien', 'e0'].map((id) => peur(c.qui(id)));
@@ -226,7 +226,7 @@ describe('Une zone qui vaut une Structure', () => {
     expect([avant, zones(c).some((z) => z.structure)]).toEqual([true, false]);
   });
   it.each([['sans maçon', {}, 'clock'], ['avec un allié maçon', { skills: [{ id: 'metier', spec: 'macon', characteristic: 'dexterite', advances: 5 }] }, 'permanent']] as const)('Édifice érigé %s (VDM 04 l.361)', (_, plus, scale) => {
-    const c = lancer(auCombat(E('a', 6, plus as never, 'heros')), 'edifice-erige', { en: { x: 3, y: 4 } });
+    const c = lancer(auCombat(E('a', 6, plus as never, 'groupe')), 'edifice-erige', { en: { x: 3, y: 4 } });
     expect(zones(c)[0].duration.scale).toBe(scale);
   });
 });
@@ -256,7 +256,7 @@ describe('Le sol réservé à certains', () => {
     const passe = (plus: Partial<Combatant>) => atteint(lancer(surLEau(plus, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), 'e', 11);
     expect([passe({}), passe({ talents: [{ talentId: 'seconde-vue', times: 1 }] } as never)]).toEqual([true, false]);
     const c = lancer(surLEau({}, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), { getState, setState } = c.banc;
-    const aLEau = () => (getState().pendingCascade?.participants ?? []).filter((p) => p.kind === 'expositionHydrique').map((p) => p.actorId);
+    const aLEau = () => (getState().pendingCascade?.participants ?? []).filter((p) => p.kind === 'expositionHydrique').flatMap((p) => p.participants!.map((r) => r.id));
     mener(c, 'e', 11);
     const surLePont = aLEau();
     leverLeSort(getState, setState, getState().battle!.combatants, { spellId: 'illusion-grandiose', casterId: 'l' }, false);
@@ -274,7 +274,7 @@ describe('Le sol réservé à certains', () => {
 describe('Ce que la zone vise', () => {
   it('Chant revigorant : l’homme-arbre Inconscient se réveille, guérit et perd son Round ; l’humain n’en a rien (VDM 06 l.304)', () => {
     const blesse = { wounds: { ...blessuresDeBase(60), current: 20 } };
-    const c = auCombat(E('arbre', 5, { ...blesse, groups: ['farfadets-dryades-lemures-et-hommes-arbres'], conditions: [{ id: 'inconscient', value: 1 }] } as never, 'heros'), E('h', 6, { ...blesse, conditions: [{ id: 'inconscient', value: 1 }] } as never, 'heros'));
+    const c = auCombat(E('arbre', 5, { ...blesse, groups: ['farfadets-dryades-lemures-et-hommes-arbres'], conditions: [{ id: 'inconscient', value: 1 }] } as never, 'groupe'), E('h', 6, { ...blesse, conditions: [{ id: 'inconscient', value: 1 }] } as never, 'groupe'));
     lancer(c, 'chant-revigorant', { en: { x: 5, y: 4 } });
     const etat = (id: string) => [hasCondition(c.qui(id), 'inconscient'), c.qui(id).wounds.current > 20, !!c.qui(id).loseNextAction, !!c.qui(id).loseNextMovement];
     expect([etat('arbre'), etat('h')]).toEqual([[false, true, true, true], [true, false, false, false]]);

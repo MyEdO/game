@@ -4,26 +4,22 @@ import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PorteurDuFlow } from '../pendings/dialogue';
-import { entiteInterlocutrice } from '../dialogue';
-import { accueilDuGroupe, haisDeLInterlocuteur } from '../accueil';
+import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
-import type { PorteurDeFiche } from '../../engine/statblock';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { cibleDe, cibleMesuree, contexteDuJet } from '../../engine/tests';
+import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant } from '../../engine/psychology';
 import { objetsAPerdre } from '../../engine/items/inventaire';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import { maxBy } from '../../engine/pick';
-import { groupesDe } from '../../engine/groups';
+import { groupesDe, groupMatch } from '../../engine/groups';
 import {
   opposedAttackerFreeze,
   rollFrozenOpposedAttacker,
@@ -40,6 +36,7 @@ import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice } from '../../eng
 import { blessuresAttendues } from '../monde/aiSpellValue';
 import { rollStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, dieStep, jouerLaSequence, composerLeJet } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
+import type { CascadeStepMeta } from '../pendings/etape';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
@@ -67,6 +64,7 @@ import {
   preparerLeTestDuPorteur,
   DE_DU_TEST_SOCIAL,
   voiesDuTestDeFlux,
+  ficheDeLInterlocuteur,
 } from './testDuFlux';
 import type { DesDuTestSocial } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
@@ -88,7 +86,7 @@ export function previsualiserLeTest(
   const { base, mods, difficulty, teste } = candidat;
   if (!teste) return undefined;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
-  const jet = { porteur: candidat.id, teste, ...contexteDuJet(test) };
+  const jet = { porteur: candidat.id, teste, ...contexteDuSujet({ ...test, adversaire: ficheDeLInterlocuteur(s) }, cat) };
   return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
 }
 
@@ -112,7 +110,7 @@ export function ouvrirLeTestDuFlow(
     meta: { ...metaDeBranche(node, label, porteur), testSocial: { test: structuredClone(node.test), ...qui, des, cle } }, // #2097
   });
   if (!de) return false;
-  jouerLaSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [de] });
+  jouerLaSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [de] });
   return true;
 }
 
@@ -209,8 +207,8 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   }
   if (node.chacunParmi) {
     const { catalogue: cat } = get();
-    const groupes: readonly string[] = node.chacunParmi;
-    const votants = makeEffectEnv(get, set, issue, label, porteur).targets('groupe').filter((h) => groupesDe(h, cat).some((g) => groupes.includes(g)));
+    const { chacunParmi } = node;
+    const votants = makeEffectEnv(get, set, issue, label, porteur).targets('groupe').filter((h) => chacunParmi.some((g) => groupMatch(g, groupesDe(h, cat), cat)));
     return demanderLesVolontaires(get, set, votants, node.invite, {
       flowDeChacun: true,
       ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
@@ -223,7 +221,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   if (ouvertes.length < 2) return false;
   const { options, optionsDuChoix, defaultChoice } = offreAuDecideur(ouvertes, decideur, alliesDuHeros(get(), decideur.id), catalogue);
   openChoice(get, set, {
-    title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
+    title: dataLabel(label), purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: options.map((o, i) => ({ ...o, ...detailDeBranche(optionsDuChoix[i].flow, catalogue) })),
     defaultChoice: node.auJoueur ? derniere.id : defaultChoice,
@@ -237,32 +235,29 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
  * `groupe` du Flow qu'admet le `when`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, ou celle de chacun sous lui (`pourSoi`), porteuse de la suite (`differeLaSuite`).
- * `subis` : ce que l'autre camp leur impose. `false` : personne ne peut tenter. EDOC 08 l.227 ;
+ * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), l'interlocuteur du dialogue par défaut, son jet figé quand il s'oppose au leur (`opposed`). `false` : personne ne peut tenter. EDOC 08 l.227 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, subis: ModificateursDuTest = { mods: [], modsDR: [], sources: [] }): boolean {
+export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow, { enFace, opposed, ...subis }: ModificateursDuTest & { enFace?: Combatant; opposed?: CascadeStepMeta['opposed'] } = { mods: [], modsDR: [], sources: [], enFace: ficheDeLInterlocuteur(get()) }): boolean {
   const cat = get().catalogue;
   const parmi = testeursAdmis(groupe, node.test, cc, cat);
-  const pont = activeSeaPrecipitation(get);
   const s = get();
   const whenHolds = conditionsTenues(s);
   const voies = voiesDuTestDeFlux(node.test, cc.monde?.savoirs() ?? []);
-  const parle = entiteInterlocutrice(s);
-  const enFace = parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
-    const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
+    const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, adversaire: enFace, catalogue: cat });
     if (!decision.joue) return [];
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
-    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined);
-    const temps = tempsSubiPar(s, actor.id);
+    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace);
+    const ciel = cielSubiPar(s, actor.id);
     const surLeDR = [...subis.modsDR, ...apports.surLeDR];
-    const commun = { whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible] };
+    const commun = { whenHolds, surLaCible: [...subis.mods, ...apports.surLaCible] };
     return [{
       actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
       ...(voies.length > 1 ? {
         voies: voies.map(({ difficulty, ...test }) => ({ test, ...(difficulty ? { difficulty } : {}) })),
-        ligne: { ...situation, ...commun, temps: () => temps, sources: () => subis.sources, surLeDR: () => surLeDR },
-      } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, temps, sources: subis.sources, surLeDR } }),
+        ligne: { ...situation, ...commun, ciel: () => ciel, sources: () => subis.sources, surLeDR: () => surLeDR },
+      } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, ciel, sources: subis.sources, surLeDR } }),
     }];
   });
   if (!porteurs.length) return false;
@@ -272,8 +267,8 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
-    meta: metaDeBranche(node, label, porteur),
-    title: label, purpose: 'test',
+    meta: { ...metaDeBranche(node, label, porteur), ...(opposed ? { opposed } : {}) },
+    title: dataLabel(label), purpose: 'test',
   });
   return true;
 }
@@ -289,73 +284,80 @@ const testEnSituation = (test: FlowTest, sujet: ReturnType<typeof resoudreFlowTe
  *  (`modificateursSociauxPsy`) le membre du `groupe` face à qui il a le moins de chances, hors de ceux avec qui il refuse
  *  d'interagir. `false` : aucun interlocuteur à fiche. ADE II 04 l.498 ; LDB 21 l.19, l.39, l.45 */
 export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
-  const entite = entiteInterlocutrice(get());
   const s = get();
   const cat = s.catalogue;
-  const pnj = entite && ficheDuPnjDeScene(s, entite.id, accueilDuGroupe(s));
+  const pnj = ficheDeLInterlocuteur(s);
   if (!pnj) return false;
   const { test } = node;
   const social = isSocialTest(test, cat);
   const { difficulty } = resoudreFlowTest(test, { cc, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
-  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h): ModificateursDuTest => {
+  const subis = groupe.filter((h) => !h.dead && !hais.has(h.id)).map((h) => {
     const psy = social ? modificateursSociauxPsy(pnj, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
     const subi = incomingTestLines(h, test, s.scene?.environment, cat);
-    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR] };
+    return { ...psy, mods: [...subi.surLaCible, ...psy.mods], modsDR: [...subi.surLeDR, ...psy.modsDR], enFace: h };
   });
-  const chances = ({ mods, modsDR, sources }: ModificateursDuTest) => chancesDuJet(
-    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuJet(test) },
-    cibleDe(rollStep({ actor: pnj, test, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
+  const chances = ({ mods, modsDR, sources, enFace }: (typeof subis)[number]) => chancesDuJet(
+    s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
+    cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
   );
-  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, maxBy(subis, (m) => -chances(m))?.item);
+  return ouvrirLeTestDeChacun(get, set, node, label, cc, [pnj], porteur, maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] });
 }
 
 /**
- * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) : le porteur du Flow, sinon le meneur du
- * groupe, sinon le premier membre vivant que l'interlocuteur du dialogue ne refuse pas (`haisDeLInterlocuteur`), jette contre la fiche de l'adversaire, dont le jet est figé (`rollFrozenOpposedAttacker`) sous ses
- * `modificateurs` ; les bonus de DR dont la Condition est vraie s'ajoutent au sien (`drAccordesALOpposition`). L'applier `testOppose` joue la branche du
- * verdict au DR net, porteuse de la suite (`differeLaSuite`). Les dés de la fiche de l'adversaire passent d'abord par la
- * porte (`ouvrirLesNaissancesPuis`) ; `ne` : son id et leurs faces, une fois tombés. `false` : le Test ne se joue pas.
- * LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
+ * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) contre la fiche de l'adversaire, dont les dés
+ * passent d'abord par la porte (`ouvrirLesNaissancesPuis`, puis `jouerLeTestOppose`) : les `heros` d'un Test que chacun fait
+ * (`chacun`) ; sinon le porteur du Flow, le meneur du groupe, ou le premier membre vivant que l'interlocuteur du dialogue ne refuse pas
+ * (`haisDeLInterlocuteur`). `false` : le Test ne se joue pas. LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
  */
-export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, porteur?: PorteurDuFlow, ne?: { rival: string; faces: FacesDeNaissance }): boolean {
+export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros?: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
   const cat = get().catalogue;
-  const opp = garanti(node.test.opposed, label, 'opposition du Test');
-  const adversaire = garanti(opp.adversaire, label, 'adversaire du Test hors combat');
+  const adversaire = garanti(node.test.opposed?.adversaire, label, 'adversaire du Test hors combat');
   const hais = haisDeLInterlocuteur(get());
   const meneur = meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
-  const hero = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && hais.has(meneur.id) ? get().party.find((h) => !h.dead && !hais.has(h.id)) : meneur;
-  if (!hero || hero.dead || hais.has(hero.id)) return false;
+  const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && hais.has(meneur.id) ? get().party.find((h) => !h.dead && !hais.has(h.id)) : meneur;
+  const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !hais.has(h.id) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
+  if (!testeurs.length) return false;
+  const id = get().forgerUnId('assaillant');
+  ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: { ref: adversaire.id } }] }, { verbe: 'opposerLeRival', noeud: node, label, heros: testeurs.map((h) => h.id), rival: id, ...(porteur !== undefined ? { porteur } : {}) });
+  return true;
+}
+
+/** Joue le Test opposé du nœud `node` entre les `heros` et l'adversaire `ne`, son id et ses faces de naissance : son jet, un seul, est figé
+ *  (`rollFrozenOpposedAttacker`) sous ses `modificateurs` et ce que lui impose le héros qui le gêne le plus ; les bonus de DR dont la Condition est
+ *  vraie s'ajoutent à celui des héros (`drAccordesALOpposition`). Une bande au Test que chacun fait (`ouvrirLeTestDeChacun`), sinon une étape
+ *  dont l'applier `testOppose` joue la branche du verdict au DR net, porteuse de la suite (`differeLaSuite`). LDB 12 l.160-166 */
+export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros: readonly Combatant[], porteur: PorteurDuFlow | undefined, ne: { id: string; faces: FacesDeNaissance }): void {
+  const cat = get().catalogue;
+  const opp = garanti(node.test.opposed, label, 'opposition du Test');
+  const rival = spawnEnemy({ ref: garanti(opp.adversaire, label, 'adversaire du Test hors combat').id }, ne.id, undefined, sourceAuxFaces(new Map(Object.entries(ne.faces))).des, undefined, cat);
+  const milieu = get().scene?.environment;
+  const subiDe = (h: Combatant) => incomingTestLines(h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, milieu, cat);
+  const gene = ({ surLaCible, surLeDR }: ReturnType<typeof subiDe>) => -surLaCible.reduce((n, m) => n + m.value, 0) - 10 * surLeDR.reduce((n, m) => n + m.dr, 0);
+  const hero = garanti(maxBy(heros, (h) => gene(subiDe(h)))?.item, label, 'héros du Test opposé');
   const siennes = ccDuTesteur(cc, hero, cat);
-  const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, catalogue: cat });
-  if (!decision.joue) return false;
-  const fiche: PorteurDeFiche = { ref: adversaire.id };
-  if (!ne) {
-    const id = get().forgerUnId('assaillant');
-    ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: fiche }] }, { verbe: 'opposerLeRival', noeud: node, label, rival: id, ...(porteur !== undefined ? { porteur } : {}) });
-    return true;
-  }
-  const rival = spawnEnemy(fiche, ne.rival, undefined, sourceAuxFaces(new Map(Object.entries(ne.faces))).des, undefined, cat);
+  const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, adversaire: rival, catalogue: cat });
   const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
   const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
-  const contreLeHeros = incomingTestLines(hero, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, get().scene?.environment, cat);
+  const contreLeHeros = subiDe(hero);
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
     ...contreLeHeros.surLaCible];
   const whenHolds = conditionsTenues(get());
   const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.surLeDR }));
+  const opposed = { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...drAccordesALOpposition(node.test, siennes, cat), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) };
+  const subis = incomingTestLines(rival, decision.sujet, milieu, cat);
+  if (node.test.chacun) {
+    ouvrirLeTestDeChacun(get, set, node, label, cc, heros, porteur, { mods: subis.surLaCible, modsDR: subis.surLeDR, sources: [], enFace: rival, opposed });
+    return;
+  }
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: testEnSituation(node.test, { ...contexteDeQuiSOppose({ skill: opp.attackerSkill }, cat, rival, hero), ...decision.sujet }, siennes, rival), whenHolds, temps: tempsSubiPar(get(), hero.id), ...incomingTestLines(rival, decision.sujet, get().scene?.environment, cat) }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...subis }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
-    meta: {
-      ...metaDeBranche(node, label, porteur),
-      opposed: { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...drAccordesALOpposition(node.test, siennes, cat), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
-    },
+    meta: { ...metaDeBranche(node, label, porteur), opposed },
   }, cat);
-  if (!etape) return false;
-  openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
-  return true;
+  if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }
 
 /** Ce qu'une étape garde du nœud `test` qui l'ouvre, et que `jouerLaBranche` lit : ses deux branches, le libellé et le

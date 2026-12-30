@@ -27,7 +27,7 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "circonstance": "enSelle"
         },
         {
           "skill": {
@@ -602,7 +602,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "attaqueSupplementaire"
         }
       ]
     },
@@ -954,7 +954,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "battement"
+            }
+          }
         }
       ]
     },
@@ -1259,7 +1264,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "saut"
         }
       ]
     },
@@ -1342,7 +1347,7 @@
           "skill": {
             "id": "metier"
           },
-          "manual": true
+          "contexte": "reparation"
         }
       ]
     },
@@ -1432,7 +1437,7 @@
           "skill": {
             "id": "resistance"
           },
-          "manual": true
+          "contexte": "faim"
         }
       ]
     },
@@ -1762,7 +1767,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "charge"
         }
       ]
     },
@@ -2018,7 +2023,13 @@
           "skill": {
             "id": "conduite-d-attelage"
           },
-          "manual": true
+          "contexte": "poursuite"
+        },
+        {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "contexte": "poursuite"
         }
       ]
     },
@@ -2101,7 +2112,9 @@
           "skill": {
             "id": "calme"
           },
-          "manual": true
+          "etat": {
+            "id": "brise"
+          }
         }
       ]
     },
@@ -2324,7 +2337,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "auContact"
         }
       ]
     },
@@ -2676,7 +2689,14 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "has",
+            "who": "target",
+            "what": "psych",
+            "ref": {
+              "id": "frenesie"
+            }
+          }
         }
       ]
     },
@@ -2864,7 +2884,7 @@
           "skill": {
             "id": "projectiles"
           },
-          "manual": true
+          "circonstance": "armeDEquipe"
         }
       ]
     },
@@ -2983,7 +3003,17 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "when": {
+            "kind": "allieAuContact",
+            "tel": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "coude-a-coude"
+              }
+            }
+          }
         }
       ]
     },
@@ -3531,7 +3561,7 @@
           "skill": {
             "id": "intuition"
           },
-          "manual": true
+          "contexte": "artefactMagique"
         }
       ]
     },
@@ -3868,7 +3898,12 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "when": {
+            "kind": "testDAction",
+            "action": {
+              "id": "distraire"
+            }
+          }
         }
       ]
     },
@@ -4279,7 +4314,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "contexte": "briserUnObjet"
         }
       ]
     },
@@ -4337,7 +4372,7 @@
             },
             {
               "characteristic": "force",
-              "manual": true,
+              "contexte": "briserUnObjet",
               "donne": "avantage"
             }
           ]
@@ -5387,7 +5422,9 @@
           "skill": {
             "id": "commandement"
           },
-          "manual": true
+          "when": {
+            "kind": "roundDeCombat"
+          }
         }
       ]
     },
@@ -5483,7 +5520,7 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "contexte": "mendicite"
         }
       ]
     },
@@ -5924,7 +5961,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "viseLaTete",
+          "arme": {
+            "qualite": {
+              "id": "assommante"
+            }
+          }
         }
       ]
     },
@@ -6153,7 +6195,7 @@
       "matches": [
         {
           "characteristic": "initiative",
-          "manual": true
+          "contexte": "frappeReactive"
         }
       ]
     },
@@ -6193,7 +6235,8 @@
                 "test": {
                   "characteristic": "initiative",
                   "difficulty": "intermediaire",
-                  "label": "Frappe réactive"
+                  "label": "Frappe réactive",
+                  "contexte": "frappeReactive"
                 },
                 "reussite": {
                   "kind": "effet",
@@ -6268,7 +6311,8 @@
                     "test": {
                       "characteristic": "initiative",
                       "difficulty": "intermediaire",
-                      "label": "Frappe réactive"
+                      "label": "Frappe réactive",
+                      "contexte": "frappeReactive"
                     },
                     "reussite": {
                       "kind": "effet",
@@ -6370,7 +6414,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "fuite"
         }
       ]
     },
@@ -6408,7 +6452,7 @@
               "skill": {
                 "id": "athletisme"
               },
-              "manual": true
+              "contexte": "fuite"
             }
           ]
         },
@@ -6889,6 +6933,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 138
+    },
+    "combat": {
+      "degatsDeMiracle": 1
     },
     "variants": [
       {
@@ -8015,7 +8062,12 @@
           "skill": {
             "id": "voile"
           },
-          "manual": true
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "maritime"
+            }
+          }
         }
       ]
     },
@@ -8113,7 +8165,9 @@
           "skill": {
             "id": "resistance"
           },
-          "manual": true
+          "etat": {
+            "id": "sonne"
+          }
         }
       ]
     },
@@ -9413,7 +9467,12 @@
           "skill": {
             "id": "voile"
           },
-          "manual": true
+          "when": {
+            "kind": "surLesEaux",
+            "voie": {
+              "id": "fluvial"
+            }
+          }
         }
       ]
     },
@@ -10055,9 +10114,9 @@
       "matches": [
         {
           "skill": {
-            "id": "discretion"
-          },
-          "manual": true
+            "id": "discretion",
+            "spec": "rurale"
+          }
         }
       ]
     },
@@ -10526,9 +10585,21 @@
         },
         {
           "skill": {
-            "id": "langue"
-          },
-          "manual": true
+            "id": "langue",
+            "spec": "eltharin"
+          }
+        },
+        {
+          "skill": {
+            "id": "langue",
+            "spec": "cathayen"
+          }
+        },
+        {
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          }
         }
       ]
     },
@@ -10710,7 +10781,7 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "circonstance": "defense"
         }
       ]
     },
@@ -10924,7 +10995,7 @@
           "skill": {
             "id": "intuition"
           },
-          "manual": true
+          "contexte": "sorcier"
         }
       ]
     },
@@ -10978,7 +11049,7 @@
               "skill": {
                 "id": "intuition"
               },
-              "manual": true,
+              "contexte": "sorcier",
               "donne": "avantage"
             }
           ]
@@ -11018,7 +11089,31 @@
           "skill": {
             "id": "resistance"
           },
-          "manual": true
+          "contexte": "faim"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "soif"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "froid"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "chaleur"
+        },
+        {
+          "skill": {
+            "id": "resistance"
+          },
+          "contexte": "marcheForcee"
         }
       ]
     },
@@ -11354,13 +11449,13 @@
           "skill": {
             "id": "ramer"
           },
-          "manual": true
+          "contexte": "perilDesEaux"
         },
         {
           "skill": {
             "id": "voile"
           },
-          "manual": true
+          "contexte": "perilDesEaux"
         }
       ]
     },
@@ -11750,9 +11845,9 @@
       "matches": [
         {
           "skill": {
-            "id": "discretion"
-          },
-          "manual": true
+            "id": "discretion",
+            "spec": "souterrains"
+          }
         }
       ]
     },
@@ -11975,7 +12070,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "defense"
         }
       ]
     },
@@ -12421,7 +12516,7 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "circonstance": "defense"
         }
       ]
     },
@@ -12556,7 +12651,7 @@
           "skill": {
             "id": "calme"
           },
-          "manual": true
+          "groupeDeLInstance": true
         }
       ]
     },
@@ -13109,13 +13204,13 @@
           "skill": {
             "id": "charme"
           },
-          "manual": true
+          "groupeDeLInstance": true
         },
         {
           "skill": {
             "id": "ragot"
           },
-          "manual": true
+          "groupeDeLInstance": true
         }
       ]
     },
@@ -13593,7 +13688,7 @@
           "skill": {
             "id": "perception"
           },
-          "manual": true
+          "sensDeLInstance": true
         }
       ]
     },
@@ -14006,7 +14101,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "chute"
         }
       ]
     },
@@ -14085,7 +14180,7 @@
           "skill": {
             "id": "athletisme"
           },
-          "manual": true
+          "contexte": "course"
         }
       ]
     },
@@ -14668,7 +14763,7 @@
           "skill": {
             "id": "projectiles"
           },
-          "manual": true
+          "circonstance": "tirRapide"
         }
       ]
     },
@@ -14938,7 +15033,7 @@
             "id": "metier"
           },
           "specFromInstance": true,
-          "manual": true
+          "circonstance": "testEtendu"
         }
       ]
     },
@@ -15316,7 +15411,7 @@
           "skill": {
             "id": "pari"
           },
-          "manual": true
+          "contexte": "jeuDeCartes"
         }
       ]
     },
@@ -15605,7 +15700,14 @@
           "skill": {
             "id": "perception"
           },
-          "manual": true
+          "when": {
+            "kind": "eclairage",
+            "who": "target",
+            "est": [
+              "penombre",
+              "noir"
+            ]
+          }
         }
       ]
     },
@@ -15803,7 +15905,9 @@
           "skill": {
             "id": "calme"
           },
-          "manual": true
+          "contre": {
+            "id": "intimidation"
+          }
         }
       ]
     },
@@ -15864,7 +15968,9 @@
               "skill": {
                 "id": "calme"
               },
-              "manual": true,
+              "contre": {
+                "id": "intimidation"
+              },
               "donne": "avantage"
             }
           ]
@@ -16008,29 +16114,14 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alcool",
-        "label": "Alcool"
-      },
-      {
-        "id": "nourriture",
-        "label": "Nourriture"
-      },
-      {
-        "id": "stupefiants",
-        "label": "Stupéfiants"
-      },
-      {
-        "id": "plaisir",
-        "label": "Plaisir"
-      }
-    ],
+    "specsSource": "vices",
+    "confereTrait": {
+      "id": "vice"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20
-    },
-    "specsOpen": true
+    }
   },
   {
     "id": "sang-neuf",
@@ -16164,7 +16255,11 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "arme": {
+            "objet": {
+              "id": "arme-caudale"
+            }
+          }
         }
       ]
     },
@@ -16202,7 +16297,7 @@
           "skill": {
             "id": "resistance"
           },
-          "manual": true
+          "menace": "mutation"
         }
       ]
     },
@@ -16668,10 +16763,13 @@
                   "type": "ops",
                   "ops": [
                     {
-                      "op": "poserLaSequelle",
-                      "trauma": {
-                        "id": "cecite"
-                      }
+                      "op": "amputer",
+                      "sequels": [
+                        "oeil-perdu"
+                      ],
+                      "unites": 2,
+                      "localisation": "tete",
+                      "cicatrisee": true
                     }
                   ]
                 }
@@ -19278,7 +19376,7 @@
       "matches": [
         {
           "characteristic": "force",
-          "manual": true
+          "contexte": "assommer"
         }
       ]
     },
@@ -19320,7 +19418,12 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "contexte": "briserUnObjet",
+          "arme": {
+            "qualite": {
+              "id": "taille"
+            }
+          }
         }
       ]
     },
@@ -21111,9 +21214,9 @@
     "passive": [
       {
         "op": "augmentWeapon",
-        "arme": {
-          "id": "mains-nues"
-        },
+        "armes": [
+          "mains-nues"
+        ],
         "removeQualities": [
           "inoffensive"
         ]
@@ -21292,9 +21395,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -21324,9 +21427,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -21433,9 +21536,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -21465,9 +21568,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -21565,9 +21668,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -21597,9 +21700,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -21688,9 +21791,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -21720,9 +21823,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -21802,9 +21905,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -21834,9 +21937,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -21902,9 +22005,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -21934,9 +22037,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -21984,9 +22087,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]
@@ -22123,9 +22226,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -22155,9 +22258,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -22264,9 +22367,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -22296,9 +22399,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -22396,9 +22499,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -22428,9 +22531,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -22519,9 +22622,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -22551,9 +22654,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -22633,9 +22736,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -22665,9 +22768,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -22733,9 +22836,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -22765,9 +22868,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -22815,9 +22918,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]

@@ -76,8 +76,8 @@ export function makeZone8() {
       {
         id: 'enc-zone8',
         enemies: [
-          // 0 : le gladiateur évadé — un ALLIÉ de scène à pied (vitrine side:'allie' hors monture).
-          { creature: { id: 'humain' }, pos: { x: 5, y: 10 }, side: 'allie', inventaire: { 'epee-batarde': false }, label: 'Gladiateur enchaîné', appearance: { tenue: 'mendiant' } },
+          // 0 : le gladiateur évadé — un ALLIÉ de scène à pied (vitrine camp: 'groupe' hors monture).
+          { creature: { id: 'humain' }, pos: { x: 5, y: 10 }, camp: 'groupe', inventaire: { 'epee-batarde': false }, label: 'Gladiateur enchaîné', appearance: { tenue: 'mendiant' } },
           { creature: { id: 'gor' }, pos: { x: 14, y: 5 } },
           { creature: { id: 'gor' }, pos: { x: 22, y: 11 }, optionals: [{ id: 'armure', value: 2 }] },
           { creature: { id: 'gor' }, pos: { x: 12, y: 16 } },
@@ -398,7 +398,7 @@ export function makeZone11() {
         id: 'enc-zone11',
         enemies: [
           { creature: { id: 'chamane-brey' }, pos: { x: 17, y: 3 }, spells: ['flechette', 'la-lance-d-ambre', 'serres-d-ambre'] },
-          { creature: { id: 'cultiste' }, pos: { x: 13, y: 10 }, spells: ['flechette'], optionals: [{ id: 'lanceur-de-sorts', arg: 'chaos' }] },
+          { creature: { id: 'cultiste' }, pos: { x: 13, y: 10 }, spells: ['flechette'], optionals: [{ id: 'lanceur-de-sorts', arg: 'tzeentch' }] },
           { creature: { id: 'cultiste' }, pos: { x: 21, y: 10 }, randomChars: true },
           { creature: { id: 'cultiste' }, pos: { x: 17, y: 12 }, randomChars: true },
           { creature: { id: 'mutant' }, pos: { x: 10, y: 6 } },

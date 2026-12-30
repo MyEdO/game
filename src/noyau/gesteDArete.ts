@@ -55,6 +55,7 @@ import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
 import { arriveeOccupee } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
+import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { avecLeContexteDEtat } from '../engine/flowCore';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
@@ -104,10 +105,11 @@ const REFUS_FRANCHISSEMENT = {
   marche: 'simplePas',
 } as const satisfies Record<RefusFranchissement, RaisonDuRefus['motif']>;
 
-/** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue — porteur de tout geste d'exploration
+/** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue, aucune fenêtre ne tenant la main (`surfaceTientLaMain`, #4123) — porteur de tout geste d'exploration
  *  du groupe (gestes d'arête, `fouillerLaPiece`). */
 export function porteurDExploration(s: Jeu): VerdictGeste {
   if (s.dialogue) return { refus: { motif: 'dialogueEnCours' } };
+  if (surfaceTientLaMain(s)) return { refus: { motif: 'mainTenue' } };
   const meneur = meneurDeboutDuMonde(s);
   if (!meneur) return { refus: { motif: 'personneNePeutAgir' } };
   return { mobile: meneur, case: s.partyPos };
@@ -392,7 +394,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const fabrique = suiteDeLaChute(get, chute);
     if (!fabrique) return void reglerLaChute(get, set, chute, []);
     const etape = fabrique(compteurDeSequence(get(), 'test'));
-    if (etape) openSequence(get, set, { title: testDeRegle('chute', 'tenter', cat).label, purpose: 'test', steps: [etape] });
+    if (etape) openSequence(get, set, { title: dataLabel(testDeRegle('chute', 'tenter', cat).label), purpose: 'test', steps: [etape] });
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;

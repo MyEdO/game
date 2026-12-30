@@ -51,7 +51,7 @@ import { chefDuPoste, commandeLePoste, equipesDuLieu, hommesDuLieuEntier, refusD
 import { facteursAttendus, indemniteDuLieu, refusDIndemniser } from './humeurDesLieux';
 import { soldeDuJour } from './soldeDesTroupes';
 import { puissanceDesTravaux } from './travauxDuLieu';
-import { chefsLoyaux, leChef, lesChefs, type RefDeChef } from './viesDesChefs';
+import { chefDeLaCompagnie, chefsLoyaux, leChef, lesChefs, type RefDeChef } from './viesDesChefs';
 import { nomEnVue } from './visionDuGroupe';
 import { placeById, regionDe } from './worldMap';
 
@@ -70,13 +70,13 @@ const troupes = (s: Partie, effectif: MapPlace['effectif'], enRang: boolean): Tr
 
 const geste = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null): GesteFermable => ({ geste: { verbe, args } as GesteDuNoyau, refus });
 
-/** Le chef du poste `poste` : son nom (`null` : la place est vacante, depuis `jours` jours, son dernier chef `mort` ou parti), le héros qu'il est. */
+/** Le chef du poste `poste` : son nom (`null` : la place est vacante, depuis `jours` jours, son dernier chef `mort` ou parti), le héros qu'il est, sa créature. */
 function titulaireEnVue(s: Partie, lieu: IdDeLieu, poste: PosteDuLieu) {
   const chef = chefDuPoste(s, lieu, poste);
   if (!chef) return null;
   const vacant = chef.vacantDepuis;
   return {
-    heros: chef.heros?.id,
+    heros: chef.heros?.id, profil: chef.id as string | undefined,
     nom: vacant === undefined ? (chef.heros && nomEnVue(s, chef.heros.id)) ?? chef.nom ?? refLabel('creatures', { id: chef.id }, undefined, s.catalogue) : null,
     mort: chef.mort === true, jours: vacant === undefined ? 0 : dayIndex(s.gameTime) - dayIndex(vacant),
   };
@@ -179,7 +179,7 @@ function commandement(s: Partie, place: MapPlace, { chef: choisi }: CompositionA
   const compagnies = lesChefs(s).flatMap((ref) => {
     if ('poste' in ref || compagnieParId(s, ref.compagnie)?.position?.lieu !== place.id) return [];
     const vie = vivant(ref, ref.compagnie);
-    return vie ? [{ id: ref.compagnie as IdDeChef, poste: null, compagnie: dataLabel(designeLaCompagnie(s, ref.compagnie).nom), chef: { heros: undefined, nom: leChef(s, ref)!.nom, mort: false, jours: 0 }, hommes: 0, vie }] : [];
+    return vie ? [{ id: ref.compagnie as IdDeChef, poste: null, compagnie: dataLabel(designeLaCompagnie(s, ref.compagnie).nom), chef: { heros: chefDeLaCompagnie(compagnieParId(s, ref.compagnie)!)?.id, profil: undefined, nom: leChef(s, ref)!.nom, mort: false, jours: 0 }, hommes: 0, vie }] : [];
   });
   const chefs = [...postes, ...compagnies];
   const vu = chefs.find((c) => c.id === choisi) ?? chefs[0];

@@ -232,6 +232,8 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     expect(() => ouvrir({ ...REGLAGE, duree: 0 }, scenes)).toThrow(ErreurDeGeste);
     expect(() => ouvrir(REGLAGE, scenes.map((s, i) => (i === 2 ? sceneDu(C, false) : s)))).toThrow(t('refus.sceneSansRencontre', { lieu: 'Lieu 2', scene: `scene-${C}`, rencontre: REGLAGE.rencontre }));
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat())).toThrow(t('refus.routeSansPlateau', { route: 'route-1' }));
+    const enMer = { ...carte(), routes: carte().routes.map((r) => (r.id === 'route-1' ? { ...r, ambush: undefined, voie: { id: 'maritime' as const } } : r)) };
+    ouvrir(REGLAGE, scenes, enMer).partie.fermer();
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-absente' }, encounter: 'rencontre' }))).toThrow(t('refus.plateauDeRouteAbsent', { route: 'route-1', scene: 'scene-absente' }));
     expect(() => ouvrir(REGLAGE, scenes, avecLeCombat({ scene: { id: 'scene-route' }, encounter: 'embuscade' }))).toThrow(t('refus.routeSansRencontre', { route: 'route-1', scene: 'scene-route', rencontre: 'embuscade' }));
     const lancer = (reglage: ReglageDuTour, carteDuTour = carte()) => ouvrirLeLancement(ENTREES, jeu(reglage), () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
@@ -460,16 +462,16 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     }
   });
 
-  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie du second est hostile à tout le premier ; la tierce hostile aux deux attend, la neutre n’entre pas', () => {
+  it('les camps sont cohérents : aucun n’a de paire hostile, chaque compagnie d’un camp est hostile à tous les autres ; la neutre n’entre pas', () => {
     const o = lancerSur(carte());
     const g1 = poser(o, 'Guilde 1', 'g1', E, GUILDE, false);
     const l1 = poser(o, 'Ligue', 'l1', E, LIGUE, false);
-    poser(o, 'Rivale', 'r1', E, RIVALE, false);
+    const r1 = poser(o, 'Rivale', 'r1', E, RIVALE, false);
     poser(o, 'Neutre', 'n1', E, NEUTRE, false);
     const g2 = poser(o, 'Guilde 2', 'g2', E, GUILDE, false);
     try {
       resoudreAuSiege(o);
-      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1]], fait: expect.any(Number) }]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: E }, camps: [[g1, g2], [l1], [r1]], fait: expect.any(Number) }]);
     } finally {
       o.partie.fermer();
     }

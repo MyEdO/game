@@ -75,7 +75,7 @@ const CARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 40, force: 40, endur
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
 }
@@ -95,7 +95,7 @@ function duel(opts: { niveaux?: number; mainsPleines?: boolean; e?: Partial<Comb
   const cat = opts.cat ?? CAT;
   if (cat !== CAT) banc = ouvrirLeBanc({ catalogue: cat });
   const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: opts.niveaux === 0 ? [] : [{ talentId: TALENT, times: opts.niveaux ?? 1 }] as Combatant['talents'], ...opts.h });
-  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
+  const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
   Object.assign(H, { items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h' });
   if (opts.mainsPleines) armer(H, cat, true);
   const lame = armer(E, cat);
@@ -149,7 +149,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
 
     it.each<[string, Partial<Combatant>]>([
-      ['allié', { kind: 'heros' }],
+      ['allié', { camp: 'groupe' }],
       ['plus grand', { size: 'grande' }],
       ['sans arme', { weapons: [], items: [], loadouts: [] }],
     ])('contre un adversaire %s, l’offre se ferme', (_nom, e) => {
@@ -327,7 +327,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
 
   it('l’IA désarme par le verbe du joueur, l’arme au plus loin, dans la direction qui l’éloigne du porteur', () => {
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 } });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
     const lame = armer(H, CAT);
     armer(E, CAT);
     engage(E, H);

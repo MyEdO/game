@@ -17,6 +17,7 @@ import {
   Combatant,
   Weapon,
   sommeDesModificateursDR,
+  type LigneDeModificateur,
   type HitLocation,
   type EffectSource,
   DIFFICULTE_PAR_DEFAUT,
@@ -38,6 +39,7 @@ import {
   sortDuProjectile,
   toucheParLIncantation,
 } from '../../engine/magic';
+import { bonusDeMiracle, estUnMiracle } from '../../engine/mitigation';
 import { garanti } from '../../lib/garanti';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { maxBy } from '../../engine/pick';
@@ -124,6 +126,7 @@ import { elanApresGain, elanDe, gainDeLaVictoire, plafondDElan, poserLElan } fro
 import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
+import { aPorteeDeMelee } from './footprint';
 import { adversairesADesigner, moveEnv } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
@@ -135,7 +138,7 @@ import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
-import { bordDe, vehiculeDeBord } from './shipPostes';
+import { autourDuVehicule, bordDe, vehiculeDeBord } from './shipPostes';
 import {
   isOutOfAction,
   canTakeAction,
@@ -197,6 +200,7 @@ import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
+import { sourcesDesGratuitesDArme } from '../refusDuTour';
 import {
   AVG_DR,
   uneFoisParFiche,
@@ -205,6 +209,7 @@ import {
   chancesDeToucher,
   chanceDePasserLesSauvegardes,
   chanceEnMelee,
+  hitProbability,
   blessuresDUneTouche,
   type OptionsDeLaFrappe,
 } from './chanceDeToucher';
@@ -217,6 +222,9 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 export const FRIENDLY_FIRE_AVERSION = 2;
+
+/** Ce que pèse pour `auteur` un mal fait à `c` : un gain chez l'ennemi, `FRIENDLY_FIRE_AVERSION` fois sa perte chez les autres. */
+export const poidsDuMal = (auteur: Combatant, c: Combatant): number => (effectivelyHostile(auteur, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
 
 /**
  * Espérance de Blessures d'une attaque d'arme `attacker → target` (PUR, sans dé) : probabilité de
@@ -237,9 +245,27 @@ const coupAttendu = (attacker: Combatant, target: Combatant, weapon: Weapon, opt
 function mesurerLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean): number {
   const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
   if (!attaque) return NaN;
-  const chance = (opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat) : chancesDeToucher(attaque, cat)) * chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
-  const blessures = blessuresDUneTouche(attacker, target, weapon, attaque.modulation?.solde ?? 0, cat, opts.gratuite, opts.kind === 'melee' ? 0 : attaque.cible.dr);
-  return chance * (blessures + (nu || !chance ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
+  const chance = opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat) : chancesDeToucher(attaque, cat);
+  return chance && chance * uneTouche(attacker, target, weapon, opts, cat, nu, attaque.modulation?.solde ?? 0, opts.kind === 'melee' ? 0 : attaque.cible.dr);
+}
+
+/** Ce que vaut une touche acquise (`blessuresDUneTouche`, `malALaTouche`), les sauvegardes de `target` comptées. */
+function uneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean, solde: number, drAccorde: number): number {
+  const passe = chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
+  if (!passe) return 0;
+  const blessures = blessuresDUneTouche(attacker, target, weapon, solde, cat, opts.gratuite, drAccorde);
+  return passe * (blessures + (nu ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
+}
+
+/** Ce que vaut pour `attacker` le tir égaré de son tir dans la mêlée sur `target` (`AttackEnv.tirDansLaMelee`) : la chance que
+ *  lui ôte la seule `ligne`, partagée entre les `exposes`, chacun à son poids (`poidsDuMal`) et au DR du jet d'origine. LDB 14 l.116 ; CRB 036 l.203 */
+export function tirEgareAttendu(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, { ligne, exposes }: { ligne: LigneDeModificateur; exposes: readonly Combatant[] }, cat: Catalogue): number {
+  if (!exposes.length) return 0;
+  const origine = attaqueAttendue(attacker, target, weapon, { ...opts, env: opts.env?.filter((l) => l !== ligne) }, cat);
+  if (!origine) return 0;
+  const egare = chancesDeToucher(origine, cat) - hitProbability(attacker, target, weapon, opts, cat);
+  const touche = (c: Combatant) => uneTouche(attacker, c, weapon, opts, cat, false, origine.modulation?.solde ?? 0, origine.cible.dr);
+  return (egare / exposes.length) * exposes.reduce((n, c) => n + poidsDuMal(attacker, c) * finite(touche(c), 0), 0);
 }
 
 /** Le mal attendu des effets à la touche de l'arme et de la fiche de `attacker` sur `target` qui perd `blessures`, mesurés au coup
@@ -284,6 +310,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   /** Les effets que joue la venue de ce qu'invoque l'effet mesuré ; `unSeulOrdre` : l'effet ne lui laisse qu'un ordre. */
   auxInvoques?: readonly TriggeredEffect[];
   unSeulOrdre?: true;
+  /** Une op d'avant a déjà compté ce que les Talents ajoutent au Miracle mesuré (`plusDeMiracle`). */
+  miracleCompte?: boolean;
   /** L'Indice de la manœuvre qui joue l'op (`{indiceOf}`). */
   indice?: number;
   /** Ne compter que les coups, sans leurs effets à la touche. */
@@ -356,7 +384,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
-  return Math.max(1, dmg);
+  return Math.max(1, dmg) + plusDeMiracle(caster, target, spell, 'blessuresDeMiracle', cat);
 }
 
 /** L'objet de `target` que `spell` viserait d'office (`objetViseDOffice`). CRB 071 l.444 */
@@ -373,18 +401,26 @@ function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellDat
   return horizon * Math.max(0, bestAttackEV(target, caster, cat) - bestAttackEV(sansLui, caster, cat));
 }
 
+/** Ce que les Talents de `caster` ajoutent à `sort`, un Miracle, contre un autre que lui (`bonusDeMiracle`). LDB 10 l.554 ; CRB 021 l.316 */
+const plusDeMiracle = (caster: Combatant, target: Combatant | null, sort: SpellData | undefined, champ: Parameters<typeof bonusDeMiracle>[1], cat: Catalogue): number =>
+  (target?.id !== caster.id && estUnMiracle(sort?.id, cat) ? bonusDeMiracle(caster, champ, cat) : 0);
+
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
  *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés ; `indice` : celui de la
- *  manœuvre qui joue l'op (`{indiceOf}`) ; `stacks` : les pions de l'État qui la joue. */
-function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined, stacks: number | undefined = undefined): number {
+ *  manœuvre qui joue l'op (`{indiceOf}`) ; `stacks` : les pions de l'État qui la joue ; `miracleCompte` : une op d'avant a compté
+ *  `plusDeMiracle`. */
+function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined, stacks: number | undefined = undefined, miracleCompte = false): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.parDR);
     // LDB 46 l.101
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
+    const deMiracle = dmg > 0 && !miracleCompte;
+    if (deMiracle) dmg += plusDeMiracle(caster, target, sort, 'degatsDeMiracle', cat);
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
-    return Math.max(op.min ?? 0, dmg);
+    dmg = Math.max(op.min ?? 0, dmg);
+    return dmg > 0 && deMiracle ? dmg + plusDeMiracle(caster, target, sort, 'blessuresDeMiracle', cat) : dmg;
   }
   if (op.op === 'reduceToZero') return target ? Math.max(0, target.wounds.current) : 0;
   if (op.op === 'banish') {
@@ -441,8 +477,10 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
   let total = missileComponent(caster, target, spell, cat, drs);
   const { effects } = sortDeplie(caster, spell, target, cat, drs);
   let projectile = 0; // une seule branche du Flow émet
+  let miracleCompte = false;
   for (const op of target ? opsSurLaCible(caster, target, effects, cat) : spellOps(effects, 'target')) {
-    const sortie = damageOpOutput(op, caster, target, cat, drs, undefined, spell);
+    const sortie = damageOpOutput(op, caster, target, cat, drs, undefined, spell, undefined, miracleCompte);
+    if (op.op === 'wounds' && sortie > 0) miracleCompte = true;
     if (op.op === 'wounds' && op.projectile) projectile = Math.max(projectile, sortie);
     else total += sortie;
   }
@@ -525,9 +563,11 @@ export function cloneSousLesOps(
   return clone;
 }
 
-/** Les attaques gratuites d'un Round que `c` tire de la Frénésie où il est, ou peut entrer. LDB 21 l.31-33 */
-const attaquesDeFrenesie = (c: Combatant, cat: Catalogue): number =>
-  (isFrenzied(c) || isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
+/** Les attaques d'Arme gratuites d'un Round de `c` (`sourcesDesGratuitesDArme`), celles de la Frénésie où il peut entrer comprises.
+ *  LDB 21 l.31-33 ; EDOC 12 l.110 */
+const gratuitesDArmeParRound = (c: Combatant, cat: Catalogue): number =>
+  sourcesDesGratuitesDArme(c, cat).length
+  + (!isFrenzied(c) && isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
 
 /** Le poids par Round d'une incantation sûre de réussir : `POIDS_DE_LINCANTATION` la compte à une chance sur deux. */
 const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
@@ -558,13 +598,13 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
   const { interdit } = conditionGating(c, cat);
   const furieux = isFrenzied(c);
   const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((s) => !interdit.has(s) && (!sorte || s === sorte)).map((s) => meilleurCoup(c, adverse, cat, { sorte: s, nu })));
-  return (1 + attaquesDeFrenesie(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
+  return (1 + gratuitesDArmeParRound(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
 }
 
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.
  *  MDG 13 l.68-75, l.261-297 */
 function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
-  const etat = { travelPlan: null, vessel: null, ...lieu?.voyage, catalogue: cat };
+  const etat = { travelPlan: null, vessel: null, scene: null, gameTime: 0, ...lieu?.voyage, catalogue: cat };
   const allure = shipManeuverParams(c, voieEnVigueur(c, undefined, cat), cat, propulsionEnJeu(() => etat, c).propulsion.id, ventSurLaCoque(etat, c));
   return allure.propulsionBloquee || isOutOfAction(c, cat) ? 0 : allure.baseM * allure.facteurDeVitesse;
 }
@@ -931,6 +971,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
+  let { miracleCompte } = ctx;
   for (const posee of ops) {
     // La fin de l'État qu'elles posent se compte dans sa durée (`roundsDeLEtat`).
     const op = liberations.length && posee.op === 'effetsDeclenches' ? { ...posee, effects: posee.effects.map((e) => (liberations.includes(e) ? { ...e, flow: reecrireLesOps(e.flow, (o) => (retire(o) ? null : o)) } : e)) } : posee;
@@ -950,7 +991,8 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
     const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
     if (typeof mesure === 'object') prises.push({ op, rounds });
-    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    if (op.op === 'wounds' && mesuree) miracleCompte = true;
     if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
     else total += finite(mesuree ?? 0, 0);
   }
@@ -1009,7 +1051,7 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
     auVehicule: (f) => valeurAuVehicule(f, auteur, sujet, drs, cat),
     coup: (de, sur, sorte) => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu }),
     action: (sorte) => mesureDesFiches(sujet, adverse, ['action', sorte, ctx.coupNu, ctx.sourceSpellId], cat, () => actionParRound(sujet, adverse, ctx, cat, sorte)),
-    degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat), ctx.stacks),
+    degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat), ctx.stacks, ctx.miracleCompte),
     desOps: (ops, qui = sujet, fois = ctx.fois) => bienfaitDesOps(auteur, qui, ops, { ...sur(qui), fois }),
     desPassifs: (passifs, qui = sujet) => bienfaitDesOps(auteur, qui, passifs, { ...sur(qui), passifs: true }),
     surLaFiche: (op) => gainDeLaFiche(auteur, sujet, [{ op, rounds }], [], ctx, cat),
@@ -1226,10 +1268,11 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 
-/** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
+/** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
-  if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
+  if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
+  if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);
@@ -1372,11 +1415,10 @@ function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant 
 /** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
  *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.340, l.509 */
 function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue, lieu?: Lieu): number {
-  const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
   if (spell.voisins) for (const v of suites.voisins ?? []) {
     const sort = sortDesVoisins(spell, spell.voisins);
-    total += signe(v) * uneFoisParDecision([caster, v], ['mal', sort], { lieu }, () => spellTargetHarm(caster, v, sort, cat, undefined, lieu));
+    total += poidsDuMal(caster, v) * uneFoisParDecision([caster, v], ['mal', sort], { lieu }, () => spellTargetHarm(caster, v, sort, cat, undefined, lieu));
   }
   const chaine = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'chain' }> => o.op === 'chain');
   if (!chaine || !suites.rebond) return total;
@@ -1389,7 +1431,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + (chaine.degatsParSaut ?? 0) };
-    total += signe(suivante) * expectedSpellOutput(caster, suivante, sort, cat);
+    total += poidsDuMal(caster, suivante) * expectedSpellOutput(caster, suivante, sort, cat);
     touchees.push(suivante.id);
     de = suivante;
   }

@@ -21,14 +21,14 @@ const OUVERTE: RencontreOuverte = {
   nom: 'Embuscade <du> pont', terrain: 'Pont en forêt', offre: { entrees: [{ cle: 'profil|gobelin', nom: 'Gobelin' }] }, essais: 20, journaux: 0, tiree: false,
   cadence: { tenue: 'manuel', offres: [['manuel', 'Manuel'], ['rapide', 'Rapide'], ['auto', 'Auto']], aide: 'Chaque jet attend.' },
   camps: [
-    { camp: 'allie', titre: 'Alliés', main: 'joueur', lignes: [{ id: 'a1', ids: ['a1'], nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
-    { camp: 'ennemi', titre: 'Adversaires', main: 'ordinateur', lignes: [{ id: 'e1', ids: ['e1'], nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', ids: ['e2', 'e3', 'e4', 'e5', 'e6'], nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
+    { camp: 'groupe', titre: 'Alliés', main: 'joueur', lignes: [{ id: 'a1', ids: ['a1'], nom: 'Greta Holz', sousTitre: 'Agitatrice', nombre: 1 }] },
+    { camp: 'ennemis', titre: 'Adversaires', main: 'ordinateur', lignes: [{ id: 'e1', ids: ['e1'], nom: 'Otto le Borgne', sousTitre: 'Hors-la-loi', nombre: 1 }, { id: 'e2', ids: ['e2', 'e3', 'e4', 'e5', 'e6'], nom: 'Gobelin', sousTitre: 'Bestiaire', nombre: 5 }] },
   ],
 };
-const FIGURE = { ...apparenceDuCombattant(combattantDeTest()), camp: 'ennemi' as const };
+const FIGURE = { ...apparenceDuCombattant(combattantDeTest()), camp: 'ennemis' as const };
 const ligne = (nom: string, adversaires: number, allies: number, terrain: string): LigneDesRencontres => {
   const camp = (cle: string, n: number) => Array.from({ length: n }, (_, i) => ({ ...FIGURE, id: `${nom}/${cle}${i}` }));
-  return { nom, terrain, camps: { ennemi: camp('e', adversaires), allie: camp('a', allies) } };
+  return { nom, terrain, camps: { ennemis: camp('e', adversaires), groupe: camp('a', allies) } };
 };
 const LISTE = [ligne('Embuscade <du> pont', 6, 2, 'Pont en forêt'), ligne('La cave de Vogt', 1, 0, 'Égouts'), ligne('Escorte', 0, 1, 'Route'), ligne('Vide', 0, 0, 'Terrain vide')];
 const TENU: TerrainTenu = { choisi: null, defait: { annuler: false, retablir: false }, refus: null };
@@ -38,7 +38,7 @@ function monter(page: PageDesRencontres, tenu: Partial<TerrainTenu> = {}): void 
   document.body.innerHTML = monterLeGabarit('rencontreDeScene', rencontresEnScene(page, { ...TENU, ...tenu }), dessinsDesRencontres(page, DESSINS));
 }
 const $ = (s: string) => document.querySelector<HTMLElement>(s);
-const camp = (c: 'allie' | 'ennemi') => $(`.gs-camp[data-camp="${c}"]`)!;
+const camp = (c: 'groupe' | 'ennemis') => $(`.gs-camp[data-camp="${c}"]`)!;
 const gestes = (el: ParentNode) => [...el.querySelectorAll<HTMLElement>('[data-a]')].map((x) => x.dataset.a);
 const ouvrir = (plus: Partial<RencontreOuverte> = {}, tenu: Partial<TerrainTenu> = {}) => monter({ liste: LISTE, ouverte: { ...OUVERTE, ...plus } }, tenu);
 /** Le réglage du pied nommé `nom` : ce qu'il en dit, et ses gestes. */
@@ -68,20 +68,20 @@ describe('la rencontre ouverte', () => {
     ouvrir();
     expect($('input.gs-titre')!.getAttribute('value')).toBe('Embuscade <du> pont');
     expect(gestes($('header')!)).toEqual(['nomDeLaRencontre', 'quitterLaRencontre', 'exporterLaRencontre', 'supprimerLaRencontre']);
-    expect([...$('.gs-rencontre')!.children].map((x) => x.getAttribute('data-camp') ?? (x.className || x.localName))).toEqual(['header', 'allie', 'gs-terrain', 'ennemi', 'footer']);
+    expect([...$('.gs-rencontre')!.children].map((x) => x.getAttribute('data-camp') ?? (x.className || x.localName))).toEqual(['header', 'groupe', 'gs-terrain', 'ennemis', 'footer']);
     expect([$('.gs-du-terrain > p')!.textContent, ...gestes($('.gs-terrain')!)]).toEqual(['Pont en forêt', 'changerDeTerrain']);
-    const adversaires = camp('ennemi');
+    const adversaires = camp('ennemis');
     expect(adversaires.querySelector('h2')!.textContent).toBe('Adversaires');
     expect([...adversaires.querySelectorAll('.gs-effectif')].map((l) => [l.querySelector('.gs-elu')!.textContent, l.querySelector('input')!.value, ...[...l.querySelectorAll<HTMLElement>('[data-a]')].map((b) => `${b.dataset.a} ${b.dataset.id}`)])).toEqual([
       ['Otto le BorgneHors-la-loi', '1', 'ficheDeLaRencontre e1', 'moinsDUn e1', 'combienDansLeCamp e1', 'plusDUn e1'], ['GobelinBestiaire', '5', 'ficheDeLaRencontre e2', 'moinsDUn e2', 'combienDansLeCamp e2', 'plusDUn e2'],
     ]);
-    expect((['ennemi', 'allie'] as const).map((c) => [/data-sorte="(\w+)"/.exec(camp(c).querySelector<HTMLElement>('.liste-a-choisir')!.dataset.attrs!)![1], gestes(camp(c)).includes('tirerUneBande')])).toEqual([['ennemi', true], ['allie', false]]);
+    expect((['ennemis', 'groupe'] as const).map((c) => [/data-sorte="(\w+)"/.exec(camp(c).querySelector<HTMLElement>('.liste-a-choisir')!.dataset.attrs!)![1], gestes(camp(c)).includes('tirerUneBande')])).toEqual([['ennemis', true], ['groupe', false]]);
   });
 
   it('chaque camp dit qui le dirige, et le bouton ce qu’il va faire', () => {
-    const dit = (allie: 'joueur' | 'ordinateur', ennemi: 'joueur' | 'ordinateur') => {
-      ouvrir({ camps: OUVERTE.camps.map((c) => ({ ...c, main: c.camp === 'allie' ? allie : ennemi })) });
-      return [...(['allie', 'ennemi'] as const).map((c) => camp(c).querySelector<HTMLElement>('[data-a="quiDirige"].tenu')!.dataset.k), $('[data-a="jouerLaRencontre"]')!.textContent];
+    const dit = (allie: 'joueur' | 'ordinateur', ennemis: 'joueur' | 'ordinateur') => {
+      ouvrir({ camps: OUVERTE.camps.map((c) => ({ ...c, main: c.camp === 'groupe' ? allie : ennemis })) });
+      return [...(['groupe', 'ennemis'] as const).map((c) => camp(c).querySelector<HTMLElement>('[data-a="quiDirige"].tenu')!.dataset.k), $('[data-a="jouerLaRencontre"]')!.textContent];
     };
     expect([dit('joueur', 'ordinateur'), dit('joueur', 'joueur'), dit('ordinateur', 'joueur')].map((x) => x.join(' '))).toEqual(['joueur ordinateur Jouer le combat', 'joueur joueur Jouer le combat', 'ordinateur joueur Jouer le combat']);
     expect(dit('ordinateur', 'ordinateur')).toEqual(['ordinateur', 'ordinateur', 'Regarder le combat']);
@@ -95,8 +95,8 @@ describe('la rencontre ouverte', () => {
   });
 
   it('le portrait d’une ligne montre son personnage, à la teinte de son camp ; une fiche fautive n’en a pas', () => {
-    ouvrir({ camps: OUVERTE.camps.map((c) => (c.camp === 'ennemi' ? { ...c, lignes: c.lignes.map((l, i) => (i ? l : { ...l, figure: FIGURE })) } : c)) });
-    expect([...document.querySelectorAll('.gs-effectif')].map((l) => l.querySelector('.portrait.ennemi svg') !== null)).toEqual([false, true, false]);
+    ouvrir({ camps: OUVERTE.camps.map((c) => (c.camp === 'ennemis' ? { ...c, lignes: c.lignes.map((l, i) => (i ? l : { ...l, figure: FIGURE })) } : c)) });
+    expect([...document.querySelectorAll('.gs-effectif')].map((l) => l.querySelector('.portrait.ennemis svg') !== null)).toEqual([false, true, false]);
   });
 
   it('un camp vide ferme « Jouer », la raison sur le bouton, et n’offre pas d’essai ; un pion à déplacer se dit', () => {
@@ -106,14 +106,14 @@ describe('la rencontre ouverte', () => {
     expect([ferme('Jouer le combat'), $('.gs-appel')!.textContent!.includes(refus), $('[data-a="mesurerLaRencontre"]'), $('.gs-du-terrain > small')!.textContent]).toEqual([[true], true, null, 'Glissez un pion pour le déplacer.']);
     ouvrir({ refus, camps: OUVERTE.camps.map((c) => ({ ...c, lignes: [] })) });
     expect($('.gs-du-terrain > small')).toBeNull();
-    expect((['allie', 'ennemi'] as const).map((c) => gestes(camp(c)).includes('groupeDebutant')), 'sans allié, un groupe prêt à jouer s’offre').toEqual([true, false]);
+    expect((['groupe', 'ennemis'] as const).map((c) => gestes(camp(c)).includes('groupeDebutant')), 'sans allié, un groupe prêt à jouer s’offre').toEqual([true, false]);
   });
 
   it('un tirage encore là offre de tirer à nouveau, à côté', () => {
     ouvrir();
-    expect(gestes(camp('ennemi'))).not.toContain('tirerANouveau');
+    expect(gestes(camp('ennemis'))).not.toContain('tirerANouveau');
     ouvrir({ tiree: true });
-    expect([gestes(camp('ennemi')).includes('tirerANouveau'), gestes(camp('allie')).includes('tirerANouveau')]).toEqual([true, false]);
+    expect([gestes(camp('ennemis')).includes('tirerANouveau'), gestes(camp('groupe')).includes('tirerANouveau')]).toEqual([true, false]);
   });
 
   it('l’essai : à jouer, en cours, lu ; le dernier combat, qui y reste debout', () => {
@@ -151,7 +151,7 @@ describe('les dialogues', () => {
   });
 
   it('« Ajouter à une rencontre » demande le camp, et laquelle quand il y en a ; elle dit son refus', () => {
-    const d = { sorte: 'dans', qui: ['Bella'], rencontres: ['Pont'], vers: 'Pont', camps: [['ennemi', 'Adversaires'], ['allie', 'Alliés']], camp: 'allie' } as const;
+    const d = { sorte: 'dans', qui: ['Bella'], rencontres: ['Pont'], vers: 'Pont', camps: [['ennemis', 'Adversaires'], ['groupe', 'Alliés']], camp: 'groupe' } as const;
     const quand = dialoguer(d);
     expect([quand.querySelector<HTMLInputElement>('[data-filtre]')!.value, gestes(quand)]).toEqual(['Pont', ['fermerDialogue', 'campDansLaRencontre', 'campDansLaRencontre', 'fermerDialogue', 'poserDansLaRencontre']]);
     const premiere = dialoguer({ ...d, rencontres: [], vers: '', refus: 'Plus de place.' });

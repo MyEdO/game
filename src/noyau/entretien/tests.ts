@@ -1,10 +1,10 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
+import type { Ciel } from '../../engine/ciel';
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
 import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
 import type { Jeu } from '../etat';
-import type { Weather } from '../../engine/travelStages';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { testDeFaimHorsDesJours } from '../../engine/provisions';
 import { testValue } from '../../engine/skills';
@@ -15,7 +15,7 @@ import { finitHorsDeSaRegion } from '../maladiesDeRegion';
 import { ecrireLesLignes, lignesDEntretien } from './lignes';
 import { cureDiseases } from '../../engine/rest';
 import { touchActors } from '../combatOrParty';
-import { dissipationsEnAttente } from './horloge';
+import { garderPourLeBilan } from './horloge';
 import { dayIndex } from '../../engine/clock';
 import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -30,7 +30,7 @@ import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';
 /** Un Test d'entretien, à l'id de son enjeu de nuit (#1117 point 5) : un `kind` inventé ne compile pas. */
 type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
 
-/** Un dé d'entretien qui n'est pas un Test : table ou dé nu. */
+/** Un dû d'entretien qui n'est pas un Test : table, dé nu ou choix. */
 type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
@@ -59,14 +59,15 @@ export type DeferredUpkeepTest = {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
-/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
-const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
+/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
+const cielDuVoyageur = (s: Jeu, heroId: string): Ciel | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? cielSubiPar(s, heroId) : undefined);
 
-/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le temps `temps` qu'il subit (`tempsDuVoyageur`), prêt à devenir
+/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le `ciel` qu'il subit (`cielDuVoyageur`), prêt à devenir
  *  une étape (`deferredUpkeepSteps`), sa ligne montée par la porte (`rollStep`) au moment où il est dû. */
-export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], temps: Weather | undefined, cat: Catalogue): DeferredUpkeepTest {
+export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], ciel: Ciel | undefined, cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'destin-de-maladie') return { ...commun, kind: spec.kind };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
@@ -87,14 +88,14 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   return {
     heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
     ...(spec.test ? { test: spec.test } : {}),
-    ...rollStep({ ...decl, temps, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+    ...rollStep({ ...decl, ciel, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
     meta: spec.meta,
   };
 }
 
 /** Le Test de Faim du voyageur `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
 export const testDeFaim = (s: Jeu & { catalogue: Catalogue }, h: Combatant, d: number): DeferredUpkeepTest =>
-  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), tempsDuVoyageur(s, h.id), s.catalogue);
+  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), cielDuVoyageur(s, h.id), s.catalogue);
 
 /** Met les étapes `etapes` de l'entretien en file jusqu'à la fin de la bataille (`Jeu.deferredUpkeepQueue`). #253 */
 export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCascadeStep[]): void {
@@ -112,10 +113,10 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
       const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
       set(touchActors(get()));
       ecrireLesLignes(get, lignes);
-      dissipationsEnAttente(get).push(...lignes);
+      garderPourLeBilan(set, lignes);
       return;
     }
-    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
+    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, cielDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };

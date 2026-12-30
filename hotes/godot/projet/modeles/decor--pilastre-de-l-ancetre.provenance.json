@@ -1,0 +1,13 @@
+{
+  "model": "decor--pilastre-de-l-ancetre.glb",
+  "model_sha256": "fb7dfcc8249dfbef2c63c7ed745597534d58e779be2599f94ea57a1e6108ba6e",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

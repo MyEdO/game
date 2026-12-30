@@ -87,7 +87,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effects ? flowSummary(f.effects, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': {
       const faire = flowSummary(f.faire, etats, cat);
-      return typeof f.who === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
+      return typeof f.who === 'object' && 'near' in f.who ? t('codex.tech.pourChaque.near', { m: f.who.radiusM, faire }) : typeof f.who === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
     }
     case 'quantite': return t('codex.tech.quantite', { tire: f.tire, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: flowSummary(f.puis, etats, cat) });
     case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
@@ -193,6 +193,7 @@ export const effetDeLOption = ({ remplace, valeursDuSort: sort, ajoute, effects,
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
+  sort?.target && 'structures' in sort.target && sort.target.structures && t('codex.surincantation.structures', { v: humanizeFlow(sort.target.structures, etats, cat) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration, cat) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),

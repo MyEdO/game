@@ -2,12 +2,12 @@ import type { SkillRef } from '../../data';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
-import type { Scene, SceneEntity } from '../../noyau/monde/scene';
+import type { EncounterMember, Scene, SceneEntity } from '../../noyau/monde/scene';
 import { groupeVitrineDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
 
 // DPG 30 l.89-167 ; DPG 27 l.100-111 ; MDG 13-14
-type Camp = 'allie' | 'ennemi';
+type Camp = NonNullable<EncounterMember['camp']>;
 
 const BARRE: SkillRef[] = [{ id: 'voile', spec: 'nautilus', value: 60 }, { id: 'voile', value: 60 }, { id: 'perception', value: 50 }];
 const PIECE: SkillRef[] = [{ id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'metier', spec: 'ingenieur', value: 60 }];
@@ -24,7 +24,7 @@ const ammo = { 'boulet-et-poudre': 10 }, torpilles = { 'torpille-du-nautilus': 2
 
 /** Un *Nautilus* et une cogue à 150 mètres l'un de l'autre, le Nautilus dans `camp`. */
 export const chasseAuNautilus = (id: string, label: string, desc: string, startMessage: string, camp: Camp) => (cat: Catalogue): Scene => {
-  const nautilus = { x: 4, y: 8 }, cogue = { x: 19, y: 8 }, autre: Camp = camp === 'allie' ? 'ennemi' : 'allie';
+  const nautilus = { x: 4, y: 8 }, cogue = { x: 19, y: 8 }, autre: Camp = camp === 'groupe' ? 'ennemis' : 'groupe';
   const canon = (side: AuthoredShipPoste['side']) => servie('canon-moyen', side, { 'boulet-et-poudre': 12 }, 'cogue-canonnier', 'cogue-servant');
   const gens = (navire: string, pos: { x: number; y: number }, ...marins: [string, string, SkillRef[]][]) => marins.map(([m, nom, skills]) => marin(`${navire}-${m}`, nom, pos, skills));
   const equipages = [
@@ -35,7 +35,7 @@ export const chasseAuNautilus = (id: string, label: string, desc: string, startM
   const bord = (navire: string): string[] => equipages.flatMap((e) => (e.id.startsWith(navire) ? [e.id] : []));
   return buildScene({
     id, label, desc, size: [26, 16], terrain: 'eau', metresPerTile: 10, // MDG 13 l.361
-    heroStart: camp === 'allie' ? [4, 8] : [19, 8], startMessage: { texte: startMessage },
+    heroStart: camp === 'groupe' ? [4, 8] : [19, 8], startMessage: { texte: startMessage },
     entities: [
       { id: 'nautilus', kind: 'personnage', vehicule: { id: 'nautilus' }, pos: nautilus, facing: 'E', label: 'Le Nautilus', crewIds: bord('nautilus'), postes: [
         servie('tube-lance-torpilles', 'proue', torpilles, 'nautilus-tube-1', 'nautilus-aide-1'), servie('tube-lance-torpilles', 'proue', torpilles, 'nautilus-tube-2', 'nautilus-aide-2'),
@@ -45,8 +45,8 @@ export const chasseAuNautilus = (id: string, label: string, desc: string, startM
       ...equipages,
     ],
     encounters: [{
-      id: 'chasse', victoryCondition: { type: 'woundsThreshold', targetId: { id: camp === 'allie' ? 'cogue' : 'nautilus' }, atOrBelowPercent: 60 },
-      members: ['nautilus', 'cogue', ...equipages.map((e) => e.id)].map((e) => ({ entityId: { id: e }, side: cote(e) })),
+      id: 'chasse', victoryCondition: { type: 'woundsThreshold', targetId: { id: camp === 'groupe' ? 'cogue' : 'nautilus' }, atOrBelowPercent: 60 },
+      members: ['nautilus', 'cogue', ...equipages.map((e) => e.id)].map((e) => ({ entityId: { id: e }, camp: cote(e) })),
     }],
   }, cat);
 };
@@ -64,7 +64,7 @@ export const scenario: TestScenario = {
   construire: (idNeuf, cat) => ({
     party: groupeVitrineDeScenario(idNeuf),
     scene: chasseAuNautilus('test-nautilus', 'Le Nautilus et sa torpille', 'Un Nautilus et une cogue en eau profonde (échelle MER 10 m/case).',
-      'La cogue pirate est à 150 mètres, droit devant. Plonge : au prochain Round, ses canons ne t’atteignent plus et tes tubes lance-torpilles tirent encore. Vise-la, ordonne la bordée.', 'allie')(cat),
+      'La cogue pirate est à 150 mètres, droit devant. Plonge : au prochain Round, ses canons ne t’atteignent plus et tes tubes lance-torpilles tirent encore. Vise-la, ordonne la bordée.', 'groupe')(cat),
   }),
   autoCombat: 'chasse',
 };

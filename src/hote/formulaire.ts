@@ -6,14 +6,13 @@
  * (`GesteDuFormulaire`) que l'écrivain du porteur emballe (`EcrivainDuFormulaire`).
  */
 import {
-  ariteDuNoeud, bornesAuPoint, catalogueDu, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud,
+  ariteDuNoeud, bornesAuPoint, catalogueDu, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud, elementsACleLibre,
   estChampDAdresse, etatDeLAdresse, formeAuPoint, identiteFigee, identiteTenue, PHRASE_REFUS, recordDuNoeud, unionDuNoeud, valeurNeuveDe, varianteCourante, variantesAChoisir,
   type CheminsOfferts, type FieldDesc, type RefusDeValeur, type Segment, type SourceDeLEdition,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { memoParIdentite } from '../lib/memoParIdentite';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, elementsDesGestes, ligne, SANS_BORNE, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne } from './elements';
 import { renduDe, type ArgumentDuGeste, type GesteDeLaFenetre } from './gestes';
@@ -72,28 +71,24 @@ export function elementsDuFormulaireTire<P>(ecrivain: EcrivainDuFormulaire<P>, c
   return retraits.reduce((els, chemin) => retraitDeclare(ecrivain as EcrivainDuFormulaire, els, [...chemin]), elements);
 }
 
-/** Les jeux des valeurs de chaque choix des éléments `elements`, par le chemin qu'ils écrivent, en JSON ; retenus par
- *  identité des éléments. */
-const jeuxDesChoix = memoParIdentite((elements: readonly ElementDuFormulaire[]): ReadonlyMap<string, unknown[]> => {
-  const parChemin = new Map<string, unknown[]>();
+/** Une valeur d'un choix des éléments `elements` joue-t-elle le jeu `jeu`, d'écriture au chemin `chemin`, égal en JSON ?
+ *  Le chemin que partagent les valeurs d'un choix ne se compare qu'une fois. */
+function jeuDUnChoix(elements: readonly ElementDuFormulaire[], chemin: readonly unknown[], jeu: unknown): boolean {
   let lu: unknown;
-  let jeux: unknown[] = [];
+  let vise = false;
   for (const e of elements) {
     if (e.type !== 'choix' && e.type !== 'liste') continue;
-    for (const { jeu } of e.valeurs) {
-      const args = (jeu as { args?: unknown }).args;
-      if (!Array.isArray(args) || !Array.isArray(args[1])) continue;
-      if (args[1] !== lu) {
-        lu = args[1];
-        const cle = JSON.stringify(lu);
-        jeux = parChemin.get(cle) ?? [];
-        parChemin.set(cle, jeux);
+    for (const { jeu: offert } of e.valeurs) {
+      const ici = 'args' in offert ? offert.args[1] : undefined;
+      if (ici !== lu) {
+        lu = ici;
+        vise = memeJsonCanonique(ici, chemin);
       }
-      jeux.push(jeu);
+      if (vise && memeJsonCanonique(offert, jeu)) return true;
     }
   }
-  return parChemin;
-});
+  return false;
+}
 
 /** Ce que joue le formulaire `jeu` du verbe `valeur` parmi les éléments `elements` : son porteur, son chemin et sa
  *  valeur saisie (absente : le champ se retire), quand un formulaire des éléments porte ce porteur et ce chemin, ou
@@ -111,7 +106,7 @@ export function valeurDuFormulaire(elements: readonly unknown[], jeu: unknown): 
       ? { geste: 'valeur', porteur, chemin: [...(chemin as Segment[]), saisie], valeur: posee } : undefined;
   }
   const offert = formulaire !== undefined
-    || (Array.isArray(chemin) && (jeuxDesChoix(els).get(JSON.stringify(chemin)) ?? []).some((offert) => memeJsonCanonique(offert, jeu)));
+    || (Array.isArray(chemin) && jeuDUnChoix(els, chemin, jeu));
   return offert && valeur.length <= 1 ? { geste: 'valeur', porteur, chemin: chemin as Segment[], ...(valeur.length ? { valeur: valeur[0] } : {}) } : undefined;
 }
 
@@ -401,16 +396,17 @@ function ajoutDeLObjet(ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segmen
 
 /** « Ajouter » à la liste `liste` du champ `f`, au chemin `ici`, d'élément `element`, d'id `valeur/<chemin>/ajouter`,
  *  écrit au rang qui suit le dernier : le choix de l'élément, parmi ceux que son contexte y pose (`FieldDesc.contexte`),
- *  sinon, d'un élément à choix (`choixDuNoeud`), parmi ses valeurs ; sinon, le bouton qui écrit sa valeur neuve
+ *  sinon, d'un élément à choix (`choixDuNoeud`), parmi ses valeurs ; sinon, d'une liste dont le code fige la clé, un élément par
+ *  clé libre (`elementsACleLibre`) ; sinon, le bouton qui écrit sa valeur neuve
  *  (`valeurNeuveDe`) ; `undefined` sans elle. */
 function ajoutALaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, liste: readonly unknown[], ici: Segment[], element: unknown): Bouton | Choix | Formulaire | undefined {
   const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}/ajouter`;
   const libelle = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const rangNeuf = [...ici, liste.length];
-  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element, cat)?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
+  const neuve = valeurNeuveDe(element, cat);
+  const valeurs = f.contexte?.choix(rangNeuf) ?? (choixDuNoeud(element, cat) ?? elementsACleLibre(f.noeud, liste, neuve, cat))?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
   if (!valeurs) {
-    const neuve = valeurNeuveDe(element, cat);
     return neuve === undefined ? undefined : bouton(id, libelle, ecrire(ecrivain, rangNeuf, neuve));
   }
   const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle, valeur: null, valeurs: [...valeurs], bornes: null, note: null, champs: null };

@@ -1,3 +1,4 @@
+import { refDuDegre } from '../engine/ciel';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,6 @@ import { modificateurDeDifficulte, type Combatant, type ModLine, type Difficulty
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { testStatePenalty } from '../engine/conditions';
 import { battleRng, seedBattleRng } from './battleRng';
-import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe, lignesDe } from '../engine/modLine.testkit';
 import type { TravelPlan } from './travelFlow';
@@ -47,7 +47,7 @@ const CHARS = {
 
 function hero(id: string, over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, name: id, label: id, kind: 'heros',
+    id, name: id, label: id, camp: 'groupe',
     characteristics: { ...CHARS },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
@@ -158,7 +158,7 @@ describe('openSkillTest × monteur canonique — la cible est BIT-IDENTIQUE (#11
     banc.setState({ party: [h], travelPlan: seaPlan('abondantes') });
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'athletisme' }, difficulty: 'intermediaire', drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const pt = testOuvert(banc.getState())!;
-    const meteo = lignesDe(pt.mods, RULE_REF['meteo-maritime']);
+    const meteo = lignesDe(pt.mods, refDuDegre('precipitations', 'abondantes'));
     expect(meteo.map((m) => m.value)).toEqual([-20]);
     expect(pt.skillValue).toBe(40); // la météo n'entre PAS dans la valeur
     const vieux = cibleHistorique(pt.skillValue, 'intermediaire', -20);

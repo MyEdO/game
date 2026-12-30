@@ -1,4 +1,6 @@
 /** L'orientation en mer : cartes marines, Planque, phare et clocher du port d'arrivée. MDG 13 l.306-350 */
+import { garanti } from '../lib/garanti';
+import { refDuDegre } from '../engine/ciel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -8,7 +10,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { continueSeaDayAfterExhaustion } from './voyageEnMer/journee';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
-import { modificateurDeDifficulte, type Combatant } from '../engine/types';
+import { modificateurDeDifficulte, type Combatant, type ItemInstance } from '../engine/types';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -32,7 +34,6 @@ import { entreeDeDonnee } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { GenreDeCascade } from './tablesPosees';
 import { desEnSuite } from '../engine/dice.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -124,27 +125,35 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     expect(driveDayCaptureOrientation()).toEqual({ plat: -5, carte: [] });
   });
 
-  it('Planque (l.292) : sûre tant que le dépositaire GARDE la carte, à découvert si elle est perdue', () => {
-    const hero = get().party[0];
-    // Stash chartSecured à rate 100 = découverte GARANTIE sans la carte → isole l'effet de la possession.
-    const deposit = { uid: 'depot-1', heroId: hero.id, kind: 'planque' as const, brass: 1000, rate: 100, chartSecured: true };
+  describe('Planque indiquée sur une carte (MDG 15 l.291)', () => {
+    /** Le retrait d'une planque trouvée à coup sûr (seuil 100) sans SA carte, les objets de chacun posés par `sacs`. */
+    function retirer(sacs: (laSienne: ItemInstance, uneAutre: ItemInstance) => ItemInstance[][]) {
+      const [laSienne, uneAutre] = [1, 2].map(() => itemFromTrappingById('carte-marine', idsDeTest)!);
+      const items = sacs(laSienne, uneAutre);
+      set({
+        party: get().party.map((h, i) => ({ ...h, items: items[i] ?? [] })),
+        bank: [{ uid: 'depot-1', heroId: get().party[0].id, kind: 'planque', brass: 1000, rate: 100, carte: laSienne.uid }],
+      });
+      bankWithdraw(get, set, 'depot-1');
+    }
 
-    // (a) le héros GARDE la carte → EN SÛRETÉ : le trésor est récupéré malgré rate 100. Le retrait est
-    // recrédité au DÉPOSITAIRE (interlude/ `bankWithdrawInner`, SOCLE POSSESSIONS #531) — SA bourse.
-    const chart = itemFromTrappingById('carte-marine', idsDeTest)!;
-    set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [chart] } : h)), bank: [deposit] } as never);
-    bankWithdraw(get, set, 'depot-1');
-    expect(get().bank).toHaveLength(0);
-    expect(toBrass(bourseOf(get().party[0]))).toBe(1000); // récupéré sur la bourse du déposant
+    it.each([
+      ['du dépositaire', (c: ItemInstance) => [[c]]],
+      ['d’un compagnon', (c: ItemInstance) => [[], [c]]],
+    ] as const)('la carte est au sac %s : le trésor se récupère sans dé', (_ou, sacs) => {
+      retirer(sacs);
+      expect(get().pendingCascade).toBeNull();
+      expect(get().bank).toHaveLength(0);
+      expect(toBrass(bourseOf(get().party[0]))).toBe(1000);
+    });
 
-    // (b) la carte est PERDUE (héros sans carte) → même stash → DÉCOUVERT : son d100 passe par la porte des jets, et
-    // tout jet sous le seuil (rate 100) la perd (LDB 23 l.170).
-    set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [] } : h)), bank: [deposit] } as never);
-    bankWithdraw(get, set, 'depot-1');
-    expect(get().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le d100 de la planque est une étape de la porte').toEqual([['deBancaire', 100]]);
-    avanceEtapeCascade(get, () => 99);
-    expect(get().bank).toHaveLength(0);
-    expect(toBrass(bourseOf(get().party[0]))).toBe(0);
+    it('la carte est passée en d’autres mains, une autre Carte marine au sac : le d100 de la planque la perd', () => {
+      retirer((_laSienne, uneAutre) => [[uneAutre]]);
+      expect(get().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le d100 de la planque est une étape de la porte').toEqual([['deBancaire', 100]]);
+      avanceEtapeCascade(get, () => 99);
+      expect(get().bank).toHaveLength(0);
+      expect(toBrass(bourseOf(get().party[0]))).toBe(0);
+    });
   });
 });
 
@@ -261,7 +270,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 1
     expect(phareDegage.mods).toEqual([]);
     expect(phareMasque.rangs).toEqual(phareDegage.rangs);
     expect(phareMasque.result.sl).toBe(phareDegage.result.sl + value);
-    expect(phareMasque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(phareMasque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: refDuDegre('visibilite', visibilite) }]);
     expect(clocherDegage.mods).toEqual([]);
     expect(clocherMasque).toEqual(clocherDegage);
   });
@@ -301,7 +310,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 1
     expect(degage.mods).toEqual([]);
     expect(masque.cibles).toEqual(degage.cibles);
     expect(masque.dr).toBe(degage.dr + value);
-    expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: refDuDegre('visibilite', visibilite) }]);
   });
 
   it('l’Orientation perd le malus du brouillard quand la Vigie et le Navigateur le percent tous deux (DPG 34 l.183)', () => {
@@ -365,25 +374,26 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 1
     freshLighthouseState(1000);
     banc.recomposer(catalogueDuBanc({ 'mer-voguer-de-nuit': false }));
     const origine = get().catalogue;
-    const meteo = origine['sea-weather.json'];
+    const meteo = garanti(origine['weather.json'], 'weather.json', 'document');
+    const navigation = garanti(origine['sea-navigation.json'], 'sea-navigation.json', 'document');
     const source = { book: 'livre-vent-de-test', page: 1 };
     const catalogueDuVent = (a: boolean) => catalogueDeTest({
       ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', langue: 'VF', folder: null }],
-      'sea-weather.json': {
-        ...meteo, source,
+      'weather.json': {
+        ...meteo,
         vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
           ? { ...vent, source, effet: { ...vent.effet, arriere: { ...vent.effet.arriere, pctSail: a ? 0 : 40 } } }
           : vent),
-        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: { id: 'greement' } },
       },
+      'sea-navigation.json': { ...navigation, vent: { ...navigation.vent, affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: { id: 'greement' } } } },
     });
     const catA = catalogueDuVent(true);
     const catB = catalogueDuVent(false);
-    const meteoB = catB['sea-weather.json'];
+    const navigationB = garanti(catB['sea-navigation.json'], 'sea-navigation.json', 'document');
     const catBEchec = catalogueDeTest({
       ...livreDe(catB),
-      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: { id: 'coque' } } },
+      'sea-navigation.json': { ...navigationB, vent: { ...navigationB.vent, affaler: { ...navigationB.vent.affaler, driftPctOfSpeed: 25, failCritLocation: { id: 'coque' } } } },
     });
     const equipage = structuredClone(get().party);
     const navire = structuredClone(get().vessel!);
@@ -394,7 +404,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 1
       const getDuVoyage = () => ({ ...get(), catalogue: cat });
       expect(get().catalogue).toBe(origine);
       const plan = planEnMer(getDuVoyage, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
-      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather, vent: 'legere-brise', precipitations: 'aucune' } };
+      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather!, vent: 'legere-brise' as const, precipitations: 'aucune' as const } };
       set({ travelPlan: { ...plan, sea } });
       const contexte = { steps: [], index: 0 };
       applierDe('equipage-progression')!(getDuVoyage, set, {
@@ -509,7 +519,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.336) et clocher (MDG 1
   ])('Changement de cap 12 (demi-tour) : parti au km %s avec %s milles du jour, la journée finit au km %s', (matin, milles, soir) => {
     premierJourDeMer(1000);
     const plan = get().travelPlan!;
-    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: matin, sea: { ...plan.sea!, milesToday: milles, causeDuJour: { cause: 'test' } } } });
+    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: matin, log: [{ kmFrom: 0, kmTo: matin, hours: 24, lines: [] }], sea: { ...plan.sea!, milesToday: milles, causeDuJour: { cause: 'test' } } } });
     const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
     const sortie = appliquerEnChaine(get, set, derive, desEnSuite([10]));
     const demiTour = findTableEntry(rangeesDuChangementDeCap(get().catalogue), 12);

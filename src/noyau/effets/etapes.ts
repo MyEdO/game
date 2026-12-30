@@ -38,7 +38,7 @@ import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
-import { alliesDuHeros } from '../compagnies';
+import { alliesDuHeros, membreParId } from '../compagnies';
 import { donnerAuxAutresBandes } from '../bandesDeJoueurs';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, tableDesMaladiesDeLEau, appliquerLExpositionHydrique, appliquerLaMaladieDeLEau } from './exposition';
@@ -64,8 +64,8 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { ouvrirLeTestDuFlow, brancheDeLEtape, ouvrirLeTestOppose } from './branches';
-import { ccDuPorteurDuFlow } from './flux';
+import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
+import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
 
@@ -107,7 +107,7 @@ export const TABLES = {
     },
     /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
     testDeChacun: (get, set, p, done) => {
-      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, p.label, 'Test étendu de chacun');
+      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, 'testDeChacun', 'Test étendu de chacun');
       if (ouvrirLeTestDeChacun(get, op, reste, echoue) && echoue && op.echec) {
         jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: echoue, ops: [...op.echec] }], undefined, p.label));
       }
@@ -268,7 +268,7 @@ export const TABLES = {
       if (step.chosen === undefined) return;
       const meta = step.meta;
       if (!meta?.differeLaSuite) return { applique: [] };
-      const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
+      const serie = serieDuVote(step);
       const voix = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(serie));
       const offertes = meta.optionsDuChoix ?? [];
       if (meta.flowDeChacun) {
@@ -355,6 +355,6 @@ export const TABLES = {
     donnerAuxAutresBandes: (_get, set, c) => donnerAuxAutresBandes(set, c.avant),
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
     reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.porteur, c.issue)),
-    opposerLeRival: (get, set, { noeud, label, porteur, rival, faces }) => { ouvrirLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), porteur, { rival, faces }); },
+    opposerLeRival: (get, set, { noeud, label, porteur, heros, rival, faces }) => { jouerLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), heros.flatMap((id) => membreParId(get(), id) ?? []), porteur, { id: rival, faces }); },
   },
 } satisfies FragmentDeTables;

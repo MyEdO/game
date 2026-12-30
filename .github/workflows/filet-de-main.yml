@@ -35,8 +35,7 @@ jobs:
           APRES: ${{ github.sha }}
         run: node scripts/gates/filetDeMain.mjs >> "$GITHUB_OUTPUT"
 
-  # FERMÉ PAR DÉFAUT : un output vide (job `zone` rouge) joue la suite. Le nom de check diffère des parties `suite i/3`
-  # de `ci.yml` : `scripts/ops/checks-requis.mjs` lit les checks requis du sha de `main` par leur nom.
+  # FERMÉ PAR DÉFAUT : un output vide (job `zone` rouge) joue la suite.
   suite:
     name: filet ${{ matrix.partie }}/${{ strategy.job-total }}
     needs: zone

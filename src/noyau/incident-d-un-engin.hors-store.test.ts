@@ -238,9 +238,9 @@ describe('les six incidents (EW 17 l.7-40)', () => {
   it.each([
     [1, 'engin-emballement'], [24, 'engin-emballement'], [25, 'engin-fuite'], [49, 'engin-fuite'], [50, 'engin-surchauffe'], [74, 'engin-surchauffe'],
     [75, 'engin-piece-hors-service'], [94, 'engin-piece-hors-service'], [95, 'engin-immobilise'], [99, 'engin-immobilise'], [100, 'engin-fusion'],
-  ])('un dé de %i : %s, et la coque ne garde pas la rangée en avarie', (de, rangee) => {
+  ])('un dé de %i : %s ; la coque garde l’avarie dont la rangée dit le travail', (de, rangee) => {
     incident(de, 4, undefined, { pieces: ['canon-de-test'] });
-    expect([tombes(), lu('char').critEntriesSuffered ?? []]).toEqual([[rangee], []]);
+    expect([tombes(), lu('char').critEntriesSuffered ?? []]).toEqual([[rangee], ['engin-piece-hors-service', 'engin-immobilise'].includes(rangee) ? [rangee] : []]);
   });
   it('Emballement : l’engin ne se mène plus, jusqu’à un Test réussi au poste de locomotion ; nul n’est blessé', () => {
     incident(1);
@@ -348,7 +348,7 @@ describe('à 0 Blessure, une épave (EW 19 l.122)', () => {
     lancer(5);
     applyOps(lu('char'), [{ op: 'wounds', amount: 80, ignoreTB: true, ignoreAP: true }], { catalogue: cat(), idNeuf: g().forgerUnId } as never);
     expect(pions('epave')).toBe(1);
-    for (const c of g().battle!.combatants) if (c.kind === 'ennemi' && c.id !== 'char') c.dead = true;
+    for (const c of g().battle!.combatants) if (c.camp === 'ennemis' && c.id !== 'char') c.dead = true;
     checkBattleOver(banc.getState, banc.setState);
     g().fenetreFermer('victoire');
     draineCascade(banc.getState);

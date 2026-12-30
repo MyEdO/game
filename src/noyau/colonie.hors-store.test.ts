@@ -186,7 +186,7 @@ const lieu = (id: typeof ICI, services: PlaceService[] = []): MapPlace => ({
  *  le groupe posé à `ou`, `bois` points de Bois de fixture au fret du comptoir. */
 function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle = false, ordre = 'derniere-batie' as Ordre }: { services?: PlaceService[]; ou?: typeof ICI | null; bois?: number; regle?: boolean; ordre?: Ordre } = {}): Banc {
   const cat = catalogue(regle, ordre);
-  const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
+  const h = withBourseMoney(combattantDeTest({ id: 'colon', label: 'Colon', camp: 'groupe' }), { gold: 20, silver: 0, brass: 0 }, idsDeTest, cat);
   const banc = ouvrirLeBanc({ catalogue: cat, graine: 3, desFixes: true, etat: { party: [h] } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(ICI, services), lieu(AILLEURS)] },
@@ -276,11 +276,7 @@ describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
    *  pendant un interlude ouvert sous `interlude`. */
   function abattre(choix: { quart?: number; equipe?: number }, regle = false, interlude = false): Banc {
     const banc = monter({ regle });
-    if (interlude) {
-      banc.setState({ screen: 'interlude' });
-      banc.actions.ouvrirLInterlude(1);
-      tirerSansEffet(banc.getState);
-    }
+    if (interlude) auxActivites(banc);
     jouer(banc, ABATTAGE);
     repondre(banc, choix.quart === undefined ? 'non' : 'oui');
     if (choix.quart !== undefined) confirmerLeTestDuFlow(banc, choix.quart >= 0, choix.quart);
@@ -322,10 +318,7 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
   const HEROS = 'colon';
   /** Le banc d'un interlude ouvert au comptoir fait de `services`, `bois` points de Bois au fret, la construction composée. */
   function chantier(services: PlaceService[], bois: number): Banc {
-    const banc = monter({ services, bois });
-    banc.setState({ screen: 'interlude' });
-    banc.actions.ouvrirLInterlude(1);
-    tirerSansEffet(banc.getState);
+    const banc = auxActivites(monter({ services, bois }));
     banc.actions.fenetreChoisir('interlude', 'activite', CONSTRUCTION, HEROS);
     return banc;
   }
@@ -399,6 +392,11 @@ function aLInterlude(banc: Banc): Banc {
   banc.setState({ screen: 'interlude' });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
+  return banc;
+}
+/** L'interlude ouvert, ses achats clos : la phase des Activités. */
+function auxActivites(banc: Banc): Banc {
+  aLInterlude(banc).getState().fenetreValider('interlude');
   return banc;
 }
 /** Le port de fixture du comptoir, résolu (`servicesDuLieu`). */
@@ -553,10 +551,11 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     return aLInterlude(banc);
   }
 
-  it('la phase des achats s’ouvre et liste les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
+  it('la phase des achats s’ouvre et liste les navires en vente et les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
     const banc = colonie(10);
     const port = portIci(banc).id;
     expect([banc.getState().interlude!.phase, echoppesDInterlude(banc.getState()).map((e) => [e.id, e.geste])]).toEqual(['achats', [
+      ['port', { verbe: 'prendreLOffre', args: ['port', 'acheter'] }],
       [`${port}/importer-du-bois`, { verbe: 'prendreLOffre', args: [port, 'importer-du-bois'] }],
       [`${port}/importer-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'importer-du-ravitaillement'] }],
       [`${port}/exporter-du-bois`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-bois'] }],
@@ -768,14 +767,14 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
   const reputation: Condition = { kind: 'croissance', croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, palier: REPUTATION };
   /** L'interlude ouvert d'une colonie à deux structures de la réputation, son mécène courtisé par le colon. */
   function courtise(): Banc {
-    const banc = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    const banc = auxActivites(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
     pratiquer(banc.getState, 'colon', MECENAT);
     return banc;
   }
   const faveur = (banc: Banc) => banc.getState().favors.find((f) => f.id === banc.getState().mecenes[ICI]?.faveur);
 
   it('courtisé, il donne la Réputation établie à deux structures, contre une Faveur importante due ; un second se refuse', () => {
-    const sans = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    const sans = auxActivites(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
     const banc = courtise();
     expect([vraie(sans, reputation), vraie(banc, reputation), faveur(banc)?.niveau, faveur(banc)?.sens, faveur(banc)?.heroId])
       .toEqual([false, true, 'importante', 'due', 'colon']);

@@ -4,8 +4,8 @@
  * (`ecrituresDuNarratif`) —, chacun la liste des écritures que les zones de l'éditeur offrent, jouées comme un
  * hôte les joue : le jeu d'un élément des zones passé en JSON, validé par
  * `gesteDuFormulaire` ou `boutonDeLEdition`, puis joué par `editer` sur la session d'édition ; le document relu avant et
- * après. La garde décide de ce qu'une écriture crédite (`scripts/guards/lib/editabiliteDesChamps.mjs`) ; `garderLaRacine`
- * en pilote l'audit, une fois par racine (`src/{scene,carte,narratif}-field-editability-guard.test.ts`).
+ * après. La garde décide de ce qu'une écriture crédite (`scripts/guards/lib/editabiliteDesChamps.mjs`) ; `garderLesRacines`
+ * en pilote l'audit, les trois racines dans une même partie (`src/scene-field-editability-guard.test.ts`).
  */
 import { fileURLToPath } from 'node:url';
 import { it, expect } from 'vitest';
@@ -37,7 +37,7 @@ import { inspecteurDeLaSession } from './hote/editeur/scene';
 import { zonesDeLEditeur } from './hote/editeur/vues';
 import { type ZonesDeLEditeur } from './hote/editeur/zones';
 import type { Bouton, Choix, Formulaire, Jeu, Ligne } from './hote/elements';
-import { jeuDuFormulaire, marcher, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
+import { jeuDuFormulaire, marcher, memePartie, uneFoisParPartie, zonesRetenues, type BancDuFormulaire } from './formulaireJoue.testkit';
 import { careers, creatureTemplates, psychologies } from './data';
 import { estUnAeronef } from './engine/airNavigation';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
@@ -48,6 +48,7 @@ import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { detenteur } from './lib/detenteur.testkit';
+import { tableTotale } from './lib/tableTotale';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
@@ -481,7 +482,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
  *  d'entrée posé (`ANCRE`), que son adversaire ancre, le second fait monture et chevauché
- *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), et un navire que
+ *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), le premier camp qu'elle règle, et un navire que
  *  l'outil navire y pose (`NAVIRE_NEUF`) ; puis sur un
  *  personnage de la
  *  première des `FICHES` et un décor de type `DECOR` posés dans une scène neuve du projet de test, puis sur chaque
@@ -494,8 +495,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  façon PJ (`A_VARIANTES`), et sous celui des options de création (`A_OPTIONS`), puis de carrière prolongée (`prolongerChaqueCarriere`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
  *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`, `A_OPTIONS`), une écriture
  *  d'empreinte déjà jouée dans la partie ne s'y ajoutant pas. */
-export function ecrituresJouees(): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+export function ecrituresJouees(out: EcritureJouee[] = []): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
@@ -504,6 +504,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
   jouerLesVariantes(meuble, 'valeur/batiments/0/passages/0/type', out);
+  jouerLInspecteur(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/battant', (v) => v === 'ferme')), out, ['valeur/batiments/0/pieces/0/', 'valeur/batiments/0/passages/0/']);
   identifierChaque(meuble, out);
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
@@ -532,8 +533,9 @@ export function ecrituresJouees(): EcritureJouee[] {
   s = jouerLInspecteur(presser(presser(cliquer(presser(s, 'outil/entry'), ANCRE.x, ANCRE.y), 'outil/select'), `logique/rencontre/${rencontre}`), out);
   jouerLInspecteur(jouer(s, gesteDuChoix(s, MONTURE, (v) => v === true)), out, [CHEVAUCHEE]);
   jouerLesVariantes(s, VICTOIRE, out);
+  consigner(s, premierBouton(s, 'valeur/camps/ajouter'), ['camps', 0], out, 'camp');
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
-  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/allie`);
+  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/groupe`);
   jouerLInspecteur(presser(coqueAlliee, `logique/rencontre/${rencontre}`), out, ['valeur/members/']);
   const sansGabarit = poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5);
   const combat = presser(sansGabarit, GABARITS.combat);
@@ -596,15 +598,17 @@ function narratifMisEnPlace(): SessionDEdition {
 }
 
 /** Les références que l'inspecteur d'une scène ne peut offrir qu'en présence de leurs cibles dans le projet ; le tenant
- *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène. */
+ *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène ; l'état que lit la
+ *  Condition d'un évènement de Round. */
 function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
-  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/heros');
+  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/membre');
   const scene = presser(presser(etatHeros, 'document/scene'), 'scenes/ajouter');
   const personnage = poserPersonnage(scene, FICHES[0][0], 5, 5);
   const dialogue = ajouter(personnage, 'dialogue', []);
   const rencontres = ajouter(ajouter(dialogue, 'rencontre', []), 'rencontre', []);
 
+  jouerLEtatLu(presser(rencontres, 'valeur/auRound/ajouter'), 'valeur/auRound/0/when/', out);
   const decor = cliquer(presser(presser(rencontres, 'outil/prop'), `prop/${DECOR}`), 3, 3);
   const action = presser(decor, choixDeLInspecteur(decor, ACTION_DU_DECOR).valeurs[0].id);
   const flow = jouer(action, gesteDuChoix(action, FLUX_DU_DECOR, (v) => estObjet(v) && v.kind === 'effet'));
@@ -759,10 +763,10 @@ function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string, out
 function ecrituresDeLEffet(s: SessionDEdition, effet: string, out: EcritureJouee[]): void {
   const auType = (type: string) => jouer(s, gesteDuChoix(s, `${effet}type`, (v) => estObjet(v) && v.type === type));
   const souffle = auType('zoneBlast');
-  const opsDuSouffle: EcritureJouee[] = [];
-  jouerLInspecteur(souffle, opsDuSouffle, [`${effet}ops/`]);
-  out.push(...opsDuSouffle);
-  jouerLesChargesEnContexte(souffle, `${effet}ops/`, out);
+  uneFoisParPartie(out, 'souffle', () => {
+    jouerLInspecteur(souffle, out, [`${effet}ops/`]);
+    jouerLesChargesEnContexte(souffle, `${effet}ops/`, out);
+  });
   jouerLesVariantes(s, `${effet}type`, out);
   jouerLesChargesDeLaFeuille(s, effet, out);
   jouerLesVariantes(auType('extendedTest'), `${effet}stake/forme`, out);
@@ -842,8 +846,7 @@ function ecrituresDuTirage(out: EcritureJouee[]): void {
  *  est joué (`ecrituresDeLEffet`) ; une embuscade sur une scène à points d'entrée, chaque sens de la route ; une route que la
  *  zone Logique relie depuis un lieu ; la carte retirée puis rouverte ; son décor (`ecrituresDuDecor`). Chacun joué à son
  *  inspecteur (`jouerLInspecteur`). */
-export function ecrituresDeLaCarte(): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+export function ecrituresDeLaCarte(out: EcritureJouee[] = []): EcritureJouee[] {
   const carte = presser(narratifMisEnPlace(), 'document/carte');
   identifierChaque(carte, out);
   let s = jouerLInspecteur(carte, out);
@@ -1044,8 +1047,7 @@ function ecrituresDUnRecit(): EcritureJouee[] {
  *  second indice qui renvoie au premier et révèle une Ambition ; un PNJ d'une créature de base armée (`ENROLE`), l'apparence de ses objets ;
  *  un objet et un écart de fiche, chacun renommé (`renommer`) ; les `UNIONS_DU_PNJ` et `UNIONS_DE_L_OBJET`, la geôle de son consommable, l'arme dérivée d'un objet et l'adresse de
  *  prose de sa description (`composerLAdresse`) ; puis le narratif singulier. Chacun joué à son inspecteur. */
-export function ecrituresDuNarratif(): EcritureJouee[] {
-  const out: EcritureJouee[] = [];
+export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] {
   let s = presser(projetDeTest(), 'document/narratif');
   for (const registre of REGISTRES) {
     s = renommer(identifierChaque(avecUneLigne(jouerLInspecteur(ajouter(s, registre, out), out)), out), out, `${registre}-joue`);
@@ -1060,13 +1062,17 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   const avecProfil = presser(presser(s, `logique/presetsPnj/${(porteursDe(s, 'presetsPnj')[0] as { id: string }).id}`), 'valeur/profil/trappings/ajouter');
   for (const id of choixDe(avecProfil, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(avecProfil, id, out);
   const enumere = consigner(ajouter(s, 'etats', out), 'etat/forme/enum', ['forme'], out, 'kind');
-  const heros = consigner(enumere, 'etat/forme/heros', ['forme'], out, 'kind');
+  const heros = consigner(enumere, 'etat/forme/membre', ['forme'], out, 'kind');
   const avecIdentite = jouerLInspecteur(heros, out, ['valeur/forme/identite/ajouter']);
   s = repereSurLesLignes(jouerLInspecteur(avecIdentite, out), out);
   jouerLInspecteur(enumere, out);
   s = jouerLInspecteur(ajouter(s, 'indices', out), out, ['valeur/refs', 'valeur/ambitionId']);
   const pnj = ajouter(s, 'presetsPnj', out);
-  s = jouerLInspecteur(ecrire(pnj, gesteDuChoix(pnj, 'valeur/base/id', (v) => v === ENROLE.fiche), 'saisieChoix', out), out, ['valeur/appearance', 'valeur/profil']);
+  s = jouerLInspecteur(ecrire(pnj, gesteDuChoix(pnj, 'valeur/base/id', (v) => v === ENROLE.fiche), 'saisieChoix', out), out, ['valeur/profil']);
+  // Hors de la partie : l'apparence d'un PNJ est un type de cette racine seule.
+  const apparence: EcritureJouee[] = [];
+  s = jouerLInspecteur(s, apparence, ['valeur/appearance']);
+  out.push(...apparence);
   for (const id of choixDe(s, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(s, id, out);
   s = renommer(jouerLInspecteur(ajouter(s, 'objets', out), out), out, 'objets-joue');
   s = renommer(jouerLInspecteur(cree(s, presser(s, premierBouton(s, 'logique/ecart/ajouter/')), 'ecart', out), out), out);
@@ -1088,25 +1094,34 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** La GARDE #841 de la racine `racine` de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les
- *  écritures du banc `banc` comprises, sans aucun orphelin, et son périmètre d'au moins `plancher` champs. Le banc et
- *  l'audit ont chacun leur cas, borné à `delai` ms : une machine lente ne coupe pas leur somme (#5041). Rend le programme du périmètre, les écritures et l'audit, partagés avec les autres cas du
- *  fichier. */
-export function garderLaRacine(racine: keyof typeof RACINES, banc: () => EcritureJouee[], { plancher, delai }: { plancher: number; delai: number }) {
+/** Une racine auditée. */
+type NomDeRacine = keyof typeof RACINES;
+
+/** La GARDE #841 des racines de `RACINES`, à appeler dans le `describe` de son fichier : l'audit du dépôt, les écritures
+ *  des `bancs` comprises, sans aucun orphelin, et le périmètre de chaque racine d'au moins son plancher de champs. Les bancs
+ *  se jouent dans une même partie (`memePartie`) : un formulaire que plusieurs racines portent se joue une fois, et
+ *  l'écriture d'un champ le crédite dans chacune (`orphanFields`). Les bancs et chaque audit ont
+ *  leur cas, borné à `delai` ms : une machine lente ne coupe pas leur somme (#5041). Rend le programme du périmètre, les
+ *  écritures et l'audit d'une racine, partagés avec les autres cas du fichier. */
+export function garderLesRacines(bancs: Record<NomDeRacine, (out: EcritureJouee[]) => EcritureJouee[]>, planchers: Record<NomDeRacine, number>, delai: number) {
+  const racines = Object.keys(bancs) as NomDeRacine[];
+  const parRacine = <T>(de: (racine: NomDeRacine) => T) => tableTotale(racines, de);
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
-  const ecritures = detenteur(banc);
-  const audit = detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: ecritures() }));
-  it(`le banc de la racine ${racine} joue ses écritures`, { timeout: delai }, () => {
-    expect(ecritures().length).toBeGreaterThan(0);
+  const jouees = detenteur(() => {
+    const partie: EcritureJouee[] = [];
+    return parRacine((racine) => bancs[racine](memePartie(partie)));
   });
-  it(`aucun champ de la racine ${racine} n’est orphelin`, { timeout: delai }, () => {
-    const orphelins = orphanFields(audit());
+  const audits = parRacine((racine) => detenteur(() => auditerLEditabilite(ROOT, perimetre(), { racine: RACINES[racine], ecrituresJouees: jouees()[racine] })));
+  it('le banc de chaque racine joue ses écritures', { timeout: delai }, () => {
+    for (const racine of racines) expect(jouees()[racine].length, racine).toBeGreaterThan(0);
+  });
+  it.each(racines)('le périmètre de la racine %s ne s’effondre pas', { timeout: delai }, (racine) => {
+    expect(audits[racine]().length, 'périmètre effondré').toBeGreaterThanOrEqual(planchers[racine]);
+  });
+  it('aucun champ d’une racine n’est orphelin', { timeout: delai }, () => {
     // Rendu en TEXTE : l'échec NOMME les champs et leur `fichier:ligne`.
-    const detail = orphelins.map((r) => `${r.id} (${r.at}) — écrivains : ${r.pipeline.join(', ') || 'AUCUN'}`).join('\n');
-    expect(orphelins.map((r) => r.id), detail).toEqual([]);
+    const orphelins = orphanFields(racines.flatMap((racine) => audits[racine]())).map((r) => `${r.id} (${r.at}) — écrivains : ${r.pipeline.join(', ') || 'AUCUN'}`);
+    expect(orphelins.join('\n')).toBe('');
   });
-  it(`le périmètre de la racine ${racine} ne s’effondre pas`, { timeout: delai }, () => {
-    expect(audit().length, 'périmètre effondré').toBeGreaterThanOrEqual(plancher);
-  });
-  return { perimetre, ecritures, audit };
+  return { perimetre, ecritures: (racine: NomDeRacine) => jouees()[racine], audit: (racine: NomDeRacine) => audits[racine]() };
 }

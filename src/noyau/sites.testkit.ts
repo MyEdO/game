@@ -85,7 +85,7 @@ export const rangeesDeFixture = (rangees: readonly unknown[]) => rangees.map((r)
   return lu.data;
 });
 
-/** Pose la table de sites de fixture aux rangées que `suivant` tire de celles qu'elle porte, pour chaque test du fichier. */
+/** Pose la table de sites de fixture aux rangées que `suivant` tire de celles qu'elle porte, pour les tests du fichier. */
 export function poserLesRangees(suivant: (rangees: RangeeDeSite[]) => readonly unknown[]): void {
   poserLeDataset('tablesDeSites', () => [{
     id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de fixture', source: SOURCE, borneHauteOuverte: true, die: { n: 1, sides: 100 },
@@ -94,7 +94,7 @@ export function poserLesRangees(suivant: (rangees: RangeeDeSite[]) => readonly u
 }
 
 /** Pose les règles que désignent les Activités de la table des sites de fixture, ses Activités, ses objets et leurs
- *  conséquences, puis la table, pour chaque test du fichier. */
+ *  conséquences, puis la table, pour les tests du fichier. */
 export function poserLaTableDesSites(gardes = false): void {
   const obstacles = gardes ? [FOUILLES.defense, FOUILLES.poursuite, FOUILLES.expedition, FOUILLES.assaut] : [];
   poserLeDataset('regles', (livre) => [...livre, ...[REGLE_DU_SITE, ...Object.values(CONSEQUENCES)].map((id) => ({ id, type: 'regles', label: id, descRef: ADRESSE, source: SOURCE }))] as typeof livre);

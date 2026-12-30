@@ -3186,6 +3186,13 @@
       "catalogue": "equipement"
     },
     {
+      "book": "nuit-de-sang",
+      "ch": 4,
+      "catalogue": "creatures",
+      "from": "folio:4",
+      "title": "Mutants du Chaos"
+    },
+    {
       "book": "ennemi-dans-l-ombre",
       "ch": 11,
       "catalogue": "creatures"
@@ -3208,6 +3215,16 @@
     {
       "book": "pouvoir-derriere-le-trone",
       "ch": 11,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 8,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 42,
       "catalogue": "creatures"
     },
     {

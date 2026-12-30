@@ -419,7 +419,8 @@
           {
             "op": "grantTrait",
             "trait": {
-              "id": "maladie"
+              "id": "maladie",
+              "arg": "pourriture-de-nurgle"
             }
           }
         ]
@@ -1552,8 +1553,12 @@
         "label": "Magie mineure",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie mineure."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mineure"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1563,8 +1568,12 @@
         "label": "Magie des Arcanes",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie des Arcanes."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "arcane"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1574,8 +1583,12 @@
         "label": "Domaine de la Bête",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Bête."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "bete"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1585,8 +1598,12 @@
         "label": "Domaine de la Mort",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Mort."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mort"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1596,8 +1613,12 @@
         "label": "Domaine du Feu",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Feu."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "feu"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1607,8 +1628,12 @@
         "label": "Domaine des Cieux",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Cieux."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "cieux"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1618,8 +1643,12 @@
         "label": "Domaine du Métal",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Métal."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "metal"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1629,8 +1658,12 @@
         "label": "Domaine de la Vie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Vie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "vie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1640,8 +1673,12 @@
         "label": "Domaine de la Lumière",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Lumière."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "lumiere"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1651,8 +1688,12 @@
         "label": "Domaine des Ombres",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Ombres."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "ombres"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1662,8 +1703,12 @@
         "label": "Domaine de la Magie naturelle",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Magie naturelle."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "magie-naturelle"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1673,8 +1718,12 @@
         "label": "Domaine de la Sorcellerie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Sorcellerie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "sorcellerie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1684,8 +1733,12 @@
         "label": "Domaine de la Démonologie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Démonologie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "demonologie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1695,8 +1748,12 @@
         "label": "Domaine de la Nécromancie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Nécromancie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "necromancie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1706,8 +1763,12 @@
         "label": "Domaine de Slaanesh",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Slaanesh."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "slaanesh"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1717,8 +1778,12 @@
         "label": "Domaine de Tzeentch",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Tzeentch."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "tzeentch"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -4389,6 +4454,100 @@
             }
           ]
         },
+        "ops": [],
+        "mouvementDuVortex": "NO"
+      }
+    ]
+  },
+  {
+    "id": "mouvements-de-la-horde",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Tableau de mouvements de la horde",
+    "die": {
+      "n": 1,
+      "sides": 8
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 44,
+      "note": "LRCC 23 l.171"
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-mouvement-du-vortex"
+      }
+    },
+    "deplacement": {
+      "distance": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "maison": "Le livre dit la horde livrée au hasard, sans dire de combien : une direction sur huit, 1d10 mètres. Valeur maison révisable.",
+    "entries": [
+      {
+        "id": "nord",
+        "min": 1,
+        "max": 1,
+        "label": "Nord",
+        "ops": [],
+        "mouvementDuVortex": "N"
+      },
+      {
+        "id": "nord-est",
+        "min": 2,
+        "max": 2,
+        "label": "Nord-est",
+        "ops": [],
+        "mouvementDuVortex": "NE"
+      },
+      {
+        "id": "est",
+        "min": 3,
+        "max": 3,
+        "label": "Est",
+        "ops": [],
+        "mouvementDuVortex": "E"
+      },
+      {
+        "id": "sud-est",
+        "min": 4,
+        "max": 4,
+        "label": "Sud-est",
+        "ops": [],
+        "mouvementDuVortex": "SE"
+      },
+      {
+        "id": "sud",
+        "min": 5,
+        "max": 5,
+        "label": "Sud",
+        "ops": [],
+        "mouvementDuVortex": "S"
+      },
+      {
+        "id": "sud-ouest",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-ouest",
+        "ops": [],
+        "mouvementDuVortex": "SO"
+      },
+      {
+        "id": "ouest",
+        "min": 7,
+        "max": 7,
+        "label": "Ouest",
+        "ops": [],
+        "mouvementDuVortex": "O"
+      },
+      {
+        "id": "nord-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Nord-ouest",
         "ops": [],
         "mouvementDuVortex": "NO"
       }
@@ -28935,8 +29094,10 @@
               {
                 "op": "amputer",
                 "sequels": [
-                  "cecite"
-                ]
+                  "oeil-perdu"
+                ],
+                "unites": 2,
+                "localisation": "tete"
               }
             ]
           }
@@ -67129,8 +67290,10 @@
               {
                 "op": "meteoImposee",
                 "jours": 1,
-                "temps": {
-                  "id": "blizzard"
+                "meteo": {
+                  "temps": {
+                    "id": "blizzard"
+                  }
                 }
               }
             ]

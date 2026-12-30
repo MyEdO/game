@@ -26,7 +26,7 @@ import { fenetreADessiner } from './gestes';
 const JOUEUR = 'joueur';
 /** Le héros de l'épreuve, à `savoirs` : chaque Compétence et ses Augmentations. */
 const heros = (...savoirs: [skill: string, spec: string | undefined, advances: number][]): Combatant => combattantDeTest({
-  id: JOUEUR, label: 'Joueur', kind: 'heros', skills: savoirs.map(([id, spec, advances]) => ({ id, ...(spec ? { spec } : {}), advances })) as never,
+  id: JOUEUR, label: 'Joueur', camp: 'groupe', skills: savoirs.map(([id, spec, advances]) => ({ id, ...(spec ? { spec } : {}), advances })) as never,
 });
 
 /** Une route entre deux lieux du milieu `milieu`. */

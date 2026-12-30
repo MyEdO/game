@@ -110,7 +110,7 @@ export const repereRetire = (identite: Identite, id: string): Identite => ({
 
 /** L'état `etat` dont l'identité, s'il en porte une, est couverte (`identiteCouverte`). */
 export const etatCouvert = (etat: EtatNarratif): EtatNarratif =>
-  (etat.forme.kind === 'heros' && etat.forme.identite ? { ...etat, forme: { ...etat.forme, identite: identiteCouverte(etat.forme.identite) } } : etat);
+  (etat.forme.kind === 'membre' && etat.forme.identite ? { ...etat, forme: { ...etat.forme, identite: identiteCouverte(etat.forme.identite) } } : etat);
 
 /** Le stade `stade` couplé à son document (`raffineNarratif`, « ni prose ni document ») : sans document, sa prose
  *  absente devient vide ; avec lui, sa prose vide se retire. */

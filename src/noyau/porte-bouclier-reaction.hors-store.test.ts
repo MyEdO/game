@@ -37,23 +37,23 @@ const POSTE = { item: { uid: 'ram-w', trappingId: 'belier-de-la-fixture', name: 
 function setup(o: { talents?: { talentId: string; times: number }[]; reserve: number; pbAttaquant?: number; important?: boolean; traitsAttaquant?: { id: string; value?: number }[]; pnj?: boolean; monte?: boolean; chef?: boolean }): void {
   seedBattleRng(7);
   const defender = blessuresSurLeProfil({
-    id: 'd1', name: 'Défenseur', label: 'Défenseur', kind: o.pnj ? 'ennemi' : 'heros', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
+    id: 'd1', name: 'Défenseur', label: 'Défenseur', camp: o.pnj ? 'ennemis' : 'groupe', ...(o.pnj ? { porteurDeFiche: FICHE_DE_TEST } : {}), important: true, characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: o.talents ?? [{ talentId: 'porte-bouclier', times: 1 }], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const attacker = blessuresSurLeProfil({
-    id: 'a1', name: 'Attaquant', label: 'Attaquant', kind: o.pnj ? 'heros' : 'ennemi', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
+    id: 'a1', name: 'Attaquant', label: 'Attaquant', camp: o.pnj ? 'groupe' : 'ennemis', ...(o.pnj ? {} : { porteurDeFiche: FICHE_DE_TEST }), important: o.important ?? true, characteristics: chars, wounds: blessuresDeBase(20, o.pbAttaquant ?? 20),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: o.traitsAttaquant ?? [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(o.monte ? { mountId: 'm1' } : {}),
     ...(o.chef ? { mannedPoste: POSTE, weapons: [SWORD, BELIER] } : {}),
   }) as unknown as Combatant;
   const coque = blessuresSurLeProfil({
-    id: 'coque', name: 'Coque', label: 'Coque', kind: attacker.kind, important: false, characteristics: chars, wounds: blessuresDeBase(40),
+    id: 'coque', name: 'Coque', label: 'Coque', kind: attacker.camp, important: false, characteristics: chars, wounds: blessuresDeBase(40),
     advantage: elanFixe(0), conditions: [], movement: 0, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 12, y: 2 },
     size: 'grande', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, postes: [POSTE], bodyShape: 'engin', inert: true,
   }) as unknown as Combatant;
   const monture = blessuresSurLeProfil({
-    id: 'm1', name: 'Monture', label: 'Monture', kind: attacker.kind, important: false, characteristics: chars, wounds: blessuresDeBase(20),
+    id: 'm1', name: 'Monture', label: 'Monture', kind: attacker.camp, important: false, characteristics: chars, wounds: blessuresDeBase(20),
     advantage: elanFixe(0), conditions: [], movement: 8, skills: [], talents: [], traits: [], engagedWith: [], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [], items: [], criticalWounds: 0, traumas: [], armour: ARM0, riderId: 'a1',
   }) as unknown as Combatant;
@@ -61,7 +61,7 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
     combatants: [defender, attacker, ...(o.monte ? [monture] : []), ...(o.chef ? [coque] : [])], order: [attacker.id, defender.id], baseOrder: [attacker.id, defender.id],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
-    advantagePools: o.pnj ? { allies: 0, adversaires: o.reserve } : { allies: o.reserve, adversaires: 0 },
+    advantagePools: o.pnj ? { groupe: 0, ennemis: o.reserve } : { groupe: o.reserve, ennemis: 0 },
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', scene: testScene(), party: [o.pnj ? attacker : defender], pendingCascade: null,
@@ -87,7 +87,7 @@ const defensePerdue = (): AttackResult => ({
 
 const G = () => banc.getState();
 const S: Banc['setState'] = (e) => banc.setState(e);
-const alliesPool = (): number => G().battle!.advantagePools!.allies;
+const reserveDuGroupe = (): number => G().battle!.advantagePools!.groupe!;
 const cur = (id: string): Combatant => G().battle!.combatants.find((c) => c.id === id)!;
 const draine = (): void => { for (let k = 0; k < 20 && G().pendingCascade; k++) avanceEtapeCascade(G, poseSurDeNonTombe(1), () => 'subir'); };
 const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<string, unknown> = {}) =>
@@ -106,10 +106,10 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
 
   it('B1 — défense gagnée : Dégâts du bouclier + DR opposé, par la touche (BF 4 + 2 + DR 3 − BE 4 = 5)', () => {
     setup({ reserve: 3 });
-    const avant = alliesPool();
+    const avant = reserveDuGroupe();
     coup(defenseGagnee(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(15);
-    expect(alliesPool(), '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(avant - 2);
+    expect(reserveDuGroupe(), '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(avant - 2);
     expect(cur('d1').usedShieldReactionRound).toBe(true);
   });
 
@@ -130,7 +130,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     setup({ reserve: 3 });
     coup(defensePerdue(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(20);
-    expect(alliesPool()).toBe(3);
+    expect(reserveDuGroupe()).toBe(3);
     expect(cur('d1').usedShieldReactionRound).toBeFalsy();
   });
 
@@ -138,11 +138,11 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     setup({ reserve: 4 });
     coup(defenseGagnee(), 'degats'); draine();
     const pb = cur('a1').wounds.current;
-    const pool = alliesPool();
+    const pool = reserveDuGroupe();
     expect(pb).toBeLessThan(20);
     coup(defenseGagnee(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(pb);
-    expect(alliesPool()).toBe(pool);
+    expect(reserveDuGroupe()).toBe(pool);
   });
 
   it('B5 — mode Livre de base : réaction absente, aucune frappe', () => {
@@ -156,7 +156,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
   it('B6 — « Repousser » : débite 2, repousse l’attaquant de 2 m et rompt l’Engagement', () => {
     setup({ reserve: 3 });
     coup(defenseGagnee(), 'repousser'); draine();
-    expect(alliesPool()).toBe(3 - 2);
+    expect(reserveDuGroupe()).toBe(3 - 2);
     expect(cur('a1').pos).toEqual({ x: 3, y: 5 });
     expect(cur('d1').engagedWith).not.toContain('a1');
     expect(cur('a1').engagedWith).not.toContain('d1');

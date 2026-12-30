@@ -55,7 +55,7 @@ const doc = document(
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
      *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 08 l.27 ; Lustria 83 l.17 */
     orientation: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-    /** La Phase d'arrivée du groupe à son lieu, un Flow de la famille de scène (`arriverAuTerme`, `src/noyau/travelFlow.ts`). EDOC 09 l.23 */
+    /** La Phase d'arrivée du groupe à son lieu, un Flow de la famille de scène (`arriverAuTerme`, `src/noyau/arriveeDuVoyage.ts`). EDOC 09 l.23 */
     arrivee: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
     /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 08 l.50 ;
      *  Lustria 83 l.21, l.25 */

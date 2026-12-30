@@ -42,8 +42,8 @@ function setup(coeur: Coeur, heros: number, ennemis: number) {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const E = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const E = b.combatants.filter((c) => c.camp === 'ennemis');
   E.slice(ennemis).forEach((e) => (e.dead = true));
   [...H, ...E.slice(0, ennemis)].forEach((c, i) => { c.pos = { x: 10 + (i % 2), y: 10 + Math.floor(i / 2) }; c.size = 'moyenne'; c.causesPeur = undefined; c.causesTerreur = undefined; c.psychState = []; c.psychTraits = []; });
   banc.setState({ battle: { ...b, round: 1 }, pendingCascade: null });
@@ -159,7 +159,7 @@ describe('Deux Phobies en vue hors combat : le Test au plus haut Indice au cœur
   it('5e : la plus haute ; 4e : la première (LDB 21 l.87)', () => {
     const indice = (coeur: Coeur): number | undefined => {
       const cat = composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur });
-      const [a, b] = ['a', 'b'].map((id) => combattantDeTest({ id, kind: 'ennemi' }));
+      const [a, b] = ['a', 'b'].map((id) => combattantDeTest({ id, camp: 'ennemis' }));
       const h = combattantDeTest({ id: 'h', psychTraits: [{ type: 'phobie', cible: ciblePsy.individu(a.id), indice: 1 }, { type: 'phobie', cible: ciblePsy.individu(b.id), indice: 3 }] });
       return targetCausedTrigger(h, [sourceCombattant(a), sourceCombattant(b)], cat)?.indice;
     };

@@ -16,8 +16,8 @@ const SORT = { kind: 'sort', id: 'alerte' } as const;
 /** `ops` posées sur `c` par un Sort de `rounds` Rounds que lance `caster`. */
 const lancer = (c: Combatant, ops: GameOp[], rounds = 2, caster?: Combatant) =>
   applyOps(c, ops, { idNeuf: idsDeTest, auteurId: caster?.id ?? null, catalogue: cat, label: 'effet de fixture', source: SORT, defaultDurationRounds: rounds, ...(caster ? { caster } : {}) });
-const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', kind: 'heros', ...over });
-const horreur = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'e', kind: 'ennemi', ...over });
+const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', camp: 'groupe', ...over });
+const horreur = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'e', camp: 'ennemis', ...over });
 const inspire = (h: Combatant, e: Combatant) => fearSourceFor(h, sourceCombattant(e), undefined, cat);
 const PEUR: GameOp = { op: 'immunitePsy', psychTypes: ['peur'] };
 const TERREUR: GameOp = { op: 'immunitePsy', psychTypes: ['terreur'] };

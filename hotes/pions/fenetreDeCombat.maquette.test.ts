@@ -62,7 +62,7 @@ afterEach(() => { vi.useRealTimers(); });
 /** Chaque héros de la bataille qui a une Dague la prend en main secondaire : son attaque lui fait choisir son arme. */
 function tenirSaDague({ battle }: Jeu): void {
   for (const c of battle!.combatants) {
-    const dague = c.kind === 'heros' && c.items?.find((i) => i.trappingId === 'dague');
+    const dague = c.camp === 'groupe' && c.items?.find((i) => i.trappingId === 'dague');
     if (!dague) continue;
     loadoutSetSlot(c, c.activeLoadoutId!, 'secondaire', dague.uid);
     recomputeLoadout(c);

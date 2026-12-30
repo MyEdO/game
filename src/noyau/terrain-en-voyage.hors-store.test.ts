@@ -105,7 +105,7 @@ describe('la vitesse hors des routes (`vitesseDuTerrain`) — DSLF 108 l.10-22',
 /** Le groupe en chemin, à `km` de son départ de `depuis`. */
 function enChemin(km: number, { actif = true, depuis = 'depart', c = carte() }: { actif?: boolean; depuis?: string; c?: WorldMap } = {}): Banc {
   const plan = { routeId: 'piste', fromPlaceId: lieuDeTest(depuis), toPlaceId: lieuDeTest(depuis === 'depart' ? 'arrivee' : 'depart'), km: 100, kmDone: km, mode: 'pied' };
-  return ouvrirLeBanc({ catalogue: CATALOGUE(actif), etat: { party: [combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros' })], worldMap: c, travelPlan: plan as TravelPlan } });
+  return ouvrirLeBanc({ catalogue: CATALOGUE(actif), etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros' })], worldMap: c, travelPlan: plan as TravelPlan } });
 }
 
 describe('où se tient le groupe en chemin (`ouEnChemin`)', () => {

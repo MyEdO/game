@@ -18,8 +18,8 @@ const EPEE = { label: 'Épée', type: 'melee', subType: 'base', qualities: [], d
 /** L'ogre, deux cases de côté depuis (5, 5), au cap `cap`, Engagé avec un homme en `depuis`. */
 function contact(cap: Dir8, depuis: { x: number; y: number }) {
   const banc = ouvrirLeBanc({ graine: 7 });
-  const ogre = combattantDeTest({ id: 'ogre', kind: 'ennemi', size: 'grande', pos: { x: 5, y: 5 } });
-  const homme = combattantDeTest({ id: 'homme', kind: 'heros', pos: depuis });
+  const ogre = combattantDeTest({ id: 'ogre', camp: 'ennemis', size: 'grande', pos: { x: 5, y: 5 } });
+  const homme = combattantDeTest({ id: 'homme', camp: 'groupe', pos: depuis });
   engage(homme, ogre);
   banc.setState({ scene: emptyScene('pre', 12, 12), party: [homme], battle: { ...batailleDeTest([homme, ogre]), order: ['homme', 'ogre'], turn: 0, round: 1, movementUsed: 0, acted: false, over: null, log: [] }, facing: { ogre: cap, homme: 'N' } });
   return { banc, ogre, homme };

@@ -105,7 +105,7 @@ export const TABLES = {
         // l'ouverture du combat — est ce qui garantit que leurs dés ne se tirent pas (parité du `break`).
         return { applique: lignes, stopSequence: true };
       }
-      jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, peril.label)); // trouvaille d'auteur → fenêtre d'attribution
+      jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, dataLabel(peril.label))); // trouvaille d'auteur → fenêtre d'attribution
       return { applique: lignes };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

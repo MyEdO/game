@@ -32,10 +32,10 @@ function auTour(mpt: number, vol?: number): { H: Combatant; E: Combatant } {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.pos = { x: 10, y: 10 };
   H.engagedWith = [];
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const e of ennemis) e.pos = { x: 28, y: 1 };
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingCascade: null });
   expect(effectiveMovement(H), 'témoin : M 4').toBe(4);

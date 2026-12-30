@@ -22,8 +22,6 @@ const EDITEUR = [...FORMULAIRE, 'src/hote/editeur', 'src/noyau/monde/scene.ts', 
 export const SUJETS = Object.freeze({
   'src/compendium-field-editability-guard.test.ts': [...FORMULAIRE, 'src/hote/compendium', 'src/compendiumJoue'],
   'src/scene-field-editability-guard.test.ts': [...EDITEUR, 'src/scene-field'],
-  'src/carte-field-editability-guard.test.ts': [...EDITEUR, 'src/carte-field'],
-  'src/narratif-field-editability-guard.test.ts': [...EDITEUR, 'src/narratif-field'],
   'src/eslint-ordre-total-et-purete.test.ts': ['scripts/guards/', 'oxlint', 'src/eslint-ordre'],
   'src/hote/signalement.hors-store.test.ts': ['src/hote/signalement', 'scripts/recette/'],
   'hotes/godot/asset/element.hors-store.test.ts': ['hotes/godot/asset/', 'scripts/personnage-3d/'],
@@ -34,6 +32,10 @@ export const SUJETS = Object.freeze({
   'src/scenes/villes/interieurs-2.test.ts': VILLES,
   'src/scenes/villes/interieurs-3.test.ts': VILLES,
   'src/scenes/villes/interieurs-4.test.ts': VILLES,
+  'src/scenes/villes/interieurs-5.test.ts': VILLES,
+  'src/scenes/villes/interieurs-6.test.ts': VILLES,
+  'src/scenes/villes/interieurs-7.test.ts': VILLES,
+  'src/scenes/villes/interieurs-8.test.ts': VILLES,
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 
@@ -50,6 +52,10 @@ export const TEMOINS = Object.freeze([
   'projets/ubersreik/suites/recette.test.ts',
 ])
 
+/** Le relevé qui range les essais en parties : le remettre à jour n'en change aucun. */
+const DUREES = 'scripts/test/durees-de-la-suite.json'
+const estOutillage = (fichier) => TOOLCHAIN.includes(fichier) || (fichier.startsWith('scripts/test/') && fichier !== DUREES)
+
 /** Les sujets de l'essai `chemin`, `null` quand il se joue à tout push. */
 const sujetsDe = (chemin) => {
   if (SUJETS[chemin]) return SUJETS[chemin]
@@ -59,13 +65,13 @@ const sujetsDe = (chemin) => {
 
 /**
  * Les essais longs (`tete`) que le diff `fichiers` écarte de la suite, triés ; aucun quand le diff est vide, inconnu, ou
- * touche l'outillage des essais. PURE.
+ * touche l'outillage des essais (`estOutillage`). PURE.
  * @param {readonly string[]} fichiers chemins relatifs POSIX
  * @param {Readonly<Record<string, number>>} [tete]
  * @returns {string[]}
  */
 export function essaisEcartes(fichiers, tete = TETE_DE_LA_SUITE) {
-  if (!fichiers.length || fichiers.some((f) => TOOLCHAIN.includes(f) || f.startsWith('scripts/test/'))) return []
+  if (!fichiers.length || fichiers.some(estOutillage)) return []
   return Object.keys(tete).filter((t) => {
     const sujets = sujetsDe(t)
     return sujets !== null && !fichiers.some((f) => sujets.some((s) => f.startsWith(s)))

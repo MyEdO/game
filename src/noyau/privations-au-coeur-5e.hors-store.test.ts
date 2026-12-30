@@ -27,6 +27,7 @@ import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
 import { openSequence, rollStep } from './rollSeam';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.139 ; CRB 021 l.620 */
@@ -49,7 +50,7 @@ const livre = {
 } satisfies LivreDeTest;
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const des = (d100: number, d10 = 10) => deSelonLaPlage((_min, max) => max === 100 ? d100 : d10);
-const heros = (endurance = 30) => blesseDeTest(2, { kind: 'heros', fate: 0, characteristics: { endurance } });
+const heros = (endurance = 30) => blesseDeTest(2, { camp: 'groupe', fate: 0, characteristics: { endurance } });
 
 describe('Faim et soif au cœur 5e', () => {
   it('trois jours sans eau en un lot gardent les rangs de Test sur la bande, sans baisser le seuil', () => {
@@ -135,7 +136,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     'profils-de-voyage.json': livreDuBanc['profils-de-voyage.json']?.map((p) => ({ ...p, activites: undefined })),
   }, { coeur, regles: {} });
   const porteur = () => {
-    const h = blesseDeTest(0, { id: 'b', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });
+    const h = blesseDeTest(0, { id: 'b', camp: 'groupe', fate: 0, characteristics: { endurance: 30 } });
     h.talents = [{ talentId: 'brouet', times: 1 }];
     return h;
   };
@@ -145,7 +146,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
     const catalogue = sous(coeur);
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     set({ party: [porteur()], battle: null, scene: null });
-    openSequence(get, set, { title: 'Camp', purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, get(), catalogue)) });
+    openSequence(get, set, { title: fixtureText('Camp'), purpose: 'upkeep', steps: nightBands(etapesDuCamp(get().party, { day: 1, difficulte: 'accessible' }, get(), catalogue)) });
     expect(draineCascade(get, 10, () => 99)).toContain('campement');
     return vivres(get().party[0], catalogue);
   };

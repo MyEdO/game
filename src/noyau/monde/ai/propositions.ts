@@ -3,7 +3,7 @@ import { Combatant, Weapon } from '../../../engine/types';
 import { Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
-import { harmOfOps, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
+import { harmOfOps, opValue, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
 import { finite, hitProbability } from '../chanceDeToucher';
 import { opIsDamage, spellIsOffensive } from '../../../engine/polariteDesOps';
 import { type Flow, spellOps, spellOpsVisees } from '../../../engine/flowCore';
@@ -16,6 +16,7 @@ import {
   auSeulAuteur,
   surLesCiblesDuSort,
   attackUtility,
+  contexteDuCoup,
   utiliteSurTous,
   aPorteeDe,
   fpDist,
@@ -24,6 +25,7 @@ import {
   acharnement,
   frappableAuContact,
   meleeLibreContre,
+  engage,
 } from './lecture';
 import {
   tourDesInvocations,
@@ -35,10 +37,11 @@ import {
   approcheDe,
   targetUtility,
   positionValue,
+  survieSurPlace,
 } from './valeurs';
 import { CASES_AU_DELA_DU_SURVOL, type Candidate, QUITTENT_LA_CASE } from './candidats';
 import { focalisable } from './contrat';
-import { degatsDeLaFrappe, optionsDeLaFrappe } from './frappe';
+import { degatsDeLaFrappe, optionsDeLaFrappe, tirRetenu } from './frappe';
 
 // === CANDIDATS : chaque fonction pousse les siens, à l'échelle de `Weff`.
 
@@ -106,13 +109,27 @@ export function proposerLesAttaquesDeZone(ia: Choix): void {
     if (meilleure) ia.candidates.push({ action: { kind: 'survol', to: meilleure.to }, kind: 'survol', utility: utiliteSur(meilleure.valeur, cibles(meilleure.to)), targetId: '', coord: meilleure.to });
   }
 }
-/** Les meilleurs lancers de chaque sort, et sa Focalisation (LDB 46 l.128-132) : l'utilité de son meilleur lancer au NI 0,
- *  répartie sur ses Rounds et celui de l'incantation, escomptée par la survie du lanceur (danger entrant contre Blessures). */
+/** `c`, dont l'issue ne vient qu'à la `part` des siens. */
+const aLaPart = (c: Candidate, part: number): Candidate => ({ ...c, utility: c.utility * part, appui: (c.appui ?? 0) * part });
+/** Tenir la prière commencée, hors du contact : ce qu'elle rendra, partagé entre les Actions qui lui restent. LDB 43 l.97 */
+export function proposerSaPriere(ia: Choix): void {
+  if (ia.frenzied || ia.adjacentFoes.length) return;
+  const valeur = (ia.input.prieresTenues ?? []).reduce((n, { cibleId, ops, rounds }) => {
+    const cible = ia.combattants.find((c) => c.id === cibleId);
+    return cible ? n + ops.reduce((m, op) => m + opValue(op, ia.enemy, cible, ia.evaluationDuGeste), 0) / Math.max(1, rounds) : n;
+  }, 0);
+  if (valeur > 0) ia.candidates.push(aLaPart({ action: { kind: 'prier' }, kind: 'prier', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: '', coord: null }, survieSurPlace(ia)));
+}
+/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.128-132) :
+ *  l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de l'incantation. L'une et l'autre s'escomptent par la
+ *  survie du lanceur (`survieSurPlace`). */
 export function proposerLesSorts(ia: Choix): void {
   if (ia.frenzied) return;
   for (const sp of ia.spells) {
+    const enPriere = spellOps(sp.data.effects, 'target').some((o) => o.op === 'delayed' && o.interruptible === 'priere');
+    if (enPriere && ia.adjacentFoes.length) continue;
     const placements = placementsDe(ia, sp);
-    const lancers = meilleursLancers(placements, sp.landProb);
+    const lancers = meilleursLancers(placements, sp.landProb).map((c) => (enPriere ? aLaPart(c, survieSurPlace(ia)) : c));
     const offensif = spellIsOffensive(sp.data, ia.cat);
     ia.candidates.push(...lancers);
     if (lancers.length && offensif && !sp.pose) {
@@ -122,26 +139,28 @@ export function proposerLesSorts(ia: Choix): void {
     if (!focalisable(sp) || !ia.focaliseEnPaix) continue;
     const focalises = meilleursLancers(placements, sp.focusState.landProbNI0).filter((c) => c.utility > 0);
     if (!focalises.length) continue;
-    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(ia, ia.pos, true) / Math.max(1, ia.enemy.wounds.current)));
-    const part = survie / (sp.focusState.rounds + 1);
-    ia.candidates.push(...focalises.map(({ utility, appui = 0 }): Candidate => ({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: utility * part, appui: appui * part, targetId: '', coord: null })));
+    const part = survieSurPlace(ia) / (sp.focusState.rounds + 1);
+    ia.candidates.push(...focalises.map((c) => aLaPart({ ...c, action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', targetId: '', coord: null }, part)));
     ia.committingPrep ||= offensif;
   }
 }
-/** Aucune arme de tir tenue prête, une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
+/** Une arme de tir à recharger (`reloadNeeded`), une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
  *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.33 */
 export function proposerLaRecharge(ia: Choix): void {
-  if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
+  if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0 && (!ia.tirsRetenus.length || ia.hasMeleeWeapon)) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
   ia.candidates.push({ action: { kind: 'rechargement' }, kind: 'rechargement', utility: 0, targetId: '', coord: null });
   ia.committingPrep = true; // un tireur recharge sur place plutôt que de foncer en mêlée
 }
-/** Un candidat par arme prête et par cible de `cibles` à sa portée : l'argmax départage les mains (LDB 14 l.78). */
+/** Un candidat par arme prête et par cible de `cibles` à sa portée, hors des tirs retenus (`tirRetenu`) : l'argmax départage les mains (LDB 14 l.78). */
 export function proposerLesTirs(ia: Choix, cibles: readonly Combatant[]): void {
   for (const w of ia.armesTirables) for (const t of cibles) {
-    if (structureImmune(w, t, ia.cat) || !aPorteeDe(ia, w, t) || ia.input.attaqueRefusee?.(w, t)) continue;
-    ia.candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(ia, t, { kind: 'distance', weapon: w, dist: fpDist(ia, t) }), targetId: t.id, coord: t.pos ?? null });
+    if (structureImmune(w, t, ia.cat) || !aPorteeDe(ia, w, t) || ia.input.attaqueRefusee?.(w, t) || tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, fpDist(ia, t), ia.cat)) continue;
+    ia.candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(ia, t, { kind: 'distance', weapon: w, dist: fpDist(ia, t), place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
   }
 }
+/** Rien à gagner, pour le tireur, à approcher `t` dont il retient son tir : il tire sur une autre, ou le retiendrait au plus près. */
+const approcheVaine = (ia: Choix, t: Combatant): boolean => ia.isShooterOrCaster && ia.tirsRetenus.includes(t)
+  && (ia.canShoot || ia.armesDeTir.every((w) => tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, ia.mr, ia.cat)));
 /** Mêlée et approche, sur un vivier hate-restreint (LDB 21). Aucun gate `!canCast && !canShoot` : un lanceur/tireur peut
  *  AUSSI frapper au contact (acculé). Le biais `TIER` (cast < shoot < melee < move) garantit qu'un coup jouable
  *  prime à utilité comparable. L'APPROCHE, des cibles non attaquables ce tour, est suspendue en PRÉPARATION. */
@@ -153,9 +172,9 @@ export function proposerLaMelee(ia: Choix): void {
   for (const t of vivier) {
     if (ia.hasMeleeWeapon && ia.meleeWeapon && frappableAuContact(ia, t) && meleeLibreContre(ia, t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
-      ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
-    } else if (!ia.committingPrep && !attackableNow(ia, t)) {
-      ia.candidates.push(...approcheDe(ia, t, targetUtility(ia, t)));
+      ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon, place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
+    } else if (!ia.committingPrep && !attackableNow(ia, t) && !approcheVaine(ia, t)) {
+      ia.candidates.push(...approcheDe(ia, t, (place) => targetUtility(ia, t, place)));
     }
   }
 }
@@ -166,7 +185,7 @@ export function proposerLesAssauts(ia: Choix): void {
     if (attaque) {
       ia.candidates.push({
         action: { kind: 'melee', targetId, ...(attaque.uid ? { weaponUid: attaque.uid } : {}) },
-        kind: 'melee', utility: attackUtility(ia, cible, { kind: 'melee', weapon: attaque }), targetId, coord: cible.pos!,
+        kind: 'melee', utility: attackUtility(ia, cible, { kind: 'melee', weapon: attaque, place: ia.pos }), targetId, coord: cible.pos!,
       });
     } else if (poussee && !ia.committingPrep) {
       ia.candidates.push({
@@ -175,7 +194,7 @@ export function proposerLesAssauts(ia: Choix): void {
         targetId, coord: poussee.to,
       });
     } else if (approche && !ia.committingPrep) {
-      ia.candidates.push(...approcheDe(ia, cible, attackUtility(ia, cible, { kind: 'melee', weapon: approche })));
+      ia.candidates.push(...approcheDe(ia, cible, (place) => attackUtility(ia, cible, { kind: 'melee', weapon: approche, place })));
     }
   }
 }
@@ -189,15 +208,16 @@ export function proposerLesDeuxArmes(ia: Choix): void {
     ? ia.shootPool.filter((t) => aPorteeDe(ia, secondaire, t))
     : ia.heroes.filter((h) => frappableAuContact(ia, h));
   if (!principale.uid || !ciblesSecondaire.length) return;
+  const dIci = contexteDuCoup(ia, ia.pos);
   const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(ia, t) } : undefined);
-  const seconde = Math.max(...ciblesSecondaire.map((t) => ia.Weff.damageDealt * degatsDeLaFrappe(ia, ia.enemy, t, secondaire, tirDe(secondaire, t), ia.cat, true)));
+  const seconde = Math.max(...ciblesSecondaire.map((t) => ia.Weff.damageDealt * degatsDeLaFrappe(dIci, ia.enemy, t, secondaire, tirDe(secondaire, t), ia.cat, true)));
   const coutDefensif = dangerAt(ia, ia.pos) * 0.1;
   for (const c of [...ia.candidates]) {
     if (c.action.kind !== 'tir' && c.action.kind !== 'melee') continue;
     if ((c.action.weaponUid ?? (c.action.kind === 'melee' ? ia.meleeWeapon?.uid : undefined)) !== principale.uid) continue;
     const cible = [...ia.heroes, ...ia.structuresDeMelee].find((t) => t.id === c.targetId);
     if (!cible) continue;
-    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(ia, ia.enemy, cible, tirDe(principale, cible), ia.cat), ia.cat), 0);
+    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(dIci, ia.enemy, cible, principale, tirDe(principale, cible), ia.cat), ia.cat), 0);
     ia.candidates.push({ ...c, action: { ...c.action, deuxArmes: true }, utility: c.utility + touche * seconde - coutDefensif });
   }
 }
@@ -208,13 +228,14 @@ export function proposerLesDeuxArmes(ia: Choix): void {
  *  GARDE « un coup jouable prime » (plan §6) : elle ne fait FEU sur RIEN ce tour. Son utilité est une échelle de POSITION
  *  (couvert/danger), incommensurable avec l'échelle Blessures d'une attaque ; le seul biais `TIER` ne suffit pas (il ne
  *  départage qu'à utilité ÉGALE). Elle attend donc qu'aucune attaque jouable d'utilité > 0 n'existe : un Carreau à 29 %
- *  vaut mieux qu'un repli pour un cran de couvert. */
+ *  vaut mieux qu'un repli pour un cran de couvert. Son Action prise, plus rien ne l'attend : il se replace, arme vide comprise. */
 export function proposerLaReposition(ia: Choix): void {
-  const { refEnemy } = ia;
-  const hasPlayableAttack = ia.candidates.some(
+  const { refEnemy, input: { sansAction } } = ia;
+  const hasPlayableAttack = !sansAction && ia.candidates.some(
     (c) => (c.kind === 'incantation' || c.kind === 'incantationDeZone' || c.kind === 'attaqueDeZone' || c.kind === 'tir' || c.kind === 'melee') && c.utility > 0,
   );
-  if ((!ia.canCast && !ia.canShoot) || ia.committingPrep || ia.frenzied || hasPlayableAttack || !refEnemy) return;
+  const libre = sansAction ? (ia.hasRanged || ia.canCast) && !engage(ia) : (ia.canCast || ia.canShoot) && !ia.committingPrep;
+  if (!libre || ia.frenzied || hasPlayableAttack || !refEnemy) return;
   const posHere = positionValue(ia, ia.pos, refEnemy);
   for (const k of ia.reach.keys()) {
     if (k === ia.hereKey) continue;

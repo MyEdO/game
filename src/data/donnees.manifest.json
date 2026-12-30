@@ -600,7 +600,7 @@
           "fichiers": [
             "merchants.json"
           ],
-          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
+          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules, navires et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
         },
         {
           "fichiers": [
@@ -665,10 +665,9 @@
             "sea-navigation.json",
             "sea-perils.json",
             "sea-events.json",
-            "sea-weather.json",
             "sea-cargo.json"
           ],
-          "desc": "Navigation · périls · événements · météo · règles du commerce maritimes"
+          "desc": "Navigation · périls · événements · règles du commerce maritimes"
         },
         {
           "fichiers": [

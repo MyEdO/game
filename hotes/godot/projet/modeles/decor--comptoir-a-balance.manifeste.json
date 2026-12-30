@@ -37,15 +37,10 @@
       "nom": "vegetal",
       "palette": "vegetal",
       "matiere": "prop--feuillage"
-    },
-    {
-      "nom": "ocre",
-      "palette": "cuir",
-      "matiere": "prop--toile-orange"
     }
   ],
   "glb": {
-    "sha256": "46b308312de7360629493bd302bee89b6c68d745c6ba1a1c4f7353c8f75baa67",
-    "octets": 63116
+    "sha256": "ae9fb4895a9f98396f23a771119d8efffeef0945ffa0d9bf2b9938559d421c49",
+    "octets": 70180
   }
 }
