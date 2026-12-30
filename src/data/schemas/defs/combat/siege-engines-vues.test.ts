@@ -8,7 +8,7 @@ const dessin = (viewBox: string) => `<svg xmlns="http://www.w3.org/2000/svg" vie
 /** Un engin d'épreuve à qui `entree` donne ses dessins. */
 const juge = (entree: Record<string, unknown>) => () => jugerSousCatalogue(catalogueDuProcessus(), () => schema.parse([{
   id: 'x', type: 'siege-engines', label: 'Engin d’épreuve', categorie: 'distance', subType: { id: 'armes-de-siege' }, weaponGroup: { id: 'arbalete' },
-  availability: 'limitee', reach: null, range: 150, damage: { plusBF: false, flat: 12 }, qualities: [], price: { gold: 30, silver: 0, brass: 0 },
+  carcasse: { id: 'charrette' }, availability: 'limitee', reach: null, range: 150, damage: { plusBF: false, flat: 12 }, qualities: [], price: { gold: 30, silver: 0, brass: 0 },
   source: { book: 'aux-armes', page: 122 }, ...entree,
 }]));
 

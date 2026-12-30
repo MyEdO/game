@@ -189,7 +189,7 @@ export function deposerLesVillesDImmersion(sortie, villes = villesDImmersion()) 
   for (const { scenario, document, source, base, geometrie, label } of villes) {
     const destination = join(sortie, base);
     mkdirSync(destination, { recursive: true });
-    copyFileSync(geometrie, join(destination, 'ville.json'));
+    writeFileSync(join(destination, 'ville.json'), JSON.stringify(JSON.parse(readFileSync(geometrie, 'utf8'))));
     chemins[scenario] = { base, label, releve: !!source, document };
   }
   mkdirSync(join(sortie, 'vues'), { recursive: true });

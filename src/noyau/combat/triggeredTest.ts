@@ -57,7 +57,6 @@ import {
 import { determinationDe, valeurDeLaReserve, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import {
   contexteDuSujet,
-  chanceInterdite,
   cleDuTeste,
   testValue,
   rawCombatTestBase,
@@ -252,7 +251,7 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
-import { chanceDisponible, partagerLaChance } from '../reserveCommune';
+import { partagerLaChance, refusDeLaChance } from '../reserveCommune';
 import { adversairesADesigner, largeurDeLEtendue } from '../monde/combatGeometry';
 import { voileDuLieu } from '../meteoDuLieu';
 import { parValeurAttendue, vautSaChance } from '../monde/aiSpellValue';
@@ -914,13 +913,13 @@ export function payerLaRelance(get: Get, set: SetFn, id: string, e: ActiveEffect
   journaliser(get, set, drainPendingLog(get, set).map((x) => x.entree), 'etat', { actorId: id });
 }
 
-/** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
- *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.65 */
+/** Achève chaque effet dont le porteur a perdu l'État ou l'état psychologique qui le tenait (`ActiveEffect.tantQueEtat`, `tantQuePsych`),
+ *  et joue sa fin (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.65 ; EDOC 084 l.84 */
 export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {
     const entrees: Applique = [];
-    const echus = removeActiveEffects(c, (e) => e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat), entrees, get().catalogue);
+    const echus = removeActiveEffects(c, (e) => (e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat)) || (e.tantQuePsych !== undefined && !c.psychState?.some((p) => p.type === e.tantQuePsych)), entrees, get().catalogue);
     if (!echus.length) continue;
     journaliser(get, set, [...entrees, ...jouerLesFinsDEffet(get, set, c, echus)], 'sort', { actorId: c.id });
     set(touchActors(get()));
@@ -1435,15 +1434,11 @@ function roundSuivant(ctx: ExecCtx, cibleId: string, attaquantId: string, noeud:
   if (cible) playAfter(ctx.get, ctx.set, cible, after, ctx.label, ctx.opsCtx, ctx.freeAttack);
 }
 
-/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : la Chance qu'un effet lui ferme
- *  (`chanceInterdite`) ou qui lui manque, sa Détermination (`refusDeDetermination`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
+/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : sa Chance (`refusDeLaChance`), sa Détermination (`refusDeDetermination`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
  *  prix ; `null` payable, ou sans coût. LDB 14 l.217 ; LDB 17 ; EDOC 104 l.39 */
 function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefined): RaisonDuRefus | null {
   if (!cout) return null;
-  if (cout.en === 'fortune') {
-    if (chanceInterdite(decideur, undefined, get().catalogue)) return { motif: 'jetFerme', fermeture: 'chanceInterdite' };
-    return chanceDisponible(decideur, acteursEnJeu(get())) < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
-  }
+  if (cout.en === 'fortune') return refusDeLaChance(get(), decideur, cout.points, get().catalogue);
   if (cout.en === 'fate') {
     const stock = valeurDeLaReserve(decideur, 'fate');
     return stock < cout.points ? { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: 'fate', n: cout.points, stock } : null;

@@ -626,6 +626,27 @@ describe('le logement de la réserve', () => {
     expect(extenue(membre(banc, 'auVillage').heros) - extenue(membre(banc, 'temoinVillage').heros)).toBe(0);
     expect(banc.getState().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(true);
   });
+
+  it('ce que le réveil pose court depuis l’aube, que l’horloge s’y arrête ou la franchisse d’un bond', () => {
+    const aube = aubeApresNuits(0, 1);
+    const etats = (apresLAube: number, arretALAube: boolean) => {
+      const reveur = hero('reveur');
+      attacherLaMutation(reveur, { ...findMutationById('reves-chaotiques')!, roll: 1 }, [], []);
+      const banc = bancALaReserve([hero('temoin')], [reveur]);
+      banc.getState().installerLeMembre('reveur', a('relais'));
+      const arrivee = aube + apresLAube;
+      const pas = arretALAube ? [aube, arrivee] : [arrivee];
+      for (const minute of pas) {
+        banc.getState().avancerLeTemps(minute - banc.getState().gameTime);
+        draineCascade(banc.getState);
+      }
+      return membre(banc, 'reveur').heros.conditions;
+    };
+    for (const [apresLAube, value] of [[60, 1], [180, 0]] as const) {
+      expect(etats(apresLAube, false), `${apresLAube} minutes après l’aube`).toEqual(etats(apresLAube, true));
+      expect(etats(apresLAube, false).reduce((n, c) => n + (c.id === 'extenue' ? c.value : 0), 0)).toBe(value);
+    }
+  });
 });
 
 describe('les candidats du logement désignés par la carte de l’état', () => {

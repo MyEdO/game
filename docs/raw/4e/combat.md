@@ -6418,6 +6418,7 @@ Infliger un Critique à une Structure est bien plus difficile que contre un Pers
 - **Hors combat (permanent)** : Test de **Métier (Charpentier) Accessible (+20)** (bois) ou **Métier (Maçon) Accessible (+20)** (pierre). Chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. `AA 77 l.39`
 - **En plein combat (réparation de fortune)** : Test **étendu** de **Métier (Charpentier) Très Difficile (−30)** (bois) ou **Métier (Maçon) Très Difficile (−30)** (pierre), requérant **20 DR** ; restaure **1d10 Blessures** à l'achèvement. `AA 77 l.40-41`
 - La Compétence **Guérison n'a aucun effet** sur une Structure ; le MJ peut autoriser l'usage créatif de certains Sorts/Miracles à effet bénéfique. `AA 77 l.41`
+- **Lectures maison** (révisables, #1595) : un échec au calme prend les mêmes heures, sans rien rendre ; la herse, une grille de fer (`AA 76 l.60`), revient au Métier (Forgeron), le terrassement (`AA 76 l.82`) au Métier (Maçon). Une Structure effondrée ne se répare pas : elle n'est plus là (`AA 77 l.35`). Au combat, chacun de ceux qui se tiennent à son pied ajoute son DR au même total.
 
 ### 2. Les Armes de Siège
 
@@ -6432,6 +6433,8 @@ Catégorie d'armes vaste et diverse, conçue contre des **formations de troupes 
 **Munitions :** les armes de siège doivent utiliser des **munitions spéciales** dédiées — un canon ne tire pas de balle d'arquebuse, une baliste ne tire pas de carreau d'arbalète. `AA 78 l.17`
 
 **Canon à répétition (recul) :** chaque tir, le tireur fait un Test de **Résistance Accessible (+20)** et subit **1 Blessure par Degré d'échec** (l'arme s'enfonce dans son épaule) ; sur un **Échec Stupéfiant**, il subit un Coup Critique à l'épaule (table Blessures Critiques au bras, ajustée). Une balle + sa charge de poudre est consommée à chaque tir d'une salve. `AA 78 l.29` `AA 78 l.31`
+
+- **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 76 l.22-25)
 
 #### Tableau des Armes de Siège
 

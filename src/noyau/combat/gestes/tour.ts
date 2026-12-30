@@ -38,6 +38,9 @@ import { prendreToutLeMouvement } from '../../mount';
 import { echelleDe } from '../../../geometry/grid';
 import { pnjsEnVue } from '../../visionDuGroupe';
 import { lancerLeGesteOffert } from '../../consumableFlow';
+import { ouvrirLaReparation } from '../../reparationDesStructures';
+import { isStructure } from '../../../engine/structures';
+import { isVehicle } from '../../../engine/coque';
 import { hebergerLePnjGarde } from '../../combatPlacement';
 import { decorVise } from '../../monde/decorVise';
 import { drainPendingLog } from '../../effets/journal';
@@ -196,7 +199,9 @@ export function gestesDuTour(get: Get, set: Set) {
       }
       const offert = garanti(gestesAuGreDe(s, porteur, s.catalogue).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
       const { cout } = offert.effet.gesteOffert;
-      if (s.battle && offert.coque) consignerLeGesteGratuit(offert.coque, offert.ref, s.battle.round);
+      const { coque } = offert;
+      if (!s.battle && coque && isStructure(coque)) return ouvrirLaReparation(get, set, porteur, coque);
+      if (s.battle && coque && isVehicle(coque)) consignerLeGesteGratuit(coque, offert.ref, s.battle.round);
       if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
       else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
       else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });

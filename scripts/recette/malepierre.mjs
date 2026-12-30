@@ -400,6 +400,12 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await clic(`${JOUEUR} .gs-rang-d-ecus [data-regarde="faction/${faction}"]`)
       await clic(`${JOUEUR} .gs-faction [data-id="choisir/${faction}"]:not([aria-disabled="true"])`)
     },
+    /** Choisit `faction` : l'hôte la refuse au motif `motif`, et sa réponse traverse le relay. */
+    seVoirRefuser: async (faction, motif) => {
+      await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
+      await page.locator(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`).first().click()
+      await page.locator(`${JOUEUR} .refus`).filter({ hasText: motif }).waitFor({ timeout: 60_000 })
+    },
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
@@ -613,7 +619,7 @@ async function enLigne() {
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')
-    else await assert.rejects(invite.choisir('repurgateurs'), ({ actual }) => /^Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée/.test(actual?.[0]))
+    else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
     await hote.presser(confier)
     if (enJeu) await hote.presser('Jouer ma semaine')
     const presents = [...enJeu ? [hote] : [], ...attendu ? [invite] : []]
