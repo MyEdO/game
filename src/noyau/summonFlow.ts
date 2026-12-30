@@ -266,7 +266,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
     const id = revient?.id ?? nes.ids[i];
-    const { c, traits } = naitreAuxTraits(porteur, ajoutes, id, nes.des, { caracteristiquesFixees }, cat);
+    const { c, traits } = naitreAuxTraits(porteur, ajoutes, id, nes.des, { caracteristiquesFixees, ...(summon.facultatifs ? { optionals: [...summon.facultatifs] } : {}) }, cat);
     if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
@@ -327,11 +327,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   return [];
 }
 
-/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui vit à l'horloge, n'a pas de
+/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui ne vit pas en Rounds, n'a pas de
  *  scène où se tenir ; `null` sinon, dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 13 l.594 ; VDM 02 l.773 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null => {
   if ('porteur' in summon || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id))) return null;
-  const attendSaScene = opts.jusqua !== undefined && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
+  const attendSaScene = opts.rounds == null && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
   return summon.camp === 'adverse' || attendSaScene ? { op: summon, opts } : null;
 };
 

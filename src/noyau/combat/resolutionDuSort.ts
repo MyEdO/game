@@ -563,7 +563,7 @@ function agirSurLeLanceur(l: Lancement): void {
   const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: l.zoneMod(t), resiste: reglages.opposedOutcome?.[t.id]?.reussi }).atteint);
   const ctx = ctxDuLancer(get, set, caster, spell, {
     sl: l.slFor(caster), duree: dureeAllongee(), overcastDurationSteps, drDOption, chosenTableRolls: reglages.chosenTableRolls, sourceSpell, critique, formeChoisie: reglages.formeChoisie, centreDeZone: reglages.pose?.centre, casesDeZone: reglages.pose?.cases,
-    ...(targets.some((t) => t.id === caster.id) ? { objetVise: objetEnJeu(spell, objetsQueViseLeSort(get(), caster, caster, spell, { issue: issueDeMarge(marge), drDIncantation: res.sl, drDOption }), reglages.objetsVises?.[caster.id] ?? reglages.rituel?.objet) } : {}),
+    ...(spell.ritual || targets.some((t) => t.id === caster.id) ? { objetVise: objetEnJeu(spell, objetsQueViseLeSort(get(), caster, caster, spell, { issue: issueDeMarge(marge), drDIncantation: res.sl, drDOption }), reglages.objetsVises?.[caster.id] ?? reglages.rituel?.objet) } : {}),
   });
   lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), {
     ...ctx, ...(targets[0] ? { victime: targets[0] } : {}), ciblesDuSort: atteintes().map((t) => t.id), ciblesDesignables: ciblesDesignables(get, caster, spell, reglages.overcastRangeSteps ?? 0, atteintes),

@@ -371,9 +371,8 @@ describe('prévoir, faire pousser, déceler', () => {
     expect([plante.reduce((n, i) => n + (i.qty ?? 1), 0), plante[0].etat?.id, plante[0].enchants?.some((e) => e.addQualities?.includes('magique'))]).toEqual([qty, etat, true]);
   });
 
-  it.each([['elementaire', 'elementaire-petite', false], ['demon', 'demons-mineurs-profil-generique', true], ['ame', 'fantome', false]])('Enchanter une plante « réceptacle » : le Rituel y lie « %s » (%s), que la Détection de démon dit : %s (HEPG 37 l.13 ; LDB 50 l.23)', (choix, esprit, dit) => {
+  it.each([['elementaire-mineur', false], ['demons-mineurs-profil-generique', true], ['fantome', false]])('Enchanter une plante « réceptacle » : le Rituel la vise ; habitée par « %s », la Détection de démon la dit : %s (HEPG 37 l.13 ; LDB 50 l.23)', (esprit, dit) => {
     const b = auChamp(mage({ items: [objet('ration'), objet('dague')] }));
-    const lier = () => lancer(b, 'lier-un-esprit-a-une-pierre-de-pouvoir', { choix });
     const plante = () => lu(b, 'mage').items!.find((i) => i.trappingId === 'ration')!.etat;
     const rituel = entreeDe('spells', 'lier-un-esprit-a-une-pierre-de-pouvoir', b.getState().catalogue)!;
     const offerts = () => objetsQueViseLeSort(b.getState(), lu(b, 'mage'), lu(b, 'mage'), rituel, undefined).map((o) => o.uid);
@@ -381,7 +380,7 @@ describe('prévoir, faire pousser, déceler', () => {
     lancer(b, 'enchanter-une-plante', { choix: 'receptacle/ration' });
     expect(plante()).toEqual({ id: 'receptacle' });
     expect(offerts()).toEqual([lu(b, 'mage').items!.find((i) => i.trappingId === 'ration')!.uid]);
-    lier();
+    applyOps(lu(b, 'mage'), [{ op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: esprit } }], { catalogue: b.getState().catalogue, auteurId: null, idNeuf: b.getState().forgerUnId, label: 'Lier un esprit', objet: offerts()[0] });
     expect(plante()).toEqual({ id: 'habite', esprit });
     lancer(b, 'detection-de-demon');
     expect(reveles(b).slice(-1)).toEqual([{ quoi: 'presences', noms: dit ? ['Vivres, 1 jour'] : [], metres: 40 }]);

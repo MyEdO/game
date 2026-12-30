@@ -36307,7 +36307,6 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Un large bloc de granite veiné de quartz, d’environ un mètre quatre-vingts de hauteur et trente centimètres de largeur ou plus.",
     "price": {
       "gold": 5,
       "silver": 0,
@@ -54788,6 +54787,90 @@
       "book": "vents-de-la-magie",
       "page": 32,
       "note": "VDM 02 l.665"
+    }
+  },
+  {
+    "id": "corps-de-fabrique",
+    "type": "trappings",
+    "label": "Corps à animer",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 10,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : un automate, une marionnette ou une armure vide ; prix, disponibilité Limitée et Encombrement 10 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 28,
+      "note": "VDM 02 l.434, l.442"
+    }
+  },
+  {
+    "id": "coeur-de-pierre",
+    "type": "trappings",
+    "label": "Cœur-de-pierre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : une pierre gravée de symboles magiques ; prix, disponibilité Exotique et Encombrement 1 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 179,
+      "note": "VDM 13 l.168"
+    }
+  },
+  {
+    "id": "matiere-organique",
+    "type": "trappings",
+    "label": "Matière organique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 5,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : boue, mousse et branchages ; prix, disponibilité Commune et Encombrement 5 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 33,
+      "note": "VDM 02 l.756"
     }
   },
   {

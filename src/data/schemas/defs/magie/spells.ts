@@ -37,7 +37,7 @@ import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
 import { creaturesDuGroupeSchema } from '../../grammaire/mecanique/fabrique';
-import { familierDuRituelSchema, niSousConditionSchema, prealableDuRituelSchema, recherchesDuRituelSchema } from '../../grammaire/familierDuRituel';
+import { familierDuRituelSchema, niSousConditionSchema, prealableDuRituelSchema, recherchesDuRituelSchema, sorteDuRituelSchema, traitOffertSchema } from '../../grammaire/familierDuRituel';
 import { spellOps } from '../../../../engine/flowCore';
 import { avecUnBienDeLaCibleSchema } from '../../grammaire/sort';
 
@@ -99,6 +99,10 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 02 l.541, l.738 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
   familier: familierDuRituelSchema.optional(),
+  /** VDM 02 l.446-464 */
+  sortes: z.array(sorteDuRituelSchema(spellDurationSchema, effetsDeSortSchema)).min(2).optional(),
+  /** VDM 02 l.472-493, l.520-533 */
+  traits: listeSansCle(z.array(traitOffertSchema).min(1)).optional(),
   /** Joués dans l'ordre après le paiement. VDM 02 l.571, l.594 */
   prealables: listeSansCle(z.array(prealableDuRituelSchema).min(1)).optional(),
   recherches: recherchesDuRituelSchema.optional(),
@@ -125,6 +129,8 @@ const ritualSchema = nommerChamps(z.strictObject({
   niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
   niMods: { label: 'Modificateurs du NI selon le lieu' },
   familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
+  sortes: { label: 'Sortes au choix', hint: 'Choisie avant tout paiement ; ce qu’une sorte ne déclare pas est celui du Rituel' },
+  traits: { label: 'Traits offerts', hint: 'Deux lignes du même Trait s’excluent ; à une créature invoquée, les seuls Traits facultatifs de sa fiche' },
   prealables: { label: 'Tests préalables', hint: 'Manqué, l’un d’eux arrête le Rituel sans ses conséquences' },
   recherches: { label: 'Recherches préalables' },
   composants: { label: 'Composants consommés' },

@@ -73,9 +73,18 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
     spellActionValue(caster, spell, { kind: 'self' }, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: id, lieu }))?.item.id;
 }
 
-/** Le Rituel `spell` au NI que lui donne la créature de `rituel`, quand il n'en imprime pas. VDM 02 l.567, l.620, l.718 */
-export const auNiDuRituel = <S extends Pick<SpellData, 'cn'>>(spell: S, rituel: Pick<RituelEnCours, 'cn'> | undefined): S =>
-  (spell.cn === null && rituel?.cn !== undefined ? { ...spell, cn: rituel.cn } : spell);
+/** La sorte que `rituel` a choisie parmi celles du Rituel `spell`. VDM 02 l.446-464 */
+export const sorteDuRituel = (spell: Pick<SpellData, 'ritual'>, rituel: Pick<RituelEnCours, 'sorte'> | undefined) =>
+  (rituel?.sorte === undefined ? undefined : spell.ritual?.sortes?.find((x) => x.id === rituel.sorte));
+
+/** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée et aux effets
+ *  de sa sorte. VDM 02 l.446-464, l.567, l.620, l.718 */
+export function rituelAuxChoix<S extends SpellData>(spell: S, rituel: Pick<RituelEnCours, 'cn' | 'sorte'> | undefined): S {
+  const { duration, effects } = sorteDuRituel(spell, rituel) ?? {};
+  const cn = spell.cn === null ? rituel?.cn : undefined;
+  return duration === undefined && effects === undefined && cn === undefined ? spell
+    : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }) };
+}
 
 /** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 12 l.48 ; VDM 02 l.620 */
 export const sousLeRituel = <E>(flow: FlowDe<E>, { domaine, creature }: Pick<RituelEnCours, 'domaine' | 'creature'> = {}): FlowDe<E> =>
@@ -87,7 +96,7 @@ export const sousLeRituel = <E>(flow: FlowDe<E>, { domaine, creature }: Pick<Rit
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
- *  (`RituelEnCours.domaine`, que lit aussi `domaineDeLObjet` ; VDM 12 l.48, l.723-732), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
+ *  (`RituelEnCours.domaine`, que lit aussi `domaineDeLObjet` ; VDM 12 l.48, l.723-732), le familier ou l'invoqué qu'il crée, aux Traits choisis (`RituelEnCours.familier`, `traits` ; VDM 02 l.472-493, l.507-533). */
 export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
@@ -97,10 +106,11 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
   const compose: Effets | undefined = joues.length > 1 ? { kind: 'sequence', etapes: joues.flatMap((f) => (f.kind === 'sequence' ? f.etapes : [f])) } : joues[0];
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
   const dirige = compose && cap ? reecrireLesOps(compose, (o) => (o.op === 'push' && o.direction === 'auChoix' ? { ...o, direction: cap } : o)) : compose;
-  const { domaine, familier } = choix.rituel ?? {};
-  const effects = dirige && domaine ? reecrireLesOps(sousLeRituel(dirige, choix.rituel), (o) => {
-    if (o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
-    if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits: familier.traits } };
+  const { domaine, familier, traits = [] } = choix.rituel ?? {};
+  const effects = dirige && (domaine || traits.length) ? reecrireLesOps(sousLeRituel(dirige, choix.rituel), (o) => {
+    if (domaine && o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
+    if (domaine && o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits } };
+    if (o.op === 'summon' && traits.length) return { ...o, facultatifs: traits };
     return o;
   }) : dirige && sousLeRituel(dirige, choix.rituel);
   if (!options.length) return effects === e ? spell : { ...spell, effects };
@@ -136,7 +146,7 @@ export function effectiveSpellOf(
 ): SortJoue | undefined {
   const auCatalogue = entreeDe('spells', pc.spellId, cat);
   if (!auCatalogue) return auCatalogue;
-  const entree = auNiDuRituel(auCatalogue, pc.rituel);
+  const entree = rituelAuxChoix(auCatalogue, pc.rituel);
   const sympathie = lanceur && pc.targetId ? parUnBienDeLaCible(entree, lanceur, pc.targetId) : null;
   const imprime = sympathie ? { ...entree, ...sympathie } : entree;
   const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;

@@ -119,7 +119,7 @@ export type IncantationEnCours = IncantationDue & PendingBase;
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
  *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures et son `site`, la scène qu'il ne peut quitter (`lieu`,
- *  absente entre deux aventures), le Domaine choisi pour ce qu'il crée, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
+ *  absente entre deux aventures), la `sorte` de ce qu'il appelle (`ritual.sortes`), le Domaine choisi pour ce qu'il crée, les `traits` qu'il lui donne, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
  *  `creature` (une présente, qu'il prend pour cible, ou la fiche qu'il nomme), le NI imprimé `cn` qu'elle lui donne, les DR des `recherches`
  *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
 export interface RituelEnCours {
@@ -132,6 +132,8 @@ export interface RituelEnCours {
   site?: string;
   lieu?: string;
   domaine?: CreationDuRituel['domain']['id'];
+  sorte?: string;
+  traits?: CreationDuRituel['traits'];
   familier?: FamilierDuRituel;
   objet?: string;
   creature?: string;
@@ -143,12 +145,11 @@ export interface RituelEnCours {
 /** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 02 l.507-533 */
 type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
 
-/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`), son `receptacle` (l'uid d'un objet du lanceur,
- *  `null` pour une idée) et ses Traits. VDM 02 l.497-533 */
+/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`) et son `receptacle` (l'uid d'un objet du lanceur,
+ *  `null` pour une idée). VDM 02 l.497-533 */
 export interface FamilierDuRituel {
   creature?: CreationDuRituel['creature']['id'];
   receptacle?: string | null;
-  traits: CreationDuRituel['traits'];
 }
 
 /** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, les choix déjà pris, dans l'ordre de ses

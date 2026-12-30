@@ -63,9 +63,11 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
   return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
 };
 
-/** Les créatures d'un Groupe que `lanceur` a devant lui, en vie, à la distance que la source leur donne, dans sa scène. VDM 02 l.571, l.722 */
+/** Les créatures d'un Groupe que `lanceur` a devant lui, en vie, à la distance que la source leur donne, dans sa scène ; entre deux aventures,
+ *  celles qu'il a invoquées et qui le suivent. VDM 02 l.571, l.722, l.738 */
 export function creaturesPresentes(s: EtatDuLieu, { groupe, rangeM }: Extract<SourceDOptions, { de: 'creatures' }>, lanceur: Combatant | undefined): Combatant[] {
   const cat = catalogueDu(s), scene = sceneDuLieu({ ...s, interlude: s.interlude ?? null }), ici = lanceur && caseDuCorps(s, lanceur);
+  if (s.interlude) return presentsConnus(s).filter((c) => c.summon?.byId === lanceur?.id && !c.dead && campOf(c) === 'groupe' && groupMatch(groupe.id, c.groups ?? [], cat));
   if (!scene || !ici) return [];
   const portee = rangeM === undefined ? Infinity : valeurSansTirage(rangeM, lanceur, cat);
   return presentsConnus(s).filter((c) => {
