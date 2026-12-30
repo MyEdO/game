@@ -23,8 +23,9 @@ export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, profondeur =
   return [...((enLargeur ? groupe.x <= adverse.x : groupe.y <= adverse.y) ? [bas, haut] as const : [haut, bas] as const), flanc, oppose];
 }
 
-/** D'où part un camp, ce à quoi il fait face, et s'il se serre autour de son départ, faute de colonne le long de son bord. */
-export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true }
+/** D'où part un camp, ce à quoi il fait face, s'il se serre autour de son départ, faute de colonne le long de son bord, et si une coque
+ *  l'embarque à l'ouverture (`embarquerLeGroupe`). */
+export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true; embarque?: boolean }
 
 /** Le départ de chaque camp d'une rencontre à `nombre` camps `enc` sur le plateau `scene`, dans leur ordre : le groupe de `depart` et le
  *  premier adverse de son point d'entrée, face à face, les suivants serrés au plus près du milieu de leur bord (`bordsDuDeploiement`)

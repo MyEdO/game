@@ -1054,6 +1054,8 @@ export type RaisonDuRefus =
   | { motif: 'prepDone' | 'allActed' | 'sceneHorsSituation' | 'roundJoue' | 'sceneResolue' | 'rallyHorsPhase' | 'rallyNobody' | 'aleaHorsRound' }
   | { motif: 'preparationRequise'; prerequis: PrerequisDeBataille }
   | { motif: 'postedCannot'; qui: readonly NomDeDonnee[]; action: NomDeDonnee }
+  /** Ceux d'un camp qui n'ont pas de case où entrer en bataille. MyEdO/game#6102 */
+  | { motif: 'combattantsSansPlace'; qui: readonly NomDeDonnee[] }
   | { motif: 'aucunPoste'; action: NomDeDonnee }
   | { motif: 'positionDejaRompue'; scene: NomDeDonnee }
   | { motif: 'aleaDejaPose'; alea: NomDeDonnee }

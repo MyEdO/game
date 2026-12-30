@@ -7,7 +7,7 @@ import { campDesigne } from './blocs';
 import { isOutOfAction } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { entreeEnRencontre } from '../engine/persistence';
@@ -42,9 +42,10 @@ export interface Batterie { camp: Combatant['camp']; facing: Dir8; mise: MiseEnB
 
 /** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), du camp `camp`,
  *  formés depuis leur départ (`DepartDeCamp`), hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
- *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632).
+ *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632) ; qui n'a pas de
+ *  case reste hors de la rencontre, et le journal le dit, sauf si une coque l'embarque (MyEdO/game#6102).
  *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.135 */
-export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp: Combatant['camp'], { depart, cibles, serre }: DepartDeCamp, prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
+export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp: Combatant['camp'], { depart, cibles, serre, embarque }: DepartDeCamp, prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
   const facing = capDeLaFormation(depart, cibles, capDuGroupe(s) ?? 'S');
@@ -52,14 +53,18 @@ export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp:
   const places = new Map(mises.flatMap((m) => [...m.places]));
   const reste = vivants.filter((h) => !places.has(h.id));
   formationDeCombat(scene, arriere, reste, prises, facing, s.catalogue, serre).forEach((p, i) => {
-    prises.add(tileKey(p.x, p.y, p.z ?? 0));
-    places.set(reste[i].id, p);
+    if (p) prises.add(tileKey(p.x, p.y, p.z ?? 0));
+    if (p || embarque) places.set(reste[i].id, p ?? depart);
   });
-  const entres = vivants.map((h) => {
-    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), camp, pos: places.get(h.id)! };
+  const entres = vivants.flatMap((h) => {
+    const pos = places.get(h.id);
+    if (!pos) return [];
+    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), camp, pos };
     if (c.items?.length) recomputeLoadout(c, s.catalogue);
-    return c;
+    return [c];
   });
+  const dehors = vivants.filter((h) => !places.has(h.id));
+  if (dehors.length) sortie.push(entreeDeRefus({ motif: 'combattantsSansPlace', qui: dehors.map(nomDe) }));
   return { heros: entres, batteries: mises.map((mise) => ({ camp, facing, mise })) };
 }
 

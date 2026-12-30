@@ -123,9 +123,9 @@ describe('zone jouable — navires et formation', () => {
     const s = dehors();
     s.layers = [s.layers[0], { z: 1, tiles: s.layers[0].tiles.map((t, i) => i === 4 + 3 * 12 ? 'mur' : t) }];
     const poses = formationDeCombat(s, { x: 3, y: 3, z: 1 }, [{ rangDeCombat: 'devant' }, {}, {}], new Set(['3,3,1']), 'N');
-    expect(poses.map((p) => p.z)).toEqual([1, 1, 1]);
-    expect(poses.map((p) => p.y)).toEqual([3, 3, 3]);
-    expect(poses.map((p) => p.x)).toEqual([2, 5, 6]);
+    expect(poses.map((p) => p?.z)).toEqual([1, 1, 1]);
+    expect(poses.map((p) => p?.y)).toEqual([3, 3, 3]);
+    expect(poses.map((p) => p?.x)).toEqual([2, 5, 6]);
   });
 
   const coque = combattantDeTest({ id: 'coque', camp: 'neutre', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
@@ -138,20 +138,25 @@ describe('zone jouable — navires et formation', () => {
     expect(translaterFormation([c, m], dehors(), [c.id, 'm1'], decalage(1, 0))?.map((d) => d.mobile.pos)).toEqual([{ x: 7, y: 3 }, { x: 6, y: 3 }]);
   });
 
-  it('la colonne du groupe au bord de la zone se pose dans la zone, et son repli aussi', () => {
+  it('la colonne du groupe au bord de la zone se pose dans la zone', () => {
     const s = dehors();
     const poses = formationDeCombat(s, { x: ZONE.x, y: ZONE.y + ZONE.h - 2 }, 4);
     expect(poses).toHaveLength(4);
-    expect(poses.every((p) => dansLaZoneJouable(s, p.x, p.y))).toBe(true);
-    const toutPris = new Set(Array.from({ length: ZONE.w * ZONE.h }, (_, i) => `${ZONE.x + (i % ZONE.w)},${ZONE.y + Math.floor(i / ZONE.w)}`));
-    const repli = formationDeCombat(s, { x: ZONE.x, y: ZONE.y + ZONE.h - 1 }, 2, toutPris);
-    expect(repli, 'aucune case valable : la colonne, bornée à la zone').toEqual([{ x: 2, y: 5 }, { x: 2, y: 5 }]);
+    expect(poses.every((p) => p && dansLaZoneJouable(s, p.x, p.y))).toBe(true);
   });
 
-  it('le repli d’un groupe au-delà du bord est et au-dessus du bord nord se borne aux deux côtés de chaque axe', () => {
-    const s = dehors();
-    const toutPris = new Set(Array.from({ length: 12 * 8 }, (_, i) => `${i % 12},${Math.floor(i / 12)}`));
-    expect(formationDeCombat(s, { x: 11, y: 0 }, 2, toutPris)).toEqual([{ x: 7, y: 1 }, { x: 7, y: 1 }]);
+  it('plateau plein : chacun sa case, et rien à qui n’en a pas, en colonne, en rangs et au déplacement libre (#6102)', () => {
+    const grille = emptyScene('plein', 5, 5), groupe = { x: 2, y: 2 };
+    const libres = ['2,2', '3,2'], prises = new Set(Array.from({ length: 25 }, (_, i) => `${i % 5},${Math.floor(i / 5)}`).filter((k) => !libres.includes(k)));
+    const devant = { rangDeCombat: 'devant' } as const, derriere = { rangDeCombat: 'derriere' } as const;
+    expect(formationDeCombat(grille, groupe, 3, prises)).toEqual([{ x: 2, y: 2 }, { x: 3, y: 2 }, null]);
+    expect(formationDeCombat(grille, groupe, [derriere, devant, devant], prises, 'E')).toEqual([null, { x: 3, y: 2 }, { x: 2, y: 2 }]);
+    const cellule = { ...emptyScene('cellule', 1, 1), deplacement: 'libre' as const };
+    const serres = formationDeCombat(cellule, { x: 0, y: 0 }, [derriere, ...Array.from({ length: 30 }, () => devant)], new Set(), 'E');
+    const poses = serres.filter((p) => p !== null);
+    expect(poses.length).toBeGreaterThan(0);
+    expect(new Set(poses.map((p) => `${p.x},${p.y}`)).size).toBe(poses.length);
+    expect([serres.length, serres[0]], 'le dernier du rang de derrière reste sans place').toEqual([31, null]);
   });
 
   it('le meneur qui entre en scène regarde le centre de la zone, pas celui de la grille', () => {

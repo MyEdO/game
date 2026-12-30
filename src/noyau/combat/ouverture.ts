@@ -333,7 +333,7 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   // MSRC 14 l.159-161
   const { cordes, amarrages } = poserLesGrappins(enc.grappins, scene, enPlace, cat);
   const combatants = structuresDesZones([...enPlace, ...cordes], zones, scene, cat);
-  if (isMerScene(scene) || get().travelPlan?.sea) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
+  if (enMer(o)) embarquerLeGroupe(o, combatants, [...heros, ...compagnons]);
   projeterLesBlocs(o, combatants);
   installerLesCorps(o, combatants, combatants, batteries);
   return { combatants, zones, amarrages, sortieDePoursuite, vehicule: entite, gensDuBord };
@@ -361,6 +361,13 @@ function placerLeVehiculeDuTrajet({ get, scene, cat, opts, sortie }: OuvertureDu
   return { entite, vehicule: [coque], attelage: betes.map((c) => entreeEnRencontre(c, sortie, cat)) };
 }
 
+/** La rencontre se joue-t-elle en mer, le groupe à bord ? MDG 12-13 */
+const enMer = ({ get, scene }: Pick<OuvertureDuCombat, 'get' | 'scene'>): boolean => isMerScene(scene) || !!get().travelPlan?.sea;
+
+/** La rencontre met-elle un navire au camp du groupe ? */
+const aUnNavireDuGroupe = ({ scene, enc, cat }: Pick<OuvertureDuCombat, 'scene' | 'enc' | 'cat'>): boolean =>
+  (enc.members ?? []).some((m) => m.camp === 'groupe' && !!entreeDe('vehicles', scene.entities.find((e) => e.id === m.entityId.id)?.vehicule?.id, cat)?.ship);
+
 /** Le camp du groupe et chaque camp adverse, à leur départ, hors des cases de la rencontre. Celui qui donne l'assaut (`enc.siege`)
  *  amène les machines de siège de son effectif. */
 function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depart, departs, attend, sortie }: OuvertureDuCombat): { heros: Combatant[]; adverses: Combatant[]; batteries: Batterie[] } {
@@ -374,7 +381,7 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
   const entrants = (heros: readonly Combatant[]) => heros.filter((h) => !attend.has(h.id));
   const effectifs = (liste: readonly AdversaireDuCombat[]): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
   const machinesDuCamp = (camp: NonNullable<EncounterDef['siege']>, effectif: readonly Combatant[]) => (enc.siege === camp ? machinesDe(get().possessions, effectif) : []);
-  const { heros, batteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'groupe', departs?.[0] ?? { depart, cibles: adversaires }, prises, sortie,
+  const { heros, batteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'groupe', departs?.[0] ?? { depart, cibles: adversaires, embarque: enMer({ get, scene }) && aUnNavireDuGroupe({ scene, enc, cat }) }, prises, sortie,
     machinesDuCamp('groupe', camps?.groupe ? effectifs(camps.groupe) : party));
   if (!camps || !departs) return { heros, adverses: [], batteries };
   const enFace = camps.adverses.map((liste, i) => {

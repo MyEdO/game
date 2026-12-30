@@ -264,7 +264,7 @@ describe('les places autour d’un point', () => {
   });
 
   it('la formation se serre autour du groupe, hors des places prises', () => {
-    const prise = { x: RUE.x + 0.5, y: RUE.y }, places = formationDeCombat(rue, RUE, 4, new Set([tileKey(prise.x, prise.y, 0)]), 'S', cat);
+    const prise = { x: RUE.x + 0.5, y: RUE.y }, places = formationDeCombat(rue, RUE, 4, new Set([tileKey(prise.x, prise.y, 0)]), 'S', cat).filter((p) => p !== null);
     expect(places).toHaveLength(4);
     expect(places[0]).toMatchObject(RUE);
     verifier(places, RUE, [prise]);

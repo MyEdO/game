@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { encounterMemberSchema } from '../data/schemas/defs-scenes/scene';
+import { entreeDeRefus } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -103,5 +105,26 @@ describe('ce qu’un membre subit à l’ouverture de la rencontre (EDO 02 l.27,
     const fautes = (ops: unknown) => encounterMemberSchema.safeParse({ entityId: { id: 'x' }, ops }).error?.issues.map((i) => i.path[0]) ?? [];
     expect(fautes([{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } } }])).toContain('ops');
     expect(fautes([{ op: 'wounds', amount: { sl: true } }])).toContain('ops');
+  });
+});
+
+describe('un plateau trop petit pour le groupe (MyEdO/game#6102)', () => {
+  it('chacun sa case ; qui n’en a pas reste hors du combat, le journal le dit, et il est toujours du groupe', () => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+    const decor = testScene(), depart = garanti(decor.entities.find((e) => e.kind === 'heroStart')?.pos, 'heroStart', 'départ');
+    const libres = [depart, { x: depart.x - 1, y: depart.y }];
+    const tiles = decor.layers[0].tiles.map((t, i) => (libres.some((p) => i === p.x + p.y * decor.dimensions.w) ? t : 'mur' as const));
+    const ids = ['a', 'b', 'c'];
+    banc.setState({ party: ids.map((id) => ({ ...heroDuDuel(), id })), battle: null });
+    banc.getState().lancerLaScene(avecRencontres({ ...decor, id: 'scene-pleine', layers: [{ ...decor.layers[0], tiles }], entities: decor.entities.filter((e) => e.kind === 'heroStart') }, [{
+      id: ENC, enemies: [{ creature: { id: 'mutant' }, pos: { x: depart.x + 4, y: depart.y } }],
+    }]));
+    banc.getState().lancerLeCombat(ENC);
+    const { battle, party } = banc.getState();
+    const heros = battle!.combatants.filter((c) => c.camp === 'groupe');
+    expect(new Set(heros.map((c) => `${c.pos!.x},${c.pos!.y}`))).toEqual(new Set(libres.map((p) => `${p.x},${p.y}`)));
+    expect(heros.map((c) => c.id)).toEqual(['a', 'b']);
+    expect(battle!.log).toContainEqual(expect.objectContaining({ entree: entreeDeRefus({ motif: 'combattantsSansPlace', qui: [nomDe(party[2])] }) }));
+    expect(party.map((h) => h.id)).toEqual(ids);
   });
 });
