@@ -4018,5 +4018,215 @@
         }
       }
     ]
+  },
+  {
+    "id": "manque",
+    "type": "jauges",
+    "label": "Manque",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": -1,
+        "max": 0,
+        "id": "apaise",
+        "label": "Apaisé",
+        "desc": "Il a eu, il y a peu, sous les yeux ce qu’il aime contempler.",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 1,
+        "max": 1,
+        "id": "manque-1",
+        "label": "Manque (1)",
+        "desc": "Un cran plus dur : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "manque-2",
+        "label": "Manque (2)",
+        "desc": "Deux crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "manque-3",
+        "label": "Manque (3)",
+        "desc": "Trois crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "manque-4",
+        "label": "Manque (4)",
+        "desc": "Quatre crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "manque-5",
+        "label": "Manque (5)",
+        "desc": "Cinq crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "manque-6",
+        "label": "Manque (6)",
+        "desc": "Six crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154 ; VDM 10 l.143"
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 94,
+      "note": "VDM 07 l.154 ; VDM 10 l.143"
+    },
+    "maison": "Le score compte les jours ou les nuits d’affilée sans ce que le porteur aime contempler ; −1 dit qu’il vient de le contempler une heure, et le jour en cours ne compte pas. Six crans mènent du Test le plus facile à Très Difficile. Valeur maison, révisable."
+  },
+  {
+    "id": "contemplation",
+    "type": "jauges",
+    "label": "Contemplation",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 94,
+      "note": "VDM 07 l.154 ; VDM 10 l.143"
+    },
+    "maison": "Une heure de contemplation d’affilée se compte en trois regards, un par demi-heure, le premier à zéro ; un regard manqué la recommence. Valeur maison, révisable."
   }
 ]

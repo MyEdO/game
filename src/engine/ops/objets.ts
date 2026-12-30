@@ -507,9 +507,9 @@ export const OPS_DES_OBJETS = {
     // exécuté par applyOps → l'op est naturellement inerte là-bas.)
     const radiusM = formuleDuCtx(o.radiusM, sujets, ctx);
     const lumière = { radiusM, ...(o.tone ? { tone: o.tone.id } : {}), ...(o.feu ? { feu: o.feu } : {}), ...(o.perceLesTenebres ? { perceLesTenebres: o.perceLesTenebres } : {}) };
-    const duree = durationFromCtx(ctx);
+    const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx, 'lumiere'), bonus: 0, light: lumière, duration: duree }, sortie, cat);
-    appliquer({ ...o, radiusM }, duree);
+    appliquer({ ...sansDuree(o), radiusM }, duree);
   },
   maxWeaponHands: (o, { target, ctx, cat, sujets, appliquer }) => {
     const main = mainDuBras(ctx.location);

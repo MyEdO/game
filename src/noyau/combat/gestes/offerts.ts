@@ -12,6 +12,7 @@ import { garanti } from '../../../lib/garanti';
 import { actorIn, inBattleId } from '../../monde/combatants';
 import { pnjsEnVue } from '../../visionDuGroupe';
 import { ciblesDuGesteOffert, gestesAuGreDe } from '../../visee';
+import { caseDuRegard } from '../../visionState';
 import { refusHorsDEtatDAgir } from '../../refusDuTour';
 import { type GesteOffertPorte, refusDuGesteOffert } from '../../../engine/gesteOffert';
 import { voileDuLieu } from '../../meteoDuLieu';
@@ -48,8 +49,11 @@ export function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
   return refusDeLEntree({ ...s, battle }, porteur, remises.find((a) => a.candidates === 'etats-de-la-coque'), { crewId: porteur.id, afflictionId: affliction, shipId: coqueId }, auTour);
 }
 
+/** `c` à sa case : hors combat, celle du groupe (`caseDuRegard`). */
+const situe = (s: Jeu, c: Combatant): Combatant => (c.pos ? c : { ...c, pos: caseDuRegard(s, c) });
+
 /** Ceux qu'un geste offert peut viser hors combat : le groupe et les PNJ en vue de la scène. */
-const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party : [...s.party, ...pnjsEnVue(s).filter((c) => !s.party.some((h) => h.id === c.id))]);
+const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party : [...s.party.map((h) => situe(s, h)), ...pnjsEnVue(s).filter((c) => !s.party.some((h) => h.id === c.id))]);
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
  *  son porteur en état d'agir ; un geste à cumul qui prend ses minutes, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
@@ -65,13 +69,13 @@ export function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>,
   const refus = battle
     ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
     : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, portes, id, s.gameTime, cat) ?? null;
-  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), porteur, offert, cat, s.gameTime, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
+  return refus ?? (ciblesDuGesteOffert(battle, s.scene, voileDuLieu(s, porteur), situe(s, porteur), offert, cat, s.gameTime, presentsHorsCombat(s)).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
 }
 
 /** Les gestes que les effets de `porteurId` et de la coque qui le porte lui offrent (`gestesAuGreDe`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
 export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), porteur, offert, catalogueDu(s), s.gameTime, presentsHorsCombat(s)).map((cible) => ({
+  return porteur ? gestesAuGreDe(s.battle?.combatants ?? [], porteur, catalogueDu(s)).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, voileDuLieu(s, porteur), situe(s, porteur), offert, catalogueDu(s), s.gameTime, presentsHorsCombat(s)).map((cible) => ({
     id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
     geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
   }))) : [];

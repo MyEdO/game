@@ -56,7 +56,7 @@ export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combata
 const testDeLaGarde = ({ skill, difficulty }: NonNullable<ReturnType<typeof gardeParFM>>): readonly (TestIds & { difficulty: Difficulty })[] => [{ ...(skill ? { skill } : { characteristic: 'force-mentale' as const }), difficulty }];
 
 /** Le Test que `auteur` passe avant son geste, l'un des `tests` à son choix, d'enjeu `stake` ; `meta`, ce que l'applier `protection` rejoue. */
-const etapeDeGarde = (get: Get, auteur: Combatant, { label, tests, stake }: { label: PlayerText; tests: readonly (TestIds & { difficulty: Difficulty })[] | TestDAgir['tests']; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
+export const etapeDeGarde = (get: Get, auteur: Combatant, { label, tests, stake }: { label: PlayerText; tests: readonly (TestIds & { difficulty: Difficulty })[] | TestDAgir['tests']; stake: ReturnType<typeof stakeRef> }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
   monoStep({
     id: idDansLaSequence(get, 'protection'), kind: 'protection', label, stake, meta,
     groupe: groupeDUnSeul(auteur), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })), difficulty: tests[0].difficulty,

@@ -40,6 +40,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { compteursDeRencontreRemis, horsDeLaScene } from '../engine/persistence';
 import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
+import { entreDansUnInterieur, eprouverLEntree } from './entree';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
 import type { Applique } from '../engine/faits';
@@ -140,6 +141,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
     if (get().battle) dropBattleSequences(get, set);
     const close = cloreLeCombatQuitte(get, set);
+    if (entreDansUnInterieur(get().scene, target)) eprouverLEntree(get, set, 'batiment');
     // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
     // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
     // qu'un appelant ouvre avant de transitionner) ; l'arrivée la rend.

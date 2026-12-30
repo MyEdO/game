@@ -85,7 +85,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onAgression: 'En s’en prenant à quelqu’un', onAgresse: 'Quand on s’en prend à lui', onPort: 'En portant ou prenant en main un objet',
     onActivite: 'En accomplissant une Activité', onAugmentation: 'En augmentant une Caractéristique',
     onBoisson: 'En buvant de l’alcool', onIssueChoisie: 'Après un Test dont il a décidé l’issue',
-    onDelit: 'En commettant un délit',
+    onAvantDEntrer: 'Avant d’entrer', onDelit: 'En commettant un délit',
   }],
   ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',

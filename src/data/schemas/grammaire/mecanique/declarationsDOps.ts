@@ -927,7 +927,7 @@ export const DECLARATIONS_D_OPS = {
     value: z.number().int().positive().optional(),
   }), { value: { label: "valeur au Test d’attaque", hint: "Celle que le porteur compte au moins ; absente : la sienne" }, op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
   /** `feu` : ISS 12 l.10-28 ; `perceLesTenebres` : VDM 07 l.354-367 */
-  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, dirigee: z.literal(true).optional(), feu: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, durationRounds: formulaSchema.optional(), dirigee: z.literal(true).optional(), feu: z.literal(true).optional(), abritee: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, durationRounds: { label: 'durée (Rounds)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, abritee: { label: "flamme abritée", hint: "Celle d’une lanterne, hors du vent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
   /** `altitude` — passif : le porteur se tient à `m` mètres au-dessus du sol (`placeCombatant`), ou à la hauteur du lanceur (`comme`). VDM 06 l.391 ; VDM 04 l.329 */
   altitude: nommerChamps(z.strictObject({ op: z.literal('altitude'), m: formulaSchema.optional(), comme: enumNomme({ lanceur: 'le lanceur' }).optional() })
     .refine((o) => (o.m === undefined) !== (o.comme === undefined), { path: ['m'], message: 'altitude : une hauteur « m », ou « comme » qui.' }), { op: { label: "opération" }, comme: { label: "à la hauteur de" }, m: { label: "hauteur (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -1367,7 +1367,7 @@ export const DECLARATIONS_D_OPS = {
   /** La cible fait un bruit fort : crochet `onBruit` (`crochetDuBruit`). LDB 48 l.219 */
   bruit: nommerChamps(z.strictObject({ op: z.literal('bruit') }), { op: { label: 'opération' } }),
   /** Allume ou éteint les feux du décor (`props.light.feu`) des cases du sort, sinon de son point ou de la case de la cible
-   *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus ; `portes` : les flammes nues tenues aussi ;
+   *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus ; `portes` : les flammes nues tenues aussi, et avec `abritees` celles des lanternes (VDM 08 l.147) ;
    *  `inextinguible` : le feu qui brûle est tenu pour la durée du sort (`BattleZone.feuTenu`), ou s'éteint même tenu ;
    *  `consumer` : les Influences corruptrices d'Exposition `influence` au plus brûlent, portées, posées ou de la scène.
    *  LDB 48 l.296 ; VDM 10 l.255-263, l.414-426 ; ISS 12 l.10-28 */
@@ -1377,9 +1377,11 @@ export const DECLARATIONS_D_OPS = {
     influence: exposureLevelSchema.optional(),
     max: z.number().min(1).optional(),
     portes: z.literal(true).optional(),
+    abritees: z.literal(true).optional(),
     inextinguible: z.literal(true).optional(),
   }).refine((o) => !o.portes || o.geste === 'eteindre', { path: ['portes'], message: '« portes » éteint les feux que l’on porte : écrire « geste: eteindre ».' })
-    .refine((o) => (o.influence !== undefined) === (o.geste === 'consumer') && (o.geste !== 'consumer' || (o.max === undefined && !o.inextinguible)), { path: ['influence'], message: '« influence » et « geste: consumer » vont ensemble, sans « max » ni « inextinguible ».' }), { op: { label: "opération" }, geste: { label: "geste" }, influence: { label: "Influence corruptrice au plus", hint: "Consumer : le plus haut degré d’Exposition qui brûle" }, max: { label: "rayon de lumière au plus (m)", hint: "Vide : tous les feux" }, portes: { label: "et ceux que l’on porte" }, inextinguible: { label: "feu inextinguible", hint: "Allumer : le feu qui brûle est tenu le temps du sort ; éteindre : même un feu tenu" } }),
+    .refine((o) => !o.abritees || o.portes, { path: ['abritees'], message: '« abritees » s’ajoute à « portes ».' })
+    .refine((o) => (o.influence !== undefined) === (o.geste === 'consumer') && (o.geste !== 'consumer' || (o.max === undefined && !o.inextinguible)), { path: ['influence'], message: '« influence » et « geste: consumer » vont ensemble, sans « max » ni « inextinguible ».' }), { op: { label: "opération" }, geste: { label: "geste" }, influence: { label: "Influence corruptrice au plus", hint: "Consumer : le plus haut degré d’Exposition qui brûle" }, max: { label: "rayon de lumière au plus (m)", hint: "Vide : tous les feux" }, portes: { label: "et ceux que l’on porte" }, abritees: { label: "lanternes comprises" }, inextinguible: { label: "feu inextinguible", hint: "Allumer : le feu qui brûle est tenu le temps du sort ; éteindre : même un feu tenu" } }),
   /** Le décor visé prend `facteur` fois sa hauteur naturelle, jamais moins que la sienne (`noyau/decorAgrandi.ts`). VDM 06 l.347 */
   agrandirLeDecor: nommerChamps(z.strictObject({ op: z.literal('agrandirLeDecor'), facteur: z.number().min(1) }), { op: { label: "opération" }, facteur: { label: "fois sa hauteur naturelle" } }),
   /** La porte ou le contenant visé (`noyau/porteDuDecor.ts`) : `deverrouiller` défait `nombre` de ses verrous mis, plus `parDR`, un seul
@@ -2371,8 +2373,15 @@ export const DECLARATIONS_D_OPS = {
   /** Ce que l'aura fait du son : aucun ne s'en échappe, aucun n'y entre, aucun n'y naît ; lu par `sonParvient` (`engine/voix.ts`).
    *  VDM 08 l.301-303 */
   sonEtouffe: nommerChamps(z.strictObject({ op: z.literal('sonEtouffe'), sens: enumNomme({ sortie: 'aucun son ne s’en échappe', entree: 'aucun son n’y entre', interieur: 'aucun son n’y est produit' }) }), { op: { label: "opération" }, sens: { label: "sens" } }),
-  /** La voix du porteur porte à `facteur` fois sa portée, que rien n'étouffe ; lu par `withinVoice` (`noyau/monde/commandTeam.ts`). HEPG 37 l.115 */
-  porteeDeVoix: nommerChamps(z.strictObject({ op: z.literal('porteeDeVoix'), facteur: z.number().min(1) }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' } }),
+  /** Le porteur peut défendre une attaque de mêlée d'une créature de `contre` par la Caractéristique `characteristic` ; Critique, sa défense
+   *  donne à l'attaquant autant d'États `etat` que la Blessure tirée à la tête fait perdre de Blessures (`noyau/combat/coup.ts`). VDM 11 l.146 */
+  defenseParCaracteristique: nommerChamps(z.strictObject({ op: z.literal('defenseParCaracteristique'), characteristic: charKeySchema, contre: listeSansCle(z.array(ref('creature')).min(1)), etat: ref('etat').optional() }), { op: { label: "opération" }, characteristic: { label: 'Caractéristique qui défend' }, contre: { label: 'contre les attaques de', texte: { regime: 'technique' } }, etat: { label: 'État qu’inflige sa défense Critique', texte: { regime: 'technique' } } }),
+  /** La voix du porteur porte à `facteur` fois sa portée, que rien n'étouffe dès 1 ; sous 1 il ne crie plus ; lu par `withinVoice` (`noyau/monde/commandTeam.ts`).
+   *  HEPG 37 l.115 ; VDM 07 l.148 */
+  porteeDeVoix: nommerChamps(z.strictObject({ op: z.literal('porteeDeVoix'), facteur: z.number().positive() }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' } }),
+  /** Les sources de lumière à `rayonM` mètres du porteur éclairent `plusM` mètres plus loin ; lu par `sceneLightSources`
+   *  (`noyau/visionState.ts`). VDM 04 l.161 */
+  amplifieLesLumieres: nommerChamps(z.strictObject({ op: z.literal('amplifieLesLumieres'), rayonM: z.number().positive(), plusM: z.number().positive() }), { op: { label: "opération" }, rayonM: { label: 'autour de lui (m)' }, plusM: { label: 'rayon ajouté (m)' } }),
   /** Le lien du porteur avec ses bêtes liées tient à `metres` : leurs auras à leur maître l'atteignent jusque-là, sauf leur Assistance ;
    *  lu par `projeterLesAuras` (`noyau/monde/auras.ts`). HEPG 47 l.127 */
   porteeDuLien: nommerChamps(z.strictObject({ op: z.literal('porteeDuLien'), metres: formuleSansTirageSchema }), { op: { label: "opération" }, metres: { label: 'distance (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),

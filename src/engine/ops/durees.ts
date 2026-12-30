@@ -85,7 +85,7 @@ const porterLeSortDuTest = (o: OpDuSortDuTest, { target, ctx, sujets, appliquer 
   appliquer(passif, duree);
 };
 
-type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien'>;
+type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'amplifieLesLumieres' | 'defenseParCaracteristique' | 'porteeDuLien'>;
 const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets, source, appliquer, uidsRetenus }: ApplicationDOps) => {
   const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : o.op === 'inapercu' ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : durationFromCtx(ctx);
   const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'inapercu' ? sansDuree(o) : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
@@ -254,6 +254,8 @@ export const OPS_DE_LA_DUREE = {
   traverserLesObstacles: porterLePassifDuContexte,
   tempsSuspendu: porterLePassifDuContexte,
   porteeDeVoix: porterLePassifDuContexte,
+  amplifieLesLumieres: porterLePassifDuContexte,
+  defenseParCaracteristique: porterLePassifDuContexte,
   porteeDuLien: porterLePassifDuContexte,
   tantQue: (o, { target, ctx, source, appliquer }) => {
     const duree = durationFromCtx(ctx);

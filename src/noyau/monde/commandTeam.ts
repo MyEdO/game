@@ -51,11 +51,11 @@ export function voiceCommandRangeM(): number {
 }
 
 /** La voix de `a` parvient-elle à `b` : à portée, que l'op `porteeDeVoix` multiplie, et qu'aucune aura n'étouffe (`sonParvient`), sauf
- *  sous cette op ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). HEPG 37 l.115 */
+ *  sous cette op dès 1 ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). HEPG 37 l.115 ; VDM 07 l.148 */
 export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
   if (!a.pos || !b.pos) return false;
-  const portees = opsDuPorteur(a, 'porteeDeVoix', catalogueDuProcessus());
-  return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...portees.map((o) => o.facteur)) && (portees.length > 0 || sonParvient(a, b));
+  const facteurs = opsDuPorteur(a, 'porteeDeVoix', catalogueDuProcessus()).map((o) => o.facteur);
+  return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...facteurs) * Math.min(1, ...facteurs) && (facteurs.some((f) => f >= 1) || sonParvient(a, b));
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la

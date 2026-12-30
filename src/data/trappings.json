@@ -21078,7 +21078,8 @@
         "tone": {
           "id": "lanterne"
         },
-        "dirigee": true
+        "dirigee": true,
+        "abritee": true
       }
     ],
     "descRef": {
@@ -21148,7 +21149,8 @@
         "radiusM": 20,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "abritee": true
       }
     ],
     "descRef": {

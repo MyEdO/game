@@ -263,8 +263,8 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
 const flammeEteinte = (it: { etat?: ItemInstance['etat'] }, cat: Catalogue): boolean => !!entreeDe('etatsDObjet', it.etat?.id, cat)?.sansFlamme;
 
 /** Les flammes nues de `c` qui portent à `max` mètres au plus (op `light`, `feu`) : les objets qu'il tient ou porte, allumés, et ses effets. ISS 12 l.10-28 */
-export const flammesNuesDe = (c: Combatant, cat: Catalogue, max = Infinity): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
-  objets: (c.items ?? []).filter((it) => isHeld(c, it) && !flammeEteinte(it, cat) && passifsDeLaFiche(it).some((op) => op.op === 'light' && op.feu && op.radiusM <= max)),
+export const flammesNuesDe = (c: Combatant, cat: Catalogue, max = Infinity, abritees = false): { objets: ItemInstance[]; effets: ActiveEffect[] } => ({
+  objets: (c.items ?? []).filter((it) => isHeld(c, it) && !flammeEteinte(it, cat) && passifsDeLaFiche(it).some((op) => op.op === 'light' && (op.feu || (abritees && op.abritee)) && op.radiusM <= max)),
   effets: (c.activeEffects ?? []).filter((e) => e.light?.feu && e.light.radiusM <= max),
 });
 

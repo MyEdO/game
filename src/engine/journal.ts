@@ -44,6 +44,7 @@ import type { Distance, TravelMode } from './travel';
 import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
+import type { NatureDEntree } from '../data/schemas/grammaire/mecanique/declencheurs';
 import type { EtatPoseAuLieu, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
@@ -976,6 +977,8 @@ export type RaisonDuRefus =
   /** Un geste que retient un Test de Conscience raté, `jusqua` sa fin, ou, sans terme, le culte de qui le ferait.
    *  LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 */
   | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua?: 'tour' | 'jour' }
+  /** Un Test raté le retient dehors jusqu'au lendemain. VDM 10 l.142 */
+  | { motif: 'nEntrePas'; qui: NomDeDonnee; entree: NatureDEntree }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee'
       | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'

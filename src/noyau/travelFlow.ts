@@ -18,6 +18,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import { franchirLEntree, refusDEntrer } from './entree';
 import { pasDeLaReserve, reserveEpuisee } from './clockHooks';
 import { checkPartyWiped } from './partyWipe';
 import { tempsSubiPar } from './meteoDuLieu';
@@ -717,6 +718,10 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
   return { from, route, to };
 }
 
+/** Le trajet se fait-il par les eaux, sur un bateau : en mer, ou en `mode` dont la première voie est un fleuve ? VDM 10 l.142 */
+const parLesEaux = (route: MapRoute, mode: TravelMode, cat: Catalogue): boolean =>
+  routeEnMer(route, cat) || (mode !== 'pied' && mode !== 'monture' && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'fleuve');
+
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête
  *  par `partirEnVoyage` et par le bouton de départ de la carte du monde (#3059). La nuit (`departureGated`)
  *  et la route du jour faite (`routeDuJourFaite`) DIFFÈRENT le départ, ils ne le refusent pas. */
@@ -735,7 +740,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (ferme !== null) return ferme;
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
-  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
+  const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts) ?? (parLesEaux(route, mode, catalogueDu(s)) ? refusDEntrer(s, 'eaux') : null);
   if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
   if (s.blocus[from.id]) return { motif: 'portBloque' };
@@ -778,6 +783,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     differerALAube(get, set, { mode, cause: 'budget' });
     return;
   }
+  if (parLesEaux(route, mode, catalogue) && !franchirLEntree(get, set, 'eaux', { verbe: 'partirEnVoyage', args: [routeId, mode, { ...opts }] })) return;
   laisserLesSedentaires(get, set, 'groupe');
 
   // Route MARITIME (MDG 13-15) : se voyage sur le NAVIRE DE CAMPAGNE — mode 'mer', distance en

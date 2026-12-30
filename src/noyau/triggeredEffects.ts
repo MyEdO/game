@@ -82,6 +82,7 @@ import {
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { faitsDuLieu } from './faitsDuLieu';
+import type { NatureDEntree } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
 import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
@@ -684,6 +685,8 @@ export interface TriggerCtx {
   conditionName?: string;
   /** Le sort que le porteur vient de dissiper (`onSortDissipe`) : alimente `OpsCtx.sortDissipe`. DPG 34 l.225 */
   sortDissipe?: string;
+  /** La nature du lieu où le porteur va entrer (`onAvantDEntrer`). VDM 11 l.147 */
+  entree?: NatureDEntree;
   /** Le Trait Psychologique qui vient d'emporter le porteur (`onEtatPsychologique`) — filtre les effets par `psych`. */
   etatPsychologique?: string;
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
@@ -849,6 +852,7 @@ export function ciblesDeLEffet(
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   if (eff.characteristic && (!ctx.test || effectiveSkillCharKey(actor, ctx.test.teste, undefined, get().catalogue) !== eff.characteristic)) return aucune;
   if (eff.enDefense && !ctx.test?.enDefense && ctx.test?.contexte !== 'dissipation') return aucune;
+  if (eff.retient || (eff.entree && eff.entree !== ctx.entree)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;

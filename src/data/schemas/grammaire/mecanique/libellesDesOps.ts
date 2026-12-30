@@ -39,6 +39,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
   sansVoix: 'Privé de voix',
   sonEtouffe: 'Sons étouffés (aura)',
+  amplifieLesLumieres: 'Lumières plus vives',
+  defenseParCaracteristique: 'Défense par une Caractéristique',
   porteeDeVoix: 'Voix qui porte plus loin',
   porteeDuLien: 'Lien avec le familier à longue portée',
   etatRetenu: 'État impossible à retirer',

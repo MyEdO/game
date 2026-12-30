@@ -234,6 +234,7 @@ export const jets = {
   'fenetre.agonie': 'Agonie',
   'fenetre.approche': 'Affronter sa Peur',
   'fenetre.protection': 'Bénédiction de Protection',
+  'fenetre.avantDEntrer': 'Avant d’entrer',
   'fenetre.conscience': 'Bénédiction de Conscience',
   'fenetre.infraction': 'Un commandement en jeu',
   'offre.test': 'Test {sujet} {difficulte}. Réussi : {ok}. Raté : {ko}.',

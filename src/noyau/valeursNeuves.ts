@@ -317,6 +317,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
+    case 'defenseParCaracteristique': return { op: 'defenseParCaracteristique', characteristic: 'force-mentale', contre: [{ id: '' }] };
+    case 'amplifieLesLumieres': return { op: 'amplifieLesLumieres', rayonM: 10, plusM: 2 };
     case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
     case 'porteeDuLien': return { op: 'porteeDuLien', metres: 10 };
     case 'sansVoix': return { op: 'sansVoix' };

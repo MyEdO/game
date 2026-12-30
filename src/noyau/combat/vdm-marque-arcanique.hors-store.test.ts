@@ -13,7 +13,7 @@ import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { skillDRBonus, talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
 import { bonus } from '../../engine/characteristics';
-import { drPassifs, hasCondition, lignesDuTesteur, pionsRetirables, poserLEtat } from '../../engine/conditions';
+import { drPassifs, hasCondition, lignesDuTesteur, pionsRetirables, poserLEtat, stacks } from '../../engine/conditions';
 import { degatsReduits, type SourceDeDegats } from '../../engine/mitigation';
 import { miscastRowSource } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
@@ -31,6 +31,16 @@ import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { ficheDuPorteur } from '../ficheDuPorteur';
 import { jouerDesOps } from '../effets/ops';
 import { offresDesGestesOfferts } from './gestes/offerts';
+import { sceneLightSources } from '../visionState';
+import { sceneMetresPerTile } from '../../geometry/grid';
+import { withinVoice } from '../monde/commandTeam';
+import { emptyScene, type Scene } from '../monde/scene';
+import type { Pt } from '../monde/path';
+import { poserLeGroupe } from '../marcheDuGroupe';
+import { emitCombatEvent } from '../combatEvents';
+import { fenetreDeDefense } from '../fenetreDeDefense';
+import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 
@@ -328,6 +338,176 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     };
     expect(relance('savoir')).toEqual([0, true, 1]);
     expect(relance('athletisme').slice(0, 2)).toEqual([0, false]);
+  });
+
+  it('Astronome, Pyromane : chaque nuit sans ciel, chaque jour sans feu durcit d’un cran, une heure de contemplation d’affilée rend le Test normal (VDM 07 l.154 ; VDM 10 l.143)', () => {
+    const suivre = (marque: (H: Combatant) => void, voir: (vu: boolean) => void) => {
+      const H = setup();
+      marque(H);
+      banc.setState({ battle: null, party: [live(H.id)], pendingCascade: null, gameTime: 400 * 1440 + 22 * 60 });
+      const passer = (heures: number) => { banc.actions.avancerLHorloge(heures * 60); draineCascade(banc.getState); };
+      const malus = (characteristic: 'intelligence' | 'agilite' = 'intelligence', difficulte: Parameters<typeof lignesDuTesteur>[2] = 'intermediaire') =>
+        lignesDuTesteur(banc.getState().party[0], { characteristic }, difficulte, banc.getState().catalogue).mods.reduce((n, l) => n + l.value, 0);
+      voir(false);
+      const suite = Array.from({ length: 6 }, () => { passer(24); return malus(); });
+      const ailleurs = [malus('agilite'), malus('intelligence', 'tresFacile'), malus('intelligence', 'tresDifficile')];
+      voir(true);
+      passer(1);
+      const avantLHeure = malus();
+      voir(false);
+      passer(1);
+      voir(true);
+      passer(2);
+      return { suite, ailleurs, avantLHeure, rendu: malus() };
+    };
+    const ciel = (vu: boolean) => banc.setState({ scene: { ...banc.getState().scene!, ambiance: vu ? undefined : 'interieur' } });
+    const feu = (vu: boolean) => {
+      const scene = banc.getState().scene!, { x, y } = banc.getState().partyPos;
+      banc.setState({ scene: { ...scene, entities: [...scene.entities.filter((e) => e.id !== 'feu-de-test'), ...(vu ? [{ id: 'feu-de-test', kind: 'prop', decor: { id: 'brasero' }, pos: { x: x + 1, y } } as never] : [])] } });
+    };
+    const attendu = { suite: [0, -10, -20, -30, -30, -30], ailleurs: [0, -80, 0], avantLHeure: -30, rendu: 0 };
+    expect(suivre((H) => marquer(H, 'cieux', 9), ciel)).toEqual(attendu);
+    expect(suivre((H) => marquer(H, 'feu', 6), feu)).toEqual(attendu);
+    // Une rangée fictive, le même manque sur un autre fait de lieu : aucun code.
+    const { catalogue, forgerUnId } = banc.getState();
+    const rangee = catalogue['tables.json'].flatMap((t) => ('entries' in t ? t.entries : [])).find((r) => r.id === 'marque-feu-pyromane')!;
+    const fictive = JSON.parse(JSON.stringify(rangee.ops).replace('{"kind":"regarde","vers":"feu"}', '{"kind":"pleinAir"}')) as never;
+    expect(suivre((H) => { jouerDesOps(banc.getState, banc.setState, live(H.id), fictive, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque fictive', source: { kind: 'rangee', id: 'marque-feu-pyromane' } }); }, ciel)).toEqual(attendu);
+  });
+
+  it('Aura de lumière : les sources à 20 mètres portent 2 mètres plus loin, l’Autoluminescence comprise (VDM 04 l.161-162)', () => {
+    const H = setup();
+    marquer(H, 'lumiere', 3);
+    const { scene } = banc.getState(), metres = sceneMetresPerTile(scene), { pos } = live(H.id);
+    const a = (m: number) => ({ pos: { x: pos!.x + m / metres, y: pos!.y }, radiusTiles: 10 / metres });
+    banc.setState({ battle: { ...banc.getState().battle!, lumieres: [a(20), a(24)] } });
+    const portees = () => {
+      const sources = sceneLightSources(banc.getState());
+      return [...sources.filter((l) => l.srcId === H.id), ...sources.filter((l) => banc.getState().battle!.lumieres!.some((x) => x.pos.x === l.pos.x))].map((l) => Math.round(l.radiusTiles * metres));
+    };
+    expect(portees()).toEqual([2, 10, 10]);
+    marquer(H, 'lumiere', 2);
+    expect(portees()).toEqual([4, 12, 10]);
+  });
+
+  it('Voix murmurée, Voix des morts : ne plus crier borne la voix (VDM 07 l.148 ; VDM 09 l.142)', () => {
+    const entendu = (marque?: ['cieux', 3] | ['mort', 5]) => {
+      const H = setup();
+      if (marque) marquer(H, marque[0], marque[1]);
+      const { scene } = banc.getState(), { pos } = live(H.id);
+      return [10, 20].map((m) => withinVoice(scene, live(H.id), { ...live(H.id), id: 'loin', pos: { ...pos!, x: pos!.x + m / sceneMetresPerTile(scene) } }));
+    };
+    expect([entendu(), entendu(['cieux', 3]), entendu(['mort', 5])]).toEqual([[true, true], [true, false], [true, false]]);
+  });
+
+  it('Cheveux de feu : un sort lancé ou la colère les embrase dix Rounds, d’une flamme nue (VDM 10 l.138)', () => {
+    const feux = (c: Combatant) => (live(c.id).activeEffects ?? []).filter((e) => e.light).map((e) => [e.light!.radiusM, !!e.light!.feu, e.duration]);
+    const embraser = (geste: (H: Combatant) => void) => {
+      const H = setup();
+      marquer(H, 'feu', 1);
+      const avant = feux(H);
+      geste(H);
+      draineCascade(banc.getState);
+      return [avant, feux(H)];
+    };
+    const entrer = (id: string) => (H: Combatant) => {
+      const { catalogue, forgerUnId } = banc.getState();
+      jouerDesOps(banc.getState, banc.setState, live(H.id), [{ op: 'beginPsych', psychType: { id }, ...(id === 'frenesie' ? { active: true } : { target: { id: 'tout' } }) } as never], { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Colère' });
+    };
+    const feu = [[], [[10, true, { scale: 'rounds', left: 10 }]]];
+    expect(['animosite', 'haine', 'frenesie'].map((id) => embraser(entrer(id)))).toEqual([feu, feu, feu]);
+    expect(embraser(entrer('peur'))).toEqual([[], []]);
+    expect(embraser((H) => { emitCombatEvent('onCastResolved', { get: banc.getState, set: banc.setState, battle: banc.getState().battle, self: live(H.id), sink: () => {} }); })).toEqual(feu);
+  });
+
+  it('Claustrophobe : le Test raté au seuil d’un bâtiment, scène ou toit, donne un État Brisé ; ni réussi, ni au-dedans (VDM 11 l.147)', () => {
+    const scene = (id: string, ambiance?: 'interieur') => ({ ...emptyScene('scene-test', 6, 6), id, ...(ambiance ? { ambiance } : {}) });
+    const entrer = (de: number, vers: 'maison' | 'champ') => {
+      const H = setup();
+      marquer(H, 'bete', 2);
+      const porteur = live(H.id);
+      banc.setState({ battle: null, pendingCascade: null, party: [porteur] });
+      banc.getState().chargerLeProjet({ scenes: [scene('pre'), scene('champ'), scene('maison', 'interieur'), scene('cave', 'interieur')], entryId: 'pre', projet: null });
+      const brises = () => stacks(banc.getState().party[0], 'brise', banc.getState().catalogue);
+      banc.getState().quitterLaScene(vers);
+      draineCascade(banc.getState, 20, () => de);
+      const auSeuil = brises();
+      banc.getState().quitterLaScene('cave');
+      const attend = !!banc.getState().pendingCascade;
+      return [auSeuil, attend];
+    };
+    expect(entrer(100, 'maison')).toEqual([1, false]);
+    expect(entrer(1, 'maison')).toEqual([0, false]);
+    expect(entrer(100, 'champ')).toEqual([0, true]);
+    // Dans une scène du dehors, le pas qui passe sous un toit.
+    const H = setup();
+    marquer(H, 'bete', 2);
+    const porteur = live(H.id);
+    const hameau: Scene = { ...scene('hameau'), architecture: [{ id: 'corps', label: 'Corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [{ id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }] };
+    const passer = (de: Pt, vers: Pt) => {
+      banc.setState({ battle: null, pendingCascade: null, party: [porteur] });
+      banc.getState().chargerLeProjet({ scenes: [hameau], entryId: 'hameau', projet: null });
+      banc.setState({ partyPos: de });
+      poserLeGroupe(banc.getState, banc.setState, vers);
+      return banc.getState().pendingCascade?.participants[0]?.actorId;
+    };
+    expect([passer({ x: 1, y: 2 }, { x: 2, y: 2 }), passer({ x: 2, y: 2 }, { x: 3, y: 2 }), passer({ x: 2, y: 2 }, { x: 1, y: 2 })]).toEqual([H.id, undefined, undefined]);
+  });
+
+  it('Regard féroce : la Force Mentale défend contre un loup, pas contre un mutant ; Critique, elle le Brise des Blessures d’un Critique à la tête (VDM 11 l.146)', () => {
+    const REGARD = 'substituee:force-mentale';
+    const defendre = (creature: string, de?: number) => {
+      const H = setup();
+      marquer(H, 'bete', 1);
+      const E = banc.getState().battle!.combatants.find((c) => c.kind !== 'heros')!;
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? { ...c, creatureId: creature, pos: { ...live(H.id).pos!, x: live(H.id).pos!.x + 1 } } : c)) } });
+      expect(ouvrirLaDefense(banc.getState, banc.setState, live(E.id), live(H.id), live(E.id).weapons.find((w) => w.type === 'melee')!, { passe: PASSE })).toBe(true);
+      const options = fenetreDeDefense(banc.getState())!.reaction!.options.map((o) => o.valeur);
+      if (de === undefined) return options.includes(REGARD);
+      reglerLaReaction(banc.getState, REGARD);
+      expect(fenetreDeDefense(banc.getState())).toMatchObject({ test: 'Force Mentale' });
+      seedBattleRng(5);
+      jouerLaDefense(banc.getState, de);
+      draineCascade(banc.getState);
+      return stacks(live(E.id), 'brise', banc.getState().catalogue);
+    };
+    expect([defendre('loup'), defendre('mutant')]).toEqual([true, false]);
+    expect(defendre('loup', 11)).toBeGreaterThan(0);
+    expect(defendre('loup', 12)).toBe(0);
+  });
+
+  it('Lueur vacillante : à la Force Mentale, il éteint la flamme de son choix à 20 mètres, du décor ou d’une lanterne portée (VDM 08 l.147)', () => {
+    const H = setup();
+    marquer(H, 'ombres', 8);
+    const { scene, partyPos } = banc.getState(), pas = Math.round(20 / sceneMetresPerTile(scene));
+    const lanterne = { ...itemFromTrappingById('lanterne', idsDeTest)!, equipped: true };
+    const torche = (id: string, x: number) => ({ id, kind: 'prop', decor: { id: 'torche-plantee' }, pos: { x: partyPos.x + x, y: partyPos.y } } as never);
+    banc.setState({ battle: null, pendingCascade: null, party: [{ ...live(H.id), items: [lanterne] }], scene: { ...scene!, entities: [...scene!.entities, torche('pres', 2), torche('loin', pas + 1)] } });
+    const cibles = () => offresDesGestesOfferts(banc.getState(), H.id).map((o) => o.geste.args[2]);
+    expect(cibles()).toEqual(['pres', H.id]);
+    const eteindre = (cible: string, de: number) => {
+      const offre = offresDesGestesOfferts(banc.getState(), H.id).find((o) => o.geste.args[2] === cible)!;
+      expect(offre.refus).toBeNull();
+      banc.actions.jouerLeGesteOffert(H.id, offre.id, cible);
+      draineCascade(banc.getState, 20, () => de);
+    };
+    eteindre('pres', 100);
+    expect(cibles()).toEqual(['pres', H.id]);
+    eteindre('pres', 1);
+    expect(cibles()).toEqual([H.id]);
+    eteindre(H.id, 1);
+    expect([cibles(), banc.getState().party[0].items![0].equipped]).toEqual([[], false]);
+    // En combat, la lanterne d'un adversaire en vue ; au-delà de 20 mètres, hors d'atteinte.
+    const vue = (metres: number) => {
+      const M = setup();
+      marquer(M, 'ombres', 8);
+      const b = banc.getState().battle!, E = b.combatants.find((c) => c.kind !== 'heros')!, { pos } = live(M.id);
+      const corps = b.combatants.map((c) => (c.id === E.id ? { ...c, items: [{ ...lanterne, equipped: true }], pos: { ...pos!, x: pos!.x + metres / sceneMetresPerTile(banc.getState().scene) } } : c));
+      banc.setState({ battle: { ...b, combatants: corps } });
+      return offresDesGestesOfferts(banc.getState(), M.id).map((o) => o.geste.args[2] === E.id);
+    };
+    expect([vue(4), vue(24)]).toEqual([[true], []]);
   });
 
   it('la fiche nomme chaque Marque et rend son texte, sans mécanique comprise', () => {

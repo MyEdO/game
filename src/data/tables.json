@@ -1945,8 +1945,9 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Aura de lumière :** Vous émettez une énergie rayonnante qui rend les autres sources de lumière plus brillantes. Toutes les sources de lumière à 20 mètres de vous éclairent plus fortement (+2 mètres). D'autres Marques améliorent cet effet."
+            "op": "amplifieLesLumieres",
+            "rayonM": 20,
+            "plusM": 2
           }
         ]
       },
@@ -1970,10 +1971,6 @@
           ]
         },
         "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Autoluminescence :** Vous émettez constamment une lueur qui rend vos mouvements impossibles à dissimuler. Vous diffusez une lumière douce qui vous permet de voir jusqu'à 2 mètres dans le noir. Vous ne pouvez pas arrêter cet effet, mais l'intensité de la lumière baisse considérablement lorsque vous dormez. D'autres Marques l'amplifient de 2 mètres. Ceci ne contredit pas la marque *Vulnérabilité aux ténèbres.*"
-          },
           {
             "op": "light",
             "radiusM": 2,
@@ -3108,8 +3105,13 @@
           {
             "op": "narrative",
             "texte": "**Voix murmurée :** Votre voix devient grêle et légère, et vous ne pouvez plus crier. Dans les environnements bruyants, ceux qui vous écoutent doivent réussir un Test de **Perception (Ouïe) Accessible (+20)** pour vous entendre."
+          },
+          {
+            "op": "porteeDeVoix",
+            "facteur": 0.2
           }
-        ]
+        ],
+        "maison": "VDM 07 l.148 ne chiffre pas la portée d’une voix qui ne crie plus. Valeur maison, révisable : un cinquième de la portée d’un ordre crié, soit 10 mètres par défaut."
       },
       {
         "id": "marque-cieux-inconsistant",
@@ -3285,8 +3287,128 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Astronome :** Vous devenez inquiet lorsque vous ne pouvez plus observer les étoiles. Chaque nuit que vous passez à ne pas pouvoir observer le ciel nocturne pendant au moins une heure, la difficulté par défaut des Tests basés sur la Force Mentale et l'Intelligence augmente d'un cran, devenant au maximum Très Difficile (−30). Lorsque vous pouvez à nouveau scruter les cieux, la difficulté revient alors à son niveau normal."
+            "op": "jauge",
+            "jauge": {
+              "id": "manque"
+            },
+            "score": -1
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 30
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "astreVisible",
+                    "astre": {
+                      "id": "mannslieb"
+                    }
+                  },
+                  "alors": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "jauge": {
+                          "id": "contemplation"
+                        }
+                      },
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "manque"
+                            },
+                            "score": -1
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "contemplation"
+                            },
+                            "delta": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "jauge",
+                          "jauge": {
+                            "id": "contemplation"
+                          },
+                          "score": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 60
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "time",
+                    "window": {
+                      "afterHour": 12,
+                      "beforeHour": 13
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "jauge",
+                          "jauge": {
+                            "id": "manque"
+                          },
+                          "delta": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -3646,10 +3768,43 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Lueur vacillante : La lumière semble être gênée par votre présence. Les bougies vacillent, les lanternes s'atténuent et les feux brûlent plus doucement lorsque vous êtes dans les parages. Si vous réussissez un Test de Force Mentale Complexe (−10), vous pouvez éteindre une petite flamme située à 20 mètres ou moins, par exemple la lanterne d'un milicien."
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "viseUneFlamme": {
+              "rangeM": 20,
+              "max": 20
+            },
+            "flow": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "difficulty": "complexe",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "feuDuDecor",
+                      "geste": "eteindre",
+                      "max": 20,
+                      "portes": true,
+                      "abritees": true
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
           }
-        ]
+        ],
+        "maison": "VDM 08 l.147 ne dit ni ce qu’est une « petite flamme » ni ce que coûte l’essai. Valeur maison, révisable : une flamme dont la lumière porte à 20 mètres au plus, celle d’une lanterne ; l’Action en combat, comme tout geste offert."
       },
       {
         "id": "marque-ombres-fantasmatique",
@@ -3900,8 +4055,8 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Voix des morts : Votre voix mue en un murmure rauque perturbant. Vous avez du mal à parler distinctement à un volume audible et il vous est impossible de crier. Vous subissez −1 DR aux Tests d'Incantation."
+            "op": "porteeDeVoix",
+            "facteur": 0.2
           },
           {
             "op": "testMod",
@@ -3909,7 +4064,8 @@
             "unite": "dr",
             "contexte": "incantation"
           }
-        ]
+        ],
+        "maison": "VDM 09 l.142 ne chiffre pas la portée d’une voix qui ne crie plus. Valeur maison, révisable : un cinquième de la portée d’un ordre crié, soit 10 mètres par défaut."
       },
       {
         "id": "marque-mort-puanteur-de-la-tombe",
@@ -4143,10 +4299,104 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Cheveux de feu : Vos cheveux et vos sourcils prennent une teinte rouge vif et s'enchevêtrent naturellement en forme de flamme. Ils prennent feu lorsque vous lancez un sort ou que vous vous énervez. Ce feu chauffe et éclaire comme n'importe quel autre, mais il ne vous affecte pas."
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onCastResolved",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "light",
+                        "radiusM": 10,
+                        "feu": true,
+                        "tone": {
+                          "id": "flamme"
+                        },
+                        "durationRounds": 10
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onEtatPsychologique",
+                "psychType": "animosite",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "light",
+                        "radiusM": 10,
+                        "feu": true,
+                        "tone": {
+                          "id": "flamme"
+                        },
+                        "durationRounds": 10
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onEtatPsychologique",
+                "psychType": "haine",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "light",
+                        "radiusM": 10,
+                        "feu": true,
+                        "tone": {
+                          "id": "flamme"
+                        },
+                        "durationRounds": 10
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onEtatPsychologique",
+                "psychType": "frenesie",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "light",
+                        "radiusM": 10,
+                        "feu": true,
+                        "tone": {
+                          "id": "flamme"
+                        },
+                        "durationRounds": 10
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 10 l.138 ne chiffre ni la lumière ni la durée du feu, et « s’énerver » n’est pas un état du jeu. Valeur maison, révisable : la lumière d’une torche (10 mètres) pendant 10 Rounds ; on s’énerve en entrant en Animosité, en Haine ou en Frénésie."
       },
       {
         "id": "marque-feu-odeur-d-aqshy",
@@ -4314,10 +4564,36 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Aquaphobe :** Vous devez réussir un Test de **Calme Accessible (+20)** pour traverser une grande étendue d'eau ou poser le pied sur un bateau."
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onAvantDEntrer",
+                "entree": "eaux",
+                "retient": true,
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 10 l.142 ne dit pas quand retenter le Test raté. Valeur maison, révisable : un essai par jour, le lendemain rouvre le départ."
       },
       {
         "id": "marque-feu-pyromane",
@@ -4340,8 +4616,116 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Pyromane :** Vous devenez nerveux quand vous ne pouvez pas passer du temps à regarder une flamme. Chaque jour passé à ne pas pouvoir observer un feu crépitant pendant au moins une heure augmente d'un cran la difficulté par défaut des Tests basés sur la Force Mentale et l'Intelligence, jusqu'à Très Difficile (−30) au maximum. Une fois que vous pourrez à nouveau voir un feu, la difficulté redevient normale."
+            "op": "jauge",
+            "jauge": {
+              "id": "manque"
+            },
+            "score": -1
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 30
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "regarde",
+                    "vers": "feu"
+                  },
+                  "alors": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "jauge": {
+                          "id": "contemplation"
+                        }
+                      },
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "manque"
+                            },
+                            "score": -1
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "jauge",
+                            "jauge": {
+                              "id": "contemplation"
+                            },
+                            "delta": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "jauge",
+                          "jauge": {
+                            "id": "contemplation"
+                          },
+                          "score": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "jours": 1
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "jauge",
+                        "jauge": {
+                          "id": "manque"
+                        },
+                        "delta": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -4520,10 +4904,82 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Regard féroce : Vous pouvez vous servir de votre Force Mentale pour vous défendre contre des attaques de loups, d'ours, de sangliers ou de rats. De plus, si vous obtenez une réussite Critique, effectuez un lancer sur le Tableau des Blessures Critiques à la tête : le nombre de Points de Blessure indique le nombre d'États Brisé que l'animal reçoit."
+            "op": "defenseParCaracteristique",
+            "characteristic": "force-mentale",
+            "contre": [
+              {
+                "id": "loup"
+              },
+              {
+                "id": "loup-funeste"
+              },
+              {
+                "id": "grand-loup"
+              },
+              {
+                "id": "loup-blanc"
+              },
+              {
+                "id": "jeune-loup"
+              },
+              {
+                "id": "loup-adulte"
+              },
+              {
+                "id": "loup-geant"
+              },
+              {
+                "id": "ours"
+              },
+              {
+                "id": "jeune-ours"
+              },
+              {
+                "id": "ours-adulte"
+              },
+              {
+                "id": "vieil-ours-mal-leche"
+              },
+              {
+                "id": "sanglier"
+              },
+              {
+                "id": "jeune-sanglier"
+              },
+              {
+                "id": "sanglier-adulte"
+              },
+              {
+                "id": "sanglier-feroce"
+              },
+              {
+                "id": "grand-sanglier-ombrageux"
+              },
+              {
+                "id": "sanglier-de-guerre"
+              },
+              {
+                "id": "rat-geant"
+              },
+              {
+                "id": "jeune-rat-geant"
+              },
+              {
+                "id": "rat-geant-hcvm"
+              },
+              {
+                "id": "rat-loup"
+              },
+              {
+                "id": "nuee-de-rats"
+              }
+            ],
+            "etat": {
+              "id": "brise"
+            }
           }
-        ]
+        ],
+        "maison": "VDM 11 l.146 dit « loups, ours, sangliers ou rats » sans liste, et lit le nombre de Blessures d’un Critique à la tête dont la rangée 100 (« Mort ») n’en a pas. Valeur maison, révisable : toute créature de ces espèces, les rats géants et les nuées compris, pas les rats-ogres ; la rangée 100 vaut le plus haut nombre de la table."
       },
       {
         "id": "marque-bete-claustrophobe",
@@ -4546,8 +5002,43 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Claustrophobe : Vous devez réussir un Test de Calme Facile (+40) avant d'entrer dans n'importe quel bâtiment ou construction artificielle. Si vous échouez, vous recevez 1 État Brisé."
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onAvantDEntrer",
+                "entree": "batiment",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "facile"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },

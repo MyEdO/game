@@ -205,10 +205,16 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR a décidé l'issue d'un Test (op `issueDeSeance`), le Test clos : ne joue que les effets de l'entité dont vient
    *  l'usage (`jouerLIssueChoisie`). HEPG 17 l.21 */
   onIssueChoisie: 'Après un Test dont il a décidé l’issue',
+  /** Le PORTEUR va entrer dans un lieu de la nature `entree` (`noyau/entree.ts`). VDM 10 l.142 ; VDM 11 l.147 */
+  onAvantDEntrer: 'Avant d’entrer',
   /** Le PORTEUR vient de commettre un délit (op `delit`, `commettre`, `noyau/justiceFlow.ts`). GF p.120 */
   onDelit: 'En commettant un délit',
 });
 
+
+/** La nature d'un lieu où entre un porteur (`onAvantDEntrer`). VDM 10 l.142 ; VDM 11 l.147 */
+export const natureDEntreeSchema = enumNomme({ batiment: 'un bâtiment', eaux: 'un bateau, ou une grande étendue d’eau' });
+export type NatureDEntree = z.output<typeof natureDEntreeSchema>;
 
 /** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
  *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 07 l.86 ; MDG 15 l.173 */

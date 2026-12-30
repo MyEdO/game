@@ -10,6 +10,7 @@ import type { CascadeRoll, CascadeStep, PendingCascade } from './pendings/cascad
 import type { DefenseDue } from './pendings/defense';
 import type { Jeu } from './etat';
 import type { ReglagesDuJet } from './reglagesDuJet';
+import { testeSubstitue } from '../engine/combat';
 import { garanti } from '../lib/garanti';
 import { jeterLeD100 } from './battleRng.testkit';
 
@@ -31,7 +32,7 @@ const dueDeTest = (due: DueDeTest): DefenseDue => ({ defenseEnv: { parade: [], e
 export function etapeDeDefense(due: DueDeTest, def: CascadeRoll | null = null, id = 'defense-jet'): CascadeStep {
   const cible = def?.target ?? 40;
   return {
-    id, kind: 'jetDeDefense', actorId: due.defenderId, rollLabel: 'Défense', difficulty: 'intermediaire', teste: due.mode === 'substituee' ? { skill: garanti(due.competenceSubstituee, due.defenderId, 'Compétence substituée') } : { skill: { id: due.mode === 'parade' ? 'corps-a-corps' : 'esquive' } }, base: cible, target: cible, result: def,
+    id, kind: 'jetDeDefense', actorId: due.defenderId, rollLabel: 'Défense', difficulty: 'intermediaire', teste: due.mode === 'substituee' ? testeSubstitue(garanti(due.competenceSubstituee, due.defenderId, 'Compétence substituée')) : { skill: { id: due.mode === 'parade' ? 'corps-a-corps' : 'esquive' } }, base: cible, target: cible, result: def,
     meta: { defense: dueDeTest(due), jetAuCoup: true, differeLaSuite: true },
   };
 }
