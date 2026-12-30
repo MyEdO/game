@@ -16114,29 +16114,14 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alcool",
-        "label": "Alcool"
-      },
-      {
-        "id": "nourriture",
-        "label": "Nourriture"
-      },
-      {
-        "id": "stupefiants",
-        "label": "Stupéfiants"
-      },
-      {
-        "id": "plaisir",
-        "label": "Plaisir"
-      }
-    ],
+    "specsSource": "vices",
+    "confereTrait": {
+      "id": "vice"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20
-    },
-    "specsOpen": true
+    }
   },
   {
     "id": "sang-neuf",

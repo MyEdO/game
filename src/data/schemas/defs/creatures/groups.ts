@@ -46,6 +46,8 @@ const doc = document(
     /** Ce Groupe est une tribu ou un clan d'un peuple, et non le peuple entier : la victoire sur lui rapporte plus
      *  (`talentDAmbitionSchema`, `victoire`). DPG 21 l.49 */
     tribu: z.literal(true).optional(),
+    /** Ce Groupe est la Cible d'un Vice, source `vices` des Spécialisations. ADE II 02 l.257-269 */
+    vice: z.literal(true).optional(),
     /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`sortAccessible`, `engine/grimoire.ts`).
      *  LRCC 23 l.15, l.37 ; MyEdO/game#5888 */
     pettySpells: refs('spell', { min: 1 }).optional(),
@@ -59,6 +61,7 @@ const doc = document(
     race: { label: 'Race', hint: 'Ce Groupe est une Race' },
     inclut: { label: 'Groupes inclus', hint: 'Le Groupe vise tout membre de l’un de ces Groupes' },
     tribu: { label: 'Tribu ou clan', hint: 'Une partie d’un peuple, et non le peuple entier' },
+    vice: { label: 'Vice', hint: 'Ce Groupe est ce à quoi un Vice s’adonne' },
     pettySpells: { label: 'Magie mineure propre', hint: 'Sorts de Magie mineure que seuls les membres du Groupe apprennent', inverseCodex: { detail: 'Magie mineure propre' } },
     sansRecolte: { label: 'Ne se récolte pas', hint: 'La raison pour laquelle les restes de ses membres ne se vendent pas', texte: { regime: 'technique' } },
   },
@@ -66,10 +69,10 @@ const doc = document(
     codex: { keys: ['groups'] },
     edit: { dataset: 'groups' },
   },
-  // `matchesAll`, `relatif`, `inclut` : marqueurs des sous-listes `DECLARABLE_PAR_UN_PORTEUR`, `CIBLE_D_APPARTENANCE`
+  // `vice` : univers de la source `vices` ; `matchesAll`, `relatif`, `inclut` : marqueurs des sous-listes `DECLARABLE_PAR_UN_PORTEUR`, `CIBLE_D_APPARTENANCE`
   // (`grammaire/sousListes.ts`).
   {
-    espace: { marqueurs: ['matchesAll', 'relatif', 'inclut'] },
+    espace: { marqueurs: ['matchesAll', 'relatif', 'inclut', 'vice'] },
     idDocument: z.string().regex(MOTIF_D_ID_DE_GROUPE, `id de Groupe : minuscules, chiffres et tirets (${MOTIF_D_ID_DE_GROUPE.source}).`),
   },
 );

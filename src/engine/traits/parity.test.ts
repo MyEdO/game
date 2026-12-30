@@ -35,6 +35,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['arme', 'arme dérivée au spawn (weaponsFromTraits)'],
   ['attaque-caudale', 'attaque gratuite (creatureAttacks.ts)'],
   ['cornes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
+  ['pointes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
   ['morsure', 'attaque gratuite (creatureAttacks.ts)'],
   ['souffle', 'attaque de zone (creatureAttacks.ts + combat/vueIA)'],
   ['tentacules', 'attaques gratuites par tentacule, count× à coût 0 (creatureAttacks.ts + aiCreatureFreeAttacks)'],
@@ -89,6 +90,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['amour', 'trait psy ciblé (parsePsychTraits)'],
   ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
   ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['vice', 'trait psy ciblé (parsePsychTraits) + manque quotidien — `effects` AUTHORÉ du trait (onHorloge)'],
   ['longue-barbe', '+10 aux Tests qui évitent ou retirent un État (op `testMod`, contexte `etat`) ; Standing +1, Or 1 au moins, auprès des Nains (op `statusMod`)'],
   ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts

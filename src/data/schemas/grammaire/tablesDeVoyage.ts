@@ -1,32 +1,25 @@
-/**
- * La séquelle d'un Incident de monte. EDOC 07 l.157-174
- *
- * Structure du domaine (`structureDuDomaine`) : la séquelle d'un Incident de monte, que seul `tables.json` compose.
- */
+/** La séquelle d'un Incident de monte. EDOC 07 l.157-174 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { flowSchema } from './mecanique/opsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
-import { structureDuDomaine } from './interne/domaine';
-
-const DE_LA_MONTE = { raison: 'la séquelle d’un Incident de monte, que seul `tables.json` compose', ticket: 4005 } as const;
 
 /** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 07 l.167, l.174 */
-const testDuCavalierSchema = structureDuDomaine(porteurDeTestFixe(nommerChamps(z.strictObject({
+const testDuCavalierSchema = porteurDeTestFixe(nommerChamps(z.strictObject({
   test: testFixeSchema,
   fallM: z.number(),
-}), { test: { label: 'Test' }, fallM: { label: 'hauteur de chute' } }), 'skill', 'difficulty'), DE_LA_MONTE);
+}), { test: { label: 'Test' }, fallM: { label: 'hauteur de chute' } }), 'skill', 'difficulty');
 
 /** Ce que coûte la bête forcée par son maître malgré la séquelle, ou menée chargée : le Flow joué sur elle, au plus une fois
  *  par jour (`price`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 07 l.159, l.167 */
-const siForceeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const siForceeSchema = nommerChamps(z.strictObject({
   price: flowSchema.optional(),
   devient: ref('incidentDeMonte').optional(),
-}), { price: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } }), DE_LA_MONTE);
+}), { price: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } });
 
 /** Séquelle d'un Incident de monte (`MountIncidentEffects`, `src/engine/travelTables.ts`). EDOC 07 l.157-174 */
-export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const sequelleDeMonteSchema = nommerChamps(z.strictObject({
   riderTest: testDuCavalierSchema.optional(),
   /** EDOC 07 l.174 */
   ridingPenalty: z.number().optional(),
@@ -44,4 +37,4 @@ export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObj
   riderTest: { label: 'Test du cavalier' }, ridingPenalty: { label: 'Malus de Chevaucher' }, forcedAllure: { label: 'Allure imposée' },
   preventsMount: { label: 'Monture inutilisable' }, preventsLoad: { label: 'Charge interdite' }, notHealedByCare: { label: 'Sans récupération par soins' },
   halfWalkPace: { label: 'Moitié de la vitesse de marche' }, etapeDePlus: { label: 'Une Étape de plus au trajet' }, siForcee: { label: 'Si la bête est forcée' },
-}), DE_LA_MONTE);
+});

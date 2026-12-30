@@ -11,6 +11,7 @@ export const choixDeCampagne = <C extends { id: string; titre: string }>(titre: 
     const controle = new AbortController();
     installerLaPage('empire', controle.signal);
     const choix = document.createElement('div');
+    choix.className = 'accueil-de-campagne';
     page.append(choix);
     poserLEcran(choix, monterLeGabarit('accueil', {
       'accueil.reprise': [], 'accueil.gestes': [], 'partie.gestes': [],

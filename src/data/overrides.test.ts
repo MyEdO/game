@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { etats, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { OBJECT_DATASET_KEYS, setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
-import { versionDuDataset } from './versionDataset';
+import { bibliothequeAuSeed, versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
 const fakeEtat = { label: 'TEST', desc: 'x', source: { book: 'X', page: 1 } } as never;
@@ -46,6 +46,20 @@ describe('overrides — mutation en place de la façade', () => {
     expect(versionDuDataset('symptoms'), 'aucun index du dataset intact ne se reconstruit').toBe(vIntact);
     expect(intact[0], 'le dataset intact garde ses entrées').toBe(entreeIntacte);
     expect(OBJECT_DATASET_KEYS.map(versionDuDataset), 'un dataset-objet intact non plus').toEqual(vObjets);
+  });
+
+  it('un dataset dont une suite remet les entrées livrées revient au seed ; sous un en-tête écrit, seul `resetData` l’y ramène (#5041)', () => {
+    resetData();
+    const livrees = etats.slice(), corps = datasetArray('criticalsCorps').slice();
+    setDataset('etats', [fakeEtat]);
+    expect(bibliothequeAuSeed()).toBe(false);
+    setDataset('etats', livrees);
+    expect(bibliothequeAuSeed()).toBe(true);
+    setEnTete('criticalsCorps', [{ ancetre: '[criticals-ldb-corps]', champ: 'die', valeur: { n: 1, sides: 6 } }]);
+    setDataset('criticalsCorps', corps);
+    expect(bibliothequeAuSeed()).toBe(false);
+    resetData();
+    expect(bibliothequeAuSeed()).toBe(true);
   });
 });
 

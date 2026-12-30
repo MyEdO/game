@@ -75,7 +75,7 @@ describe('contact et couvert sous le catalogue de la partie', () => {
     expect(distanceDeContact(scene, attaquant, cible, abrite)).toBe(Infinity);
     expect(distanceDeContact(scene, attaquant, cible, libre)).toBe(1);
     expect(distanceDeContact(scene, attaquant, cible, abrite)).toBe(Infinity);
-    expect(couvertDuCoup(scene, { pos: de }, { pos: vers }, abrite)).toBe('moyenne');
+    expect(couvertDuCoup(scene, { pos: de }, { pos: vers }, false, abrite)).toBe('moyenne');
     expect(couvertDuTir(scene, 'none', { pos: de }, { pos: vers }, abrite)).toBe('moyenne');
     expect(couvertDuTir(scene, 'none', { pos: de }, { pos: vers }, libre)).toBe('none');
   });

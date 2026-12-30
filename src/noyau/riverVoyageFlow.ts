@@ -467,7 +467,7 @@ function etapeDeBarre(
   const { catalogue, travelPlan, worldMap } = get();
   const coque = garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente');
   const navPenalty = worldMap?.routes.find((r) => r.id === travelPlan?.routeId)?.navPenalty;
-  const desEaux: ModLine[] = navPenalty ? [{ label: t('fleuve.modificateurDesEaux'), value: navPenalty, famille: 'circonstance' }] : [];
+  const desEaux: ModLine[] = navPenalty ? [{ label: t('fleuve.modificateurDesEaux'), value: navPenalty, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } }] : [];
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
   const deLaCale = surchargeDuBateau(get);

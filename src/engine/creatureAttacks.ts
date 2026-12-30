@@ -31,7 +31,7 @@ type OpDeManoeuvre = NoeudDOpsDeManoeuvre['effet']['ops'][number];
 /** Type d'attaque naturelle (geste + règle distincts). Sert UNIQUEMENT à l'anim/pose/icône. */
 export type AttackKind = ManeuverDef['kind'];
 
-/** Déclenchement RAW : action normale, gratuite (coût en Avantage), ou gratuite à la Charge. */
+/** Ce qui ouvre l'attaque : l'Action, son coût en Avantage, ou une Charge (`chargeOuvre`). */
 export type AttackTrigger = ManeuverDef['activation'];
 
 /** L'état que la COMPOSITION d'une manœuvre pose sur son entrée de catalogue : les valeurs des trous de son
@@ -53,6 +53,11 @@ export interface EtatDeComposition {
 
 /** Une manœuvre telle que la joue le résolveur : son entrée de catalogue, et l'état de sa composition. */
 export type ManoeuvreComposee = ManeuverDef & EtatDeComposition;
+
+/** Le déclenchement `trigger` d'une attaque est-il une Charge, et celle que `c` a faite ce tour l'ouvre-t-elle ? `null` pour un
+ *  déclenchement qui n'en dépend pas. LDB 85 l.83 ; CRB 115 l.130 ; EDOC 12 l.121 */
+export const chargeOuvre = (c: Pick<Combatant, 'chargedThisTurn' | 'chargeAvecAvantage'>, trigger: AttackTrigger): boolean | null =>
+  (trigger === 'charge' ? !!c.chargedThisTurn : trigger === 'chargeAvecAvantage' ? !!c.chargeAvecAvantage : null);
 
 export interface CreatureAttack {
   /** Clé de l'attaque parmi celles du porteur (`clesDesAttaques`) : l'id de sa manœuvre, distingué par le

@@ -518,8 +518,9 @@ export interface Espace {
   solSous(p: Point, h: number): number | null;
   /** Un plancher, une paroi pleine ou une porte fermée sépare-t-il deux corps posés ? */
   separe(a: PiedPose, b: PiedPose): boolean;
-  /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris. LDB 13 l.114 */
-  regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[] }): VueDUnPoint;
+  /** Ce qui cache à l'œil `oeil`, à la cote `h`, la silhouette `cible` : fumées et corps compris ; `sansStructure`, le bâti
+   *  arrête sans couvrir. LDB 13 l.114 ; AA 10 l.23 */
+  regard(oeil: PiedPose, cible: PiedPose & Pick<Silhouette, 'cotes' | 'rayonM'>, sur?: { corps?: readonly CorpsEnPlace[]; voiles?: readonly Voile[]; sansStructure?: boolean }): VueDUnPoint;
   /** Les portes qu'un corps posé touche à `porteeM` mètres au plus. */
   portesAPortee(p: PiedPose, porteeM: number): PorteDuBati[];
   /** Aucun des `corps` n'est-il sur la course de la porte ? */
@@ -553,9 +554,9 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
     bati, coteDe, bornes: { x0: p.x, y0: p.y, x1: q.x, y1: q.y }, pointA: (c, h) => pointAu({ ...enReleve(c), h }), solSous: (c, h) => socle.solSous(enReleve(c), h),
     pieceA(c) { const h = coteDe(c); return h === null ? undefined : socle.pieceA(enReleve(c), h); },
     separe: (a, b) => separe(pied(a), pied(b), (id) => portesOuvertes.has(id)),
-    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [] } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
+    regard: (oeil, { cotes, rayonM, ...cible }, { corps = [], voiles = [], sansStructure } = {}) => socle.regard()(pied(oeil), { ...enReleve(cible), cotes, rayonM }, (id) => portesOuvertes.has(id), {
       corps: corps.map((c) => ({ ...enReleve(c.p), h: piedDe(c.p), rayonM: c.rayonM })),
-      voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })),
+      voiles: voiles.map((v) => ({ ...v, cordes: (a, b) => v.cordes(enScene(a), enScene(b)) })), sansStructure,
     }),
     portesAPortee(c, porteeM) {
       const de = pied({ ...c, h: piedDe(c) });
