@@ -26,8 +26,8 @@ let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
 beforeEach(() => { banc = ouvrirLeBanc({ etat: { party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) } }); });
 
-/** La voiture attelée (EDO 01 l.251), le groupe attend Hultz et part (EDO 01 l.303). */
-const attendreEtPartir = (): void => { for (const id of ['attendre', 'partir']) banc.getState().fenetreChoisir('dialogue', 'reponse', id); };
+/** La voiture attelée (EDO 01 l.251), le groupe attend Hultz et part (EDO 01 l.303), l'entretien d'une nuit sans sommeil lu. */
+const attendreEtPartir = (): void => { for (const id of ['attendre', 'partir']) banc.getState().fenetreChoisir('dialogue', 'reponse', id); draineCascade(banc.getState); };
 const atteler = (): void => banc.setState((s) => ({ dialogue: null, flags: { ...s.flags, 'edo-ch1-attele': true } }));
 /** Désigne le sosie (EDO 02 l.91) puis ferme chaque document remis (EDO 02 l.93-95), comme le joueur : la suite du
  *  geste se joue après. */

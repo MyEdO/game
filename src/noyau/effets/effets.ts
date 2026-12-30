@@ -468,12 +468,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : groupe;
         // LDB 09 l.30 ; CRB 020 l.17
         if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
-        return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur), after, after);
+        return ouvrir(() => (node.test.opposed ? ouvrirLeTestOppose(get, set, node, label, cc, capables, porteur) : ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur)), after, after);
       }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. Le `when` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
-      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, porteur), after, after);
+      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
       const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
       const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
       const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
