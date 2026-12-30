@@ -156,6 +156,22 @@ describe('La ligne de force coupée (VDM 02 l.426)', () => {
     expect(a('est')).toEqual([LIGNE, 'pierre-gardienne-amplification', 'reserve-de-dhar']);
   });
 
+  it.each([[CREER], [GRAVER]])('%s : une pierre d’Atténuation dressée à la jonction avant l’année l’élimine, et la réserve ne naît pas (VDM 14 l.167, l.210, l.260)', (rituel) => {
+    const { b, a } = surLaLigne();
+    expect(a('est')).toContain('jonction-saturee');
+    accomplir(b, rituel!, { propriete: 'attenuation' });
+    expect(phenomenes(b)).not.toContain('jonction-saturee');
+    b.setState({ gameTime: b.getState().gameTime + 400 * MINUTES_PER_DAY });
+    expect(phenomenes(b)).toEqual([LIGNE, 'pierre-gardienne-amplification', 'pierre-gardienne-attenuation']);
+  });
+
+  it('la pierre corrompue regravée avant l’échéance ne devient pas une réserve de Dhar (VDM 14 l.223, l.231)', () => {
+    const { b } = surLaLigne();
+    accomplir(b, GRAVER, { propriete: 'attraction' });
+    b.setState({ gameTime: b.getState().gameTime + 7 * MINUTES_PER_DAY });
+    expect(phenomenes(b)).toEqual([ATTRACTION]);
+  });
+
   it('l’Atténuation empêche la jonction de se saturer (VDM 14 l.167)', () => {
     expect(surLaLigne([LIGNE, 'pierre-gardienne-attenuation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-attenuation']);
   });

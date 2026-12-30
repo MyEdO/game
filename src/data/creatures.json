@@ -119811,6 +119811,11 @@
         "note": "LSS 55 l.5"
       }
     },
+    "proies": [
+      "nain",
+      "humain",
+      "skaven"
+    ],
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },

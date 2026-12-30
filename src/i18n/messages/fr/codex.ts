@@ -1664,6 +1664,7 @@ export const codex = {
   'codex.op.restriction.ambition': 'choisir une Ambition ({noms})',
   'codex.op.tourImpose.attaquer.adversaires': 'doit foncer sur l’adversaire le plus proche en vue et l’attaquer',
   'codex.op.tourImpose.attaquer.tous': 'doit foncer sur la créature la plus proche en vue, alliée comprise, et l’attaquer',
+  'codex.op.tourImpose.attaquer.cibles': 'doit foncer sur la plus proche en vue des créatures que sa fiche préfère, sinon sur la créature la plus proche, alliée comprise, et l’attaquer',
   'codex.op.tourImpose.attaquer.toujours': 'doit foncer sur l’adversaire le plus proche en vue et l’attaquer, puis, quand il n’en reste plus, sur l’être conscient le plus proche, quel qu’il soit',
   'codex.op.tourImpose.attaquer.allies': 'doit foncer sur l’allié le plus proche en vue et l’attaquer',
   'codex.op.tourImpose.attaquer.designee': 'doit foncer sur l’adversaire que désigne son invocateur et l’attaquer',

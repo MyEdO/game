@@ -10,6 +10,7 @@ import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import type { Combatant } from '../engine/types';
 import {
   SEMAINE,
@@ -292,8 +293,8 @@ describe('ce qu’un joueur décide d’un captif', () => {
     });
   });
 
-  it.each([['mineur', 'd’une correction qui le tue', 10, 100, 0], ['odieux', 'au bûcher, sa peine purgée', 3, 97, 61]] as const)('livré pour un délit %s, il finit %s : mort, nul ne le dit relâché (DSLF 085)', (gravite, _, d10, d100, jours) => {
-    const o = seigneurDeA(GUILDE, { veilleurs: 2 });
+  it.each([['mineur', 'd’une correction qui le tue', 10, 100, 0], ['odieux', 'au bûcher, sa peine purgée', 3, 97, 8]] as const)('livré pour un délit %s, il finit %s : mort, nul ne le dit relâché (DSLF 085)', (gravite, _, d10, d100, tours) => {
+    const o = seigneurDeA(GUILDE, { veilleurs: 2, party: [nourri(heros('meneur', 40, []))] });
     const ligue = poserSous(o, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
     const p = rouverteAuLieu(o, (s) => {
       const avec = pris(s, ligue, 'l', A, { gardien: groupeDe(o) });
@@ -307,7 +308,8 @@ describe('ce qu’un joueur décide d’un captif', () => {
         tour(p, groupeDe(p));
       });
       expect(vivant(), 'le condamné attend son exécution').toBe(gravite === 'odieux');
-      for (let i = 0; i < jours; i++) { etat(p).avancerLHorloge(24 * 60); draineCascade(() => etat(p)); }
+      for (let i = 0; i < tours; i++) tour(p, groupeDe(p));
+      expect(etat(p).partyWiped, 'prémisse : le groupe tient jusque-là').toBeFalsy();
       expect([vivant(), captifs(p), etat(p).detenus.some((d) => d.heros.id === 'l'), sorts(p)]).toEqual([false, [], false, [['livres', 'Héros l']]]);
     });
   });

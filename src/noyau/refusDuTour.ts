@@ -15,7 +15,7 @@ import { echelleDe } from '../geometry/grid';
 import { detourneDe } from '../engine/engagement';
 import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
 import { isInanimate } from '../engine/structures';
-import { isFrenzied } from '../engine/psychology';
+import { estSaProie, isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
 import { casterTalents } from '../engine/grimoire';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -84,10 +84,10 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
   return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
 }
 
-/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
+/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, sous `proiesDAbord` l'une de ses proies s'il en voit (`estSaProie`), à distance égale celle que son dieu ne
  *  protège pas (`enfreint`), puis la plus blessée,
  *  parmi ses adversaires, ses alliés, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 ; CRB 074 l.91 */
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 ; CRB 074 l.91 ; LSS 55 l.45 */
 export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
@@ -95,7 +95,8 @@ export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'b
   const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
     && (imposee.parmi === 'designee' ? e.id === imposee.designee : imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : imposee.parmi === 'allies' ? !isInanimate(e) && !couple.includes(e) && campOf(e) === campOf(c) : campOf(e) !== campOf(c)), cat)];
   const protegee = (e: Combatant): number => Number(enfreint(c, [agressionDe(e)], gameTime, cat));
-  return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
+  const autre = (e: Combatant): number => Number(!!imposee.proiesDAbord && !estSaProie(c, e, cat));
+  return enVue.sort((a, b) => autre(a) - autre(b) || distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
 
 /** Le refus de tout autre geste que l'attaque de `cible` (`cibleImposee`) : il nomme l'effet qui l'impose, ou dit la Frénésie

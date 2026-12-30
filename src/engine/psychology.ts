@@ -414,6 +414,10 @@ export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combat
   return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && (tous || cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat))));
 }
 
+/** `c` est-il d'un Groupe que la créature `porteur` attaque de préférence (`CreatureData.proies`) ? LSS 55 l.45 */
+export const estSaProie = (porteur: Combatant, c: Combatant, cat: Catalogue): boolean =>
+  !!entreeDe('creatures', porteur.creatureId, cat)?.proies?.some((id) => vise(ciblePsy.groupe(id), sourceCombattant(c), 'appartenance', porteur, cat));
+
 /** Ceux de `combattants` que `porteur` attaque sans trêve (op `tourImpose`, `acharne`), ses adversaires tombés : les êtres conscients,
  *  alliés compris. VDM 12 l.891 */
 export function ciblesDeLAcharne(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
