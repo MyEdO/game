@@ -228,21 +228,16 @@ export interface PorteurLocalise {
 // depuis les objets réels (héros/monture/véhicule/navire) vit dans la couture d'état `noyau/carriers.ts`,
 // qui assemble ces structures via les constructeurs ci-dessous.
 
-/** Nature physique d'un porteur → table de surcharge RAW (jambes = LDB 61 l.35-40 ; coque = MDG 12). Portée
- *  par la structure pour que la couche de risque (lot D) DISPATCHE sans flag ad hoc — décision 4. */
-export type CarrierHull = 'jambes' | 'coque';
-
 /** Un PORTEUR DE CHARGE générique. `capacity`/`discreteEnc` sont des Enc déjà RÉSOLUS par la couture d'état
  *  (héros : `maxEncumbrance`/`totalEncumbrance` ; bête : `encPortee` ; véhicule : `chargement` ; navire :
  *  `ship.capacity`). L'Enc occupé se DÉRIVE (`carrierUsedEnc`) — jamais un 2ᵉ compteur à maintenir. */
 export interface CargoCarrier extends PorteurLocalise {
   label: SansMarqueNonAffichable;
-  hull: CarrierHull;
   /** Capacité en Points d'Enc (source de la donnée du maillon). `Infinity` = non plafonné (convoi abstrait
    *  sans véhicule matérialisé : « information, pas plafond », landMarketFlow). */
   capacity: number;
   /** Enc déjà occupé HORS vrac, résolu par la couture d'état : héros, ses objets discrets (`totalEncumbrance`) ; navire de
-   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 12 l.21-37) ; autres porteurs, 0. */
+   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 12 l.21-37) ; bateau à soi, ce que ses gens et ses biens y prennent (`chargeHorsVrac`) ; autres porteurs, 0. */
   discreteEnc: number;
   /** Cargaison en VRAC (cale/convoi/bât) — canal `CargoLot`. Vide, pas absent, pour l'uniformité. */
   cargo: CargoLot[];

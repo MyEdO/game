@@ -7220,6 +7220,13 @@
          }
         },
         {
+         "id": "r4",
+         "label": "« Il est à vendre, ce bateau ? »",
+         "next": {
+          "id": "vendre"
+         }
+        },
+        {
          "id": "r3",
          "label": "S’éloigner."
         }
@@ -7227,7 +7234,7 @@
       },
       {
        "id": "ports",
-       "desc": "« Port Reaver, à un peu moins de cinq jours de mer. C’est un port de pirates : on y paie les armes plus cher qu’ici. Trois jours plus loin, il y a Swamp Town, un village dans un marais. Eux, ils manquent de grain. »",
+       "desc": "« Port Reaver, à un peu moins de cinq jours de mer. C’est un port de pirates : ils ont toujours besoin d’armes. Trois jours plus loin, il y a Swamp Town, un village dans un marais. Eux, ils manquent de grain. »",
        "choix": [
         {
          "id": "r1",
@@ -7292,6 +7299,54 @@
           "kind": "flag",
           "expr": "ports_du_sud_connus"
          }
+        }
+       ]
+      },
+      {
+       "id": "vendre",
+       "desc": "« Le mien, non. Mais mon frère ne navigue plus. Son knarr est au bout du quai. Soixante couronnes, et il est à vous. Il faut être deux pour le mener. »",
+       "relu": "« Le knarr de mon frère est toujours là. Soixante couronnes. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je le prends. »",
+         "price": {
+          "montant": {
+           "brass": 14400
+          },
+          "payeur": "groupe"
+         },
+         "note": "Deux personnes au moins ; porte 150 d’Encombrement ; plus de passage à payer",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "givePossession",
+           "nature": "navire",
+           "ref": {
+            "id": "knarr",
+            "type": "vehicle"
+           },
+           "auLieu": true
+          }
+         },
+         "next": {
+          "id": "vendu"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "« Pas aujourd’hui. »"
+        }
+       ]
+      },
+      {
+       "id": "vendu",
+       "desc": "« Il est à vous. Vous pouvez le charger ici, au quai : on y achète et on y vend à la caisse. Et le jour du départ, montez dans le vôtre, pas dans le mien. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Merci. »",
+         "note": "Une cargaison s’achète et se vend au port, sur le quai ; au moment de partir, choisissez votre bateau"
         }
        ]
       }
@@ -118366,10 +118421,6 @@
      "pos": {
       "x": 7,
       "y": 13
-     },
-     "label": "Le port",
-     "etablissement": {
-      "id": "port"
      }
     },
     {
@@ -119241,7 +119292,7 @@
       },
       {
        "id": "vend",
-       "desc": "« Des armes, et des pièces de navire. On use les deux très vite. Apportez-m’en, la halle vous les prendra plus cher qu’ailleurs. En échange, on a du bois, et parfois de l’or des temples. »",
+       "desc": "« Des armes, et des pièces de navire. On use les deux très vite. Apportez-m’en : ça se vend mieux ici qu’à Swamp Town. En échange, on a du bois, et parfois de l’or des temples. »",
        "choix": [
         {
          "id": "r1",
@@ -119375,7 +119426,7 @@
      "nodes": [
       {
        "id": "accueil",
-       "desc": "« Sabine. J’achète et je vends à la caisse, pas à la pièce. Il vous faut un chariot ou une bête pour porter. »",
+       "desc": "« Sabine. J’achète et je vends à la caisse, pas à la pièce. Il vous faut un chariot, une bête ou un bateau pour porter. »",
        "relu": "« Vous avez trouvé de quoi charger ? »",
        "choix": [
         {
@@ -119387,6 +119438,31 @@
            "id": "marche"
           },
           "offre": "entrer"
+         }
+        },
+        {
+         "id": "r4",
+         "label": "« J’ai mon bateau au quai. »",
+         "note": "Acheter et vendre au prix du port, la cargaison à bord",
+         "when": {
+          "kind": "bateau",
+          "possede": true
+         },
+         "offre": {
+          "etablissement": {
+           "id": "port"
+          },
+          "offre": "entrer"
+         }
+        },
+        {
+         "id": "r5",
+         "label": "« Vous vendez des bateaux ? »",
+         "offre": {
+          "etablissement": {
+           "id": "port"
+          },
+          "offre": "acheter"
          }
         },
         {

@@ -1,3 +1,4 @@
+import { possessionNeuve } from '../../engine/possessionGrants';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -60,8 +61,8 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
   if (chef) {
     const { engins = [], vehicules = [] } = get().profilsDeCompagnie[profil];
     const aLui = { ownerId: chef.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
-    for (const trappingId of engins) ajouterLaPossession(get, set, { nature: 'engin', trappingId, ...aLui });
-    for (const vehicleId of vehicules) ajouterLaPossession(get, set, { nature: 'vehicule', vehicleId, ...aLui });
+    for (const engin of engins) ajouterLaPossession(get, set, possessionNeuve({ id: engin, type: 'engin' }, aLui, get().gameTime, get().catalogue));
+    for (const vehicule of vehicules) ajouterLaPossession(get, set, possessionNeuve({ id: vehicule, type: 'vehicle' }, aLui, get().gameTime, get().catalogue));
   }
   logerLaCompagnieASonLieu(get, set, id);
   return id;

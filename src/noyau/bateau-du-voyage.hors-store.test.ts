@@ -1,5 +1,5 @@
 /**
- * LE BATEAU D'UNE COMPAGNIE SUR LA RIVIÈRE (MyEdO/game#6516) : à quai, il s'offre comme un mode de la route, sans prix ; il compte les
+ * LE BATEAU D'UNE COMPAGNIE SUR LA RIVIÈRE (MyEdO/game#6516) ET EN MER (MyEdO/game#8024) : à quai, il s'offre comme un mode de la route, sans prix ; il compte les
  * Étapes à son Mouvement et à sa voile, porte la compagnie, l'attend où elle arrive, prend les Dégâts et les avaries, coule, et se répare
  * en route. Lustria 83 l.15-16, l.96, l.131-158 ; Lustria 86 l.72 ; Lustria 88 l.35.
  *
@@ -26,6 +26,8 @@ import { laisserPartirLeHeros } from './partyFlow';
 import { membreParId } from './compagnies';
 import { appliquerIssueActivite } from './activityIssue';
 import { ouvrirLeBanc } from './banc.testkit';
+import { refusDArmer } from './navireDeCampagne';
+import { millesDeCroisiere } from './voyageEnMer/traversee';
 import { conditionCtxDe } from './bourseFlow';
 import { trajetsDepuis } from './carteEnVue';
 import { departEnVue } from './preparerLeDepart';
@@ -43,7 +45,7 @@ const [CALME, CHOC, AVARIE, DEBRIS, NAUFRAGE] = ['calme-du-fleuve', 'choc-du-fle
 const [AU_CALME, AU_CHOC, A_L_AVARIE, AUX_DEBRIS, SANS_CHARPENTIER, AU_NAUFRAGE] = ['fleuve-calme', 'fleuve-au-choc', 'fleuve-a-l-avarie', 'fleuve-aux-debris', 'fleuve-sans-charpentier', 'fleuve-au-naufrage'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
 const [COQUE, AVARIES] = ['reparer-la-coque-de-fixture', 'reparer-les-avaries-de-fixture'].map((id) => idDeFixtureSousCatalogue('activity', id, undefined, VIDE));
 const REGION = regionDeTest('region-du-fleuve');
-const [CANOT, VOILIER, GALERE] = ['canot-de-fixture', 'voilier-de-fixture', 'galere-de-fixture'];
+const [CANOT, VOILIER, GALERE, NEF] = ['canot-de-fixture', 'voilier-de-fixture', 'galere-de-fixture', 'nef-de-fixture'];
 
 const bateau = (id: string, manoeuvre: number, propulsions: readonly { propulsion: { id: string }; m: number; crew: number; spec?: string }[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: 'fluvial' } }], hull: { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' },
@@ -82,6 +84,7 @@ poserLeBancDeLExpedition({
     bateau(CANOT, 2, [rames(3, 1)]),
     bateau(VOILIER, 0, [{ propulsion: { id: 'voile' }, m: 4, crew: 1, spec: 'esquif' }, rames(3, 1)]),
     bateau(GALERE, 0, [rames(4, 6)]),
+    { ...bateau(NEF, 0, [{ propulsion: { id: 'voile' }, m: 4, crew: 1, spec: 'drakkar' }, rames(6, 5)]), voies: [{ voie: { id: 'maritime' } }] },
   ],
   'tables.json': [table(CALME), table(CHOC, COUP), naufrage, table(AVARIE, { op: 'condition', id: { id: 'gouvernail-brise' }, value: 1 }),
     table(DEBRIS, { op: 'wounds', amount: 5, ignoreTB: false, ignoreAP: true, min: 1 }, 2)],
@@ -107,7 +110,15 @@ const coqueDe = (vehicleId: string, uid: string, extra: Partial<BateauPossede> =
 
 /** Le groupe `g1` au comptoir, ses bateaux `siens` à quai. */
 function aQuai(siens: readonly Possession[], profilDuFleuve = AU_CALME, habitees = false, modes?: readonly string[], regles: object = {}, jeu = JEU): { o: PartieAuGroupe; c: string } {
-  const o = lancer(carteDuFleuve(profilDuFleuve, habitees, modes), jeu, { 'voyage-etapes': true, ...regles });
+  return surLaCarte(carteDuFleuve(profilDuFleuve, habitees, modes), siens, regles, jeu);
+}
+/** Le même quai, la route du comptoir aux ruines faite en mer. */
+function auPort(siens: readonly Possession[]): { o: PartieAuGroupe; c: string } {
+  const carte = carteAuSite({ rangee: RANGEES.profanee }, 1);
+  return surLaCarte({ ...carte, routes: carte.routes.map((r) => ({ ...r, km: 200, voie: { id: 'maritime' as const }, modes: ['mer'] as never })) }, siens);
+}
+function surLaCarte(carte: WorldMap, siens: readonly Possession[], regles: object = {}, jeu = JEU): { o: PartieAuGroupe; c: string } {
+  const o = lancer(carte, jeu, { 'voyage-etapes': true, ...regles });
   o.partie.etat().recruterLeHeros(engage('g1'));
   const avec = rouverte(o, jeu, (data) => ({ ...data, possessions: [...(data.possessions ?? []), ...siens] as never }));
   avec.partie.etat().ouvrirLeLieu();
@@ -444,5 +455,44 @@ describe('un bateau perdu hors de l’eau', () => {
     expect(etat(o).possessions.some((p) => p.uid === 'b' && !p.destroyed && membreParId(etat(o), p.ownerId))).toBe(false);
     expect([etat(o).tourDeCampagne!.ordres[c], trajet(o, c)?.bateau]).toEqual([undefined, undefined]);
     relue(o);
+  });
+});
+
+describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 15 l.76)', () => {
+  it('il s’offre sans prix sur une route de mer, pas un bateau de rivière ; lui ne va pas sur la rivière', () => {
+    expect(modesOfferts(auPort([coqueDe(NEF, 'nef'), coqueDe(CANOT, 'canot')]).o).map((m) => [m.mode.id, m.aSoi, m.prix, m.refus]).filter(([, aSoi]) => aSoi)).toEqual([[NEF, true, null, null]]);
+    expect(modesOfferts(aQuai([coqueDe(NEF, 'nef')]).o).map((m) => m.mode.id)).toEqual(['pied']);
+  });
+
+  it('il vogue jour et nuit au Mouvement que ses bras lui donnent, sans Étape, et attend où il arrive', () => {
+    const { o, c } = auPort([coqueDe(NEF, 'nef')]);
+    expect(partir(o, c, NEF, 'nef')).toBe('appliquee');
+    resoudreLeTour(o);
+    const t = garanti(trajet(o, c), c, 'trajet');
+    const devis = (m: number) => Math.ceil((200 / millesDeCroisiere(m, catalogueDu(etat(o)))) * 24 * 60);
+    expect({ H: t.H, etapes: t.etapes, bateau: t.bateau }).toEqual({ H: 24, etapes: undefined, bateau: 'nef' });
+    expect(Math.abs(t.arrivee - t.depart - devis(4)), 'à la voile, cinq rameurs manquent').toBeLessThanOrEqual(1);
+    expect(lisible(o)).toBe(true);
+    const relue = rouverte(o, JEU, (data) => ({ ...data, tourDeCampagne: { ...data.tourDeCampagne!, trajets: { [c]: { ...t, arrivee: data.gameTime + 1 } } } }) as never);
+    arriver(relue, c);
+    expect(sien(relue, 'nef').location).toEqual({ kind: 'au-lieu', ref: { lieu: RUINES } });
+  });
+
+  it('coulé en mer, la compagnie rebrousse chemin sans lui, et la save se relit', () => {
+    const { o, c } = auPort([coqueDe(NEF, 'nef')]);
+    partir(o, c, NEF, 'nef');
+    resoudreLeTour(o);
+    const parti = garanti(trajet(o, c), c, 'trajet');
+    o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [COUP] } } } as never);
+    expect(sien(o, 'nef').destroyed, 'prémisse : coulé').toBe(true);
+    const t = garanti(trajet(o, c), c, 'retour');
+    expect({ mode: t.mode, bateau: t.bateau, vers: t.vers, depuis: t.depuis }).toEqual({ mode: 'mer', bateau: undefined, vers: parti.depuis, depuis: parti.vers });
+    expect(t.arrivee - t.depart).toBeLessThan(parti.arrivee - parti.depart);
+    expect(lisible(o)).toBe(true);
+  });
+
+  it('sous un tour, il ne s’arme pas en navire de campagne : il part sur l’ordre de sa compagnie', () => {
+    const { o } = auPort([coqueDe(NEF, 'nef')]);
+    expect(refusDArmer(etat(o), 'nef')).toEqual({ motif: 'deplacementParOrdre' });
   });
 });

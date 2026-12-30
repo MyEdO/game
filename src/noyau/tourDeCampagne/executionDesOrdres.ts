@@ -61,7 +61,7 @@ import { ordreDeLIA, contratsRetenus } from './forces';
 import { TENIR } from './reglage';
 import { refusDOrdonner, faitMarcher, marcheTenable, marcheOrdonnee, marcheDuTour } from './ordres';
 import { recruter } from './intendance';
-import { objetsCherches, previsionsDeLIA, fraisDeRoute } from './conduite';
+import { objetsCherches, previsionsDeLIA, cheminDuNegoce } from './conduite';
 import { rejoindreLesHommes } from './compagnies';
 import { rencontreAuxDesDuMonde } from './rencontre';
 
@@ -123,7 +123,7 @@ function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu)
   const { effectif, ordres } = garanti(get().profilsDeCompagnie[pilotage!.profil], id, 'profil de la compagnie');
   if (lieuDeRecrutement(get(), lieu) === undefined) return;
   const siens = () => effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && h.gages?.detacheDe === undefined);
-  const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id)?.enc ?? 0;
+  const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id, true)?.enc ?? 0;
   const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
   const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter(({ poste, valeur }) =>
     membresDebout(s, id).some((h) => valeurAuPoste(h, { poste: { activite: poste }, valeur }, s.catalogue) !== null)).length;
@@ -279,7 +279,7 @@ export function* revelerEtPartir(get: Get, set: Set, ids: readonly IdDeCompagnie
     if (!faitMarcher(ordre)) {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
-      if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), fraisDeRoute(s, compagnie!));
+      if (auLieuDuMotif && motif?.but === 'commercer' && refusDuMarche(get(), id) === null) negocier(get, id, s.worldMap!.places.map((p) => p.id), cheminDuNegoce(s, compagnie!));
       if (auLieuDuMotif && expedition && faitDeLOrdre !== undefined) {
         visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
       }

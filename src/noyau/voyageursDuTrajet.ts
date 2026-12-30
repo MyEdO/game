@@ -20,7 +20,7 @@ import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauD
 import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
-import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
+import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, routeEnMer, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
@@ -153,6 +153,14 @@ export function minuteDeMarche(heures: number, H: number): number {
   return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
 }
 
+/** Le trajet `tr` rebroussé à la minute `m` : ses deux bouts échangés, sans sa piste (`piste`), il garde `depart`, `heures`, `H` et
+ *  `tranchesJugees`, arrive à la minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
+ *  (`minuteDeMarche`), et reste à confronter depuis `m` (`aConfronterDepuis`). Valeur maison du tour, plan § 3.13. PUR. */
+export function rebrousse({ piste: _perdue, ...tr }: TrajetDuTour, m: number): TrajetDuTour {
+  const w = heuresMarchees(m - tr.depart, tr.H);
+  return { ...tr, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m };
+}
+
 /** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, ou sous
  *  un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`). LSS 34 l.7 */
 export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
@@ -180,7 +188,8 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
 }
 
 /** Le bateau `uid` n'est plus à ceux qui comptaient sur lui : la compagnie qu'il portait finit son trajet à pied, le long de la rive, une Étape
- *  de plus ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape est une valeur maison */
+ *  de plus ; en mer, elle rebrousse chemin (`rebrousse`) à bord du premier navire qui passe ; l'ordre de partir sur lui tombe. Lustria 83 l.133 ; l'Étape et le
+ *  retour en mer sont des valeurs maison */
 function perdreLeBateau(get: Get, set: Set, uid: string): void {
   const tour = get().tourDeCampagne;
   if (!tour) return;
@@ -188,7 +197,9 @@ function perdreLeBateau(get: Get, set: Set, uid: string): void {
   const [compagnie, porte] = Object.entries(tour.trajets).find(([, t]) => t?.bateau === uid) ?? [];
   if (compagnie === undefined || !porte) return void set({ tourDeCampagne: { ...tour, ordres } });
   const { bateau: _perdu, ...trajet } = porte;
-  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: { ...trajet, mode: 'pied' } } } });
+  const route = garanti(get().worldMap?.routes.find((r) => r.id === trajet.route), trajet.route, 'route du trajet');
+  const apres: TrajetDuTour = routeEnMer(route, get().catalogue) ? { ...rebrousse(trajet, get().gameTime), mode: route.modes[0] } : { ...trajet, mode: 'pied' };
+  set({ tourDeCampagne: { ...tour, ordres, trajets: { ...tour.trajets, [compagnie]: apres } } });
   if (trajet.etapes !== undefined) changerLesEtapes(set, { compagnie }, 1);
 }
 

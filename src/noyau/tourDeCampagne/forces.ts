@@ -43,10 +43,10 @@ import { seRallie, guetATenir, proieDuGrief } from './croisements';
 import { tenanteDuLieu, aPrendre, aSaPlaceAuLieu, aUnMembreDebout } from './presence';
 import {
   lieuxDesChasses,
-  fraisDeRoute,
+  cheminDuNegoce,
   objetsCherches,
   tenuParUnHostile,
-  modeDeLIA,
+  faconDeLIA,
   lieuxDuGrief,
   conduiteDuQuand,
   BUTS_DU_CAMP,
@@ -165,7 +165,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   explorer: (s, c, lieux, forces) => (s.reglageDuTour?.fouille ? (campDe(s, c) === undefined ? [] : lieux.filter((l) => l !== c.position?.lieu && !forces.compagnies.has(l) && !forces.gardes.has(l) && seFouilleALaBataille(s, l)))
     : lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')))),
   commercer: (s, c, lieux) => {
-    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, fraisDeRoute(s, c)) : [];
+    const negoce = c.position ? lieuxDuNegoce(s, c.id, c.position.lieu, lieux, cheminDuNegoce(s, c)) : [];
     return lieux.filter((l) => negoce.includes(l) || (campDe(s, c) !== l && acheteurDesPrises(s, c.id, l) !== undefined));
   },
   servir: (s, c, lieux) => {
@@ -201,7 +201,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
  *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
+ *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `faconDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
@@ -258,7 +258,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   };
   type Chemins = ReturnType<typeof chemins>;
   const marcher = (pas: MapRoute, vers: IdDeLieu): OrdreDeCampagne => (portee ? { verbe: 'sortir', lieu: vers }
-    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
+    : { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, ...faconDeLIA(s, id, pas, depart, ordres.heuresParJour, aPied), ...(ordres.heuresParJour === undefined ? {} : { heuresParJour: ordres.heuresParJour }) });
   if (c!.sert !== undefined && suit) {
     const ou = monde.tourDeCampagne?.trajets[c!.sert]?.vers.lieu ?? compagnieParId(monde, c!.sert)?.position?.lieu;
     const sien = ou === depart ? monde.tourDeCampagne?.ordres[c!.sert] : undefined;

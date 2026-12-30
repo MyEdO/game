@@ -211,7 +211,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     renommer: p && ({ verbe: 'renommerLaPossession', args: [uid] } satisfies GesteDuNoyau),
     lieuDuBien: !p ? null : emplacement === 'embarquee' ? faire('debarquer', { kind: 'debarquer' })
       : emplacement === 'au-lieu' ? faire('recupererLaPossession', { kind: 'reprendre' }) : faire('remiserLaPossession', { kind: 'laisser' }),
-    commandement: prive ? { action: 'armer' as const, refus: refusDArmer(s, uid), geste: { verbe: 'armerLeNavire', args: [uid] } satisfies GesteDuNoyau }
+    commandement: prive ? s.tourDeCampagne ? null : { action: 'armer' as const, refus: refusDArmer(s, uid), geste: { verbe: 'armerLeNavire', args: [uid] } satisfies GesteDuNoyau }
       : v ? { action: 'desarmer' as const, refus: refusDeDesarmer(s), geste: { verbe: 'desarmerLeNavire', args: [] } satisfies GesteDuNoyau } : null,
     selle: p?.nature !== 'bete' ? null : refusGestePossession(s, uid, { kind: 'descendre' }) === null
       ? faire('quitterLaSelle', { kind: 'descendre' }) : faire('monterLaBete', { kind: 'monter' }),

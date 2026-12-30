@@ -24,7 +24,7 @@ import { placeById, routeEnMer } from '../worldMap';
 import { bandeRendue } from '../partDesCles';
 import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
-import { heuresMarchees, minuteDeMarche } from '../voyageursDuTrajet';
+import { rebrousse } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
@@ -449,9 +449,7 @@ export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompag
 
 /** L'après de la rencontre en chemin `r` à l'issue `issue`, à sa minute `m` (`RencontreDuTour.minute`) : chaque trajet
  *  de ses compagnies reste à confronter depuis `m` (`aConfronterDepuis`) ; chaque trajet du camp vaincu d'une compagnie
- *  à membre vivant perd sa piste (`piste`), garde `depart`, `heures`, `H` et `tranchesJugees`, échange `depuis` et `vers`, et arrive à la
- *  minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
- *  (`minuteDeMarche`). Valeur maison du tour, plan § 3.13. */
+ *  à membre vivant rebrousse chemin (`rebrousse`). Valeur maison du tour, plan § 3.13. */
 export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute; minute: number }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): void {
   const s = get();
   const m = r.minute;
@@ -461,9 +459,7 @@ export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<Rencontr
     const tr = trajets[id];
     if (!tr) return [];
     if (!vaincus.includes(id) || !aUnMembreVivant(s, id)) return [[id, { ...tr, aConfronterDepuis: m }]];
-    const w = heuresMarchees(m - tr.depart, tr.H);
-    const { piste: _perdue, ...retour } = tr;
-    return [[id, { ...retour, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
+    return [[id, rebrousse(tr, m)]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
