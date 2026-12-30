@@ -150,6 +150,14 @@ describe('coutures du héros en combat (#2312)', () => {
     expect(grp(id).fortune).toBe(avant - 1);
   });
 
+  it.each([['entamée', { spell: 'sommeil', dr: 2 }], ['dépensée', undefined]])('une réserve de Focalisation d’avant le combat, %s en combat, sort telle quelle (VDM 02 l.131-139 ; CRB 070 l.59)', (_, focus) => {
+    const id = combat();
+    grp(id).focus = { spell: 'sommeil', dr: 6 };
+    cbt(id).focus = focus;
+    fin();
+    expect(grp(id).focus).toEqual(focus);
+  });
+
   it('un effet en Rounds posé hors combat entre dans le combat avec ses Rounds restants (LDB 46 l.93)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const base = effectiveChar(h, 'capacite-de-tir');

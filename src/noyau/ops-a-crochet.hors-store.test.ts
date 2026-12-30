@@ -55,7 +55,7 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
     const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
     const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
-    const garanti = { kind: 'effet', effet: { type: 'castSpell', casterId: lanceur.id, spell: { id: mur.id }, targetId: cible.id, mode: 'forcerLaReussite' } } as unknown as Flow;
+    const garanti = { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: lanceur.id } }, spell: { id: mur.id }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' } } as unknown as Flow;
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
     const entrees = [...(banc.getState().battle?.log ?? []).map((e) => e.entree), ...banc.getState().journal];
     expect(entrees.filter((e) => e.sorte === 'zone'))
@@ -68,7 +68,7 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
     const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
     const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
-    const garanti = { kind: 'effet', effet: { type: 'castSpell', casterId: lanceur.id, spell: { id: sort.id }, targetId: cible.id, mode: 'forcerLaReussite' } } as unknown as Flow;
+    const garanti = { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: lanceur.id } }, spell: { id: sort.id }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' } } as unknown as Flow;
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
     expect((banc.getState().battle?.zones ?? []).map((z) => z.perRound)).toEqual([{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } }]);
   });

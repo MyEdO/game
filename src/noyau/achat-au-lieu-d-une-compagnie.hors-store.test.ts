@@ -37,6 +37,8 @@ import { porteurDeLObjet } from './monde/carrier';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { fromBrass } from '../engine/money';
+import { testValue } from '../engine/skills';
+import { MARCHANDAGE } from '../engine/bargain';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
@@ -71,6 +73,7 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }, {
     id: COMPTOIR, type: 'lieux-services', label: 'Comptoir de test', offres: [
       { id: 'a-prix-groupe', label: 'À prix du groupe', temps: { minutes: 0 }, price: PRIX, flow: poser('pris') },
+      { id: 'a-marchander', label: 'À marchander', negoce: 'achat', temps: { minutes: 0 }, price: PRIX, flow: poser('pris') },
       { id: 'a-prix-heros', label: 'À prix du héros', temps: { minutes: 0 }, price: { ...PRIX, payeur: 'heros' }, flow: poser('pris') },
       { id: 'choix-a-prix', label: 'Choix à prix', temps: { minutes: 0 }, flow: { kind: 'choix', invite: 'Payer ?', options: [{ id: 'oui', label: 'Oui', price: PRIX, flow: poser('paye') }, { id: 'non', label: 'Non' }] } },
       { id: 'recette', label: 'Recette', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 120 }, groupe: true }] } } },
@@ -372,6 +375,19 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
       expect(prendre(B, offre), offre).toBeNull();
       expect([bourses().a1 - avant.a1, bourses().b1 - avant.b1, drapeauxDe(B).pris], offre).toEqual([0, -2400, true]);
     }
+  });
+
+  it('le Marchandage d’une offre est soutenu par la compagnie qui la prend, jamais par le groupe (LDB 12 l.187-200 ; MyEdO/game#6534)', () => {
+    const cibleDuMarchandeur = (...renforts: string[]): number | undefined => {
+      B = ouvrir();
+      for (const id of ['a2', 'a3']) g().recruterLeHeros(engage(id));
+      for (const id of renforts) g().recruterLeHeros(engage(id), B);
+      expect(prendre(B, 'a-marchander')).toBeNull();
+      return g().journal.flatMap((l) => ('sorte' in l && l.sorte === 'opposition' ? [l.defenseur.cible] : [])).pop();
+    };
+    const seul = garanti(cibleDuMarchandeur(), 'b1', 'Marchandage joué');
+    expect(seul).toBe(testValue(heros('b1'), MARCHANDAGE, undefined, CATALOGUE));
+    expect(cibleDuMarchandeur('b2')).toBe(seul + 10);
   });
 
   it('le refus du prix se juge sur la bourse de la compagnie qui prend, non sur celle du groupe', () => {

@@ -2271,9 +2271,10 @@ export interface Combatant {
   /** Réserve de Focalisation : Sort focalisé et DR cumulé, lus par `reserveDeFocalisation`. LDB 46 l.130 ; VDM 02 l.131.
    *  `roundsLeft` : franchissements de Round que vit la réserve aboutie, posé par `roundsDeReserveAboutie`,
    *  décrémenté par `tickDurations` ; présent = Focalisation achevée. LDB 46 l.130, l.136, l.144
+   *  `tenue` : la réserve d'un Vent, focalisée hors combat depuis le dernier Round passé (`reserveSansBorne`). VDM 02 l.139-141 ; CRB 070 l.59
    *  `composant` : le composant du Sort focalisé, engagé par `appliquerLaFocalisation`. LDB 46 l.109-113 ; CRB 070 l.41-45
    *  `domaine` : le Domaine où le Sort est focalisé (`domaineDuLancement`). HEPG 35 l.29. `canal` : le Vent ouvert par lequel il l’est (`canauxOuverts`). EDOC 13 l.416 */
-  focus?: { spell: string; dr: number; roundsLeft?: number; composant?: true; domaine?: string; canal?: string };
+  focus?: { spell: string; dr: number; roundsLeft?: number; tenue?: true; composant?: true; domaine?: string; canal?: string };
   /** Le traitement que ce soigneur mène avec l'objet `objet` sur le patient `patientId` : `faits` Rounds, le dernier au Round
    *  `round`. LDB 67 l.13 ; CRB 091 l.9 */
   traitement?: { patientId: string; objet: string; faits: number; round: number };

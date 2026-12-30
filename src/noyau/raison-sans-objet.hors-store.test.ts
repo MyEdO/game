@@ -28,7 +28,7 @@ describe('les gardes d’op révélées à l’application disent leur raison ty
     const lanceur = combattantDeTest({ id: 'lanceur', label: 'Lanceur', kind: 'heros' });
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [lanceur, cible], battle: null, journal: [] } });
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: lanceur.id, spell: { id: ACIDE }, targetId: cible.id, mode: 'forcerLaReussite' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: lanceur.id } }, spell: { id: ACIDE }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' }]);
     expect(banc.getState().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDe(cible), raison: { op: 'damageArmour', loc: null } }]);
     expect(banc.getState().party.find((h) => h.id === cible.id)!.activeEffects ?? []).toEqual([]);
   });

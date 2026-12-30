@@ -343,6 +343,11 @@ export function footFits(scene: Scene, x: number, y: number, z: number, env: Mov
   return true;
 }
 
+/** Le corps du mover de `env` tient-il arrêté en `p`, hors de ceux qu'il contourne ou traverse ? */
+export const tientEn = (scene: Scene, p: Pt, env: MoveEnv, cat: Catalogue): boolean => (scene.deplacement === 'libre'
+  ? marcheLibre(scene, env, cat).tient(p, corpsInterdits(env))
+  : footFits(scene, p.x, p.y, pz(p), env, cat) && !env.noStop?.has(key(p.x, p.y, pz(p))));
+
 /** Le terrain de la case admet-il le mover de `env` (`terrainsFermes`) ? */
 const admisSurLaCase = (scene: Scene, x: number, y: number, z: number, env: MoveEnv, cat: Catalogue): boolean =>
   !env.terrainsFermes?.has(tileAt(scene, x, y, z, cat));

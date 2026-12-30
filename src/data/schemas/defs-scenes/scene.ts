@@ -54,6 +54,7 @@ import {
   traitInstanceSchema,
 } from '../grammaire/reference';
 import {
+  acteurDeSceneSchema,
   competenceChiffreeSchema,
   couvreSchema,
   customStatblockSchema,
@@ -148,11 +149,6 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),
 }), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
-/** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
-export const seatOccupantSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
-  nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
-]);
 
 // ── Entité de scène ─────────────────────────────────────────────────────────────────────────────
 
@@ -987,7 +983,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   walls: listeCle(wallSegSchema, cleDArete).optional(),
   entities: listeCle(sceneEntitySchema, 'id').optional(),
   /** `SeatAssignments` (`noyau/monde/seating.ts`) — `propId → slotId → occupant` (rang du groupe ou entité). */
-  seatAssignments: z.record(z.string(), z.record(z.string(), seatOccupantSchema)).optional(),
+  seatAssignments: z.record(z.string(), z.record(z.string(), acteurDeSceneSchema)).optional(),
   architecture: listeCle(architectureBodySchema, 'id').optional(),
   /** Les emprises bâties de la scène (`empriseSchema`), voisines des corps de l'architecture. */
   emprises: listeCle(empriseSchema, 'id').optional(),

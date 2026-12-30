@@ -561,7 +561,7 @@ describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais
 
   it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
     poserLeGroupe();
-    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', spell: { id: 'sort-absent' }, mode: 'jet' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'absent' } }, spell: { id: 'sort-absent' }, mode: 'jet' }]);
     expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
   });
 

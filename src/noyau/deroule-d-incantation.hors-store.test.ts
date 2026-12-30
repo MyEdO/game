@@ -381,7 +381,7 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
     const A = pion('a', 'heros', 1);
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
-    applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, spell: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
+    applyEffects(get, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: H.id } }, spell: { id: S }, target: { kind: 'entite', entityId: { id: A.id } }, mode: 'forcerLaReussite' }]);
     expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { genre: 'lance', dr: 2, garanti: true })]);
   });
 });

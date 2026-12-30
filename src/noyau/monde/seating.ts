@@ -43,6 +43,7 @@ import { chebyshev } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
 import { solPraticable, wallBetween, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import type { ActeurDeScene } from '../../data/schemas/defs-scenes/communs';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { rayonDuCorps } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
@@ -57,9 +58,7 @@ import { piedDuDecor } from './poseDuDecor';
  * l'emplacement ; le runtime y résout `party[rang - 1]`, et un rang qu'aucun héros n'occupe est
  * simplement élagué au chargement — jamais une erreur de document.
  */
-export type SeatOccupant =
-  | { kind: 'groupe'; rang: number }
-  | { kind: 'entite'; entityId: { id: string } };
+export type SeatOccupant = ActeurDeScene;
 
 /** Emplacement du MENEUR corporel — le seul héros qui ait un corps en exploration aujourd'hui. */
 export const RANG_MENEUR = 1;

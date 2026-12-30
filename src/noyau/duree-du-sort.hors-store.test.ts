@@ -60,7 +60,7 @@ describe('le dé de la durée d’un Sort', () => {
 
   it('lancer garanti d’un Effet d’auteur : le dé tombe, puis le Sort se joue', () => {
     const { banc, w, s, maintenant } = auCamp();
-    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: w.id, spell: { id: SORT }, targetId: s.id, mode: 'forcerLaReussite' } } as unknown as Flow));
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: w.id } }, spell: { id: SORT }, target: { kind: 'entite', entityId: { id: s.id } }, mode: 'forcerLaReussite' } } as unknown as Flow));
     expect(jouer(banc, 3)).toEqual(['deDuSort', 'testDeclenche']);
     expect(echeances(heros(banc, s.id))[0]).toEqual({ scale: 'clock', until: maintenant + w.characteristics['force-mentale'] * 3 });
   });

@@ -55549,22 +55549,69 @@
         }
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "target",
-          "ops": [
+        "kind": "si",
+        "condition": {
+          "kind": "relation",
+          "who": "target",
+          "is": "soi"
+        },
+        "alors": {
+          "kind": "choix",
+          "invite": "Voler avec le groupe ?",
+          "options": [
             {
-              "op": "teleport",
-              "metres": {
-                "charOf": "force-mentale"
-              },
-              "auRoundSuivant": true,
-              "survolM": {
-                "charOf": "force-mentale"
+              "id": "voler",
+              "label": "Voler avec le groupe",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "teleport",
+                      "metres": {
+                        "charOf": "force-mentale"
+                      },
+                      "auRoundSuivant": true,
+                      "ensemble": true,
+                      "survolM": {
+                        "charOf": "force-mentale"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "rester",
+              "label": "Rester sur place",
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
               }
             }
           ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "teleport",
+                "metres": {
+                  "charOf": "force-mentale"
+                },
+                "auRoundSuivant": true,
+                "ensemble": true,
+                "survolM": {
+                  "charOf": "force-mentale"
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -55576,7 +55623,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
+    "maison": "Cible volontaire = cible non adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Point de départ = centre de la Zone d’Effet, commun au groupe. Valeurs maison révisables, design #6035, #5726."
   },
   {
     "id": "puits-de-tarnus",

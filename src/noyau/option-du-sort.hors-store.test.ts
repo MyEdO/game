@@ -245,7 +245,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
 
   it('un lancer garanti n’a aucun DR d’option', () => {
     const { banc, cible } = ouvrirLeCombat();
-    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', casterId: 'lanceur', spell: { id: AVEUGLANT.id }, targetId: 'cible', mode: 'forcerLaReussite' } } as never));
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: 'lanceur' } }, spell: { id: AVEUGLANT.id }, target: { kind: 'entite', entityId: { id: 'cible' } }, mode: 'forcerLaReussite' } } as never));
     expect(aveugles(cible())).toBe(1);
   });
 });

@@ -2277,6 +2277,10 @@ export function roundsDeReserveAboutie(cat: Catalogue = catalogueDuProcessus()):
   return politiqueDIncantation('reserve', cat) === 'parSort' ? 2 : undefined;
 }
 
+/** `c` tient-il une réserve que ses Rounds ne comptent pas (`roundsDeReserveAboutie`) : hors combat, un Round passé sans focaliser
+ *  la rompt. VDM 02 l.139-141 ; CRB 070 l.59 */
+export const reserveSansBorne = (c: Combatant, cat: Catalogue): boolean => (c.focus?.dr ?? 0) > 0 && roundsDeReserveAboutie(cat) === undefined;
+
 /** Le DR qu'ajoute au Test de Langue (Magick) de dissiper son PROPRE Sort. VDM 02 l.186 ; CRB 070 l.155 */
 export function dispelOwnSpellDR(ownSpell: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   return ownSpell ? politiqueDIncantation('drDeSonPropreSort', cat) : 0;

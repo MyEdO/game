@@ -1527,7 +1527,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   castSpell: {
     group: 'Combat & social', label: libelleEffet('castSpell'), icon: 'magie/puissance',
-    make: () => ({ type: 'castSpell', casterId: '', spell: { id: '' }, mode: 'jet' }),
+    make: () => ({ type: 'castSpell', caster: { kind: 'groupe', rang: 1 }, spell: { id: '' }, mode: 'jet' }),
     // Le lancer garanti ne passe pas par `refusDuLancer` (`lancerLeSortGaranti`). #98
     refusDOuverture: (e, s) => {
       const lancer = lancerDeLEffet(s, e);
@@ -1554,10 +1554,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
     // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
     refs: (e, ctx) => {
-      if (!e.casterId) return [{ level: 'error', message: 'Effet Incanter : lanceur manquant' }];
-      if (!ctx.entityIds.has(e.casterId)) return [];
-      const npc = ctx.npcSheet(e.casterId);
-      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
+      const lanceur = e.caster.kind === 'entite' ? e.caster.entityId.id : undefined;
+      if (lanceur === undefined || !ctx.entityIds.has(lanceur)) return [];
+      const npc = ctx.npcSheet(lanceur);
+      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${lanceur} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
       const cat = catalogueDu(ctx);
       const imprimes = sortsImprimes(npc.porteurDeFiche, cat);
       const refus = !imprimes
@@ -1565,7 +1565,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         : imprimes.includes(e.spell.id)
           ? undefined
           : { motif: 'horsImprimes', sort: { id: e.spell.id } } as const;
-      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${e.casterId} » : ${humanizeRefus(refus, cat)}` }] : [];
+      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${lanceur} » : ${humanizeRefus(refus, cat)}` }] : [];
     },
   },
 

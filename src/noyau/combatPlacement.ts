@@ -21,6 +21,7 @@ import {
   sensDepuis,
   footFits,
   pointDeCase,
+  tientEn,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPorteeSansPlancher, chebyshev, distanceEntre } from '../engine/grid';
@@ -146,11 +147,12 @@ export function occupantsDeLArrivee(scene: Scene, battle: BattleState, c: Combat
   const couple = corpsEntraines(battle, c), pose = { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, pt, cat) };
   return battle.combatants.filter((o) => o.pos && !couple.includes(o) && !estSuspendu(o) && !isOutOfAction(o, cat) && seChevauchent(scene, pose, o, cat));
 }
-/** Où `c` se pose en arrivant en `pt` : là, ou à la case libre la plus proche quand s'y tient un corps qu'il ne dégage pas de son
- *  chemin. LDB 85 l.373-374 */
+/** Où `c` se pose en arrivant en `pt` : là, ou à la case libre la plus proche quand le sol n'y porte pas son corps, ou que s'y
+ *  tient un autre qu'il ne dégage pas de son chemin. LDB 85 l.373-374 ; LDB 15 l.12 */
 export function placeDArrivee(scene: Scene, battle: BattleState, c: Combatant, pt: Pt, cat: Catalogue): Pt {
   const geom = mountOf(battle, c) ?? c;
-  return (occupantsDeLArrivee(scene, battle, c, pt, cat).some((o) => !degageDeSonChemin(geom, o, cat)) && caseLibreAutourDe(scene, battle, geom, pt, cat)) || pt;
+  const auSol = tientEn(scene, pt, { ...moveEnv(scene, battle, geom, cat), blocked: new Set(), noStop: undefined, corps: undefined, corpsTraverses: undefined }, cat);
+  return ((!auSol || occupantsDeLArrivee(scene, battle, c, pt, cat).some((o) => !degageDeSonChemin(geom, o, cat))) && caseLibreAutourDe(scene, battle, geom, pt, cat)) || pt;
 }
 
 /** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.

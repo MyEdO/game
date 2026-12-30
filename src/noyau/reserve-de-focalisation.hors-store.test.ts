@@ -22,7 +22,7 @@ import { focaliserJusquA } from './sortDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { roulerDeEtape } from './cascade';
 import { deFixe } from '../engine/dice.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { gesteDIncantation } from './combat/gestes/magie';
@@ -73,7 +73,7 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
     const w = sorciere();
     banc.setState({ party: [w] });
     focaliserJusquA(banc.getState, w.id, PETIT.id, 2);
-    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, domaine: DOMAINE_A.id, dr: 2 });
+    expect(banc.getState().party.find((h) => h.id === w.id)!.focus).toEqual({ spell: PETIT.id, domaine: DOMAINE_A.id, dr: 2, tenue: true });
 
     banc.setState({ ...incantationPosee({ casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null }) });
     jeterLIncantation(banc.getState());
@@ -402,14 +402,29 @@ describe('Réserve aboutie bornée au prochain Round (LDB 46 l.130, l.136, l.144
   });
 
   describe('hors combat, à l’entretien des Rounds écoulés', () => {
-    const aboutieHorsCombat = () => {
-      regler(false);
+    const aboutieHorsCombat = (option = false) => {
+      regler(option);
       const w = sorciere();
       banc.setState({ mode: 'exploration', battle: null, party: [w], pendingCascade: null, journal: [] });
       focaliserJusquA(banc.getState, w.id, GRAND.id, GRAND.cn);
       return w.id;
     };
     const reserveHorsCombat = (id: string) => banc.getState().party.find((h) => h.id === id)!.focus;
+
+    it('sous l’option, la réserve vit le Round où elle se focalise, puis chaque Round passé à autre chose joue l’Interruption (VDM 02 l.139, l.153)', () => {
+      const id = aboutieHorsCombat(true);
+      const passer = (rounds: number) => jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, rounds * TIME_COST.combatRound, banc.getState().gameTime + rounds * TIME_COST.combatRound);
+      passer(1);
+      expect(reserveHorsCombat(id)?.dr).toBe(GRAND.cn);
+      focaliserJusquA(banc.getState, id, GRAND.id, GRAND.cn + 1);
+      passer(1);
+      expect(reserveHorsCombat(id)?.dr, 'refocalisée à temps').toBe(GRAND.cn + 1);
+      passer(8 * 60);
+      expect(kindsDeLaCascade()).toEqual(['testDeclenche']);
+      const des = [1, 1, 100];
+      const joues = draineCascade(banc.getState, 40, () => des.shift());
+      expect([joues.filter((k) => k === 'testDeclenche').length, joues.includes('tableDIncantationImparfaite'), reserveHorsCombat(id)]).toEqual([3, true, undefined]);
+    });
 
     it('1 Round écoulé : réserve intacte', () => {
       const id = aboutieHorsCombat();
