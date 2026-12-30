@@ -14,10 +14,28 @@ import {
   rubriquesDeLaPage,
   toBrass,
 } from '../../../src/noyau';
+import { aLaBourse, bourseDuPersonnage } from '../possessions';
 import {
-  aLaBourse, aLAugmentationDeCaracteristique, auNomFixe, auRangDuTalent, avecLesSorts, bourseDuPersonnage, brouillonDuPJ, carrieresOuvertes, divinitesOffertes, entreesDuCodex,
-  faconPJ, fautesDuPersonnage, ficheALaDivinite, libelleDe, physiqueEnUneLigne, sansLaCompetence, selonLeBrouillon, specialisationsDe, suiviALaDivinite, type CharKey, type CreatorDraft, type SceneEntity,
+  aLAugmentationDeCaracteristique,
+  auNomFixe,
+  auRangDuTalent,
+  brouillonDuPJ,
+  carrieresOuvertes,
+  divinitesOffertes,
+  entreesDuCodex,
+  faconPJ,
+  fautesDuPersonnage,
+  ficheALaDivinite,
+  libelleDe,
+  physiqueEnUneLigne,
+  sansLaCompetence,
+  selonLeBrouillon,
+  specialisationsDe,
+  type CharKey,
+  type CreatorDraft,
+  type SceneEntity,
 } from '../atelier';
+import { avecLesSorts, suiviALaDivinite } from '../magie';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, identiteDuBrouillon, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
 import { cat, choisir, garder, garderEnTroupe, gardes, ouvrir, page, POS, presser, recharger } from './page.testkit';
@@ -390,7 +408,7 @@ describe('un brouillon abîmé au document', () => {
   it.each<[string, unknown, string, Record<string, number>?]>([
     ['null', null, 'ses choix ne se lisent pas'],
     ['une clé de trop', { ...D, inconnue: 1 }, 'ses choix ne se lisent pas'],
-    ['un Talent inconnu', { ...D, careerTalent: { id: 'inconnu' } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre'],
+    ['un Talent inconnu', { ...D, careerTalent: { id: 'inconnu' } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre'],
     ['un brouillon incomplet', { ...D, label: '' }, 'Donnez un nom à votre personnage'],
     ['un brouillon d’une autre espèce', brouillonDuPJ(autre[0], CARRIERE, 1, IMPORTANT), 'son brouillon est d’une autre espèce que sa fiche'],
     ['un brouillon d’une autre carrière', brouillonDuPJ(ESPECE, seconde, 1, IMPORTANT), 'son brouillon est d’une autre carrière que sa fiche'],

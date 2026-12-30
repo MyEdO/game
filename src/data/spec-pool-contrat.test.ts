@@ -256,8 +256,9 @@ describe('#1457 B2 — une spec d’un AUTRE livre dont le seul consommateur est
         if (!node || typeof node !== 'object') return;
         const n = node as Record<string, unknown>;
         const defId = (n.skillId ?? n.talentId ?? n.skill ?? n.id) as string | undefined;
-        if (typeof defId === 'string' && typeof n.spec === 'string' && DEF_BY_ID.has(defId)) {
-          const cle = `${defId}|${n.spec}`;
+        const nommees = typeof n.spec === 'string' ? [n.spec] : Array.isArray(n.choix) ? n.choix : [];
+        for (const spec of typeof defId === 'string' && DEF_BY_ID.has(defId) ? nommees : []) {
+          const cle = `${defId}|${spec}`;
           if (!consommateurs.has(cle)) consommateurs.set(cle, new Set());
           consommateurs.get(cle)!.add(ou);
         }
