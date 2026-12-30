@@ -65,12 +65,12 @@ const HUMEURS: Readonly<Record<Humeur, TraitsDeLHumeur>> = {
   veille: {
     oeil: { blanc: 'M-1.5,.1Q0,-1.4 1.7,0Q.1,1.2 -1.5,.1Z', paupiere: 'M-1.7,0Q0,-1.6 1.9,0', pupille: [0, 0, 0.6], cerne: 'M-1.1,1.5Q.2,2.2 1.5,1.4' },
     sourcils: pareils('M5,-1.6Q3.2,-2.9 1,-2'),
-    bouche: levre('M-1.7,.5Q0,-.6 1.7,.5'),
+    bouche: levre('M-1.6,.1Q0,-.2 1.6,.2'),
   },
   ruse: {
-    oeil: { blanc: 'M-1.4,0H1.5Q.1,1.1 -1.4,0Z', paupiere: 'M-1.7,0L1.8,-.2', pupille: [0.4, 0.3, 0.5] },
+    oeil: { blanc: 'M-1.5,0Q0,-1 1.6,-.2Q.2,1.1 -1.5,0Z', paupiere: 'M-1.7,0Q0,-1.2 1.9,-.3', pupille: [0.4, 0, 0.55] },
     sourcils: ['M4.9,-2.8Q3.2,-4.2 1.2,-2.6', 'M4.9,-1.5L1,-1'],
-    bouche: levre('M-2.1,.5Q.9,.8 2.7,-1M2.5,-1.5L3.1,-.8'),
+    bouche: levre('M-1.9,.2Q.6,.9 2.2,-.5'),
   },
   gronde: {
     oeil: { blanc: 'M-1.5,.1L1.6,-.5Q1.1,.8 -.2,.8Q-1.1,.7 -1.5,.1Z', paupiere: 'M-1.7,.2L1.9,-.7', pupille: [0, 0.1, 0.5] },
@@ -134,7 +134,9 @@ export function aLHumeur(svg: string, humeur: Humeur): string {
   const droite = Math.max(...pupilles.map(([x]) => x)), gauche = Math.min(...pupilles.map(([x]) => x)), yeux = pupilles.length > 1 && gauche < droite;
   const cx = yeux ? (gauche + droite) / 2 : 0, ey = yeux ? milieu(pupilles.map(([, y]) => y)) : 0, k = yeux ? (droite - gauche) / 2 / ECART_DES_YEUX : 1;
   const iris = / fill="(var\(--yeux[^"]*)"/.exec(regard)?.[1] ?? / fill="(#[\da-f]+)"/i.exec(du('pupille') || regard.slice(regard.indexOf('"pupille"')))?.[1] ?? 'var(--yeux, #5c6a72)';
-  const encre = Math.max(0.7, ...[...du('sourcil').matchAll(/ stroke-width="([\d.]+)"/g)].map(([, e]) => Number(e)));
+  /** Les lèvres pleines d'un visage de femme : ses sourcils restent fins, ses cils s'allongent, sa peau reste lisse. */
+  const femme = / fill="#[6-9a-f][\da-f]{5}"/i.test(du('bouche')) && yeux;
+  const encre = femme ? 0.62 : Math.max(0.7, ...[...du('sourcil').matchAll(/ stroke-width="([\d.]+)"/g)].map(([, e]) => Number(e)));
   const [bx, by, large] = milieuDuTrace(du('bouche'));
   /** Une bouche étroite s'ouvre moins qu'une large. */
   const kb = Math.min(k, 0.4 + (0.6 * large) / LARGEUR_DE_LA_BOUCHE);
@@ -142,13 +144,13 @@ export function aLHumeur(svg: string, humeur: Humeur): string {
     const x = cx + cote * ECART_DES_YEUX * k, en = (s: string) => portes(s, x, ey, cote * k, k);
     const [px, py, r] = oeil.pupille ?? [0, 0, 0];
     return `<g data-visage="oeil">${oeil.blanc ? en(p(oeil.blanc, BLANC, '')) : ''}${r ? `<g data-visage="pupille"><circle cx="${nombre(x + k * px)}" cy="${nombre(ey + k * py)}" r="${nombre(k * r)}" fill="${iris}"/><circle cx="${nombre(x + k * px)}" cy="${nombre(ey + k * py)}" r="${nombre(k * r * 0.55)}" fill="${ENCRE}"/></g>` : ''}${
-      en(trait(oeil.paupiere, ENCRE, oeil.blanc ? 0.55 : 0.8))}${oeil.cerne ? en(trait(oeil.cerne, ENCRE, 0.4, 'opacity=".5"')) : ''}</g>`;
+      en(trait(oeil.paupiere, ENCRE, oeil.blanc ? 0.55 : 0.8))}${femme ? en(trait('M1.6,-.4L2.7,-1.1M1.1,-.9L1.9,-1.8', ENCRE, 0.45)) : ''}${oeil.cerne && !femme ? en(trait(oeil.cerne, ENCRE, 0.4, 'opacity=".5"')) : ''}</g>`;
   };
   const neufs: Readonly<Record<Trait, string>> = {
     oeil: yeux ? unOeil(-1) + unOeil(1) : '',
     pupille: '',
     sourcil: yeux ? sourcils.map((d, i) => portes(trait(d, ENCRE, encre, 'data-visage="sourcil"'), cx, ey, (i ? -1 : 1) * k, k)).join('') : '',
-    bouche: `<g data-visage="bouche">${portes(bouche.split(LEVRES).join(/(?:fill|stroke)="(#[\da-f]+)"/i.exec(du('bouche'))?.[1] ?? LEVRES), bx, by, kb, kb)}</g>` + (rides && yeux ? [-1, 1].map((c) => portes(trait(rides, ENCRE, 0.4, 'opacity=".5"'), cx, ey, c * k, k)).join('') : ''),
+    bouche: `<g data-visage="bouche">${portes(bouche.split(LEVRES).join(/(?:fill|stroke)="(#[\da-f]+)"/i.exec(du('bouche'))?.[1] ?? LEVRES), bx, by, kb, kb)}</g>` + (rides && yeux && !femme ? [-1, 1].map((c) => portes(trait(rides, ENCRE, 0.4, 'opacity=".5"'), cx, ey, c * k, k)).join('') : ''),
   };
   /** Les yeux se posent au dernier de leurs traits : rien du dessin ne les recouvre. */
   const dernierOeil = marques.map(({ nom }) => nom).lastIndexOf('oeil'), poses = new Set<Trait>();

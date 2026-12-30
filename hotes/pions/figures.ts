@@ -533,7 +533,7 @@ const ATTITUDES: Readonly<Record<Corps, Readonly<Record<'repos' | 'garde', Attit
 };
 
 /** Ce qu'un corps décharné, puis un corps gros, ôte ou ajoute à sa largeur. */
-const EMBONPOINT = { bras: [-0.42, 0.36], joues: [-0.07, 0.09], epaule: [-0.22, 0.26], ventre: [-0.32, 0.78], hanche: [-0.26, 0.5], genou: [-0.4, 0.34], pied: [-0.2, 0], mains: [-0.2, 0] } as const;
+const EMBONPOINT = { bras: [-0.42, 0.36], joues: [-0.07, 0.2], epaule: [-0.22, 0.26], ventre: [-0.32, 0.9], hanche: [-0.26, 0.5], genou: [-0.4, 0.34], pied: [-0.2, 0], mains: [-0.2, 0] } as const;
 const selonLaCorpulence = ({ corpulence: c }: Gabarit, ou: keyof typeof EMBONPOINT) => 1 + Math.abs(c) * EMBONPOINT[ou][c < 0 ? 0 : 1];
 /** La largeur du corps de `g` à sa corpulence, à chaque hauteur : du pied au genou, à la hanche, au ventre puis à l'épaule. */
 const largeurDuCorps = (g: Gabarit): ((y: number) => number) => {

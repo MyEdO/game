@@ -192,6 +192,7 @@ const BATONS: Readonly<Partial<Record<string, string>>> = {
     + p([0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4, b = a + Math.PI / 8, r = i % 2 ? 9 : 11.4; return `${i ? 'L' : 'M'}${(r * Math.sin(a)).toFixed(1)},${(-54 - r * Math.cos(a)).toFixed(1)}L${(5.4 * Math.sin(b)).toFixed(1)},${(-54 - 5.4 * Math.cos(b)).toFixed(1)}`; }).join('') + 'Z', '#e0bb4c') + rond(0, -54, 3.8, '#4a9ee0', C) + rond(-1.2, -55.2, 1.1, '#e4f5ff'),
   baton_de_flammes: cerne('M0,40V-44', '#4a2320', 2.4) + liens(2, '#c9a14a', -42, -38, 4, -6) + p('M-6,-45H6L4.4,-39.6H-4.4Z', '#c9a14a') + lueur(-54, 13, '#ff8a3a') + p('M-5.6,-45C-10,-52 -5.6,-55 -5.4,-62C-1.6,-58.6 -.8,-60 0,-68C5.4,-61 4.6,-58.6 5.6,-57.6C6.6,-58.8 6.8,-60 6.6,-61.4C10.6,-55 9,-49 5.6,-45Z', '#ee7a22') + dedans('M-3.4,-45.6C-6,-51 -2,-54 -1,-58.6C3,-54 5.4,-50 3,-45.6Z', '#ffdc6a'),
   baton_de_lumiere: cerne('M0,40V-46', '#efe7d0', 2.2) + liens(2, '#c9a14a', -44, -34, 4, -6) + lueur(-55, 13, '#fff3b8') + cerne('M-7,-46Q-10,-56 0,-65Q10,-56 7,-46', '#c9a14a', 1.6) + p('M0,-62L4.4,-54L0,-46L-4.4,-54Z', '#fffbe6') + dedans('M0,-61L3.8,-54L0,-47Z', '#e8d79a'),
+  baton_aux_plumes: cerne('M0,40L.6,20L-.8,2L.6,-18L-.2,-52', '#5a3f28', 2.4) + p('M.4,-46C7,-47 11,-41 11.6,-31C8,-35 4,-38 .6,-41Z', '#c08a34') + p('M.2,-43C5,-42 8,-35 7.4,-24C4.6,-30 2.4,-35 -.2,-38Z', '#4d8a83') + p('M-.4,-46C-6,-46 -9.4,-39 -9.4,-29C-6.4,-34 -3,-37 -.2,-41Z', '#8a5f2a') + trait('M1.4,-44Q8,-41 10.6,-34M.8,-41Q5,-36 6.6,-28M-1,-44Q-6.6,-40 -8.4,-33', ENCRE, 0.45) + liens(2, '#c9b48a', -48, -38, 5, -4) + p('M-3.4,-52Q0,-61 3.4,-52Q0,-49.6 -3.4,-52Z', OS),
   baton_vivant: cerne('M0,40L.8,22L-.6,4L.8,-14L-.4,-32L0,-46', '#6a4a2b', 2.6) + cerne('M-.4,-36C-6,-40 -9,-46 -7.4,-54M.2,-40C6,-43 9,-50 6.6,-58M0,-45C-1,-52 1,-58 0,-62', '#6a4a2b', 1.5)
     + ([[-8, -53, -30], [-10, -46, -70], [7, -58, 20], [9.4, -50, 60], [0, -63, 0], [-1.4, -56, -40], [2, -53, 50], [1.6, -20, 60], [-2, 2, -60]] as const).map(([x, y, a]) => `<g transform="translate(${x},${y}) rotate(${a})">${p('M0,2.6Q-3.4,-1.4 0,-5.4Q3.4,-1.4 0,2.6Z', '#6f9a34', `stroke="${ENCRE}" stroke-width=".5"`)}</g>`).join(''),
   baton_aux_bois: cerne('M0,40L.6,18L-.4,-6L.4,-40', '#5b3d24', 2.6) + cerne('M0,-40C-9,-42 -12,-50 -10,-60M-9.6,-49L-15,-54M-10.6,-55L-6,-60M0,-40C9,-42 12,-50 10,-60M9.6,-49L15,-54M10.6,-55L6,-60', OS, 1.5) + p('M-4,-46Q0,-50 4,-46L2.4,-37.4L0,-34.6L-2.4,-37.4Z', OS) + rond(-1.6, -43.6, 1, ENCRE) + rond(1.6, -43.6, 1, ENCRE)
@@ -293,7 +294,7 @@ const ARMES = {
   'grande-epee': { longueur: 60, deuxMains: [3.8, -5.2], dessin: grandeEpee },
   hache: { longueur: 35, manche: 10, dessin: (d: Dessin) => (d.forme === 'grande_hache' || d.forme === 'hache_armes'
     ? hampe(14, -47, 2.4) + `<g transform="scale(-1,1)">${ferDeHache(d, -40, true)}</g>` + ferDeHache(d, -40, true) + (d.facture ? liens(2.4, CORDE, -45.4, -35.4, 5, -1) : '') + p('M-1.8,-46L0,-52L1.8,-46Z', METAUX[d.facture ?? 'ordinaire'].clair) + liens(1.7, CUIR, 9, 3, -3)
-    : hampe(13, -34, 2.4) + ferDeHache(d, -27) + liens(1.7, CUIR, 9.6, 6.4, 3.2)) },
+    : hampe(11, -27.6, 2.2) + `<g transform="translate(0,-21.4) scale(.8)">${ferDeHache(d, 0)}</g>` + liens(1.6, CUIR, 8, 5, 2.2)) },
   marteau: { longueur: 33.4, manche: 10, dessin: marteau },
   pioche: { longueur: 36, manche: 10, dessin: pioche },
   griffes: { longueur: 18, dessin: griffes },
