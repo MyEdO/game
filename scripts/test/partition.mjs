@@ -147,7 +147,7 @@ export const TAS_WORKER_MO = 3072
  *  `vitest.config.ts`) : ce qu'il garde d'un fichier à l'autre laisse au suivant au moins un tiers de `TAS_WORKER_MO`.
  *  Paramètre de BANC, mesuré le 2026-12-30 sur la PR #8043 (#5041) : sans lui, 2 000 Mo gardés après 300 fichiers, et un
  *  worker mort à 3 034 Mo pendant un fichier qui en demande 1 200. */
-export const TAS_DE_RENOUVELLEMENT_MO = 2048
+export const TAS_DE_RENOUVELLEMENT_MO = 1600
 
 /** Taille d'une moitié du jeune espace V8 d'un worker de la suite, en Mo (`--max-semi-space-size`, posée par
  *  `vitest.config.ts`). Paramètre de BANC, mesuré le 2026-12-26 sur huit fichiers et 3 workers (#5041) : 638 s de
@@ -318,7 +318,7 @@ export function cheminsGlobSuspects(chemins) {
 /** Plafond de workers du lancement mono-processus : `min(4, cœurs − 1)`, plancher 1 — le lanceur
  *  occupe un cœur. La CI publique à 4 vCPU a relevé 14,9 Go / 15,6 Go (96 %) de mémoire système
  *  avec 4 workers ([diag] du run 33458711078, #1619).  */
-export const maxWorkersMono = (cpus) => Math.max(1, Math.min(4, cpus - 1))
+export const maxWorkersMono = (cpus) => Math.max(1, Math.min(4, cpus))
 
 /** Plafond à injecter devant l'argv de l'appelant : `maxWorkersMono(cpus)`, abaissé à la demande de l'appelant
  *  (`demandeWorkers`, qui replie les deux graphies que cac accepte, `--maxWorkers` et `--max-workers` :
