@@ -1,4 +1,5 @@
 /** Le dessin du plan : le bâti, le tracé en cours et ses poignées. */
+import { estUnAxe } from '../atelierInterieur';
 import {
   type Atelier,
   auNiveau,
@@ -124,7 +125,7 @@ export function dessiner(atelier: Atelier) {
   for (const pan of atelier.pans) formes.push(`<polygon points="${chemin(pan.map((p) => ecran(atelier, p)))}" class="ae-pan"/>`);
   atelier.points.forEach((p, i) => {
     if (i) ligne(atelier.points[i - 1], p, 'ae-trait', true);
-    poignee(p, p.t ? 'ae-haut' : 'ae-point', i || atelier.mode === 'volee' ? 4 : 7);
+    poignee(p, p.t ? 'ae-haut' : 'ae-point', i || estUnAxe(atelier.mode) ? 4 : 7);
     if (atelier.mode === 'pans') {
       const { x, y } = ecran(atelier, p);
       formes.push(`<text x="${x}" y="${y + 18}">${p.t ? 'Faîte' : 'Égout'}</text>`);
@@ -150,7 +151,7 @@ export function dessiner(atelier: Atelier) {
         ligne(point, coin, 'ae-fermeture', true);
         ligne(coin, atelier.points[0], 'ae-fermeture');
       }
-    } else if (atelier.points.length > 1 && atelier.mode !== 'volee') ligne(atelier.points[0], point, 'ae-fermeture');
+    } else if (atelier.points.length > 1 && !estUnAxe(atelier.mode)) ligne(atelier.points[0], point, 'ae-fermeture');
     poignee(point, atelier.aimante ? 'ae-focus' : 'ae-cible', atelier.aimante ? 7 : 4);
   }
   atelier.dessin.innerHTML = formes.join('');

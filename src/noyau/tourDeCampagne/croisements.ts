@@ -10,13 +10,14 @@ import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
-import { estTenueParUnSiege } from '../sieges';
-import { designeLaRoute, designeLeLieu, enVille } from '../worldMap';
-import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
-import { heuresMarchees, marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
+import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
+import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
+import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
+import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
-import { applyTravelFatigue } from '../../engine/travel';
-import { openSequence } from '../rollSeam';
+import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
+import { idDansLaSequence, openSequence } from '../rollSeam';
 import { etapeDeMarcheForcee } from '../restFlow';
 import { nightBands } from '../nightBands';
 import { touchActors } from '../combatOrParty';
@@ -168,14 +169,11 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
   });
 }
 
-/** La part de sa route que le trajet `tr` a faite depuis `depuis` à la minute `t`. PUR. */
-const partFaite = (tr: MarcheDuTour, t: number): number =>
-  1 - (heuresMarchees(tr.arrivee - tr.depart, tr.H) - heuresMarchees(t - tr.depart, tr.H)) / tr.heures;
-
-/** La première minute où le trajet `tr` a passé `seuil` de ses `total` parts de route (`partFaite`), de la minute de marche de
- *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
+/** La première minute où le trajet `tr` a passé `seuil` de ses `total` parts de route (`partFaite`), de la minute de marche
+ *  où il lui en reste les heures (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
-  let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
+  const restantes = (1 - seuil / total) * tr.heures;
+  let m = tr.depart + minuteDeMarche(Math.max(0, heuresMarchees(tr.arrivee - tr.depart, tr.H) - restantes), tr.H);
   while (m < tr.arrivee && !seuilPasse(seuil, partFaite(tr, m) * total)) m++;
   return m < tr.arrivee ? m : null;
 }
@@ -200,11 +198,18 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 /** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
-/** Les tranches à pied (`TrajetDuTour.mode`) non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id`
- *  au tour de `s` qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+/** La route où le trajet `tr` de la compagnie `id`, qu'un joueur commande ou tient (`tenuParUnHumain`), rencontre les périls de la
+ *  pleine nature (`rencontresEnPleineNature`) ; `undefined` ailleurs, et pour une compagnie que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
+function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, tr: TrajetDuTour): MapRoute | undefined {
+  const route = s.worldMap?.routes.find((r) => r.id === tr.route);
+  return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
+}
+
+/** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, à pied
+ *  (`TrajetDuTour.mode`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (tr?.mode !== 'pied') return [];
+  if (!tr || (tr.mode !== 'pied' && !routeEnPleineNature(s, id, tr))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -212,14 +217,19 @@ function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): 
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle. Le trajet porte ensuite `tranchesJugees` au rang
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, à pied ou non, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
   const tranches = tranchesAJuger(s, id, s.tourDeCampagne!.debut, Math.min(finDuTour(s), s.gameTime));
   if (!tranches.length) return;
   const base = baseHoursPerDay(s.worldMap);
+  const trajet = s.tourDeCampagne!.trajets[id]!;
+  const sauvage = routeEnPleineNature(s, id, trajet);
   for (const { heures } of tranches) {
+    const peril = sauvage && deEnPleineNature(get, { compagnie: id }, sauvage, idDansLaSequence(get, 'route-peripetie', 'test'));
+    if (peril) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: [peril] });
+    if (trajet.mode !== 'pied') continue;
     const { catalogue } = get();
     const membres = marcheursDe(get(), { compagnie: id });
     if (heures >= base - 1e-9) {
@@ -293,7 +303,7 @@ function minuteDeLEtapeSuivante(s: Jeu, id: IdDeCompagnie): number[] {
   return minute === null ? [] : [minute];
 }
 
-/** La minute du prochain pas du tour de `s` : la plus proche fin de tranche à pied non jugée (`tranchesAJuger`),
+/** La minute du prochain pas du tour de `s` : la plus proche fin de tranche non jugée (`tranchesAJuger`),
  *  arrivée d'un trajet, croisement à confronter (`croisementsEntre`), embuscade (`embuscadesDuTour`) ou seuil d'Étape (`minuteDeLEtapeSuivante`)
  *  strictement après `gameTime`, toutes compagnies confondues, sinon la fin du tour. PUR. plan § 3.13, § 3.17 ;
  *  MyEdO/game#6083 ; MyEdO/game#7127 */
@@ -309,10 +319,9 @@ export function minuteDuProchainPas(s: Jeu): number {
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
  *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
- *  attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  attend. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
-    if (sequenceEnAttente(get())) return false;
     const tr = get().tourDeCampagne!.trajets[id];
     const trajet = trajetDEtape(get(), { compagnie: id });
     if (!tr || !trajet || trajet.etapes === undefined || tr.arrivee <= get().gameTime) continue;

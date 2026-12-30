@@ -1,0 +1,13 @@
+{
+  "model": "decor--rames-de-papier.glb",
+  "model_sha256": "877bb6cfd6770956b486e1023a43c5ba64bac91c2170dca322b723604d075d73",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

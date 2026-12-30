@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pilastre-de-l-ancetre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    }
+  ],
+  "glb": {
+    "sha256": "fb7dfcc8249dfbef2c63c7ed745597534d58e779be2599f94ea57a1e6108ba6e",
+    "octets": 98852
+  }
+}

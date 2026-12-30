@@ -119,6 +119,8 @@ const doc = document(
     typeDeDegats: ref('damageType').optional(),
     /** MDG 13 l.586 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),
+    /** EDOC 07 l.255-280 ; EW 17 l.24-28 ; EW 19 l.139 */
+    reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
     rendu: ref('rendu').optional(),
   },
@@ -162,6 +164,7 @@ const doc = document(
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
     surUneCoque: { label: 'Sur une coque', hint: 'L’État que prend un véhicule à la place de celui-ci' },
+    reparation: { label: 'Réparation', hint: 'Sur un véhicule hors du combat : une réussite ôte un pion' },
     ...META_DE_LA_MARQUE,
   },
   {

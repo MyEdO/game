@@ -305,13 +305,13 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     }
     poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id), enJeu);
     const [x, y, z] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM);
+    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM, c.avance);
     el.style.transition = '';
     poserALaPlace(el, place, z);
     poserAuPlan(plateau, el);
     el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     const tenue = pions.find((l) => l.id === c.lanceur);
-    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM);
+    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     poserLaCorde(el, c, mains ? [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle] : null);
     el.classList.toggle('inapercu', c.inapercu !== null);
     if (!retenus.has(c.id)) poserLEtat(el, c, pas, vitesseDuCombat());

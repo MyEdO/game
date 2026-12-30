@@ -128,7 +128,22 @@
       "pratiquer-competence",
       "recuperer",
       "monter-camp"
-    ]
+    ],
+    "enPleineNature": {
+      "cadence": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "seuil": 8
+      },
+      "tables": [
+        "rencontres-en-montagne",
+        "rencontres-en-foret-profonde",
+        "rencontres-en-marais",
+        "rencontres-en-pays-decouvert"
+      ]
+    }
   },
   {
     "id": "lustrie",

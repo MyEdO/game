@@ -63,8 +63,9 @@ export function appliquer(atelier: Atelier, emprises: Emprise[], choisie = ateli
 /** Refuse l'état `suite` si un bâtiment qu'il change, ou dont il change une emprise, n'a plus de plan : la ville ne
  *  s'ouvrirait plus. */
 function verifierLesInterieurs(atelier: Atelier, suite: Etat) {
-  const anciens = new Set(batimentsDe(atelier.etat)), anciennes = new Set(emprisesDe(atelier.etat)), emprises = emprisesDe(suite);
-  const changees = new Map(emprises.filter((e) => !anciennes.has(e)).map((e) => [e.id, e]));
+  const anciens = new Set(batimentsDe(atelier.etat)), anciennes = new Map(emprisesDe(atelier.etat).map((e) => [e.id, e])), emprises = emprisesDe(suite);
+  const inchangee = (e: Emprise) => { const avant = anciennes.get(e.id); return !!avant && atelier.options.trace.memeDedans(avant, e); };
+  const changees = new Map(emprises.filter((e) => !inchangee(e)).map((e) => [e.id, e]));
   for (const b of batimentsDe(suite)) {
     if (anciens.has(b) && !b.emprises.some((id) => changees.has(id))) continue;
     const refus = atelier.interieur.refus(b, emprises);
@@ -170,6 +171,13 @@ function renommer(atelier: Atelier, e: Emprise, id: string) {
   });
   valider(atelier, secteurs.flatMap((secteur) => secteur.emprises));
   poser(atelier, { ...atelier.etat, secteurs, selection: id });
+}
+/** Retire de toute la ville les ajouts qu'une maison voisine avale. */
+export function desencombrer(atelier: Atelier) {
+  const anciennes = emprisesDe(atelier.etat), emprises = atelier.options.trace.sansAjoutsAvales(anciennes, atelier.repere);
+  const compte = (liste: readonly Emprise[]) => liste.reduce((n, e) => n + (e.ajouts?.length ?? 0), 0), retires = compte(anciennes) - compte(emprises);
+  if (retires) appliquer(atelier, emprises);
+  message(atelier, retires ? `${retires} ajouts logés chez un voisin retirés.` : 'Aucun ajout n’est logé chez un voisin.');
 }
 /** Passe l'emprise choisie, et le bâtiment qu'elle fait seule, à la fin du secteur ouvert. */
 export function versLeSecteurOuvert(atelier: Atelier) {

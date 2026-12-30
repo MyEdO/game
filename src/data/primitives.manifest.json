@@ -165,7 +165,7 @@
     "id": "exposerALaMaladie",
     "type": "primitives.manifest",
     "label": "exposerALaMaladie",
-    "fichier": "src/engine/disease.ts",
+    "fichier": "src/engine/expositionDeMaladie.ts",
     "concept": "fusion d'une op `exposeDisease` dans une liste d'expositions : entrée neuve, ou celle de la même maladie gardée la plus dure (cran le plus bas, `instant` si l'une l'impose)",
     "perimetre": "`applyOps` (`diseaseExposure` d'un Combatant), toute liste d'expositions d'un porteur sans fiche",
     "verrou": "src/engine/tirer-la-table.test.ts"

@@ -153,7 +153,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -258,7 +259,8 @@
         "localisation": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       },
       {
         "when": {
@@ -339,7 +341,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -516,7 +519,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -838,7 +842,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -962,7 +967,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -1510,7 +1516,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -1702,7 +1709,8 @@
         },
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -1799,7 +1807,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": true
+        "renduParLeRepos": true,
+        "reparation": null
       }
     ]
   },
@@ -1962,7 +1971,8 @@
         "localisation": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       },
       {
         "when": {
@@ -2046,7 +2056,8 @@
         "localisation": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": true,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -2175,7 +2186,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -2481,7 +2493,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -2663,7 +2676,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },
@@ -4016,7 +4030,22 @@
     ],
     "marqueCouleur": "#9a7a5a",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "charpentier"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    },
+    "maison": "EDOC 07 l.280 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (l.353), partout où le réparateur a ses outils. #7491"
   },
   {
     "id": "vehicule-force",
@@ -4183,7 +4212,25 @@
     },
     "marqueCouleur": "#6a4a3a",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "retireAvec": [
+      "vehicule-renverse"
+    ],
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "charpentier"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    },
+    "maison": "EDOC 07 l.274 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (l.353), partout où le réparateur a ses outils. Redresser un véhicule renversé le remet en état. #7491"
   },
   {
     "id": "vehicule-renverse",
@@ -4218,7 +4265,22 @@
     },
     "marqueCouleur": "#5a4632",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "charpentier"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    },
+    "maison": "SWC 05 l.95 et EDOC 07 l.255 ne donnent ni Difficulté ni durée pour le relever : Intermédiaire (+0) et une heure, comme les Blessures (EDOC 07 l.353), partout où le réparateur a ses outils. #7491"
   },
   {
     "id": "emballement",
@@ -4392,7 +4454,21 @@
           }
         }
       }
-    ]
+    ],
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    }
   },
   {
     "id": "surchauffe",
@@ -4432,7 +4508,21 @@
         },
         "amount": -1
       }
-    ]
+    ],
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 60
+    }
   },
   {
     "id": "epave",
@@ -4459,7 +4549,23 @@
     },
     "marqueCouleur": "#4a4040",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 4320,
+      "lieu": "atelier"
+    },
+    "maison": "EW 19 l.139 ne donne ni Difficulté ni durée à la remise en état d’une épave : Intermédiaire (+0) et trois jours, comme un engin immobilisé (EW 17 l.36). Toute ville qui commerce a un atelier d’ingénieur. #7491"
   },
   {
     "id": "acces-detruit",
@@ -4486,7 +4592,22 @@
     },
     "marqueCouleur": "#8a5a3a",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "reparation": {
+      "essais": [
+        {
+          "test": {
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        }
+      ],
+      "minutes": 720
+    },
+    "maison": "EW 19 l.131 ne dit pas comment refaire un accès : Métier (Ingénieur) Intermédiaire (+0) et douze heures, comme une pièce hors service (EW 17 l.32), partout où le réparateur a ses outils. #7491"
   },
   {
     "id": "digere",
@@ -4606,7 +4727,8 @@
         "surUneCoque": null,
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
-        "renduParLeRepos": null
+        "renduParLeRepos": null,
+        "reparation": null
       }
     ]
   },

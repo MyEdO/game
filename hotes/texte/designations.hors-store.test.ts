@@ -4,7 +4,7 @@
  * ne s'écrit ; un id que le refus nomme passe le contrôle. Le verbe d'une offre désigne de même ce que sa case lit.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { fermerLaTable, partie, table, verbe, type table as Table } from './hote.testkit';
+import { ENTRER, fermerLaTable, partie, table, verbe, type table as Table } from './hote.testkit';
 import type { GesteDeLAgent } from './serveur';
 
 afterEach(fermerLaTable);
@@ -52,7 +52,7 @@ describe('un id inconnu se refuse en `validation`, un id valide passe', () => {
     passeLeControle(t, verbe('actionnerLaPorte', porte));
   });
   it('indice : `epinglerLIndice`, et chaque indice affiché de `marquerLesIndices`', { timeout: 120_000 }, () => {
-    const t = partie('enquete-carnet');
+    const t = partie('enquete-carnet', ENTRER);
     refuseLId(t, verbe('epinglerLIndice', 'ind-rumeur-forgeron', true), /indiceId : "ind-rumeur-forgeron" n’est pas un id d’indice \(valides : aucun ici\)/);
     expect(t.jouer(verbe('cliquerLaCase', { x: 7, y: 6 })).erreur).toBeNull();
     const [indice] = refuseLId(t, verbe('epinglerLIndice', 'nobody', true), /indiceId : "nobody" n’est pas un id d’indice \(valides : ind-rumeur-forgeron\)/);

@@ -54,6 +54,20 @@ function validerLEffet({ p, refs, signaler }: SceneValidee, effet: Effect, refId
   if (ouvert) ouverts.add(ouvert);
 }
 
+/** Les effets qui ouvrent un contexte de la scène, et ceux qui la quittent. */
+const OUVRE_DANS_LA_SCENE: ReadonlySet<Effect['type']> = new Set<Effect['type']>(['startCombat', 'startDialogue']);
+const QUITTE_LA_SCENE: ReadonlySet<Effect['type']> = new Set<Effect['type']>(['transition', 'transitionBack']);
+
+/** L'arbre `flow` porte-t-il un effet de `types` ? */
+const porteUnEffet = (flow: Flow, types: ReadonlySet<Effect['type']>): boolean => !walkFlow(flow, (n) => (n.kind === 'effet' && types.has(n.effet.type) ? 'stop' : undefined));
+
+/** Un combat ou un dialogue ouvert puis quitté dans la même suite d'étapes est perdu avec sa scène. #4123 */
+function validerLaSuite({ signaler }: SceneValidee, etapes: readonly Flow[], refId: string, scope: Portee): void {
+  const ouverture = etapes.findIndex((e) => porteUnEffet(e, OUVRE_DANS_LA_SCENE));
+  if (ouverture >= 0 && etapes.slice(ouverture + 1).some((e) => porteUnEffet(e, QUITTE_LA_SCENE)))
+    signaler('error', scope, refId, `Un combat ou un dialogue s’ouvre avant un changement de scène dans la même suite (« ${refId} ») : la scène quittée l’emporte. Placez le changement de scène avant.`);
+}
+
 /** Valide l'arbre `flow` et ceux que portent ses effets, trouvés par la forme (`carriedFlows`) : leurs références, et l'enjeu de
  *  chaque jet (`FlowTest.stake`, #1117, #1262), qu'un enjeu blanc ne dit pas plus qu'un enjeu absent. */
 function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee, ouverts: Set<string>): void {
@@ -62,6 +76,7 @@ function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee
       validerLEffet(v, node.effet, refId, scope, ouverts);
       for (const porte of carriedFlows(node.effet)) validerLArbre(v, porte.flow, refId, scope, ouverts);
     }
+    if (node.kind === 'sequence') validerLaSuite(v, node.etapes, refId, scope);
     if (node.kind !== 'test') return;
     const { test } = node;
     if (!enjeuParleSousCatalogue(test.stake, v.p.cat))

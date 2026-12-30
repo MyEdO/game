@@ -84,6 +84,7 @@ import {
   porteesDuTour,
   tileFromKey,
   campDuGroupe,
+  avanceDuTrait,
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
@@ -161,6 +162,7 @@ import {
   tenantDeLaMarque,
   type Catalogue,
   marquesDuCombattant,
+  sourcesDesSoinsTenus,
   type MarqueDEtat,
   isOutOfAction,
   isVehicle,
@@ -374,6 +376,8 @@ export interface CombattantProjete {
   uniteDElan: UniteDElan;
   /** Sa case et sa couche (`Combatant.pos`, `z` absent : 0) ; `null` sans position. */
   pos: [x: number, y: number, z: number] | null;
+  /** Ce dont sa figure se montre en avant de sa case, en cases (`avanceDuTrait`) ; `null` : elle s'y tient. */
+  avance: [dx: number, dy: number] | null;
   /** Distance de l'actif en vue, en cases (`distanceDeCombat`) ; `null` sans position ou sans actif en vue. */
   distance: number | null;
   /** Engagé avec l'actif en vue (`engagedWith`). */
@@ -829,6 +833,13 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
+/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`) et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
+export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battle?: unknown }, c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
+  const cat = catalogueDu(etat);
+  const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
+  return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
+}
+
 /** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
 export const campEnVue = (etat: Parameters<typeof campDuGroupe>[0], c: Parameters<typeof campOf>[0]): Combatant['kind'] => {
   const camp = campOf(c);
@@ -841,7 +852,6 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
-  const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
   const surete = reserve && sureteDe(corps, reserve, cat);
   return {
@@ -851,6 +861,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
+    avance: avanceDuTrait(etat, c),
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
@@ -860,9 +871,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
     inapercu: formeInapercue(etat, c),
-    ...apparenceDuCombattant(corps, cat, !!etat.battle),
-    vehicule,
-    vue: vehicule && vueDuVehicule(vehicule, cat),
+    ...apparenceEnVue(etat, corps),
+    vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat),
     ...(surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [surete.min, surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
@@ -1212,7 +1222,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
 export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
-  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue)]));
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue, sourcesDesSoinsTenus(etat, c.id))]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));

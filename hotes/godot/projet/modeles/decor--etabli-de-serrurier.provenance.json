@@ -1,0 +1,13 @@
+{
+  "model": "decor--etabli-de-serrurier.glb",
+  "model_sha256": "41c10daf4171a06fd41a1500e6855ca4d8df5d26aa9e3b46ecc6903024bcbd05",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

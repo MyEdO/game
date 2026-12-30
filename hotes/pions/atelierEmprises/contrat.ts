@@ -81,6 +81,8 @@ export interface Gestes {
   largeur: number;
   coins: Point[];
   source: string;
+  /** Le fond déjà tracé. */
+  fondTrace: string;
   chargement: number;
   /** Le formulaire montré : l'emprise, ses valeurs hors des ajouts, l'ajout ouvert et leurs éléments. */
   formulaireMontre?: { emprise: Emprise; valeurs: ElementDuFormulaire[]; ouvert?: number; ajout: ElementDuFormulaire[]; dessine?: { rang: number; objet: Ajout } };

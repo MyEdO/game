@@ -1,7 +1,7 @@
 /** `canvasRoof`, `awning` et `shutter` du POC : la toile, l'auvent et le volet. */
 import type { AtelierDeBati, PointDeBati } from '../atelier';
 import type { MaisonMarchande } from '../comble';
-import { F, N, W } from '../lot';
+import { W } from '../lot';
 import type { PosteDesDevantures } from './poste';
 
 export function canvasRoof(atelier: AtelierDeBati, x: number, y: number, z: number, w: number, drop: number, reach: number, stripes: number, tint: number) {
@@ -28,19 +28,9 @@ export function canvasRoof(atelier: AtelierDeBati, x: number, y: number, z: numb
   }
 }
 
-export function shutter(poste: PosteDesDevantures, x: number, y: number, z: number, w: number, h: number, bar = false) {
-  const { atelier, menuiserie } = poste;
-  const { pt, box } = atelier;
-  if (!bar) {
-    const [ox, , oz] = pt(0, 0, 0);
-    menuiserie.windowAt(x, y, z, w, h, 0x76513b, Math.floor(ox + oz + x + y), undefined);
-    return;
-  }
-  box(x, y, z, w + 0.21, h + 0.24, 0.14, 'oak', 0x584730);
-  box(x, y, z + 0.08, w, h, 0.08, 'flat', 0x343a39);
-  for (let i = -1; i < 2; i++) box(x + i * w * 0.25, y, z + 0.15, 0.048, h, 0.06, 'flat', N);
-  for (const i of [-0.26, 0.19]) box(x, y + h * i, z + 0.16, w, 0.055, 0.07, 'oak', W);
-  box(x, y - h * 0.5 - 0.1, z, w + 0.42, 0.16, 0.41, 'brick', F);
+export function shutter({ atelier, menuiserie }: PosteDesDevantures, x: number, y: number, z: number, w: number, h: number) {
+  const [ox, , oz] = atelier.pt(0, 0, 0);
+  menuiserie.windowAt(x, y, z, w, h, 0x76513b, Math.floor(ox + oz + x + y), undefined);
 }
 
 export function awning(poste: PosteDesDevantures, x: number, y: number, z: number, w: number, color: number, modele?: MaisonMarchande['auvents']) {

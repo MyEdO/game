@@ -12,11 +12,14 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
+import { dropSceneEntrySteps } from './cascade';
 import { jouerLaSequence, monoStep } from './rollSeam';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
 import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
+import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { ecrireLePorteur } from './monde/combatants';
+import { estUneJourneeDeMer } from './voyageEnMer/etat';
 import type { Get, Set } from './flowTypes';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -90,7 +93,7 @@ export function shorePlace(get: Get): MapPlace | undefined {
   return lieuDuGroupe(get());
 }
 
-/** LE TRAJET PERDU, au fleuve comme dans les airs : il s'efface, se dit par `jalon`, et les vivants gagnent à pied le lieu le
+/** LE TRAJET PERDU dans les airs : il s'efface, se dit par `jalon`, et les vivants gagnent à pied le lieu le
  *  plus proche (`shorePlace`). EER 014 l.109 */
 export function cloreLeTrajetPerdu(get: Get, set: Set, jalon: (lieu: Designe | null) => JalonDeFlux): void {
   const lieu = shorePlace(get);
@@ -122,11 +125,13 @@ function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string
     .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
 }
 
-// MDG 13 l.672
+/** Le navire du groupe coule, au combat, en mer ou au fleuve : celui du trajet, sinon le navire de campagne, perdu avec sa cale ; qui
+ *  est à bord nage. MDG 13 l.672 ; MSRC 07 l.40, l.103 */
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
-  const vessel = get().vessel;
-  const navire = { nom: vessel ? nomDuNavire(vessel, cat) : nomDe(garanti(get().travelPlan?.vehicle, get().travelPlan?.routeId, 'navire qui sombre')) };
+  const { travelPlan, vessel: deCampagne } = get();
+  const vessel = travelPlan?.vehicle && !coqueDuNavireDeCampagne(travelPlan, deCampagne) ? null : deCampagne;
+  const navire = { nom: vessel ? nomDuNavire(vessel, cat) : nomDe(garanti(travelPlan?.vehicle, travelPlan?.routeId, 'navire qui sombre')) };
   const diff = regle('mer-naufrage-natation', cat);
   const shore = shorePlace(get);
   const aboardSet = opts.aboardIds ? new Set(opts.aboardIds) : null;
@@ -151,10 +156,12 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
 
   // MDG 13 l.672 ; #6877
   const source = { libelle: t('wreck.title') };
-  const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
+  const opening: EntreeDuJournal[] = vessel ? sombrerAvecLeNavire(get, set) : [];
   if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
   opening.push(...coulerLesPossessions(get, set, get().party.filter((h) => isAboard(h) && !swimmerIds.includes(h.id)).map((h) => h.id)));
-  set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
+  // La journée en vol et la carte d'entrée du pont tombent avec la traversée. #4119
+  set((s) => ({ party, travelPlan: null, travelRecap: null, worldMapOpen: false, suspendedCascades: s.suspendedCascades.filter((c) => !estUneJourneeDeMer(c)) }));
+  dropSceneEntrySteps(get, set);
   get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 
   const naufrage: NaufrageEnCours = { navire, inconscients, rivage: shore };

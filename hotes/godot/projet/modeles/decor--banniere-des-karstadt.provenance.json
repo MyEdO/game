@@ -1,0 +1,13 @@
+{
+  "model": "decor--banniere-des-karstadt.glb",
+  "model_sha256": "26a2c984eded9c7995669b5b09a5bfc63cab19b828216a37158bb560c805a750",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

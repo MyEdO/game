@@ -367,6 +367,16 @@ export function empriseLocaleM(p: PropPrimitive): { x0: number; x1: number; y0: 
   return { x0, x1, y0, y1, bas, haut };
 }
 
+/** L'encombrement (m) du corps entier d'un décor, dans son repère : les murs qu'il touche, le sol qu'il couvre, sa cime. */
+export function encombrementDuProp({ volume }: PropData): { x0: number; x1: number; y0: number; y1: number; haut: number } {
+  const corps = volume.primitives.map(empriseLocaleM);
+  return {
+    x0: Math.min(...corps.map((p) => p.x0)), x1: Math.max(...corps.map((p) => p.x1)),
+    y0: Math.min(...corps.map((p) => p.y0)), y1: Math.max(...corps.map((p) => p.y1)),
+    haut: Math.max(...corps.map((p) => p.haut)),
+  };
+}
+
 /**
  * LA PLACE dont cette primitive est le SIÈGE, s'il y en a une — discriminant STRUCTUREL du tabouret,
  * jamais un nom de ref : la primitive dont l'emprise au plan CONTIENT l'ancre d'une place ET qui ne
@@ -393,6 +403,13 @@ const SANS_PLACES: readonly PropSeatSlot[] = [];
 
 /** La hauteur (m) à partir de laquelle une pièce n'occupe plus la case qu'elle surplombe. */
 export const AU_DESSUS_DES_TETES_M = 2;
+
+/** La hauteur (m) de sa pièce la plus basse à partir de laquelle un décor tient au mur ou au plafond, et non au sol. */
+const SOUS_UN_DECOR_ACCROCHE_M = 0.25;
+
+/** Le décor tient-il au mur ou au plafond (`SOUS_UN_DECOR_ACCROCHE_M`) : il ne repose sur rien, et rien ne repose sur lui. PURE. */
+export const estAccroche = (prop: PropData | undefined): boolean =>
+  !!prop && Math.min(...prop.volume.primitives.map((p) => empriseLocaleM(p).bas)) > SOUS_UN_DECOR_ACCROCHE_M;
 
 /** Cache d'empreintes dérivées, de niveau CATALOGUE (au plus une recette × 4 caps par échelle jouée),
  *  jamais de niveau scène : l'empreinte d'un TYPE ne dépend d'aucune instance.

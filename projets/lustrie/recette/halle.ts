@@ -62,7 +62,7 @@ function butin(o: PartieDeLHote) {
     label: 'Butin de la pyramide',
     flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: o.partie.etat().party[0]!.id, ops: [{ op: 'giveTrapping', objet: { id: 'ornements-d-or' }, price: { gold: 7, silver: 0, brass: 0 } }] }]),
   }));
-  choisir('boutique/');
+  choisir('boutique/boutique');
   return sauvegarde(o);
 }
 

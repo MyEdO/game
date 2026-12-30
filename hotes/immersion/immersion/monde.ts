@@ -63,7 +63,7 @@ async function dessinerLesLots({ matiere, ensemble, portees, respirer }: Chantie
 /** Monte la scène three du `lieu` : son sol, son volume, ses décors, son bâti, ses barques et ses foyers. */
 export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer) {
   const {
-    scene3d, cat, mpc, sceneDuVolume, milieu, matiere, lire, eau, flotte, origine, altitude, altitudeA, poserLeSol, plans,
+    scene3d, cat, mpc, sceneDuVolume, milieu, matiere, lire, eau, flotte, origine, altitude, altitudeA, poserLeSol, plans, abriDe,
   } = lieu;
   const scene = new Scene();
   const camera = new PerspectiveCamera(CHAMP_DE_L_OEIL, 1, PRES_DE_L_OEIL, LOIN_DE_L_OEIL);
@@ -116,7 +116,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
   const placeDuFeu = ({ x, y, hM }: SourceDeLumiere) => new Vector3(x * mpc, hM + altitudeA(x * mpc, y * mpc, hM), y * mpc);
   const foyers: FoyerPose[] = [
     ...decors.flatMap((g) => (g.couleurDuFeu ? foyersPoses(foyersDuModele(g.racine), g.poses, g.abrite === true, g.couleurDuFeu) : [])),
-    ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: false, ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : { genre: 'lampe', largeurM: 0.3 }) })),
+    ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
   ];
   const flammes = foyers.length ? brulerLesFoyers(scene, foyers) : undefined;
   return { scene, camera, porteur, ensemble, monde, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, placeDuFeu, foyers, flammes };

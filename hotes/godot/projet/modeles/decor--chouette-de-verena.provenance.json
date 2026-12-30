@@ -1,0 +1,13 @@
+{
+  "model": "decor--chouette-de-verena.glb",
+  "model_sha256": "173a86c5fa0ca181b0ad2d96a8c92eec8c22fdb11d7dd8c49577ab10606acdc2",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

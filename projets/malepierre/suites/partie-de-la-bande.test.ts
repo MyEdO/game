@@ -127,8 +127,8 @@ describe('une bande de Malepierre chez son joueur', () => {
 
   it('deux joueurs vivent chacun à son camp : celle d’Anna sort de chez elle, rentre et tient ce qu’elle a pris ; ni l’un ni l’autre ne lit le camp de l’autre ; la partie rouverte le garde', () => {
     const { o: fondee, bande } = aDeux();
-    // Sans fouille, aucune visite n'attend Anna.
-    const o = rouvrir(sauver(fondee, QUAND), { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, fouille: undefined } } as unknown as typeof JEU);
+    // Sans fouille, aucune visite n'attend Anna ; nulle bataille de l'ordinateur ne se lit.
+    const o = rouvrir(sauver(fondee, QUAND), { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, fouille: undefined, rencontres: 'resumees' } } as unknown as typeof JEU);
     etat(o).poserLeReseau(etat(fondee).net);
     fonder(o);
     const fondation = envoyer(o, bande);

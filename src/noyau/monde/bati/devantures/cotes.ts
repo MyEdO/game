@@ -1,6 +1,8 @@
 /** Le corps par côté de `dressLanes` au niveau proche : rive, travées, garnitures et pans de bois. */
 import type { Emprise } from '../../scene';
 import { encombrementDHabillage, estHabillageDeMur } from '../../../../data/schemas/grammaire/encombrementDesAjouts';
+import { baiesDeTaudis } from '../baiesDeTaudis';
+import { delabrer } from '../delabrement';
 import { poserLesAppuis } from '../encorbellement';
 import { couleur, lotDe, N, type Plan, W } from '../lot';
 import type { Onglet } from '../menuiserie';
@@ -49,6 +51,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     const [u, v] = ring[j], [U, V] = ring[(j + 1) % ring.length];
     const len = Math.hypot(U - u, V - v);
     const ajouts = (emprise.ajouts ?? []).filter((ajout) => ajout.cote === j);
+    poste.grilles = ajouts.flatMap((a) => (a.type === 'applique' && a.modele === 'barreaux' ? [a] : []));
     const court = len < 1.53 && !ajouts.length;
     if (aveugles.has(j) || (court && !onglets)) continue;
     atelier.rattacher(emprise.id, j, 'habillage');
@@ -68,6 +71,18 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     }
     poserLesAjouts(poste, ajouts, h, maison, ancrer);
     if (annexe) continue;
+    if (maison.delabrement) for (let f = 0; f < floors; f++) {
+      const mur = niveaux?.[f].mur?.ossatureBois ?? maison.ossatureBois, planches = mur === 'worn', pied = maison.soubassementM ?? (maison.ossatureBois ? 0.57 : 0.74);
+      if ((!planches && mur !== 'mortar') || (!f && baie.has(j))) continue;
+      const longueur = niveaux ? placer(niveaux[f].anneau) : len, travees = Math.max(1, Math.round(longueur / 5.3)), pas = longueur / travees, bas = f * maison.story;
+      delabrer(atelier, maison, {
+        degre: maison.delabrement, longueur, bas: Math.max(pied, bas) + 0.1, haut: f === floors - 1 ? h : bas + maison.story, enduit: !planches, teinte: couleur((niveaux?.[f].mur ?? maison).enduit), ajouts, graine: seed, cote: j,
+        baies: !f && etroite.has(j) ? [{ x: 0, demi: 1.4, bas: 0, haut: maison.story }] : maison.sansFenetres || maison.fenetresManuelles ? []
+          : type === 'taudis' ? baiesDeTaudis(maison, longueur, j, seed, ajouts).map((o) => ({ ...o, demi: o.demi + 0.35, bas: o.bas - 0.3, haut: o.haut + 0.35 }))
+          : Array.from({ length: travees }, (_, k) => ({ x: longueur / 2 - (k + 0.5) * pas, demi: 0.85, bas: bas + 0.85, haut: bas + 2.4 })),
+      });
+    }
+    if (niveaux) placer(ring);
     /** Le retrait du niveau `n` de ce côté, en son milieu. */
     const retrait = (n: number) => maison.retraitsDeNiveau?.reduce((somme, r) => r.niveau === n && r.cote === j ? somme + r.retraitM + (r.biaisM ?? 0) / 2 : somme, 0) ?? 0;
     if (maison.appuis) {
@@ -75,7 +90,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
       const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
         Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
       for (let f = 1; f < floors; f++) {
-        poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f);
+        poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, retrait(f - 1) - retrait(f), pris, seed + 7 * j + f, maison.delabrement);
       }
     }
     if (niveaux) placer(ring);
@@ -88,7 +103,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     };
     const story = niveaux ? maison.story : (h - 0.32) / floors;
     if (maison.ossatureBois) {
-      if (!onglets && len > 2.74) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed, 0.46, maison.sansFenetres, true);
+      if (!onglets && len > 2.74) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed, maison.delabrement ? 0.62 : 0.46, maison.sansFenetres, true);
       if (compose || maison.sansFenetres) continue;
       if (baie.has(j)) travees();
       else if (etroite.has(j)) menuiserie.narrow(len, story, floors, h, seed + j, maison, !baie.size && j === Math.min(...etroite));

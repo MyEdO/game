@@ -3,7 +3,7 @@ import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { cleDeDe, demandesDeDes, tablesDepliees } from './faitsDOp';
-import { exposerALaMaladie } from './disease';
+import { exposerALaMaladie } from './expositionDeMaladie';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

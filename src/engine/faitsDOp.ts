@@ -11,6 +11,7 @@ import { type Catalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from './items/arme';
 import { estMagique, isUnbreakable, qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
 import { MINUTES_PER_DAY } from './clock';
+import { TIME_COST } from './timeCost';
 import type { DesAuDR, Formula } from './ops/formules';
 import { catalogueDu } from './catalogueDu';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
@@ -149,8 +150,9 @@ export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocati
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
 export const TEMPS_DU_DIFFERE = [
-  { champ: 'afterMinutes', minutes: 1 }, { champ: 'afterHours', minutes: 60 }, { champ: 'afterDays', minutes: MINUTES_PER_DAY },
-  { champ: 'forMinutes', minutes: 1 }, { champ: 'forHours', minutes: 60 }, { champ: 'forDays', minutes: MINUTES_PER_DAY },
+  { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' },
+  { champ: 'afterMinutes', minutes: 1, unite: 'minutes' }, { champ: 'afterHours', minutes: 60, unite: 'heures' }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
+  { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
@@ -595,6 +597,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
     case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: 'tonneaux' };
     case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 15 l.244
+    case 'embuscadeDeRoute.bande': return { libelle: t('op.embuscadeDeRoute.deLaBande') }; // DSLF 113 l.27
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.475
@@ -605,7 +608,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
   // MSRC 04 l.211 ; LDB 71 l.24
   const temps = op === 'delayed' ? TEMPS_DU_DIFFERE.find((x) => x.champ === champ) : undefined;
   if (temps) {
-    return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.minutes === 1 ? 'minutes' : temps.minutes === 60 ? 'heures' : 'jours' };
+    return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.unite };
   }
   const unite = UNITES_DE_TEMPS[champ];
   return unite ? { libelle: t('op.differe.deDuree'), unite } : { libelle: t('op.quantite.de') };

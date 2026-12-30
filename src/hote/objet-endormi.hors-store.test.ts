@@ -1,4 +1,4 @@
-/** La fiche dit qu'un objet dort, pourquoi si la Particularité est connue, et offre de le nourrir chaque matin, sur le
+/** La fiche dit qu'un objet dort et pourquoi, si le groupe connaît la Particularité, et offre de le nourrir chaque matin, sur le
  *  scénario de test qui le montre. ADE II 04 l.159-172, l.289-297 */
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -11,7 +11,7 @@ import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 
-it('quatre lames dorment au départ, l’une sans dire pourquoi ; la nuit, l’identification et l’échéance les changent', () => {
+it('quatre lames dorment au départ, celle qu’on n’a pas identifiée le tait ; la nuit et l’échéance les changent', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const lames = getState().party.map((h) => ({ porteur: h.id, objet: h.items!.find((i) => i.kind === 'melee')!.uid }));
@@ -22,9 +22,10 @@ it('quatre lames dorment au départ, l’une sans dire pourquoi ; la nuit, l’i
   };
   const dort = (n: number) => elements(n).find((e) => e.id === 'dort');
   expect(lames.map((_, n) => dort(n))).toEqual([
-    expect.objectContaining({ valeur: expect.any(String) }), expect.objectContaining({ valeur: null }),
+    expect.objectContaining({ valeur: expect.any(String) }), undefined,
     expect.objectContaining({ valeur: expect.any(String) }), expect.objectContaining({ valeur: expect.any(String) }),
   ]);
+  expect(getState().party[1].items!.find((i) => i.uid === lames[1].objet)).toMatchObject({ identified: false, qualities: expect.arrayContaining([expect.objectContaining({ id: 'mot-de-commande' })]) });
   expect(lames.map((_, n) => elements(n).some((e) => e.id === 'nourrir'))).toEqual([false, false, true, false]);
   const presse = () => elements(2).find((e) => e.id === 'nourrir');
   expect(presse()).toMatchObject({ presse: true });

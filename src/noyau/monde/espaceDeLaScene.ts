@@ -15,7 +15,7 @@ import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './bati/ch
 import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
 import type { PorteDuBati } from './bati/portesDuBati';
-import { ENJAMBEE_M, espaceLibre, type MilieuDesBatiments, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
+import { espaceLibre, type MilieuDesBatiments, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
 import { bande, boutsDeVolee, HAUTEUR_DE_TETE_M, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
 import {
   auLargeDe,
@@ -28,7 +28,7 @@ import {
   semerLesEbauches,
   type SourceDEbauches,
 } from './cheminsLibres';
-import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
+import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt, TraverseCapability } from './path';
 import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
@@ -204,7 +204,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     .map(({ a, b, bas, haut }) => bas + (haut - bas) * abscisseSurLeSegment(p, a, b));
   const plancherAu = (p: Point, vaut: (c: typeof plans[number]['planchers'][number]) => boolean) => {
     let trouve: typeof plans[number]['planchers'][number] | undefined;
-    unPlan(p, p, (plan) => !!(trouve = plan.planchers.find((c) => vaut(c) && surLePlancher(p, c))));
+    const ici = (c: typeof plans[number]['planchers'][number]) => vaut(c) && surLePlancher(p, c);
+    unPlan(p, p, ({ planchers }) => !!(trouve = planchers.find((c) => c.releve && ici(c)) ?? planchers.find(ici)));
     return trouve;
   };
   /** La cote du sol sous un point de la scène, à son étage ; `null` s'il n'en a pas. */
@@ -266,7 +267,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       for (const c of plan.planchers) {
         const autour = [...c.trous, ...plan.volees.filter((v) => v.bas === c.sol).flatMap((v) => v.troncons.map((t) => t.contour)),
           ...[...bati.conduits, ...vis, ...meubles].filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
-        for (const contour of [...c.parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
+        const parois = c.releve ? plan.planchers.filter((q) => q.niveau === c.niveau).flatMap((q) => q.parois) : c.parois;
+        for (const contour of [...parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
       }
       for (const v of plan.volees) {
         const { chaine, cotes } = passagesDuPlan({ ...plan, planchers: [], volees: [v] }, recul)[0], fin = chaine.length - 1;
