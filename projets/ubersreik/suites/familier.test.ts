@@ -11,7 +11,9 @@ import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
+import { jeuBranche } from '../../../src/noyau/branchement';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';
+import { ecrireActeur } from '../../../src/noyau/monde/combatants';
 import { contenu } from '../contenu';
 import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
@@ -112,6 +114,9 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
       { op: 'changerDeFaction', faction: { id: 'gangs-du-baron' } },
       { op: 'poserAttitude', faction: { id: 'gangs-du-baron' }, relation: { faction: { id: 'chasseurs-de-primes' }, attitude: 'guerre' } },
     ] });
+    // Il vit jusqu'à son tour : les autres bandes ne savent plus viser.
+    jeuBranche()!.set((s) => ecrireActeur(s, s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => c.reserve.map((m) => m.heros.id)),
+      (c) => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-combat': 1, 'capacite-de-tir': 1 } })));
     clic('[data-tour]:enabled');
     vi.runAllTimers();
     for (let n = 0; n < 60 && $('.combat')!.hidden; n++) {
