@@ -278,10 +278,10 @@ export function resoudreLeSortDeZone(
 }
 
 /** Lancer GARANTI de l'Effet d'auteur `castSpell` `mode:'forcerLaReussite'` (#98) et du Sort qu'une Imparfaite détourne
- *  (`pousserLeSortAuHasard`) : aucun jet, DR = NI, sur `target` et, en combat, sur les autres occupants de sa ZdE. Un Projectile
+ *  (`pousserLeSortAuHasard`) ou qu'un adversaire détourne (`crochetDuSortDetourne`) : aucun jet, au DR `dr`, à défaut son NI, sur `target` et, en combat, sur les autres occupants de sa ZdE. Un Projectile
  *  magique les touche (`appliquerTouchePourCible`), un autre Sort se joue par `jouerLeSortLance`, puis l'incantation
- *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. LDB 46 l.101 */
-export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string, des?: SortJoue['desDuSort']): EntreeDuJournal[] {
+ *  garantie se dit. Les dés dus par le Sort tombent d'abord (`pousserLeDeDuSort`), qui reprennent le lancer. LDB 46 l.101 ; VDM 15 l.225 */
+export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string, des?: SortJoue['desDuSort'], dr?: number): EntreeDuJournal[] {
   const spell = resolveSpell(spellId, get().catalogue);
   if (!spell) return [];
   const joue: SortJoue = { ...choixDuLanceur(spell, optionDeDepart(get(), caster, target, spell)), ...(des ? { desDuSort: des } : {}) };
@@ -291,10 +291,10 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
     return [];
   }
   if (deDuSortDu(joue, caster, get().catalogue, true)) {
-    pousserLeDeDuSort(set, caster, joue, get().catalogue, { casterId: caster.id, targetId: target.id, spellId, ...(des ? { des } : {}) });
+    pousserLeDeDuSort(set, caster, joue, get().catalogue, { casterId: caster.id, targetId: target.id, spellId, ...(des ? { des } : {}), ...(dr === undefined ? {} : { dr }) });
     return [];
   }
-  const sl = ni ?? 0;
+  const sl = dr ?? ni ?? 0;
   const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
   return [...(toucheSansJet(joue)
     ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)

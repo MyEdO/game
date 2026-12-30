@@ -53,6 +53,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -1358,6 +1359,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     partDeSortSeule: [[{ motif: 'partDeSortSeule' }, 'Cobaye : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.']],
     sortRenonce: [[{ motif: 'sortRenonce' }, 'Cobaye : le lanceur y renonce, sans effet.']],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
+    sortDetourne: [[{ motif: 'sortDetourne', par: dataLabel('Ailred') }, t('cf.sortDetourne', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPartage: [[{ motif: 'sortPartage', par: dataLabel('Ailred') }, t('cf.sortPartage', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPerdu: [[{ motif: 'sortPerdu', par: dataLabel('Ailred') }, t('cf.sortPerdu', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortDetourneSansCible: [[{ motif: 'sortDetourneSansCible', par: dataLabel('Ailred') }, t('cf.sortDetourneSansCible', { spell: 'Cobaye', par: 'Ailred' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],

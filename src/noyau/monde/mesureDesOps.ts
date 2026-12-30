@@ -349,7 +349,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   sentinelle: 'horsCombat', retirerLIvresse: 'horsCombat', consacrerLeCorps: 'horsCombat', preventInfection: 'horsCombat',
   convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
-  piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
+  piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', detournerLeSort: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
   dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
   agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', porteDuDecor: 'horsCombat',
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',

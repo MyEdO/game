@@ -595,7 +595,7 @@ function provoquerLesCibles({ get, set, passe, cat, caster, spell, porte, reglag
 function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, battle, porte, ancre, reglages, perdu, lignes }: Lancement, suitesAvant: number): void {
   const { rituel, libre, aidants } = reglages;
   const sink = (entree: EntreeDuJournal): void => { lignes.push(entree); };
-  if (res.dispelled && !rituel) emitCombatEvent('onSonSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, cat), sink });
+  if (res.dispelled && !res.detourne && !rituel) emitCombatEvent('onSonSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, cat), sink });
   if (porte && !castInfoIsPrayer(spell)) for (const cible of ciblesDuLancer) emitCombatEvent('onSortSubi', { get, set, battle, self: cible, sink, triggerCtx: { victim: caster } });
   emitCombatEvent('onCastResolved', { get, set, battle, self: caster, ...(porte ? { targets: ciblesDuLancer, sort: spell } : {}), sink, triggerCtx: { ...(ancre ? { victim: ancre } : {}), ...(porte ? { sortLance: spell } : {}) } });
   accueillirLesInvoques(get, set, caster.id, sink);

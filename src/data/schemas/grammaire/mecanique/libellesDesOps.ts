@@ -395,6 +395,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   gardeDesCommandements: 'Test avant de trahir un commandement du dieu',
   fermerLeGesteOffert: 'Fermer le geste offert',
   deplacerLaZone: 'Déplacer la zone du Sort',
+  detournerLeSort: 'Détourner le Sort d’un adversaire',
   manoeuvreOfferte: 'Une manœuvre sans dépenser d’Avantage',
   summon: 'Invoquer une créature',
   avancerLaCoque: 'Faire avancer son véhicule',

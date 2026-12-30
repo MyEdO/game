@@ -140,6 +140,7 @@ export const MOTS_DE_LA_SCENE = {
     + (o.auxDeuxBouts ? t('codex.op.teleportation.autour', { n: humanizeFormula(o.auxDeuxBouts.radiusM, cat), test: testSkillLabel(o.auxDeuxBouts.test, cat) ?? '', ops: o.auxDeuxBouts.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : ''),
   donnerUnOrdre: (o, cat) => t(o.count === undefined ? 'codex.op.donnerUnOrdre' : 'codex.op.donnerUnOrdre.nombre', { n: o.count === undefined ? '' : humanizeFormula(o.count, cat) }) + (o.once ? t('codex.op.donnerUnOrdre.uneFois') : ''),
   deplacerLaZone: (o) => o.entendueAM !== undefined ? t('codex.op.deplacerLaZone.entendue', { n: o.entendueAM }) : t('codex.op.deplacerLaZone'),
+  detournerLeSort: (o, cat) => t(`codex.op.detournerLeSort.${o.par}`, { puis: o.puis ? t('codex.op.detournerLeSort.puis', { flow: humanizeFlow(o.puis, [], cat) }) : '' }),
   retirerDuJeu: (o, cat) => t('codex.op.retirerDuJeu', {
     terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat) }),
     retour: (o.retour ? t('codex.op.retirerDuJeu.retour', { flow: humanizeFlow(o.retour, [], cat) }) : '') + (o.siLanceurMort ? t('codex.op.retirerDuJeu.siLanceurMort', { flow: humanizeFlow(o.siLanceurMort, [], cat) }) : ''),

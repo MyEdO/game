@@ -74,7 +74,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onTurnEnd: 'À la fin de son tour', onEntreeDansLAura: 'En entrant dans l’aura', onBruit: 'En faisant un bruit fort', onHorloge: 'À intervalle régulier', onDeplacement: 'En se déplaçant', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
     onAttackResolved: 'Après une attaque résolue', onAttaquePerdue: 'En perdant le Test opposé de son attaque', onCastResolved: 'Après une incantation résolue',
-    onInvocation: 'À l’arrivée d’une créature qu’il a invoquée', onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
+    onInvocation: 'À l’arrivée d’une créature qu’il a invoquée', onMiscast: 'Sur une Imparfaite', onSonSortDissipe: 'Quand son Sort est dissipé', onRituelRompu: 'Quand son Rituel est rompu', onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie', onSortAdverse: 'Quand un adversaire réussit un Sort', onDistraction: 'En distrayant un adversaire', onAsperge: 'Arrosé d’eau',
     onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',

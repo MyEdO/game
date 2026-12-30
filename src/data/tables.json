@@ -1772,7 +1772,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "detournerLeSort",
+            "par": "personne"
+          }
+        ]
       },
       {
         "id": "siphonnage-sort-siphonne",
@@ -1795,8 +1800,46 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Sort siphonné : Les Scribes Bleus jettent le sort à la place du lanceur. Ceci vient en complément de tout autre sort qu'ils pourraient lancer lors de ce Round."
+            "op": "detournerLeSort",
+            "par": "auteur",
+            "puis": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "durationHours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "corruption",
+                      "amount": 2
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       },
@@ -1821,8 +1864,46 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Sort en miroir : Le lanceur comme les Scribes Bleus incantent le sort. Ils peuvent en lancer un autre lors de ce Round."
+            "op": "detournerLeSort",
+            "par": "lesDeux",
+            "puis": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "durationHours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "corruption",
+                      "amount": 2
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       },
@@ -1847,14 +1928,95 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Fuite d'énergie : Les énergies du sort sont gravement perturbées. Le lanceur et les Scribes Bleus se retrouvent au centre d'une Explosion (5) qui fait 6 Dégâts."
-          },
-          {
-            "op": "wounds",
-            "amount": 6,
-            "ignoreTB": false,
-            "ignoreAP": false
+            "op": "detournerLeSort",
+            "par": "personne",
+            "puis": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "pourChaque",
+                  "who": {
+                    "autourDe": "cible",
+                    "radiusM": 5
+                  },
+                  "faire": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 6,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "pourChaque",
+                  "who": {
+                    "autourDe": "auteur",
+                    "radiusM": 5
+                  },
+                  "faire": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 6,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "tresDifficile"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "durationHours": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        {
+                          "op": "corruption",
+                          "amount": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
           }
         ]
       }

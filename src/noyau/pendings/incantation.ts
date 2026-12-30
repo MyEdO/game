@@ -108,6 +108,8 @@ export interface IncantationDue {
    *  (`cascade.passerDevant`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
+  /** Les adversaires que ce Sort acquis a déjà fait réagir (`eprouverLeSortAcquis`). VDM 15 l.218 */
+  adversairesEprouves?: string[];
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
   desDuSort?: DesDuSort;

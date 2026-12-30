@@ -35,8 +35,9 @@ export type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 export type OptionAuJet = { id: string; rangee?: string };
-/** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris. */
-export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort };
+/** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris, ou qui attend sa cible (`cibleDuSortDetourne`) ; `dr` : le DR acquis d'un Sort
+ *  détourné, à défaut son NI. VDM 15 l.225 */
+export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort; dr?: number };
 
 /** L'engin que mène un Test de Conduite et ceux qu'il traverse, dans l'ordre de sa route. EW 18 l.37 */
 export interface EperonnageEnRoute { coqueId: string; corps: string[] }
