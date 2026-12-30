@@ -14,6 +14,7 @@ import {
   classeSemee,
   contactSeme,
   croissanceSemee,
+  jaugeDeCampagneSemee,
   dieuSeme,
   factionSemee,
   objetSeme,
@@ -189,6 +190,12 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = croissanceSemee(cat);
       return id === undefined ? undefined : { kind, croissance: { id } };
+    }
+    case 'jaugeDeCampagne': {
+      if (cond.kind === kind) return cond;
+      const jauge = jaugeDeCampagneSemee(cat);
+      const palier = jauge?.paliers?.[0]?.id;
+      return jauge && palier !== undefined ? { kind, jauge: { id: jauge.id }, paliers: [palier] } : undefined;
     }
     case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };

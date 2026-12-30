@@ -182,8 +182,11 @@ export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setF
 export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), ambitionQuittee: z.string().optional(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, ambitionQuittee: { label: "Ambition qu’elle remplace" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si
- *  absent ; ceux d'un autre porteur restent. MyEdO/game#7017 ; MyEdO/game#7105 */
+ *  absent ; ceux d'un autre porteur restent. Un secret d'un héros ne se solde que nommé, porté par le héros du Flow.
+ *  MyEdO/game#7017 ; MyEdO/game#7105 ; MyEdO/game#5278 */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
+/** Lève le secret des objectifs de la pile et de l'archive (`Objective.secret`), celui d'id `id` ou tous, et les dit à la table. MyEdO/game#5278 */
+export const revelerLesObjectifsSchema = nommerChamps(z.strictObject({ type: z.literal('revelerLesObjectifs'), id: z.string().optional() }), { type: { label: "type" }, id: { label: "identifiant", hint: "Absent : tous", texte: { regime: "technique" } } });
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
  *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
@@ -874,6 +877,7 @@ export type SetObjective = {
   mandat?: { target: string; lieu: IdDeLieu };
   vers?: { lieu: { id: IdDeLieu }; who?: string };
   enRetrait?: true;
+  secret?: true;
   intrigue?: DefinitionDIntrigue & { demasque?: FlowDeScene };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
@@ -907,6 +911,7 @@ export type Effect =
   | z.infer<typeof designerHerosSchema>
   | SetObjective
   | z.infer<typeof clearObjectiveSchema>
+  | z.infer<typeof revelerLesObjectifsSchema>
   | z.infer<typeof poserAmbitionSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
@@ -988,6 +993,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     designerHerosSchema,
     setObjectiveSchema,
     clearObjectiveSchema,
+    revelerLesObjectifsSchema,
     poserAmbitionSchema,
     giveTrappingSchema,
     givePossessionSchema,
@@ -1095,11 +1101,13 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   vers: nommerChamps(z.strictObject({ lieu: ref(LIEUX_DU_PROJET), who: z.string().optional() }), { lieu: { label: 'lieu' }, who: { label: 'qui y voir', texte: { regime: 'technique' } } }).optional(),
   /** Il attend derrière ceux qui sont déjà ouverts (`Objective.enRetrait`). MyEdO/game#7898 */
   enRetrait: z.literal(true).optional(),
+  /** Vu du seul siège du héros qui porte le Flow, à qui il appartient alors (`Objective.secret`). MyEdO/game#5278 */
+  secret: z.literal(true).optional(),
   /** L'intrigue que l'objectif mène (`Objective.intrigue`). HEPG 51 ; MyEdO/game#7489 */
   intrigue: nommerChamps(z.strictObject({ ...champsDeLIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode), {
     ...META_DE_L_INTRIGUE, demasque: { label: 'Démasqué', hint: 'Joué sur l’intrigant, l’objectif échoué' },
   }).optional(),
-}).refine((v) => v.pendantJours === undefined || v.when !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « when », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, when: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, vers: { label: "où il mène" }, enRetrait: { label: "en retrait", hint: "Derrière ceux qui sont déjà ouverts" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
+}).refine((v) => v.pendantJours === undefined || v.when !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « when », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, when: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, vers: { label: "où il mène" }, enRetrait: { label: "en retrait", hint: "Derrière ceux qui sont déjà ouverts" }, secret: { label: "secret", hint: "Vu du seul joueur du héros qui le reçoit, jusqu’à sa révélation" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
@@ -1123,6 +1131,7 @@ nommerEffet(poserEtatSchema, "Poser un état de campagne");
 nommerEffet(designerHerosSchema, "Désigner un héros");
 nommerEffet(setObjectiveSchema, "Objectif courant");
 nommerEffet(clearObjectiveSchema, "Retirer un objectif");
+nommerEffet(revelerLesObjectifsSchema, "Révéler les objectifs secrets");
 nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");

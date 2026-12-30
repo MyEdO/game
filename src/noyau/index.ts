@@ -504,7 +504,8 @@ export {
   nomDuSiege,
 } from './sieges';
 export { PARTICIPANT_LOCAL, sansParticipantDuSiege, siegeDuParticipant } from './participantsDeCampagne';
-export { termeDUneBande } from './chapitreRecap';
+export { termeDUneBande, type ChapterRecap } from './chapitreRecap';
+export { objectifsEnVue, vueDuSiege } from './objectifsSecrets';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
 export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros } from './designations';

@@ -19,7 +19,7 @@ import type { Combatant } from './types';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
-import type { EtatDeJauge } from './jauges';
+import type { EtatDeJauge, JaugesPortees } from './jauges';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
@@ -105,6 +105,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contactEnJeu?: RefDeContact;
   /** Les intrigues ouvertes de la compagnie évaluée. HEPG 51 */
   readonly intrigues: readonly IntrigueEnLecture[];
+  /** Les jauges de campagne de la compagnie évaluée. MyEdO/game#7486 */
+  readonly jauges: JaugesPortees;
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }

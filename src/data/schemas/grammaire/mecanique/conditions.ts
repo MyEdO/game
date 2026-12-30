@@ -12,6 +12,7 @@ import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
 import { formuleSansTirageSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
+import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { refDeLieuSchema } from '../lieu';
@@ -19,7 +20,7 @@ import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
 import type { RefDesignee, RegimeDePorteur } from '../ref';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
+import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
   herosDeLEtatSchema,
@@ -439,7 +440,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // LDB 48 l.393
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
-      kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+      kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
       /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 08 l.548 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
     }).superRefine((c, ctx) => {
@@ -469,6 +470,11 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ravitaillement d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ravitaillement'), lieu: refDeLieuSchema.optional(), min: z.number().int() }), { kind: { label: "type" }, lieu: { label: "lieu" }, min: { label: "minimum" } }), 'conditionDe', 'condition.ravitaillement')),
     // Lustria 86 l.40
     variante('Encombrement libre à flot au lieu du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('contenanceAFlot'), min: z.number().int().min(1) }), { kind: { label: "type" }, min: { label: "minimum" } }), 'conditionDe', 'condition.contenanceAFlot')),
+    // EERC 109 ; MyEdO/game#7486
+    variante('Palier d’une jauge de campagne', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), paliers: listeSansCle(z.array(z.string().min(1)).min(1)) }).check(raffinementDeCatalogue((lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return ({ jauge, paliers }, ctx) => refuserLePalierInconnu(jauge.id, paliers, cat(), ctx, ['paliers']);
+    })), { kind: { label: "type" }, jauge: { label: "jauge" }, paliers: { label: "paliers", texte: { regime: "technique" } } }), 'conditionDe', 'condition.jaugeDeCampagne')),
     // LSS 41 l.9, l.13, l.53
     variante('Pendant un interlude', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlude'), rangee: z.string().min(1).optional() }).check(raffinementDeCatalogue((lire) => {
       const cat = lire.catalogueLu('table');

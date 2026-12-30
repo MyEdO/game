@@ -14,6 +14,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applyEffects, runFlow } from './effets/effets';
 import { engage } from './creation/engagement.testkit';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
@@ -74,7 +75,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
   it('compte les PX DU CHAPITRE (xp courant − xp à la borne)', () => {
     const depuis = snapshotChapitre([hero('h1', 100), hero('h2', 40)], 0);
     const r = deriveChapterRecap({
-      cloture: CLOTURE, depuis, objectifsSoldes: [], party: [hero('h1', 220), hero('h2', 60)], lieux: [],
+      cloture: CLOTURE, depuis, objectifs: [], party: [hero('h1', 220), hero('h2', 60)], lieux: [],
     });
     expect(r.px).toBe(140);
     expect(r.titre).toBe('Chapitre 1 — accompli');
@@ -83,7 +84,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
   it('un mort AVANT la borne n’est pas « tombé en chemin » ; un mort APRÈS l’est', () => {
     const depuis = snapshotChapitre([hero('vif', 0), hero('deja', 0, { dead: true })], 0);
     const r = deriveChapterRecap({
-      cloture: CLOTURE, depuis, objectifsSoldes: [],
+      cloture: CLOTURE, depuis, objectifs: [],
       party: [hero('vif', 0, { dead: true }), hero('deja', 0, { dead: true })], lieux: [],
     });
     expect(r.tombes.map((t) => t.id)).toEqual(['vif']);
@@ -93,10 +94,10 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
     const depuis = snapshotChapitre([hero('mort', 0)], 0);
     const r = deriveChapterRecap({
       cloture: CLOTURE, depuis,
-      objectifsSoldes: [{ id: 'o1', titre: 'Passe', texte: 'Passe franchie (fixture)' }],
+      objectifs: [{ texte: dataLabel('Passe franchie (fixture)') }],
       party: [hero('mort', 0, { dead: true })], lieux: [],
     });
-    expect(r).toEqual({ titre: CLOTURE.titre, px: 0, objectifs: ['Passe franchie (fixture)'], tombes: [{ id: 'mort', label: 'MORT' }], lieux: [] });
+    expect(r).toEqual({ titre: CLOTURE.titre, px: 0, objectifs: [{ texte: 'Passe franchie (fixture)' }], tombes: [{ id: 'mort', label: 'MORT' }], lieux: [] });
   });
 });
 
@@ -183,7 +184,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
     jouer(partie, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
     jouer(partie, { type: 'clearObjective', id: 'obj-1' }, poser('chapitre-clos'));
-    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual(['Atteindre Altdorf']);
+    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual([{ texte: 'Atteindre Altdorf' }]);
 
     partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
     expect(partie.etat().clotureConsommee).toBe(true);
@@ -211,7 +212,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     jouer(partie, { type: 'clearObjective', id: 'obj-1' });
     expect(partie.etat().objectifsSoldes.map((o) => [o.id, o.issue ?? 'atteint'])).toEqual([['porte', 'atteint'], ['obj-1', 'atteint'], ['tard', 'echoue']]);
     jouer(partie, poser('chapitre-clos'));
-    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual(['Atteindre Altdorf']);
+    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual([{ texte: 'Atteindre Altdorf' }]);
     partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
     expect(partie.etat().objectifsSoldes.map((o) => o.id)).toEqual(['porte']);
   });

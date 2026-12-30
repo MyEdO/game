@@ -16,7 +16,19 @@ import {
   designeLArgument,
 } from '../../../engine/flowCore';
 import { type EcartDeStatut, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
-import { effetDesigne, factionEcrite, lieuEcrit, marqueNommee, ouLesLibelles, relationEcrite, sourceNommee, stateItal, tenantEcrit, whoLabel } from './noms';
+import {
+  effetDesigne,
+  factionEcrite,
+  libelleDuPalier,
+  lieuEcrit,
+  marqueNommee,
+  ouLesLibelles,
+  relationEcrite,
+  sourceNommee,
+  stateItal,
+  tenantEcrit,
+  whoLabel,
+} from './noms';
 import { CHAR_LABELS, HIT_LOCATION_LABELS } from '../../../engine/types';
 import type { RefDeLieuEcrite } from '../../../data/schemas/grammaire/lieu';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
@@ -227,7 +239,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'respectDesExigences': return designeLArgument(c.dieu)
       ? t(neg ? 'codex.c.respectDesExigences.argument.non' : 'codex.c.respectDesExigences.argument', { n: c.jours })
       : t(neg ? 'codex.c.respectDesExigences.non' : 'codex.c.respectDesExigences', { dieu: refLabel('gods', c.dieu, undefined, cat), n: c.jours });
-    case 'interlocuteur': return c.cibleDuSort !== undefined ? t(neg ? 'codex.c.interlocuteur.cibleDuSort.non' : 'codex.c.interlocuteur.cibleDuSort') : t(neg ? 'codex.c.interlocuteur.non' : 'codex.c.interlocuteur', { groupes: groupesLabel(c.groupes ?? [], cat) });
+    case 'interlocuteur': return c.cibleDuSort !== undefined ? t(neg ? 'codex.c.interlocuteur.cibleDuSort.non' : 'codex.c.interlocuteur.cibleDuSort') : t(`codex.c.interlocuteur${c.groupes?.length === 1 ? '.un' : ''}${neg ? '.non' : ''}`, { groupes: groupesLabel(c.groupes ?? [], cat) });
     case 'ecartAvecLInterlocuteur': return t('codex.c.ecartAvecLInterlocuteur', { ecart: libelleDeLEcart(c.ecart), op: opWord(c.op, neg), valeur: c.value });
     case 'environnement': return t(neg ? 'codex.c.environnement.non' : 'codex.c.environnement', { est: libelleDeValeur(environnementDeSceneSchema, c.est) });
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
@@ -335,6 +347,9 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
         ? t(neg ? 'codex.c.croissance.non' : 'codex.c.croissance', valeurs)
         : t(neg ? 'codex.c.croissance.palier.non' : 'codex.c.croissance.palier', valeurs);
     }
+    case 'jaugeDeCampagne': return t(neg ? 'codex.c.jaugeDeCampagne.non' : 'codex.c.jaugeDeCampagne', {
+      jauge: refLabel('jauges', c.jauge, undefined, cat), paliers: c.paliers.map((p) => libelleDuPalier(c.jauge.id, p, cat)).join(t('codex.ou')),
+    });
     case 'ravitaillement': return t(neg ? 'codex.c.ravitaillement.non' : 'codex.c.ravitaillement', { lieu: lieuDeLaConditionEcrit(c.lieu), min: c.min });
     case 'contenanceAFlot': return t(neg ? 'codex.c.contenanceAFlot.non' : 'codex.c.contenanceAFlot', { min: c.min });
     case 'interlude': return c.rangee === undefined ? t(neg ? 'codex.c.interlude.non' : 'codex.c.interlude')

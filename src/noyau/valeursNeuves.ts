@@ -14,6 +14,7 @@ import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules'
 import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
+  jaugeDeCampagneSemee,
   marchandiseSemee,
   marqueSemee,
   objetSeme,
@@ -236,6 +237,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
     case 'pister': return { op: 'pister' };
     case 'alliePerdu': return { op: 'alliePerdu' };
+    case 'jaugeDeCampagne': return { op: 'jaugeDeCampagne', jauge: { id: jaugeDeCampagneSemee(cat)?.id ?? '' }, delta: 1 };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, value: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };

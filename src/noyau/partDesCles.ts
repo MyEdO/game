@@ -65,7 +65,7 @@ export const PART_DES_CLES = {
 
   party: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
   flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
-  abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande',
+  abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande', jauges: 'bande',
   objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande', placesDAmbition: 'bande',
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande', meteosDuCiel: 'bande',
   etatDeContagion: 'bande',
@@ -140,8 +140,8 @@ type Destinee = Pick<EtatDeJeu, 'succession' | 'dossiersDeDestinee'>;
 type EtatDesPorteurs = EtatDesCompagniesEtPlaces & Destinee & Pick<EtatDeJeu, CleAPorteur | 'scheduledEffects' | 'etatDeContagion' | keyof MemoireDeCompagnie | 'flags'>;
 
 /** La mémoire de la partie `s` que la compagnie du groupe reprend à sa sortie (`Compagnie.memoire`). PUR. */
-export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees }: MemoireDeCompagnie): MemoireDeCompagnie =>
-  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees });
+export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges }: MemoireDeCompagnie): MemoireDeCompagnie =>
+  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges });
 
 /** La mémoire de la compagnie `id` de `s` (`Compagnie.memoire`), vide sans elle. PUR. */
 export const memoireDeLaCompagnie = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie): MemoireDeCompagnie =>

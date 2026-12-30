@@ -3784,5 +3784,1105 @@
       "page": 97,
       "note": "EERC 107 l.13"
     }
+  },
+  {
+    "id": "allegeance",
+    "type": "jauges",
+    "label": "Allégeance",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "007",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "allegeance-du-groupe",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "dacc1460945aa3c1"
+        }
+      ]
+    },
+    "porteur": "campagne",
+    "base": -2,
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": 6,
+        "max": null,
+        "id": "sigmarites-militants",
+        "label": "Sigmarites militants",
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "007",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "les-effets-de-l-allegeance",
+              "secOcc": 1,
+              "row": "6 ou plus",
+              "col": "Modificateurs aux Tests de Sociabilité",
+              "sum": "d408b53a510ac7ef"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": 1,
+            "groupes": [
+              "sigmarite-militant"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "interlocuteur",
+                  "groupes": [
+                    "vivant"
+                  ]
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "interlocuteur",
+                    "groupes": [
+                      "sigmarite-militant",
+                      "sigmarite-modere",
+                      "ulricain-modere",
+                      "ulricain-militant"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -2,
+            "groupes": [
+              "ulricain-modere"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -3,
+            "groupes": [
+              "ulricain-militant"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 14,
+          "note": "EER 007 l.236"
+        }
+      },
+      {
+        "min": 3,
+        "max": 5,
+        "id": "sigmarites-moderes",
+        "label": "Sigmarites modérés",
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "007",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "les-effets-de-l-allegeance",
+              "secOcc": 1,
+              "row": "3 à 5",
+              "col": "Modificateurs aux Tests de Sociabilité",
+              "sum": "e0a811bd38c210e6"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "groupes": [
+              "ulricain-modere"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -2,
+            "groupes": [
+              "ulricain-militant"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 14,
+          "note": "EER 007 l.237"
+        }
+      },
+      {
+        "min": -2,
+        "max": 2,
+        "id": "neutres",
+        "label": "Neutres",
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "007",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "les-effets-de-l-allegeance",
+              "secOcc": 1,
+              "row": "2 à -2",
+              "col": "Modificateurs aux Tests de Sociabilité",
+              "sum": "2cab68a03a24bd95"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "groupes": [
+              "sigmarite-militant"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "groupes": [
+              "ulricain-militant"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 14,
+          "note": "EER 007 l.238"
+        }
+      },
+      {
+        "min": -5,
+        "max": -3,
+        "id": "ulricains-moderes",
+        "label": "Ulricains modérés",
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "007",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "les-effets-de-l-allegeance",
+              "secOcc": 1,
+              "row": "–3 à –5",
+              "col": "Modificateurs aux Tests de Sociabilité",
+              "sum": "8f776b118da9021a"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "groupes": [
+              "sigmarite-modere"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -2,
+            "groupes": [
+              "sigmarite-militant"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 14,
+          "note": "EER 007 l.239"
+        }
+      },
+      {
+        "min": null,
+        "max": -6,
+        "id": "ulricains-militants",
+        "label": "Ulricains militants",
+        "descRef": {
+          "book": "empire-en-ruine",
+          "ch": "007",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "les-effets-de-l-allegeance",
+              "secOcc": 1,
+              "row": "–6 ou moins",
+              "col": "Modificateurs aux Tests de Sociabilité",
+              "sum": "7835bd42563f9a4d"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": 1,
+            "groupes": [
+              "ulricain-militant"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -1,
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "interlocuteur",
+                  "groupes": [
+                    "vivant"
+                  ]
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "interlocuteur",
+                    "groupes": [
+                      "sigmarite-militant",
+                      "sigmarite-modere",
+                      "ulricain-modere",
+                      "ulricain-militant"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -2,
+            "groupes": [
+              "sigmarite-modere"
+            ]
+          },
+          {
+            "op": "testMod",
+            "characteristic": "sociabilite",
+            "unite": "dr",
+            "amount": -3,
+            "groupes": [
+              "sigmarite-militant"
+            ]
+          }
+        ],
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 14,
+          "note": "EER 007 l.240"
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 14,
+      "note": "EER 007 l.226-240"
+    }
+  },
+  {
+    "id": "siege-de-diesdorf",
+    "type": "jauges",
+    "label": "Siège de Diesdorf",
+    "porteur": "campagne",
+    "base": 50,
+    "facteurs": [
+      {
+        "id": "ulfhednar",
+        "label": "Ulfhednar le Destructeur fait partie de l’armée",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.18"
+        }
+      },
+      {
+        "id": "etelka",
+        "label": "Etelka fait partie de l’armée",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 3
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.18"
+        }
+      },
+      {
+        "id": "ernst",
+        "label": "Ernst fait partie de l’armée",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.18"
+        }
+      },
+      {
+        "id": "crakatz",
+        "label": "Crakatz fait partie de l’armée",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.18"
+        }
+      },
+      {
+        "id": "hayek-mort",
+        "label": "Le capitaine Hayek est mort",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.19"
+        }
+      },
+      {
+        "id": "noll-pris",
+        "label": "Wernor Noll et ses aventuriers ne sont plus libres",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 3
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.20"
+        }
+      },
+      {
+        "id": "nains-partis",
+        "label": "Les nains ont quitté la ville",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.21"
+        }
+      },
+      {
+        "id": "combattants-tues",
+        "label": "20 combattants de Diesdorf ont été tués",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.22"
+        }
+      },
+      {
+        "id": "griffons-tues",
+        "label": "5 chevaliers griffons ont été tués",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.23"
+        }
+      },
+      {
+        "id": "eclaireurs-rentres",
+        "label": "Les éclaireurs de la ville restent dans l’enceinte",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.24"
+        }
+      },
+      {
+        "id": "theatre-brule",
+        "label": "Le théâtre Sinkel est rasé en le brûlant",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.25"
+        }
+      },
+      {
+        "id": "conseiller-tue",
+        "label": "L’un des membres du conseil encore vivants est tué",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.26"
+        }
+      },
+      {
+        "id": "infectes-en-ville",
+        "label": "Des réfugiés infectés entrent en ville ou les malades du temple de Shallya s’échappent",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 3
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.27"
+        }
+      },
+      {
+        "id": "milice-mutinee",
+        "label": "La milice se mutine",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.28"
+        }
+      },
+      {
+        "id": "sinkel-execute",
+        "label": "Konrad Sinkel est exécuté",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.29"
+        }
+      },
+      {
+        "id": "piege-desastre",
+        "label": "Le piège : un total de 4 DR ou moins",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.23"
+        }
+      },
+      {
+        "id": "piege-perdu",
+        "label": "Le piège : un total de 5 à 7 DR",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 4
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.24"
+        }
+      },
+      {
+        "id": "piege-echoue",
+        "label": "Le piège : un total de 8 ou 9 DR",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.25"
+        }
+      },
+      {
+        "id": "homme-bete-echappe",
+        "label": "L’homme-bête prisonnier s’échappe",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.31"
+        }
+      },
+      {
+        "id": "refugies-abattus",
+        "label": "Les réfugiés malades sont tués à vue depuis la porte",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.32"
+        }
+      },
+      {
+        "id": "emeutes",
+        "label": "Des émeutes éclatent à Diesdorf",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.33"
+        }
+      },
+      {
+        "id": "griffons-aux-emeutes",
+        "label": "Les Chevaliers Griffons sont chargés de gérer les émeutes",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 3
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 100,
+          "note": "EERC 109 l.34"
+        }
+      },
+      {
+        "id": "piece-inspirante",
+        "label": "Le théâtre Sinkel donne une pièce inspirante",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.40"
+        }
+      },
+      {
+        "id": "porte-nord-scellee",
+        "label": "La porte Nord est scellée",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.41"
+        }
+      },
+      {
+        "id": "porte-sud-scellee",
+        "label": "La porte Sud est scellée",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.42"
+        }
+      },
+      {
+        "id": "milice-equipee",
+        "label": "La milice dispose de tout l’équipement nécessaire",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.43"
+        }
+      },
+      {
+        "id": "basse-ville-demolie",
+        "label": "La Basse-Ville est démolie",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.44"
+        }
+      },
+      {
+        "id": "barrage-detruit",
+        "label": "Le barrage est détruit et le fossé est rempli d’eau",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 4
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.45"
+        }
+      },
+      {
+        "id": "suggestions-de-vockoff",
+        "label": "Les suggestions d’Alexi Vockoff sont appliquées",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 5
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.46"
+        }
+      },
+      {
+        "id": "pelerins-sauves",
+        "label": "Les pèlerins ulricains et les Épées sûres de Bart van Bart sont sauvés",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 8
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.47"
+        }
+      },
+      {
+        "id": "piege-tendu",
+        "label": "Le piège : un total de 10 ou 11 DR",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.26"
+        }
+      },
+      {
+        "id": "piege-reussi",
+        "label": "Le piège : un total de 12 ou 13 DR",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 4
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.27"
+        }
+      },
+      {
+        "id": "piege-parfait",
+        "label": "Le piège : un total de 14 DR ou plus",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 6
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 96,
+          "note": "EERC 106 l.28"
+        }
+      },
+      {
+        "id": "celliers-distribues",
+        "label": "Le contenu des celliers des guildes est distribué",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.49"
+        }
+      },
+      {
+        "id": "canons-en-ville",
+        "label": "Les canons sont retirés du champ d’artillerie et déplacés en ville",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.50"
+        }
+      },
+      {
+        "id": "citoyens-indemnises",
+        "label": "Le conseil indemnise les citoyens",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.51"
+        }
+      },
+      {
+        "id": "citoyens-armes",
+        "label": "100 citoyens sont armés sur les murailles",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.54"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": null,
+        "max": 29,
+        "id": "repoussee",
+        "label": "29 points ou moins",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "109",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "resultat-du-siege",
+              "secOcc": 1,
+              "row": "29 points ou moins",
+              "col": "Résultat",
+              "sum": "ec06e5efa7debc4c"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.60"
+        }
+      },
+      {
+        "min": 30,
+        "max": 39,
+        "id": "mur-repris",
+        "label": "30 à 39 points",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "109",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "resultat-du-siege",
+              "secOcc": 1,
+              "row": "30 à 39 points",
+              "col": "Résultat",
+              "sum": "4aee6eed865f734c"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.61"
+        }
+      },
+      {
+        "min": 40,
+        "max": 49,
+        "id": "porte-franchie",
+        "label": "40 à 49 points",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "109",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "resultat-du-siege",
+              "secOcc": 1,
+              "row": "40 à 49 points",
+              "col": "Résultat",
+              "sum": "513a62ef4d65ec48"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.62"
+        }
+      },
+      {
+        "min": 50,
+        "max": 59,
+        "id": "tombee-dans-la-nuit",
+        "label": "50 à 59 points",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "109",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "resultat-du-siege",
+              "secOcc": 1,
+              "row": "50 à 59 points",
+              "col": "Résultat",
+              "sum": "fa7a13692f83a146"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.63"
+        }
+      },
+      {
+        "min": 60,
+        "max": null,
+        "id": "submergee",
+        "label": "60 points ou plus",
+        "descRef": {
+          "book": "empire-en-ruine-compagnon",
+          "ch": "109",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "resultat-du-siege",
+              "secOcc": 1,
+              "row": "60 points ou plus",
+              "col": "Résultat",
+              "sum": "89856e156aa7211a"
+            }
+          ]
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 101,
+          "note": "EERC 109 l.64"
+        }
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 99,
+      "note": "EERC 109 l.5-64"
+    }
   }
 ]

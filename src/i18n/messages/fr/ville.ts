@@ -398,6 +398,7 @@ export const ville = {
   'chap.ajourner': 'Plus tard',
   'chap.masquer': 'Masquer',
   'chap.chronique': 'Ce que la route retiendra',
+  'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
   'chap.lieux': 'Lieux révélés',
   'chap.lieuxVide': 'Aucun lieu connu au-delà de la route parcourue.',

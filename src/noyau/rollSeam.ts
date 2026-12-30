@@ -68,6 +68,7 @@ import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCasc
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
 import {
   contexteDuJet,
+  type ContexteDuJet,
   type CadreDuTest,
   type VainqueurOppose,
   cibleBrute,
@@ -98,6 +99,7 @@ import {
   type SupportDetail,
   type TestDesigne,
   type VoieDuTest,
+  contexteDuSujet,
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
@@ -679,10 +681,16 @@ export function pousseSi(out: BuiltCascadeStep[], st: BuiltCascadeStep | undefin
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Pick<ContexteDuJet, 'vsGroups' | 'autrePartie'> & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.91-96 */
 const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
   ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
+
+/** Qui fait face au Test `sujet` : ses Groupes et son id. */
+const enFaceDuSujet = (sujet: RollLineSpec['test'], cat: Catalogue): Pick<ContexteDuJet, 'vsGroups' | 'autrePartie'> => {
+  const { vsGroups, autrePartie } = contexteDuSujet(sujet ?? {}, cat);
+  return { ...(vsGroups ? { vsGroups } : {}), ...(autrePartie ? { autrePartie } : {}) };
+};
 
 /** Étale une ligne montée en CHAMPS d'étape (`CascadeStep`/`BatchParticipant`) : `mods` et `clamped`
  *  ne sont posés que s'ils existent — un monteur local ne réécrit jamais cet étalement à la main.
@@ -698,6 +706,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
     ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
     ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
+    ...enFaceDuSujet(spec.test, cat),
   };
 }
 
@@ -768,7 +777,7 @@ export function candidatsDuTest(
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
     const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
       const cible = cibleDe(propose);
-      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuJet(ligne) };
+      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) };
       const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
       return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
     };
@@ -1230,14 +1239,14 @@ function ligneAVoies({ actor, voies, ligne = {}, groupe = { sansSoutien: true } 
     const propre = typeof premiere.difficulty === 'function' ? premiere.difficulty(actor) : premiere.difficulty ?? difficulty;
     const teste = designeGaranti(premiere.test, actor.id);
     return {
-      teste, difficulty: propre, ...contexteDuJet(ligne),
+      teste, difficulty: propre, ...contexteDuSujet(ligne, cat),
       ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste) }, cat),
     };
   }
   const jeu = garanti(candidatsDuTest({ ...groupe, membres: [actor], impose: actor }, voies, { ...ligne, difficulty }, cat), actor.id, 'jet de la rangée');
   const { propose } = jeu;
   return {
-    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuJet(ligne),
+    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuSujet(ligne, cat),
     ...ligneReportee(propose), ...(propose.support ? { support: propose.support } : {}), ...(jeu.voies ? { voie: jeu.voie, voies: jeu.voies } : {}),
   };
 }
@@ -1683,8 +1692,9 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
-  const { groupe, test, ligne, ...base } = spec;
-  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  const { groupe, test, ligne, ...reste } = spec;
+  const base = { ...reste, ...contexteDuSujet({ ...reste, adversaire: ligne?.adversaire }, cat) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(base), difficulty: spec.difficulty }, cat);
   return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
 }
 

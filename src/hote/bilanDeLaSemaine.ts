@@ -236,6 +236,10 @@ export const nousDeLaSemaine = (s: Partie): ReadonlySet<string> => new Set([s.co
 const nousNomme = (f: FaitDuTour, nous: ReadonlySet<string>): boolean =>
   Object.values(f).flat(2).some((v) => typeof v === 'object' && v !== null && 'id' in v && nous.has(String(v.id)));
 
+/** Le fait `f` dit-il un objectif de la partie, ou d'un héros de `siens` ? */
+const estNotreObjectif = (f: FaitDuTour, siens: ReadonlySet<string>): boolean =>
+  (f.genre === 'objectif-rempli' || f.genre === 'objectif-echoue' || f.genre === 'objectif-revele') && (!f.porteur || siens.has(f.porteur.id));
+
 /** Le fait `f` comme le bilan le dit au joueur : sa bande et sa faction, `nous`, y sont « vos gens ». */
 function nousY<T>(f: T, nous: ReadonlySet<string>): T {
   if (Array.isArray(f)) return f.map((x) => nousY(x, nous)) as T;
@@ -256,9 +260,9 @@ export function portesFermees(s: Partie, e: EntreeDuJournal, nous: ReadonlySet<s
 
 /** Les nouvelles des entrées `lues`, une phrase chacune, dans l'ordre où elles se lisent : celles de la bande du groupe, ou celles des autres. */
 function nouvellesDe(s: Partie, lues: readonly EntreeDuJournal[]): (deNous: boolean) => string[] {
-  const nous = nousDeLaSemaine(s);
+  const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id));
   const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'croisement' && e.fait.compagnies.length === 1))
-    ? [{ texte: phraseDuBilan(e, nous), nous: e.sorte === 'tour' && (((e.fait.genre === 'objectif-rempli' || e.fait.genre === 'objectif-echoue') && !e.fait.porteur) || nousNomme(e.fait, nous)) }] : []));
+    ? [{ texte: phraseDuBilan(e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || nousNomme(e.fait, nous)) }] : []));
   return (deNous) => [...new Set(nouvelles.flatMap((n) => (n.nous === deNous ? [n.texte] : [])))];
 }
 

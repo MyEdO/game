@@ -133,6 +133,9 @@ export const fiche = {
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
+  'eff.objectifRevele': 'Objectif secret révélé : {text}',
+  'eff.objectifReveleDuPorteur': 'Objectif secret {de}{porteur} : {text}',
+  'eff.affairePrivee': 'Affaire privée',
   'eff.objectifAccompli': 'Objectif atteint : {text}',
   'eff.objectifEchoue': 'Objectif manqué : {text}',
   // ── Carnet d'enquête (#670, mécanique maison) ──

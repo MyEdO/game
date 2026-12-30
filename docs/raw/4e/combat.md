@@ -7714,10 +7714,24 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 > « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
 
+**Le piège des cavaliers** : une sortie attire l'ennemi sous les canons cachés [EERC 106 l.13-15]. Un Test étendu de Commandement Complexe (–10), sur quatre Rounds, que le MJ ajuste selon les actions des héros [EERC 106 l.17]. Le total de DR donne les Points de Victoire [EERC 106 l.21-28] :
+
+| Total de DR | Points de Victoire |
+|---|---|
+| 4 ou moins | 10 à la Couronne Rouge |
+| 5 à 7 | 4 à la Couronne Rouge |
+| 8 ou 9 | 1 à la Couronne Rouge |
+| 10 ou 11 | 2 à Diesdorf |
+| 12 ou 13 | 4 à Diesdorf |
+| 14 et plus | 6 à Diesdorf |
+
+**Les Points de Victoire** décident du siège : on ôte ceux de Diesdorf [EERC 109 l.36-54] de ceux de la Couronne Rouge [EERC 109 l.13-34], qui part de 50 [EERC 109 l.17], et la différence se lit au résultat du siège [EERC 109 l.56-64]. De 40 à 49 points, la ville tient si une seule porte n'a pas été scellée, et tombe si deux ou plus ne l'ont pas été [EERC 109 l.62]. La différence est la jauge `siege-de-diesdorf` (`src/data/jauges.json`), chaque évènement chiffré un de ses facteurs ; Ghal-Maraz et les autres actions des Personnages, au nombre variable [EERC 109 l.52-53], la déplacent d'un `delta`. Les deux dénouements de 40 à 49 points se départagent par un drapeau de la campagne. « Une seule porte » s'y compte parmi celles que la ville peut bloquer, les portes Nord et Sud [EERC 103 l.11-13] : la ville tient si l'une des deux est scellée (valeur maison, révisable, #7486).
+
 **Sources RAW** :
 - `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
 - `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
 - `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 106 l.13-28` — le piège des cavaliers et ses Points de Victoire.
 - `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
 - `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
 - `EERC 128 l.9-27` — les troupes mobilisées et leur encadrement.

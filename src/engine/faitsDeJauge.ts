@@ -10,6 +10,7 @@ import {
   facteurDeLaJauge,
   jaugeDuCatalogue,
   palierAtteint,
+  palierSeDit,
   scoreLu,
   varier,
   type FacteurDeJauge,
@@ -32,7 +33,7 @@ type Porteur = Pick<Combatant, 'id' | 'kind' | 'label'>;
 export function faitDuDeplacement(porteur: Porteur, jauge: Jauge, delta: number, avant: number, score: number, detail: Pick<FaitDeJauge, 'facteur'> = {}, source?: SourceDuFait): EntreeDuJournal[] {
   if (!delta) return [];
   const palier = palierAtteint(jauge, avant, score);
-  return [entreeDeFait(porteur, faitDeJauge(porteur, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
+  return [entreeDeFait(porteur, faitDeJauge(porteur, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier && palierSeDit(jauge, palier) ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
 }
 
 /** Le détail du fait d'une variation que porte `facteur`. */

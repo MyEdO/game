@@ -57,6 +57,12 @@ describe('le bilan de la semaine', () => {
     expect(bande).toEqual(['Vos gens fouillent la tour de l’Horloge : Cave murée.', 'Objectif atteint : Engager une compagnie', 'Objectif manqué : Tenir la place']);
   });
 
+  it('un objectif secret révélé est aux nouvelles de la bande de son héros, sinon à celles des autres (MyEdO/game#5278)', () => {
+    const revele = (porteur: { id: string; nom: string }, nom: string) => ({ genre: 'objectif-revele', porteur, objectif: { id: nom, nom } }) as const;
+    const { bande, ailleurs } = bilan([], () => [revele({ id: 'mira', nom: 'Mira' }, 'Voler le sceau'), revele({ id: 'odo', nom: 'Odo' }, 'Brûler le pont')]);
+    expect([bande, ailleurs]).toEqual([['Objectif secret de Mira : Voler le sceau'], ['Objectif secret d’Odo : Brûler le pont']]);
+  });
+
   it('la Corruption gagnée en plusieurs fois tient en une ligne', () => {
     const { meneurs, hommes } = bilan([[3, 3], [-2, 1], [2, 3]].map(([valeur, total]) => fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur, total })));
     expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toEqual([expect.stringMatching(/^\+3 Points de Corruption \(total 3\)/)]);
