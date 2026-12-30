@@ -694,7 +694,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
 
   const worldMap = get().worldMap as WorldMap;
   const to = placeById(worldMap, plan.toPlaceId);
-  const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: kmDone, hours: 24, lines: recapDe(todayLines), entries: dayEntries, sea: chrome };
+  const { log: chronique = [] } = plan;
+  const recapDay: TravelRecapDay = { kmFrom: chronique[chronique.length - 1]?.kmTo ?? 0, kmTo: kmDone, hours: 24, lines: recapDe(todayLines), entries: dayEntries, sea: chrome };
   rangerLesEvenements(get, set, recapDay);
 
   if (plan.km - kmDone < 1e-9 && to) {

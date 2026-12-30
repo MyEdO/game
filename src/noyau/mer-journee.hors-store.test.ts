@@ -8,7 +8,8 @@ import { runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion } 
 import { damageVesselHull, healVesselHull } from './voyageEnMer/coque';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
-import { battleRng } from './battleRng';
+import type { MapRoute } from './worldMap';
+import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
 import { noteEvent } from './evenementDuJour';
@@ -247,11 +248,11 @@ describe('le jour de mer clos porte la cause de sa Progression dans son chrome, 
   /** Le jour dont l'état naval passe par `poser`, joué jusqu'à la halte du soir ; rend son relevé. */
   function jourClos(poser: (sea: SeaVoyageState) => Partial<SeaVoyageState>, upgrades?: { id: string }[]) {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, ...(upgrades ? { vehicle: { ...plan.vehicle!, upgrades } } : {}), kmDone: 100, sea: { ...plan.sea!, ...poser(plan.sea!) } } });
+    set({ travelPlan: { ...plan, ...(upgrades ? { vehicle: { ...plan.vehicle!, upgrades } } : {}), kmDone: 100, log: [{ kmFrom: 0, kmTo: 100, hours: 24, lines: [] }], sea: { ...plan.sea!, ...poser(plan.sea!) } } });
     runSeaDay(get, set);
     for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) stepCascade();
     expect(get().pendingRest, 'prémisse : le jour se clôt sur la halte').toBeTruthy();
-    return get().travelPlan!.log![0];
+    return get().travelPlan!.log![1];
   }
 
   it('encalminé sans ancre : la cause porte la dérive au courant de la donnée, et le jour ne gagne aucun mille (C8-a)', () => {
@@ -306,7 +307,13 @@ describe('Clôture du jour de mer — le récap porte les events, `travelPlan.ev
 describe('#5168 — la chronique du trajet en mer porte chaque journée, celle de l’accostage comprise', () => {
   beforeEach(freshState);
 
-  it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
+  it.each(([
+    ['en haute mer', {}],
+    ['contre le courant d’un Détroit (MDG 13 l.505)', { detroit: { id: 'faible' }, courantDuDetroit: 'ouest' }],
+  ] as [string, Pick<MapRoute, 'detroit' | 'courantDuDetroit'>][]).flatMap(([eaux, detroit]) => [1, 3, 4, 6].map((graine) => [eaux, graine, detroit] as const)))(
+    '%s, graine %i : une journée par jour de mer, chacune où la veille a fini, la dernière au récit de l’arrivée, jusqu’au port', (_eaux, graine, detroit) => {
+    seedBattleRng(graine);
+    set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], ...detroit }] } });
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
     // imposé au navire (MDG 15 l.152) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
     // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.330.
