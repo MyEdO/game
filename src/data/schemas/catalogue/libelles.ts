@@ -122,7 +122,7 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
   return dataLabel(String(e.label ?? e.id ?? ''));
 }
 
-type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
+export type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
 
 export function specEntryLabel(e: SpecEntry): PlayerText {
   return dataLabel(libelleDeLElement(e, LIBELLE_AU_LABEL.champs), e.id);

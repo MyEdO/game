@@ -6,6 +6,7 @@
  */
 import { carriereOfferte } from './carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
+import type { SpecEntry } from './libelles';
 import { groupeLuSous, supportRunique } from './objets';
 import { lecteurDe } from './references';
 import {
@@ -20,7 +21,7 @@ import {
 } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
-import { sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
+import { competenceDeLaSource, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
 
 /** Les lectures liées à `cat`. */
@@ -55,11 +56,19 @@ export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Cat
 const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
   !!src && sourceAuCatalogue(src) && lireCleDEspace(SOURCES_DE_SPECS[src].univers).fichier === fichierDuDataset('weaponGroups');
 
+/** Les entrées `specs[]` que lit une Compétence ou un Talent : les siennes, ou celles de la Compétence dont sa `specsSource`
+ *  tire la liste ; aucune sous une autre source. LDB 10 l.739 */
+export function entreesDeSpecs<E extends { readonly id: string }>(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly E[] }, cat: Catalogue): readonly (E | SpecEntry)[] {
+  if (!def.specsSource) return def.specs ?? [];
+  const competence = competenceDeLaSource(def.specsSource);
+  return competence === undefined ? [] : entreeDe('skills', competence, cat)?.specs ?? [];
+}
+
 /** Le POOL de spécialisations d'une Compétence ou d'un Talent sous `cat` : celui de sa `specsSource` (`LDB 09 l.40`),
  *  sans le Groupe qui se lit sous un autre (`groupeLuSous`), les Carrières offertes (`carriereOfferte`), les Groupes du Tableau de créature aléatoire, aucun pour une source de lieux, dont le sujet se pose en
  *  jeu, sinon ses entrées `specs[]` sans `pool: false`. CRB 020 l.169 ; ADE II 21 l.118-133 ; #6163 */
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
-  if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
+  if (!def.specsSource || competenceDeLaSource(def.specsSource)) return entreesDeSpecs<{ readonly id: string; readonly pool?: boolean }>(def, cat).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
   const source: SourceDeCatalogue = SOURCES_DE_SPECS[def.specsSource];
   const sauf = source.sauf === undefined ? undefined : idsDeLEspaceSous(source.sauf, cat);
@@ -125,7 +134,7 @@ export function competencesLuesSous<R extends RefASpecialisation & Partial<Pick<
 
 /** LDB 09 l.40 */
 export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: readonly { readonly id: string }[] }, cat: Catalogue): string[] {
-  return def.specsSource ? poolDeSpecs(def, cat) : (def.specs ?? []).map((e) => e.id);
+  return def.specsSource && !competenceDeLaSource(def.specsSource) ? poolDeSpecs(def, cat) : entreesDeSpecs(def, cat).map((e) => e.id);
 }
 
 /** La Spécialisation `spec` de la Compétence `skill` est-elle isolée de ses sœurs (`specsSchema`) ? DPG 21 l.31-33 */

@@ -482,48 +482,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "calligraphie",
-        "label": "Calligraphie"
-      },
-      {
-        "id": "cartographie",
-        "label": "Cartographie"
-      },
-      {
-        "id": "ecriture",
-        "label": "Écriture"
-      },
-      {
-        "id": "gravure",
-        "label": "Gravure"
-      },
-      {
-        "id": "icones",
-        "label": "Icones"
-      },
-      {
-        "id": "mosaique",
-        "label": "Mosaïque"
-      },
-      {
-        "id": "peinture",
-        "label": "Peinture"
-      },
-      {
-        "id": "sculpture",
-        "label": "Sculpture"
-      },
-      {
-        "id": "tatouage",
-        "label": "Tatouage"
-      },
-      {
-        "id": "tissage",
-        "label": "Tissage"
-      }
-    ],
+    "specsSource": "arts",
     "source": {
       "book": "livre-de-base",
       "page": 132
@@ -8815,197 +8774,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimiste",
-        "label": "Alchimiste"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "armurier",
-        "label": "Armurier"
-      },
-      {
-        "id": "barbier",
-        "label": "Barbier"
-      },
-      {
-        "id": "batteur-d-armure",
-        "label": "Batteur d'armure"
-      },
-      {
-        "id": "brasseur",
-        "label": "Brasseur"
-      },
-      {
-        "id": "bricoleur",
-        "label": "Bricoleur"
-      },
-      {
-        "id": "calligraphe",
-        "label": "Calligraphe"
-      },
-      {
-        "id": "cartographe",
-        "label": "Cartographe"
-      },
-      {
-        "id": "chandelier",
-        "label": "Chandelier"
-      },
-      {
-        "id": "charpentier",
-        "label": "Charpentier"
-      },
-      {
-        "id": "charpentier-naval",
-        "label": "Charpentier naval"
-      },
-      {
-        "id": "cirier",
-        "label": "Cirier"
-      },
-      {
-        "id": "colifichets",
-        "label": "Colifichets"
-      },
-      {
-        "id": "construction-de-bateaux",
-        "label": "Construction de bateaux"
-      },
-      {
-        "id": "cordonnier",
-        "label": "Cordonnier"
-      },
-      {
-        "id": "cuisinier",
-        "label": "Cuisinier"
-      },
-      {
-        "id": "embaumeur",
-        "label": "Embaumeur"
-      },
-      {
-        "id": "empoisonneur",
-        "label": "Empoisonneur"
-      },
-      {
-        "id": "explosifs",
-        "label": "Explosifs"
-      },
-      {
-        "id": "fabricant-d-arcs",
-        "label": "Fabricant d'arcs"
-      },
-      {
-        "id": "ferronnier",
-        "label": "Ferronnier"
-      },
-      {
-        "id": "forgeron",
-        "label": "Forgeron"
-      },
-      {
-        "id": "graveur",
-        "label": "Graveur"
-      },
-      {
-        "id": "herboriste",
-        "label": "Herboriste"
-      },
-      {
-        "id": "imprimerie",
-        "label": "Imprimerie"
-      },
-      {
-        "id": "ingenieur",
-        "label": "Ingénieur"
-      },
-      {
-        "id": "joallier",
-        "label": "Joallier"
-      },
-      {
-        "id": "lapidaire",
-        "label": "Lapidaire"
-      },
-      {
-        "id": "macon",
-        "label": "Maçon"
-      },
-      {
-        "id": "maroquinier",
-        "label": "Maroquinier"
-      },
-      {
-        "id": "marechal-ferrant",
-        "label": "Maréchal-ferrant"
-      },
-      {
-        "id": "materiel-artistique",
-        "label": "Matériel artistique"
-      },
-      {
-        "id": "orfevre",
-        "label": "Orfèvre"
-      },
-      {
-        "id": "peintre",
-        "label": "Peintre"
-      },
-      {
-        "id": "potier",
-        "label": "Potier"
-      },
-      {
-        "id": "poisons",
-        "label": "Poisons"
-      },
-      {
-        "id": "sulpteur-sur-bois",
-        "label": "Sulpteur sur bois"
-      },
-      {
-        "id": "tailleur-de-pierre",
-        "label": "Tailleur de pierre"
-      },
-      {
-        "id": "tailleur",
-        "label": "Tailleur"
-      },
-      {
-        "id": "tanneur",
-        "label": "Tanneur"
-      },
-      {
-        "id": "tisseur",
-        "label": "Tisseur"
-      },
-      {
-        "id": "tonnelier",
-        "label": "Tonnelier"
-      },
-      {
-        "id": "verrier",
-        "label": "Verrier"
-      },
-      {
-        "id": "vigneron",
-        "label": "Vigneron"
-      },
-      {
-        "id": "fermiers",
-        "label": "Fermiers",
-        "source": {
-          "book": "archives-de-l-empire-1",
-          "page": 32,
-          "note": "ADE I 15 l.238"
-        }
-      }
-    ],
+    "specsSource": "metiers",
     "source": {
       "book": "livre-de-base",
       "page": 141
@@ -12111,31 +11880,66 @@
     "specs": [
       {
         "id": "chaos",
-        "label": "Chaos"
+        "label": "Chaos",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 56,
+          "note": "VDM 24 l.56"
+        }
       },
       {
         "id": "corruption",
-        "label": "Corruption"
+        "label": "Corruption",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 56,
+          "note": "MDG 34 l.44"
+        }
       },
       {
         "id": "magie",
-        "label": "Magie"
+        "label": "Magie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "maladie",
-        "label": "Maladie"
+        "label": "Maladie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "mutation",
-        "label": "Mutation"
+        "label": "Mutation",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "poison",
-        "label": "Poison"
+        "label": "Poison",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "poisons-ingeres",
-        "label": "Poisons ingérés"
+        "label": "Poisons ingérés",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 14,
+          "note": "ADE II 05 l.187"
+        }
       }
     ],
     "source": {
@@ -12808,247 +12612,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimie",
-        "label": "Alchimie"
-      },
-      {
-        "id": "anatomie",
-        "label": "Anatomie"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "art",
-        "label": "Art"
-      },
-      {
-        "id": "art-de-la-guerre",
-        "label": "Art de la guerre"
-      },
-      {
-        "id": "astrologie",
-        "label": "Astrologie"
-      },
-      {
-        "id": "betes-sauvages",
-        "label": "Bêtes"
-      },
-      {
-        "id": "chaos",
-        "label": "Chaos"
-      },
-      {
-        "id": "chimie",
-        "label": "Chimie"
-      },
-      {
-        "id": "cotes-et-marees",
-        "label": "Côtes et marées"
-      },
-      {
-        "id": "demonologie",
-        "label": "Démonologie"
-      },
-      {
-        "id": "dragons",
-        "label": "Dragons"
-      },
-      {
-        "id": "empire",
-        "label": "Empire"
-      },
-      {
-        "id": "epaves",
-        "label": "Épaves"
-      },
-      {
-        "id": "esprits",
-        "label": "Esprits"
-      },
-      {
-        "id": "folklore",
-        "label": "Folklore"
-      },
-      {
-        "id": "forteresses-et-routes-naines",
-        "label": "Forteresses et routes naines"
-      },
-      {
-        "id": "geants",
-        "label": "Géants"
-      },
-      {
-        "id": "genealogie",
-        "label": "Généalogie"
-      },
-      {
-        "id": "geographie",
-        "label": "Géographie"
-      },
-      {
-        "id": "geologie",
-        "label": "Géologie"
-      },
-      {
-        "id": "guerre",
-        "label": "Guerre"
-      },
-      {
-        "id": "heraldique",
-        "label": "Héraldique"
-      },
-      {
-        "id": "herbes",
-        "label": "Herbes"
-      },
-      {
-        "id": "histoire",
-        "label": "Histoire"
-      },
-      {
-        "id": "ingenierie",
-        "label": "Ingénierie"
-      },
-      {
-        "id": "itineraires",
-        "label": "Itinéraires"
-      },
-      {
-        "id": "le-moot",
-        "label": "Le Moot"
-      },
-      {
-        "id": "loi",
-        "label": "Loi"
-      },
-      {
-        "id": "magick",
-        "label": "Magick"
-      },
-      {
-        "id": "magie",
-        "label": "Magie"
-      },
-      {
-        "id": "magie-noire",
-        "label": "Magie noire"
-      },
-      {
-        "id": "metallurgie",
-        "label": "Métallurgie"
-      },
-      {
-        "id": "nains",
-        "label": "Nains"
-      },
-      {
-        "id": "necromancie",
-        "label": "Nécromancie"
-      },
-      {
-        "id": "noble",
-        "label": "Noble"
-      },
-      {
-        "id": "plantes",
-        "label": "Plantes"
-      },
-      {
-        "id": "poison",
-        "label": "Poison"
-      },
-      {
-        "id": "politique",
-        "label": "Politique"
-      },
-      {
-        "id": "prophetie",
-        "label": "Prophétie"
-      },
-      {
-        "id": "region",
-        "label": "Région"
-      },
-      {
-        "id": "reikland",
-        "label": "Reikland"
-      },
-      {
-        "id": "remedes",
-        "label": "Remèdes"
-      },
-      {
-        "id": "savoir-vivre",
-        "label": "Savoir-vivre"
-      },
-      {
-        "id": "science",
-        "label": "Science"
-      },
-      {
-        "id": "sigmar",
-        "label": "Sigmar"
-      },
-      {
-        "id": "sorcieres",
-        "label": "Sorcières"
-      },
-      {
-        "id": "taxes",
-        "label": "Taxes"
-      },
-      {
-        "id": "terrain-du-moot",
-        "label": "Terrain du Moot"
-      },
-      {
-        "id": "theologie",
-        "label": "Théologie"
-      },
-      {
-        "id": "torture",
-        "label": "Torture"
-      },
-      {
-        "id": "trolls",
-        "label": "Trolls"
-      },
-      {
-        "id": "voies-fluviales",
-        "label": "Voies fluviales"
-      },
-      {
-        "id": "local",
-        "label": "Local",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 125
-        },
-        "pool": false
-      },
-      {
-        "id": "tzeentch",
-        "label": "Tzeentch",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 77,
-          "note": "EDOC 098 l.37"
-        }
-      },
-      {
-        "id": "oceans",
-        "label": "Océans",
-        "source": {
-          "book": "guide-des-hauts-elfes",
-          "page": 64,
-          "note": "HEPG 27 l.29"
-        }
-      }
-    ],
+    "specsSource": "savoirs",
     "source": {
       "book": "livre-de-base",
       "page": 145
@@ -13136,11 +12700,21 @@
     "specs": [
       {
         "id": "criminels",
-        "label": "Criminels"
+        "label": "Criminels",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "cultistes",
-        "label": "Cultistes"
+        "label": "Cultistes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "equipage",
@@ -13153,7 +12727,12 @@
       },
       {
         "id": "erudits",
-        "label": "Érudits"
+        "label": "Érudits",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "fideles",
@@ -13166,19 +12745,39 @@
       },
       {
         "id": "guildes",
-        "label": "Guildes"
+        "label": "Guildes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "nobles",
-        "label": "Nobles"
+        "label": "Nobles",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "serviteurs",
-        "label": "Serviteurs"
+        "label": "Serviteurs",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "soldats",
-        "label": "Soldats"
+        "label": "Soldats",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "mercenaires",
@@ -13614,23 +13213,48 @@
     "specs": [
       {
         "id": "ouie",
-        "label": "Ouïe"
+        "label": "Ouïe",
+        "source": {
+          "book": "middenheim",
+          "page": 67,
+          "note": "MCLB 19 l.101"
+        }
       },
       {
         "id": "odorat",
-        "label": "Odorat"
+        "label": "Odorat",
+        "source": {
+          "book": "livre-de-base",
+          "page": 246,
+          "note": "LDB 48 l.78"
+        }
       },
       {
         "id": "gout",
-        "label": "Goût"
+        "label": "Goût",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.184"
+        }
       },
       {
         "id": "toucher",
-        "label": "Toucher"
+        "label": "Toucher",
+        "source": {
+          "book": "livre-de-base",
+          "page": 54,
+          "note": "LDB 08 l.254"
+        }
       },
       {
         "id": "vue",
-        "label": "Vue"
+        "label": "Vue",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.190"
+        }
       }
     ],
     "source": {
@@ -14956,188 +14580,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimiste",
-        "label": "Alchimiste"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "armurier",
-        "label": "Armurier"
-      },
-      {
-        "id": "barbier",
-        "label": "Barbier"
-      },
-      {
-        "id": "batteur-d-armure",
-        "label": "Batteur d'armure"
-      },
-      {
-        "id": "brasseur",
-        "label": "Brasseur"
-      },
-      {
-        "id": "bricoleur",
-        "label": "Bricoleur"
-      },
-      {
-        "id": "calligraphe",
-        "label": "Calligraphe"
-      },
-      {
-        "id": "cartographe",
-        "label": "Cartographe"
-      },
-      {
-        "id": "chandelier",
-        "label": "Chandelier"
-      },
-      {
-        "id": "charpentier",
-        "label": "Charpentier"
-      },
-      {
-        "id": "charpentier-naval",
-        "label": "Charpentier naval"
-      },
-      {
-        "id": "cirier",
-        "label": "Cirier"
-      },
-      {
-        "id": "colifichets",
-        "label": "Colifichets"
-      },
-      {
-        "id": "construction-de-bateaux",
-        "label": "Construction de bateaux"
-      },
-      {
-        "id": "cordonnier",
-        "label": "Cordonnier"
-      },
-      {
-        "id": "cuisinier",
-        "label": "Cuisinier"
-      },
-      {
-        "id": "embaumeur",
-        "label": "Embaumeur"
-      },
-      {
-        "id": "empoisonneur",
-        "label": "Empoisonneur"
-      },
-      {
-        "id": "explosifs",
-        "label": "Explosifs"
-      },
-      {
-        "id": "fabricant-d-arcs",
-        "label": "Fabricant d'arcs"
-      },
-      {
-        "id": "ferronnier",
-        "label": "Ferronnier"
-      },
-      {
-        "id": "forgeron",
-        "label": "Forgeron"
-      },
-      {
-        "id": "graveur",
-        "label": "Graveur"
-      },
-      {
-        "id": "herboriste",
-        "label": "Herboriste"
-      },
-      {
-        "id": "imprimerie",
-        "label": "Imprimerie"
-      },
-      {
-        "id": "ingenieur",
-        "label": "Ingénieur"
-      },
-      {
-        "id": "joallier",
-        "label": "Joallier"
-      },
-      {
-        "id": "lapidaire",
-        "label": "Lapidaire"
-      },
-      {
-        "id": "macon",
-        "label": "Maçon"
-      },
-      {
-        "id": "maroquinier",
-        "label": "Maroquinier"
-      },
-      {
-        "id": "marechal-ferrant",
-        "label": "Maréchal-ferrant"
-      },
-      {
-        "id": "materiel-artistique",
-        "label": "Matériel artistique"
-      },
-      {
-        "id": "orfevre",
-        "label": "Orfèvre"
-      },
-      {
-        "id": "peintre",
-        "label": "Peintre"
-      },
-      {
-        "id": "potier",
-        "label": "Potier"
-      },
-      {
-        "id": "poisons",
-        "label": "Poisons"
-      },
-      {
-        "id": "sulpteur-sur-bois",
-        "label": "Sulpteur sur bois"
-      },
-      {
-        "id": "tailleur-de-pierre",
-        "label": "Tailleur de pierre"
-      },
-      {
-        "id": "tailleur",
-        "label": "Tailleur"
-      },
-      {
-        "id": "tanneur",
-        "label": "Tanneur"
-      },
-      {
-        "id": "tisseur",
-        "label": "Tisseur"
-      },
-      {
-        "id": "tonnelier",
-        "label": "Tonnelier"
-      },
-      {
-        "id": "verrier",
-        "label": "Verrier"
-      },
-      {
-        "id": "vigneron",
-        "label": "Vigneron"
-      }
-    ],
+    "specsSource": "metiers",
     "source": {
       "book": "livre-de-base",
       "page": 147
@@ -16011,19 +15454,39 @@
     "specs": [
       {
         "id": "alcool",
-        "label": "Alcool"
+        "label": "Alcool",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 20,
+          "note": "ADE II 08 l.164"
+        }
       },
       {
         "id": "nourriture",
-        "label": "Nourriture"
+        "label": "Nourriture",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 20,
+          "note": "ADE II 08 l.164"
+        }
       },
       {
         "id": "stupefiants",
-        "label": "Stupéfiants"
+        "label": "Stupéfiants",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 20,
+          "note": "ADE II 08 l.164"
+        }
       },
       {
         "id": "plaisir",
-        "label": "Plaisir"
+        "label": "Plaisir",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 20,
+          "note": "ADE II 08 l.164"
+        }
       }
     ],
     "source": {
@@ -18591,19 +18054,39 @@
     "specs": [
       {
         "id": "hekarti",
-        "label": "Hekarti"
+        "label": "Hekarti",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.11"
+        }
       },
       {
         "id": "demon-de-slaanesh",
-        "label": "Démon de Slaanesh"
+        "label": "Démon de Slaanesh",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.13"
+        }
       },
       {
         "id": "demon-de-tzeentch",
-        "label": "Démon de Tzeentch"
+        "label": "Démon de Tzeentch",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.14"
+        }
       },
       {
         "id": "demon-sans-allegeance",
-        "label": "Démon sans allégeance"
+        "label": "Démon sans allégeance",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.15"
+        }
       }
     ],
     "source": {
@@ -18953,11 +18436,21 @@
     "specs": [
       {
         "id": "prodige-magique",
-        "label": "Prodige magique"
+        "label": "Prodige magique",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 51,
+          "note": "HEPG 19 l.23"
+        }
       },
       {
         "id": "prodige-martial",
-        "label": "Prodige martial"
+        "label": "Prodige martial",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 51,
+          "note": "HEPG 19 l.25"
+        }
       }
     ],
     "passiveParSpec": [
@@ -19085,23 +18578,48 @@
     "specs": [
       {
         "id": "temps-de-l-acier",
-        "label": "Temps de l’Acier"
+        "label": "Temps de l’Acier",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.22"
+        }
       },
       {
         "id": "temps-de-l-incursion",
-        "label": "Temps de l’Incursion"
+        "label": "Temps de l’Incursion",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.23"
+        }
       },
       {
         "id": "temps-des-voyages",
-        "label": "Temps des Voyages"
+        "label": "Temps des Voyages",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.24"
+        }
       },
       {
         "id": "temps-du-sage",
-        "label": "Temps du Sage"
+        "label": "Temps du Sage",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.25"
+        }
       },
       {
         "id": "temps-des-ombres",
-        "label": "Temps des Ombres"
+        "label": "Temps des Ombres",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.26"
+        }
       }
     ],
     "passiveParSpec": [
@@ -21075,31 +20593,66 @@
     "specs": [
       {
         "id": "devastatrice",
-        "label": "Dévastatrice"
+        "label": "Dévastatrice",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "defensive",
-        "label": "Défensive"
+        "label": "Défensive",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "perturbante",
-        "label": "Perturbante"
+        "label": "Perturbante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "rapide",
-        "label": "Rapide"
+        "label": "Rapide",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "perforante",
-        "label": "Perforante"
+        "label": "Perforante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "precise",
-        "label": "Précise"
+        "label": "Précise",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "assommante",
-        "label": "Assommante"
+        "label": "Assommante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       }
     ],
     "sansSpecialisation": true,

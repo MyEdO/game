@@ -7,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf, specEntryId } from './index';
 import tablesJson from './tables.json';
 import activitiesJson from './activities.json';
+import skillsJson from './skills.json';
 import talentsJson from './talents.json';
 import tavernGamesJson from './tavernGames.json';
 import crewRolesJson from './crew-roles.json';
 import { schema as activitiesSchema } from './schemas/defs/regles/activities';
+import { schema as skillsSchema } from './schemas/defs/personnages/skills';
 import { schema as talentsSchema } from './schemas/defs/personnages/talents';
 import { versDisque } from './schemas/grammaire/prose';
 import { refOuSpec } from './schemas/grammaire/ref';
@@ -21,14 +23,11 @@ import { nommerNoeud } from './schemas/grammaire/meta';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
 
 /**
- * CONTRAT DE DONNÉE #1342 L3 — deux axes ORTHOGONAUX sur une entrée `specs[]` : `source` dit d'où
+ * CONTRAT DE DONNÉE #1342 L3 — deux axes ORTHOGONAUX sur une entrée `specs[]` : `source` (ou `maison`) dit d'où
  * l'entrée vient, `pool: false` dit qu'elle n'est pas PROPOSÉE d'office (`LDB 09 l.40`).
  *
- * BORNE DE CE FICHIER : les datasets SCANNÉS ci-dessous (`PORTES_JOUEUR`) — pas « le LDB 09 ». La
- * mesure du 2026-08-23 interdit le contrat « toute entrée du pool est énumérée par le LDB 09 » :
- * ~150 entrées héritées (Langue, Métier, Savoir…) ne figurent dans AUCUNE liste « Spécialisations : »
- * du chapitre et ne portent pas de `source`. Ce qui EST gardé ici rend le pool correct :
- *  1. une entrée hors pool est attestée ailleurs → elle porte une `source` ;
+ * BORNE DE CE FICHIER : les datasets SCANNÉS ci-dessous (`PORTES_JOUEUR`). Ce qui EST gardé ici rend le pool correct :
+ *  1. toute entrée porte sa provenance, exigée au parse (`grammaire/valeurs/specs.ts`, #1597) ;
  *  2. toute spec demandée par une PORTE JOUEUR résout, et résout DANS le pool — sinon l'écran qui
  *     l'affiche ne peut pas l'offrir. Sur une entrée OUVERTE, le parse admet le texte libre : ce
  *     contrat l'y refuse. Le libellé et la sentinelle « au choix », eux, sont refusés AU PARSE
@@ -84,12 +83,11 @@ function refsDePorte(): { where: string; defId: string; spec: string }[] {
 }
 
 describe('#1342 L3 — contrat `pool` des spécialisations', () => {
-  it('toute entrée `pool: false` porte une `source`', () => {
-    const nues: string[] = [];
-    for (const def of DEFS) {
-      for (const e of def.specs ?? []) if (e.pool === false && !e.source) nues.push(`${def.id}/${e.id}`);
-    }
-    expect(nues, `entrée(s) hors pool sans attestation :\n${nues.join('\n')}`).toEqual([]);
+  it('une spécialisation sans `source` ni `maison` est refusée au parse (#1597)', () => {
+    const voile = versDisque(skillsJson.find((s) => s.id === 'voile')!);
+    const avec = (neuve: object) => parserSousCatalogue(skillsSchema, [{ ...voile, specs: [...voile.specs!, { id: 'radeau', label: 'Radeau', ...neuve }] }], catalogueDuProcessus());
+    expect(avec({ maison: 'Témoin' }).success).toBe(true);
+    expect(avec({}).error?.issues.map((i) => i.path.slice(1))).toEqual([['specs', voile.specs!.length, 'source']]);
   });
 
   it('toute spec demandée par une PORTE JOUEUR résout et est DANS le pool', () => {
@@ -229,32 +227,21 @@ describe('L2 #1548 — toute Compétence spécialisable propose au moins une sp�
 });
 
 /**
- * SENS MANQUANT du critère #1342 L3 (#1457 B2) — le premier `it` de ce fichier ne garde qu'un sens
- * (`pool: false ⇒ source`) : rien n'exigeait qu'une entrée statbloc-only SOIT mise hors pool. Elle
- * restait donc PROPOSÉE d'office par le créateur/l'avancement (`LDB 09 l.40`, `specPoolOf`), et le
- * geste de la migration `2026-08-23-specs-statbloc-hors-pool.mjs` n'était rejouable que par sa TABLE
- * — mesure du 2026-09-01 : `skills.json` porte 32 entrées hors pool, `talents.json` en portait 0.
- *
- * CONTRAT POSITIF, sur les DEUX catalogues (Compétences ET Talents) : une entrée de `specs[]` qui
- *  1. porte une `source` — donc n'appartient PAS au pool imprimé de base (cf. premier `it` : hors
- *     pool ⇒ attestée ailleurs ; contraposée : une entrée NUE ne peut pas être mise hors pool), et
- *  2. n'est employée, sur les DEUX racines authorées, que par `src/data/creatures.json`,
- * porte `pool: false`. Même mesure que la migration statbloc-hors-pool (critères « employée par un
- * statbloc » / « citée par aucune ligne joueur »), élargie des 3 listes joueur de la migration à
- * TOUS les datasets — donc plus prudente : un consommateur hors `creatures.json`, quel qu'il soit,
- * suffit à laisser l'entrée au pool.
+ * POOL ET STATBLOCS (#1457 B2), sur les DEUX catalogues (Compétences ET Talents) : une entrée de `specs[]` porte
+ * `pool: false` quand
+ *  1. sa `source` est un autre livre que celui de sa Compétence ou de son Talent — le livre qui imprime la liste la
+ *     propose (`LDB 09 l.40`) —, et
+ *  2. le seul `src/data/creatures.json` l'emploie, sur les DEUX racines authorées : un consommateur ailleurs, quel qu'il
+ *     soit, la laisse au pool.
  *
  * ANGLES MORTS ÉNONCÉS :
- *  - le critère RAW de la migration (« libellé ÉNUMÉRÉ par la liste imprimée du LDB ») n'est PAS
- *    remesuré ici : ce fichier ne lit aucun `Source/` (cf. borne en tête). Le filtre `source` le
- *    couvre en pratique — aucune des entrées attestées ne cite le pool imprimé de base — mais une
- *    entrée sourcée qu'une liste imprimée énumérerait serait réclamée hors pool à tort ;
+ *  - une entrée imprimée dans le livre de sa def par un statbloc seul reste au pool ;
  *  - « statbloc » est lu comme « le fichier `creatures.json` » : un statbloc inline d'un projet de
  *    `src/scenes` compte comme un consommateur ORDINAIRE, donc laisse l'entrée au pool ;
  *  - la clé de def se lit sur `skillId`/`talentId`/`skill`/`id` du nœud porteur, comme partout dans
  *    ce fichier : une réf portée par un champ d'un autre nom échappe à la mesure.
  */
-describe('#1457 B2 — une spec ATTESTÉE dont le seul consommateur est un statbloc est HORS POOL', () => {
+describe('#1457 B2 — une spec d’un AUTRE livre dont le seul consommateur est un statbloc est HORS POOL', () => {
   const FICHIER_STATBLOCS = 'data/creatures.json';
 
   /** `defId|specId` → fichiers qui l'emploient (`data/x.json`, `scenes/y.json`). */
@@ -296,11 +283,11 @@ describe('#1457 B2 — une spec ATTESTÉE dont le seul consommateur est un statb
     expect(horsPool.some((id) => !EST_COMPETENCE.has(id)), 'aucun Talent hors pool').toBe(true);
   });
 
-  it('toute spec ATTESTÉE employée par les SEULS statblocs porte `pool: false`', () => {
+  it('toute spec d’un autre livre employée par les SEULS statblocs porte `pool: false`', () => {
     const manquants: string[] = [];
     for (const def of DEFS) {
       for (const e of def.specs ?? []) {
-        if (!e.source || e.pool === false) continue;
+        if (!e.source || e.source.book === def.source?.book || e.pool === false) continue;
         if (statblocSeul(def.id, specEntryId(e))) {
           manquants.push(
             `${def.id}/${specEntryId(e)} (${e.source.book} ${e.source.page ?? '?'}) : ${FICHIER_STATBLOCS} est son SEUL consommateur`,
@@ -311,7 +298,7 @@ describe('#1457 B2 — une spec ATTESTÉE dont le seul consommateur est un statb
     expect(
       manquants,
       'spéc(s) attestées que seul un statbloc emploie et que le pool PROPOSE quand même — poser ' +
-        `\`pool: false\` (par la migration qui les a créées, jamais à la main) :\n${manquants.join('\n')}`,
+        `\`pool: false\` :\n${manquants.join('\n')}`,
     ).toEqual([]);
   });
 });

@@ -37,6 +37,8 @@ export const specsSourceSchema = enumNomme({
   runesMajeures: 'Runes naines maîtresses',
   groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)',
   metauxEtGemmes: 'Métaux et gemmes',
+  arts: 'Arts (spécialisations de la Compétence)',
+  savoirs: 'Savoirs (spécialisations de la Compétence)',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe
@@ -62,5 +64,6 @@ export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
  *  filtrée par `type`, `specsOpen` car ces traits acceptent aussi une attaque naturelle/générique hors
  *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
  *  (Difficulté du Venin — vocabulaire `Difficulty`), `terrainsDElection` (terrain d'un marcheur —
- *  `terrains-d-election.json`). Absent = specs inline (`SpecEntry[]`). */
+ *  `terrains-d-election.json`), `arts`/`metiers`/`savoirs` (Artiste, Maître artisan et Travailleur qualifié, Savant — la liste
+ *  `specs[]` de la Compétence). Absent = specs inline (`SpecEntry[]`). */
 export type SpecsSource = z.output<typeof specsSourceSchema>;

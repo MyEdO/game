@@ -281,6 +281,8 @@ export const fiche = {
   'specSrc.poison': 'Poison',
   'specSrc.terrain': 'Terrain',
   'specSrc.metier': 'Métier',
+  'specSrc.art': 'Art',
+  'specSrc.savoir': 'Savoir',
   'specSrc.astre': 'Astre',
   'specSrc.lieu': 'Lieu de la carte',
   'specSrc.creature': 'Créature',

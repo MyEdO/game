@@ -22,7 +22,7 @@ const GROUPE = 'groupe-de-la-composition';
 const OBJET = 'objet-de-la-composition';
 const COMPETENCE = 'competence-de-la-composition';
 const SPECIALISATION = 'specialisation-de-la-composition';
-const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée' };
+const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée', source: SOURCE };
 const TAILLES = { ...TAILLES_DU_BANC, source: SOURCE };
 
 /** La bibliothèque des documents du livre de test. */
@@ -77,7 +77,7 @@ describe('composerLaComposition — une modification remplace des champs sur l�
 const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
   'skills.json': [{
     id: COMPETENCE, type: 'skills', label: 'Compétence de la composition', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test',
-    specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition' }, GARDEE], source: SOURCE,
+    specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition', source: SOURCE }, GARDEE], source: SOURCE,
   }],
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,

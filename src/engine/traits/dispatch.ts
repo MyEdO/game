@@ -125,6 +125,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   poisons: 'specSrc.poison',
   terrainsDElection: 'specSrc.terrain',
   metiers: 'specSrc.metier',
+  arts: 'specSrc.art',
+  savoirs: 'specSrc.savoir',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
   runes: 'specSrc.rune',

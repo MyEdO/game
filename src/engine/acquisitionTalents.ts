@@ -2,6 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
 import { memeSpecialisation, refCouvre, type RefDesignee, type RefTypee } from '../data/schemas/grammaire/ref';
+import { entreesDeSpecs } from '../data/schemas/catalogue/ids';
 import { bonus, caracDeProfil } from './characteristics';
 import { sortDeLEdition } from './grimoire';
 import type {
@@ -66,7 +67,7 @@ export function talentAcquisitions(
 export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const dataset = quoi === 'skill' ? 'skills' : 'talents';
   const entree = entreeDe(dataset, ref.id, cat);
-  return fermeeALaRace(entree, porteur.species, cat) || fermeeALaRace(entree?.specs?.find((s) => s.id === ref.spec), porteur.species, cat)
+  return fermeeALaRace(entree, porteur.species, cat) || fermeeALaRace(entree && entreesDeSpecs(entree, cat).find((s) => s.id === ref.spec), porteur.species, cat)
     || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
 }
 

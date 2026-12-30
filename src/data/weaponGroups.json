@@ -24,7 +24,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -52,7 +52,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ],
     "variants": [
       {
@@ -93,7 +93,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -161,7 +161,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -318,7 +318,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -542,7 +542,7 @@
       "armurier",
       "ferronnier",
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -1502,12 +1502,12 @@
       "cordonnier",
       "maroquinier",
       "tanneur",
-      "joallier",
+      "joaillier",
       "orfevre",
       "lapidaire",
       "colifichets",
       "graveur",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {

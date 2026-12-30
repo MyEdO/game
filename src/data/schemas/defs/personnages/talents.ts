@@ -216,6 +216,12 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
+      type ASpecs = { specs?: unknown[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null };
+      const { specs, test } = v as ASpecs;
+      const jouee = test?.matches?.find((m) => m.specFromInstance)?.skill;
+      if (specs?.length && jouee) {
+        ctx.addIssue({ code: 'custom', path: ['specs'], message: `Sa spécialisation est celle de « ${jouee.id} » : « specsSource » en lit la liste, « specs » la recopierait.` });
+      }
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
         if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
