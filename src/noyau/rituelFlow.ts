@@ -17,7 +17,6 @@ import {
   ACTIVITE_NI_MODS,
   arcaneDomainsOf,
   canCastFromGrimoire,
-  carriedGrimoire,
   casterTalents,
   eligibleTalent,
   rituelJouable,
@@ -48,7 +47,7 @@ import { drainPendingLog } from './effets/journal';
 import { MAIN_RENDUE } from './effets/marche';
 import { refusDeLaBranche } from './effets/branches';
 import { castSpell, conditionTenue, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
-import { effectiveSpellOf, rituelAuxChoix, sorteDuRituel, sousLeRituel } from './combat/surincantation';
+import { rituelAuxChoix, sorteDuRituel, sortLu, sousLeRituel } from './combat/surincantation';
 import type { JeuAvecCatalogue } from './combat/arme';
 import { hebergerLePnjGarde, retirerDeSaScene } from './combatPlacement';
 import { detruireLaPossession } from './possessionsFlow';
@@ -377,10 +376,6 @@ export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: Spe
   if ('refus' in visee) throw new Error(`Rituel « ${sort.id} » ouvert sans cible : ${visee.refus.motif}`);
   choisirAvantDePayer(get, set, lanceur, sort, rituelNeuf(lanceur, visee.cible, sort, opts.activite, get().catalogue));
 }
-
-/** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 02 l.369, l.567 */
-const sortLu = (lanceur: Combatant, sort: SpellData, rituel: RituelEnCours, cat: Catalogue) =>
-  garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
 
 /** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-541, l.777 */
 function niDesChoix(etat: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number {

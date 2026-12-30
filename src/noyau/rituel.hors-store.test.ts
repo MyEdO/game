@@ -488,6 +488,20 @@ describe('Le Rituel lu d’un grimoire (LDB 47 l.21 ; VDM 12 l.644-645)', () => 
     jouer(banc, 'focaliser');
     expect(etape(banc)?.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
   });
+
+  it('focalisé par un autre Vent qu’un effet ouvre, il garde le NI de sa lecture (VDM 02 l.369 ; EDOC 13 l.416)', () => {
+    const { banc, id } = ouvrir({ sorts: [], objets: ['baton-de-combat', 'grimoire'], domaines: ['feu', 'cieux'] });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    jouer(banc, 'feu');
+    payer(banc);
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), ['feu', 'cieux'].map((vent) => ({ op: 'sortOuvert', spell: { id: RITUEL }, canal: { id: vent }, durationRounds: 9 })) as never, { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent ouvert' });
+    jouer(banc, 'focaliser');
+    const avant = etape(banc)!;
+    expect(avant.extendedDrTarget).toBe((NI_PLEIN * 4) / 2);
+    banc.actions.jetRegler('cascade', 'domaine', 'cieux', avant.id);
+    expect(etape(banc)).toMatchObject({ id: avant.id, extendedDrTarget: (NI_PLEIN * 4) / 2, meta: { canal: 'cieux' } });
+  });
 });
 
 describe('Les refus du Rituel, avant toute dépense', () => {

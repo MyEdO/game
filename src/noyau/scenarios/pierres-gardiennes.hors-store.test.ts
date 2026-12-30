@@ -201,6 +201,17 @@ describe('La Saturation du lieu avance (VDM 14 l.179, l.212, l.260)', () => {
     expect([palier(b), tient()]).toEqual(['elevee', true]);
   });
 
+  it('une faille du Warp ne sature pas le lieu près d’une pierre gardienne ; celle-ci ôtée, elle le sature de là (VDM 14 l.266)', () => {
+    const b = ouvrir('faille-du-warp', ATTRACTION);
+    reglerLaPartie('magie-vdm-environnementale', true);
+    attendre(b, 2 * AN);
+    expect(palier(b)).toBeUndefined();
+    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, retire: [ATTRACTION] }] }] as never);
+    expect(palier(b)).toBeUndefined();
+    attendre(b, AN / 12 + MINUTES_PER_DAY);
+    expect(palier(b)).toBe('elevee');
+  });
+
   it('sans la règle optionnelle, rien ne bouge', () => {
     const b = ouvrir('ligne-de-force-naturelle');
     reglerLaPartie('magie-vdm-environnementale', false);

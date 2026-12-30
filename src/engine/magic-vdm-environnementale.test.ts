@@ -533,6 +533,12 @@ describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
     expect(lieuChange(otee, { pose: { id: AMPLIFICATION } }, 500, 500, cat)).toEqual([{ id: AMPLIFICATION, pose: true, des: 440 }]);
   });
 
+  it('une pierre gardienne ôtée reste écrite, finie, pour le temps où elle a tenu une faille ; elle ne borne plus les propriétés (VDM 14 l.266)', () => {
+    const otee = change([{ id: 'cercle-d-oghams' }, { id: ATTRACTION }], { retire: ['cercle-d-oghams'] });
+    expect(otee).toEqual([{ id: 'cercle-d-oghams', jusquA: 100 }, { id: ATTRACTION }]);
+    expect(change(otee, { pose: { id: REFRACTION } }).filter((o) => phenomeneEnCours(o, 100)).map((o) => o.id)).toEqual([ATTRACTION, REFRACTION]);
+  });
+
   it('un phénomène posé joue sans la règle optionnelle de son entrée, un phénomène d’auteur non ; ses couleurs bornent l’Amplification', () => {
     const sort = (domaine: string) => ({ id: 's', domain: { id: domaine } });
     const dr = (domaine: string, occ: object) => lignesDuLieu(sort(domaine), 'incantation', 'toujours', { phenomena: [{ id: 'pierre-gardienne-amplification', ...occ }] }, undefined, cat).map((l) => l.dr);
@@ -540,13 +546,13 @@ describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
   });
 });
 
-describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.179, l.212, l.258-272)', () => {
+describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.179, l.197, l.212, l.258-272)', () => {
   const livre = livreDe(catalogueDuProcessus());
   const cat = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: true } });
   const AN = daysPerYear(cat) * MINUTES_PER_DAY, MOIS = AN / 12, DEBUT = campaignStart(cat);
   type Occ = NonNullable<Parameters<typeof palierDuLieu>[0]['phenomena']>[number];
   const palier = (saturationLevelId: string | undefined, phenomena: Occ[], apres: number, c = cat) => palierDuLieu({ saturationLevelId, phenomena }, DEBUT + apres, c);
-  const [NATURELLE, ARTIFICIELLE, AMPLI, JONCTION, TEMPETE] = ['ligne-de-force-naturelle', 'ligne-de-force-artificielle', 'pierre-gardienne-amplification', 'jonction-saturee', 'tempete-de-magie'].map((id) => ({ id }));
+  const [NATURELLE, ARTIFICIELLE, AMPLI, JONCTION, TEMPETE, FAILLE, PORTAIL, ATTRACTION, ATTENUATION] = ['ligne-de-force-naturelle', 'ligne-de-force-artificielle', 'pierre-gardienne-amplification', 'jonction-saturee', 'tempete-de-magie', 'faille-du-warp', 'portail-magique', 'pierre-gardienne-attraction', 'pierre-gardienne-attenuation'].map((id) => ({ id }));
 
   it.each<[string, string | undefined, Occ[], number, string | undefined]>([
     ['une ligne naturelle, presque un an', 'normale', [NATURELLE], AN - 1, 'normale'],
@@ -558,9 +564,24 @@ describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.17
     ['les deux lignes s’annulent', 'normale', [NATURELLE, ARTIFICIELLE], 5 * AN, 'normale'],
     ['l’Amplification hors ligne', 'normale', [AMPLI], AN, 'elevee'],
     ['l’Amplification sur une ligne', 'normale', [AMPLI, NATURELLE], AN, 'elevee'],
-    ['la ligne coupée au bout d’un an, l’Amplification part de là', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN, 'normale'],
+    ['la ligne coupée au bout d’un an, l’Amplification part de là', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN - 1, 'normale'],
+    ['la ligne coupée au bout d’un an, l’Amplification compte un an plus tard', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN, 'elevee'],
     ['la jonction saturée, un mois, la ligne artificielle bouchée', 'normale', [JONCTION, ARTIFICIELLE], MOIS, 'elevee'],
-    ['le plancher tient : dix ans de Vortex, puis deux mois de jonction', 'normale', [{ ...ARTIFICIELLE, jusquA: DEBUT + 10 * AN }, { ...JONCTION, des: DEBUT + 10 * AN }], 10 * AN + 2 * MOIS, 'elevee'],
+    ['le plancher tient : dix ans de Vortex, puis deux mois de jonction', 'normale', [{ ...ARTIFICIELLE, jusquA: DEBUT + 10 * AN }, { ...JONCTION, des: DEBUT + 10 * AN }], 10 * AN + 2 * MOIS, 'extreme'],
+    ['le Vortex ne mène pas un lieu Normal à Basse', 'normale', [ARTIFICIELLE], 20 * AN, 'normale'],
+    ['le Vortex ramène un lieu Extrême à Normale, sans plus', 'extreme', [ARTIFICIELLE], 20 * AN, 'normale'],
+    ['un lieu déclaré Basse y reste', 'basse', [ARTIFICIELLE], 20 * AN, 'basse'],
+    ['un lieu Basse monté, puis évacué, s’arrête à Normale', 'basse', [{ ...NATURELLE, jusquA: DEBUT + 2 * AN }, { ...ARTIFICIELLE, des: DEBUT + 2 * AN }], 20 * AN, 'normale'],
+    ['le dernier palier borne à chaque instant : vingt ans de ligne, puis un an de Vortex', 'normale', [{ ...NATURELLE, jusquA: DEBUT + 20 * AN }, { ...ARTIFICIELLE, des: DEBUT + 20 * AN }], 21 * AN, 'extreme'],
+    ['une faille du Warp seule', 'normale', [FAILLE], MOIS, 'elevee'],
+    ['un portail magique seul', 'normale', [PORTAIL], MOIS, 'elevee'],
+    ['une faille du Warp près d’une pierre gardienne', 'normale', [FAILLE, ATTRACTION], AN, 'normale'],
+    ['un portail magique près d’une pierre gardienne', 'normale', [PORTAIL, ATTRACTION], AN, 'normale'],
+    ['une faille du Warp sur une ligne artificielle, que le Vortex évacue', 'extreme', [FAILLE, ARTIFICIELLE], AN, 'elevee'],
+    ['une faille du Warp sur une ligne naturelle, que rien ne contrôle', 'normale', [FAILLE, NATURELLE], MOIS, 'elevee'],
+    ['la pierre gardienne ôtée au bout d’un an, la faille déborde de là', 'normale', [FAILLE, { ...ATTRACTION, jusquA: DEBUT + AN }], AN + MOIS, 'elevee'],
+    ['une ligne naturelle à la pierre d’Atténuation (l.197)', 'normale', [NATURELLE, ATTENUATION], 5 * AN, 'normale'],
+    ['une ligne naturelle à la pierre d’Attraction', 'normale', [NATURELLE, ATTRACTION], AN, 'elevee'],
     ['ce qui a cessé laisse la Saturation acquise', 'normale', [{ ...JONCTION, des: DEBUT, jusquA: DEBUT + MOIS }], AN, 'elevee'],
     ['une Tempête survenue, aussitôt', 'normale', [{ ...TEMPETE, des: DEBUT + 5 }], 5, 'elevee'],
     ['une Tempête que la scène déclare, dont elle a dit le palier', 'normale', [TEMPETE], AN, 'normale'],

@@ -2552,7 +2552,7 @@ export const codex = {
   'codex.fiche.viaLeGrandVortex': 'via le Grand Vortex',
   'codex.fiche.bloqueLaPropagation': 'bloque la propagation',
   'codex.fiche.empecheLaJonctionSaturee': 'empêche la Jonction saturée',
-  'codex.fiche.siHorsLigneDeForce': 'si hors ligne de force',
+  'codex.fiche.saufEnPresenceDe': 'sauf en présence de : {phenomenes}',
   'codex.fiche.saturationEnvironnementale': 'Saturation environnementale',
   'codex.fiche.magieEnvironnementale': 'Magie environnementale',
   'codex.fiche.paliersDeSaturation': 'Paliers de Saturation',

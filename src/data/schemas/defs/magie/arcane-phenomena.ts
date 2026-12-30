@@ -1,8 +1,8 @@
-import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
+import { nommerChamps, metaDesChamps, variante } from '../../grammaire/meta';
 /** VDM 14 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
-import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { idDe, ref, refs, type PorteeLocale } from '../../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../../grammaire/sort';
@@ -85,6 +85,18 @@ const testMod = nommerChamps(z.strictObject({
 });
 
 
+/** VDM 14. */
+export const phenomenonKindSchema = enumNomme({
+  'ligne-de-force': 'Ligne de force',
+  'pierre-gardienne': 'Pierre gardienne',
+  vortex: 'Vortex',
+  nexus: 'Jonction tellurique',
+  'appui-arcanique': 'Appui arcanique',
+  tempete: 'Tempête de magie',
+  corruption: 'Corruption',
+  site: 'Site',
+});
+
 const saturationEffect = nommerChamps(z.strictObject({
 
   levelsPerYear: z.number().optional(),
@@ -99,7 +111,11 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   preventsJonctionSaturee: z.boolean().optional(),
 
-  whenOffLine: z.boolean().optional(),
+  /** VDM 14 l.179, l.197, l.266 */
+  saufEnPresenceDe: z.array(z.union([
+    variante('Tout phénomène de ce type', phenomenonKindSchema),
+    variante('Ce phénomène', idDe('phenomeneArcanique')),
+  ])).min(1).optional(),
   source: sourceRefSchema,
 }), {
   levelsPerYear: { label: 'niveaux par an' },
@@ -108,7 +124,7 @@ const saturationEffect = nommerChamps(z.strictObject({
   viaGrandVortex: { label: 'par le Grand Vortex' },
   blocksPropagation: { label: 'propagation bloquée' },
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
-  whenOffLine: { label: 'hors de la ligne' },
+  saufEnPresenceDe: { label: 'sauf en présence de', hint: 'L’un d’eux au lieu, le phénomène n’ajoute rien à la Saturation' },
   source: { label: 'source' },
 });
 
@@ -117,18 +133,6 @@ export const saturationTierSchema = enumNomme({
   premier: 'Premier signe',
   courant: 'Signe courant',
   extreme: 'Signe extrême',
-});
-
-/** VDM 14. */
-export const phenomenonKindSchema = enumNomme({
-  'ligne-de-force': 'Ligne de force',
-  'pierre-gardienne': 'Pierre gardienne',
-  vortex: 'Vortex',
-  nexus: 'Jonction tellurique',
-  'appui-arcanique': 'Appui arcanique',
-  tempete: 'Tempête de magie',
-  corruption: 'Corruption',
-  site: 'Site',
 });
 
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */

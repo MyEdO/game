@@ -489,7 +489,9 @@ l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. U
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
 Sous cette règle, le palier déclaré vaut au début de la partie, puis `palierDuLieu` le fait avancer avec le temps, selon la
-`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une artificielle le baisse).
+`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une
+artificielle le baisse, une pierre gardienne tait une faille du Warp : `saufEnPresenceDe`). L’évacuation ne descend jamais un
+lieu sous le palier Normale (valeur maison, VDM 14 l.19, l.212) ; un lieu déclaré Basse y reste.
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 

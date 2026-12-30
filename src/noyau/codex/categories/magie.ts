@@ -226,7 +226,7 @@ const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catal
   (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
-function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
+function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], phenomena: readonly ArcanePhenomenon[]): CodexFact | null {
   if (!s) return null;
   const value = [
     s.levelsPerYear ? tr('codex.fiche.niveauAn', { levelsPerYear: avecSigne(s.levelsPerYear) }) : undefined,
@@ -235,7 +235,7 @@ function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact 
     s.viaGrandVortex ? tr('codex.fiche.viaLeGrandVortex') : undefined,
     s.blocksPropagation ? tr('codex.fiche.bloqueLaPropagation') : undefined,
     s.preventsJonctionSaturee ? tr('codex.fiche.empecheLaJonctionSaturee') : undefined,
-    s.whenOffLine ? tr('codex.fiche.siHorsLigneDeForce') : undefined,
+    s.saufEnPresenceDe ? tr('codex.fiche.saufEnPresenceDe', { phenomenes: s.saufEnPresenceDe.map((x) => phenomena.find((p) => p.id === x)?.label ?? libelleDeValeur(phenomenonKindSchema, x)).join(tr('codex.ou')) }) : undefined,
   ].filter(Boolean).join(' · ');
   return fact(tr('codex.fiche.saturationEnvironnementale'), value || null);
 }
@@ -310,7 +310,7 @@ export const CATEGORIES_MAGIE = {
         ...d.phenomena.map((p) => depuisEnveloppe(p, {
           group: tr('codex.fiche.phenomenesArcaniques'), sub: libelleDeValeur(phenomenonKindSchema, p.kind),
           meta: facts(
-            phenomenonSaturationFact(p.saturation),
+            phenomenonSaturationFact(p.saturation, d.phenomena),
             fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
             fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
             fact(tr('codex.fiche.demonsInvoques'), p.daemonsDoubled ? tr('codex.fiche.nombreDouble') : null),
