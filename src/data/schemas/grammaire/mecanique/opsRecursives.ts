@@ -9,7 +9,7 @@ import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { tableTotale } from '../../../../lib/tableTotale';
-import { effetDurableSchema, polariteSchema, enumNomme, symptomSeveritySchema } from '../valeurs/enums';
+import { contexteDeTestSchema, effetDurableSchema, polariteSchema, enumNomme, symptomSeveritySchema } from '../valeurs/enums';
 import { objetDonneSchema, OBJETS_DU_PROJET } from '../valeurs/objets';
 import { magieDeLArmeSchema, matiereViseeSchema } from '../valeurs/armure';
 import { cibleEtendueSchema, deDuParse, ouReserve, plageSchema, spellDurationSchema, perSLSchema } from '../valeurs/plages';
@@ -224,7 +224,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   mod: z.number().optional(),
   drAjoute: drAjouteSchema.optional(),
   extraRollsPerStep: z.number().optional(),
-  table: ref('table', undefined, 'tiree'),
+  table: ref('table'),
   memoriser: enumNomme({ destinee: 'Destinée', marque: 'Marque arcanique' }).optional(),
   /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 04 l.293 */
   diviseur: z.number().int().min(2).optional(),
@@ -248,6 +248,9 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   return (o, ctx) => {
     const table = entreeDe('effectTables', o.table.id, catalogue());
     if (!table) return;
+    if (table.kind !== 'tiree' && o.rangee === undefined) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne tire que d’une table au dé : une table lue par une valeur veut sa rangée (`rangee`).',
+    });
     // #5650
     if (table.nature !== 'deterioration' && table.entries.some((r) => (r.consequence !== undefined && !(o.memoriser === 'marque' && r.consequence.kind === 'test')) || r.ops.some(estOpDuMonde))) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence autre que le Test d’une Marque.',
@@ -348,12 +351,13 @@ const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamp
     afterMinutes: formulaSchema.optional(),
     afterHours: formulaSchema.optional(),
     afterDays: formulaSchema.optional(),
+    forRounds: formulaSchema.optional(),
     forMinutes: formulaSchema.optional(),
     forHours: formulaSchema.optional(),
     forDays: formulaSchema.optional(),
     interruptible: enumNomme({ priere: 'Une prière', soin: 'Un soin au repos' }).optional(),
     ops: executeesDe(opsDifferees),
-  }), { op: { label: "opération"  }, afterRounds: { label: "délai en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, interruptible: { label: "ce que l’interruption perd" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
+  }), { op: { label: "opération"  }, afterRounds: { label: "délai en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterMinutes: { label: "délai en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterHours: { label: "délai en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, afterDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forMinutes: { label: "durée en minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forHours: { label: "durée en heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, forDays: { label: "durée en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, interruptible: { label: "ce que l’interruption perd" }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'delayed');
 
 /** Les charges dont le schéma appelle une racine mécanique. Le lien est fermé à la famille générale. */
 const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOps<O, V, P, F, D, FS, DA>) => ({
@@ -591,10 +595,18 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } }), 'declarationsDOpsRecursives', 'testDAgir.tests')).min(1)),
     contre: contreQuiSeTesterSchema.optional(),
     echec: executeesDe(liens.op()).optional(),
+    /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.487 */
+    avantUnTest: nommerChamps(z.strictObject({ sauf: refs('skill', { min: 1 }).optional(), difficulty: difficultySchema.optional(), contexte: contexteDeTestSchema.optional() }), {
+      sauf: { label: 'sauf ces Compétences', hint: 'Présentes : seuls les Tests de Compétence sont gardés' },
+      difficulty: { label: 'à partir de cette Difficulté' }, contexte: { label: 'dans ce contexte' },
+    }).optional(),
     durationRounds: formulaSchema.optional(),
+  }).superRefine((o, ctx) => {
+    if (o.avantUnTest && (o.contre || o.echec)) ctx.addIssue({ code: 'custom', path: ['avantUnTest'], message: '« avantUnTest » se joue seul : son échec fait manquer le Test, et il ne garde ni un tour ni un acte hostile.' });
   }), {
     op: { label: 'opération' }, tests: { label: 'Tests au choix' },
     contre: { label: 'avant un acte hostile', hint: 'Absent : au début du tour' },
+    avantUnTest: { label: 'avant un Test hors combat', hint: 'Raté, il fait manquer le Test' },
     echec: { label: 'opérations de l’échec', hint: 'Absentes : l’Action ou le Mouvement, au choix' }, durationRounds: META_D_ECHEANCE.durationRounds,
   }), 'declarationsDOpsRecursives', 'testDAgir'),
   /** `vortex` : la zone se déplace, à sa pose puis à la fin du tour du lanceur, et ce qu'elle balaie subit les effets et les

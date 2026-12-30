@@ -5820,7 +5820,39 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "odeur-de-soufre",
+                "durationHours": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "facteur": 24
+                  }
+                },
+                "passive": [
+                  {
+                    "op": "incomingTestMod",
+                    "sense": "odorat",
+                    "amount": 20
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "« De nombreux jours » : ici 1d10 jours. Le livre ne chiffre pas l’odeur : ici +20 aux Tests d’odorat faits pour repérer celui qui la porte. Le matériel sent aussi, sans effet de jeu."
       },
       {
         "id": "empote",
@@ -7123,12 +7155,29 @@
                         "what": "action"
                       }
                     ]
+                  },
+                  {
+                    "op": "testDAgir",
+                    "tests": [
+                      {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "accessible"
+                      }
+                    ],
+                    "avantUnTest": {
+                      "sauf": [
+                        "calme"
+                      ]
+                    }
                   }
                 ]
               }
             ]
           }
-        }
+        },
+        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour."
       },
       {
         "id": "mineure-vents-impetueux",
@@ -8556,12 +8605,29 @@
                         "what": "action"
                       }
                     ]
+                  },
+                  {
+                    "op": "testDAgir",
+                    "tests": [
+                      {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "accessible"
+                      }
+                    ],
+                    "avantUnTest": {
+                      "sauf": [
+                        "calme"
+                      ]
+                    }
                   }
                 ]
               }
             ]
           }
-        }
+        },
+        "maison": "Hors combat, le Test de Calme se jette après le Test qu’il garde : raté, il le fait manquer. Le résultat est le même. En combat, il se passe une fois, au début du tour."
       },
       {
         "id": "moderee-vents-impetueux",
@@ -12298,7 +12364,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Un mois compte ici 33 jours, la durée d’un mois du calendrier impérial."
       },
       {
         "id": "extreme-puanteur-persistante",
@@ -12645,7 +12712,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Le livre dit que le buveur ne peut plus que murmurer : ici sa voix porte cinq fois moins loin."
       },
       {
         "id": "extreme-lesions-suppurantes",
@@ -13147,7 +13215,7 @@
             ]
           }
         },
-        "maison": "Le livre ne donne pas de durée : ici 1d10 jours, celle des autres effets Extrêmes."
+        "maison": "Le livre ne donne pas de durée : ici 1d10 jours, celle des autres effets Extrêmes. Un dégât qui ne touche aucune partie du corps (poison, faim, noyade) n’en fait pas perdre un de plus."
       },
       {
         "id": "extreme-corruption",
@@ -13322,13 +13390,27 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "op": "testDAgir",
+                    "tests": [
+                      {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "intermediaire"
+                      }
+                    ],
+                    "avantUnTest": {
+                      "difficulty": "complexe"
+                    }
                   }
                 ]
               }
             ]
           }
         },
-        "maison": "Le livre laisse au MJ ce qu’est une action cruciale : ici l’ouverture d’un combat."
+        "maison": "Le livre laisse au MJ ce qu’est une action cruciale : ici l’ouverture d’un combat, et hors combat tout Test Complexe ou plus dur. Hors combat, la surprise fait manquer ce Test sans laisser d’État."
       },
       {
         "id": "extreme-mort-apparente",
@@ -13755,7 +13837,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Un mois compte ici 33 jours, la durée d’un mois du calendrier impérial."
       },
       {
         "id": "extreme-poison-bis",
@@ -14042,18 +14125,14 @@
   {
     "id": "vdm-potion-ivresse",
     "type": "tables",
-    "kind": "tiree",
+    "kind": "parValeur",
     "label": "Retours de l’Ivresse d’une potion",
-    "die": {
-      "n": 1,
-      "sides": 7
-    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 158,
       "note": "VDM 12 l.285"
     },
-    "maison": "Un tableau à soi pour compter les réussites de suite : le livre ne les compte que dans son texte.",
+    "maison": "Un tableau à soi pour compter les réussites de suite : le livre ne les compte que dans son texte. Il se lit au rang du retour et ne se tire jamais.",
     "entries": [
       {
         "id": "retour-apres-un-echec",

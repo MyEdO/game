@@ -63,11 +63,25 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
   ];
 }
 
-/** La rangée de la table `table` que l'op joue sans dé (`rangee`) : ses ops, sinon la table qui la porte. VDM 03 l.485 */
+/** Les rangées que la phrase en cours a déjà dites (`rangeeDite`), vides hors d'elle. */
+const dites = new Set<string>();
+
+/** La rangée de la table `table` que l'op joue sans dé (`rangee`) : ses ops, sinon la table qui la porte ; déjà dite dans la
+ *  phrase, son seul nom. VDM 03 l.485 ; VDM 12 l.285 */
 function rangeeDite(o: Extract<GameOp, { op: 'rollTable' }>, table: string, cat: Catalogue): string {
   const choisie = rangeeChoisie(o, cat);
-  return choisie ? choisie.ops.filter((op) => op.op !== 'leverLEffetDurable').map((op) => humanizeOp(op, cat)).join(' ; ')
-    : t('codex.op.rangeeChoisie', { table: findEffectTableById(table, cat).label }) + (o.inverse ? t('codex.op.rangeeChoisie.inverse') : '');
+  const cle = `${table}/${o.rangee}`;
+  if (choisie?.label && dites.has(cle)) return t('codex.op.rangeeDejaDite', { rangee: choisie.label });
+  if (choisie) {
+    const premiere = dites.size === 0;
+    dites.add(cle);
+    try {
+      return choisie.ops.filter((op) => op.op !== 'leverLEffetDurable').map((op) => humanizeOp(op, cat)).join(' ; ');
+    } finally {
+      if (premiere) dites.clear();
+    }
+  }
+  return t('codex.op.rangeeChoisie', { table: findEffectTableById(table, cat).label }) + (o.inverse ? t('codex.op.rangeeChoisie.inverse') : '');
 }
 
 /** Les rangées d'une table en ligne (`rollTable.entries`) : chaque bande au dé de la table, puis ses ops. */

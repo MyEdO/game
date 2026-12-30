@@ -201,7 +201,7 @@ export const porteUneOpSansMaladie = (noeud: unknown): boolean =>
 
 const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours', 'jusquALAube'] as const;
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
-const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
+const CHAMPS_DE_DUREE_DIFFEREE = ['forRounds', 'forMinutes', 'forHours', 'forDays'] as const;
 
 /** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
  *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.

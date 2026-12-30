@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
 import { cleDuTravail } from '../engine/repair';
@@ -18,6 +18,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { passiveMods } from '../engine/trauma';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -28,7 +29,8 @@ import type { AxeDe } from './choixDesFenetres';
 import { validerLeLotDeDes } from './cargaison.testkit';
 import { refusDeCommande } from './verdictsDInterlude/commande';
 import { avecLaPosition } from './compagnies';
-import { expertDeTest, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { carteEcrite } from './worldMap';
+import { confirmerLeTestDuFlow, expertDeTest, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const [VILLE, BOURG] = ['ville', 'bourg'].map(lieuDeTest);
@@ -308,5 +310,50 @@ describe('le brassage d’une potion (VDM 12 l.341-433)', () => {
     b.actions.ouvrirLInterlude(4);
     tirerSansEffet(b.getState);
     expect(lui(b).items!.find((i) => i.trappingId === 'ingredients-de-potion')).toMatchObject({ spec: POTION, preparee: { le: b.getState().gameTime } });
+  });
+
+  const REELLES = collectionDuCatalogue('trappings', reel).filter((x) => x.fabrication?.brassage);
+  it('le catalogue porte les quatorze potions du livre', () => expect(REELLES).toHaveLength(14));
+  it.each(REELLES.map((x) => [x.id, x.fabrication!.brassage!] as const))('%s se brasse par le geste : ses ingrédients payés, son DR au Test, ses doses datées', (id, { ingredients, dr, jours }) => {
+    const b = banc(brasseur('magie', [sac(LABO), sac('recette-de-potion', {}, id)]));
+    const avant = brass(b);
+    pratiquer(b.getState, 'A', BRASSER, { ouvrage: id });
+    const portes = b.getState().pendingCascade!.participants.flatMap((e) => e.modsDR ?? []).reduce((n, l) => n + l.dr, 0);
+    expect([portes, avant - brass(b)]).toEqual([dr, toBrass(ingredients)]);
+    const autre = banc(brasseur('magie', [sac(LABO), sac('recette-de-potion', {}, id)]));
+    const activites = reste(autre);
+    brasser(autre, { dr: 3 }, [4], { ouvrage: id });
+    expect(activites - reste(autre)).toBe(jours > 28 ? 3 : jours > 8 ? 2 : 1);
+    expect(doses(autre, id)).toMatchObject({ qty: 4, preparee: { dr: 3, voie: 'magie' } });
+  });
+
+  it('des herbes réunies par l’Activité, spécialisées, datées et sauvages, brassent la potion sans rien payer ; l’alchimie les refuse', () => {
+    const cueillir = (voie: string) => {
+      const h = brasseur(voie, [...MATERIEL(), sac('recette-de-potion', {}, 'musc-de-sanglier')]);
+      const b = banc({ ...h, skills: [...h.skills, { id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] });
+      const region = { id: 'marais', label: 'Marais', milieux: ['marais-tempere'], provenanceDesMilieux: { maison: 'fixture' } };
+      b.setState({ worldMap: carteEcrite({ id: 'w', label: 'W', routes: [], regions: [region], places: [{ id: VILLE, label: VILLE, pos: { x: 0, y: 0 }, scene: { id: VILLE }, taille: 4, richesse: 3, region: { id: region.id }, services: [{ id: 'marche', kind: { id: 'marche' }, label: 'Marché' }] }] } as never) });
+      pratiquer(b.getState, 'A', 'reunir-des-ingredients', { ouvrage: 'musc-de-sanglier' });
+      expect(testOuvert(b.getState())?.mods).toContainEqual(expect.objectContaining({ value: 10 }));
+      confirmerLeTestDuFlow(b, true, 1);
+      expect(lui(b).items!.find((i) => i.trappingId === 'ingredients-de-potion')).toMatchObject({ spec: 'musc-de-sanglier', sauvage: true, preparee: { le: b.getState().gameTime } });
+      return b;
+    };
+    const b = cueillir('herboristerie');
+    const avant = brass(b);
+    brasser(b, { dr: 2 }, [4], { ouvrage: 'musc-de-sanglier' });
+    expect([avant - brass(b), quantite(b, 'ingredients-de-potion'), doses(b, 'musc-de-sanglier')?.qty]).toEqual([0, 0, 4]);
+    const alchimie = cueillir('alchimie');
+    alchimie.actions.fenetreChoisir('interlude', 'activite', BRASSER, 'A');
+    alchimie.actions.fenetreChoisir('interlude', 'ouvrage', 'musc-de-sanglier', 'A');
+    expect(refus(alchimie, 'ajouterLOption', 'ingredients|siens')).toBe('objetManquant');
+  });
+
+  it('En fumée : la potion est perdue, et le brasseur sent le soufre 1d10 jours (VDM 12 l.424)', () => {
+    const { b, h } = catastrophe('alchimie', 4, 0, [3]);
+    const odeur = () => (lui(b).activeEffects ?? []).filter((e) => e.effectId === 'odeur-de-soufre');
+    expect([doses(b), odeur().length]).toEqual([undefined, 1]);
+    expect(odeur()[0].duration).toEqual({ scale: 'clock', until: b.getState().gameTime + 3 * MINUTES_PER_DAY });
+    expect(JSON.stringify(passiveMods(h).map((m) => m.op))).toContain('"sense":"odorat"');
   });
 });

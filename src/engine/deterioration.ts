@@ -92,7 +92,7 @@ export function deteriorationDe(item: ItemInstance, vise: UsageVise | undefined,
   const brassage = brassageDe(item.trappingId, cat);
   if (!brassage) return undefined;
   const { deterioration, appliquees } = regleDuBrassage(cat);
-  const preparation = preparationVisee(vise);
+  const preparation = preparationVisee(vise) ?? entreeDe('trappings', item.trappingId, cat)?.preparation;
   if (preparation && appliquees.includes(preparation)) return undefined;
   const risque = issueDuRisque(item, prise);
   if (!risque) return undefined;

@@ -14,12 +14,23 @@ import { makeRNG } from '../engine/dice';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { bonus } from '../engine/characteristics';
+import { bonus, bonusDe } from '../engine/characteristics';
 import { deteriorationDe } from '../engine/deterioration';
 import { resolveFormula } from '../engine/formule';
 import { attenuationsSubies } from '../engine/mitigation';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { woundsFromHit } from '../engine/woundsCalc';
+import { mainsNuesDe } from '../engine/items/armesDuPorteur';
+import { traumaAvecConvalescence } from '../engine/trauma';
+import { humanizeOp } from './codex/humanize';
+import { applyEffects } from './effets/effets';
+import { openSkillTest } from './effets/testDuFlux';
+import { condCtx } from './bourseFlow';
+import { poser } from './combatDeTest.testkit';
+import { groupesDe, groupesPercus } from '../engine/groups';
+import { effetsAgissants } from '../engine/suspension';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { fireTriggers } from './triggeredEffects';
 import type { Combatant, HitLocation, ItemInstance } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -231,6 +242,15 @@ describe('chaque effet du tableau, bu (VDM 12 l.185-328)', () => {
   });
 });
 
+describe('ce que le Codex dit des retours de l’Ivresse (VDM 12 l.285)', () => {
+  it('une rangée qui revient sur une rangée déjà dite la nomme, et la phrase suivante la redit', () => {
+    const dire = () => humanizeOp({ op: 'rollTable', table: { id: 'vdm-potion-ivresse' }, rangee: 'aucune-reussite' }, catalogueDuProcessus());
+    const dite = dire();
+    expect(dite).toContain('« Aucune réussite de suite »');
+    expect(dire()).toBe(dite);
+  });
+});
+
 describe('les renvois et les retards (VDM 12 l.218-275)', () => {
   it('« Aucun effet » retire l’effet voulu que le risque laissait ; « Hydropisie » le garde alors qu’il le retirait', () => {
     const aVenir = (banc: Banc) => { draineCascade(banc.getState, 50, () => 5); return banc.getState().scheduledEffects.map((e) => (e.flow as unknown as { effet?: { label?: string } }).effet?.label); };
@@ -275,5 +295,182 @@ describe('la Localisation touchée, et l’Endurance amoindrie (VDM 12 l.279, l.
     const dilue = lui(subir('majeure', 13, { heros: { characteristics } }));
     const pris = (c: Combatant) => attenuationsSubies(c, 'degats').reduce((n, { op }) => n + resolveFormula(op.amount, c), 0);
     expect([pris(sain), pris(dilue)]).toEqual([0, -2]);
+  });
+
+  it('un même coup coûte deux Blessures de plus au buveur dilué, d’Endurance 50', () => {
+    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }).characteristics, endurance: 50 };
+    const perdues = (banc: Banc) => woundsFromHit(mainsNuesDe(lui(banc), catalogueDuProcessus()), lui(banc), 'corps', 9, 0, 1, undefined);
+    expect([perdues(subir('mineure', 29, { heros: { characteristics } })), perdues(subir('majeure', 13, { heros: { characteristics } }))]).toEqual([4, 6]);
+  });
+});
+
+/** Tous les Tests d'étape `de`, chacun à cette face. */
+const passer = (banc: Banc, minutes: number, de = 5) => { banc.getState().avancerLeTemps(minutes); draineCascade(banc.getState, 50, () => de); };
+/** L'étape de Test que tient la main, son dé pas encore tombé. */
+const enMain = (banc: Banc) => { const p = banc.getState().pendingCascade; const e = p?.participants[p.cursor]; return e?.target !== undefined && !e.result ? e : undefined; };
+/** Ce que portent les effets actifs du buveur. */
+const porte = (banc: Banc) => JSON.stringify(effetsAgissants(lui(banc)));
+
+describe('chaque potion du catalogue n’agit qu’après son temps de réaction (VDM 12 l.395-594)', () => {
+  it.each([
+    // Chaque dé d’une durée tombe à 5, plusieurs dés compris. [potion, délai en minutes, durée (undefined : sans fin), ce que porte le buveur]
+    ['l-ami-debauche', 5, 5 * H, 'reussiteDOffice'],
+    ['concentre-de-pouvoir', 1, 5, 'castingNumberMod'],
+    ['lotion-capillaire', 15, undefined, 'chevelure-abondante'],
+    ['musc-de-sanglier', 2 * H, 5 * H, 'perturbant'],
+    ['nectar-de-beaute', H, 5 * H, 'sociabilite'],
+    ['nectar-de-veracite', H, 5 * H, 'mensonge'],
+    ['nectar-de-vitalite', 1, 5, 'regeneration'],
+    ['potion-d-invisibilite', 5, 5, 'invisible'],
+    ['potion-de-focalisation', 0, 5, 'focalisation'],
+    ['potion-de-puissance', 5, 5 * H, 'sbBonus'],
+    ['potion-de-vol', 5, 5, 'vol'],
+    ['tonifiant-de-lucidite', H, 5 * H, 'intelligence'],
+  ] as const)('%s', (id, delai, duree, mot) => {
+    const banc = boire(id, [100]);
+    draineCascade(banc.getState, 50, () => 5);
+    if (delai) {
+      expect(porte(banc)).not.toContain(mot);
+      if (delai > 1) { passer(banc, delai - 1); expect(porte(banc)).not.toContain(mot); }
+      passer(banc, 1);
+    }
+    expect(porte(banc)).toContain(mot);
+    if (duree === undefined) return;
+    passer(banc, duree - 1);
+    expect(porte(banc)).toContain(mot);
+    passer(banc, 1);
+    expect(porte(banc)).not.toContain(mot);
+  });
+
+  it('le Tonifiant passé laisse trois États Exténué', () => {
+    const banc = boire('tonifiant-de-lucidite', [100]);
+    draineCascade(banc.getState, 50, () => 5);
+    const extenue = () => lui(banc).conditions.find((c) => c.id === 'extenue')?.value ?? 0;
+    passer(banc, 5 * H);
+    expect(extenue()).toBe(0);
+    passer(banc, H);
+    expect(extenue()).toBe(3);
+  });
+
+  it('la Potion de puissance ajoute 2 aux Bonus de Force et d’Endurance', () => {
+    const banc = boire('potion-de-puissance', [100]);
+    draineCascade(banc.getState, 50, () => 5);
+    const bf = bonusDe(lui(banc), 'force');
+    passer(banc, 5);
+    const absorbe = attenuationsSubies(lui(banc), 'degats').reduce((n, { op }) => n + resolveFormula(op.amount, lui(banc)), 0);
+    expect([bonusDe(lui(banc), 'force') - bf, absorbe]).toEqual([2, 2]);
+  });
+
+  it('la Panacea soigne au bout de son délai : Blessures, États, fracture et maladie, chacune à son Test', () => {
+    const banc = boire('panacea-universalis', [100], { heros: { traumas: [{ uid: 'fracture', ...traumaAvecConvalescence('fracture-bras-majeure', 3, 'brasG') }] } });
+    draineCascade(banc.getState, 50, () => 1);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', ops: [
+      { op: 'condition', id: { id: 'extenue' }, value: 2 }, { op: 'condition', id: { id: 'hemorragique' } }, { op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: true },
+    ] }]);
+    draineCascade(banc.getState, 50, () => 5);
+    const blesse = lui(banc).wounds.current;
+    const vu = () => [lui(banc).wounds.current > blesse, lui(banc).conditions.map((c) => c.id), (lui(banc).traumas ?? []).length];
+    expect(vu()).toEqual([false, ['extenue', 'hemorragique'], 1]);
+    banc.getState().avancerLeTemps(1);
+    expect(enMain(banc)?.difficulty).toBe('complexe');
+    draineCascade(banc.getState, 50, () => 5);
+    expect(vu()).toEqual([true, [], 0]);
+  });
+
+  it('la Potion de divination ouvre un Test d’Augure Facile, ou d’Intelligence, au Round suivant', () => {
+    const banc = boire('potion-de-divination', [100]);
+    expect(enMain(banc)).toBeUndefined();
+    banc.getState().avancerLeTemps(1);
+    expect(enMain(banc)).toMatchObject({ actorId: 'A', difficulty: 'facile', teste: { characteristic: 'intelligence' } });
+    draineCascade(banc.getState, 50, () => 5);
+    expect(porte(banc)).toContain('augure');
+  });
+
+  it('la Lotion s’applique sans risque, ou s’avale et la potion peut tourner', () => {
+    const avaler = (faces: number[]) => {
+      const item = { ...garanti(itemFromTrappingById('lotion-capillaire', idsDeTest), 'lotion-capillaire', 'potion'), uid: 'potion' };
+      const banc = ouvrirLeBanc({ etat: { party: [{ ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', items: [item] }) }], gameTime: MAINTENANT } });
+      forcer(...faces);
+      banc.getState().utiliserLObjet('potion', 'potion' as never);
+      return banc;
+    };
+    const appliquee = boire('lotion-capillaire', [1, 45]);
+    passer(appliquee, 15);
+    expect(effets(appliquee)).toEqual(['Chevelure abondante']);
+    const avalee = avaler([100]);
+    draineCascade(avalee.getState, 50, () => 5);
+    passer(avalee, 15);
+    expect(porte(avalee)).toContain('cheveux-dans-la-bouche');
+  });
+});
+
+describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.487)', () => {
+  const pose = (effet: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'effetDurable', effet } as never] } });
+  const REUSSI = 'bonne-impression', RATE = 'mauvaise-humeur';
+  /** Le buveur entreprend le Test `spec`, réussi ; puis la garde, si elle s'ouvre, tombe sur `calme`. */
+  const entreprendre = (banc: Banc, spec: object, calme: number) => {
+    openSkillTest(banc.getState, banc.setState, { difficulty: 'intermediaire', label: 'Essai', ...spec } as never, condCtx(banc.getState), pose(REUSSI), pose(RATE));
+    const vus: string[] = [];
+    for (let i = 0; i < 4 && testOuvert(banc.getState()); i++) {
+      const { sujet, difficulty } = testOuvert(banc.getState())!;
+      vus.push(`${sujet.skill?.id ?? sujet.characteristic} ${difficulty}`);
+      const de = i ? calme : 1;
+      banc.setState({ pendingCascade: testAvec(banc.getState(), { roll: de, success: verdictFixe(de < 50), sl: drFixe(de < 50 ? 1 : -1) }) });
+      banc.getState().jetValider('cascade');
+    }
+    return [vus, porte(banc).includes(REUSSI), porte(banc).includes(RATE)];
+  };
+  const vapeurs = () => subir('mineure', 77);
+  const CHARME = { skill: { id: 'charme' } };
+  it('les Vapeurs : un Test de Compétence réussi attend le Calme, dont l’échec le fait manquer ; ni le Calme, ni une Caractéristique', () => {
+    expect(entreprendre(vapeurs(), CHARME, 1)).toEqual([['charme intermediaire', 'calme accessible'], true, false]);
+    expect(entreprendre(vapeurs(), CHARME, 90)).toEqual([['charme intermediaire', 'calme accessible'], false, true]);
+    expect(entreprendre(vapeurs(), { skill: { id: 'calme' } }, 90)).toEqual([['calme intermediaire'], true, false]);
+    expect(entreprendre(vapeurs(), { characteristic: 'force' }, 90)).toEqual([['force intermediaire'], true, false]);
+  });
+  it('l’Ahurissement ne garde que les Tests Complexes ou plus durs', () => {
+    expect(entreprendre(subir('extreme', 47), CHARME, 90)).toEqual([['charme intermediaire'], true, false]);
+    expect(entreprendre(subir('extreme', 47), { ...CHARME, difficulty: 'complexe' }, 90)).toEqual([['charme complexe', 'calme intermediaire'], false, true]);
+  });
+  it('le Nectar de véracité ne garde que le mensonge', () => {
+    const bu = () => { const b = boire('nectar-de-veracite', [100]); draineCascade(b.getState, 50, () => 5); passer(b, H); return b; };
+    expect(entreprendre(bu(), CHARME, 90)).toEqual([['charme intermediaire'], true, false]);
+    expect(entreprendre(bu(), { ...CHARME, contexte: 'mensonge' }, 90)).toEqual([['charme intermediaire', 'calme difficile'], false, true]);
+  });
+});
+
+describe('ce que la potion fait au buveur, par le geste de boire', () => {
+  it('le Goitre et la peau colorée le font passer pour un mutant, sans qu’il en soit un (VDM 12 l.203, l.277)', () => {
+    for (const [face, minutes] of [[25, 0], [37, 5 * H]] as const) {
+      const c = lui(subir('mineure', face, { minutes }));
+      expect([groupesPercus(c).includes('mutants'), groupesDe(c).includes('mutants')]).toEqual([true, false]);
+    }
+    expect(groupesPercus(lui(subir('mineure', 29)))).not.toContain('mutants');
+  });
+
+  it('chaque retour de l’Ivresse attend le dé du joueur', () => {
+    const banc = boire('potion-de-vol', [1, 45]);
+    draineCascade(banc.getState, 50, () => 5);
+    for (let n = 0; n < 90 && enMain(banc)?.teste?.skill?.id !== 'resistance-a-l-alcool'; n++) {
+      if (banc.getState().pendingCascade) draineCascade(banc.getState, 1, () => 5);
+      else banc.getState().avancerLeTemps(J);
+    }
+    expect(enMain(banc)).toMatchObject({ actorId: 'A', difficulty: 'accessible', teste: { skill: { id: 'resistance-a-l-alcool' } } });
+  });
+
+  it('deux lancers tombés sur le même mal ne le posent qu’une fois, à une seule échéance', () => {
+    expect(mal(boire('musc-de-sanglier', [1, 100, 85, 85]), 'Changement de voix').map((v) => v.fin)).toEqual([5]);
+  });
+
+  it('bue en combat, elle s’épuise, et le mal frappe dans le combat', () => {
+    const item = { ...garanti(itemFromTrappingById('musc-de-sanglier', idsDeTest), 'musc-de-sanglier', 'potion'), uid: 'potion' };
+    const combattant = (id: string, kind: 'heros' | 'ennemi', x: number) => ({ ...combattantDeTest({ id, label: id, kind, items: kind === 'heros' ? [item] : [] }), pos: { x, y: 5 } });
+    const banc = ouvrirLeBanc({ etat: { gameTime: MAINTENANT } });
+    poser(banc, [combattant('A', 'heros', 2), combattant('B', 'ennemi', 9)], 'A');
+    forcer(1, 77);
+    banc.getState().utiliserLObjet('potion');
+    draineCascade(banc.getState, 50, () => 5);
+    const buveur = banc.getState().battle!.combatants.find((c) => c.id === 'A')!;
+    expect([buveur.items, effetsAgissants(buveur).some((e) => !!e.testDAgir?.echec)]).toEqual([[], true]);
   });
 });

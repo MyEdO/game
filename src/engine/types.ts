@@ -902,6 +902,7 @@ export interface TestDAgir {
   tests: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['tests'];
   contre?: string;
   reciproque?: true;
+  avantUnTest?: Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'testDAgir' }>['avantUnTest'];
   echec?: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[];
 }
 
