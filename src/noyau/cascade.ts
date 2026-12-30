@@ -212,9 +212,9 @@ export type CascadeApplier = (
 export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
 /** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet ou la
- *  table est tiré ; aucun pour une autre étape. */
+ *  table est tiré ; aucun pour une autre étape, ni pour la garde d'un Test. */
 export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
-  const lisible = stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result;
+  const lisible = !step.meta?.retenu && (stepInteraction(step) === 'affichage' || estJete(step.result) || !!step.table?.result);
   return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 
@@ -627,7 +627,7 @@ export function resoudreOppositionDeCascade(def: TestResult, opp: OpposedRowFree
  *  `undefined` pour une étape non opposée. LDB 12 l.160 */
 export function oppositionDeLEtape(step: CascadeStep, jet: CascadeRoll) {
   const fige = stepOpposedFreeze(step);
-  return fige && resoudreOppositionDeCascade(hydrateTR({ ...jet, base: step.base }), fige, step.base);
+  return fige && resoudreOppositionDeCascade(jetDeLOpposition(step, jet, catalogueDuProcessus()), fige, step.base);
 }
 
 export function opposedCascadeRoll(def: TestResult, opp: OpposedRowFreeze, target: number, defBase?: number): CascadeRoll {

@@ -19,9 +19,7 @@ import { nomDe } from '../engine/nom';
 import {
   bandeDuTestEtendu,
   buildBand,
-  groupeDUnSeul,
   idDansLaSequence,
-  monoStep,
   openSequence,
   participantsDuJet,
   rangeeDuRoundSuivant,
@@ -33,16 +31,13 @@ import {
 } from './rollSeam';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
-import { enjeuDAgirMalgre, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
-import { effetsAgissants } from '../engine/suspension';
-import type { GardeDeTest } from './pendings/test';
-import type { BuiltCascadeStep } from './stepBrand';
-import type { Combatant } from '../engine/types';
+import { estJete } from '../engine/tests';
+import { entrepris } from './gardesDuTest';
 import { t } from '../i18n';
 import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
-import { tablesPosees, type FragmentDeTables, type GenreDEtape, type PartDeTable } from './tablesPosees';
+import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
 import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
@@ -207,44 +202,6 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   return undefined;
 }
 
-/** Les gardes (`testDAgir.avantUnTest`) que le Test réussi de l'étape `step` rencontre chez `c`, hors combat ; aucune devant un
- *  Test subi. VDM 12 l.189, l.318, l.498 */
-function gardesDuTest(get: Get, c: Combatant, step: CascadeStep): GardeDeTest[] {
-  if (step.meta?.testDeScene?.subi || get().battle) return [];
-  const rang = DIFFICULTY_LADDER.indexOf(step.difficulty ?? 'intermediaire');
-  return effetsAgissants(c).flatMap(({ label, source, testDAgir }) => {
-    const { sauf, difficulty, contexte } = testDAgir?.avantUnTest ?? {};
-    const teste = step.teste?.skill;
-    const garde = testDAgir?.avantUnTest && (!sauf || (teste && !sauf.some((id) => id === teste.id)))
-      && (!difficulty || rang >= DIFFICULTY_LADDER.indexOf(difficulty)) && (!contexte || step.contexte === contexte);
-    return garde ? [{ label, tests: testDAgir.tests, ...(source ? { source } : {}) }] : [];
-  });
-}
-
-/** Le Test de la première des `gardes` qui retiennent `etape`, de son genre `kind`. */
-function etapeDeGardeDuTest(get: Get, c: Combatant, kind: GenreDEtape, etape: CascadeStep, [garde, ...gardes]: GardeDeTest[]) {
-  const cat = get().catalogue;
-  const { opposed: _opposed, ...meta } = etape.meta ?? {};
-  return garanti(monoStep({
-    id: `${etape.id}-garde${gardes.length || ''}`, kind, icon: 'objet/consommable', label: t('turn.testDAgir', { label: garde.label }),
-    groupe: groupeDUnSeul(c), test: garde.tests.map(({ difficulty, ...voie }) => ({ test: voie, difficulty })),
-    difficulty: garde.tests[0].difficulty, ligne: {}, stake: enjeuDAgirMalgre(garde.source, cat),
-    meta: { ...meta, retenu: { etape, gardes } },
-  }, cat), etape.id, 'garde du Test');
-}
-
-/** Ce que devient le Test tombé de l'étape `step` de `c` devant les gardes que ses effets lui mettent : la prochaine à jeter, ou
- *  l'étape qu'il joue, son dé d'origine rendu si toutes sont passées, sinon manquée par la garde (`empeche`). VDM 12 l.189, l.318, l.498 */
-export function passerLesGardes(get: Get, c: Combatant, kind: GenreDEtape, step: CascadeStep): { garde: BuiltCascadeStep } | { etape: CascadeStep; empeche: boolean } {
-  const { result } = step;
-  const retenu = step.meta?.retenu;
-  const etape = retenu?.etape ?? step;
-  const reussi = estJete(result) && !result.statuQuo && issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue).reussi;
-  if (!reussi) return { etape: { ...etape, result }, empeche: retenu !== undefined };
-  const gardes = retenu?.gardes ?? gardesDuTest(get, c, step);
-  return gardes.length ? { garde: etapeDeGardeDuTest(get, c, kind, etape, gardes) } : { etape, empeche: false };
-}
-
 /** Les genres d'étape que ce module applique (table `appliers`). */
 export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU, ENFONCER_LA_PORTE] as const;
 
@@ -254,16 +211,12 @@ export const TABLES = {
     /** Le Test de scène (`openSkillTest`) : la casse de son outil, ce qu'il gagne ou ce que coûte l'escalade, puis sa
      *  branche, par le marcheur qui parle son vocabulaire — d'ACTEUR pour un Test SUBI, sinon de SCÈNE, cuite sur ses
      *  participants (`avecLesParticipants`). Rien sur un Test annulé avant son dé. */
-    [TEST_DE_SCENE]: (get, set, tombee, hero) => {
-      if (!estJete(tombee.result) || !hero) return;
-      const passage = passerLesGardes(get, hero, TEST_DE_SCENE, tombee);
-      if ('garde' in passage) return { suite: [], insert: [passage.garde] };
-      const { etape: step, empeche } = passage;
+    [TEST_DE_SCENE]: entrepris((get, set, step, hero) => {
       const { result } = step;
-      if (!estJete(result)) return;
+      if (!estJete(result) || !hero) return;
       const test = garanti(step.meta?.testDeScene, step.id, 'Test de scène de l’étape');
       const issue = issueDeTest(result, { requis: step.requireSL ?? 0 }, get().catalogue);
-      const outil = step.itemUid && !empeche ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
+      const outil = step.itemUid ? hero.items?.find((i) => i.uid === step.itemUid) : undefined;
       // LDB 60 l.50
       if (outil && issue.maladresse && qualiteACapacite(outil, 'casseSurMaladresse', get().catalogue) && !isUnbreakable(outil)) {
         outil.destroyed = true;
@@ -278,15 +231,15 @@ export const TABLES = {
         const b = markActed(get, set);
         set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
       }
-      const chute = escalade && !empeche ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
+      const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);
       else jouerFlowEntier(runFlow(get, set, avecLesParticipants(chute ?? (issue.reussi ? test.onSuccess : test.onFailure), participantsDuJet({ ...step, actorId: hero.id })), step.label, test.porteur, issue));
       return { applique: [] };
-    },
+    }),
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
      *  suivant, à qui passe la suite que le Test fait attendre ; une Maladresse que le Test nomme (`TestEtendu.maladresse`) le remet à zéro, et hors de combat il s'arrête. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 15 l.273-285 ; ADE3 24 l.17-24 */
-    [TEST_ETENDU]: (get, set, step) => {
+    [TEST_ETENDU]: entrepris((get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées du Test étendu');
       const nomme = { label: garanti(step.label, step.id, 'libellé du Test étendu'), meneur: rangees[0].id };
@@ -305,16 +258,16 @@ export const TABLES = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
         impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
-      if (issue.done || issue.echoue || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
+      if (issue.done || issue.echoue || step.meta?.gardes === 'manquees' || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
-    },
+    }),
     /** Un Round à enfoncer la porte : elle cède, ou les héros la frappent encore. L'objet qui dissout l'obstacle se consomme.
      *  EDO 11 l.89-95 ; VDM 03 l.750 */
-    [ENFONCER_LA_PORTE]: (get, set, step) => {
+    [ENFONCER_LA_PORTE]: entrepris((get, set, step) => {
       const porte = garanti(step.meta?.porte, step.id, 'porte de l’étape');
       const rangees = garanti(step.participants, step.id, 'rangées de la porte');
-      if (!rangees.some((r) => r.result)) return;
+      if (step.meta?.gardes === 'manquees' || !rangees.some((r) => r.result)) return;
       const porteur = (id: string) => garanti(porteurParId(get(), id), id, 'héros qui frappe la porte');
       const { degats, reste } = bilanDuRound(porte, rangees, porteur, get().catalogue);
       for (const { id } of rangees) {
@@ -329,7 +282,7 @@ export const TABLES = {
       if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par

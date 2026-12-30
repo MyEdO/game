@@ -132,6 +132,7 @@ import { buildNavProgressionStep } from './allure';
 import { buildVoyageCrewStep } from './equipage';
 import { livrerLeTribut } from './actions';
 import { issuesDeTestEtendu } from './chantier';
+import { entrepris } from '../gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -256,7 +257,7 @@ export const TABLES = {
     /** Forcer le rythme (MDG 13 l.95-107) : pose `paceToday`, le +M du jour se lit ensuite par
      *  `effectiveSeaM`. Étape du TRONC de la cascade du jour (`buildForcePaceStep`, avant Progression) —
      *  `tell()` (pas `{journal}`) : la ligne rejoint le RECAP du jour (`sea.lines` → `TravelRecapDay.lines`). */
-    'mer-forcer-le-rythme': (get, set, step) => {
+    'mer-forcer-le-rythme': entrepris((get, set, step) => {
       if (!step.result) return;
       patchSea(get, set, { paceToday: step.result.success ? 'reussite' : 'echec' });
       noteManieurs(get, set, step);
@@ -264,7 +265,7 @@ export const TABLES = {
       const applique = [entreeDeCompte({ flux: 'voyage', quoi: 'rythmeForce', m: garanti(get().travelPlan?.sea?.forcePace, step.id, 'rythme forcé') })];
       noteSeaLine(get, set, applique);
       return { applique };
-    },
+    }),
     /** Scorbut (MDG 14 l.230) : BANDE — le verdict se lit RANGÉE PAR RANGÉE (patron Mal de mer ci-dessous) ;
      *  chaque rangée retrouve son porteur à bord (`porteursABord`), dont le mois de soupe repart à zéro. */
     'mer-scorbut': (get, set, step) => {
@@ -329,11 +330,11 @@ export const TABLES = {
     },
     /** Progression du jour (MDG 14 l.61-65 ; ±10 %/DR ch.15 l.78), puis le reste de la journée (`resteDuJour`), une fois
      *  `sea.milesToday` connu. */
-    'equipage-progression': (get, set, step) => {
+    'equipage-progression': entrepris((get, set, step) => {
       if (!step.result) return;
       applySeaProgress(get, set, step.result.sl);
       return resteDuJour(get, step);
-    },
+    }),
     /** « Ça va lâcher, capitaine ! » (MDG 13 l.121-142, #443) : Dégâts de coque (`overspeedDamage`)
      *  routés par `damageVesselHull`. */
     'mer-survitesse': (get, set, step) => {
@@ -382,7 +383,7 @@ export const TABLES = {
     /** Réparation par le groupe au chantier, navire à quai (`refusDeGesteAQuai`) : l'issue du Test ouvre ses dés, celui des
      *  Blessures si les pièces du groupe en paient (`plafondDeLaReparationDuGroupe`) ; une réussite sur une coque sans
      *  Blessure perdue lève le seul marqueur de réparation temporaire. MDG 13 l.639-641 */
-    'mer-reparation-du-groupe': (get, set, step) => {
+    'mer-reparation-du-groupe': entrepris((get, set, step) => {
       if (!step.result) return;
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
@@ -396,7 +397,7 @@ export const TABLES = {
         { ...step, meta: { ...step.meta, ...artisanDe(step) } }, { kind: 'mer-reparation-du-groupe-duree', tirage: reparation.testHours },
         blessures ? { kind: 'mer-reparation-du-groupe-blessures', tirage: reparation.woundsPerTest, label: t('sv.reparationDuGroupeBlessures') } : undefined,
       ) };
-    },
+    }),
     'mer-reparation-du-groupe-blessures': (get, set, step) => {
       if (!step.de?.result) return;
       const horsQuai = refusDeGesteAQuai(get());
@@ -412,7 +413,7 @@ export const TABLES = {
       get().avancerLeTemps(minutesDeLaReparation(get(), step, step.de.result.total * 60, get().catalogue));
       return { applique: [] };
     },
-    [TEST_DE_REPARATION_PERMANENTE]: (get, _set, step) => {
+    [TEST_DE_REPARATION_PERMANENTE]: entrepris((get, _set, step) => {
       if (!step.result) return;
       const s = get();
       // L'artisan est le testeur désigné, et sa spécialité le Test qu'il a pris : les dés de la réparation les portent.
@@ -426,11 +427,11 @@ export const TABLES = {
         jete, 'minutes' in duree ? undefined : { kind: DUREE_DE_REPARATION_PERMANENTE, tirage: duree },
         { kind: DEGATS_DE_REPARATION_PERMANENTE, tirage: degats, label: t('chantier.degats'), ...(plusLesDR ? { mod: step.result.sl } : {}) },
       ) };
-    },
+    }),
     [DEGATS_DE_REPARATION_PERMANENTE]: (get, set, step, hero, ctx) =>
       (ctx.steps[ctx.index + 1]?.kind === DUREE_DE_REPARATION_PERMANENTE ? undefined : acheverLaReparationPermanente(get, set, step, hero, ctx)),
     [DUREE_DE_REPARATION_PERMANENTE]: acheverLaReparationPermanente,
-    'mer-reparation-temporaire': (get, _set, step) => appliquerLaReparationTemporaire(step, reparationMaritime(get().catalogue).temporaire.failDamage),
+    'mer-reparation-temporaire': entrepris((get, _set, step) => appliquerLaReparationTemporaire(step, reparationMaritime(get().catalogue).temporaire.failDamage)),
     /** Dégâts de la réparation temporaire qui cède, à la coque qui a joué le Test, planchés à 0. MDG 13 l.649 ; MSRC 7 l.117 */
     'reparation-temporaire-degats': (get, set, step) => {
       if (!step.de?.result) return;
@@ -442,7 +443,7 @@ export const TABLES = {
       noteSeaLine(get, set, faits);
       return { applique: faits };
     },
-    'equipage-affaler': affalerConsequence,
+    'equipage-affaler': entrepris(affalerConsequence),
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
      *  (`purpose:'test'`), dont la branche du verdict se joue ici ; la suite du Flow est celle confiée à l'étape. MDG 14 l.13 */
     testDEquipage: (get, set, step) => {
@@ -452,7 +453,7 @@ export const TABLES = {
       return { applique: rompreEnMer(get, set, step) };
     },
     /** Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311) → Repères / Changement de cap. */
-    'equipage-orientation': (get, set, step) => {
+    'equipage-orientation': entrepris((get, set, step) => {
       if (!step.result) return;
       const sea = get().travelPlan?.sea;
       if (!sea) return;
@@ -472,16 +473,16 @@ export const TABLES = {
         id: CHANGEMENT_DE_CAP, kind: CHANGEMENT_DE_CAP, worldOwner: true, icon: 'voyage/boussole', label: t('step.seaCourseChange'),
         table: { tableId: CHANGEMENT_DE_CAP, mod: out.courseChangeBonus }, stake: stakeRef('voyage', 'equipage-orientation', undefined, cat),
       }), step.id, 'tirage du changement de cap')] };
-    },
+    }),
     /** Le Test préalable d'un modificateur de la zone de mer, puis son Test du jour. SWC 02 l.43, l.54 */
-    [PREALABLE_DE_LA_ZONE]: (get, set, step) => {
+    [PREALABLE_DE_LA_ZONE]: entrepris((get, set, step) => {
       const issue = issueEntiere(step);
       if (!issue) return;
       noterDansLaZone(get, set, { prealable: [garanti(step.meta?.modificateurDeZone as string | undefined, step.id, 'modificateur de la zone'), issue.success] });
       return { insert: [etapeDeLaZoneDeMer(get)] };
-    },
+    }),
     /** Le Test du jour dans la zone de mer, lu à sa table. SWC 02 l.49, l.63-67 */
-    [TEST_DE_LA_ZONE]: (get, set, step) => {
+    [TEST_DE_LA_ZONE]: entrepris((get, set, step) => {
       const plan = get().travelPlan;
       if (!plan?.sea?.zone) return;
       const { sea, sea: { zone: bande } } = plan;
@@ -501,7 +502,7 @@ export const TABLES = {
         case 'derive': return { applique: j, insert: [deDeLaZone(get, ECART_DE_LA_ZONE, repere.issue.milles.dice, repere.label)] };
         case 'traverse': return { applique: j };
       }
-    },
+    }),
     /** L'attente rogne la Progression du jour ; ce qu'il en reste se joue à un nouveau Test. SWC 02 l.65 */
     [ATTENTE_DANS_LA_ZONE]: (get, set, step) => {
       if (!step.de?.result) return;
@@ -566,10 +567,10 @@ export const TABLES = {
       return { applique: j };
     },
     /** MDG 13 l.336, l.350 */
-    'equipage-phare': (get, set, step) => {
+    'equipage-phare': entrepris((get, set, step) => {
       if (!step.result) return;
       patchSea(get, set, { signalPercu: step.result.success });
-    },
+    }),
     /** Embuscade authorée à ancrage déterministe (#212) : réussite = préparés (pas de Surprise) ; une étape
      *  sans issue (aucune vigie, `etapeDEquipageOuDuMonde`) se lit comme un échec. */
     'equipage-embuscade': (get, set, step) => {
@@ -587,12 +588,12 @@ export const TABLES = {
     },
     /** Voie NAVIGATION de la Progression (MDG 13 l.66) : le DR se lit au MÊME tableau que la voie
      *  d'équipage — même `applySeaProgress`, même suite de journée. */
-    'merProgressionNavigation': (get, set, step) => {
+    'merProgressionNavigation': entrepris((get, set, step) => {
       if (!step.result) return;
       noteManieurs(get, set, step);
       applySeaProgress(get, set, step.result.sl);
       return resteDuJour(get, step);
-    },
+    }),
     /** Manche de Poursuite (ch.13 l.354-370) : l'équipage, puis le navire hostile. */
     'equipage-poursuite': (get, _set, step) => {
       const voile = voileDuPoursuivantDeLaManche(get, issueDeCrise(step).sl);
@@ -603,7 +604,7 @@ export const TABLES = {
     /** Manche d'Évasion du Tourbillon (ch.13 l.514-528) : chaque manche coûte des Dégâts de collision. */
     'equipage-tourbillon': (get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] }),
     /** Extermination des nuisibles : MDG 14 l.98-104 ; MDG 15 l.144, l.148 */
-    'equipage-extermination': (get, set, step) => {
+    'equipage-extermination': entrepris((get, set, step) => {
       if (!step.result) return;
       const vessel = get().vessel;
       const inf = vessel?.infestation;
@@ -621,13 +622,13 @@ export const TABLES = {
       return { applique: j, insert: [garanti(dieStep({
         id: `${step.id}-duree`, kind: 'equipage-extermination-duree', worldOwner: true, label: t('sv.exterminationDuree'), spec: { ...duree.dice }, unite: 'h', meta: step.meta,
       }), step.id, 'dé des heures d’extermination')] };
-    },
+    }),
     /** Les heures que l'équipage consacre à purger la vermine. MDG 14 l.100 */
     'equipage-extermination-duree': (get, _set, step) => {
       if (step.de?.result) get().avancerLeTemps(step.de.result.total * 60);
     },
     /** Renflouage d'un ÉCHOUAGE (#444). MDG 13 l.469-471 */
-    'mer-degagement': (get, set, step) => {
+    'mer-degagement': entrepris((get, set, step) => {
       const coque = get().travelPlan?.vehicle;
       // MDG 13 l.471
       if (!step.result?.success || !coque || !hasCondition(coque, ECHOUE, get().catalogue)) return;
@@ -635,15 +636,15 @@ export const TABLES = {
       persistHullWounds(get, set);
       noteSeaLine(get, set, j);
       return { applique: j };
-    },
+    }),
     /** Voyage rapide : les DR vont au tirage du palier. MDG 15 l.28 */
-    'equipage-voyage-rapide': (get, set, step) => {
+    'equipage-voyage-rapide': entrepris((get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
       return { insert: [calculDeLHumeur(get, PALIER_RAPIDE, { crewDR: step.result.sl })] };
-    },
+    }),
     /** Entretien du soir (remplace le Métier à −2 DR, MDG 14 l.116-124 ; réparation TEMPORAIRE ch.13 l.645). */
-    'equipage-entretien': (get, set, step) => {
+    'equipage-entretien': entrepris((get, set, step) => {
       if (!step.result) return;
       if (!step.result.success) return;
       const { wounds } = get().travelPlan!.vehicle!;
@@ -655,7 +656,7 @@ export const TABLES = {
         id: `${step.id}-blessures`, kind: BLESSURES_DE_L_ENTRETIEN, worldOwner: true, icon: 'voyage/reparer', label: t('sv.juryRepairsSource'),
         spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: 'Blessure(s)',
       }), step.id, 'dé des Blessures réparées à bord')] };
-    },
+    }),
     [BLESSURES_DE_L_ENTRETIEN]: (get, set, step) => {
       const hull = get().travelPlan?.vehicle;
       if (!step.de?.result || !hull) return;

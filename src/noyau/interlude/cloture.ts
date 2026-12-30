@@ -91,6 +91,7 @@ import { denouerLaTableDuGroupe, eventStep, denouerLEvenementDuBien, pousserLEve
 import { finishInterludeEvent, appliquerLExpedition } from './suites';
 import type { GENRES_D_ETAPE } from './tables';
 import { tablesDIntermede } from './tables';
+import { entrepris } from '../gardesDuTest';
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
 function etapeDesChargesDuPouvoir(s: Jeu & CatalogueDeLaPartie, h: Combatant): BuiltCascadeStep | undefined {
@@ -418,15 +419,15 @@ export const TABLES = {
       return { applique: [] };
     },
     /** L'ordre donné ou non, l'employé fait son travail, bâclé sur un échec. AA 09 l.467 */
-    ordreALExecutant: (get, set, step) => {
+    ordreALExecutant: entrepris((get, set, step) => {
       const meta = garanti(step.meta, step.id, 'travail payé');
       faireLeTravailPaye(get, set, meta, step.result?.success ? undefined : meta.malus);
       return { applique: [] };
-    },
-    [ACTIVITE_KIND]: appliquerLActivite,
-    activiteConfiee: appliquerLActiviteConfiee,
-    seanceDArtefact: appliquerLaSeance,
-    produitFini: appliquerLeProduitFini,
+    }),
+    [ACTIVITE_KIND]: entrepris(appliquerLActivite),
+    activiteConfiee: entrepris(appliquerLActiviteConfiee),
+    seanceDArtefact: entrepris(appliquerLaSeance),
+    produitFini: entrepris(appliquerLeProduitFini),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     /** Ce que les bourses vont perdre. */

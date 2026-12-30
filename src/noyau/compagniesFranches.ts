@@ -126,7 +126,7 @@ export function epreuveDuDefi(s: EnJeu, id: IdDeCompagnie) {
   const capitaine = garanti(chefDeLaCompagnie(compagnieParId(s, id)!), id, 'capitaine défié');
   return [siensDebout(s, id), [capitaine]].map((membres, i) => garanti(monoStep({
     id: `defi-${id}-${i}`, kind: DEFIER, label: dataLabel(i === 0 ? compagnieParId(s, s.compagnieDuGroupe)!.label : nomDe(capitaine)), difficulty,
-    stake: derivedStake(REGLE_DES_FRANCHES, s.catalogue), test: { skill }, groupe: { membres }, meta: { compagnies: [id], ...(i === 0 ? { differeLaSuite: true } : {}) },
+    stake: derivedStake(REGLE_DES_FRANCHES, s.catalogue), test: { skill }, groupe: { membres }, meta: { compagnies: [id], ...(i === 0 ? { differeLaSuite: true } : { subi: true }) },
   }, s.catalogue), id, 'Test du défi'));
 }
 

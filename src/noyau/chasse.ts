@@ -114,7 +114,7 @@ function paireDeLaChasse(s: Jeu & CatalogueDeLaPartie, { objectif, vise }: Chass
     const test = testDeRegle('chasse-a-l-homme', cle, cat);
     return garanti(monoStep({
       id: `${objectif.id}-${chasseur}-${acte}-${seul === undefined ? '' : `${seul}-`}${i}`, kind: 'traque', label: dataLabel(nom), difficulty: test.difficulty, stake: derivedStake(REGLE_DE_LA_CHASSE, cat),
-      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte, ...(encore.length ? { encore } : {}) }, differeLaSuite: true },
+      test: { skill: test.skill }, groupe: { membres: [...membres] }, meta: { traque: { chasseur, objectif: objectif.id, acte, ...(encore.length ? { encore } : {}) }, differeLaSuite: true, ...(i ? { subi: true } : {}) },
     }, cat), objectif.id, 'Test de la chasse');
   });
 }

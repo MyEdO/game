@@ -70,8 +70,8 @@ export interface TestDeScene {
 }
 /** Le Test réussi que des gardes (`testDAgir.avantUnTest`) retiennent : son étape, et les gardes qui restent à passer. VDM 12 l.318 */
 export interface TestRetenu { etape: CascadeStep; gardes: GardeDeTest[] }
-/** Une garde qu'un effet met devant les Tests de son porteur, l'effet qui l'exige. VDM 12 l.189, l.318, l.498 */
-export type GardeDeTest = Pick<TestDAgir, 'tests'> & { label: string; source?: EffectSource };
+/** Une garde qu'un effet met devant le Test de `porteur`, l'effet qui l'exige. VDM 12 l.189, l.318, l.498 */
+export type GardeDeTest = Pick<TestDAgir, 'tests'> & { porteur: string; label: string; source?: EffectSource };
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 

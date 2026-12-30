@@ -258,6 +258,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
@@ -1539,7 +1540,7 @@ export const TABLES = {
       return { ...sortie, insert: suitesPuisVague(get, band, []) };
     },
     // LDB 09 l.554 ; CRB 030 l.25 ; MyEdO/game#6112
-    campement: (get, set, step, hero) => {
+    campement: entrepris((get, set, step, hero) => {
       if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
       const chaine = step.meta as unknown as ChaineDuCamp;
@@ -1564,7 +1565,7 @@ export const TABLES = {
       else if (chaine.expose) insert.push(...expositionDuCamp(get, chaine.campeurs, pourvus));
       set(touchActors(get(), chaine.campeurs));
       return { applique, insert: nightBands(insert, get) };
-    },
+    }),
     'campement-resistance': extenueSurEchec,
     // AA 09 l.15 ; EDOC 07 l.146
     'animal-neglige': bandeDeNuit((get, _set, band, row, bete) => {
@@ -1590,7 +1591,7 @@ export const TABLES = {
       return { applique: jouerLaRangee(get, set, ev, [porteur], 'chaqueHeros', step.meta?.beteLiee) };
     },
     // AA 09 l.13, l.15
-    'soin-des-animaux': bandeDeNuit((get, _set, band, row) => {
+    'soin-des-animaux': entrepris(bandeDeNuit((get, _set, band, row) => {
       if (row.result!.success) return {};
       const { catalogue } = get();
       const test = testDeLaBeteNegligee();
@@ -1606,7 +1607,7 @@ export const TABLES = {
             ligne: { test: test.test }, ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}) }, catalogue) ?? [];
         }),
       };
-    }),
+    })),
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
     faim: appliquerLaPrivationDeLaNuit('faim'),
     soif: appliquerLaPrivationDeLaNuit('soif'),

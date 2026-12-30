@@ -409,8 +409,12 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
-  /** Le Test réussi que l'étape, une garde, retient (`passerLesGardes`). VDM 12 l.318 */
+  /** Le Test réussi que l'étape, une garde, retient (`gardesDuTest.entrepris`). VDM 12 l.318 */
   retenu?: import('./test').TestRetenu;
+  /** Le Test de l'étape répond à celui d'un autre : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 12 l.318 */
+  subi?: true;
+  /** Les gardes du Test se sont jetées : elles ne se rejettent pas ; `manquees`, plus personne n'y reste. VDM 12 l.318 */
+  gardes?: 'passees' | 'manquees';
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */

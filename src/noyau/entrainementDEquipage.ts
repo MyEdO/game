@@ -30,6 +30,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { choiceStep, composeRollLabel, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { augmentationsEn, inscritsParRole, membreDuBord } from './shipCrew';
 import { noteSeaLine } from './voyageEnMer/journal';
+import { entrepris } from './gardesDuTest';
 
 /** Une Compétence que l'instructeur peut enseigner : ses propres Augmentations, le plus grand écart qui en sépare un inscrit, et
  *  les inscrits qui en ont moins que lui. */
@@ -141,5 +142,5 @@ export const GENRES_D_ETAPE = ['merFormationChoix', 'merFormationCommandement', 
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
-  appliers: { merFormationChoix: suivre, merFormationCommandement: suivre, merFormationCompetence: suivre } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  appliers: { merFormationChoix: suivre, merFormationCommandement: entrepris(suivre), merFormationCompetence: entrepris(suivre) } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

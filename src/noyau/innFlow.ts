@@ -26,6 +26,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
@@ -92,7 +93,7 @@ export const GENRES_D_ETAPE = [INN_GOSSIP_KIND] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    [INN_GOSSIP_KIND]: (get, set, step, hero) => {
+    [INN_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       const cat = get().catalogue;
       const porteur = typeof step.meta?.compagnie === 'string' ? step.meta.compagnie : get().compagnieDuGroupe;
       if (step.result?.success && hero) {
@@ -109,6 +110,6 @@ export const TABLES = {
         set(touchActors(get(), [hero.id]));
       }
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
