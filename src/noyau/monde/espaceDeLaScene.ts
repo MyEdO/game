@@ -504,8 +504,9 @@ export interface CheminsLibres extends CheminsDepuis {
   portee(): { p: Pt; cout: number; de?: Pt }[];
 }
 
-/** Un point de la scène et la cote (m) du pied qui s'y pose, 0 absente (`positionPosee`). */
-export type PiedPose = Pt & { h?: number };
+/** Un point de la scène, la cote (m) du pied qui s'y pose, 0 absente (`positionPosee`), et le côté où le corps s'y serre
+ *  (`serreEn`). */
+export type PiedPose = Pt & { h?: number; cote?: number };
 
 export interface Espace {
   bati: BatiDeLaScene;

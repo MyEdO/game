@@ -29,7 +29,7 @@ import { distanceDeCombat } from './monde/lineOfSight';
 import { approcheUtile, distancesDeMarcheVers, distancesDeTirVers, manhattan, placesAPortee, reachable, tileFromKey, tileKey, type Pt } from './monde/path';
 import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
 import { seatIsOccupiable, seatSlotsOf } from './monde/seating';
-import { positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/poseDuCorps';
 import { toucheLeBati } from './monde/volume/partsDesCases';
 import { casesCouvrent, discTiles } from './monde/zones';
 

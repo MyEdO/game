@@ -39,7 +39,7 @@ import {
   resolveQualities,
 } from '../../engine/qualities/dispatch';
 import { equipeDeLaPiece, serviceDeLaPiece } from '../../engine/warMachineCrew';
-import { auContact, type Corps, distanceDeContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import { auContact, coteEntier, type Corps, distanceDeContact, EN_DECA_M, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
@@ -518,7 +518,7 @@ function poserDevantLaProue(combatants: Combatant[], scene: Scene, hull: Combata
     .some((c) => !flottaison.has(`${c.x},${c.y},${z}`) && dansLaZoneJouable(scene, c.x, c.y) && !isWalkable(scene, c.x, c.y, z, undefined, cat));
   if (!bordeDEau && !libre) return [];
   return betes.flatMap((bete) => {
-    const cote = footprintN(bete, cat), terrains = requiredTerrains(bete, cat), swim = terrains.length ? new Set(terrains) : undefined;
+    const cote = coteEntier(bete, cat), terrains = requiredTerrains(bete, cat), swim = terrains.length ? new Set(terrains) : undefined;
     const gene = (c: Combatant): boolean => c.id !== hull.id && !aPlacer.has(c) && !isPassengerInBattle(c, combatants, mer, cat);
     const blocked = casesTenues(combatants, hull.altitude, gene);
     const corps = libre ? corpsEnPlace(scene, combatants, hull.altitude, (c) => c.id === hull.id || gene(c), cat) : [];

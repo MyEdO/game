@@ -2574,8 +2574,9 @@ export interface Combatant {
   /** Case occupée. `z` = étage (cf. `SceneEntity.z` / `path.ts:Pt`) ; ABSENT = sol (z=0). `h` = hauteur
    *  RÉELLE de la surface sous le combattant, en MÈTRES (relief, `scene.heightAt`) — STAMPÉE au spawn et
    *  RAFRAÎCHIE à chaque déplacement (`placeCombatant`), pour que la distance de combat (composante
-   *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. */
-  pos?: { x: number; y: number; z?: number; h?: number };
+   *  verticale métrique) et le −10 « en contrebas » restent justes après tout mouvement. Absent = 0 m. `cote` = côté des
+   *  cases qu'il occupe là où il se serre, stampé de même (`serreEn`). Absent = son empreinte entière. */
+  pos?: { x: number; y: number; z?: number; h?: number; cote?: number };
   /** Hauteur de vol du corps au-dessus du sol, en PIEDS ; absente ou 0 = au sol. Portée par un véhicule et par chacun de
    *  ses occupants, écrite par `poserLAltitude`, jamais versée dans `pos.h`. LDB 85 l.437 */
   altitude?: number;

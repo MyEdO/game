@@ -17,6 +17,8 @@ import {
   auContact,
   distanceAuSol,
   EN_DECA_M,
+  coteEntier,
+  coteSerre,
   footprintTiles,
   footprintN,
   occupiesTile,
@@ -195,7 +197,7 @@ const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): bo
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
-  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
+  coteEntier(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
 
 /** Le combattant a-t-il à `altitude` (absente ou 0 : au sol) un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre
  *  (`estSuspendu`) ne porte ? LDB 85 l.437 */
@@ -262,7 +264,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 
 /**
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
- * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
+ * empreinte (`coteEntier`, `coteSerre`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
  * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
  * (`sautsDuTour`, `noyau/saut.ts`).
@@ -275,14 +277,14 @@ export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combata
   const swim = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
-  const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
+  const solides = coteEntier(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
   const climb = climbTraverseFor(mover.traits);
   const traverse = solides ? { ...climb, solides } : climb;
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, mover.altitude, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
-    blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    blocked: occupied(scene, battle, mover, cat), foot: coteEntier(mover, cat), footSerre: coteSerre(mover, sceneMetresPerTile(scene), cat), noStop: cannotStopOn(scene, battle, mover, cat),
     ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
       corps: [...corpsDe(scene, barreA(mover, cat)), ...corpsDesBarrieres(scene, battle, mover, cat)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),

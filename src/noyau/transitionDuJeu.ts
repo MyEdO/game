@@ -32,8 +32,8 @@ import {
   objetsPoses,
 } from './monde/auras';
 import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
-import { positionPosee } from './monde/spawn';
-import { porteParLaScene } from './monde/footprint';
+import { poseEn } from './monde/poseDuCorps';
+import { coteEntier, porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
 import { passifsDuSeulPorteur } from './tenebres';
@@ -124,12 +124,13 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   return rendue === enJeu ? scene : rendue;
 }
 
-/** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 06 l.391 */
-function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
+/** Repose le corps `c` où il est : à la hauteur que ses passifs lui donnent, ou l'en redescend, et au côté que le lieu lui laisse
+ *  (`serreEn`) ; rend s'il a bougé. VDM 06 l.391 ; LDB 15 l.12 */
+function reposerLeCorps(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
   const { pos } = c, altitude = altitudeDe(c, cat);
-  if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
-  const voulue = positionPosee(scene, pos, cat, altitude);
-  if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9) return false;
+  if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h && coteEntier(c, cat) === 1)) return false;
+  const voulue = poseEn(scene, c, pos, cat, altitude).pos;
+  if (Math.abs((voulue.h ?? 0) - (pos.h ?? 0)) < 1e-9 && voulue.cote === pos.cote) return false;
   c.pos = voulue;
   return true;
 }
@@ -271,7 +272,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       const quittes = traitsPsyProjetes(c.passifsProjetes);
       c.passifsProjetes = voulus;
       for (const pt of quittes) desactiverLAfflictionSansTrait(c, pt);
-      change = suivreSonAltitude(s.scene, c, cat) || change;
+      change = reposerLeCorps(s.scene, c, cat) || change;
       if (inchange && sansPret(c)) continue;
       if (!synchroniserLesTraitsConferes(c, cat) && inchange) continue;
       etats.push(...syncDerivedConditions(c, cat, s.gameTime).map((entree) => ({ entree, cid: c.id })));

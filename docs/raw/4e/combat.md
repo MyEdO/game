@@ -1962,15 +1962,19 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 ---
 
-### Tenue sous un plafond plus bas que le corps (grille)
+### Tenue dans un lieu trop bas ou trop étroit pour le corps (grille)
 
-Le livre ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
+Sous terre, une règle existe : au couloir bas, à la mesure d'un ouvrier, une créature Grande ou plus n'entre qu'À Terre, et au trou de rat elle n'entre pas (`LSS 38 l.15-25`, § [Combattre à l'étroit](souterrain.md#combattre-à-létroit)) ; elle vaut aux terrains `passage-bas` et `boyau` (`src/data/terrains.json`). Ailleurs, aucun livre ne règle le déplacement sous un plafond plus bas que le corps, ni dans un passage plus étroit que lui : le traitement en est laissé au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
 
 > « Les ogres sont grands. À vrai dire, ils sont même énormes. Si l'on considère que la taille moyenne d'un Reiklander est de 1,75 m, la majorité des bâtiments de l'Empire seront trop étroits pour les ogres, sans compter que de nombreuses aventures se déroulent dans des endroits étriqués, comme des égouts ou des tunnels. » — `ADE II 02 l.606`
 
 > « Dans la mesure du possible, essayez de tourner la taille d'un ogre en dérision. Nul besoin d'exclure votre Joueur ogre de certaines scènes juste parce qu'il ne peut pas entrer dans une pièce. Au lieu de cela, proposez-lui de se déplacer à quatre pattes ou décrivez la manière dont il se tord le cou et traîne les pieds dans une boutique naine exiguë. Assurez-vous de bien expliquer cette situation au Joueur avant qu'il ne choisisse de créer un Personnage ogre, sinon il pourrait très vite être agacé par son sort dans le Vieux Monde. Il est indispensable de s'assurer que tout le monde est prêt à relever les défis qui pourraient survenir lors d'un voyage en compagnie d'un ogre. » — `ADE II 02 l.608`
 
 **Arbitrage (#4106)** : un corps se tient là où il entre, à Mouvement entier ; **aucune bride de Mouvement sur la plage de vide 1,40-1,98 m** (sol à plafond). Règle de jeu tranchée au plus juste, valeur maison révisable jusqu'à la revue du module. La coque d'un navire posé, sous ses ponts, est un volume où l'on ne se tient ni à pied ni à la nage (terrain au rôle `coqueDeNavire`, `src/data/terrains.json`), les ponts restant des planchers.
+
+**Arbitrage (#5855)** : une grande créature occupe plusieurs cases (`LDB 15 l.12`), au même étage et reliées à pied entre elles : ni à cheval sur un mur, ni sur une falaise. Dans un goulet, passage ou seuil de porte où ses cases entières n'ont aucune place, et à son abord, elle **se serre** sur celles que son corps emplit (`src/data/sizes.json`, `radiusM`) : une Grande passe un couloir d'une case de 2 m, une Énorme n'en passe pas de plus étroit que deux cases. Serrée, elle garde son Mouvement et ne tient que ces cases. Elle ne se serre pas ailleurs : ni le long d'un mur, ni pour passer un autre corps. Au couloir bas, elle se serre de même, À Terre. Règle de jeu tranchée au plus juste, valeur maison révisable jusqu'à la revue du module, entre les deux passages des livres : l'ogre, Grand, que rien n'exclut des lieux trop étroits (`ADE II 02 l.608`), et l'horreur murine, Énorme, que les passages très étroits arrêtent.
+
+> « Cette seconde stratégie n'est possible qu'avec les passages très étroits où l'horreur murine ne peut pas s'engouffrer, mais à travers lesquels il est possible de la voir et de la viser. » — `LRCC 80 l.53`
 
 **Alternatives écartées**, chacune propre à un lieu de scénario, aucune générale :
 
@@ -1995,8 +1999,11 @@ Les tailles du corps, bornes de la plage :
 **Sources RAW** :
 - `ADE II 02 l.606-608` — les ogres trop grands pour les bâtiments, égouts et tunnels de l'Empire ; le MJ ne les exclut pas d'une scène, il les fait passer à quatre pattes ou courbés.
 - `LDB 05 l.724-728` — tailles moyennes et tirage de la taille par race.
+- `LDB 15 l.12` — les cases d'une grande créature, selon sa Taille.
+- `LSS 38 l.13-27` — trou de rat et couloir bas : qui y entre, debout ou À Terre.
+- `LRCC 80 l.53-57` — l'horreur murine ne passe pas les passages très étroits de la mine.
 
-**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-sous-un-plafond-plus-bas-que-le-corps-grille)
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-dans-un-lieu-trop-bas-ou-trop-étroit-pour-le-corps-grille)
 
 ---
 

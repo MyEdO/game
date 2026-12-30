@@ -57,10 +57,10 @@ import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
+import { type Scene, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
-import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
+import { positionPosee, serreEn } from './poseDuCorps';
 import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
@@ -139,14 +139,6 @@ import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { completerLaPose, memePose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
-/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
- *  l'espace (`Espace.coteDe`), plus son `altitude` (m). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), altitude = 0): NonNullable<Combatant['pos']> {
-  const z = p.z ?? 0;
-  const h = altitude + (!scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p));
-  return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
-}
-
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
@@ -160,7 +152,7 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
   if (c.escalade && (c.pos?.x !== pose.x || c.pos.y !== pose.y || (c.pos.z ?? 0) !== z)) c.escalade = undefined;
-  c.pos = positionPosee(scene, pose, cat, altitudeDe(c, cat));
+  c.pos = { ...positionPosee(scene, pose, cat, altitudeDe(c, cat)), ...serreEn(scene, pose, c, cat) };
   // HEPG 40 l.15
   if (c.activeEffects?.some((e) => e.aPorteeDeBras)) {
     const echelle = echelleDe(scene);

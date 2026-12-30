@@ -51,7 +51,7 @@ const cleALEtage = (p: Pt) => `${cle(p)},${p.z ?? 0}`;
 /** Les escalades de `scene` et les sauts d'un Humain. */
 const gestesDe = (scene: Scene) => ({
   escalades: franchissementsDeLaScene(scene, CATALOGUE).filter(({ geste }) => geste === 'escalade'),
-  sauts: sautsDeLaScene(scene, MOUVEMENT, 1, CATALOGUE),
+  sauts: sautsDeLaScene(scene, MOUVEMENT, { foot: 1 }, CATALOGUE),
 });
 /** Les cases de `scene` qu'on atteint de `depart` à pied, en grimpant ou en sautant. */
 function atteintesParTousLesGestes(scene: Scene, depart: Pt): Set<string> {

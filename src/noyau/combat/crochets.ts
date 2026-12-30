@@ -66,7 +66,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { placerLeCouple, positionPosee, terrainSousLeCorps } from '../monde/spawn';
+import { poseEn } from '../monde/poseDuCorps';
+import { placerLeCouple, terrainSousLeCorps } from '../monde/spawn';
 import { mountOf, riderOf, dismount, desengagerLeCouple } from '../mount';
 import { losClear, pointDeVueDe, trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
 import { adversairesEnVue } from '../visee';
@@ -523,7 +524,7 @@ const hostilesDe = (battle: BattleState, c: Combatant, cat: Catalogue, filtre: (
 
 /** Les hostiles au contact de `c`, posé en `p`. LDB 13 l.169 */
 const hostilesAuContactDe = (scene: Scene, battle: BattleState, c: Combatant, p: Pt, cat: Catalogue): Combatant[] => {
-  const la = { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p) };
+  const la = poseEn(scene, mountOf(battle, c) ?? c, p, cat);
   return hostilesDe(battle, c, cat, (o) => auContact(scene, la, o, cat));
 };
 
@@ -672,7 +673,7 @@ function valeurDeLArrivee(scene: Scene, battle: BattleState, c: Combatant, op: O
   const menace = (etats: OpEtats, sur: readonly Combatant[]): number =>
     sur.reduce((n, o) => n + harmOfOps(c, o, etats.map((id) => ({ op: 'condition', id: { id } })), cat, undefined), 0);
   const auContact = hostilesAuContactDe(scene, battle, c, p, cat);
-  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, { ...(mountOf(battle, c) ?? c), pos: positionPosee(scene, p, cat) }, o, cat));
+  const occupant = surLOccupant && battle.combatants.find((o) => o.id !== c.id && o.pos && !isOutOfAction(o, cat) && seChevauchent(scene, poseEn(scene, mountOf(battle, c) ?? c, p, cat), o, cat));
   return (surLesEngages?.depart ? menace(surLesEngages.etats, hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat))) : 0)
     + (surLesEngages?.arrivee ? menace(surLesEngages.etats, auContact) : 0)
     + (occupant ? menace(surLOccupant.etats, [occupant]) * poidsDuMal(c, occupant) : 0)
