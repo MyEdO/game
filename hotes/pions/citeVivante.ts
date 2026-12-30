@@ -12,7 +12,7 @@ import { poserLEcran } from '../kit/pose';
 import { mettreEnForme } from '../kit/survols';
 import { dessinerLeSol, type MondeAMontrer } from './carte';
 
-/** La largeur du plan à l'ouverture, en cotes de la maquette ; le rapport d'un cran, et combien de fois l'ouverture au plus près, si les lieux offerts y tiennent. */
+/** La largeur du plan à l'ouverture, en cotes d'un écran de 1920 ; le rapport d'un cran, et combien de fois l'ouverture au plus près, si les lieux offerts y tiennent. */
 const VUE = { largeur: 2917, cran: 1.25, pres: 2 };
 /** Où le camp se tient dans l'écran, en parts : au large du panneau à droite, ou au-dessus du sien sur un écran debout. */
 const CENTRE = { couche: { x: 0.47, y: 0.53 }, debout: { x: 0.5, y: 0.34 } };

@@ -1,6 +1,6 @@
 /** Le choix d'une campagne, avant la page de celle-ci. MyEdO/game#5004 */
 import { entite, ligne } from '../../src/hote/elements';
-import { PAYSAGE_DU_SOIR } from '../kit/decision';
+import { PAYSAGE_DU_SOIR } from '../kit/paysage';
 import { monterLeGabarit } from '../kit/gabarits';
 import { poserLEcran } from '../kit/pose';
 import { dessinsSansPartie, installerLaPage, racineDeLaPage } from './page';

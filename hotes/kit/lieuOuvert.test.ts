@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-/** Le lieu où le groupe se tient, aux rôles des maquettes validées `interlude-interlude-en-ville` et `arrivee-*`
- *  (`hotes/godot/cibles/validees.json`) : ce qu'on fait sur place, les départs, le journal. MyEdO/game#7025 */
+/** Le lieu où le groupe se tient : ce qu'on fait sur place, les départs, le journal. MyEdO/game#7025 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
 import type { DessinsDeLHote } from './elements';

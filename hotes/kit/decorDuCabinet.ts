@@ -1,6 +1,6 @@
 /**
  * Le décor du cabinet du médecin au kit (MyEdO/game#7160, #4411) : la fenêtre à meneaux et son jour, la planche d'anatomie, les bocaux, la
- * couche du patient et le docteur, d'après la maquette validée des soins.
+ * couche du patient et le docteur.
  */
 import { hasard } from './peinture';
 import { decorPeint, el } from './traceDeDecor';

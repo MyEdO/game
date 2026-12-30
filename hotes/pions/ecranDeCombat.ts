@@ -22,7 +22,7 @@ import { jouerLAppel } from '../../src/hote/geste';
 import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
-import { brancherLesElements, dessinerLesElements, joue, type DessinsDeLHote } from '../kit/elements';
+import { brancherLesElements, joue, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
@@ -52,7 +52,8 @@ import { poserLeCamp } from './campDuPion';
 import { dessinDeLaCorde } from './cordeDuGrappin';
 import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
-import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
+import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
+import { appelDeScene, gesteDuBoutonDeScene, jaugeDeScene, outilDeScene } from '../kit/piecesDeScene';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { poserLeDialogue } from '../kit/pose';
 import {
@@ -70,7 +71,6 @@ import {
   type Point,
 } from '../kit/effets';
 import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/etats';
-import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/rondDuMenu';
 import {
   auxIdsPropres,
@@ -616,25 +616,28 @@ function suivreLaFenetre(avant: Boite) {
   enCours!.calque?.toile.remove();
 }
 
+/** Ce qui se lit tant que la ville d'un combat se dresse. */
+const CHARGEMENT = 'Chargement de la ville…';
+
 /** Dresse le sol `sol` derrière le champ s'il ne se dessine pas d'un coup (`SolDuCombat.monter`) : la file attend sous l'avis
  *  de la part faite, puis le pas posé joue ses effets et la file repart ; un sol qui échoue laisse le combat se jouer, et le dit. */
 function dresserLeSol(sol: SolDuCombat) {
   const r = enCours!;
   const avis = document.createElement('div');
   const dressee = sol.monter?.($('.champ-de-bataille'), (part) => {
-    avis.innerHTML = glose({ texte: 'Chargement de la ville…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+    avis.innerHTML = `<p>${CHARGEMENT}</p>${jaugeDeScene(part, 1)}`;
   });
   if (!dressee) return;
-  avis.className = 'avis-du-sol';
+  avis.className = 'avis-du-sol en-scene gs-commandes';
   avis.setAttribute('role', 'status');
-  avis.innerHTML = glose({ texte: 'Chargement de la ville…' });
+  avis.innerHTML = `<p>${CHARGEMENT}</p>`;
   r.attente?.remove();
   r.attente = avis;
   $('.combat-ecran').append(avis);
   void dressee.then(() => avis.remove(), (erreur: unknown) => {
     console.error('Impossible de montrer la ville en 3D.', erreur);
     avis.setAttribute('role', 'alert');
-    avis.innerHTML = glose({ texte: 'Impossible de montrer la ville en 3D. Le combat se joue sans elle.', variante: 'avertissement' });
+    avis.innerHTML = '<p>Impossible de montrer la ville en 3D. Le combat se joue sans elle.</p>';
   }).then(() => {
     if (enCours !== r || r.attente !== avis) return;
     r.attente = null;
@@ -735,7 +738,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <div class="zoom-du-combat"><div class="scene-fixe"><div ${place(PLACE_DU_ZOOM)}>${rondsDuZoom(DESSINS_DU_ZOOM)}</div></div></div>
     <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
-    <div class="avis-de-la-table" role="status" hidden></div>
+    <div class="avis-de-la-table en-scene gs-commandes" role="status" hidden></div>
     <div class="pause" hidden></div>
     <div class="dialogues"></div>
   </div>`;
@@ -792,7 +795,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     aviser: (texte, gestes) => siMontre(() => {
       const avis = $('.avis-de-la-table');
       avis.hidden = texte === null;
-      avis.innerHTML = texte === null ? '' : glose({ texte: esc(texte) }) + dessinerLesElements(gestes, v.dessins);
+      avis.innerHTML = texte === null ? '' : `<p>${esc(texte)}</p>${gestes.map((g) => outilDeScene(gesteDuBoutonDeScene(g))).join('')}`;
     }),
     fermer: () => siMontre(retirerLEcran),
   };
@@ -918,7 +921,7 @@ function demanderDeQuitter(ouverte: boolean) {
   const rester = `data-geste="${RESTER}"`;
   poserLeDialogue($('.dialogues'), ouverte ? {
     titre: t('ecran.combat.quitter.titre'), fermer: rester, corps: `<p>${t('ecran.combat.quitter.perte')}</p>`,
-    pied: plaque(t('verbe.annuler'), rester) + plaque(t('ecran.combat.quitter'), `data-geste="${QUITTER}"`, { armee: true }),
+    pied: outilDeScene({ nom: t('verbe.annuler'), attrs: rester }) + appelDeScene({ nom: t('ecran.combat.quitter'), attrs: `data-geste="${QUITTER}"` }),
   } : undefined, $('.pause'));
 }
 
@@ -1527,7 +1530,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
 }
 
 /** La hauteur de vue où se posent les scènes fixes de l'écran, le chrome du combat, le tour de l'actif et le récit de la
- *  fin : celle des maquettes (`ajusterLaScene`). */
+ *  fin : la hauteur logique du kit (`ajusterLaScene`). */
 const HAUTEUR_DE_LA_SCENE = 720;
 
 /** Ce que le combat ouvert offre à la place de la fin du tour quand il se déroule sans que le joueur y joue, des pas

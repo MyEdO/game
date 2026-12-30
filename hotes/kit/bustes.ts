@@ -1,7 +1,7 @@
 /**
  * Les bustes du kit (#5236), chacun un `<svg>` rendu que `portrait` (`./kit`) encadre : la silhouette prend la teinte
- * du camp, ses détails sombres la classe `.s`, clairs la classe `.c` (`portraits.css`). La planche du kit et les
- * maquettes (`Kit.BUSTES`) les lisent.
+ * du camp, ses détails sombres la classe `.s`, clairs la classe `.c` (`portraits.css`). La planche du kit les
+ * montre.
  */
 const buste = (corps: string) => `<svg viewBox="0 0 78 90" preserveAspectRatio="xMidYMax slice">${corps}</svg>`;
 const BASE = '<path d="M14 90c0-18 8-26 20-28l-2-8c-6-5-8-16-4-24 4-7 18-7 22 0 4 8 2 19-4 24l-2 8c12 2 20 10 20 28z"/>';

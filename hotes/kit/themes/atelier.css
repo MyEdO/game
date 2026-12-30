@@ -43,13 +43,10 @@ main[data-theme="atelier"] > .impression.a-mesurer { display: block; position: a
 .dialogues .dialogue:has(.sortie-de-la-fiche) { width: min(1080px, 100%); }
 .sortie-de-la-fiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 26px; align-items: start; }
 .sortie-de-la-fiche > div:last-child > * + * { margin-top: 10px; }
+.dialogues .sortie-de-la-fiche .gs-ligne { width: calc(100% + 24px); margin-inline: -12px; padding-inline: 12px; }
 /* la galerie des terrains */
-.dialogues .dialogue:has(.projet-des-plateaux) { width: min(1420px, 100%); }
-.dialogues .dialogue:has(.projet-des-plateaux) > .corps { overscroll-behavior: contain; }
-.dialogues .dialogue:has(.projet-des-plateaux) > .corps > .titre { display: none; }
-.dialogues .projet-des-plateaux { margin-top: 26px; }
-.dialogues .plateaux-de-projet { justify-content: center; }
-.dialogues .plateau-de-projet { max-width: 100%; }
+.dialogues .dialogue:has(.plateau-de-projet) { width: min(1420px, 100%); }
+.dialogues .dialogue:has(.plateau-de-projet) > .corps { overscroll-behavior: contain; }
 @media (max-width: 899px) {
   /* au-dessus du geste principal, qui tient le bas de l'écran */
   #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }

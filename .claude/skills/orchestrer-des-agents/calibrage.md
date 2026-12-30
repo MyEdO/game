@@ -13,7 +13,6 @@ Annexe du skill `orchestrer-des-agents` (`.claude/skills/orchestrer-des-agents/S
 | Élément 3D (GLB et manifeste schéma 3) | `modeleur` | opus | medium |
 | Création d'une pièce d'interface, ou d'un écran qu'aucune pièce en scène ne couvre (`docs/ecrans.md`) | `general-purpose` | opus | medium |
 | Écran composé des pièces en scène existantes, même non validées | `ecraniste` ou `codeur` | opus | medium |
-| Écran d'une page depuis sa maquette | `ecraniste` | opus | medium |
 | Recette d'une page en joueur | `recetteur` | sonnet | medium |
 | Joueur cloisonné de table simulée | `joueur` | sonnet | low |
 | MJ de table simulée | `mj-de-table` | sonnet | medium |
@@ -22,7 +21,7 @@ Annexe du skill `orchestrer-des-agents` (`.claude/skills/orchestrer-des-agents/S
 Aucun agent ne tourne sur Fable, 3D, illustration et interface comprises (`user-passage-fable-derives-opus`). Les
 modèles 3D se dépêchent depuis une session Claude dédiée à la 3D. Un écran, dans tout projet et tout hôte,
 se compose des pièces en scène du kit (`docs/ecrans.md`) : leur validation les modifie en place et chaque écran suit. Codex ne traite ni la 3D ni le design d'interface ; il
-produit des images et implémente une maquette validée (`user-doctrine-fable-reserve-au-design`).
+produit des images et implémente un écran validé (`user-doctrine-fable-reserve-au-design`).
 
 Ces types plutôt que `general-purpose` ; **JAMAIS Sonnet en effort haut/xhigh**. La cérémonie suit le
 risque RÉEL, pas le flag ultracode : petite feature testée → 1 codeur + gates ; tâche large ou incertaine

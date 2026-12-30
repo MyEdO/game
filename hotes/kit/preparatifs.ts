@@ -1,5 +1,4 @@
-/** Le départ que le groupe prépare (`depart` de `src/hote/ecran/`) sur la carte de son lieu, à la maquette validée
- *  `preparer-le-depart` : ce que la route demande à gauche, chaque chose son compte et son achat, ou qui s'offre
+/** Le départ que le groupe prépare (`depart` de `src/hote/ecran/`) sur la carte de son lieu : ce que la route demande à gauche, chaque chose son compte et son achat, ou qui s'offre
  *  à tenir un poste et l'affiche qui en cherche ; à droite qui y fait
  *  quoi, l'argent gardé, l'achat du tout et le départ. MyEdO/game#5602 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';

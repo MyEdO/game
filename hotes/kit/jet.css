@@ -1,6 +1,5 @@
 /* Les pièces du jet de la fenêtre du bas (`jet.ts`, #3935, #6896) : le camp, le verdict, le réglage, les conséquences,
-   les testeurs, la bascule, la silhouette des localisations, la Surincantation et ce qu'un Test décide (`tour.ts`). Une seule source, que `kit.css` et la feuille des maquettes
-   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après le récit (`recit.css`). */
+   les testeurs, la bascule, la silhouette des localisations, la Surincantation et ce qu'un Test décide (`tour.ts`). */
 /* le fond ne range rien : chaque place y a son rect (`PLACES`, `ecran.ts`), le contenu s'y adapte */
 #jet .place{min-width:0}
 /* la fenêtre tient sa police, son fond plein et ses marges, quelle que soit la page qui la pose (`page.css`) */

@@ -11,7 +11,7 @@
 // les textures et leur `provenance.json`.
 import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -44,7 +44,7 @@ const THEMES = {
   edition: [...campagne, ...edition],
   campagne,
   gestion,
-  atelier: [...cadres, 'heros.css', 'parcours.css', ...edition, '../pions/plateaux/plateaux.css', 'paysage.css', ...enScene, 'devantLaScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
+  atelier: [...cadres, 'heros.css', 'parcours.css', ...edition, 'paysage.css', ...enScene, 'plancheDeScene.css', '../pions/plateaux/plateaux.css', 'devantLaScene.css', 'fenetresDeScene.css', 'combatDeScene.css', 'rencontreDeScene.css', 'personnageDeScene.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, 'ecran.css', ...enScene, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css', ...enScene],
@@ -356,23 +356,3 @@ const enveloppe = (html) =>
 /** La version que porte une page construite : le commit du dépôt, qu'un signalement nomme. MyEdO/game#7765 */
 const versionDuDepot = () => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: KIT, encoding: 'utf8' }).trim();
 
-/**
- * Le paquet du module `entree` en `fichier` (chemins absolus), un script qui publie ses exports sous `globalThis.Kit`.
- * Construit à part puis renommé sur `fichier` : des constructions de front ne laissent jamais un paquet à moitié écrit.
- * @param {string} entree
- * @param {string} fichier
- */
-export async function construireLePaquetDuKit(entree, fichier) {
-  mkdirSync(dirname(fichier), { recursive: true });
-  const atelier = mkdtempSync(join(dirname(fichier), '.paquet-'));
-  try {
-    await build({
-      ...optionsDeVite(dirname(entree)),
-      // Le paquet ne garde de la façade du noyau que ce que son entrée réexporte (`ICON_DEFS`). #5236
-      build: { lib: { entry: entree, formats: ['iife'], name: 'Kit', fileName: () => 'kit.js' }, outDir: atelier, ...SORTIE, rollupOptions: { treeshake: { moduleSideEffects: false } } },
-    });
-    renameSync(join(atelier, 'kit.js'), fichier);
-  } finally {
-    rmSync(atelier, { recursive: true, force: true });
-  }
-}

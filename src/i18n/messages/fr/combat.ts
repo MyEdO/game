@@ -15,7 +15,6 @@ export const combat = {
   // LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
-  'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
   // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.603 ; AA 10 l.98 ; ADE II 08 l.292.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
@@ -47,14 +46,12 @@ export const combat = {
   // tait sa résolution `defense:'none'` tant que le défenseur surfacé n'a pas joué.
   'defense.awaiting': 'En attente de la Défense de {cible}.',
   // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
-  'defense.passerLaMain': 'Passer à la Défense',
   'defense.secondaire': '{arme} (autre main)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
   // Dégâts d'arme avant le DR du jet : en-tête de la fenêtre web et réticule du stage (`gameIso/stage/AimOverlay.tsx`).
-  'attaque.degats': 'Dégâts +{dmg}',
   'attaque.auHasard': 'Au hasard',
   'attaque.toucheAuHasard': 'Le tir touche au hasard : {victimes}.',
   'attaque.tas.armee': 'Dans le tas — armée',
@@ -138,7 +135,6 @@ export const combat = {
   'cs.secondeArme': 'Frapper de l’autre main',
   'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'fall.jumpSafe': '{name} saute dans le vide et amortit sa chute : aucun Dégât.',
-  'declaration.attente': 'en attente de la déclaration de {name}',
   'fall.modale.denivele': 'Dénivelé de {metres}\u00a0m',
   'fall.modale.deniveleSuspendu': 'Dénivelé de {metres}\u00a0m · {suspendu}\u00a0m en se suspendant d’abord',
   'fall.option.sauter': 'Sauter (chute pleine, {metres}\u00a0m)',
@@ -180,7 +176,6 @@ export const combat = {
   // Les flottants des Blessures, du soin, d'un coup et d'une incantation (`noyau/effetsDeLAppel.ts`), l'État cumulé d'un flottant ou d'une marque (`noyau/marquesDesEtats.ts`, `hote/journal.ts`).
   'fx.blessures': '-{n}',
   'fx.soin': '+{n}',
-  'fx.gesteSansRendu': 'Geste sans rendu',
   'fx.encaisse': 'Encaissé',
   'fx.horsDeCombat': '✦ hors de combat',
   'fx.pareOuEsquive': 'Paré / Esquivé',
@@ -215,7 +210,6 @@ export const combat = {
   'cf.libelleDuPiegeALame': 'Piège-lame',
   // En-tête de la ligne du Tableau des Oups ! — `{effet}` est le libellé de la ligne tirée (`oups.json`).
   'cf.titreDeFinDeRound': 'Fin du Round {n}',
-  'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.groupeAdverse': 'le Groupe adverse',
@@ -412,9 +406,6 @@ export const combat = {
   'elan.coutEnToutesLettres.avantage': '{cout} Avantage',
   'elan.gain.avantage': '+{n} Avantage',
   'elan.gain.momentum': 'l’Élan',
-  // ── PASTILLES D'ENTITÉ (spec HUD zone 4) : ce qu'une chose du champ offre, dit au joueur.
-  'pastille.nGestes': '{n} gestes',
-  'pastille.intitule': 'Que faire ?',
   // ── COÛTS D'ACTE du registre (`cost` de `actions.json`) : ce que le geste prend dans l'économie du
   // tour, dit à l'endroit du geste (pastille d'entité, spec HUD zone 4).
   'acost.action': 'Action',

@@ -1,7 +1,7 @@
 /** Décisions de la compagnie hors combat. Les gestes restent dans leur zone et conservent leurs arguments. #5236 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
-import type { Paysage } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
+import { PAYSAGE_DU_SOIR } from './paysage';
 import { avisDeLaScene, CADRES, cadreA, ecran, fenetreAuRole } from './ecran';
 import { carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { epreuveDuGroupe, fenetreHorsDuCombat } from './epreuve';
@@ -38,8 +38,6 @@ export function decisionDuGroupe(z: Zones, d: DessinsDeLHote, disposition: strin
   return cadre(contenu, { ruban: titre, fond: 'parchemin', classe: 'decision-du-groupe ' + variante });
 }
 
-/** Le paysage d'un écran que rien ne situe : le soir sur les collines, sans date ni météo. */
-export const PAYSAGE_DU_SOIR: readonly Paysage['paysage'][number][] = ['ciel-soir', 'relief-montagnes-ombre', 'relief-collines-ombre', 'avant-foret-ombre', 'voile-coins'];
 
 /** L'interlude tel que la page l'a montré : ses zones et ce qu'elle y tient ouvert. */
 export interface RepitEnVue { zones: Parameters<typeof lieu>[0]; selection: ChoixDuLieu }

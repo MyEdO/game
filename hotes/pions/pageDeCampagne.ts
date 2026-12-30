@@ -31,7 +31,7 @@ import { retenuDuFil, SIGNALER, tenirLeFond } from './signalement';
 import { monterLeVoile } from './voile';
 import type { Retenu } from '../../src/hote/signalement';
 import { ecouterLesErreurs } from '../../src/lib/tracesDePage';
-import { PAYSAGE_DU_SOIR } from '../kit/decision';
+import { PAYSAGE_DU_SOIR } from '../kit/paysage';
 import type { VueDeLAnnonce } from '../kit/accueilDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { MotsDesCommandes } from '../kit/commandes';

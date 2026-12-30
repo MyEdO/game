@@ -2620,6 +2620,7 @@ export const ecran = {
   'ecran.table.ordres': 'A donné ses ordres',
   'ecran.table.absent': 'A quitté la table',
   'ecran.table.fini': 'Campagne finie',
+  'ecran.table.sansBande': 'Sa bande n’est plus',
   'ecran.table.finiePour': 'Campagne finie pour {noms}',
   'ecran.table.campagneFinie': 'La campagne est finie',
   'ecran.table.choisirMaFaction': 'Choisir ma faction',

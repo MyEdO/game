@@ -1,7 +1,5 @@
-/* La tête du kit d'interface web commun (#5220, #5236) : polices, jetons de teinte, remise à zéro, matières. Seule
-   source de chacun : `kit.css` l'importe, la feuille des maquettes aussi
-   (`hotes/godot/cibles/propositions/sources/gestes.css`) ; cotes et teintes dans
-   `hotes/godot/cibles/propositions/kit.md`. Ses polices sont sous `polices/`, avec leurs licences. */
+/* La tête du kit d'interface web commun (#5220, #5236) : polices, jetons de teinte, remise à zéro, matières.
+   Ses polices sont sous `polices/`, avec leurs licences. */
 /* Encadré de l'Atelier des PNJ, référence Greta Holzmann (MyEdO/game#5817, #5236).
    Fontsource 5.3.1, sous-ensemble latin, licences OFL jointes aux fontes. */
 @font-face { font-family: "Alegreya"; src: url("polices/alegreya-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }

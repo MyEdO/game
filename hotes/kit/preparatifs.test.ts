@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Le départ que le groupe prépare, à la maquette validée `preparer-le-depart` : ce que la route demande et ce qui s'en
+/** Le départ que le groupe prépare : ce que la route demande et ce qui s'en
  *  achète, qui y fait quoi et qui se recrute, l'argent gardé, le départ. MyEdO/game#5602 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, Ligne, Puce, Ton } from '../../src/hote/elements';

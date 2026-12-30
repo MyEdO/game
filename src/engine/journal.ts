@@ -1403,7 +1403,7 @@ type EffetsDeLaResolution =
 
 /** Le mouvement d'un compteur de séquence, par flux et sujet fermés ; joueurs, côtés et lanceurs désignés, scènes,
  *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
- *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
+ *  là où aucune surface ne le montre, ou là où un écran validé le montre au journal. */
 export type CompteDeFlux =
   /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 13 l.95-107 */
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }

@@ -31,7 +31,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
-import { entite, ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
+import { ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
 import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
@@ -58,15 +58,6 @@ export interface ZonesDesReglages {
   'reglages.avis': Ligne[];
   /** « Fermer », dont le `jeu` `{ reglages: false }` ferme le panneau que `{ reglages: true }` ouvre. */
   'reglages.gestes': Bouton[];
-}
-
-/** Les zones que la page des réglages ajoute pour le kit. */
-export interface ZonesDeLaPageDesReglages {
-  /** l'entité qui nomme l'écran, ce qu'il règle en ligne (`sous`). */
-  'reglages.titre': Entite[];
-  /** chaque volet des préférences en entité (`volet/<volet>`), dans l'ordre de la table : ses préférences, chacune
-   *  son contrôle puis son aide, comme `reglages.preferences`. */
-  'reglages.volets': Entite[];
 }
 
 /**
@@ -141,12 +132,6 @@ function preferenceEnElements(p: Preference): Element[] {
   const aide = p.aides?.[String(p.get())] ?? p.hint;
   return [controle('preference', p, p.get(), null), ...(aide ? [ligne(`preference/${p.id}/aide`, aide)] : [])];
 }
-
-/** Les zones du kit de la page des réglages : son titre, les préférences par volet. */
-export const zonesDeLaPageDesReglages = (): ZonesDeLaPageDesReglages => ({
-  'reglages.titre': [entite('titre', t('ecran.reglages.titre'), [ligne('sous', t('ecran.reglages.sousTitre'))])],
-  'reglages.volets': [...new Set(PREFERENCES.map((p) => p.volet))].map((volet) => entite(`volet/${volet}`, volet, PREFERENCES.filter((p) => p.volet === volet).flatMap(preferenceEnElements))),
-});
 
 /** Le pluriel d'un compte `n`, pour les patrons à `{s}`. */
 const pluriel = (n: number) => ({ n, s: n > 1 ? 's' : '' });

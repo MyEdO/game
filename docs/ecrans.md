@@ -61,4 +61,4 @@ prix au bout), `carteDeScene`, `ligneDeScene` et `listeDeScene` (ce qui se chois
 1. Une pièce qui manque s'ajoute à `piecesDeScene.ts`, ses états à la planche (`hotes/kit/planche.ts`), et tout écran la reçoit.
 2. Un écran qui manque : sa fonction dans un fichier `<sujet>DeScene.ts` du kit, sa vue typée, son entrée à la table `Gabarits`
    (`hotes/kit/gabarits.ts`) que `monterLeGabarit` lit, puis sa pose (`poserLEcran`, `hotes/kit/pose.ts`).
-3. L'écran se regarde construit, à 1280 × 720 et à 390 × 844, à côté de sa maquette (`.claude/rules/maquettes.md`).
+3. L'écran se regarde construit, à 1280 × 720 et à 390 × 844, à côté d'un écran déjà fait (`.claude/rules/maquettes.md`).

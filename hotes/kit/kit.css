@@ -2,8 +2,7 @@
    (`ronds.css`), sa plaque, son action de coin et sa carte (`plaques.css`), ses titres (`titres.css`), son cadre et son cartouche (`cadres.css`), ses lignes et
    ses listes (`lignes.css`), ses jauges, ses pas, sa réglette et ses segments (`jauges.css`), son portrait et son rang
    (`portraits.css`), la teinte des camps tiers d'une bataille (`camps.css`), son défilé, sa colonne et son issue (`pages.css`), ses onglets et ses signets (`onglets.css`), ses bourses
-   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`), le récit de la fin d'un combat (`recit.css`), les pièces du jet de la fenêtre du bas (`jet.css`), les étapes d'un parcours (`etapes.css`), le panneau de pièces d'une fiche ou d'un parcours (`pieces.css`), le bandeau du groupe (`bandeau.css`). Il naît du kit des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`,
-   cotes et teintes dans `../kit.md`, #5236). Le roguelite le lit ; `pions` aussi. */
+   (`bourses.css`), son champ de texte (`saisies.css`), son aperçu et sa bulle (`bulles.css`), le récit de la fin d'un combat (`recit.css`), les pièces du jet de la fenêtre du bas (`jet.css`), les étapes d'un parcours (`etapes.css`), le panneau de pièces d'une fiche ou d'un parcours (`pieces.css`), le bandeau du groupe (`bandeau.css`). */
 @import url(jetons.css);
 @import url(ronds.css);
 @import url(plaques.css);

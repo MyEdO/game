@@ -1,7 +1,5 @@
 /* Les jauges, les pas, la réglette et les segments du kit (#5236) : la jauge (`jauge`, `kit.ts`), le rang de pas et la
-   réglette (`rangDePas`, `reglette`, `marques.ts`) et le choix parmi quelques valeurs (`segments`, `saisies.ts`), une
-   seule source, que `kit.css` et la feuille des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`)
-   importent après `lignes.css`. Cotes et teintes : `hotes/godot/cibles/propositions/kit.md`. */
+   réglette (`rangDePas`, `reglette`, `marques.ts`) et le choix parmi quelques valeurs (`segments`, `saisies.ts`). */
 
 /* la jauge : teinte cire (la vie) ou or, fine ou forte */
 .jauge{position:relative;background:var(--lit);border-radius:1px;box-shadow:0 0 0 1px var(--filet-or),inset 0 1px 2px var(--noir)}

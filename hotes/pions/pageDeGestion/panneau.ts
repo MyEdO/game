@@ -1,6 +1,6 @@
 /** Le panneau d'une étape, d'un lieu, d'une route ou d'une décision. */
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
-import { PAYSAGE_DU_SOIR } from '../../kit/decision';
+import { PAYSAGE_DU_SOIR } from '../../kit/paysage';
 import type { CadrageDeLaCarte } from '../../kit/carteDuMonde';
 import { decorDuCabinet } from '../../kit/decorDuCabinet';
 import { monterLeGabarit } from '../../kit/gabarits';

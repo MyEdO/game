@@ -3,7 +3,7 @@
  * étiquette ; et « de » élidé devant un nom. Chaînes HTML que dessinent `titres.css` et `lignes.css`.
  */
 
-/** Le rôle d'un texte au relevé des maquettes (`data-texte`, `scripts/maquettes/rendre.mjs`). */
+/** Le rôle d'un texte (`data-texte`). */
 export const releve = (cle: string) => (cle ? ` data-texte="${cle}"` : '');
 
 /** `n` suivi de `mot`, au pluriel au-delà d'un. */
@@ -33,8 +33,7 @@ export const sousTitre = ({ texte, cle = '' }: { texte: string; cle?: string }) 
   `<div class="sous-titre" data-primitive="sousTitre"${releve(cle)}>${texte}</div>`;
 
 /** La note : une précision, une aide (`courante`), ce que le joueur a à faire (`consigne`), ou un coût, un refus
- *  (`avertissement`), ou ce que dit une place sans rien à montrer (`vide`, à sa marge) ; `cle` : son rôle au relevé ; `secondaire` : une raison de refus peut prendre sa place
- *  (`poserLesBulles` de `hotes/godot/cibles/propositions/sources/gestes.js`). */
+ *  (`avertissement`), ou ce que dit une place sans rien à montrer (`vide`, à sa marge) ; `cle` : son rôle ; `secondaire` : une raison de refus peut prendre sa place. */
 export const glose = ({ texte, variante = 'courante', cle = '', secondaire = false }: { texte: string; variante?: 'courante' | 'consigne' | 'avertissement' | 'vide'; cle?: string; secondaire?: boolean }) =>
   `<span class="glose ${variante}" data-primitive="glose"${releve(cle)}${secondaire ? ' data-secondaire' : ''}>${texte}</span>`;
 

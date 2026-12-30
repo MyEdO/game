@@ -373,7 +373,7 @@ export { cleEntree, RANGS_RAPIDES } from './dispositionConsole';
 export { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/combat/actions';
-export { ICON_DEFS, type IconId } from '../data/schemas/icons';
+export { type IconId } from '../data/schemas/icons';
 export { COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export {
   CADRE_DES_MOTIFS,

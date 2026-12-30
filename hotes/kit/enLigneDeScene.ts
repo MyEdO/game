@@ -26,7 +26,7 @@ export interface VueDuSalon { zones: Pick<ZonesDuSalon, 'salon.etat' | 'salon.ge
 /** Le panneau du formulaire `f` : ce qu'il ouvre, ses champs, et son appel ou la raison qui le ferme. */
 const panneauDuFormulaire = (f: Formulaire, titre: string, aide: string, d: DessinsDeLHote): string => `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${panneauDeScene({
   titre, corps: `<p>${esc(aide)}</p><div class="gs-formulaire">${f.champs.map((s) => (s.type !== 'saisieTexte' ? '' : saisieALaPlace(s, `<label><span>${esc(s.libelle)}</span><input type="text" value="${esc(s.valeur)}" ${s.nom === 'code'
-    ? `class="gs-code" maxlength="${LONGUEUR_DU_CODE}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${MOTS.code}"` : `placeholder="${MOTS.nom}"`}></label>`))).join('')}</div>`,
+    ? `class="gs-code" required pattern=".{${LONGUEUR_DU_CODE}}" maxlength="${LONGUEUR_DU_CODE}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${MOTS.code}"` : `placeholder="${MOTS.nom}"`}></label>`))).join('')}</div>`,
   pied: appelDeScene({ nom: f.libelle, attrs: 'data-a="formulaire"', fermee: f.refus }),
 }, d)}</form>`;
 
@@ -49,10 +49,10 @@ const texteDe = (e: Entite, id: string): string => esc(elementDe(e.elements, 'li
 
 /** Le siège `e`, sa bande tournée vers le milieu de la table ; un siège libre dit comment le prendre. */
 function siege(e: Entite, versLaGauche: boolean, d: DessinsDeLHote): string {
-  if (!e.blason) return `<li class="libre"><b>${esc(e.nom)}</b><span>${texteDe(e, 'faction')}</span></li>`;
+  if (e.id.startsWith('libre/')) return `<li class="libre"><b>${esc(e.nom)}</b><span>${texteDe(e, 'faction')}</span></li>`;
   const etat = elementDe(e.elements, 'ligne', 'etat');
   const figures = e.elements.flatMap((x) => (x.type === 'portrait' ? [x.combattant] : [])).slice(0, FIGURES);
-  return `<li data-ton="${etat?.ton ?? 'neutre'}"${elementDe(e.elements, 'puce', 'vous') ? ' aria-current="true"' : ''}>${troupeDeScene(figures, d, { versLaGauche, parRang: FIGURES })}${ecu(e.blason, d)}<b>${esc(e.nom)}</b><span>${texteDe(e, 'faction')}</span><em>${texteDe(e, 'etat')}</em></li>`;
+  return `<li data-ton="${etat?.ton ?? 'neutre'}"${elementDe(e.elements, 'puce', 'vous') ? ' aria-current="true"' : ''}>${troupeDeScene(figures, d, { versLaGauche, parRang: FIGURES })}${e.blason ? ecu(e.blason, d) : ''}<b>${esc(e.nom)}</b><span>${texteDe(e, 'faction')}</span><em>${texteDe(e, 'etat')}</em></li>`;
 }
 
 export function tableDeScene({ zones: z, decor, retour, refus }: VueDeLaTable, d: DessinsDeLHote): string {

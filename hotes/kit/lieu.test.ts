@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** L'interlude du kit sur la maquette validée `interlude-interlude-en-ville` (`hotes/godot/cibles/validees.json`) : les
+/** L'interlude du kit : les
  *  Activités restantes à gauche, les lieux de la ville sur son plan, le lieu ouvert à droite, les avis au sceau, l'Activité
  *  de chaque héros au bandeau. Le registre de l'interlude reste séparé des héros. MyEdO/game#5742, #5236, #6503, #5481 */
 import { describe, expect, it } from 'vitest';
@@ -88,11 +88,11 @@ const interlude = (selection = {}, { restantes = 1, aMira = 2, ...o }: { restant
   }, dessins, selection, o);
   return page;
 };
-/** La pièce de la maquette au rôle `role`. */
+/** La pièce au rôle `role`. */
 const auRole = (page: HTMLElement, role: string) => page.querySelector(`[data-piece="${role}"]`)!;
 const enseignes = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.enseigne')];
 
-describe('l’interlude sur la maquette validée', () => {
+describe('l’interlude', () => {
   it('les Activités restantes tiennent la colonne de gauche : le rythme, un rang par héros, son Événement et ses losanges', () => {
     const gauche = auRole(interlude(), 'colonne-gauche');
     expect(gauche.querySelector('.ruban')?.textContent).toBe('L’interlude');

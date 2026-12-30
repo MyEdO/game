@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** La carte du monde, au rôle de la maquette validée `carte-du-monde` (`hotes/godot/cibles/validees.json`) : où aller,
+/** La carte du monde : où aller,
  *  par quel moyen, à quel prix, et le départ. MyEdO/game#7160 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, Ligne, Plan, PointDuPlan } from '../../src/hote/elements';

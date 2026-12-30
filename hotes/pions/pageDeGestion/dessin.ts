@@ -1,5 +1,5 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
-import { PAYSAGE_DU_SOIR } from '../../kit/decision';
+import { PAYSAGE_DU_SOIR } from '../../kit/paysage';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { combatOuvert } from '../combatALEcran';
 import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// MyEdO/game#4411, MyEdO/game#7160 : le dossier d'une possession tel que la maquette le dessine (`dossier-*`).
+// MyEdO/game#4411, MyEdO/game#7160 : le dossier d'une possession.
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Puce } from '../../src/hote/elements';
 import { dossier } from './dossier';

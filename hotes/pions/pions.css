@@ -70,9 +70,9 @@
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
 .barre-de-la-visite > [role], .combat-ecran > :is(.avis-du-sol, .avis-de-la-table) {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
-  width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
+  width: max-content; max-width: 90%; padding: 6px 12px; background: rgb(var(--gs-fond)); color: var(--gs-os); font: 16px/1.4 Alegreya, serif; text-align: center;
 }
-.visite-de-campagne .glose, :is(.avis-du-sol, .avis-de-la-table) .glose { color: var(--ivoire); }
+:is(.avis-du-sol, .avis-de-la-table) > p { margin: 0; }
 .avis-du-sol { z-index: 5; }
 .combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
 /* ce que la table en ligne dit pendant la bataille (`reflet.ts`), au-dessus de la main et du récit */

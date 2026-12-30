@@ -1,20 +1,59 @@
 // @vitest-environment jsdom
-/** Les soins du kit sur les états validés de la maquette `soins` : le docteur dans son cabinet, les héros entre eux ; le
+/** Les soins du kit : le docteur dans son cabinet, les héros entre eux ; le
  *  patient, l'acte et le soin demandé se choisissent par leurs gestes. MyEdO/game#7160 */
 import { expect, it } from 'vitest';
-import { bouton, jet } from '../godot/cibles/propositions/sources/maquettes/elements';
-import maquette from '../godot/cibles/propositions/sources/maquettes/soins';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { soins } from './soins';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
+import type { Bouton, Choix, Element, Entite, Jeu, Ligne, Puce, Ton } from '../../src/hote/elements';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i class="portrait" data-qui="${id}"></i>`,
   motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
 };
-const [cabinet, salle] = maquette.etats.map((e) => e.zones);
-const guerison = (resultat: string | null) => jet('cascade', { libelle: 'Guérison', resultat });
 type ZonesDeSoins = Partial<ZonesDeLEcran>;
+const bouton = (id: string, libelle: string, jeu: Jeu, presse = false, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse, focus: false, detail: null, touche: null, refus });
+const choix = (id: string, libelle: string, valeurs: Bouton[], type: Choix['type'] = 'choix'): Choix => ({ type, id, ton: 'neutre', libelle, focus: false, refus: null, valeurs });
+const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
+const puce = (id: string, libelle: string, valeur: string): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail: null, jeu: null });
+const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
+const guerison = (resultat: string | null): Element => ({
+  type: 'jet', id: 'cascade', ton: 'neutre', qui: null, combattant: null, cible: null, libelle: 'Guérison', resultat, dr: null, verdict: null, modificateurs: [], detail: null,
+});
+const HEROS = [['aldric', 'Aldric'], ['greta', 'Greta Hartmann']] as const;
+const groupe = HEROS.map(([id, nom]) => entite(`heros/${id}`, nom, [{ type: 'portrait', id: 'portrait', combattant: id }]));
+const acte = (id: string, nom: string, exige: string, prix: string | undefined, presse: boolean, refus: string | null = null): Bouton => ({
+  ...bouton(`fenetreChoisir@infirmerie#acte/${id}`, nom, { type: 'fenetreChoisir', args: ['infirmerie', 'acte', id] }, presse, refus), exige, ...(prix ? { prix } : {}),
+});
+/** L'infirmerie ouverte sur Greta : ses `actes`, ce que `attentes` dit d'elle, le geste qui la ferme. */
+const surGreta = (actes: Bouton[], attentes: Element[], fermer: string): ZonesDeSoins => ({
+  'soins.patient': [entite('greta', 'Greta Hartmann', [{ type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 8, max: 14, texte: '8 / 14' }, ...attentes])],
+  'fenetre.reglages': [
+    choix('fenetreChoisir@infirmerie#patient', 'Patiente', HEROS.map(([id, nom]) => bouton(`patient/${id}`, nom, { type: 'fenetreChoisir', args: ['infirmerie', 'patient', id] }, id === 'greta'))),
+    choix('fenetreChoisir@infirmerie#acte', 'Acte', actes, 'liste'),
+  ],
+  'fenetre.gestes': [bouton('fenetreValider@infirmerie', 'Soigner', { type: 'fenetreValider', args: ['infirmerie'] }), bouton('fenetreFermer@infirmerie', fermer, { type: 'fenetreFermer', args: ['infirmerie'] })],
+  'groupe.heros': groupe,
+});
+const cabinet: ZonesDeSoins = {
+  ...surGreta(
+    [acte('blessures', 'Panser les Blessures', 'Guérison', '5/–', true), acte('chirurgie', 'Recoudre la cuisse lacérée', 'Chirurgie', '15/–', false)],
+    [ligne('plaie/cuisse', 'Cuisse lacérée, jambe gauche : la plaie attend d’être recousue.', 'neutre', 'Cuisse lacérée, à recoudre')], 'Retour au quartier',
+  ),
+  'exploration.lieu': [entite('lieu', 'Guilde des Médecins', [ligne('sous', 'Teuerberg, Bögenhafen')])],
+  'fenetre.corps': [
+    choix('maison/services', 'Services de Teuerberg', [['auberge', 'La Fin du Voyage'], ['taverne', 'Les Piques croisées'], ['joailliers', 'Guilde des Joailliers'], ['medecins', 'Guilde des Médecins'], ['guet', 'Caserne du Guet']]
+      .map(([id, nom]) => bouton(id, nom, { type: 'frequenterLeService', args: ['quartier', id] }, id === 'medecins'))),
+    ligne('maison/pied', 'On passe de l’un à l’autre sans ressortir'),
+  ],
+  'soins.praticien': [entite('praticien', 'Le docteur de la guilde', [ligne('soins', 'Les soins du docteur'), ligne('sous', 'Docteur en médecine · Guérison 62')])],
+  'soins.compte': [puce('aPayer', 'À payer', '5/–'), puce('bourse', 'Bourse de Greta', '1 CO 3/–')],
+};
+const salle: ZonesDeSoins = {
+  ...surGreta([acte('blessures', 'Panser les Blessures', 'Guérison', undefined, true), acte('hemorragie', 'Arrêter l’Hémorragie', 'Guérison', undefined, false, 'Greta ne saigne pas.')], [], 'Explorer'),
+  'exploration.lieu': [entite('lieu', 'La Diligence', [ligne('sous', 'Auberge-relais · salle commune')])],
+  'soins.soigneur': [entite('heros/aldric', 'Aldric', [ligne('test', 'Guérison')])],
+};
 const monter = (z: ZonesDeSoins) => { document.body.innerHTML = soins(z, dessins); return document.body; };
 const textes = (s: string) => [...document.querySelectorAll(s)].map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
 

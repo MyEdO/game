@@ -408,7 +408,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
 const REGLAGE = (flux: 'attaque' | 'cascade' | 'cascadeEnBande' | 'defense' | 'incantation') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
-/** Les ids des réglages `reglages` d'une attaque ou d'une incantation, qu'une maquette (`flux`) ou la partie (`cascade`) les pose. */
+/** Les ids des réglages `reglages` d'une attaque ou d'une incantation, que la partie (`cascade`) pose. */
 const reglagesDuJet = (flux: 'attaque' | 'incantation') => (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE(flux)(r), REGLAGE('cascade')(r)]);
 const reglagesDAttaque = reglagesDuJet('attaque');
 const reglagesDIncantation = reglagesDuJet('incantation');

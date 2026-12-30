@@ -22,8 +22,6 @@ export const jets = {
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
   // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
-  'roll.secondeLecture': '{label} · 2ᵉ lecture',
-  'roll.memeDe': 'même dé',
   'roll.bonusDeDR': 'Bonus de DR',
   'roll.observateur': 'Observateur',
   // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
@@ -440,8 +438,6 @@ export const jets = {
   'seuil.evite': 'évité',
   'seuil.munitionRetrouvee': 'retrouvée intacte',
   'seuil.munitionPerdue': 'perdue ou brisée',
-  'seuil.sousLeSeuil': 'sous le seuil',
-  'seuil.auDessus': 'au-dessus du seuil',
   'opt.naissance.garder': 'Garder les choix proposés',
   'opt.naissance.garder.detail': '+5 : {plus5} ; +3 : {plus3} ; Talents : {talents}{armes}',
   'opt.naissance.garder.armes': ' ; Armes : {armes}',

@@ -143,8 +143,8 @@ export const reglageDeScene = ({ nom, precision, autres = [], reglage, attrs, te
   `<div class="gs-reglage${tenue ? ' tenu' : ''}">${attrs === undefined ? `<b>${esc(nom)}</b>` : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(nom)}</button>`}${reglage}${autres.length ? `<div class="gs-precisions">${dessous(precision)}${autres.map((x) => `<small aria-hidden="true">${esc(x)}</small>`).join('')}</div>` : dessous(precision)}</div>`;
 
 /** Le champ où chercher, sous son nom et sa touche. */
-export const rechercheDeScene = ({ nom, valeur, attrs, touche: t }: { nom: string; valeur: string; attrs: string; touche: string }): string =>
-  `<label class="gs-recherche" data-touche="${esc(t)}">${touche(t)}<input type="search" placeholder="${esc(nom)}" aria-label="${esc(nom)}" value="${esc(valeur)}" ${attrs}></label>`;
+export const rechercheDeScene = ({ nom, valeur, attrs, touche: t }: { nom: string; valeur: string; attrs: string; touche?: string }): string =>
+  `<label class="gs-recherche"${t ? ` data-touche="${esc(t)}"` : ''}>${touche(t)}<input type="search" placeholder="${esc(nom)}" aria-label="${esc(nom)}" value="${esc(valeur)}" ${attrs}></label>`;
 
 /** Une sauvegarde : l'image de son lieu, son nom, ce qui s'en dit. */
 export const sauvegardeDeScene = ({ nom, faits, image, attrs, tenue }: { nom: string; faits: readonly string[]; image: string | null; attrs: string; tenue: boolean }): string =>

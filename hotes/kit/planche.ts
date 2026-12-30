@@ -1,6 +1,6 @@
 /**
  * La planche du kit (#5220) : chaque primitive exportée, à ses tailles et dans ses états, sur bois et sur parchemin, sous
- * l'appel qui la pose ; par feuilles, comme la planche des maquettes (`hotes/godot/cibles/propositions/sources/kit/`).
+ * l'appel qui la pose ; par feuilles.
  * Le kit n'importe rien : ses dessins sont les icônes du catalogue (`src/data/schemas/icons`) que l'appelant lui donne par
  * id (`ICONES`) ; ses bustes sont les siens (`./bustes`) ; les teintes de ses effets viennent du catalogue des rendus
  * (`src/data/rendus.json`). `monterLaPlanche` monte sa page (`index.html`), en joue les effets (`jouerLesEffets`) et
