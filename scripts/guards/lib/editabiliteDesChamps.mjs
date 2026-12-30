@@ -96,7 +96,7 @@ import { SymbolFlags, TypeFlags } from 'typescript/sync';
 // mort.
 //
 // Module ESM pur — consommé par les gardes des trois racines (`garderLaRacine`, `src/ecrituresJouees.testkit.ts`) et
-// par les preuves virtuelles de `src/scene-field-editability-guard.test.ts`.
+// par les preuves virtuelles de `src/scene-field-credit-guard.test.ts`.
 import path from 'node:path';
 import * as ts from 'typescript/ast';
 import { repoProgram, libererSessions, membresDe } from './tsProgram.mjs';

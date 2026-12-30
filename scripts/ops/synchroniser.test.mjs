@@ -4,102 +4,63 @@
 // post-merge en fond et la mesure (#2493, `.git/suivi/2493-design-verdict-2026-10-08.md`, §4 T1).
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { describe, test } from 'node:test'
 import {
-  appendFileSync,
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
-import { basename, dirname, join, resolve, sep } from 'node:path'
-import { after, describe, test } from 'node:test'
-import { pathToFileURL } from 'node:url'
-import {
-  INDEX, ajouterOrigine, ajouterWorktree, avancerArbre, fetchOrigin, brancheDe, ceQuiChange, commitDe, contenuDuBlob, depotDe,
-  ecrireBlob, entreesDe, lancerHook, poserDansIndex, poserRef, rafraichirIndex, refusDeGit, reglerDepot, reussi, shaDe,
+  ajouterWorktree,
+  avancerArbre,
+  fetchOrigin,
+  brancheDe,
+  lancerHook,
+  poserRef,
+  rafraichirIndex,
+  refusDeGit,
+  reglerDepot,
+  reussi,
+  shaDe,
 } from '../guards/lib/gitPorte.mjs'
-import { envDeDepotForge, envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
+import { envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
-import { ETAPES, consommerLaPlage, ligneDeLEtat, mesurerPrincipal, resoudreBaseVide, synchroniserPrincipal, texteDeSession } from './synchroniser.mjs'
+import { consommerLaPlage, ligneDeLEtat, mesurerPrincipal, resoudreBaseVide, synchroniserPrincipal, texteDeSession } from './synchroniser.mjs'
 import { verrouDuConsommateur } from './consommateurs-dus.mjs'
 import { tailleDeMarqueur } from '../guards/lib/blocsDeFusion.mjs'
 import { verrouOutillageDe } from '../hooks/barriere-outil.mjs'
-import { renommerResilient } from '../guards/lib/renommageResilient.mjs'
-import { attendreLibre, naissanceDuTenant, sousEcheanceAsync } from '../test/verrou.mjs'
-import { NAISSANCE_ABSENTE, estPidDeProcessus, estPidVivantDepuis } from '../guards/lib/pid.mjs'
-import { IDENTITE_MESUREE } from '../test/identiteMesuree.mjs'
+import { attendreLibre, sousEcheanceAsync } from '../test/verrou.mjs'
+import { estPidDeProcessus } from '../guards/lib/pid.mjs'
 import { CODE_DIFFERE, CODE_SOURCE_MODIFIEE } from '../guards/lib/codesDeSortie.mjs'
 import { cheminsDeLaReconstruction, demanderLaReconstruction, REJEUX_SUR_SOURCE_MODIFIEE, servirLesDemandes } from '../git-hooks/reconstruction.mjs'
-
-const ENV = envDeDepotForge()
-const ATTENTE = { echeanceMs: 3_000, pasMs: 20 }
-const TMP = realpathSync(tmpdir())
-const jetables = []
-
-after(() => {
-  for (const racine of jetables) {
-    const vrai = resolve(racine)
-    if (!vrai.startsWith(TMP + sep) && !vrai.startsWith(resolve(tmpdir()) + sep)) throw new Error(`nettoyage hors de tmpdir refusé : ${racine}`)
-    rmSync(racine, { recursive: true, force: true })
-  }
-})
-
-const depot = (racine) => depotDe(racine, { env: ENV })
-const exiger = (union, geste) => assert.ok(reussi(union), `${geste} : ${JSON.stringify(union.disponible ? union.valeur?.stderr ?? union : union.raison)}`)
-
-/** Deux instances du même gabarit : `amont` (l'origine) et `principal` (sur B), reliés par `origin`. */
-function monde(fichiers) {
-  const amont = instanceDeDepot({ fichiers })
-  const principal = instanceDeDepot({ fichiers })
-  jetables.push(amont.racine, principal.racine)
-  exiger(ajouterOrigine(depot(principal.racine), amont.racine), 'remote add')
-  return { amont: amont.racine, principal: principal.racine, B: /** @type {string} */ (principal.sha) }
-}
-
-/** Les fichiers écrits (`null` = supprimé) puis committés dans `racine` : le sha du commit. */
-function committer(racine, changements, message = 'amont') {
-  for (const [p, contenu] of Object.entries(changements)) {
-    const chemin = join(racine, p)
-    if (contenu === null) rmSync(chemin, { force: true })
-    else {
-      mkdirSync(dirname(chemin), { recursive: true })
-      writeFileSync(chemin, contenu)
-    }
-  }
-  exiger(commitDe(depot(racine), { message, chemins: Object.keys(changements) }), 'commit')
-  return /** @type {string} */ (shaDe(depot(racine), 'HEAD'))
-}
-
-const ecrireTravail = (racine, p, contenu) => {
-  mkdirSync(dirname(join(racine, p)), { recursive: true })
-  writeFileSync(join(racine, p), contenu)
-}
-const travail = (racine, p) => (existsSync(join(racine, p)) ? readFileSync(join(racine, p), 'utf8') : null)
-
-/** `texte` posé dans l'index de `racine` à `p`, sans toucher l'arbre de travail. */
-function indexer(racine, p, texte) {
-  const blob = ecrireBlob(depot(racine), texte)
-  exiger(blob, 'hash-object')
-  exiger(poserDansIndex(depot(racine), { index: join(racine, '.git', 'index'), entrees: [{ chemin: p, mode: '100644', sha: String(blob.valeur.stdout).trim() }] }), 'update-index')
-}
-
-/** Le texte de `p` dans l'index, `null` s'il n'y est pas. */
-function indexe(racine, p) {
-  const e = entreesDe(depot(racine), INDEX, [p]).get(p)
-  return e ? contenuDuBlob(depot(racine), e.sha).toString('utf8') : null
-}
-
-/** Ce que l'index emporte face à HEAD (`git diff --cached`, chemins). */
-const stage = (racine) => ceQuiChange(depot(racine), 'HEAD', INDEX).chemins().sort()
-const head = (racine) => shaDe(depot(racine), 'HEAD')
-const traces = (racine) => ({ verrouIndex: existsSync(join(racine, '.git', 'index.lock')), synchro: existsSync(join(racine, '.git', 'synchro')) })
+import {
+  ATTENTE,
+  bancSourceModifiee,
+  barriereDuConsommateur,
+  boucleGitStatus,
+  committer,
+  consommationFinie,
+  depot,
+  duDe,
+  ecrireTravail,
+  ENV,
+  exiger,
+  head,
+  hookDeFixture,
+  hookReconstruisant,
+  indexe,
+  indexer,
+  jetables,
+  logDe,
+  monde,
+  neMesure,
+  reconstructionsFinies,
+  SCRIPT_ENFANT,
+  stage,
+  sync,
+  synchroniserEtConsommer,
+  SYNCHRONISEUR,
+  traces,
+  travail,
+  vitEncore,
+} from './synchroniser.testkit.mjs'
 
 /** Le dossier des dépôts de conflit de la synchronisation vers `U`. */
 const deposes = (m, U) => join(m.principal, '.git', 'synchro-conflits', U)
@@ -108,23 +69,6 @@ const lireDepot = (dossier, p) => tableTotale(['base', 'amont', 'locale', 'propo
   const chemin = join(dossier, ...p.split('/'), nom)
   return existsSync(chemin) ? readFileSync(chemin, 'utf8') : null
 })
-
-/** Le script du consommateur, celui de CET arbre : le principal d'une fixture n'en porte pas. */
-const SYNCHRONISEUR = join(import.meta.dirname, 'synchroniser.mjs')
-
-/** Le log du consommateur `pid` du principal `principal`. */
-const logDe = (principal, pid) => join(principal, '.git', 'synchro-consommateurs', `${pid}.log`)
-
-/** La plage due du principal `principal`, `null` sans plage. */
-const duDe = (principal) => {
-  const chemin = join(principal, '.git', 'synchro-consommateurs', 'du.json')
-  try {
-    return JSON.parse(readFileSync(chemin, 'utf8'))
-  } catch (e) {
-    if (e.code === 'ENOENT') return null
-    throw e
-  }
-}
 
 test('duDe : lecture unique, disparition concurrente et erreurs strictes', async (t) => {
   const fixture = instanceDeDepot({ fichiers: { 'a.md': 'a\n' } })
@@ -164,13 +108,6 @@ test('duDe : lecture unique, disparition concurrente et erreurs strictes', async
   assert.equal(fs.readFileSync, original)
 })
 
-/** Le processus `pid` NÉ à sa mesure (`IDENTITE_MESUREE`), prise dès que le banc le reçoit, `NAISSANCE_ABSENTE`
- *  indéterminée (#2603) ; `null` sans PID de processus. @param {number | undefined} pid */
-const neMesure = (pid) => (estPidDeProcessus(pid) ? { pid: /** @type {number} */ (pid), naissance: IDENTITE_MESUREE.lireCreation(/** @type {number} */ (pid)) ?? NAISSANCE_ABSENTE } : null)
-
-/** Le processus `ne` (`neMesure`) vit-il encore ? `estPidVivantDepuis` à sa naissance. @param {ReturnType<typeof neMesure>} ne */
-const vitEncore = (ne) => ne !== null && estPidVivantDepuis(ne.pid, ne.naissance, IDENTITE_MESUREE)
-
 test('#2603 — banc : un processus NÉ à sa mesure (`neMesure`) vit sous l’identité ; fini, ou né avant sa création mesurée (réutilisé), il ne vit plus', () => {
   assert.equal(vitEncore(neMesure(process.pid)), true, 'le banc, mesuré à sa naissance')
   assert.equal(vitEncore({ pid: process.pid, naissance: performance.timeOrigin - 3_600_000 }), false, 'réutilisé')
@@ -178,119 +115,12 @@ test('#2603 — banc : un processus NÉ à sa mesure (`neMesure`) vit sous l’i
   assert.equal(neMesure(undefined), null)
 })
 
-/**
- * La plage due du principal `principal` SOLDÉE : son verrou de consommateur libre, chaque processus de `nes`
- * (`neMesure`) mort et, sous `solde`, `du.json` absent ou en `echec`, sous 60 s ; aucun consommateur détaché ne
- * survit au test. REND la plage restante.
- * @param {string} principal @param {readonly ReturnType<typeof neMesure>[]} [nes] @param {{ solde?: boolean }} [p]
- */
-async function consommationFinie(principal, nes = [], { solde: exige = true } = {}) {
-  const chemin = verrouDuConsommateur(join(principal, '.git'))
-  const solde = await sousEcheanceAsync({
-    attente: { echeanceMs: 60_000, pasMs: 50 },
-    essai: () => {
-      let du
-      try {
-        du = duDe(principal)
-      } catch (e) {
-        if (e.code === 'EPERM') return false
-        throw e
-      }
-      return attendreLibre({ chemin }).etat === 'libre' && (!exige || du === null || du.echec != null) && !nes.some(vitEncore)
-    },
-    abouti: (fini) => fini,
-  })
-  assert.equal(solde, true, `consommateur toujours vivant ou plage due non soldée : ${JSON.stringify({ du: duDe(principal), pids: nes.map((ne) => ne?.pid) })}`)
-  return duDe(principal)
-}
-
-/** Une synchronisation en processus depuis `p.depuis`, le consommateur (`SYNCHRONISEUR`) du principal `principal`
- *  attendu jusqu'au solde. */
-async function synchroniserEtConsommer(p, principal = /** @type {string} */ (p.depuis)) {
-  const vu = await synchroniserPrincipal({ consommateur: SYNCHRONISEUR, ...p })
-  await consommationFinie(principal, [neMesure(vu.consommateurs?.pid)], { solde: vu.consommateurs?.etat === 'en-cours' })
-  return vu
-}
-
-const sync = (racine, gestes = {}, principal = racine) => synchroniserEtConsommer({ depuis: racine, env: ENV, gestes: { attente: ATTENTE, ...gestes } }, principal)
-
-/** Le script d'un processus synchroniseur réel : s'arrête (SIGKILL) après l'étape `argv[3]`. */
-const ENFANT = `
-import { synchroniserPrincipal } from ${JSON.stringify(pathToFileURL(SYNCHRONISEUR).href)}
-const [principal, arret] = process.argv.slice(2)
-const vu = await synchroniserPrincipal({ depuis: principal, env: process.env, consommateur: ${JSON.stringify(SYNCHRONISEUR)}, gestes: {
-  attente: { echeanceMs: 10000, pasMs: 20 },
-  etape: (nom) => { if (nom === arret) process.kill(process.pid, 'SIGKILL') },
-} })
-process.stdout.write(JSON.stringify(vu))
-`
-const SCRIPT_ENFANT = join(TMP, `synchro-enfant-${process.pid}.mjs`)
-writeFileSync(SCRIPT_ENFANT, ENFANT)
-jetables.push(SCRIPT_ENFANT)
-
-/** Un processus synchroniseur réel sur `principal`, tué après l'étape `arret` ; borné à 60 s. */
-const lancer = (principal, arret = '') => spawnSync(process.execPath, [SCRIPT_ENFANT, principal, arret], { env: ENV, encoding: 'utf8', timeout: 60_000 })
-
-/**
- * Les verrous de refs du `update-ref --stdin` détaché d'un synchroniseur mort, attendus ABSENTS avant qu'un
- * test pose un verrou tiers au même chemin : son abandon sur EOF supprime ces chemins (#2187 commentaire
- * 6029118597, rouge CI 37557960806). Borné à 10 s.
- */
-async function attendreAbandonDuMort(principal) {
-  const verrous = [join(principal, '.git', 'HEAD.lock'), join(principal, '.git', 'refs', 'heads', 'main.lock')]
-  const tenus = await sousEcheanceAsync({ attente: { echeanceMs: 10_000, pasMs: 20 }, essai: () => verrous.filter(existsSync), abouti: (vus) => !vus.length })
-  assert.deepEqual(tenus, [], 'verrous de refs du mort toujours tenus')
-}
-
 /** `lancer`, sans bloquer : plusieurs processus réels tournent ensemble. REND `{ status, stdout }`. */
 function lancerEnParallele(principal) {
   const enfant = spawn(process.execPath, [SCRIPT_ENFANT, principal, ''], { env: ENV, stdio: ['ignore', 'pipe', 'inherit'], timeout: 60_000 })
   let stdout = ''
   enfant.stdout.on('data', (d) => { stdout += d })
   return new Promise((fini) => enfant.on('close', (status) => fini({ status, stdout })))
-}
-
-/**
- * Une boucle de `git status` RÉELLE sur `racine`, dans un processus à part : sans `--no-optional-locks`,
- * chaque passage prend `index.lock` (`git help status`, « BACKGROUND REFRESH »). REND, une fois la boucle
- * lancée, `arreter()` qui l'arrête et rend le nombre de passages ; bornée à 120 s.
- */
-async function boucleGitStatus(racine) {
-  const arret = join(racine, '.git', 'arret-boucle')
-  const boucle = spawn(process.execPath, ['--input-type=module', '-e', `
-    import { existsSync } from 'node:fs'
-    import { lancerGit } from ${JSON.stringify(pathToFileURL(join(import.meta.dirname, '..', 'test', 'gitDeBanc.mjs')).href)}
-    const fin = Date.now() + 120000
-    let n = 0
-    process.stdout.write('pret ')
-    while (!existsSync(${JSON.stringify(arret)}) && Date.now() < fin) {
-      try {
-        lancerGit(['-C', ${JSON.stringify(racine)}, 'status', '--porcelain'], { env: process.env })
-      } catch {
-        /* un passage en échec compte aussi : la boucle ne mesure que la concurrence sur index.lock */
-      }
-      n += 1
-    }
-    process.stdout.write(String(n))
-  `], { env: ENV, stdio: ['ignore', 'pipe', 'inherit'] })
-  let lus = ''
-  boucle.stdout.on('data', (d) => { lus += d })
-  const fini = new Promise((ok) => boucle.on('close', ok))
-  const limite = Date.now() + 30_000
-  while (!lus.startsWith('pret ') && boucle.exitCode === null && Date.now() < limite) await new Promise((ok) => setTimeout(ok, 10))
-  const arreter = async () => {
-    writeFileSync(arret, '')
-    const borne = setTimeout(() => boucle.kill(), 30_000)
-    await fini
-    clearTimeout(borne)
-    rmSync(arret, { force: true })
-    return Number(lus.slice('pret '.length))
-  }
-  if (!lus.startsWith('pret ')) {
-    await arreter()
-    assert.fail(`la boucle git status n'a pas démarré (sortie ${boucle.exitCode})`)
-  }
-  return arreter
 }
 
 describe('resoudreBaseVide (règle « base vide + sous-suite », PURE)', () => {
@@ -1004,422 +834,6 @@ describe('synchroniserPrincipal — matrice', () => {
     assert.equal(head(m.principal), U)
     assert.equal(head(wt), m.B)
     assert.equal(brancheDe(depot(wt)), 'chantier/x')
-  })
-})
-
-describe('14 mort réelle à chaque étape 4 à 10, puis reprise par un processus NEUF', () => {
-  for (const arret of ETAPES) {
-    test(`mort après « ${arret} »`, async () => {
-      const m = monde({ 'm.md': 'titre\n', 'f.md': 'a\nb\nc\n', 'n.md': 'n\n' })
-      const U = committer(m.amont, { 'm.md': 'titre\namont\n', 'f.md': 'A\nb\nc\n', 'n.md': 'n2\n', 'neuf.md': 'neuf\n' })
-      ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-      indexer(m.principal, 'f.md', 'a\nb\nC\n')
-      ecrireTravail(m.principal, 'f.md', 'a\nb\nC\nw\n')
-      const mort = lancer(m.principal, arret)
-      assert.notEqual(mort.status, 0, `le processus devait mourir : ${mort.stdout} ${mort.stderr}`)
-      assert.equal(mort.stdout, '')
-      const reprise = lancer(m.principal)
-      assert.equal(reprise.status, 0, reprise.stderr)
-      const vu = JSON.parse(reprise.stdout)
-      assert.equal(await consommationFinie(m.principal, [neMesure(vu.consommateurs?.pid)]), null, 'la plage due finit consommée')
-      assert.equal(vu.etat, ETAPES.indexOf(arret) < ETAPES.indexOf('liberation') ? 'avance' : 'a-jour', reprise.stdout)
-      assert.equal(head(m.principal), U)
-      assert.equal(shaDe(depot(m.principal), 'ORIG_HEAD'), m.B)
-      assert.equal(travail(m.principal, 'm.md'), 'titre\namont\nlocal\n')
-      assert.equal(indexe(m.principal, 'm.md'), 'titre\namont\n')
-      assert.equal(indexe(m.principal, 'f.md'), 'A\nb\nC\n')
-      assert.equal(travail(m.principal, 'f.md'), 'A\nb\nC\nw\n')
-      assert.equal(travail(m.principal, 'n.md'), 'n2\n')
-      assert.equal(travail(m.principal, 'neuf.md'), 'neuf\n')
-      assert.deepEqual(stage(m.principal), ['f.md'])
-      assert.deepEqual(traces(m.principal), { verrouIndex: false, synchro: false })
-    })
-  }
-
-  test('main.lock périmé sans jeton → reprise-impossible, verrou nommé et conservé', async () => {
-    const m = monde({ 'm.md': 'titre\n' })
-    committer(m.amont, { 'm.md': 'titre\namont\n' })
-    ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-    assert.notEqual(lancer(m.principal, 'travail').status, 0)
-    await attendreAbandonDuMort(m.principal)
-    const perime = join(m.principal, '.git', 'refs', 'heads', 'main.lock')
-    writeFileSync(perime, `${m.B}\n`)
-    const vu = await sync(m.principal, { attente: { echeanceMs: 300, pasMs: 20 } })
-    assert.equal(vu.etat, 'reprise-impossible')
-    const verrouIndex = join(m.principal, '.git', 'index.lock')
-    assert.deepEqual(vu.verrous, [perime, verrouIndex], 'index.lock du mort, repris, nommé')
-    assert.ok(existsSync(perime))
-    assert.ok(existsSync(verrouIndex))
-    assert.equal(head(m.principal), m.B)
-    assert.ok(existsSync(vu.journal))
-  })
-
-  test('reprise-impossible sur un index.lock créé par CETTE reprise : libéré, non nommé', async () => {
-    const m = monde({ 'm.md': 'titre\n' })
-    committer(m.amont, { 'm.md': 'titre\namont\n' })
-    ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-    assert.notEqual(lancer(m.principal, 'travail').status, 0)
-    await attendreAbandonDuMort(m.principal)
-    const verrouIndex = join(m.principal, '.git', 'index.lock')
-    rmSync(verrouIndex)
-    const perime = join(m.principal, '.git', 'refs', 'heads', 'main.lock')
-    writeFileSync(perime, `${m.B}\n`)
-    const vu = await sync(m.principal, { attente: { echeanceMs: 300, pasMs: 20 } })
-    assert.equal(vu.etat, 'reprise-impossible')
-    assert.deepEqual(vu.verrous, [perime])
-    assert.equal(existsSync(verrouIndex), false)
-    assert.ok(existsSync(vu.journal))
-  })
-
-  test('reprise dont la transaction de refs est refusée (HEAD.lock tiers) : interrompu, journal intact, puis avance', async () => {
-    const m = monde({ 'm.md': 'titre\n', 'n.md': 'n\n' })
-    const U = committer(m.amont, { 'm.md': 'titre\namont\n', 'n.md': 'n2\n' })
-    ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-    assert.notEqual(lancer(m.principal, 'travail').status, 0)
-    const dossier = join(m.principal, '.git', 'synchro', U)
-    const journalAvant = readFileSync(join(dossier, 'journal.json'), 'utf8')
-    const tiers = join(m.principal, '.git', 'HEAD.lock')
-    const vu = await sync(m.principal, { etape: (nom) => { if (nom === 'reprise') writeFileSync(tiers, `${m.B}\n`) } })
-    assert.equal(vu.etat, 'interrompu', JSON.stringify(vu))
-    assert.equal(vu.refus.etat, 'operation-en-cours')
-    assert.equal(vu.journal, join(dossier, 'journal.json'))
-    assert.equal(readFileSync(vu.journal, 'utf8'), journalAvant)
-    assert.deepEqual(vu.verrous, [join(m.principal, '.git', 'index.lock')])
-    assert.ok(existsSync(vu.verrous[0]))
-    assert.equal(head(m.principal), m.B)
-    assert.equal(travail(m.principal, 'm.md'), 'titre\namont\nlocal\n')
-    assert.equal(travail(m.principal, 'n.md'), 'n\n')
-    rmSync(tiers)
-    const repris = await sync(m.principal)
-    assert.equal(repris.etat, 'avance', JSON.stringify(repris))
-    assert.equal(head(m.principal), U)
-    assert.equal(travail(m.principal, 'm.md'), 'titre\namont\nlocal\n')
-    assert.equal(indexe(m.principal, 'n.md'), 'n2\n')
-    assert.deepEqual(stage(m.principal), [])
-    assert.deepEqual(traces(m.principal), { verrouIndex: false, synchro: false })
-  })
-
-  test('exception hors git après la prise d’index.lock : interrompu, journal et verrou nommés, puis la reprise conclut', async () => {
-    const m = monde({ 'm.md': 'titre\n', 'n.md': 'n\n' })
-    const U = committer(m.amont, { 'm.md': 'titre\namont\n', 'n.md': 'n2\n' })
-    ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-    const vu = await sync(m.principal, { etape: (nom) => { if (nom === 'arbre') throw new Error('feinte après read-tree') } })
-    assert.equal(vu.etat, 'interrompu')
-    assert.match(vu.raison, /feinte après read-tree/)
-    assert.ok(existsSync(vu.journal))
-    assert.deepEqual(vu.verrous, [join(m.principal, '.git', 'index.lock')])
-    assert.equal(head(m.principal), m.B)
-    assert.equal(existsSync(join(m.principal, '.git', 'HEAD.lock')), false)
-    const repris = await sync(m.principal)
-    assert.equal(repris.etat, 'avance', JSON.stringify(repris))
-    assert.equal(head(m.principal), U)
-    assert.equal(travail(m.principal, 'm.md'), 'titre\namont\nlocal\n')
-    assert.equal(travail(m.principal, 'n.md'), 'n2\n')
-    assert.deepEqual(traces(m.principal), { verrouIndex: false, synchro: false })
-  })
-})
-
-/** Le hook `post-merge` de fixture de `racine` : `corps` sous `#!/bin/sh`, posé par `core.hooksPath`. */
-function hookDeFixture(racine, corps) {
-  mkdirSync(join(racine, 'hooks-fixture'), { recursive: true })
-  writeFileSync(join(racine, 'hooks-fixture', 'post-merge'), `#!/bin/sh\n${corps}`)
-  chmodSync(join(racine, 'hooks-fixture', 'post-merge'), 0o755)
-  exiger(reglerDepot(depot(racine), 'core.hooksPath', 'hooks-fixture'), 'hooksPath')
-}
-
-/** Le post-merge de fixture de `racine` qui DEMANDE la reconstruction par la couture du hook réel
- *  (`demanderLaReconstruction`, sa ligne `ligneDeDemande` sur stdout) et rend 0 ; le détaché demandé sert les
- *  demandes (`servirLesDemandes`) par une passe qui rend `codePasse`. */
-function hookReconstruisant(racine, codePasse) {
-  const dossier = join(racine, 'hooks-fixture')
-  const url = (rel) => JSON.stringify(pathToFileURL(join(import.meta.dirname, '..', rel)).href)
-  mkdirSync(dossier)
-  const serveur = join(dossier, 'serveur.mjs')
-  writeFileSync(serveur, `import { servirLesDemandes } from ${url('git-hooks/reconstruction.mjs')}\nservirLesDemandes({ racine: process.cwd(), passe: () => ${codePasse} })\n`)
-  const demande = join(dossier, 'demande.mjs')
-  writeFileSync(demande, [
-    `import { demanderLaReconstruction, ligneDeDemande } from ${url('git-hooks/reconstruction.mjs')}`,
-    `process.stdout.write(ligneDeDemande(demanderLaReconstruction(process.cwd(), { script: ${JSON.stringify(serveur)} })))`,
-  ].join('\n'))
-  const posix = (chemin) => chemin.replaceAll(sep, '/')
-  hookDeFixture(racine, `"${posix(process.execPath)}" "${posix(demande)}"\n`)
-}
-
-/** Un vrai post-merge demande la passe en fond ; le banc ne remplace que le registre des générateurs. */
-function bancSourceModifiee(mode) {
-  const url = (rel) => JSON.stringify(pathToFileURL(join(import.meta.dirname, '..', rel)).href)
-  const cible = ['docs', 'a.md'].join('/')
-  const cheminDuBuild = 'scripts/docs/build-all.mjs'
-  const cheminDeDemande = 'demande.mjs'
-  const registre = JSON.stringify([{ runner: 'node', script: 'g/reconstruire.mjs', targets: [cible] }])
-  const generateur = String.raw`import { appendFileSync, readFileSync } from 'node:fs'
-export function* produire() {
-  const source = readFileSync('source.txt', 'utf8')
-  const mode = readFileSync('mode.txt', 'utf8')
-  if (mode === 'toujours' || (mode === 'une fois' && source === 'initiale\n')) {
-    appendFileSync('source.txt', 'changement\n')
-  }
-  yield { out: source, path: ${JSON.stringify(cible)}, staleMsg: 'périmé', rerunMsg: 'relancer' }
-}
-`
-  const build = `import { executer } from ${url('docs/build-all.mjs')}
-process.exitCode = await executer({ cwd: process.cwd(), generateurs: ${registre}, verificateurs: [] })
-`
-  const demande = `import { reconstruireApresGit } from ${url('git-hooks/docs-rebuild.mjs')}
-import { ligneDeDemande } from ${url('git-hooks/reconstruction.mjs')}
-const { code, seq } = reconstruireApresGit({ cwd: process.cwd(), hook: 'post-merge', avant: '0', generateurs: ${registre} })
-if (seq !== null) process.stdout.write(ligneDeDemande(seq))
-process.exitCode = code
-`
-  const { principal, amont, B } = monde({
-    '.gitignore': '/docs/\n',
-    'version.txt': 'avant\n',
-    'source.txt': 'initiale\n',
-    'mode.txt': mode,
-    'g/reconstruire.mjs': generateur,
-    [cheminDuBuild]: build,
-    [cheminDeDemande]: demande,
-  })
-  const U = committer(amont, { 'version.txt': 'après\n' })
-  hookDeFixture(principal, `"${process.execPath.replaceAll(sep, '/')}" ${cheminDeDemande}\n`)
-  mkdirSync(join(principal, 'docs'))
-  symlinkSync(import.meta.dirname, join(principal, 'scripts/ops'), 'junction')
-  appendFileSync(join(principal, '.git', 'info', 'exclude'), '/scripts/ops\n')
-  const cli = (...args) => spawnSync(process.execPath, [SYNCHRONISEUR, ...args], { cwd: principal, env: ENV, encoding: 'utf8', timeout: 30_000 })
-  const passer = async ({ solde = true } = {}) => {
-    const passage = cli('--json')
-    assert.equal(passage.status, 0, `${passage.stdout}\n${passage.stderr}`)
-    const vu = JSON.parse(passage.stdout)
-    assert.equal(vu.consommateurs.etat, 'en-cours', passage.stdout)
-    const du = await consommationFinie(principal, [neMesure(vu.consommateurs.pid)], { solde })
-    return { vu, du }
-  }
-  const etatDeLaReconstruction = () => JSON.parse(readFileSync(cheminsDeLaReconstruction(principal).etat, 'utf8'))
-  return { principal, B, U, cible, cli, passer, etatDeLaReconstruction }
-}
-
-/** Les détachés de reconstruction de `racine` (leurs journaux `<pid>.log`, chacun NÉ à sa première vue, `neMesure`)
- *  attendus jusqu'à leur fin, bornée : REND ceux encore vivants à l'échéance. */
-async function reconstructionsFinies(racine) {
-  const { logs } = cheminsDeLaReconstruction(racine)
-  /** @type {Map<number, ReturnType<typeof neMesure>>} */
-  const nes = new Map()
-  const vit = (/** @type {number} */ pid) => {
-    if (!nes.has(pid)) nes.set(pid, neMesure(pid))
-    return vitEncore(nes.get(pid) ?? null)
-  }
-  const vivants = () => (existsSync(logs) ? readdirSync(logs) : []).map((f) => Number.parseInt(f, 10)).filter((pid) => pid !== process.pid && vit(pid))
-  await sousEcheanceAsync({ attente: { echeanceMs: 60_000, pasMs: 50 }, essai: vivants, abouti: (v) => v.length === 0 })
-  return vivants()
-}
-
-/** `scripts/` de CET arbre posé dans le principal `racine` (jonction, exclue de git) : le consommateur
- *  qu'y lance la CLI est `<principal>/scripts/ops/synchroniser.mjs`. */
-function scriptsDansLePrincipal(racine) {
-  symlinkSync(resolve(import.meta.dirname, '..'), join(racine, 'scripts'), 'junction')
-  appendFileSync(join(racine, '.git', 'info', 'exclude'), '/scripts\n')
-}
-
-function barriereDuConsommateur(principal) {
-  const marque = join(principal, '.git', 'consommateur-pret')
-  const liberation = join(principal, '.git', 'consommateur-libre')
-  const barriere = join(principal, '.git', 'post-merge-barriere.mjs')
-  writeFileSync(barriere, `
-import { existsSync, writeFileSync } from 'node:fs'
-import { sousEcheanceAsync } from ${JSON.stringify(pathToFileURL(join(import.meta.dirname, '..', 'test', 'verrou.mjs')).href)}
-writeFileSync(${JSON.stringify(marque)}, '')
-const libere = await sousEcheanceAsync({ attente: { echeanceMs: 60000, pasMs: 20 }, essai: () => existsSync(${JSON.stringify(liberation)}), abouti: (vu) => vu })
-process.exitCode = libere ? 0 : 1
-`)
-  hookDeFixture(principal, `'${process.execPath.replaceAll('\\', '/')}' '${barriere.replaceAll('\\', '/')}'\necho "post-merge $1" >&2\n`)
-  return { marque, liberation }
-}
-
-describe('#2493 T1 : le post-merge court en fond, la synchronisation rend la main', () => {
-  test('la CLI réelle rend `avance` AVANT la fin du post-merge, le consommateur nommé le joue puis solde la plage ; une 2ᵉ avance pendant lui est rejouée de B', async () => {
-    const m = monde({ 'a.md': 'a\n' })
-    const U = committer(m.amont, { 'a.md': 'b\n' })
-    const { marque, liberation } = barriereDuConsommateur(m.principal)
-    scriptsDansLePrincipal(m.principal)
-    let P
-    let consommateur = null
-    try {
-      const cli = spawnSync(process.execPath, [join(m.principal, 'scripts', 'ops', 'synchroniser.mjs'), '--json'], { cwd: m.principal, env: ENV, encoding: 'utf8', timeout: 10_000 })
-      assert.equal(cli.status, 0, `${cli.error?.message ?? ''} ${cli.stderr}`)
-      const vu = JSON.parse(cli.stdout)
-      P = vu.consommateurs.pid
-      consommateur = neMesure(P)
-      const L = vu.consommateurs.log
-      assert.deepEqual([vu.etat, vu.de, vu.vers, vu.consommateurs.etat], ['avance', m.B, U, 'en-cours'])
-      assert.equal(L, logDe(m.principal, P))
-      const [B9, U9] = [m.B.slice(0, 9), U.slice(0, 9)]
-      assert.ok(vu.texte.startsWith(`[synchroniser] principal avancé de ${B9} à ${U9} ; post-merge ${B9}..${U9} en fond : PID ${P} depuis `), vu.texte)
-      assert.ok(vu.texte.endsWith(`issue : ${L}`), vu.texte)
-      assert.equal(head(m.principal), U)
-      for (const trace of ['synchro', 'index.lock', 'synchro.verrou']) assert.equal(existsSync(join(m.principal, '.git', trace)), false, trace)
-      const tenant = await sousEcheanceAsync({
-        attente: { echeanceMs: 10_000, pasMs: 20 }, abouti: (t) => t?.pid === P,
-        essai: () => { try { return existsSync(marque) ? JSON.parse(readFileSync(verrouDuConsommateur(join(m.principal, '.git')), 'utf8')) : null } catch { return null } },
-      })
-      assert.equal(tenant?.pid, P, 'le consommateur tient son verrou')
-      assert.equal(Number.isFinite(tenant.creation), true, 'le consommateur écrit sa naissance à son verrou')
-      assert.equal(estPidVivantDepuis(P, naissanceDuTenant(tenant), IDENTITE_MESUREE), true)
-      const U2 = committer(m.amont, { 'a.md': 'c\n' })
-      const seconde = await synchroniserPrincipal({ depuis: m.principal, env: ENV, consommateur: SYNCHRONISEUR, gestes: { attente: ATTENTE } })
-      assert.deepEqual([seconde.etat, seconde.de, seconde.vers, seconde.consommateurs.pid, seconde.consommateurs.de], ['avance', U, U2, P, m.B])
-      assert.equal(estPidVivantDepuis(P, naissanceDuTenant(tenant), IDENTITE_MESUREE), true)
-      assert.equal(existsSync(liberation), false)
-      writeFileSync(liberation, '')
-      assert.equal(await consommationFinie(m.principal, [consommateur]), null)
-      const lignes = readFileSync(logDe(m.principal, P), 'utf8')
-      assert.deepEqual(lignes.match(/post-merge ORIG_HEAD=\w+ HEAD=\w+ — début/g), [
-        `post-merge ORIG_HEAD=${B9} HEAD=${U9} — début`, `post-merge ORIG_HEAD=${B9} HEAD=${U2.slice(0, 9)} — début`,
-      ])
-      assert.match(lignes, /post-merge 0/)
-      assert.match(lignes, /— fin, code 0 \(\d+\.\d s\)/)
-      assert.equal(shaDe(depot(m.principal), 'ORIG_HEAD'), m.B)
-    } finally {
-      writeFileSync(liberation, '')
-      await consommationFinie(m.principal, [consommateur])
-    }
-  })
-
-  test('mort réelle après « commit » : la mesure dit `interrompu` et ses verrous orphelins ; le passage suivant les NOMME, reprend PUIS avance jusqu’à U2, et lance UN consommateur après son dernier commit', async () => {
-    const m = monde({ 'a.md': 'a\n' })
-    const U = committer(m.amont, { 'a.md': 'b\n' })
-    const tue = lancer(m.principal, 'commit')
-    assert.notEqual(tue.status, 0)
-    const mort = tue.pid
-    const mesure = mesurerPrincipal({ depuis: m.principal, visee: U, env: ENV })
-    assert.deepEqual([mesure.etat, mesure.mesure, mesure.etape, mesure.de, mesure.vers, mesure.head, mesure.consommateurs?.etat], ['interrompu', true, 'avance', m.B, U, U, 'du'])
-    const orphelins = (etat) => etat.orphelins.map((o) => [basename(o.verrou), o.pid, o.preuve])
-    assert.deepEqual(orphelins(mesure), [['index.lock', mort, 'jeton du journal'], ['synchro.verrou', mort, 'PID mort'], ['outillage.verrou', mort, 'PID mort']])
-    assert.match(ligneDeLEtat(mesure), new RegExp(`^interrompu : avance \\w{9}\\.\\.\\w{9} entamée \\(étape avance\\), HEAD \\w{9} — reprise due \\(journal .+journal\\.json\\) ; verrous orphelins à reprendre : index\\.lock \\(PID ${mort} mort depuis \\S+, jeton du journal\\), synchro\\.verrou \\(PID ${mort} mort depuis \\S+, PID mort\\), outillage\\.verrou \\(PID ${mort} mort depuis \\S+, PID mort\\)`))
-    const ecrit = readFileSync(mesure.journal, 'utf8')
-    assert.equal(Number.isFinite(JSON.parse(ecrit).creation), true, 'le synchroniseur écrit sa naissance au journal')
-    const synchro = join(m.principal, '.git', 'synchro.verrou')
-    const tenantEcrit = readFileSync(synchro, 'utf8')
-    /** Les verrous du PID courant, né à `creation` au journal et à `synchro.verrou`, que la mesure sous `identite` dit orphelins. */
-    const orphelinsNes = (creation, identite) => {
-      writeFileSync(mesure.journal, JSON.stringify({ ...JSON.parse(ecrit), pid: process.pid, creation }))
-      writeFileSync(synchro, JSON.stringify({ ...JSON.parse(tenantEcrit), pid: process.pid, creation }))
-      return (mesurerPrincipal({ depuis: m.principal, visee: U, env: ENV, ...(identite ? { identite } : {}) }).orphelins ?? [])
-        .map((o) => [basename(o.verrou), o.pid, o.preuve]).filter(([, pid]) => pid === process.pid).map(([verrou, , preuve]) => [verrou, preuve])
-    }
-    const reutilise = [['index.lock', 'jeton du journal'], ['synchro.verrou', 'PID mort']]
-    assert.deepEqual(orphelinsNes(performance.timeOrigin - 3_600_000), reutilise, 'PID vivant né après la naissance du journal : réutilisé, donc mort')
-    assert.deepEqual(orphelinsNes(performance.timeOrigin), [], 'même naissance : vivant')
-    const feinte = { lireCreation: () => 1_000, toleranceMs: 0 }
-    assert.deepEqual(orphelinsNes(500, feinte), reutilise, 'l’identité INJECTÉE juge le journal et les verrous')
-    assert.deepEqual(orphelinsNes(1_000, feinte), [], 'l’identité injectée, même naissance : vivant')
-    writeFileSync(mesure.journal, ecrit)
-    writeFileSync(synchro, tenantEcrit)
-    const U2 = committer(m.amont, { 'a.md': 'c\n' })
-    const etapes = []
-    const vu = await sync(m.principal, { etape: (nom) => { etapes.push(nom) } })
-    assert.deepEqual([vu.etat, vu.de, vu.vers, vu.reprise], ['avance', m.B, U2, { de: m.B, vers: U }])
-    assert.deepEqual(orphelins(vu), [['synchro.verrou', mort, 'PID mort'], ['index.lock', mort, 'jeton du journal'], ['outillage.verrou', mort, 'PID mort']])
-    assert.match(ligneDeLEtat(vu), new RegExp(`^avancé de ${m.B.slice(0, 9)} à ${U2.slice(0, 9)} \\(reprise de ${m.B.slice(0, 9)}\\.\\.${U.slice(0, 9)}\\) ; verrous orphelins repris : synchro\\.verrou \\(PID ${mort} mort depuis \\S+, PID mort\\), index\\.lock \\(PID ${mort} mort depuis \\S+, jeton du journal\\), outillage\\.verrou \\(PID ${mort} mort depuis \\S+, PID mort\\) ; post-merge `), ligneDeLEtat(vu))
-    assert.deepEqual(etapes, ['commit', 'liberation', 'capture', 'transaction', 'travail', 'arbre', 'index', 'commit', 'liberation', 'consommateurs'])
-    assert.deepEqual(readdirSync(join(m.principal, '.git', 'synchro-consommateurs')).filter((f) => f.endsWith('.log')), [`${vu.consommateurs.pid}.log`])
-    assert.equal(head(m.principal), U2)
-    assert.equal(mesurerPrincipal({ depuis: m.principal, env: ENV }).etat, 'a-jour')
-  })
-
-  test('mort réelle après « commit », amont RÉÉCRIT : la reprise conclue puis le refus `divergent` portent UN consommateur, la plage soldée', async () => {
-    const m = monde({ 'a.md': 'a\n' })
-    const U = committer(m.amont, { 'a.md': 'b\n' })
-    assert.notEqual(lancer(m.principal, 'commit').status, 0)
-    exiger(poserRef(depot(m.amont), 'refs/heads/main', m.B), 'amont réécrit')
-    const V = committer(m.amont, { 'r.md': 'réécrit\n' })
-    const vu = await sync(m.principal)
-    assert.deepEqual([vu.etat, vu.de, vu.vers, vu.consommateurs?.etat, vu.consommateurs?.de, vu.consommateurs?.vers], ['divergent', U, V, 'en-cours', m.B, U])
-    assert.equal(head(m.principal), U)
-    assert.deepEqual(readdirSync(join(m.principal, '.git', 'synchro-consommateurs')).filter((f) => f.endsWith('.log')), [`${vu.consommateurs.pid}.log`])
-    assert.equal(duDe(m.principal), null)
-    assert.ok(ligneDeLEtat(vu).includes(` ; post-merge ${m.B.slice(0, 9)}..${U.slice(0, 9)} en fond : PID ${vu.consommateurs.pid} `), ligneDeLEtat(vu))
-    assert.ok(texteDeSession(vu).endsWith(' — reprise : `npm run ops:synchroniser`'), texteDeSession(vu))
-  })
-
-  test('mesure sans écriture : `en-retard` (compte), `occupe` sous un verrou vivant, `a-jour` ; aucune ref ni fichier posé', async () => {
-    const m = monde({ 'a.md': 'a\n' })
-    const U = committer(m.amont, { 'a.md': 'b\n' })
-    const U2 = committer(m.amont, { 'a.md': 'c\n' })
-    exiger(fetchOrigin(depot(m.principal)), 'fetch')
-    const retard = mesurerPrincipal({ depuis: m.principal, env: ENV })
-    assert.deepEqual(retard, { etat: 'en-retard', mesure: true, head: m.B, visee: U2, retard: 2 })
-    assert.equal(ligneDeLEtat(retard), `en retard : HEAD ${m.B.slice(0, 9)}, 2 commit(s) derrière ${U2.slice(0, 9)}, aucune avance entamée — synchronisation due`)
-    const cli = spawnSync(process.execPath, [SYNCHRONISEUR, '--mesurer', '--json'], { cwd: m.principal, env: ENV, encoding: 'utf8', timeout: 60_000 })
-    const lu = JSON.parse(cli.stdout)
-    assert.deepEqual([cli.status, lu.ligne, lu.texte], [1, ligneDeLEtat(retard), `[synchroniser] principal ${ligneDeLEtat(retard)}`])
-    assert.equal(mesurerPrincipal({ depuis: m.principal, visee: U, env: ENV }).retard, 1)
-    const date = new Date().toISOString()
-    writeFileSync(join(m.principal, '.git', 'synchro.verrou'), JSON.stringify({ pid: process.pid, commande: 'ops:synchroniser', date }))
-    const occupe = mesurerPrincipal({ depuis: m.principal, env: ENV })
-    assert.deepEqual([occupe.etat, occupe.tenant.pid, occupe.retard], ['occupe', process.pid, 2])
-    assert.equal(ligneDeLEtat(occupe), `occupé : verrou tenu par le PID ${process.pid} depuis ${date} (0 min, ops:synchroniser)`)
-    const mort = spawnSync(process.execPath, ['--version']).pid
-    writeFileSync(join(m.principal, '.git', 'synchro.verrou'), JSON.stringify({ pid: mort, commande: 'ops:synchroniser', date }))
-    const orpheline = mesurerPrincipal({ depuis: m.principal, env: ENV })
-    assert.equal(ligneDeLEtat(orpheline), `en retard : HEAD ${m.B.slice(0, 9)}, 2 commit(s) derrière ${U2.slice(0, 9)}, aucune avance entamée — synchronisation due ; verrous orphelins à reprendre : synchro.verrou (PID ${mort} mort depuis ${date}, PID mort)`)
-    rmSync(join(m.principal, '.git', 'synchro.verrou'))
-    assert.deepEqual(traces(m.principal), { verrouIndex: false, synchro: false })
-    assert.equal(head(m.principal), m.B)
-    assert.deepEqual(mesurerPrincipal({ depuis: m.principal, visee: m.B, env: ENV }), { etat: 'a-jour', mesure: true, sha: m.B, visee: m.B })
-  })
-
-  test('texteDeSession : muet pour `a-jour`/`avance` nus, la ligne sinon, la reprise hors avance', () => {
-    const [a, b] = ['a'.repeat(40), 'b'.repeat(40)]
-    assert.equal(texteDeSession({ etat: 'a-jour', sha: a }), '')
-    assert.equal(texteDeSession({ etat: 'avance', de: a, vers: b, configurationClientChangee: [] }), '')
-    assert.equal(texteDeSession({ etat: 'avance', de: a, vers: b, configurationClientChangee: ['.codex/hooks.json'] }),
-      '[synchroniser] principal avancé de aaaaaaaaa à bbbbbbbbb ; configuration client changée : .codex/hooks.json')
-    assert.equal(texteDeSession({ etat: 'divergent', de: a, vers: b }), '[synchroniser] principal refusé (divergent) : aaaaaaaaa..bbbbbbbbb — reprise : `npm run ops:synchroniser`')
-    assert.equal(texteDeSession({ etat: 'avance-non-prete', de: a, vers: b, code: null, hookIgnore: '/h/post-merge' }),
-      '[synchroniser] principal avancé de aaaaaaaaa à bbbbbbbbb, post-merge ignoré par git : /h/post-merge — reprise : `npm run ops:synchroniser`')
-    const echec = { etat: 'echec', code: 3, fin: 'F', de: a, vers: b, log: '/l/9.log' }
-    assert.equal(texteDeSession({ etat: 'avance-non-prete', de: a, vers: b, code: 3, log: '/l/9.log', consommateurs: echec }),
-      '[synchroniser] principal avancé de aaaaaaaaa à bbbbbbbbb, post-merge en échec (code 3, F) : /l/9.log — reprise : `npm run ops:synchroniser -- --consommer`')
-    const orphelins = [{ verrou: '/g/synchro.verrou', pid: 7, depuis: 'D', preuve: 'PID mort' }, { verrou: '/g/c.verrou', pid: 8, depuis: 'E', preuve: 'âge > borne' }]
-    assert.equal(texteDeSession({ etat: 'a-jour', sha: a, orphelins }),
-      '[synchroniser] principal à jour sur aaaaaaaaa ; verrous orphelins repris : synchro.verrou (PID 7 mort depuis D, PID mort), c.verrou (PID 8 depuis E, âge > borne)')
-  })
-})
-
-describe('incertains', () => {
-  test('PID recyclé : estVivant toujours vrai → occupe à échéance, jamais de reprise', async () => {
-    const m = monde({ 'm.md': 'titre\n' })
-    committer(m.amont, { 'm.md': 'titre\namont\n' })
-    ecrireTravail(m.principal, 'm.md', 'titre\namont\nlocal\n')
-    const mort = lancer(m.principal, 'travail')
-    assert.notEqual(mort.status, 0)
-    const tenant = JSON.parse(readFileSync(join(m.principal, '.git', 'synchro.verrou'), 'utf8'))
-    const vu = await sync(m.principal, { estVivant: () => true, attente: { echeanceMs: 300, pasMs: 20 } })
-    assert.equal(vu.etat, 'occupe')
-    assert.equal(vu.tenant.pid, tenant.pid)
-    assert.equal(head(m.principal), m.B)
-    assert.ok(existsSync(join(m.principal, '.git', 'index.lock')))
-    assert.ok(existsSync(join(m.principal, '.git', 'synchro')))
-  })
-
-  test('rename de .git/index contre une boucle git status concurrente : 1000 renommages', async (t) => {
-    const m = monde({ 'a.md': 'a\n' })
-    const arreter = await boucleGitStatus(m.principal)
-    const refus = []
-    let passages
-    try {
-      const source = join(m.principal, '.git', 'index')
-      for (let i = 0; i < 1000; i += 1) {
-        const candidat = join(m.principal, '.git', 'index.candidat')
-        copyFileSync(source, candidat)
-        refus.push(...renommerResilient(candidat, source))
-      }
-    } finally {
-      passages = await arreter()
-    }
-    t.diagnostic(`renommages refusés puis rejoués : ${refus.length} (${[...new Set(refus)].join(', ') || 'aucun'}) ; git status concurrents : ${passages}`)
-    assert.ok(passages > 0)
-    assert.equal(stage(m.principal).length, 0)
   })
 })
 

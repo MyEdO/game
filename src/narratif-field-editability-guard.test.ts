@@ -6,7 +6,7 @@ import { cheminsCreditesJoues } from '../scripts/guards/lib/editabiliteDesChamps
 /**
  * GARDE #841, racine NARRATIF (#4234) : tout champ du document `NarratifBlock` s'écrit par le verbe
  * `editer` de la session d'édition, ou par l'aller-retour qui le joue (`ecrituresDuNarratif`). La garde et sa règle :
- * `scripts/guards/lib/editabiliteDesChamps.mjs` ; ses preuves virtuelles : `src/scene-field-editability-guard.test.ts`.
+ * `scripts/guards/lib/editabiliteDesChamps.mjs` ; ses preuves virtuelles : `src/scene-field-credit-guard.test.ts`.
  */
 describe('#4234 — chaque champ du narratif a un chemin d’écriture ATTEIGNABLE PAR L’AUTEUR', () => {
   // 360 = mesure du 2026-11-15 (#4234 : un champ requis à un seul littéral qui ne discrimine aucune union sort par son

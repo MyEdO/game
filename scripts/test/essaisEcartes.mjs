@@ -22,6 +22,7 @@ const EDITEUR = [...FORMULAIRE, 'src/hote/editeur', 'src/noyau/monde/scene.ts', 
 export const SUJETS = Object.freeze({
   'src/compendium-field-editability-guard.test.ts': [...FORMULAIRE, 'src/hote/compendium', 'src/compendiumJoue'],
   'src/scene-field-editability-guard.test.ts': [...EDITEUR, 'src/scene-field'],
+  'src/scene-field-credit-guard.test.ts': [...EDITEUR, 'src/scene-field'],
   'src/carte-field-editability-guard.test.ts': [...EDITEUR, 'src/carte-field'],
   'src/narratif-field-editability-guard.test.ts': [...EDITEUR, 'src/narratif-field'],
   'src/eslint-ordre-total-et-purete.test.ts': ['scripts/guards/', 'oxlint', 'src/eslint-ordre'],
