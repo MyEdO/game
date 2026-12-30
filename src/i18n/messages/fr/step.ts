@@ -321,6 +321,7 @@ export const step = {
   'step.course.noyade': '{nom} garde la tête hors du sable',
   'step.course.percevoir': '{nom} surveille la route',
   'step.course.renes': 'Qui mène l’attelage ?',
+  'step.course.allure': 'À quelle allure mener {vehicule} ?',
   'step.course.devantLObstacle': '{nom} devant l’Obstacle : {obstacle}',
   'step.course.negocier': '{nom} négocie l’Obstacle : {obstacle}',
   'step.course.casse': 'Les marchandises cassées',

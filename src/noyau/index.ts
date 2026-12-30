@@ -1057,7 +1057,7 @@ export { RYTHME_DES_ACTIVITES } from './interlude/budget';
 export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { seDonneDOffice } from './verdictsDInterlude/cibles';
-export { batailleEnVue } from './batailleEnVue';
+export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
 export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';

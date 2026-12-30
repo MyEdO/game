@@ -207,6 +207,8 @@ export type Cloture =
   /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
    *  EDOC 07 l.334 */
   | { verbe: 'eprouverLaConduite'; coqueId: string }
+  /** Le véhicule du trajet a subi en route un Problème, ses dés tombés (`problemeDeVehicule.ts`). EDOC 07 l.266-280 */
+  | { verbe: 'finirAPied' }
   /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.670-674 ;
    *  MDG 12 l.331-350 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }

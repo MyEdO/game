@@ -641,7 +641,7 @@
     "type": "stakes",
     "label": "Réparation du gréement",
     "cascade": "voyage",
-    "template": "Réussi : malus de Navigation levés ({malusDeDerive} dérive, {malusHorsDeControle} hors de contrôle).",
+    "template": "Réussi : malus de Navigation levé ({malusDeDerive} en dérive, ou {malusHorsDeControle} hors de contrôle).",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -4804,9 +4804,9 @@
     }
   },
   {
-    "id": "interlude-rangee-test",
+    "id": "rangee-test",
     "type": "stakes",
-    "label": "Test d'un événement de la période",
+    "label": "Test d'un événement tiré",
     "cascade": "combat",
     "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
     "form": "descripteur",
