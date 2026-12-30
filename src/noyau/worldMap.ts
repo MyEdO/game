@@ -14,7 +14,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
-import type { CampaignVessel, EtatDeJeu } from './etat';
+import type { CampaignVessel, EtatDeJeu, EtatObserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -237,6 +237,9 @@ export type MapRoute = MapRouteTrace & Acces;
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
+
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
+export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
 
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
@@ -531,13 +534,18 @@ export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'd
   return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
 }
 
-/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet), entière ou à la portion
+ *  `part` de son tracé, de 0 à son bout `a` à 1 à son bout `b` ; `horsPiste` : prise à travers champs. MyEdO/game#5490 ;
+ *  MyEdO/game#5701 */
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string; part?: PartDeRoute; horsPiste?: true };
+
+/** Une portion de route, de sa plus petite borne à sa plus grande ; un point, les deux égales. */
+export type PartDeRoute = readonly [number, number];
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
@@ -573,7 +581,7 @@ export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...n
 
 /** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
  *  l.566 */
-export const savoirsDuLieu = (s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
+export const savoirsDuLieu = (s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
   savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s, compagnie))));
 
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
@@ -675,7 +683,7 @@ export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMa
 /** Le profil de voyage où se tient la compagnie `compagnie` : en route, ou à un lieu à explorer (`MapPlace.site`) ; aucun
  *  ailleurs. Lustria 83 l.66 ; LSS 36 l.9 */
 export function profilDeVoyageIci(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): EntreeDuDataset<'profilsDeVoyage'> | undefined {
   const ou = ouSeTient(s, compagnie);
   if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return undefined;
@@ -818,7 +826,7 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+export function placeServiceMerchantId(ref: { lieu: IdDeLieu; etablissement: ServiceResolu['id'] }): string {
   return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
@@ -902,7 +910,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {

@@ -26,7 +26,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { rollMiscast } from '../../engine/miscast';
 import { reecrireFlow } from '../../engine/flowCore';
-import { consequenceDeLaRangee } from '../verdictsDInterlude/tirage';
+import { consequenceDeLaRangee } from '../rangeesDeTable';
 
 /** id de table → rubriques (clés de catégorie) qui l'exposent au joueur. */
 function rubriquesParTable(): Map<string, string[]> {

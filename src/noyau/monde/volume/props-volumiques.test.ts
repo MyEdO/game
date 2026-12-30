@@ -273,16 +273,19 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chien', 'chat', 'rat', 'cochon', 'mouton', 'ours',
       // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
+      // #5217 — les remparts et les toits crevés de Malepierre.
+      'creneaux-ebreches', 'treuil-a-cordages', 'garde-corps-de-corde',
       // #7264 — les tapis qui tiennent dans une case.
       'natte-de-jonc', 'peau-d-ours',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'tapis-d-arabie', 'tapis-aux-etoiles', 'chemin-de-couloir', 'tapis-raye', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
-      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
+      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee', 'pan-de-toit-effondre'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'hutte-de-peaux', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    'pan-de-tour-d-horloge': { ns: [5, 1], eo: [1, 5] },
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
@@ -370,6 +373,44 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'panneau-sculpte', 'volets-du-graal', 'gobelet-terni', 'cierge-eteint', 'colonne-de-balcon', 'tableau-des-varietes', 'masque-dore',
       'tete-de-loup-de-pierre', 'depouille-de-loup-blanc', 'marteaux-du-loup-blanc',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // #7949 — l'apothicairerie de Cordelia, à Ubersreik.
+    ...tableTotale([
+      'mur-de-tiroirs-d-apothicaire', 'couronne-de-simples', 'bouquets-au-clou', 'racines-pendues', 'perche-aux-simples', 'rideau-d-arriere-boutique', 'enseigne-au-mortier', 'jardiniere-de-simples', 'dames-jeannes', 'table-a-remedes',
+    ], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['comptoir-d-apothicaire', 'guirlande-de-simples'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    // #7949 — la Guilde des Serruriers, à Ubersreik.
+    ...tableTotale(['mur-de-serrures', 'tableau-de-cles', 'enseigne-a-la-cle', 'porte-d-exercice', 'table-de-crochetage', 'etabli-de-serrurier', 'panneau-d-outils-de-serrurier'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    // #7949 — la Guilde des Charpentiers, à Ubersreik.
+    ...tableTotale(['chene-sculpte', 'banniere-des-charpentiers', 'chaire-du-maitre', 'armoire-de-maitrise', 'maquette-de-charpente', 'escalier-de-chef-d-oeuvre', 'etabli-de-charpentier'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['fronton-aux-charpentiers', 'lambris-aux-feuilles'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    // #7949 — les temples de Shallya et de Verena, à Ubersreik.
+    ...tableTotale(['fresque-de-shallya', 'statue-de-shallya', 'vasque-des-larmes', 'banniere-au-lys', 'colonne-de-shallya', 'chouette-de-verena', 'caisse-de-livres', 'caisses-de-parchemins', 'armoire-aux-livres-enchaines'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['autel-de-shallya', 'autel-de-verena', 'table-de-lecture'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['portail-de-shallya', 'portail-de-verena'], () => ({ ns: [4, 1], eo: [1, 4] })),
+    // #7949 — le temple nord de Sigmar et les casernes, à Ubersreik.
+    ...tableTotale(['sanctuaire-aux-des', 'sanctuaire-aux-armes', 'enseigne-du-guet', 'banniere-du-guet', 'bureau-du-capitaine'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['porche-au-marteau', 'autel-au-marteau', 'banniere-des-cerfs', 'couchette-au-cerf', 'front-de-cellule'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    // #7949 — la forteresse Harataken et le domaine Karstadt, à Ubersreik.
+    ...tableTotale(['siege-de-la-reine', 'livre-des-rancunes', 'vasque-de-braises', 'pateres-vides', 'banniere-des-harataki', 'gradins-des-reliques', 'pilastre-de-l-ancetre', 'chaise-de-banquet', 'fauteuil-de-hellin', 'grand-candelabre', 'portrait-de-famille', 'banniere-des-karstadt', 'coffre-fort-des-karstadt'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['table-de-la-reine', 'vantaux-des-ancetres'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['table-de-banquet'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    ...tableTotale(['table-sous-sa-nappe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['autel-de-khaine', 'haie-du-labyrinthe'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['bassin-aux-nenuphars'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['estrade-d-honneur'], () => ({ ns: [3, 2], eo: [2, 3] })),
+    // #7949 — les bas-fonds de Wandiene, à Ubersreik.
+    ...tableTotale(['rechaud-d-argile', 'seau-sous-la-fuite', 'mur-creve', 'ballots-de-hardes', 'natte-rapiecee', 'table-des-resistants', 'etabli-de-savetier', 'corde-de-souliers', 'baquets-de-ruelle', 'tas-d-ordures'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['abri-de-fortune', 'couchettes-de-paille', 'etai-traversant'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    // #7949 — l’Imprimerie Engbart, à Ubersreik.
+    ...tableTotale(['rames-de-papier', 'presse-a-imprimer', 'casse-de-typographe'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['feuilles-qui-sechent'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    // #7949 — Thulmannplatz et les écuries d’Hocheim, à Ubersreik.
+    ...tableTotale(['brouette-a-fumier', 'chaise-d-hocheim', 'ratelier-et-mangeoire'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['porte-selles', 'grabat'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['caisse-eventree', 'escabeau-de-rebut', 'fumier-de-ruelle', 'table-de-rebut', 'tonneau-creve'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    'bat-flanc': { ns: [1, 2], eo: [2, 1] },
+    'estrade-des-piloris': { ns: [3, 2], eo: [2, 3] },
+    'alcove-a-rideaux': { ns: [2, 2], eo: [2, 2] },
     ...tableTotale(['gradin-de-balcon', 'gradin-de-balcon-haut'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['cadre-de-scene'], () => ({ ns: [4, 1], eo: [1, 4] })),
     ...tableTotale(['flamme-d-ulric'], () => ({ ns: [2, 2], eo: [2, 2] })),

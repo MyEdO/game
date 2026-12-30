@@ -1,8 +1,12 @@
 /**
- * LES OFFRES DU CHAMP DE BATAILLE (MyEdO/game#7930) : ce que l'actif peut faire d'une porte ou d'une entité, posé dans le calque des pions, là où elle se tient.
+ * LES OFFRES DU CHAMP DE BATAILLE (MyEdO/game#7930) : ce que l'actif peut faire d'une porte, d'une paroi, d'un vide ou d'une entité, posé dans le calque des pions, là où il se tient.
  */
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { portesDuTour, type CombattantProjete } from '../../src/hote/projection';
+import { gestesDAreteDuTour, portesDuTour, type GesteDArete } from '../../src/hote/gestesDuChamp';
+import type { CombattantProjete } from '../../src/hote/projection';
+import { joue, type DessinsDeLHote } from '../kit/elements';
+import { esc, rond } from '../kit/kit';
+import { poserLeDessin } from '../kit/pose';
 import { hauteurDeLaFigurine } from './figures';
 import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau';
 
@@ -25,6 +29,30 @@ export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Par
   }
 }
 
+/** Le dessin d'un geste d'arête : la porte, ou le franchissement qu'il joue. */
+const dessinDuGeste = ({ verbe, args }: GesteDArete['geste']): string =>
+  verbe === 'actionnerLaPorte' ? 'outil-de-carte/porte' : args[1] === 'escalade' ? 'action/escalader' : args[1] === 'chute' ? 'action/sauter-en-bas' : 'ressource/mouvement';
+
+/** Offre au clic, dans le calque `calque` du plateau `sol`, chaque geste que le mobile du tour joue sur une arête de la grille
+ *  (`gestesDAreteDuTour`) : ses ronds sur la case d'en face, à la hauteur du mobile, chacun nommé en bulle. */
+export function offrirLesAretes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof gestesDAreteDuTour>[0], dessins: Pick<DessinsDeLHote, 'icone'>): void {
+  const parArete = new Map<string, GesteDArete[]>();
+  for (const g of gestesDAreteDuTour(etat)) {
+    const cle = `${g.vers.x},${g.vers.y}`;
+    parArete.set(cle, [...parArete.get(cle) ?? [], g]);
+  }
+  for (const gestes of parArete.values()) {
+    const [{ de, vers }] = gestes;
+    const el = document.createElement('div');
+    el.className = 'pastilles-entite gestes-d-arete';
+    poserLeDessin(el, gestes.map(({ libelle, geste, refus }) =>
+      rond(dessins.icone(dessinDuGeste(geste)), esc(libelle), refus === null ? joue({ type: geste.verbe, args: geste.args }) : '', 'petit', { ferme: refus !== null, bulle: esc(refus ?? libelle) })).join(''));
+    const [px, py] = sol.centre(de.x, de.y, 1, de.z ?? 0), [ax, ay] = sol.pied(de.x, de.y, 1), [bx, by] = sol.pied(vers.x, vers.y, 1);
+    Object.assign(el.style, { left: `${px + bx - ax}px`, top: `${py + by - ay}px` });
+    calque.append(el);
+  }
+}
+
 /** Ce dont les offres d'une entité du champ se posent au-dessus d'elle, dans le repère d'une figure : de la tête de sa figure et de sa jauge, ou de sa case
  *  quand elle n'a pas de pion. */
 const AU_DESSUS = { figure: 16, sansPion: 40 };
@@ -35,7 +63,7 @@ export function porterLesOffresDuChamp(main: HTMLElement, calque: HTMLElement, s
   for (const el of main.querySelectorAll<HTMLElement>('.pastilles-entite')) {
     const id = el.dataset.sur!, pion = pions.find((c) => c.id === id);
     const [x, y, z] = pion?.pos ?? (({ pos, z: etage }) => [pos.x, pos.y, etage ?? 0] as const)(scene!.entities.find((e) => e.id === id)!);
-    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM);
+    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM, pion?.avance);
     const haut = pion ? hauteurDeLaFigurine(pion) + AU_DESSUS.figure : AU_DESSUS.sansPion;
     Object.assign(el.style, { left: `${px}px`, top: `${py - haut * (pion?.vue ? ECHELLE_DES_FIGURINES : echelle)}px` });
     calque.append(el);

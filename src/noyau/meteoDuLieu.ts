@@ -5,7 +5,7 @@
  * environnemental d'une bataille de masse, sinon du jour de mer actif, sinon de la scène. Un intérieur n'en a
  * aucun. #2533 c.6071899887 ; EDOC 08 l.82 ; ADE II 08 l.317
  */
-import type { BattleState, Jeu } from './etat';
+import type { BattleState, Jeu, EtatObserve } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { abriTrouve } from '../engine/activities';
@@ -38,6 +38,7 @@ import { echelleDe } from '../geometry/grid';
 import type { IdDeCompagnie } from './designations';
 import { aleaQuiPese } from './aleaDeBataille';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
+import { voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Le temps (`weather.json › conditions`), celui dont le groupe subit les pénalités aux Tests (`subi` : le même, à son
  *  créneau, `tempsPenalise`, sinon à toute heure de l'Étape, et sans son abri, `abriTrouve`), et la visibilité
@@ -78,7 +79,7 @@ const cielDe = ({ meteosDuCiel, gameTime }: Pick<Jeu, 'gameTime'> & Partial<Pick
   meteosActives(meteosDuCiel?.filter((m) => m.compagnie === compagnie), gameTime);
 
 /** Ce que lit `meteoDuLieu`. */
-export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<Jeu, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<EtatObserve, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
 
 /** La météo du lieu où se tient la compagnie `compagnie`, celle du groupe par défaut, repliée axe par axe ; vide en
  *  intérieur. Une autre compagnie n'a que son ciel et le temps de son Étape au tour de campagne. MyEdO/game#7127 ; TOS 28 l.164 */
@@ -162,7 +163,9 @@ function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
  *  qui n'est tenu par personne ; composée, elle recouvre le temps du lieu jusqu'à son échéance. TOS 28 l.164 */
 export function crochetDuCiel(get: Get, set: Set): Required<Pick<OpsCtx, 'onMeteo'>> {
   const onMeteo: NonNullable<OpsCtx['onMeteo']> = (cible, o, minutes, ctx) => {
-    const { travelPlan, catalogue: cat, gameTime, meteosDuCiel, compagnieDuGroupe: compagnie } = get();
+    const { travelPlan, catalogue: cat, gameTime, meteosDuCiel, compagnieDuGroupe } = get();
+    const voyageurs = voyageursDuHeros(get(), cible.id);
+    const compagnie = voyageurs === 'groupe' ? compagnieDuGroupe : voyageurs.compagnie;
     const sea = travelPlan?.sea;
     const [axe, ...suivants] = (o.auChoix ?? []).filter((a) => (sea ? AXES_EN_MER : AXES_A_TERRE).includes(a));
     if (axe) {

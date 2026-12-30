@@ -26,6 +26,7 @@ import {
   lieuDuGroupe,
   objetQuiExpose,
   participantDeLInterlude,
+  precisionsDuParticipant,
   porteurParId,
   refusDeRecuperation,
   repasPayes,
@@ -281,8 +282,8 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     const avant = jeu.args[1] === 'activite' ? [] : ordres.get(id)?.compose ?? [];
     ordres.set(id, { compose: [...avant, jeu] });
   }
-  /** Le choix qui attend le membre `h` et s'ouvre à lui. */
-  const choixLibre = (h: HerosDInterlude) => h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie) && c.valeurs.some((v) => !v.refus));
+  /** Celui des choix `choix` d'un membre qui l'attend et s'ouvre à lui. */
+  const choixLibre = (choix: HerosDInterlude['composition']) => choix.find((c) => !c.valeurs.some((v) => v.choisie) && c.valeurs.some((v) => !v.refus));
   /** Essaie une fois chaque mission ouverte au membre `id` : ce que nul choix ouvert ne complète se ferme avant qu'il ne la choisisse, et la sienne lui reste. */
   function eprouver(id: string): void {
     if (impossibles.has(id)) return;
@@ -290,10 +291,10 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
     const cat = catalogueDu(etat());
     for (const m of composees(participantDeLInterlude(apercu!.partie.etat(), id)!)) {
       if (m.refus !== null || avant?.compose[0]?.args[2] === m.id || jouerEnApercu(m.jeu) !== null) continue;
-      const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
-      if (!h.pratiquer?.refus || choixLibre(h) || h.composition.some((c) => c.quantite)) continue;
-      const ferme = h.composition.find((c) => c.axe !== 'activite' && !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
-      fermees.set(m.id, refusDeMission(ferme ?? h.pratiquer.refus, cat)!);
+      const { pratiquer, choix } = precisionsDuParticipant(apercu!.partie.etat(), id);
+      if (!pratiquer?.refus || choixLibre(choix) || choix.some((c) => c.quantite)) continue;
+      const ferme = choix.find((c) => !c.valeurs.some((v) => v.choisie))?.valeurs.find((v) => v.refus)?.refus;
+      fermees.set(m.id, refusDeMission(ferme ?? pratiquer.refus, cat)!);
     }
     impossibles.set(id, fermees);
     for (const x of avant?.compose ?? []) jouerEnApercu(x);
@@ -301,9 +302,9 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
   /** Précise la mission du membre `id` par la première valeur ouverte de chaque choix qui l'attend ; `false` : elle ne se complète pas ainsi. */
   function completer(id: string): boolean {
     for (let n = 0; n < 8; n++) {
-      const h = participantDeLInterlude(apercu!.partie.etat(), id)!;
-      if (h.pratiquer?.refus === null) return true;
-      const libre = choixLibre(h);
+      const { pratiquer, choix } = precisionsDuParticipant(apercu!.partie.etat(), id);
+      if (pratiquer?.refus === null) return true;
+      const libre = choixLibre(choix);
       if (!libre) return false;
       composer(id, gesteDe(libre.valeurs.find((v) => !v.refus)!.geste));
     }

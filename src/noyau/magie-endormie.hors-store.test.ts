@@ -10,6 +10,7 @@ import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponWithAmmo } from '../engine/items/munitions';
 import { incomingDamageNullified } from '../engine/mitigation';
@@ -134,12 +135,14 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
   });
 
   it('objet insolite : son usage se refuse, sa raison dite si l’objet est identifié', () => {
+    const connue = instance('fiole-du-banc', 'o', [{ id: 'lunaire' }]);
+    const fiole = (identified: boolean) => (identified ? connue : objetInconnu(connue, cat));
     const user = (identified: boolean, heure: number) => {
-      const b = partie(heros([instance('fiole-du-banc', 'o', [{ id: 'lunaire' }], identified ? {} : { identified: false })]), heure);
+      const b = partie(heros([fiole(identified)]), heure);
       return ditParLeGeste(b, () => b.actions.utiliserLObjet('o')).refus;
     };
     expect(user(true, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: { category: 'qualities', id: 'lunaire' } });
-    expect(user(false, MIDI)).toEqual({ motif: 'magieEndormie', objet: 'fiole-du-banc', raison: null });
+    expect(user(false, MIDI)).toEqual({ motif: 'objetSansReaction', objet: 'Colifichet' });
     expect(user(true, MINUIT)).toBeNull();
   });
 
@@ -174,15 +177,17 @@ describe('où et quand la magie s’éveille', () => {
   });
 
   it('deux Particularités : l’objet dort tant que l’une le veut', () => {
-    const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'lunaire' }, { id: 'mot' }], { equipped: true, identified: false })]));
-    const heure = (gameTime: number, identified: boolean) => { b.setState({ gameTime, party: [{ ...porteur(b), items: [{ ...porte(b), identified: identified ? undefined : false }] }] }); return dort(b); };
+    const connue = instance('lame', 'o', [{ id: 'ardente' }, { id: 'lunaire' }, { id: 'mot' }], { equipped: true });
+    const b = partie(heros([connue]));
+    const heure = (gameTime: number, identified: boolean) => { b.setState({ gameTime, party: [{ ...porteur(b), items: [identified ? connue : objetInconnu(connue, cat)] }] }); return dort(b); };
     expect([heure(MIDI, false), heure(MINUIT, false), heure(MINUIT, true), heure(MIDI + JOUR, true)]).toEqual(['lunaire', 'mot', undefined, 'lunaire']);
   });
 
   it('le mot de commande : inconnu, puis connu ; un porteur muet ne le dit pas', () => {
-    const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'mot' }], { equipped: true, identified: false })]));
+    const connue = instance('lame', 'o', [{ id: 'ardente' }, { id: 'mot' }], { equipped: true });
+    const b = partie(heros([objetInconnu(connue, cat)]));
     expect(dort(b)).toBe('mot');
-    b.setState({ party: [{ ...porteur(b), items: [{ ...porte(b), identified: undefined }] }] });
+    b.setState({ party: [{ ...porteur(b), items: [connue] }] });
     expect(dort(b)).toBeUndefined();
     const muet = cat['traumas.json']!.find((x) => x.effetCrb?.atteinte === 'parole')!;
     b.setState({ party: [{ ...porteur(b), traumas: [{ traumaId: muet.id }] as never }] });

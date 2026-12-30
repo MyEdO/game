@@ -59,6 +59,7 @@ import { preparatifsEnScene } from '../../../src/hote/preparatifsEnScene';
 import { bilanDeLaSemaine, semaineQuiPasse, tempsDuTour } from '../../../src/hote/bilanDeLaSemaine';
 import { campEnScene } from '../../../src/hote/citeEnScene';
 import { REGARD_NEUF, comptoirEnScene } from '../../../src/hote/comptoirEnScene';
+import { marcheEnScene } from '../../../src/hote/marcheEnScene';
 import { troupesDe } from '../../kit/compagnieDeScene';
 import { enLettres } from '../../kit/enLettres';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
@@ -301,8 +302,8 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, duJet, vue, ic
   const auLieu = disposition === 'ecranDuLieu';
   if (seance.ouvert === 'carte' && monde && !seance.panneau && (!disposition || auLieu) && rendreLaCite(seance, s, monde)) return true;
   if ((auLieu && !v.conversation) || (seance.panneau && !s.dialogue)) return false;
-  if (!s.merchant) seance.regard = REGARD_NEUF;
-  const comptoir = disposition === 'marchand' ? comptoirEnScene(s, seance.regard) : null;
+  if (!s.merchant && !s.landMarket) seance.regard = REGARD_NEUF;
+  const comptoir = disposition === 'marchand' ? comptoirEnScene(s, seance.regard) : marcheEnScene(s, seance.regard);
   if (comptoir) {
     posee({ type: 'repos', refus: null });
     seance.grandeScene.enFond({ comptoir: { comptoir, sortie: t(v.commande ? 'ecran.comptoir.revenirAuCamp' : 'ecran.comptoir.sortir'), refus: seance.refus } });

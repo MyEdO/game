@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "brouette-a-fumier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "ombre",
+      "palette": "corne",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "d00417be9e30125c8fce0218ee6f7168ceda1047208b9eb9e613f59fb7d55bbb",
+    "octets": 103264
+  }
+}

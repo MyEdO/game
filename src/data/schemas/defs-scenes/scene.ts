@@ -28,6 +28,7 @@ import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
+import { evenementDeRoundSchema } from '../grammaire/evenementDeRound';
 import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
 import { amateurSchema, dir8Schema, enumNomme, equipeSchema, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
 import { charKeySchema } from '../grammaire/valeurs/profil';
@@ -39,7 +40,7 @@ import {
   majorationDAchatSchema,
   tauxDeRachatSchema,
 } from '../defs/commerce/merchants';
-import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
+import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
 import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
 import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
@@ -225,13 +226,14 @@ export const marchandDeSceneSchema = nommerChamps(z.strictObject({
   qualitesMinimales: qualitesMinimalesSchema.optional(),
   tarifs: tarifsSchema.optional(),
   exclus: exclusSchema.optional(),
+  acheteur: acheteurSchema.optional(),
   restockDays: joursDeReassortSchema.optional(),
   licencesDeGuilde: licencesDeGuildeSchema.optional(),
   guild: z.boolean().optional(),
   marketMode: marketModeSchema.optional(),
   tenirComptes: z.boolean().optional(),
   portee: porteeDeCotisationSchema.optional(),
-}), { merchantArchetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, qualitesMinimales: { label: "qualités minimales", hint: "Remplace celles de l’archétype" }, tarifs: { label: "tarifs propres", hint: "Remplace ceux de l’archétype" }, exclus: { label: "objets exclus", hint: "Remplace ceux de l’archétype", texte: { regime: "technique" } }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
+}), { merchantArchetype: { label: "archétype" , texte: { regime: "technique"} }, settlement: { label: "colonne de Disponibilité hors lieu" }, rayon: { label: 'rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue de l’archétype', texte: { regime: 'technique' } }, resaleRate: { label: "taux de revente" }, buyMarkup: { label: "majoration d’achat" }, qualitesMinimales: { label: "qualités minimales", hint: "Remplace celles de l’archétype" }, tarifs: { label: "tarifs propres", hint: "Remplace ceux de l’archétype" }, exclus: { label: "objets exclus", hint: "Remplace ceux de l’archétype", texte: { regime: "technique" } }, acheteur: { label: "ce qu’il recherche", hint: "Remplace ce que recherche l’archétype" }, restockDays: { label: "jours de réapprovisionnement" }, licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Remplace les licences appropriées de l’archétype pour ce négoce' }, guild: { label: "guilde" }, marketMode: { label: "régime de marché"  }, tenirComptes: { label: "tenir les comptes" }, portee: { label: "cotisation et répartition des achats" } });
 
 /** L'inventaire d'auteur d'un personnage : chaque objet par son id (`objetDAuteurSchema` ; une arme se tient par les
  *  sets d'armes). Il devient les objets du combattant au spawn. LDB 77 l.7, #3684 */
@@ -704,6 +706,9 @@ export const triggerSchema = nommerChamps(z.strictObject({
    *  sans lui, un trigger posé au rez se déclenche depuis/vers l'étage au-dessus (`checkTriggers`, #803). */
   rect: rectSchema,
   once: z.boolean().optional(),
+  /** En combat, le camp dont un combattant qui entre dans la zone le joue ; absent, il ne joue qu'en exploration, et le camp
+   *  des ennemis seul, qu'en combat (`declencheurs.ts`). MyEdO/game#5211 */
+  camp: campSchema.optional(),
   /** Condition d'ENTRÉE (algèbre `Condition`, cf. `evalCondition`) — combinée en ET avec le `rect` et
    *  évaluée à l'entrée dans la zone. Absente = pas de garde (un pur événement horaire sans position =
    *  `delayedEffect`). */
@@ -711,7 +716,7 @@ export const triggerSchema = nommerChamps(z.strictObject({
   /** LOGIQUE exécutée à l'entrée : séquence d'effets + branches `si`/`test` (exécutée par `runFlow`). */
   flow: sceneFlowSchema,
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, rect: { label: "rectangle" }, once: { label: "une seule fois" }, when: { label: "condition" }, flow: { label: "enchaînement", transparent: true }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, rect: { label: "rectangle" }, once: { label: "une seule fois" }, camp: { label: 'camp qui le déclenche en combat' }, when: { label: "condition" }, flow: { label: "enchaînement", transparent: true }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 // ── Rencontre ───────────────────────────────────────────────────────────────────────────────────
 
@@ -789,6 +794,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  Aplati en `Effect[]` par `finishVictory` (la déférence transition/dialogue + la mesure de récompense
    *  restent sur la séquence plate). */
   onVictory: sceneFlowSchema.optional(),
+  /** Ce que joue l'ouverture d'un Round (`declencheurs.jouerLesEvenementsDuRound`). MyEdO/game#5211 */
+  auRound: listeSansCle(z.array(evenementDeRoundSchema)).optional(),
   /** Objectif de victoire (#197). Absent = `allEnemiesDead` (défaut historique). */
   victoryCondition: victoryConditionSchema.optional(),
   /** Surprise (`LDB 13 l.52-81`) : camp pris en EMBUSCADE au début du combat. Les combattants de ce camp
@@ -842,7 +849,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   grappins: z.array(grappinsDeRencontreSchema).optional(),
   /** MSRC 14 l.163-165 */
   deroute: moraleDeRencontreSchema.optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 

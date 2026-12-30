@@ -5,6 +5,7 @@ import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeC
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
+import { partie } from '../partie';
 
 poserLEcranDeJsdom();
 afterEach(() => document.body.replaceChildren());
@@ -12,7 +13,7 @@ const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 
 it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hommes, puis revient au lieu', () => {
   const stockage = stockageEnMemoire();
-  const { page, $, clic } = partieJoueurA(demarrer, 'Grünburg', stockage);
+  const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Grünburg', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   $('[data-domaine=tenir]')!.click();
@@ -50,7 +51,7 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
 
 it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la paie, et suit son chantier ; le lieu d’un autre montre ce qu’il a bâti (MyEdO/game#6075)', () => {
   const stockage = stockageEnMemoire();
-  const { page, $, clic } = partieJoueurA(demarrer, 'Eilhart', stockage);
+  const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Eilhart', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   $('[data-domaine=tenir]')!.click();

@@ -4,12 +4,13 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
-import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, projeterLaPartie, recharger, sauver } from '../partie';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
-const o = ouvrir(7);
+const o = ouvrirAuDepartRetenu(partie)(7);
 afterAll(() => o.partie.fermer());
 
 describe('la partie du projet chroniques sur sa carte', () => {

@@ -311,11 +311,11 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
 }
 
-/** Le PNJ `pnj` que devient le héros `hero` : important, il garde ses réserves ; sinon ses réserves de Destin et de
+/** Le PNJ `pnj` que devient le héros `hero`, l'importance que son brouillon en dit (`Combatant.important`) : important, il garde ses réserves ; sinon ses réserves de Destin et de
  *  Résilience sont vides. LDB 17 l.9 */
 function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>): Combatant {
   if (pnj.important) return { ...hero, important: true };
-  return { ...hero, fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
+  return { ...hero, ...(pnj.important === false ? { important: false } : {}), fate: 0, ...(hero.resilience !== undefined ? { resilience: 0 } : {}) };
 }
 
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */

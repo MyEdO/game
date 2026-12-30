@@ -8,5 +8,7 @@ export interface PosteDesDevantures {
   atelier: AtelierDeBati;
   menuiserie: Menuiserie;
   appliques: ReturnType<typeof poseDesAppliques>;
+  /** Les barreaux du côté qu'on pose. */
+  grilles: readonly { x: number; y: number; w: number; h: number }[];
 }
 export type SceneDuReleve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;

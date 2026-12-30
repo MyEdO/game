@@ -158,6 +158,28 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it('la main posée pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217)', () => {
+    const CHAMP = 400, MAIN = 150, RESTE = 100;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
+    });
+    let arret = { left: 0, top: 0 };
+    vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
+    vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => arret.left);
+    vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(() => arret.top + RESTE);
+    const t = ouvrir('manuel');
+    try {
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
+      const actif = t.racine.querySelector<HTMLElement>('.pion.actif')!;
+      const milieu = piedAuChamp(t.racine, actif.dataset.id!)[1] + RESTE - TETE / 2 * Number(t.racine.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
+      expect(milieu).toBeGreaterThanOrEqual(0);
+      expect(milieu).toBeLessThanOrEqual(MAIN);
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('au téléphone, seul ce que le chrome et la main dessinent prend le pointeur (MyEdO/game#7797)', () => {
     const t = ouvrir('manuel');
     const style = document.createElement('style');

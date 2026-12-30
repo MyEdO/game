@@ -16,7 +16,7 @@ import {
   type PageDeCreation,
   type RubriqueDeCreation,
   careerLabelFor,
-  refLabel,
+  libelleDeLaCible,
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
@@ -231,7 +231,7 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
   const verrou = humanizeRefus(raisonVerrouEtat(e, c) ?? null);
   const rounds = [e, ...(e.pionsLies ?? [])].flatMap((x) => (x.roundsLeft != null ? [x.roundsLeft] : []));
   return [
-    ...(src ? [`Porté par : ${refLabel(src.category, { id: src.id })}.`] : []),
+    ...(src ? [`Porté par : ${libelleDeLaCible(src)}.`] : []),
     ...(verrou ? [verrou] : []),
     ...[...new Set(rounds)].map((r) => {
       const n = e.roundsLeft != null ? e.value : rounds.filter((x) => x === r).length;

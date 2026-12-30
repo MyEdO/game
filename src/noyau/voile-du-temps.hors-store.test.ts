@@ -75,8 +75,8 @@ function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'heros', ge
   const scene = { ...emptyScene('voile-du-temps'), ambiance: 'exterieur', metresPerTile: 2, ...(enVoyage ? {} : { weather: { id: temps } }) } as Scene;
   const banc = ouvrirLeBanc({ etat: { battle, mode: 'battle', party: combatants.filter((x) => x.kind === 'heros'), scene, gameTime: heure * 60, lightLevel: 1, ...(enVoyage ? { travelPlan: voyageSous(temps as never) as unknown as Jeu['travelPlan'] } : {}) } });
   banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
-  stampEnvWeatherAtCombatStart(banc.getState, banc.setState);
-  gaterLaPoudreAuDebutDuCombat(banc.getState, banc.setState);
+  stampEnvWeatherAtCombatStart(banc.getState, banc.setState, battle.order);
+  gaterLaPoudreAuDebutDuCombat(banc.getState, banc.setState, battle.order);
   const c = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;
   return { banc, c, qte: () => c('tireur').items!.find((i) => i.uid === munition.uid)?.qty, chargee: () => weaponLoaded(c('tireur'), c('tireur').weapons.find((w) => w.uid === main.uid)!) };
 }

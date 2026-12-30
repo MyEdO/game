@@ -142,14 +142,16 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
   const RESERVE: Partial<PoseDuScenario> = { reserve: { camp: 'ennemis', membres: ['c3', 'c4'], auRound: 2 } };
   const enBataille = (get: ReturnType<typeof ouverte>['get'], ids: string[]) => ids.map((id) => get().battle!.combatants.some((c) => c.id === id));
 
-  it('hors du plateau au Round 1, elle tient son camp ; au Round 2 elle entre par son départ, à la suite de l’ordre, sans l’État Surpris', () => {
+  it('hors du plateau au Round 1, elle tient son camp ; au Round 2 elle entre par son départ, à son rang d’Initiative, sans l’État Surpris', () => {
     const { get, tomber, juger, de } = ouverte(RESERVE);
     expect(enBataille(get, ADVERSES)).toEqual([true, true, false, false]);
     tomber('c1', 'c2');
     expect(juger(), 'la réserve attendue, la bataille continue').toBeNull();
     get().battle!.round = 2;
     expect(juger()).toBeNull();
-    expect([enBataille(get, ADVERSES), get().battle!.order.slice(-2), get().battle!.scenario!.reserve]).toEqual([[true, true, true, true], ['c3', 'c4'], undefined]);
+    expect([enBataille(get, ADVERSES), get().battle!.scenario!.reserve]).toEqual([[true, true, true, true], undefined]);
+    const rangs = get().battle!.order.map((id) => de(id).initiative!);
+    expect([rangs.length, rangs]).toEqual([get().battle!.combatants.length, [...rangs].sort((a, b) => b - a)]);
     for (const id of ['c3', 'c4']) {
       expect(de(id).kind).toBe('ennemi');
       expect(Math.abs(de(id).pos!.x - 21)).toBeLessThanOrEqual(3);

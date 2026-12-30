@@ -39,7 +39,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
 import { revealPurpose } from './effets/journal';
-import { devoirLaSemaine } from './dressageDInterlude';
+import { devoirLaSemaine } from './dressage';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { bulkCarriers, persistCarriersCargo } from './carriers';

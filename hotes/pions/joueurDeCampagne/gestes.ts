@@ -117,7 +117,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     else tenter(seance, () => { if (!enHistoire(seance)) seance.joueur.commencer((c) => poserLeCoup(seance, c)); });
     return true;
   }
-  const niveau = cible.closest<HTMLElement>('[data-niveau]')?.dataset.niveau;
+  const niveau = cible.closest<HTMLElement>('.gs-niveau')?.dataset.niveau;
   if (niveau) {
     seance.niveauTenu = niveau;
     rendre(seance);

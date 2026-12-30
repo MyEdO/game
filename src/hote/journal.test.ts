@@ -885,8 +885,8 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const ours = [{ id: 'u', nom: 'La meute' }];
     const minute = 2 * 1440 + 300;
     const le = `le ${jourImperial(toDate(minute))}`;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, les Loups et les Renards rencontrent la meute.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, la meute rencontre les Loups et les Renards.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [loups, ours] }))).toBe(`À Kemperbad, ${le}, les Loups et les Renards rencontrent la meute.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [ours, loups] }))).toBe(`À Kemperbad, ${le}, la meute rencontre les Loups et les Renards.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, les Loups et les Renards rencontrent la meute.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, les Loups et les Renards l’emportent.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, les Loups et les Renards l’emportent.');
@@ -1074,7 +1074,8 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
   it.each<[RaisonDeLEntree, SourceDuFait | undefined, string]>([
     ['invocation', par('Sort du banc'), 'Cobaye entre dans la rencontre, par invocation (Sort du banc).'],
     ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
-    ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['abordage', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['renfort', undefined, 'Cobaye arrive en renfort.'],
     ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
     ['rejoint', undefined, 'Cobaye est rattrapé et reprend le combat.'],
   ])('%s', (raison, source, texte) => {
@@ -1475,7 +1476,6 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
     ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
-    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],

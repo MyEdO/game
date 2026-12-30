@@ -1,0 +1,13 @@
+{
+  "model": "decor--etabli-de-charpentier.glb",
+  "model_sha256": "2314d4634a6e4aacc266184fe92f0f4609064a8d56fb83fcd7fa73eddb0339d1",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

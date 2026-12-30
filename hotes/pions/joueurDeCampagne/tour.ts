@@ -219,10 +219,10 @@ const jouer = (seance: Seance, agir: () => void) => {
     seance.tableEnLigne?.jouee(seance.o);
     if (seance.semaineZero) return rendre(seance);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
-    if (!seance.tableEnLigne && seance.engagee && !seance.visite && seance.joueur.sauvegardable()) {
+    if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
       const save = seance.campagne.sauver(seance.o, new Date().toISOString());
-      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
-      if (etat(seance).tourDeCampagne && seance.joueur.avancement() === 'enCampagne') seance.fond?.devancer(save);
+      if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
+      if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
     }
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);

@@ -64,8 +64,8 @@ describe('prisesSurLesMorts', () => {
 
 describe('repartirLeButin', () => {
   const depouille = (uid: string, label: string, reste: Partial<ItemInstance> = {}): LootGear =>
-    ({ uid, label: fixtureText(label), magic: false, transfert: { porteur: 'vaincu', lot: [objet(`o-${uid}`, { label: fixtureText(label), ...reste })] } }) as LootGear;
-  const don = (uid: string, label: string): LootGear => ({ uid, label: fixtureText(label), magic: false, effect: { type: 'giveTrapping', custom: label } }) as LootGear;
+    ({ uid, label: fixtureText(label), transfert: { porteur: 'vaincu', lot: [objet(`o-${uid}`, { label: fixtureText(label), ...reste })] } }) as LootGear;
+  const don = (uid: string, label: string): LootGear => ({ uid, label: fixtureText(label), effect: { type: 'giveTrapping', custom: label } }) as LootGear;
   /** Un membre de charge maximale `max` (LDB 61 l.5), qui porte déjà `porte`. */
   const porteur = (id: string, max: number, porte = 0): Combatant =>
     membre(id, porte ? [objet(`sac-${id}`, { enc: porte })] : [], { characteristics: { force: 10 * (max - 3), endurance: 30 } } as Partial<Combatant>);

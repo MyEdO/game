@@ -1,3 +1,4 @@
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -1000,8 +1001,11 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(coque().exitReason).toBeUndefined();
     const montes = coque().crewIds!.slice(aBord);
     expect(faitsDuJournal(get().battle!.log, 'presence').map((e) => e.fait), 'chaque marin monté, une fois')
-      .toEqual(montes.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'renfort', valeur: 1 })));
+      .toEqual(montes.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'abordage', valeur: 1 })));
     expect(get().battle!.log).toContainEqual(expect.objectContaining({ entree: entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: coque().id, nom: nomDe(coque()) }, restant: 24 - 2 * vague }) }));
+    for (const id of montes) sortirDeLaRencontre(get().battle!.combatants.find((x) => x.id === id)!, 'fuite', null, [], get().catalogue);
+    checkBattleOver(get, set);
+    expect(coque().reserveDAbordage!.restant, 'la bande en fuite n’envoie plus de vague').toBe(24 - 2 * vague);
   });
 
   it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {

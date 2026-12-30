@@ -1,0 +1,13 @@
+{
+  "model": "decor--feuilles-qui-sechent.glb",
+  "model_sha256": "a8c76b228337db1814536f47238da25be43589611f371bc19641cebcd7cfe137",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

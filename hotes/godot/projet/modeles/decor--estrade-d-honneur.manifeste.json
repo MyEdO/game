@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "estrade-d-honneur"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    }
+  ],
+  "glb": {
+    "sha256": "ac1231594bea951433ddacd759fa2a5890b1a93171924d9d486910641feeea49",
+    "octets": 48140
+  }
+}

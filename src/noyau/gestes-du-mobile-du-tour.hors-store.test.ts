@@ -102,9 +102,10 @@ describe('le haut d’une échelle : la chute à dessein ET la descente en escal
     placeCombatant(H, scene, { x: 2, y: 0, z: 0 });
     banc.setState({ scene, journal: [], refus: null });
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false, reachable: new Map(), preview: null });
+    const arete = { de: H.pos, vers: PIED };
     expect(gestesDuMobileDuTour(g()).filter((x) => x.libelle === SAUTER || x.libelle === DESCENDRE_AU_TOUR)).toEqual([
-      { libelle: SAUTER, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'chute'] }] },
-      { libelle: DESCENDRE_AU_TOUR, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'escalade'] }] },
+      { libelle: SAUTER, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'chute'] }], arete },
+      { libelle: DESCENDRE_AU_TOUR, gestes: [{ verbe: 'franchirLArete', args: [PIED, 'escalade'] }], arete },
     ]);
   });
 

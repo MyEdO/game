@@ -9,6 +9,8 @@ import { elanFixe } from '../../engine/elan.testkit';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLaPhaseDInitiative } from './initiativeDeCombat';
 import { makeRNG } from '../../engine/dice';
+import { accueillirLesRenforts } from './entreeEnLice';
+import { prendrePart } from '../summonFlow';
 import { dispatchCascadeDone } from './clotureDeLaCascade';
 import { cascadeDeTest } from '../cascade.testkit';
 
@@ -38,4 +40,10 @@ export function ouvrirLaPhaseDe({ getState, setState }: Banc, combatants: Combat
   if (ouvrirLaPhaseDInitiative(getState, setState, combatants, suite)) return { prise: true, d100: tires };
   dispatchCascadeDone(getState, setState, { ...cascadeDeTest([]), ...suite });
   return { prise: false, d100: tires };
+}
+
+/** Les renforts `corps` entrent au combat que `ouvrirLaPhaseDe` a posé, ses dés en suite. */
+export function faireEntrer({ getState, setState }: Banc, corps: Combatant[]): void {
+  prendrePart(getState().battle!, corps);
+  accueillirLesRenforts(getState, setState, corps.map((c) => c.id));
 }

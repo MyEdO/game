@@ -98,6 +98,16 @@ export const icons: IconFamily = [
       `<path ${K} d="M17.4 4.9 L19 3.1 M19.6 7.2 L21.9 6.6 M15.9 2.9 L16.2 1.6"/>`,
   },
   {
+    id: 'action/escalader',
+    label: 'Escalader',
+    trace: '<path d="M4.500 20.500V4.500M11 20.500V4.500M4.500 8h6.500M4.500 12.500h6.500M4.500 17h6.500M17.500 19V6M14.500 9l3-3 3 3M14.500 16l3 3 3-3"/>',
+  },
+  {
+    id: 'action/sauter-en-bas',
+    label: 'Sauter en bas',
+    trace: '<path d="M3 7.500h7.500V20.500M10.500 4.500c5 0 7 3 7 9M14.500 11l3 3 3-3M14 20.500h7"/>',
+  },
+  {
     id: 'action/monter-en-selle',
     label: 'Monter en selle',
     trace: '<path d="M5 20v-6l4-6.500 5-3.500 1 3.500 4 3-2 3-4-1-2.500 3V20"/>',

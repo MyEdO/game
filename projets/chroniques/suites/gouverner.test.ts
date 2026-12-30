@@ -6,6 +6,7 @@ import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeC
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
+import { partie } from '../partie';
 
 poserLEcranDeJsdom();
 afterEach(() => document.body.replaceChildren());
@@ -14,7 +15,7 @@ const JOUR = 1440;
 
 it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose, puis revient au lieu', () => {
   const stockage = stockageEnMemoire();
-  const { page, $, clic } = partieJoueurA(demarrer, 'Kemperbad', stockage);
+  const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Kemperbad', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   expect($('[data-domaine=gouverner]'), 'depuis la scène, un seul outil mène aux pages du domaine').toBeNull();
@@ -60,7 +61,7 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
 
 it('un élu propose un chantier au conseil : la page dit ce qui se bâtirait, son prix, et son vote le décide (MyEdO/game#6075)', () => {
   const stockage = stockageEnMemoire();
-  const { page, clic } = partieJoueurA(demarrer, 'Kemperbad', stockage);
+  const { page, clic } = partieJoueurA({ demarrer, partie }, 'Kemperbad', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   page.remove();

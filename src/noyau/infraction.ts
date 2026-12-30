@@ -114,8 +114,15 @@ const pecheDe = (commandements: readonly CommandementReconnu[]): number => comma
 const nomDuDieu = ([premier]: readonly CommandementReconnu[], cat: Catalogue): string => refLabel('gods', { id: premier.dieu }, undefined, cat);
 
 /** Retire de `acteurId` tous ses consentements. LDB 40 l.25-31 */
-export const retirerLesConsentements = (get: Get, set: SetFn, acteurId: string): void =>
-  set(ecrireActeur(get(), acteurId, (h) => (h.infractionsConsenties ? { ...h, infractionsConsenties: undefined } : h)));
+export const retirerLesConsentements = (get: Get, set: SetFn, acteurId: string): void => {
+  let retires = false;
+  const ecriture = ecrireActeur(get(), acteurId, (h) => {
+    if (!h.infractionsConsenties) return h;
+    retires = true;
+    return { ...h, infractionsConsenties: undefined };
+  });
+  if (retires) set(ecriture);
+};
 
 /** Un joueur choisit-il lui-même pour `c`, quelle que soit la cadence : un siège humain le tient, et la machine ne joue pas son tour ? */
 const choisitLuiMeme = (s: Jeu, c: Combatant): boolean => tenuParUnHumain(s, c.id) && !(s.battle && aiDriven(s, c));

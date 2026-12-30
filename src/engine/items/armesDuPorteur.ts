@@ -74,6 +74,7 @@ import type { DotationResolue } from './dotations';
 import { fondreLesArmures } from './fonte';
 import { refusDOter } from './mecanisme';
 import { loadWeapon } from './munitions';
+import { tuSi } from '../ruleRefs';
 
 /** Projection des objets possédables de l'inventaire d'auteur, sous `uid(trappingId)`, port et apparence admissible :
  *  la somme qu'il tient sur le premier exemplaire ; son nombre, en unités d'une munition, sinon en exemplaires, chacun
@@ -167,7 +168,7 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
   const gantelet = (tenue.hands === 2 ? MAINS : [tenue.hand ?? 'main']).map((m) => couvertes.get(m)).find((g) => g != null);
   if (!gantelet) return false;
   const main = tenue.hand ?? 'main';
-  const source: EffectSource = { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') };
+  const source: EffectSource = tuSi(gantelet.nomTu !== undefined, { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') });
   const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e, cat) && e.testModHand === main);
   if (courante) {
     const portes: Applique = [];
@@ -392,7 +393,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
-      ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
+      ...(i.trappingId ? { source: tuSi(i.nomTu !== undefined, { kind: 'objet' as const, id: i.trappingId }) } : {}),
     });
   }
   const profil = armesDuProfil(c.traits ?? [], c.size, cat);

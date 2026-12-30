@@ -23,8 +23,8 @@ import {
   type MapPlace,
   type PlaceService,
   type ResolvedPlaceService,
+  routeEnMer,
 } from './worldMap';
-import { procedureDeLaVoie } from '../engine/coque';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
@@ -132,7 +132,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   }));
   const routes = routesCliquables(map, ici.id, condCtx(() => s)).flatMap(({ route, ouverte }) => {
     const destination = ouverte && placeById(map, otherEnd(route, ici.id));
-    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, cat) === 'mer') }] : [];
+    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, routeEnMer(route, cat)) }] : [];
   });
   return {
     enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),

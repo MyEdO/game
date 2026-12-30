@@ -1,15 +1,15 @@
 /** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, grandes arcades,
  *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
 import { corpsDEchauguette } from '../../../data/schemas/grammaire/encombrementDesAjouts';
-import { FENTE, JOUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { FENTE, patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poserUnPan } from './guerite';
 
 const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
 const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
 /** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
-/** Un ouvrage, la teinte de sa pierre et celle du toit de la maison. */
-export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number }
+/** Un ouvrage, la teinte de sa pierre, celle du toit de la maison et celle de son enduit. */
+export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number; enduit: number }
 type Coin = readonly [number, number];
 
 export function tailleDePierre(atelier: AtelierDeBati) {
@@ -125,7 +125,7 @@ export function tailleDePierre(atelier: AtelierDeBati) {
     },
     /** Une meurtrière, que `ouvrirLeBati` perce. */
     meurtriere({ x, y, z, w, h }: OuvrageDePierre) {
-      face(FENTE, JOUR, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
+      face(FENTE, 0, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
     },
     /** Une échauguette : son cul-de-lampe, sa ronde percée de meurtrières, ses corbeaux et sa flèche. */
     echauguette({ x, y, z, w, h, pierre, toit }: OuvrageDePierre) {

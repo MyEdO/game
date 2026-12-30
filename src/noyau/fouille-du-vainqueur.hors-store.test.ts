@@ -172,7 +172,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
       });
       return lues;
     };
-    const graine = garanti([1, 2, 3, 4, 5, 6, 7, 8].find((n) => (['g', 'l'] as const).every((issue) => !rangees(issue, 0, n).includes(RANGEES.vivante))), 'dernière rangée', 'graine où nul ne la tire sans modificateur');
+    const graine = garanti([1, 2, 3, 4, 5, 6, 7, 8].find((n) => (['g', 'l'] as const).every((issue) => ![...rangees(issue, 0, n), rangees(issue, 100, n)[1]].includes(RANGEES.vivante))), 'dernière rangée', 'graine où nul ne la tire sans modificateur');
     expect(rangees('g', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('l', 100, graine)).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
     expect(rangees('impasse', 100, graine)).toEqual(rangees('impasse', 0, graine));
@@ -270,7 +270,7 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
     const o = lancer(carteAuSite(PROFANEE), garnison());
     const g = leGroupe(o, RUINES);
     poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
-    avec(rouverte(o, garnison(), (data) => ({ ...data, compagnies: data.compagnies.map((c) => (c.id === g ? { ...c, pilotage: { profil: 'explorateurs' } } : c)) }) as typeof data), (relue) => {
+    avec(rouverte(o, garnison(), (data) => ({ ...data, compagnies: data.compagnies.map((c) => (c.id === g ? { ...c, pilotage: { profil: 'explorateurs', dernierTour: data.gameTime } } : c)) }) as typeof data), (relue) => {
       etat(relue).ouvrirLeLieu();
       resoudreLeTour(relue);
       gagner(relue, g);

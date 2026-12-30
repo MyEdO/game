@@ -13,7 +13,8 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { startCascade } from './cascade';
 import { approachFearTrigger } from './combat/tourPilote';
 import { seedBattleRng } from './battleRng';
-import { TOUT_RESOUDRE } from './combatAuto';
+import { tickCombatAuto, TOUT_RESOUDRE } from './combatAuto';
+import { setCadence } from '../engine/cadence';
 import { cleDuGeste } from './modalArbiter';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
 import { testScene } from '../scenes/test-fixture';
@@ -114,6 +115,16 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
     expect(resultatDe('h1'), 'la rangée de l’hôte').toBeTruthy();
     expect(resultatDe('h2'), 'l’hôte résolvait la rangée de l’invité').toBeNull();
     expect(banc.getState().pendingCascade!.cursor, 'la bande reste ouverte').toBe(0);
+  });
+
+  it('l’hôte en Rapide joue SA rangée, puis se tait tant que l’invité doit la sienne', () => {
+    setCadence('rapide');
+    table();
+    tickCombatAuto(banc.getState, banc.setState);
+    expect([!!resultatDe('h1'), !!resultatDe('h2')]).toEqual([true, false]);
+    const enAttente = banc.getState();
+    tickCombatAuto(banc.getState, banc.setState);
+    expect(banc.getState(), 'rien ne s’écrit : aucun tick ne se replanifie').toBe(enAttente);
   });
 
   it('hors coop, le joueur seul résout toute la bande', () => {

@@ -20,11 +20,11 @@ import { ecrireActeur } from '../noyau/monde/combatants';
 import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { RANGEES, carteAuSite } from '../noyau/sites.testkit';
 import { aLInterieur, versLaPersonne } from '../noyau/sortiesDeLaScene';
-import type { WorldMap } from '../noyau/worldMap';
+import { SERVICE_CITE, type WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
 import { departEnScene, enScene, jourDeRoute, offresDuLieu } from './enScene';
 
-const [BOURG, FORT] = ['bourg-aux-portes', 'fort-aux-portes'].map((id) => lieuDeTest(id));
+const [BOURG, FORT, ILE] = ['bourg-aux-portes', 'fort-aux-portes', 'ile-aux-portes'].map((id) => lieuDeTest(id));
 const [ATELIER, PANNEAU] = ['atelier-aux-portes', 'panneau-aux-portes'].map((id) => etablissementDeTest(id));
 const graver = { id: 'graver', label: 'Faire graver', price: { montant: { brass: 24 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'grave' } }, when: { kind: 'flag', expr: '!grave' }, refus: { texte: 'C’est déjà gravé.' } };
 const carte = {
@@ -45,13 +45,13 @@ const chose = (id: string, x: number, y: number, etablissement: string) => ({ id
 const forgeron = { id: 'berthe', kind: 'personnage', pos: { x: 3, y: 1 }, label: 'Berthe', dialogueId: { id: 'forge' }, creature: { id: 'humain' }, carrieres: { soldat: 1 }, appearance: { sex: 'femme' } } as unknown as SceneEntity;
 
 /** Le groupe d'un héros dans la rue du Bourg, la bourse pleine ; Berthe tient l'atelier derrière la porte. */
-function dansLaRue(): Banc {
+function dansLaRue(worldMap = carte, ...enPlus: SceneEntity[]): Banc {
   const banc = ouvrirLeBanc();
-  const rue: Scene = { ...emptyScene('rue', 10, 10), zoneJouable: { x: 1, y: 1, w: 8, h: 8 }, entities: [depart(2, 7), chose('porte', 5, 2, ATELIER), chose('affiche', 2, 5, PANNEAU)] };
+  const rue: Scene = { ...emptyScene('rue', 10, 10), zoneJouable: { x: 1, y: 1, w: 8, h: 8 }, entities: [depart(2, 7), chose('porte', 5, 2, ATELIER), chose('affiche', 2, 5, PANNEAU), ...enPlus] };
   const atelier: Scene = { ...emptyScene('atelier', 6, 6), label: 'Chez Berthe', entities: [depart(3, 4), forgeron], dialogues: [{
     id: 'forge', start: { id: 'n' }, nodes: [{ id: 'n', desc: 'Oui ?', choix: [{ id: 'graver', label: 'Gravez ceci.', offre: { etablissement: { id: ATELIER }, offre: 'graver' } }, { id: 'partir', label: 'Non.' }] }],
   }] as unknown as Scene['dialogues'] };
-  banc.getState().chargerLeProjet({ scenes: [rue, atelier, emptyScene('fort', 6, 6)], entryId: 'rue', worldMap: carte, narratif: emptyNarratif(), projet: null });
+  banc.getState().chargerLeProjet({ scenes: [rue, atelier, emptyScene('fort', 6, 6)], entryId: 'rue', worldMap, narratif: emptyNarratif(), projet: null });
   banc.getState().recruterLeHeros(engage('h1'));
   banc.setState((s) => ({ partyPos: { x: 2, y: 7 }, ...ecrireActeur(s, ['h1'], (h) => withBourseMoney(h, fromBrass(100), idsDeTest, s.catalogue)) }));
   return banc;
@@ -94,6 +94,16 @@ describe('la porte d’un établissement', () => {
     expect(dedans.sorties).toMatchObject([{ pos: { x: 3, y: 4 }, nom: 'Le Bourg', depart: { lieu: BOURG, geste: t('ecran.enScene.sortir'), surLeChamp: true } }]);
     sortir(banc);
     expect([banc.getState().scene!.id, chebyshev(banc.getState().partyPos, { x: 5, y: 2 })], 'une case devant la porte').toEqual(['rue', 1]);
+  });
+
+  it('une route de mer sort au quai, une route de terre dans sa direction sur la carte (MyEdO/game#7984)', () => {
+    const enMer = { ...carte, routes: [...carte.routes, { ...carte.routes[0], id: 'traversee', b: { id: ILE }, modes: ['mer'], voie: { id: 'maritime' } }], places: [...carte.places, { id: ILE, label: 'L’Île', pos: { x: 0, y: -50 }, scene: { id: 'fort' } }] } as unknown as WorldMap;
+    const quai = chose('quai', 2, 8, SERVICE_CITE.port);
+    const cases = (banc: Banc) => Object.fromEntries(enScene(partie(banc))!.sorties.map((s) => [s.nom, s.pos]));
+    const [sans, avec] = [cases(dansLaRue(enMer)), cases(dansLaRue(enMer, quai))];
+    expect(sans['L’Île'].y, 'sans quai, au nord comme sur la carte').toBe(1);
+    expect(chebyshev(avec['L’Île'], quai.pos)).toBe(1);
+    expect(avec['Le Fort']).toEqual(sans['Le Fort']);
   });
 
   it('laisser qui l’on aborde à l’intérieur ne met personne à la rue (MyEdO/game#7875)', () => {

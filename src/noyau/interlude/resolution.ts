@@ -2,7 +2,7 @@ import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, ecrireLePorteur } from '../monde/combatants';
 import type { Jeu } from '../etat';
-import { entreeDeFait, faitDAcquis, faitDeConnaissance, faitDObjet } from '../../engine/faits';
+import { entreeDeFait, faitDAcquis, faitDeConnaissance, faitDObjet, quiSApprennent } from '../../engine/faits';
 import type { ConnaissanceDObjet } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import { isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure, ECHEC_SANS_JET, estJete } from '../../engine/tests';
@@ -11,7 +11,7 @@ import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import { drainPendingLog } from '../effets/journal';
 import { jouerDesOps } from '../effets/ops';
-import { resoudreLeDressage } from '../dressageDInterlude';
+import { resoudreLeDressage } from '../dressage';
 import { chantierDe, cumulerLOuvrage, depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import type { Cloture, SoupconDObjet } from '../pendings/cloture';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -20,7 +20,16 @@ import { PA_PER_SC } from '../../engine/money';
 import { prixDeLEtape } from '../bourseFlow';
 import { lieuDuGroupe } from '../worldMap';
 import { modDeLAtelier, sourceDuHeros } from '../entreprises';
-import { objetTenu, revelerLObjet } from '../../engine/items/gabarit';
+import { objetTenu } from '../../engine/items/gabarit';
+import {
+  estDActivation,
+  estEvidente,
+  identifierLObjet,
+  porteUneAura,
+  reconnaitreLesEvidentes,
+  soupconner,
+  toutApprendre,
+} from '../../engine/items/connaissance';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { paARendre, remettreEnEtat } from '../../engine/repair';
 import { parseRefKey } from '../../engine/careerSlots';
@@ -203,21 +212,24 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
-      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] });
-      if (pa.success) {
-        if (isImpressiveSuccess(pa.success, pa.sl, paliers) || pa.sl < paliers.normal) { // ADE II 04 l.45-46, l.48
-          revelerLObjet(it);
-          it.magicKnown = true;
-          return apprend({ issue: 'identifiee', valeur: 1, magie: true });
-        }
-        delete it.identified; // ADE II 04 l.47
-        return apprend({ issue: 'identifiee', valeur: 1 });
+      const apprend = (x: ConnaissanceDObjet) => {
+        recomputeLoadout(h, cat);
+        return { lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] };
+      };
+      if (isImpressiveSuccess(pa.success, pa.sl, paliers)) { // ADE II 04 l.45-46
+        return apprend(toutApprendre(it, cat));
       }
+      if (pa.success) { // ADE II 04 l.47-48
+        const minime = pa.sl < paliers.normal;
+        return apprend({ issue: 'identifiee', valeur: 1, ...quiSApprennent(identifierLObjet(it, h, cat, (_q, rang) => minime && rang === 0)) });
+      }
+      const { apprises } = quiSApprennent(reconnaitreLesEvidentes(it, h, cat)); // ADE II 04 l.49-52
+      const reconnues = apprises ? apprend({ issue: 'reconnues', valeur: 1, apprises }).lines : [];
       if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 04 l.51-52
-        return { lines: seMeprendre(get, set, h, { objet: it.uid, activite, nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] }) };
+        return { lines: [...reconnues, ...seMeprendre(get, set, h, { objet: it.uid, activite, nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] })] };
       }
-      if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
-      return { lines: [] }; // ADE II 04 l.49
+      if (pa.sl <= -2) return { lines: [...reconnues, ...apprend({ issue: 'meprise', valeur: 0 }).lines] }; // ADE II 04 l.50
+      return { lines: reconnues }; // ADE II 04 l.49
     }
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
@@ -232,15 +244,17 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const it = ciblesDActivite(get(), h, def).artefacts.find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
-      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] });
+      const apprend = (x: ConnaissanceDObjet) => {
+        recomputeLoadout(h, cat);
+        return { lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] };
+      };
       if (pa.sl >= getTestPolicy(cat).paliers.impressionnant) {
-        revelerLObjet(it);
-        it.magicKnown = true;
-        return apprend({ issue: 'identifiee', valeur: 1, magie: true });
+        return apprend(toutApprendre(it, cat));
       }
       if (pa.success) {
-        it.magicKnown = true;
-        return apprend({ issue: 'magique', valeur: 1 });
+        const apprises = identifierLObjet(it, h, cat, (q) => estDActivation(q, cat));
+        if (porteUneAura(it, cat)) it.magicKnown = true;
+        return apprend({ issue: 'identifiee', valeur: 1, ...quiSApprennent(apprises) });
       }
       return { lines: [] };
     }
@@ -319,10 +333,10 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
 }
 
 /** Les Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, ni en propre ni de famille, hors
- *  `deja`. ADE II 04 l.51-52 */
-function particularitesASoupconner(item: ItemInstance, deja: readonly string[], cat: Catalogue): string[] {
+ *  `deja` et celles que `c` verrait (`estEvidente`). ADE II 04 l.49-52 */
+function particularitesASoupconner(item: ItemInstance, c: Combatant, deja: readonly string[], cat: Catalogue): string[] {
   const exclues = new Set([...qualitesDeLObjet(item, cat).map((r) => r.id), ...deja]);
-  return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !exclues.has(q.id)).map((q) => q.id);
+  return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !exclues.has(q.id) && !estEvidente(q.id, c, cat)).map((q) => q.id);
 }
 
 /** `h` se méprend sur l'objet étudié (`etude`) : un dé désigne chaque Particularité qu'il lui prête à tort, la seule
@@ -330,7 +344,7 @@ function particularitesASoupconner(item: ItemInstance, deja: readonly string[], 
 export function seMeprendre(get: Get, set: Set, h: Combatant, etude: SoupconDObjet): EntreeDuJournal[] {
   const item = garanti(h.items?.find((i) => i.uid === etude.objet), etude.objet, 'objet étudié');
   const { activite, soupcons } = etude;
-  const parmi = soupcons.length < etude.nombre ? particularitesASoupconner(item, soupcons, get().catalogue) : [];
+  const parmi = soupcons.length < etude.nombre ? particularitesASoupconner(item, h, soupcons, get().catalogue) : [];
   if (parmi.length === 1) return seMeprendre(get, set, h, { ...etude, soupcons: [...soupcons, parmi[0]] });
   if (parmi.length) {
     pushDie(set, {
@@ -341,7 +355,7 @@ export function seMeprendre(get: Get, set: Set, h: Combatant, etude: SoupconDObj
     return [];
   }
   const [premier, ...autres] = soupcons.map((id) => ({ id }));
-  if (premier) item.suspectedQualities = [...new Set([...(item.suspectedQualities ?? []), ...soupcons])];
+  soupconner(item, soupcons);
   return [entreeDeFait(h, faitDeConnaissance(h, objetTenu(item), { issue: 'meprise', valeur: 0, ...(premier ? { soupcons: [premier, ...autres] } : {}) }), activite ? { entite: activite } : undefined)];
 }
 
