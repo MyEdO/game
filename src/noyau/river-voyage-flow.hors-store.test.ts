@@ -133,7 +133,7 @@ function crew(withSavoir = false): Combatant[] {
 }
 
 const route = (km: number, extra: Partial<MapRouteTrace> = {}): MapRoute => ({
-  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0, ...extra,
+  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, aval: { id: lieuDeTest('B') }, courantNegligeable: true, inns: true, perilDie: 0, ...extra,
 });
 
 function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {
@@ -514,7 +514,7 @@ describe('devis et départ fluviaux', () => {
     expect(refusDeDepart({ ...depuisB, vessel: { ...get().vessel!, escale: undefined } }, maritime.id, 'mer')).toBeNull();
 
     const destination = { id: lieuDeTest('C'), label: 'Quai aval', pos: { x: 100, y: 0 }, scene: { id: 'quai-c' } };
-    const descente: MapRoute = { ...route, a: route.b, b: { id: destination.id }, modes: ['barge-fluviale'] };
+    const descente: MapRoute = { ...route, a: route.b, b: { id: destination.id }, aval: { id: destination.id }, modes: ['barge-fluviale'] };
     set({ worldMap: { ...carte, places: [...carte.places, destination], routes: [descente] } });
     const devis = devisDeTrajet(get(), 'groupe', descente, lieuDeTest('B'), 'barge-fluviale');
     expect(devis.coqueFluviale).toMatchObject({ creatureId: 'barge-fluviale' });

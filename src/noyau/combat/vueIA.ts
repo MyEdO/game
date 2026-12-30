@@ -79,7 +79,7 @@ import { preparerPoussee } from '../pousseeDeCombat';
 import { ciblesDePulsion } from '../../engine/psychology';
 import { voileDuLieu } from '../meteoDuLieu';
 import { magieDuLieu } from '../magieDuLieu';
-import { tileKey } from '../monde/path';
+import { tileKey, traverseeDuSaut } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { decisionNotee } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
@@ -417,7 +417,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
-    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), { foot: footprintN(geom, get().catalogue), traverse: traverseeDuSaut(geom, get().catalogue) }, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     zones: zonesEnJeu(get()),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),

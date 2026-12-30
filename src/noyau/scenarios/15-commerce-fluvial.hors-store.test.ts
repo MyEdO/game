@@ -287,7 +287,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
       minutes: apresGroupe.minutes + 4 * 60,
     });
 
-    seedBattleRng(7);
+    seedBattleRng(1); // du vent : en calme plat, la barge dérive vers Altdorf. MSRC 07 l.38
     get().partirEnVoyage(ROUTE, 'barge-fluviale', { cadence: 'jourParJour' });
     expect(get().travelPlan?.vehicle?.navireDeCampagneUid).toBe(uid);
     expect(get().vessel?.escale).toBeUndefined();
@@ -417,8 +417,8 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       : { ...r, riverPerils: (r.riverPerils ?? []).map((pe) => (pe.perilId === 'barrage' ? { ...pe, chance: 100 } : pe)) })) } });
   }
 
-  it('graine 5, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
-    seedBattleRng(5);
+  it('graine 6, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
+    seedBattleRng(6);
     barragePose();
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
     const puits = get().ecrireAuJournal;

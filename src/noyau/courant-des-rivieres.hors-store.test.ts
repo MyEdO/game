@@ -7,6 +7,8 @@ import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { contenanceDuNavire } from '../engine/navalTraits';
 import { vehicleTravel } from '../engine/travel';
 import { garanti } from '../lib/garanti';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -21,7 +23,7 @@ import type { MapRoute, WorldMap } from './worldMap';
 const [AMONT, AVAL] = [lieuDeTest('amont'), lieuDeTest('aval')];
 const REGLE = {
   id: 'courant-des-rivieres', type: 'regles', label: 'Courant de fixture', desc: '', source: sourceDuCoeur('4e'), courant: { aval: 25, amont: 50, maison: 'Fixture.' },
-  variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), courant: { aval: 75, amont: 12.5, maison: 'Fixture.' } }],
+  variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), courant: { aval: 75, amont: 12.5, surcharge: { parPalier: 6.25, plafond: 25 }, maison: 'Fixture.' } }],
 };
 const LIVRE = { ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [REGLE]) };
 const FACTEURS = { '4e': { aval: 1.25, amont: 0.5 }, '5e': { aval: 1.75, amont: 0.875 } } as const;
@@ -47,6 +49,7 @@ function auQuai(coeur: Coeur, extra: Partial<MapRoute>, batelier: boolean): Banc
   return banc;
 }
 const COURANT = { aval: { id: AVAL } } as Partial<MapRoute>;
+const NEGLIGEABLE = { ...COURANT, courantNegligeable: true } as Partial<MapRoute>;
 const SANS = { sansCourant: true } as Partial<MapRoute>;
 
 describe.each<Coeur>(['4e', '5e'])('le courant au cœur %s', (coeur) => {
@@ -63,6 +66,10 @@ describe.each<Coeur>(['4e', '5e'])('le courant au cœur %s', (coeur) => {
     const banc = auQuai(coeur, COURANT, batelier), descente = devis(banc), remontee = devis(banc, AVAL);
     expect([descente.kmh, remontee.kmh]).toEqual([morte.kmh * aval, morte.kmh * amont]);
     expect([descente, remontee].map((d) => d.plan!.days)).toEqual([aval, amont].map((f) => Math.ceil(400 / (morte.kmh * f * morte.hours))));
+  });
+  it('un courant négligeable ne change la vitesse dans aucun sens', () => {
+    const { kmh } = devis(auQuai(coeur, SANS, true)), lente = auQuai(coeur, NEGLIGEABLE, true);
+    expect([devis(lente).kmh, devis(lente, AVAL).kmh]).toEqual([kmh, kmh]);
   });
   it('qui longe la rivière à pied ne la sent pas', () => {
     const banc = auQuai(coeur, COURANT, false);
@@ -101,14 +108,48 @@ describe.each<Coeur>(['4e', '5e'])('le courant au cœur %s', (coeur) => {
     }
   });
   it('à la dérive il va vers l’aval, au quart de sa vitesse sans courant, même quand il remonte', () => {
-    const quart = journee(SANS, AMONT, AVAL, 100, true).jour.baseKm / 4;
-    expect(journee(COURANT, AMONT, AVAL, 100, true).get().travelPlan!.kmDone).toBeCloseTo(100 + quart);
-    expect(journee(COURANT, AVAL, AMONT, 100, true).get().travelPlan!.kmDone).toBeCloseTo(100 - quart);
+    const quart = journee(SANS, AMONT, AVAL, 100).jour.baseKm / 4;
+    for (const eau of [COURANT, NEGLIGEABLE]) {
+      expect(journee(eau, AMONT, AVAL, 100, true).get().travelPlan!.kmDone).toBeCloseTo(100 + quart);
+      expect(journee(eau, AVAL, AMONT, 100, true).get().travelPlan!.kmDone).toBeCloseTo(100 - quart);
+    }
+  });
+  it('à la dérive sur une eau sans courant, il n’avance ni ne recule', () => {
+    for (const [de, vers] of [[AMONT, AVAL], [AVAL, AMONT]]) {
+      const { jour, get } = journee(SANS, de, vers, 100, true);
+      expect(jour.baseKm).toBeGreaterThan(0);
+      expect(get().travelPlan!.kmDone).toBe(100);
+    }
   });
   it('la dérive qui le ramène à son quai de départ l’y accoste', () => {
     const { get } = journee(COURANT, AVAL, AMONT, 1, true);
     expect(get().travelPlan).toBeNull();
     expect(get().travelRecap).toMatchObject({ depart: AVAL, arrivee: AVAL, status: 'arrived' });
+  });
+  it('la surcharge ralentit le bateau du groupe au cœur 5e seul, au devis comme en route : par palier, jusqu’au plafond ; vers l’amont, la plus grande des deux pertes', () => {
+    const charge = (eau: Partial<MapRoute>, pct: number, batelier = true) => {
+      const banc = auQuai(coeur, eau, batelier), cat = banc.getState().catalogue;
+      const enc = Math.ceil(contenanceDuNavire('barge-fluviale', undefined, cat) * pct / 100);
+      banc.setState({ vessel: { uid: 'n', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: [{ uid: 'l', cargoId: 'laine-terre', enc, basePriceGold: 1 }] } });
+      return banc;
+    };
+    const pertes = (eau: Partial<MapRoute>, depuis: typeof AMONT) => {
+      const morte = devis(auQuai(coeur, SANS, true)).kmh;
+      return [100, 110, 120, 150].map((pct) => {
+        const banc = charge(eau, pct), { kmh } = devis(banc, depuis);
+        const get = () => banc.getState(), set: Banc['setState'] = (e) => banc.setState(e), route = get().worldMap!.routes[0];
+        const plan = garanti(buildRiverPlan(get, 'r', depuis, depuis === AMONT ? AVAL : AMONT, route, 'barge-fluviale'), 'r', 'plan');
+        set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'cote' } } });
+        buildRiverDayCascade(get, set, route);
+        expect(get().travelPlan!.river!.day!.baseKm).toBeCloseTo(kmh * baseHoursPerDay(get().worldMap!));
+        return Math.round((kmh / morte - 1) * 10_000) / 100;
+      });
+    };
+    const au5e = coeur === '5e';
+    expect(pertes(SANS, AMONT)).toEqual(au5e ? [0, -6.25, -12.5, -25] : [0, 0, 0, 0]);
+    expect(pertes(COURANT, AVAL)).toEqual(au5e ? [-12.5, -12.5, -12.5, -25] : [-50, -50, -50, -50]);
+    expect(pertes(COURANT, AMONT)).toEqual(au5e ? [75, 68.75, 62.5, 50] : [25, 25, 25, 25]);
+    expect(devis(charge(COURANT, 150, false)).kmh, 'un passage payé').toBe(devis(auQuai(coeur, COURANT, false)).kmh);
   });
   it('un passager en route va à la vitesse de son devis', () => {
     const banc = auQuai(coeur, COURANT, false), { kmh } = devis(banc, AVAL);
@@ -117,12 +158,12 @@ describe.each<Coeur>(['4e', '5e'])('le courant au cœur %s', (coeur) => {
   });
 });
 
-it('les taux du livre : 30 % au plus au cœur 4e ; au cœur 5e, une barge fait 65 km par jour vers l’aval et 25 vers l’amont', () => {
+it('les taux du livre : 30 % au plus au cœur 4e ; au cœur 5e, une barge fait 65 km par jour vers l’aval et 24 vers l’amont', () => {
   const kmParJour = (coeur: Coeur) => {
     const cat = composer(BIBLIOTHEQUE, compositionDe(coeur)), jour = garanti(vehicleTravel('barge-fluviale', cat), 'barge-fluviale', 'passage').movement * baseHoursPerDay(carteDe({}));
     expect(entreeDe('regles', 'courant-des-rivieres', cat)?.source.book).toBe(coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base');
     return [AMONT, AVAL].map((depuis) => auCourant(jour, COURANT, depuis, cat) / (coeur === '5e' ? 1 : jour / 100)).map(Math.round);
   };
   expect(kmParJour('4e'), 'pour cent de sa vitesse').toEqual([130, 70]);
-  expect(kmParJour('5e'), 'en km').toEqual([65, 25]);
+  expect(kmParJour('5e'), 'en km').toEqual([65, 24]);
 });

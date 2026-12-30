@@ -99456,7 +99456,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "chateau-grauenberg"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99465,7 +99468,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99631,7 +99634,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "midfurt"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99640,7 +99646,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99665,7 +99671,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "weissbruck"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99674,7 +99683,7 @@
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100094,7 +100103,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "gramdorf"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -100103,7 +100115,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100128,7 +100140,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "weissbruck"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -100137,7 +100152,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100270,7 +100285,10 @@
     "voie": {
      "id": "fluvial"
     },
-    "sansCourant": true,
+    "aval": {
+     "id": "kalegan"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -100279,7 +100297,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {

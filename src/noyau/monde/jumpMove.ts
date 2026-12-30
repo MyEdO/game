@@ -3,7 +3,7 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import { atterrissagesDeSaut, footFits, pointDeCase, type Pt } from './path';
+import { atterrissagesDeSaut, footFits, pointDeCase, type MoveEnv, type Pt } from './path';
 import { difficulteDuSaut, drDuSaut, porteesDuSaut, rattrapageDuSaut } from '../../engine/movement';
 import { peutTenter, skillBaseValue } from '../../engine/skills';
 import type { Combatant } from '../../engine/types';
@@ -96,13 +96,13 @@ export interface SautDeLaScene {
 const sautsParScene = memoByRefDeps<Scene, Map<string, readonly SautDeLaScene[]>>();
 
 /** Les sauts de `scene` que la réussite du Test couvre (`porteesDuSaut`) pour un corps de Mouvement de saut `movement` et
- *  d'empreinte `foot`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
- *  LDB 15 l.76 ; CRB 032 l.39 */
-export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat: Catalogue): readonly SautDeLaScene[] {
+ *  d'empreinte `foot` et de traversée `traverse` (`traverseeDuSaut`), de toute case où il se tient, occupants à part.
+ *  Calculés une fois par scène et par corps. PUR. LDB 15 l.76 ; CRB 032 l.39 ; CRB 115 l.37 */
+export function sautsDeLaScene(scene: Scene, movement: number, { foot = 1, traverse }: Pick<MoveEnv, 'foot' | 'traverse'>, cat: Catalogue): readonly SautDeLaScene[] {
   const jump = porteesDuSaut(movement, echelleDe(scene), cat).reussi;
   if (jump < 2) return [];
   const parCorps = sautsParScene(scene, [cat], () => new Map());
-  const cle = `${movement}|${foot}`;
+  const cle = `${movement}|${foot}|${traverse?.airs ?? ''}`;
   const connus = parCorps.get(cle);
   if (connus) return connus;
   const blocked = new Set<string>();
@@ -113,7 +113,7 @@ export function sautsDeLaScene(scene: Scene, movement: number, foot: number, cat
       for (let x = 0; x < scene.dimensions.w; x++) {
         if (!footFits(scene, x, y, z, { blocked, foot }, cat)) continue;
         const de = pointDeCase(x, y, z);
-        for (const arrivee of atterrissagesDeSaut(scene, de, { blocked, foot, jump }, cat))
+        for (const arrivee of atterrissagesDeSaut(scene, de, { blocked, foot, jump, traverse }, cat))
           if (planJump(scene, de, arrivee, movement, 0, cat, sauteur).kind !== 'none') trouves.push({ de, arrivee, cases: chebyshev(arrivee, de) });
       }
   parCorps.set(cle, trouves);

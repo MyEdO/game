@@ -27,7 +27,7 @@ import { eauxProfondes } from '../../engine/nage';
 import { passiveMods } from '../../engine/trauma';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import { echelleDe, sceneMetresPerTile, type Echelle, estContinue } from '../../geometry/grid';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
@@ -323,12 +323,12 @@ const pasMure = (edges: Set<string>, p: Pt, dx: number, dy: number, foot: number
 
 /** Sauts : atterrissages possibles en franchissant un GOUFFRE — des cases où l'empreinte ne tient pas au même étage, en
  *  ligne droite — jusqu'à `jump` cases de distance. Une case intermédiaire où elle tient interrompt (on s'y poserait au
- *  lieu de sauter par-dessus), comme un mur en travers. Les sauts retournés sont DÉJÀ validés (atterrissage praticable et
+ *  lieu de sauter par-dessus), comme un mur en travers ; au `bond` (`TraverseCapability.airs`), rien n'interrompt. Les sauts retournés sont DÉJÀ validés (atterrissage praticable et
  *  libre, à la hauteur du décollage à un pas près, `STEP_MAX_M`) ; `jump<2` = aucun saut (un pas d'1 case n'est jamais un
  *  saut). La portée sans Test et le Test se décident à `planJump` — ici on ne fait que l'atteignabilité géométrique.
- *  LDB 15 l.76 ; CRB 032 l.39 */
+ *  LDB 15 l.76 ; CRB 032 l.39 ; CRB 115 l.37 */
 function jumpNeighbors(scene: Scene, p: Pt, env: MoveEnv, edges: Set<string>, cat: Catalogue): Pt[] {
-  const { jump = 0, foot = 1 } = env;
+  const { jump = 0, foot = 1 } = env, bondit = env.traverse?.airs === 'bond';
   if (jump < 2) return [];
   const z = pz(p);
   // L'eau où il nage n'est pas un appui.
@@ -337,11 +337,11 @@ function jumpNeighbors(scene: Scene, p: Pt, env: MoveEnv, edges: Set<string>, ca
   for (const [dx, dy] of CARDINALS) {
     for (let d = 1; d <= jump; d++) {
       const avant = { x: p.x + dx * (d - 1), y: p.y + dy * (d - 1), z };
-      if (pasMure(edges, avant, dx, dy, foot)) break;
+      if (!bondit && pasMure(edges, avant, dx, dy, foot)) break;
       const x = p.x + dx * d, y = p.y + dy * d;
       if (!footFits(scene, x, y, z, sansObstacle, cat)) continue;
       if (d > 1 && footFits(scene, x, y, z, auSec, cat) && Math.abs(heightAt(scene, x, y, z) - heightAt(scene, p.x, p.y, z)) <= STEP_MAX_M) out.push(pointDeCase(x, y, z));
-      break;
+      if (!bondit) break;
     }
   }
   return out;
@@ -495,6 +495,10 @@ export function traverseeDe(mover: Combatant, enElan: boolean, cat: Catalogue = 
   };
   return Object.keys(traversee).length ? traversee : undefined;
 }
+
+/** Ce que `mover` traverse quand il saute : un saut pris sur le Mouvement a son élan. CRB 032 l.39 ; CRB 115 l.37 */
+export const traverseeDuSaut = (mover: Combatant, cat: Catalogue): TraverseCapability | undefined =>
+  traverseeDe(mover, !!entreeDe('regles', 'saut', cat)?.sautAuMouvement, cat);
 
 /** Les contraintes `env` d'un mover en Charge ou en Course : la traversée de son élan (`MoveEnv.enElan`). LDB 85 l.63 ; CRB 115 l.37 ; DPG 34 l.255 */
 export const enCourant = ({ enElan, ...env }: MoveEnv): MoveEnv => (enElan ? { ...env, traverse: enElan } : env);

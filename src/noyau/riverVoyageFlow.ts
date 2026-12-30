@@ -50,17 +50,15 @@ import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { cargoOverload } from '../engine/seaVoyage';
 import {
   navalMoveMod,
-  contenanceDuNavire,
 } from '../engine/navalTraits';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
-import { chargeDuNavireDeCampagne, faitsDeCargaison, partyCargoTotalEnc, nomDuNavire } from './carriers';
+import { surchargeDuBateau, faitsDeCargaison, partyCargoTotalEnc, nomDuNavire } from './carriers';
 import { membreAuTest, peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { hasCondition, poserLEtat, retirerLEtat } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
@@ -199,8 +197,7 @@ export interface RiverRecapChrome {
  *  EXACTEMENT le calcul de l'ancien `resolveRiverDay`. */
 export interface RiverDayContext {
   baseKm: number;
-  /** Les km d'une journée à la dérive, au quart de la vitesse sans courant ; négatifs quand le trajet remonte la rivière, que
-   *  la dérive redescend. MSRC 07 l.38 */
+  /** Les km d'une journée à la dérive, négatifs quand ils éloignent du but, nuls sans courant. MSRC 07 l.38 */
   kmDeDerive: number;
   /** Les km que la rame forcée ajoute à `baseKm`, hors dérive. CRB 032 l.69 */
   kmForces?: number;
@@ -461,15 +458,6 @@ function navigationDuJour(get: Get): { navDerive: boolean; navHorsDeControle: bo
   };
 }
 
-/** Le DR que perd qui barre le bateau de la descente, sous la charge du navire de campagne qu'il est. MSRC 07 l.182 */
-function surchargeDuBateau(get: Get): LigneDeDR[] {
-  const s = get();
-  const { vessel, travelPlan, catalogue } = s;
-  if (!vessel || !travelPlan?.vehicle || !estLeNavireDeCampagne(travelPlan.vehicle, vessel)) return [];
-  const contenance = contenanceDuNavire(vessel.vehicleId, vessel.upgrades, catalogue);
-  return ligneDeSurcharge(cargoOverload(chargeDuNavireDeCampagne(s, catalogue), contenance, 'fleuve', catalogue), { category: 'riverNavigation', id: 'riverNavigation' });
-}
-
 /** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty` et aux modificateurs `surLaCible` :
  *  qui tient la barre se désigne sur l'étape (régime de groupe de `monoStep`) ; `undefined` si personne ne peut tenter.
  *  MSRC 7 l.13-15 */
@@ -482,7 +470,8 @@ function etapeDeBarre(
   const coque = garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente');
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
-  const deLaCale = surchargeDuBateau(get);
+  const cale = surchargeDuBateau(get(), coque, catalogue);
+  const deLaCale = cale ? ligneDeSurcharge(cale, { category: 'riverNavigation', id: 'riverNavigation' }) : []; // MSRC 07 l.182
   return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...malusDeBarreDesEtats(coque, catalogue), ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
@@ -529,14 +518,15 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', ...vent }));
 
   const vitesse = vitesseDeDescente(route, plan.mode, coque, catalogue), heures = baseHoursPerDay(worldMap);
-  const baseKm = auCourant(vitesse, route, plan.fromPlaceId, catalogue) * heures, kmDeDerive = riverDriftKm(vitesse * heures, catalogue);
+  const baseKm = auCourant(vitesse, route, plan.fromPlaceId, catalogue, surchargeDuBateau(get(), coque, catalogue)) * heures;
+  const sens = sensDuCourant(route, plan.fromPlaceId), derive = riverDriftKm(vitesse * heures, catalogue), kmDeDerive = sens ? (sens === 'aval' ? derive : -derive) : 0;
   const competence = barreDuJour(get).test.skill;
 
   // MSRC 07 l.38, l.41, l.78-82 ; MDG 13 l.713-716, l.749-754
   const aReparer = etatsAReparer(coque, catalogue).length > 0;
   const horsDeControle = hasCondition(coque, HORS_DE_CONTROLE, catalogue);
   const dayCtx: RiverDayContext = {
-    baseKm, kmDeDerive: sensDuCourant(route, plan.fromPlaceId) === 'amont' ? -kmDeDerive : kmDeDerive, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || avarie.bloque,
+    baseKm, kmDeDerive, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || avarie.bloque,
     louvoyage: !!eff.louvoyage,
   };
   set({ travelPlan: { ...get().travelPlan!, river: { ...river, day: dayCtx } } });
@@ -569,7 +559,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const navigation = etapeDeBarre(get, {
     id: 'fleuve-navigation', kind: 'fleuveNavigation', label: composeRollLabel(undefined, t('step.navigation'), { skill: competence }, catalogue),
     icon: 'voyage/navire-a-voile', difficulty: navBaseDifficulty(catalogue), surLaCible: navPenaltyMods({ derive: navDerive, horsDeControle }, catalogue),
-    stake: stakeRef('voyage', 'fleuve-navigation', { values: { driftKm: Math.round(kmDeDerive), driftPct: driftPctOfSpeed(catalogue) } }, catalogue),
+    stake: stakeRef('voyage', 'fleuve-navigation', { values: { driftKm: Math.abs(Math.round(kmDeDerive)), driftPct: driftPctOfSpeed(catalogue) } }, catalogue),
   });
   if (navigation) steps.push(navigation);
   else {

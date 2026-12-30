@@ -9,6 +9,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { isOutOfAction } from '../engine/conditions';
 import { mouvementDeSaut, porteesDuSaut } from '../engine/movement';
 import { nomDe } from '../engine/nom';
+import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import type { BattleState } from './etat';
@@ -16,7 +17,7 @@ import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
 import { auContact, footprintN, footprintTiles } from './monde/footprint';
 import { planJump, rattrapeurDuSaut, type JumpPlan } from './monde/jumpMove';
-import { atterrissagesDeSaut, type Pt } from './monde/path';
+import { atterrissagesDeSaut, traverseeDuSaut, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusEnVol } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeMarcher, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
@@ -42,7 +43,7 @@ function elanDuSaut(battle: BattleState, c: Combatant, arrivee: Pt): number {
 }
 
 /** Les sauts de `c` depuis sa case, sur la géométrie de sa monture s'il est monté, chacun avec son refus ; un saut dont
- *  l'échec ne tomberait sur rien (`planJump`) n'en est pas un. LDB 14 l.179 ; LDB 15 l.76 ; CRB 034 l.17 ; CRB 036 l.239 */
+ *  l'échec ne tomberait sur rien (`planJump`) n'en est pas un. LDB 14 l.179 ; LDB 15 l.76 ; CRB 032 l.21 ; CRB 034 l.17 ; CRB 036 l.239 ; CRB 115 l.37 */
 export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): SautDuTour[] {
   if (!scene || !c.pos) return [];
   const corps = mountOf(battle, c) ?? c;
@@ -53,10 +54,10 @@ export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combata
   const appuiAdmissible = (appui: Pt) => !arriveeOccupee(scene, battle, corps, appui, cat);
   const sauteur = { foot, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
   const def = entreeDe('actions', 'saut', cat);
-  return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
-    // Le Test d'un rattrapage se joue parmi les héros (`FlowTest.testeur`).
-    const aPortee = c.kind === 'heros' ? battle.combatants.filter((x) => x.kind === 'heros' && x.pos && !isOutOfAction(x, cat) && !sauteur.tombants.includes(x.id)
-      && [arrivee, c.pos!].some((p) => auContact(scene, x, { ...corps, pos: p }, cat))) : [];
+  return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), traverse: traverseeDuSaut(corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
+    // CRB 032 l.21
+    const aPortee = battle.combatants.filter((x) => campOf(x) === campOf(c) && x.pos && !isOutOfAction(x, cat) && !sauteur.tombants.includes(x.id)
+      && [arrivee, c.pos!].some((p) => auContact(scene, x, { ...corps, pos: p }, cat)));
     const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur, rattrapeurDuSaut(aPortee, cat));
     if (plan.kind === 'none') return [];
     const cases = chebyshev(arrivee, c.pos!);

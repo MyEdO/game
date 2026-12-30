@@ -195,7 +195,8 @@ Ces règles s'appliquent en et hors combat.
   (LDB 53 l.11), les canaux relient deux eaux (LDB 53 l.7, l.15, l.21), la Westerfluss borde le Wasteland (LDB 53 l.54), le Stir
   naît à Waldenhof et en descend (SYL 27 l.7, l.170).
 - Donnée : `src/data/regles.json › courant-des-rivieres` ; le sens de l'eau est sur la route (`MapRoute.aval`,
-  `MapRoute.sansCourant`).
+  `MapRoute.courantNegligeable`, `MapRoute.sansCourant`). La dérive va vers l'aval (MSRC 07 l.38), sur la Bögen aussi ; nulle sans
+  courant.
 
 ---
 
