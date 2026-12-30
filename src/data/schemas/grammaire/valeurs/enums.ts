@@ -238,6 +238,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   ambitions: refs('sorteDAmbition', { min: 1 }).optional(),
   elan: z.literal('intransmissible').optional(),
   gratuites: z.literal('perdues').optional(),
+  interlocuteurs: z.literal('perdus').optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
@@ -251,6 +252,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   ambitions: { label: 'Ambitions à ne pas choisir', texte: { regime: 'technique' } },
   elan: { label: 'Avantage à transmettre' },
   gratuites: { label: 'Attaques gratuites d’un état psychologique' },
+  interlocuteurs: { label: 'Gens qui lui parlent ou commercent avec lui' },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 

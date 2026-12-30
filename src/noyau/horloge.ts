@@ -31,7 +31,7 @@ import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
+import { compteurDeSequence, libererLesPnjsHeberges, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
@@ -94,7 +94,8 @@ function fondreLesJauges(a: EntreeDuJournal, b: EntreeDuJournal): EntreeDuJourna
 
 /** Joue les échéances d'un pas d'horloge de `minutes`, l'une après l'autre, puis sa purge. Avant chacune, son porteur perd ce
  *  qui a échu avant elle ; l'effet qui échoit à sa minute la joue encore. La dernière de sa minute joue les
- *  Influences corruptrices `retenues` de tous leurs porteurs (`jouerLesExpositions`). Une fenêtre ouverte emporte le reste, purge comprise. */
+ *  Influences corruptrices `retenues` de tous leurs porteurs (`jouerLesExpositions`), et les personnes de la scène qu'elles ont atteintes y
+ *  rentrent (`libererLesPnjsHeberges`). Une fenêtre ouverte emporte le reste, purge comprise. */
 function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], minutes: number, dejaRetenues: readonly ExpositionRetenue[]): void {
   let retenues = [...dejaRetenues];
   // Une jauge que l'horloge déplace de minute en minute se dit en une ligne (`fondreLesJauges`).
@@ -161,6 +162,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   montrer();
   ecrire();
   purgeSurAvanceDHorloge(get, set, minutes);
+  libererLesPnjsHeberges(get, set);
   releverLesCadences(get);
 }
 

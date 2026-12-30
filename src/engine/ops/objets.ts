@@ -46,6 +46,7 @@ import {
   armureAUser,
   armuresAUser,
   damageArmour,
+  consumerLObjet,
   detruireLObjetVise,
   detruireLesPieces,
   champsDeLaMatiere,
@@ -144,8 +145,9 @@ export const OPS_DES_OBJETS = {
     if (o.objet !== undefined) {
       if (!target.items?.some((i) => i.uid === o.objet)) return;
       const pris = isolerDuLot(target, o.objet, ctx.idNeuf, cat);
-      retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
-      if (o.aLaTire) {
+      if (!o.aLaTire) consumerLObjet(target, pris.uid, sortie, sourceDuLot(ctx), cat);
+      else {
+        retirerLesUnites(target, { [pris.uid]: 1 }, sortie, sourceDuLot(ctx), cat);
         const voleur = garanti(ctx.caster, o.op, 'auteur qui reçoit l’objet');
         recevoirLObjet(voleur, { ...pris, inside: undefined }, cat);
         emettre(voleur, faitDePossession(voleur, objetPossede(pris, cat), unitesDeLObjet(pris)));
@@ -171,8 +173,9 @@ export const OPS_DES_OBJETS = {
     const abimes = o.enMetal ? tires.filter((i) => enMetal(i, cat)) : [];
     for (const { uid } of abimes) sortie.push(...applyOps(target, [{ op: 'poserDesQualites', qualities: [garanti(o.enMetal, o.op, 'Défaut de l’objet en métal')] }], { ...ctx, objet: [isolerDuLot(target, uid, ctx.idNeuf, cat).uid] }));
     const perdus = tires.filter((i) => !abimes.includes(i));
-    if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
-    else if (o.magiques) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
+    if (o.magiques) for (const { uid } of perdus) consumerLObjet(target, isolerDuLot(target, uid, ctx.idNeuf, cat).uid, sortie, sourceDuLot(ctx), cat);
+    else if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+    if (o.magiques && !perdus.length) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },
   reparerUnObjet: (o, { target, cat, emettre, appliquer, objetsEnJeu }) => {
     // Sans objet en jeu, l'op est celle de l'intermède (`jouerLesOpsDuMonde`).

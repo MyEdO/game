@@ -208,7 +208,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', etat: 'aveugle' }, op: '>=', value: 1 } }],
   poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }, { pose: 'remplace' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
-  refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }],
+  refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }, { qui: HILDA, source: 'Puanteur maudite' as never }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
   sellRefused: [{ raison: { motif: 'talentMax' } }],

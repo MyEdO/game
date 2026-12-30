@@ -928,6 +928,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'interdits'
   | 'interet'
   | 'interieur'
+  | 'interlocuteurs'
   | 'interlude'
   | 'intermede'
   | 'interrompue'

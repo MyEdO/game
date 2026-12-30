@@ -354,6 +354,30 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect([posees().length, g().battle, g().party[0].appelsEnAttente ?? []]).toEqual([1, null, []]);
   });
 
+  it('bannie par l’horloge hors de tout combat, elle quitte aussitôt sa scène (ADE3 64 l.23)', () => {
+    enExploration();
+    const bannir = { trigger: 'onHorloge', tousLes: { minutes: 1 }, on: 'invocation', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'banish' }] } } };
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, { op: 'effetsDeclenches', sansEcheance: true, effects: [bannir] }] } };
+    applyCast(g, banc.setState, PASSE, g().party[0], [], { ...HEURE, effects } as never, incantation(), false, undefined, {});
+    draineCascade(g);
+    const debout = () => g().fichesDesPnj.filter(({ fiche }) => fiche.creatureId === CREATURE && !fiche.dead).length;
+    expect(debout()).toBe(1);
+    g().avancerLeTemps(2);
+    expect([debout(), g().pnjsHeberges]).toEqual([0, []]);
+  });
+
+  it('« Domination de Rhya » dite hors de toute scène : passé le coucher du soleil, l’esprit ne vient plus (ADE3 64 l.17-23)', () => {
+    enExploration();
+    banc.setState({ enSceneDepuis: null });
+    applyCast(g, banc.setState, PASSE, g().party[0], [], findSpellById('domination-de-rhya')!, incantation(), false, undefined, {});
+    draineCascade(g);
+    expect(g().party[0].appelsEnAttente).toHaveLength(1);
+    g().avancerLeTemps(24 * 60);
+    banc.setState({ enSceneDepuis: g().gameTime });
+    jouerLesAppelsEnAttente(g, banc.setState);
+    expect([g().fichesDesPnj, g().party[0].appelsEnAttente ?? []]).toEqual([[], []]);
+  });
+
   it('celle d’une autre scène n’y vient pas', () => {
     enExploration();
     const { scene } = g();

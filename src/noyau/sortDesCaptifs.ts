@@ -39,7 +39,7 @@ import {
 import { ouvrirLEvasion } from './evasionFlow';
 import { commandeLeLieu, ecrireLesPrisonniers } from './garde';
 import { TABLE_DU_CAPTIF } from './justiceDuTour';
-import { ecrireLeCasier, ecrireLeDetenu, payerLAmende } from './justiceFlow';
+import { ecrireLeCasier, ecrireLeDetenu, liberer, payerLAmende } from './justiceFlow';
 import { spawnEnemy } from './monde/spawn';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import {
@@ -323,10 +323,11 @@ export const TABLES = {
     /** Les captifs laissés au monde (`Compagnie.captifsARegler`) — verbe de CLÔTURE (#1508) : tant qu'une séquence
      *  attend, ils s'y confient. MyEdO/game#5325 */
     reglerLesCaptifs: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : reglerLesCaptifs(get, set)),
-    /** Ce que la justice laisse d'un captif livré (`livrerALaJustice`) : libre, si nulle peine ne le tient — verbe de CLÔTURE (#1508). MyEdO/game#7707 */
+    /** Ce que la justice laisse d'un captif livré (`livrerALaJustice`) : libre, si nulle peine ne le tient ni ne l'a tué — verbe de CLÔTURE (#1508). MyEdO/game#7707 */
     relacherLeCaptif: (get, set, { captif }) => {
       const c = captifDe(get(), captif);
-      if (c) rendreLaLiberte(get, set, c, 'relaches');
+      if (c?.detenu?.heros.dead) liberer(get, set, c.detenu);
+      else if (c) rendreLaLiberte(get, set, c, 'relaches');
     },
   },
 } satisfies FragmentDeTables;

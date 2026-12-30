@@ -5,6 +5,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { evitePour } from './accueil';
+import { imposerLesD100 } from './battleRng.testkit';
+import { idDeLIncantation } from './incantation.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -52,6 +56,15 @@ import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const cat = () => banc.getState().catalogue;
+
+/** La fureur, d'un autre Test et d'un autre malus, et l'arme qui la porte. */
+const AUTRE_FUREUR = 'fureur-du-banc';
+poserLeDataset('qualities', (livre) => {
+  const { effects, ...reste } = livre.find((q) => q.id === 'fureur-incessante')!;
+  const autres = JSON.parse(JSON.stringify(effects).replace(/"force-mentale"/g, '"endurance"').replace(/"amount":-10/g, '"amount":-25'));
+  return [...livre, { ...reste, id: AUTRE_FUREUR, label: AUTRE_FUREUR, effects: autres } as never];
+});
+poserLeDataset('trappings', (livre) => [...livre, { ...livre.find((t) => t.id === 'hache-de-fureur-incessante')!, id: 'arme-du-banc', label: 'arme-du-banc', qualities: [{ id: 'maudit' }, { id: AUTRE_FUREUR }] } as never]);
 
 describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-930)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
@@ -111,6 +124,16 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     frapper(H, E, hache, {}, 1);
     frapper(acteur(H.id), acteur(E.id), hache, {}, 1);
     expect(combatTestPenalty(acteur(H.id), { characteristic: 'force-mentale', contexte: 'malediction' }, cat())).toBe(-20);
+  });
+
+  it('une arme d’un autre Test et d’un autre malus joue la même Qualité', () => {
+    const arme = objet('arme-du-banc');
+    const { H, E } = setup(arme);
+    const malus = () => (['endurance', 'force-mentale'] as const).map((characteristic) => combatTestPenalty(acteur(H.id), { characteristic, contexte: 'malediction' }, cat()));
+    frapper(H, E, arme, {}, 1);
+    expect([malus(), isFrenzied(acteur(H.id))]).toEqual([[-25, 0], false]);
+    frapper(acteur(H.id), acteur(E.id), arme, {}, 99);
+    expect([malus(), isFrenzied(acteur(H.id)), effetAgit(acteur(H.id), 'frenesie-tenace')]).toEqual([[-50, 0], true, true]);
   });
 
   it('la dague vole un Point de Chance à +2 DR ou moins, rien au-delà', () => {
@@ -300,6 +323,8 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     const avant = soc();
     frapper(H, E, pistolet, { netSL: 2 });
     frapper(acteur(H.id), acteur(E.id), pistolet, { netSL: 2 });
+    expect(evitePour(acteur(H.id), cat()), 'chacun l’évite').toBeDefined();
+    expect(evitePour(acteur(E.id), cat())).toBeUndefined();
     expect(soc(), 'deux tirs ne s’ajoutent pas').toBe(Math.max(0, avant - 30));
     const approcher = (c: Combatant) => {
       const depart = c.pos!;
@@ -392,7 +417,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(pierreDe(H.id).etat).toBeUndefined();
   });
 
-  it('la pierre prend une main, le Composant l’autre (l.743)', () => {
+  it('la pierre prend une main libre (l.743)', () => {
     const { H } = sorcier();
     const jouable = () => {
       recomputeLoadout(acteur(H.id));
@@ -404,12 +429,35 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     H.loadouts = [{ id: 'nu', main: epee.uid }];
     expect(jouable(), 'épée seule').toBe(true);
     H.items!.push({ ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
-    expect(jouable(), 'épée et Composant').toBe(false);
+    expect(jouable(), 'épée et Composant : au choix').toBe(true);
     H.loadouts = [{ id: 'nu' }];
     expect(jouable(), 'Composant seul').toBe(true);
     H.items!.pop();
     H.loadouts = [{ id: 'nu', main: epee.uid, secondaire: bouclier.uid }];
     expect(jouable(), 'épée et bouclier').toBe(false);
+  });
+
+  const viserSoi = (id: string) => { if (battle().action === 'incantation') banc.actions.cliquerLaCase(acteur(id).pos!, id); };
+  /** Le lanceur dit « Corps de feu » par son geste, dé à `de` ; `pierre` : il y joue sa pierre. */
+  const incanter = (id: string, pierre: boolean, de = 12) => {
+    aSonTour(id);
+    banc.actions.incanterLeSort(id, 'corps-de-feu', id);
+    viserSoi(id);
+    if (pierre) banc.actions.jetJouerLeModificateur('cascade', idDeLIncantation(banc.getState()));
+    imposerLesD100(de);
+    banc.actions.jetLancer('cascade', idDeLIncantation(banc.getState()));
+    banc.actions.jetValider('cascade');
+    draineCascade(banc.getState, 200, () => 99);
+  };
+  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('%s libre(s), pierre jouée : %s — il reste %i Composant (l.743)', (mains, pierre, reste) => {
+    const { H } = sorcier();
+    const epee = objet('epee');
+    H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    H.skills = [...H.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
+    H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
+    recomputeLoadout(H);
+    incanter(H.id, pierre);
+    expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
   });
 
   it('le mot de pouvoir se dit d’une voix, par qui le sait, pierre en main (l.745)', () => {

@@ -292,6 +292,26 @@ describe('ce qu’un joueur décide d’un captif', () => {
     });
   });
 
+  it.each([['mineur', 'd’une correction qui le tue', 10, 100, 0], ['odieux', 'au bûcher, sa peine purgée', 3, 97, 61]] as const)('livré pour un délit %s, il finit %s : mort, nul ne le dit relâché (DSLF 085)', (gravite, _, d10, d100, jours) => {
+    const o = seigneurDeA(GUILDE, { veilleurs: 2 });
+    const ligue = poserSous(o, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
+    const p = rouverteAuLieu(o, (s) => {
+      const avec = pris(s, ligue, 'l', A, { gardien: groupeDe(o) });
+      return { ...avec, detenus: avec.detenus.map((d) => ({ ...d, heros: { ...d.heros, fate: 0, casier: { mandats: [{ lieu: A, gravite, vivant: 1000, mort: 500 }] } as never } })) };
+    });
+    fermer(p, () => {
+      const vivant = () => [...etat(p).detenus.filter((d) => 'heros' in d).map((d) => d.heros), ...etat(p).compagnies.flatMap((c) => c.reserve.map((m) => m.heros))].some((h) => h.id === 'l' && !h.dead);
+      lesDesA(d10, d100, () => {
+        dire(p, 'justice', 'l');
+        draineCascade(() => etat(p), 200, (e) => (e.target != null ? d100 : d10));
+        tour(p, groupeDe(p));
+      });
+      expect(vivant(), 'le condamné attend son exécution').toBe(gravite === 'odieux');
+      for (let i = 0; i < jours; i++) { etat(p).avancerLHorloge(24 * 60); draineCascade(() => etat(p)); }
+      expect([vivant(), captifs(p), etat(p).detenus.some((d) => d.heros.id === 'l'), sorts(p)]).toEqual([false, [], false, [['livres', 'Héros l']]]);
+    });
+  });
+
   it('ce que des compagnies ont décidé hors du monde se règle au départ du tour, dans leur ordre, avant qu’aucune ne reçoive son ordre, un jugement ouvert compris', () => {
     const o = seigneurDeA(GUILDE, { veilleurs: 2, party: ['meneur', 'l', 'm'].map((id) => heros(id, 40, [])) });
     const ligue = poserSous(o, 'Ligue', ['n'], A, LIGUE, 'conquerants');

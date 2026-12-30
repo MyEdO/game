@@ -59,6 +59,7 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
     ...(g.ambitions ? [t('codex.op.restriction.ambition', { noms: g.ambitions.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(', ') })] : []),
     ...(g.elan ? [t('codex.op.restriction.elan')] : []),
     ...(g.gratuites ? [t('codex.op.restriction.gratuites')] : []),
+    ...(g.interlocuteurs ? [t('codex.op.restriction.interlocuteurs')] : []),
   ];
 }
 

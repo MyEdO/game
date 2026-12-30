@@ -20,15 +20,14 @@ import {
 } from '../engine/conditions';
 import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
 import { bonusAuChoixDuJet } from '../engine/lecture';
-import { entreeDeFait, type Applique } from '../engine/faits';
+import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type {
   ActiveEffect,
   Combatant,
   LigneDeSource,
 } from '../engine/types';
-import { retirerLesUnites } from '../engine/items/inventaire';
-import { detruireLObjetVise } from '../engine/items/usure';
+import { consumerLObjet } from '../engine/items/usure';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -181,10 +180,7 @@ function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   const dit: Applique = [];
   set(ecrireActeur(get(), id, (x) => {
     const porteur = structuredClone(x);
-    const habite = porteur.items?.some((i) => i.uid === uid && i.etat?.esprit !== undefined);
-    const brise = habite ? detruireLObjetVise(porteur, uid, get().catalogue) : null; // VDM 12 l.746
-    if (brise) dit.push(entreeDeFait(porteur, brise));
-    else retirerLesUnites(porteur, { [uid]: 1 }, dit, undefined, get().catalogue);
+    consumerLObjet(porteur, uid, dit, undefined, get().catalogue);
     return porteur;
   }));
   get().ecrireAuJournal(dit);

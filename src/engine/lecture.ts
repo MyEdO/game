@@ -21,7 +21,7 @@ import { ficheDObjetPorte } from './items/naissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { composantLie, hasTalent } from './magic';
-import { modificateurAuChoix } from './conditions';
+import { modificateurAuChoix, objetJoueAuJet } from './conditions';
 import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
@@ -65,9 +65,13 @@ export const refusDeMain = (c: Combatant, item: ItemInstance, enCombat: boolean,
   (enCombat && !mainsLibres(c, cat) ? { motif: 'mainOccupee', qui: nomDe(c), objet: dataLabel(item.label) } : null);
 
 /** Le bonus que `c` peut jouer au jet `jet` (`modificateurAuChoix`), celui d'un objet s'il a, en combat, une main pour lui, et une autre pour le
- *  Composant du Sort. VDM 12 l.743 */
+ *  Composant qu'exige le Domaine du Sort. VDM 12 l.743 ; LDB 48 l.794 */
 export const bonusAuChoixDuJet = (c: Combatant, jet: JetDeTest, enCombat: boolean, cat: Catalogue): ReturnType<typeof modificateurAuChoix> =>
-  modificateurAuChoix(c, jet, cat, !enCombat || mainsLibres(c, cat) > (jet.sort !== undefined && composantLie(c, jet.sort) ? 1 : 0));
+  modificateurAuChoix(c, jet, cat, !enCombat || mainsLibres(c, cat) > (jet.sort !== undefined && composantLie(c, jet.sort) && entreeDe('domains', jet.domaine, cat)?.composant?.requis ? 1 : 0));
+
+/** `c` a-t-il pris, pour ce jet de sources `sources`, l'objet dans la seule main qui aurait tenu son Composant ? VDM 12 l.743 */
+export const objetAuLieuDuComposant = (c: Combatant, sources: Parameters<typeof objetJoueAuJet>[0], enCombat: boolean, cat: Catalogue): boolean =>
+  enCombat && objetJoueAuJet(sources) && mainsLibres(c, cat) < 2;
 
 /** Le refus d'énoncer le mot de pouvoir de `item`, dont il reste à apprendre ; `null` s'il est su. VDM 12 l.745 */
 const refusDuMot = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
