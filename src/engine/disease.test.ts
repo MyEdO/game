@@ -19,10 +19,10 @@ import {
   applyDiseasePersist,
   symptomOnTick,
   diseaseTestModLines,
-  expositionSansObjet,
   contractionSansObjet,
   localiserLaMaladie,
 } from './disease';
+import { expositionSansObjet } from './expositionDeMaladie';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from './ops';

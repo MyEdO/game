@@ -6890,6 +6890,9 @@
       "book": "livre-de-base",
       "page": 138
     },
+    "combat": {
+      "degatsDeMiracle": 1
+    },
     "variants": [
       {
         "when": {

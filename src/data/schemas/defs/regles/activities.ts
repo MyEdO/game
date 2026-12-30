@@ -16,13 +16,13 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../../grammaire/sites';
 import { CLES_ENVELOPPE, document } from '../../grammaire/document';
-import { blocageDeLivraison, coeurSchema, enumNomme, methodeDeFourrageSchema } from '../../grammaire/valeurs/enums';
+import { blocageDeLivraison, coeurSchema, enumNomme, jumelageSchema, methodeDeFourrageSchema } from '../../grammaire/valeurs/enums';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
 import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
-import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
+import { prixDActiviteSchema, quantiteDuTestSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
 import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema, evasionSchema } from '../../grammaire/geole';
@@ -35,7 +35,7 @@ import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { voieDeGroupeSchema } from '../../grammaire/dressage';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
-import { ouvrageDActiviteSchema } from '../../grammaire/ouvrage';
+import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
@@ -102,9 +102,13 @@ const doc = document(
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
     /** LDB 12 l.170-185 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
-      .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
-    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional(),
+      /** Ce que vaut l'objet de l'achèvement, par Étape couverte, et son soin. DSLF 118 l.57 */
+      valeurParEtape: moneyPartialSchema.optional(),
+      soin: soinDeLAchevementSchema.optional() })
+      .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' })
+      .refine((e) => (e.valeurParEtape === undefined && e.soin === undefined) || (!!e.reussiteParEtape && !!e.acheve && e.valeurParEtape !== undefined), { error: 'La valeur par Étape est celle de l’objet que donne une réussite à chaque Étape.' }),
+    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" }, valeurParEtape: { label: 'valeur par Étape couverte' }, soin: { label: 'ouvrage soigné' } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
     /** MDG 15 l.295 */
     prixParMarin: moneyPartialSchema.optional(),
@@ -114,6 +118,10 @@ const doc = document(
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.562-564 */
     fourrage: methodeDeFourrageSchema.optional(),
+    /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
+    rendement: quantiteDuTestSchema.optional(),
+    /** DSLF 116 l.13 */
+    jumelage: jumelageSchema.optional(),
     /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
     voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     reussite: executeesDe().optional(),
@@ -241,6 +249,8 @@ const doc = document(
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
+    jumelage: { label: 'Menée de front avec', hint: 'Un même voyageur peut mener de front deux Activités du même groupe hors des routes' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     reussite: { label: 'Effets de réussite' },
     issues: {
@@ -336,7 +346,7 @@ const doc = document(
     variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; rendement?: object; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -346,6 +356,7 @@ const doc = document(
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
+        if (a.rendement && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['rendement'], message: `${a.id} : un rendement propre est celui d’une méthode de fourrage.` });
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
           if (a.contexts.length !== 1 || !a.contexts.includes('mer')) {

@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "chouette-de-verena"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "sable",
+      "palette": "corps",
+      "matiere": "prop--gres-blond"
+    },
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--albatre"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    }
+  ],
+  "glb": {
+    "sha256": "173a86c5fa0ca181b0ad2d96a8c92eec8c22fdb11d7dd8c49577ab10606acdc2",
+    "octets": 124640
+  }
+}

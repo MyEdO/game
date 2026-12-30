@@ -238,6 +238,9 @@ export type MapRoute = MapRouteTrace & Acces;
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
   route.modes.includes(mode) || (mode === 'monture' && route.modes.includes('pied'));
 
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`), sa distance en milles (`distanceDeRoute`) ? */
+export const routeEnMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue): boolean => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
+
 /** Billet d'auteur d'un passage payant (EDO 01 l.142) : un forfait par place, payé une fois, d'avance,
  *  au départ de la route qui le porte, valable pour elle et pour sa `suite`. */
 export type RouteBillet = z.output<typeof routeBilletSchema>;
@@ -677,10 +680,11 @@ export function enPleineNature(carte: WorldMap | null | undefined, route: string
   return profilDeVoyageDeLaRoute(carte, route, cat).enPleineNature;
 }
 
-/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ. */
+/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ, ni la rencontre de
+ *  l'Étape, que remplace le dé du jour (`deEnPleineNature`). DSLF 113 l.5 */
 const profilHorsDesRoutes = memoParIdentite((profil: EntreeDuDataset<'profilsDeVoyage'>): EntreeDuDataset<'profilsDeVoyage'> => {
   const activites = profil.enPleineNature?.activites;
-  return { ...profil, orientation: undefined, ...(activites ? { activites: activites.route } : {}) };
+  return { ...profil, orientation: undefined, cadence: undefined, tablesDEtape: undefined, ...(activites ? { activites: activites.route } : {}) };
 });
 
 /** Le profil de voyage d'un trajet sur la route `route`, prise à travers champs ou non (`contourne`) : celui de la route, ou ce
@@ -843,7 +847,7 @@ export function nomDuPoi(poi: PlacePoi, services: readonly ResolvedPlaceService[
 /** id STABLE du marchand VIRTUEL d'un service de lieu (#369) : le service de catalogue (forgeron…) n'a
  *  aucune `SceneEntity` de scène — l'écran marchand s'ouvre quand même, keyé sur cet id pour son propre
  *  stock persistant (`merchantStocks`). PUR/testable, source unique du format. */
-export function placeServiceMerchantId(ref: Required<RefDeLieu>): string {
+export function placeServiceMerchantId(ref: { lieu: IdDeLieu; etablissement: ServiceResolu['id'] }): string {
   return `lieu:${ref.lieu}:${ref.etablissement}`;
 }
 
@@ -927,7 +931,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
     const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {

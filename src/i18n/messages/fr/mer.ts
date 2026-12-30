@@ -42,6 +42,10 @@ export const mer = {
   'plongee.enSurface': 'À la surface',
   'plongee.descendre': 'Descendre à {pieds} pieds',
   'plongee.pas': '{minutes} minutes de route sous l’eau',
+  'plongee.pasAuFond': '{minutes} minutes au fond',
+  'plongee.monteABord': '{qui} monte dans {coque}',
+  'plongee.descendDeBord': '{qui} reste sur le navire',
+  'plongee.hisser': 'La hisser à bord',
   'plongee.resterEnSurface': 'Rester à la surface',
   // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 09/13/14/15) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──
@@ -177,6 +181,8 @@ export const mer = {
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
   'tp.postePrecise': '{activite} : {precision}',
   'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',
+  'tp.postesJumeaux': '{une} et {autre}',
+  'tp.postesJumeaux.effet': 'Deux Activités dans la même Étape : un malus à chacun des deux Tests.',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
   'tp.campActivite': 'Camp du soir · {name} · Activité de camp',
   'tp.campSeReposer': 'Se reposer, sans Activité',

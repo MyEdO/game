@@ -1,0 +1,116 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-a-remedes"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "braises",
+      "palette": "accent",
+      "matiere": "prop--braises"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre"
+    },
+    {
+      "nom": "ambre",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-ambre"
+    },
+    {
+      "nom": "vert",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "clair",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    },
+    {
+      "nom": "jade",
+      "palette": "vegetal",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "acier",
+      "palette": "metal",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    },
+    {
+      "nom": "faience",
+      "palette": "vet2",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "azur",
+      "palette": "vet1",
+      "matiere": "prop--petale-bleu"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "vegetal",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet1",
+      "matiere": "prop--petale-violet"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "1248fba5b0e71f5897b85b572d5d56bbab932fce943b54543bfb05ef5a110a6c",
+    "octets": 282796
+  }
+}

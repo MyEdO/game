@@ -1,12 +1,22 @@
 /** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
 import {
   Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
-  RepeatWrapping, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
+  RepeatWrapping, ShaderChunk, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
 import { miroirDuPanorama, type EauDuPanorama } from './eau';
 import { vouteDuCiel } from './horizon';
+
+/** L'ombre du soleil au point `shadowCoord`, sur neuf lectures pesées en tente de cinq texels de côté (« 5×5 tent », Castaño). */
+const OMBRE_EN_TENTE = `vec2 auTexel=shadowCoord.xy*shadowMapSize,base=floor(auTexel+.5),part=auTexel+.5-base;
+ base-=.5;
+ vec3 poidsX=vec3(4.-3.*part.x,7.,1.+3.*part.x),poidsY=vec3(4.-3.*part.y,7.,1.+3.*part.y);
+ vec3 pasX=vec3((3.-2.*part.x)/poidsX.x-2.,(3.+part.x)/7.,part.x/poidsX.z+2.),pasY=vec3((3.-2.*part.y)/poidsY.x-2.,(3.+part.y)/7.,part.y/poidsY.z+2.);
+ shadow=0.;
+ for(int i=0;i<3;i++) for(int j=0;j<3;j++) shadow+=poidsX[i]*poidsY[j]*texture(shadowMap,vec3((base+vec2(pasX[i],pasY[j]))/shadowMapSize,shadowCoord.z));
+ shadow/=144.;`;
+ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replace(/vec2 texelSize = [^]*?\* 0\.2;/, () => OMBRE_EN_TENTE);
 
 /** Le facteur qui porte une énergie du noyau à une intensité three. */
 export const ENERGIE_EN_THREE = Math.PI;
@@ -14,8 +24,10 @@ export const ENERGIE_EN_THREE = Math.PI;
 export const PRES_DE_L_OEIL = 0.065;
 export const LOIN_DE_L_OEIL = 3980;
 
-/** La part du ciel que reçoit un œil sous un toit, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
-const CIEL_SOUS_UN_TOIT = [0.8, 0.5] as const, PAR_SECONDE = 3;
+/** Ce qui couvre l'œil : rien, un toit que le ciel éclaire par ses jours, ou la terre d'une cave. */
+export type Abri = 'ciel' | 'toit' | 'terre';
+/** La part du ciel que reçoit un œil selon son abri, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
+const CIEL_SELON_L_ABRI: Readonly<Record<Abri, readonly [number, number]>> = { ciel: [1, 1], toit: [0.8, 0.5], terre: [0.14, 0.2] }, PAR_SECONDE = 3;
 
 /** Les demi-côtés du sol que l'ombre couvre, en mètres. */
 const RAYONS_DE_L_OMBRE = [54, 94, 196, 350, 640];
@@ -75,7 +87,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   scene.fog = brume;
   const soleil = new DirectionalLight();
   soleil.castShadow = true;
-  soleil.shadow.mapSize.setScalar(Math.min(2048, rendu.capabilities.maxTextureSize));
+  soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
   soleil.shadow.bias = -0.00008;
   const hemi = new HemisphereLight(0xcadaf4, 0x897165);
   const direction = new Vector3(0, 1, -1).normalize();
@@ -139,11 +151,12 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
 
   return {
     reflets,
-    /** `abrite` : l'œil est sous un toit, que le ciel n'éclaire que par ses jours. */
-    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abrite = false) {
+    /** `ouverture` : la part du ciel que les maisons d'alentour laissent à l'œil qui est dehors. */
+    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel, abri: Abri = 'ciel', ouverture = 1) {
       actualiserLeTemps(instant);
-      const [deJour, deNuit] = CIEL_SOUS_UN_TOIT, maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
-      partDuCiel += ((abrite ? MathUtils.lerp(deJour, deNuit, nuit) : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      const [deJour, deNuit] = CIEL_SELON_L_ABRI[abri], maintenant = performance.now(), nuit = MathUtils.clamp(atmosphere.night.value - 0.16, 0, 1);
+      partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) * (abri === 'ciel' ? ouverture : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      atmosphere.venelle.value += ((abri === 'ciel' ? 1 - ouverture : 0) - atmosphere.venelle.value) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       avant = maintenant;
       scene.environmentIntensity = pleinCiel.reflets * partDuCiel;
       hemi.intensity = pleinCiel.hemi * partDuCiel;

@@ -397,7 +397,7 @@ export function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreD
       return true;
     }
     const vit = fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
-    if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+    if (h.mortEnSuspens) survivreParLeDestin(h, h.mortEnSuspens.cause, null, false, a, cat);
     return !vit;
   };
   const chefTombe = abattu !== undefined && tombe(abattu, 1);

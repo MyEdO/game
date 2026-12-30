@@ -6,6 +6,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
+import { tractionSchema } from './route';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { formulaSchema } from './valeurs/formules';
@@ -140,30 +141,35 @@ export const souffleDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObje
   bandes: { label: 'Difficulté selon l’Indice' },
 }), ADMISSION_DU_SOUFFLE);
 
-const ADMISSION_DES_REPARATIONS = { raison: 'les réparations d’une table de coque', ticket: 7421 };
 const MINUTES_DE_REPARATION = { label: 'minutes', hint: 'Le temps d’un essai, réussi ou non' };
 const BLESSURES_RENDUES = { label: 'Blessures rendues', hint: 'Plus les DR' };
 
 /** Ce qu'on répare sur une coque : en route, un Critique avec le matériel de bord, et de fortune un Critique ou des Blessures
  *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
-export const reparationsDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  critique: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), materiel: ref('trapping') }), {
+export const reparationsDeCoqueSchema = nommerChamps(z.strictObject({
+  critique: nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), materiel: ref('trapping') }), {
     ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, materiel: { label: 'matériel usé', hint: 'Une pièce du matériel de bord par réussite' },
-  }), ADMISSION_DES_REPARATIONS).optional(),
-  fortune: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema }), {
+  }).optional(),
+  fortune: nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema }), {
     ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
-  }), ADMISSION_DES_REPARATIONS),
-  chantier: structureDuDomaine(nommerChamps(z.strictObject({
+  }).optional(),
+  chantier: nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema, artisan: z.number().int().min(1).max(99), tarif: z.number().int().positive(),
+    /** EW 19 l.135 */
+    partout: z.literal(true).optional(),
   }), {
     ...metaDesChamps(sujetDuJetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
-    artisan: { label: 'compétence de l’artisan' }, tarif: { label: 'Couronnes d’or par Blessure', hint: 'Ce que prend l’artisan' },
-  }), ADMISSION_DES_REPARATIONS),
+    artisan: { label: 'compétence de l’artisan' }, tarif: { label: 'Couronnes d’or par Blessure', hint: 'Ce que prend l’artisan ; une avarie, autant par heure de travail' },
+    partout: { label: 'partout, avec ses outils', hint: 'Absent : à l’atelier d’une ville seulement' },
+  }),
+  /** EW 19 l.139 */
+  remorquage: tractionSchema.optional(),
 }), {
   critique: { label: 'un Critique', hint: 'Vide : seule la réparation de fortune en vient à bout' },
-  fortune: { label: 'de fortune' },
+  fortune: { label: 'de fortune', hint: 'Vide : ses Blessures ne se rafistolent pas' },
   chantier: { label: 'au chantier d’une ville' },
-}), ADMISSION_DES_REPARATIONS);
+  remorquage: { label: 'remorquage', hint: 'Ce qui tire la coque qui a son État à 0 Blessure ; vide : elle reste où elle est' },
+});
 
 /** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.676-686 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({

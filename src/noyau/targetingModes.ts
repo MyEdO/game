@@ -25,7 +25,9 @@ import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import {
   attackTestLabel,
+  belowMinRangeBand,
   rangeBandId,
+  rangeBandName,
 } from '../engine/combat';
 import {
   castInfo,
@@ -286,10 +288,16 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  const postes = (voient.length ? voient : quiTirent).filter((p) => {
-    const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
-    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), ship, target, cat) != null;
+  const metres = sceneMetresPerTile(s.scene);
+  const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
+    const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const bande = portee ? rangeBandId(distance, portee, metres, ship, target, cat) : undefined;
+    return bande === null ? [] : [{ poste, tropProche: !!portee && !!poste.item.minRangeBand && belowMinRangeBand(distance, portee, poste.item.minRangeBand, metres, ship, target, cat) && rangeBandName(distance, portee, metres, ship, target, cat) }];
   });
+  const postes = aPortee.flatMap(({ poste, tropProche }) => (tropProche ? [] : [poste]));
+  // ADE II 8 l.251-253
+  const [{ poste: proche, tropProche } = {}] = aPortee;
+  if (!postes.length && proche && tropProche) return { reason: 'range', refus: { motif: 'tirTropProche', arme: dataLabel(proche.item.label), bande: dataLabel(tropProche) } };
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 14 l.39

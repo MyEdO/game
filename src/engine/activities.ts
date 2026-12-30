@@ -19,6 +19,7 @@ import type {
 } from './types';
 import type { Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type Flow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
@@ -80,7 +81,7 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './typ
 import { drDesEffets } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
-import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { forageYield, weatherCondition, type Fourrage, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -444,7 +445,7 @@ export interface TravelActivityResult {
   stageOutcome?: StageOutcome;
   /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 8 l.133). */
   extenue: boolean;
-  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
+  /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, au fourrage de l'Activité, `fourrageDe`). */
   resolver?: ActivityResolver;
   /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
@@ -625,7 +626,7 @@ export function applyTravelActivityResult(
   return out;
 }
 
-// ── Postes d'une Étape : héros → 1 Activité (jamais deux) ; un poste a 0..N titulaires ──────────
+// ── Postes d'une Étape : héros → 1 Activité, ou deux jumelles (`StagePosting.jumeau`) ; un poste a 0..N titulaires ──
 
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
  *  - `gate` : un SEUL succès suffit à tout le groupe (Plein air, Aux aguets, Trouver un abri, Récupérer au camp) ;
@@ -663,8 +664,19 @@ export const issueDuBilan = ({ stageOutcome }: { stageOutcome?: StageOutcome }):
 
 /** Poste tenu par un héros : l'Activité, et ce qui la précise, la compétence choisie (Pratiquer une Compétence) ou le
  *  `gibier` visé, un id d'objet (chasse ; petit gibier sans). Rôle de marche PERSISTANT (`Combatant.travelRole`) comme
- *  poste d'une Étape (`TravelPlan.postes`). DSLF 121 l.13-15 */
-export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gibier?: string }
+ *  poste d'une Étape (`TravelPlan.postes`). Son `jumeau` est l'Activité qu'il mène de front (`ActivityDef.jumelage`). DSLF 116 l.13 ; DSLF 121 l.13-15 */
+export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gibier?: string; jumeau?: Omit<StagePosting, 'jumeau'> }
+
+/** Les Activités que tient le poste `poste`, chacune seule : la sienne, puis celle de son `jumeau`. PUR. DSLF 116 l.13 */
+export const activitesDuPoste = ({ jumeau, ...seul }: StagePosting): Omit<StagePosting, 'jumeau'>[] => (jumeau ? [seul, jumeau] : [seul]);
+
+/** Un même voyageur peut-il mener `a` et `b` de front. PUR. DSLF 116 l.13 */
+export const seJumellent = (a: Pick<ActivityDef, 'id' | 'jumelage'>, b: Pick<ActivityDef, 'id' | 'jumelage'>): boolean =>
+  a.id !== b.id && a.jumelage !== undefined && a.jumelage === b.jumelage;
+
+/** Le fourrage de l'Activité `def` : sa méthode et son rendement. PUR. */
+export const fourrageDe = ({ id, fourrage, rendement }: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'>): Fourrage =>
+  ({ fourrage: garanti(fourrage, id, 'méthode de fourrage'), rendement });
 
 /** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
 export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
@@ -785,9 +797,13 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
   return m && !renonce ? m.option.id : null;
 }
 
-/** Les bouches que nourrit la réussite de justesse de l'Activité `def` ; 0 hors d'un fourrage. PUR. LDB 09 l.562-564 */
-const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
-  (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
+/** Les bouches que nourrit la moindre réussite de l'Activité `def` qui en nourrit : de justesse, sinon à 1 DR ; 0 hors d'un
+ *  fourrage. PUR. LDB 09 l.562-564 ; DSLF 118 l.7, l.15 */
+const bouchesNourries = (def: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'> | undefined, cat: Catalogue): number => {
+  if (!def?.fourrage) return 0;
+  const f = fourrageDe(def);
+  return forageYield({ success: true, sl: 0 }, f, cat) || forageYield({ success: true, sl: 1 }, f, cat);
+};
 
 /** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager. Valeur maison MyEdO/game#7616 */
 export const CIBLE_A_TENTER = 30;
@@ -841,20 +857,27 @@ function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesign
 }
 
 /** Un poste est TENU s'il nomme une Activité connue, tenue (`activiteTenue`), et, s'il vise un gibier, une chasse
- *  (`viseUnGibier`) et un objet qui en est un. PUR. */
+ *  (`viseUnGibier`) et un objet qui en est un ; son jumeau aussi, d'une Activité qui se mène de front avec la sienne
+ *  (`seJumellent`). PUR. DSLF 116 l.13 */
 export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuProcessus()): boolean {
   const def = activityById(posting.activityId, cat);
+  const jumeau = posting.jumeau && activityById(posting.jumeau.activityId, cat);
   return !!def && activiteTenue(def, posting.freeSkill)
+    && (!posting.jumeau || (!!jumeau && seJumellent(def, jumeau) && postingTenu(posting.jumeau, cat)))
     && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`), parmi les `activites` offertes
  *  (`activitesDeVoyage`) et ouvert au héros (`refusCandidatActivite`) : un épinglage non tenu, non offert ou à l'accès fermé
- *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
+ *  n'en est pas un, ni au roster ni à l'Étape ; de deux Activités de front, celle qui reste ouverte se tient seule. PUR. */
 export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
   const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activites.find((a) => a.id === poste.activityId) : undefined;
-  return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
+  if (!poste || !postingTenu(poste, cat)) return undefined;
+  const [seul, jumeau] = activitesDuPoste(poste).filter(({ activityId }) => {
+    const def = activites.find((a) => a.id === activityId);
+    return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve';
+  });
+  return seul && (jumeau ? { ...seul, jumeau } : seul);
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`,
@@ -867,9 +890,10 @@ export function stageAssignmentFromRoles(party: Combatant[], activites: readonly
     const poste = posteEpingle(h, activites, cat);
     return poste ? [[h.id, poste] as const] : [];
   }));
-  const tenues = bouches && [...epingles.values()].reduce((n, p) => n + bouchesNourries(activityById(p.activityId, cat), cat), 0);
+  const tenus = [...epingles.values()].flatMap(activitesDuPoste).map((p) => p.activityId);
+  const tenues = bouches && tenus.reduce((n, id) => n + bouchesNourries(activityById(id, cat), cat), 0);
   const libres = party.filter((h) => !epingles.has(h.id));
-  const guides = guidesInferes(libres, activites, new Set([...epingles.values()].map((p) => p.activityId)), cat);
+  const guides = guidesInferes(libres, activites, new Set(tenus), cat);
   const fourrageurs = fourrageursInferes(libres.filter((h) => !guides.has(h.id)), activites, bouches - tenues, cat);
   for (const hero of party) {
     const pin = epingles.get(hero.id);
@@ -1322,7 +1346,7 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 }
 
 /** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`), sous l'une de ses clés
- *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
+ *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule, navire ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
  *  LDB 23 l.178-184 ; VDM 12 l.42 ; ADE3 69 l.13 */
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
@@ -1334,7 +1358,7 @@ export function articleACommander(cle: string, cat: Catalogue = catalogueDuProce
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
  *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
-  return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
+  return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...uniteAchetableSchema.options.flatMap((kind) => unitIdsOfKind(kind, cat))]
     .flatMap((id) => {
       const a = articleACommander(id, cat);
       return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: toBrass(prixDeLaFiche(a, 1, cat) ?? fromBrass(0)) }] : [];

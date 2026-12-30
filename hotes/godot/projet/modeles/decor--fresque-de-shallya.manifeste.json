@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "fresque-de-shallya"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pbleu",
+      "palette": "vet1",
+      "matiere": "prop--pigment-bleu"
+    },
+    {
+      "nom": "azur",
+      "palette": "vet1",
+      "matiere": "prop--petale-bleu"
+    },
+    {
+      "nom": "blanc",
+      "palette": "vet2",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "pgris",
+      "palette": "corps",
+      "matiere": "prop--pigment-gris"
+    },
+    {
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
+    },
+    {
+      "nom": "ivoire",
+      "palette": "corps",
+      "matiere": "prop--os"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "rose",
+      "palette": "accent",
+      "matiere": "prop--petale-rose"
+    },
+    {
+      "nom": "farine",
+      "palette": "vet2",
+      "matiere": "prop--albatre"
+    }
+  ],
+  "glb": {
+    "sha256": "5987e2101fda820d07674593f47716b1d05348ea8d73bb020213838cd98dbc1d",
+    "octets": 1439344
+  }
+}

@@ -9,6 +9,19 @@ const ASSISE_M = 0.22, PIERRE_M = 0.4, JOINT_M = 0.014, SAILLIE_M = 0.008, JEU_M
 /** Le motif de la pierre, en mètres. */
 const MOTIF_M = 1;
 
+/** Le flanc `c` d'une pierre de la teinte `ton`, entre les coins de son `fond` et ceux de son `nez`. */
+function flanc(a: AtelierDeBati, fond: readonly PointDeBati[], nez: readonly PointDeBati[], c: number, ton: number, [du, dv]: UvDeBati) {
+  const d = (c + 1) % 4, motifs = (p: PointDeBati, q: PointDeBati) => Math.hypot(...p.map((v, k) => v - q[k])) / MOTIF_M;
+  a.face('moellon', patine(ton, 0.86), [fond[c], fond[d], nez[d], nez[c]], motifs(fond[c], fond[d]), motifs(fond[c], nez[c]), du, dv);
+}
+
+/** Pose une pierre seule, du `fond` au `nez`, quatre coins chacun, à la teinte `ton` ; `[du, dv]` décale son motif. */
+export function poserUnePierre(a: AtelierDeBati, fond: readonly PointDeBati[], nez: readonly PointDeBati[], ton: number, [du, dv]: UvDeBati) {
+  const cote = (c: number, d: number) => Math.hypot(...nez[c].map((v, k) => v - nez[d][k])) / MOTIF_M, [l, h] = [cote(0, 1), cote(1, 2)];
+  a.face('moellon', ton, nez, 1, 1, 0, 0, [[du, dv], [du + l, dv], [du + l, dv + h], [du, dv + h]]);
+  for (let c = 0; c < 4; c++) flanc(a, fond, nez, c, ton, [du, dv]);
+}
+
 /** Monte un massif de `pied` (cote `bas`) à `tete` (cote `haut`), coins dans l'ordre d'un foyer, à la teinte `teinte`. */
 export function monterDesMoellons(a: AtelierDeBati, bas: number, pied: readonly Point[], haut: number, tete: readonly Point[], teinte: number) {
   const [ox, oz] = [pied[0].x, pied[0].y], de = seedStream(hash32('moellons', Math.round(ox * 100), Math.round(oz * 100), Math.round(bas * 100)));
@@ -46,11 +59,7 @@ export function monterDesMoellons(a: AtelierDeBati, bas: number, pied: readonly 
         const ton = patine(teinte, 0.78 + 0.44 * de()), [du, dv] = [de(), de()];
         const uv = (s: number, h: number): UvDeBati => [du + s * large / MOTIF_M, dv + h * pente / MOTIF_M];
         a.face('moellon', ton, nez, 1, 1, 0, 0, [uv(s0, h0), uv(s1, h0), uv(s1, h1), uv(s0, h1)]);
-        for (let c = 0; c < 4; c++) {
-          if ((c === 3 && premier) || (c === 1 && dernier)) continue;
-          const d = (c + 1) % 4;
-          a.face('moellon', patine(ton, 0.86), [fond[c], fond[d], nez[d], nez[c]], 0.08, SAILLIE_M / MOTIF_M / 2, du, dv);
-        }
+        for (let c = 0; c < 4; c++) if (!(c === 3 && premier) && !(c === 1 && dernier)) flanc(a, fond, nez, c, ton, [du, dv]);
       }
     }
   }));

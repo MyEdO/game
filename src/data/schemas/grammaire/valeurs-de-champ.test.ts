@@ -87,6 +87,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
+  'priere|soin',
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
   // `sorteDAcquisSchema` : ce que perd l'op `perdreUnAcquis`. TOS 28 l.115 ; EDOC 13 l.295
@@ -299,6 +301,7 @@ const NOMMES = [
   'rancon|enrolement',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
+  'route|alentours',
   'route|fleuve|mer|air|plongee',
   'tete|bras|corps|jambe',
   // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
@@ -327,8 +330,8 @@ const NOMMES = [
   'bonus|malus',
   'boule|griffon',
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 12 l.387, l.395
-  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735
-  'caleSeche',
+  // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 13 l.731, l.735 ; EDOC 07 l.351
+  'caleSeche|atelier',
   'camp|lanceur',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
@@ -353,6 +356,8 @@ const NOMMES = [
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
+  // `metierDAcheteurSchema` : ceux qu'une prise intéresse plus que le premier venu. Lustria 85 l.17-21
+  'forgeron|alchimiste|guilde-d-ingenieurs|naturaliste|collectionneur|menagerie|maitre-des-betes|lanceur-de-sorts|sorcier-imperial|mage-elfe',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
@@ -438,7 +443,7 @@ const NOMMES = [
   // `testEtenduEnRoute.par` : qui tente le Test étendu. DSLF 113 l.54 ; DSLF 114 l.33-83
   'chacun|groupe',
   'tous|unSuffit|pourSoi|compter|premierEchec',
-  'tous|un|attelageCompris',
+  'tous|un|unOuChargement|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',
@@ -619,6 +624,7 @@ const NOMMES = [
   'moitieDuMouvement',
   'nuit|voyage|flux|combat',
   'noise|magic',
+  'soignee|ordinaire|defectueuse',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 13 l.493 ; DSLF 079 l.25
@@ -783,6 +789,8 @@ const NOMMES = [
   'aBord|attelage',
   'choc',
   'sonBord',
+  // `pourChaque.who.near` : autour du véhicule où l'auteur est à bord. EW 20 l.66, l.76
+  'sonVehicule',
   'engages',
   // `choix.par` et `suspendreLObjet.parmi`. ADE2 02 l.808 ; Lustria 53 l.73 ; VDM 10 l.452
   'cible',
@@ -849,10 +857,10 @@ const NOMMES = [
   'ouverts|clos',
   'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
-  'ronde|cage|fleuron',
+  'ronde|cage|fleuron|falot',
   'moulure|fronton|volutes',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
@@ -867,7 +875,7 @@ const NOMMES = [
   'rural|urbain|sauvage',
   's-accrocher',
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
-  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
+  'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune|defoncee',
   'lames|croix|panneaux|ferree',
   // Op `bienDeLEntreprise` : le geste d'un Événement sur un bien. ADE3 09 l.19, l.27, l.91, l.131
   'voler|degrader|ameliorer|acquerir',
@@ -896,7 +904,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|engin',
+  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

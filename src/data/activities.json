@@ -2534,6 +2534,7 @@
       "page": 52,
       "note": "ADE II 04 l.41"
     },
+    "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 04 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
     "tests": [
       {
         "skill": {
@@ -2548,13 +2549,8 @@
     "stake": [
       {
         "genre": "palier",
-        "titre": "+6 DR",
+        "titre": "+4 DR ou plus",
         "effet": "l'objet et TOUTES ses Particularités."
-      },
-      {
-        "genre": "palier",
-        "titre": "+4/+5",
-        "effet": "l'objet, et tu sais s'il en a."
       },
       {
         "genre": "palier",
@@ -2569,22 +2565,22 @@
       {
         "genre": "palier",
         "titre": "0/−1",
-        "effet": "rien, mais tu le sais."
+        "effet": "rien de plus que ses Particularités évidentes, et tu le sais."
       },
       {
         "genre": "palier",
         "titre": "−2/−3",
-        "effet": "tu le confonds avec un objet du même genre."
+        "effet": "ses Particularités évidentes, et tu le confonds avec un objet du même genre."
       },
       {
         "genre": "palier",
         "titre": "−4/−5",
-        "effet": "une fausse Particularité tenue pour vraie."
+        "effet": "ses Particularités évidentes, et une fausse tenue pour vraie."
       },
       {
         "genre": "palier",
         "titre": "−6 ou pire",
-        "effet": "au moins deux."
+        "effet": "ses Particularités évidentes, et au moins deux fausses tenues pour vraies."
       }
     ],
     "stakeForm": "descripteur"
@@ -12899,6 +12895,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "route",
     "stake": [
       {
         "genre": "palier",
@@ -13082,7 +13079,7 @@
         }
       }
     ],
-    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table, camp compris. DSLF 118 l.27 ne dit pas ce que devient le jet de route de qui navigue encore le soir : celui du camp le remplace. L’égarement finit avec le voyage. Ni l’habitué du pays (+3 DR), ni la qualité d’une carte ou d’un journal (+3, −1 à −3 DR), ni le ciel dégagé (+1 DR) ne sont joués : le jeu ne les connaît pas."
+    "maison": "DSLF 118 l.23 veut un navigateur à chaque Étape « in order to avoid becoming lost » sans dire ce que coûte son absence : la dernière ligne de sa table, camp compris. DSLF 118 l.27 ne dit pas ce que devient le jet de route de qui navigue encore le soir : celui du camp le remplace. L’égarement finit avec le voyage."
   },
   {
     "id": "eclairer",
@@ -13119,6 +13116,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "alentours",
     "stake": [
       {
         "genre": "reussite",
@@ -13193,15 +13191,19 @@
     },
     "resolver": "forage",
     "fourrage": "recherche",
-    "rule": {
-      "id": "trouver-de-la-nourriture",
-      "type": "regle"
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 1
+      }
     },
+    "jumelage": "alentours",
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "de quoi nourrir 1 personne, +1 par DR — autant de rations, chacune à qui en porte le moins."
+        "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
       },
       {
         "genre": "echec",
@@ -13215,31 +13217,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "stake": [
-          {
-            "genre": "reussite",
-            "titre": "Réussite",
-            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
-          },
-          {
-            "genre": "echec",
-            "titre": "Échec",
-            "effet": "rien de trouvé."
-          },
-          {
-            "genre": "echecCritique",
-            "titre": "Maladresse",
-            "effet": "une mauvaise cueillette : un État Empoisonné."
-          }
-        ]
-      }
-    ],
-    "maison": "DSLF 118 l.7-15 nourrit une personne (cueillette) ou deux (chasse, pêche) par DR ; le rendement joué est celui de la règle « Trouver de la nourriture et des herbes » (LDB 09 l.562-564, CRB 030 l.25-27), le même pour toutes les façons de se nourrir en route. Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 08 l.68."
+    "maison": "Une Maladresse n’empoisonne que celui qui cueille, qui goûte sa récolte. Sécheresse : EDOC 08 l.68."
   },
   {
     "id": "chasser-en-pleine-nature",
@@ -13281,15 +13259,19 @@
     },
     "resolver": "forage",
     "fourrage": "chasse",
-    "rule": {
-      "id": "trouver-de-la-nourriture",
-      "type": "regle"
+    "rendement": {
+      "aLaReussite": 0,
+      "parDR": {
+        "every": 1,
+        "amount": 2
+      }
     },
+    "jumelage": "alentours",
     "stake": [
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "de quoi nourrir 2 personnes, +2 par DR — autant de rations, chacune à qui en porte le moins."
+        "effet": "de quoi nourrir 2 personnes par DR — autant de rations, chacune à qui en porte le moins."
       },
       {
         "genre": "echec",
@@ -13376,26 +13358,7 @@
         "page": 131
       }
     },
-    "variants": [
-      {
-        "when": {
-          "coeur": "5e"
-        },
-        "stake": [
-          {
-            "genre": "reussite",
-            "titre": "Réussite",
-            "effet": "de quoi nourrir 1 personne, +1 par DR au-delà du premier — autant de rations, chacune à qui en porte le moins."
-          },
-          {
-            "genre": "echec",
-            "titre": "Échec",
-            "effet": "rien de trouvé."
-          }
-        ]
-      }
-    ],
-    "maison": "DSLF 118 l.7-15 nourrit une personne (cueillette) ou deux (chasse, pêche) par DR ; le rendement joué est celui de la règle « Trouver de la nourriture et des herbes » (LDB 09 l.562-564, CRB 030 l.25-27), le même pour toutes les façons de se nourrir en route. L’arme ou l’engin de pêche exigé : LDB 09 l.562. Sécheresse : EDOC 08 l.68."
+    "maison": "L’arme ou l’engin de pêche exigé : LDB 09 l.562. Sécheresse : EDOC 08 l.68."
   },
   {
     "id": "cartographier-en-pleine-nature",
@@ -13440,6 +13403,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "route",
     "issues": [
       {
         "on": "reussite",
@@ -13481,14 +13445,24 @@
             "id": "carte"
           }
         }
-      ]
+      ],
+      "valeurParEtape": {
+        "silver": 3
+      },
+      "soin": {
+        "drMin": 1,
+        "facteur": 2,
+        "qualities": [
+          "raffine"
+        ]
+      }
     },
     "stageOutcome": "mapMade",
     "stake": [
       {
         "genre": "etendu",
         "titre": "Test à chaque Étape",
-        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet."
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet. Elle vaut 3 pistoles d’argent par Étape, le double si chaque Test a au moins 1 DR."
       },
       {
         "genre": "reussite",
@@ -13502,7 +13476,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Le bonus à la Navigation de l’Étape suivante se prend au soir, après le camp, et dure un jour et demi : l’Étape est un jour. Une Étape cartographiée en route et au camp ne compte qu’une fois. La carte se revend au prix d’une carte ; sa vente par Étape couverte n’est pas jouée."
+    "maison": "Le bonus à la Navigation de l’Étape suivante se prend au soir, après le camp, et dure un jour et demi : l’Étape est un jour. Une Étape cartographiée en route et au camp ne compte qu’une fois. La carte dont chaque Test a au moins 1 DR porte l’Atout Raffiné : c’est elle, la carte de qualité de DSLF 118 l.38. Ni la réputation du cartographe ni ce qu’elle ajoute au prix (DSLF 118 l.57) ne sont jouées."
   },
   {
     "id": "camper-en-pleine-nature",
@@ -13792,6 +13766,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "jumelage": "alentours",
     "reussite": [
       {
         "op": "vivresAssures",

@@ -16,7 +16,7 @@ import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, ty
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
-import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
+import { activityById, fourrageDe, travelActivitySpec, voiesDuGibier } from '../engine/activities';
 import { peutTenter } from '../engine/skills';
 import { EMPTY_FLOW, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { currentSeason, priseDeChasse } from '../engine/travelStages';
@@ -195,7 +195,7 @@ export const flowDuRetour = (c: Chasse): Flow => (c.terresGardees ? surLeChasseu
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): Flow {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);
-  const prise = surLeChasseur(priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat));
+  const prise = surLeChasseur(priseDeChasse(fourrageDe(def), gibier, cat));
   const delit = delitDeLaPrise(c, gibier);
   const suite: Flow = c.tests > 1 ? { kind: 'effet', effet: { ...c, tests: c.tests - 1 } } : flowDuRetour(c);
   return { kind: 'sequence', etapes: [

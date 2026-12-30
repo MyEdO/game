@@ -11,7 +11,7 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { nommerChamps, variante } from './meta';
-import { ref, refOuSpec } from './ref';
+import { ref, refOuSpec, refs } from './ref';
 import { availabilitySchema, enumNomme } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { echelonDeStatutSchema, favorLevelSchema } from './valeurs/recolte';
@@ -22,6 +22,15 @@ const admission = (raison: string) => ({ raison, ticket: 7490 });
 const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ gamme: echelonDeStatutSchema, dr: z.number().int().positive() }), {
   gamme: { label: 'Gamme', hint: 'La plus forte pièce du prix listé' }, dr: { label: 'DR' },
 }), admission('les DR d’une gamme de prix : seul le barème d’Artisanat en compte'));
+
+/** Ce que gagne l'objet d'un Test étendu d'Étape quand chaque Étape a réussi à `drMin` DR au moins. DSLF 118 l.57 */
+export const soinDeLAchevementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  drMin: z.number().int().positive(),
+  facteur: z.number().int().positive(),
+  qualities: refs('quality', { min: 1 }).optional(),
+}), {
+  drMin: { label: 'DR de chaque Étape, au moins' }, facteur: { label: 'Multiple de la valeur' }, qualities: { label: 'Atouts de l’objet' },
+}), { raison: 'l’ouvrage soigné d’un Test étendu d’Étape : seule l’Activité qui le mène le déclare', ticket: 8014 });
 
 /** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
 export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({

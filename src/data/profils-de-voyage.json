@@ -187,6 +187,30 @@
       },
       {
         "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true,
+              "facture": "soignee"
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
         "amount": 1,
         "unite": "dr",
         "when": {
@@ -203,12 +227,102 @@
               "objet": {
                 "id": "carte"
               },
+              "duTrajet": true,
+              "facture": "ordinaire"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "carte"
+                },
+                "duTrajet": true,
+                "facture": "soignee"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true,
+              "facture": "defectueuse"
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "carte"
+                },
+                "duTrajet": true,
+                "facture": "ordinaire"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "carte"
+                },
+                "duTrajet": true,
+                "facture": "soignee"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "skill",
+              "id": "savoir",
+              "advances": 1,
               "duTrajet": true
             }
           ]
         }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "jumelee": true
+        }
       }
-    ]
+    ],
+    "maison": "DSLF 118 l.35-39 ne dit ni quand un navigateur est habitué du pays, ni ce qui fait une carte de qualité ou trompeuse. L’habitué a acquis le Savoir d’une région que traverse le trajet. Une carte à Atout est de qualité, une carte à Défaut est trompeuse, à −1 DR des −1 à −3 du livre. La meilleure carte vaut seule. Valeurs maison révisables."
   },
   {
     "id": "lustrie",

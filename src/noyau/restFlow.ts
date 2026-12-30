@@ -52,8 +52,6 @@ import {
   seDelasser,
 } from '../engine/rest';
 import {
-  expositionDue,
-  protegerDeLaMaladie,
   compterLaPerteLocalisee,
   difficulteDeContraction,
   dansLaMaladie,
@@ -62,7 +60,9 @@ import {
   infectionsActives,
   issueDeLaPlaie,
   issueDeLInfection,
+  protegerDeLaMaladie,
 } from '../engine/disease';
+import { expositionDue } from '../engine/expositionDeMaladie';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { issueDeTest } from '../engine/issueDeTest';
@@ -94,7 +94,7 @@ import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew'
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
 import { etapeDuRecalcul } from './jaugesALaPorte';
-import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte';
+import { etapeDeLEpreuve, etapeDuRisque, etapeDuDestinDeMaladie, etapeDuTemps } from './maladiesALaPorte';
 import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
@@ -245,6 +245,7 @@ import { listeEt, t, type MsgKey } from '../i18n';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { lieuDuGroupe, couchagesDeLAubergeDeScene, type CouchageDuRepos } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
+import { surfaceTientLaMain } from './modalArbiter';
 import { entreeDeLEtat, lieuDuFret } from './etatsDesLieux';
 import { estPose } from './etatsPosesDesLieux';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
@@ -703,6 +704,10 @@ export function deferredUpkeepSteps(
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
       continue;
     }
+    if (t.kind === 'destin-de-maladie') {
+      pousseSi(steps, etapeDuDestinDeMaladie(id, h.id, t, { day: t.day }, cat));
+      continue;
+    }
     if (t.kind === 'echeance-de-jauge') {
       pousseSi(steps, etapeDuRecalcul(id, h.id, t, t.day));
       continue;
@@ -1098,13 +1103,13 @@ export function reposDuLieu(get: Get, hebergementId?: string): OpenRestOpts | nu
 }
 
 /** Le repos ne s'ouvre ni en combat ni sur une nuit qui attend encore son règlement : la garde de toute ouverture
- *  (`ouvrirLeRepos`), le verdict de l'effet `rest`, et le premier refus du verbe (`refusDuRepos`). PUR. */
+ *  (`ouvrirLeRepos`), le verdict de l'effet `rest`, et le premier refus de la nuit (`refusDuRepos`). PUR. */
 export const refusDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): RaisonDuRefus | null =>
   (s.battle ? { motif: 'enCombat', effet: 'rest' } : s.pendingRest ? { motif: 'nuitARegler' } : null);
 
-/** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
+/** Refus de la nuit au lieu ou en scène : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
  *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou aucun repos : un hébergement qui ne vend aucun lit,
- *  ou, hors lieu, aucun là où se tient le groupe (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
+ *  ou, hors lieu, aucun là où se tient le groupe (`restPlacesHere`) ; `null` : il s'ouvre. Verdict de l'effet `ouvrirLEtablissement`. PUR. */
 export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | null {
   const ferme = refusDuReposClos(s) ?? refusDuServiceFerme(s, hebergementId);
   if (ferme) return ferme;
@@ -1116,10 +1121,16 @@ export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | nu
   return restPlacesHere(s) ? null : { motif: 'sansRepos' };
 }
 
+/** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), une fenêtre autre que l'écran du lieu qui tient la
+ *  main (`surfaceTientLaMain`), puis le refus de la nuit (`refusDuRepos`). Verdict UNIQUE du verbe et de son offre
+ *  (`gesteDuRepos`). PUR. #4123 */
+const refusDOuvrirLeRepos = (s: Jeu, hebergementId?: string): RaisonDuRefus | null =>
+  refusDuReposClos(s) ?? (surfaceTientLaMain(s, 'ecranDuLieu') ? { motif: 'mainTenue' } : refusDuRepos(s, hebergementId));
+
 /** L'offre de dormir là où se tient le groupe, porteur la scène (`restPlacesHere`, `ouvrirLeRepos`) : son refus,
- *  `refusDuRepos`. PUR. #5477 */
+ *  `refusDOuvrirLeRepos`. PUR. #5477 */
 export function gesteDuRepos(s: Jeu): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
+  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDOuvrirLeRepos(s) };
 }
 
 /** Le réglage que la nuit propose à chaque héros vivant du groupe, le premier dont les bourses couvrent la note : sous un
@@ -1141,10 +1152,19 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   return nuits.find((perHero) => !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
 }
 
-/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
+/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Une nuit déjà à régler devient
+ *  la halte de voyage demandée, à son endroit (#4123).
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 ; CRB 072 l.91 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const st = get();
+  // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
+  // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
+  // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
+  const logPatch = opts.travelDay && st.travelPlan
+    ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
+    : {};
+  const halte = { travelHalt: opts.travelHalt, travelMarch: opts.travelMarch };
+  if (!st.battle && st.pendingRest && opts.travelHalt) return void set({ ...logPatch, pendingRest: { ...st.pendingRest, ...halte } });
   if (refusDuReposClos(st)) return;
   const places = { ...(opts.places ?? { maison: true, camp: true }) }; // #2097
   const quality = opts.quality ?? 'normale';
@@ -1161,13 +1181,7 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   };
   const days = Math.max(1, opts.jours ?? 1);
   const perHero = nuitParDefaut(st, { ...nuit, quality, jours: days });
-  // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
-  // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par
-  // jour passé), source unique (STRUCTURE `TravelRecapDay`, jamais une chaîne recomposée). No-op hors halte.
-  const logPatch = opts.travelDay && st.travelPlan
-    ? { travelPlan: { ...st.travelPlan, log: [...(st.travelPlan.log ?? []), opts.travelDay] } }
-    : {};
-  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, jours: days, perHero, phase: 'setup', travelHalt: opts.travelHalt, travelMarch: opts.travelMarch } });
+  set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, jours: days, perHero, phase: 'setup', ...halte } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse);
 }
 
@@ -1450,12 +1464,19 @@ export function validationsDuRepos(get: Get, set: Set) {
   return { repos: () => dormir(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
+/** Ouvre la nuit du lieu ou de la scène (`reposDuLieu`), ou dit son refus (`refusDuRepos`). */
+export function ouvrirLeReposDuLieu(get: Get, set: Set, hebergementId?: string): void {
+  const refus = refusDuRepos(get(), hebergementId);
+  if (refus) return void refuserGeste(get, set, refus);
+  ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
+}
+
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {
     ouvrirLeRepos: (hebergementId) => {
-      const refus = refusDuRepos(get(), hebergementId);
+      const refus = refusDOuvrirLeRepos(get(), hebergementId);
       if (refus) return void refuserGeste(get, set, refus);
-      ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
+      ouvrirLeReposDuLieu(get, set, hebergementId);
     },
     offrirLeRepos: (opts) => ouvrirLeRepos(get, set, opts),
     // « Dormir » : sommeil de `days` journée(s) (défaut 1) — récup. (Exténué/Blessures) + cauchemars (LDB 16/18/21).
@@ -1532,7 +1553,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (step.result.success && !hero.dead) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);
-        for (const h of [hero, ...autres].slice(0, forageYield(step.result, 'recherche', catalogue))) {
+        for (const h of [hero, ...autres].slice(0, forageYield(step.result, { fourrage: 'recherche' }, catalogue))) {
           pourvus.push(h.id);
           applique.push(...donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
           if (auCoucher) applique.push(...mettreALAbri(h, catalogue));

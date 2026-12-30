@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aireOrientee, contourDuNiveau, eventail, resteSansConvexes } from './contour';
+import { aireOrientee, contourDuCouloir, contourDuNiveau, eventail, resteSansConvexes } from './contour';
 
 const carre = (x: number, y: number, c: number) => [[x, y], [x + c, y], [x + c, y + c], [x, y + c]];
 const enPoints = (contour: readonly (readonly number[])[]) => contour.map(([x, y]) => ({ x, y }));
@@ -22,6 +22,23 @@ describe('resteSansConvexes', () => {
   it('interpole les attributs aux coupes', () => {
     const [reste] = resteSansConvexes([[0, 0, 0], [4, 0, 4], [4, 1, 4], [0, 1, 0]], [enPoints([[1, -1], [9, -1], [9, 9], [1, 9]])]);
     for (const [x, , attribut] of reste) expect(attribut).toBeCloseTo(x);
+  });
+});
+
+describe('contourDuCouloir', () => {
+  const arrondi = (contour: { x: number; y: number }[] | undefined) => contour?.map(({ x, y }) => [x, y].map((v) => Math.round(v * 1e3) / 1e3 + 0));
+  it('coupe un bout libre d’équerre, un coude à sa bissectrice', () => {
+    expect(arrondi(contourDuCouloir([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 8 }], 2, [])))
+      .toEqual([[0, 1], [9, 1], [9, 8], [11, 8], [11, -1], [0, -1]]);
+  });
+  it('raccorde un bout au mur de biais qui le porte, jamais au mur qu’il longe', () => {
+    const biais = [{ x: -3, y: -3 }, { x: 3, y: 3 }, { x: -3, y: 3 }];
+    expect(arrondi(contourDuCouloir([{ x: 0, y: 0 }, { x: 10, y: 0 }], 2, [biais]))).toEqual([[1, 1], [10, 1], [10, -1], [-1, -1]]);
+    const longe = [{ x: 10, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 5 }];
+    expect(arrondi(contourDuCouloir([{ x: 0, y: 0 }, { x: 10, y: 0 }], 2, [longe]))).toEqual([[0, 1], [10, 1], [10, -1], [0, -1]]);
+  });
+  it('refuse un axe qui revient sur lui-même', () => {
+    expect(contourDuCouloir([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 0, y: 0 }], 1, [])).toBeUndefined();
   });
 });
 

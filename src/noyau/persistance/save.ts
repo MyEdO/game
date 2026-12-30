@@ -254,7 +254,7 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
 }
 
 const sourceDeLaCauseSchema = z.strictObject({
-  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1), tue: z.literal(true).optional(),
   lancer: z.strictObject({ parId: z.string().min(1), dr: z.number(), drDOption: z.number().optional() }).optional(),
 });
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
@@ -751,6 +751,8 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
   });
 }
 
+const champsDUnPoste = { activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() };
+
 /** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
  *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 08 l.9, l.90 ; EDOC 09 l.21 ; MyEdO/game#7127 */
 const champsDeLEtatDEtape = {
@@ -758,7 +760,7 @@ const champsDeLEtatDEtape = {
   etapesDeMarche: z.number().positive().optional(),
   etapesOuvertes: z.int().nonnegative().optional(),
   evenementDu: z.literal(true).optional(),
-  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() })).optional(),
+  postes: z.record(z.string(), z.strictObject({ ...champsDUnPoste, jumeau: z.strictObject(champsDUnPoste).optional() })).optional(),
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
@@ -766,6 +768,7 @@ const champsDeLEtatDEtape = {
     auCamp: z.int().nonnegative().optional(), aguetsDeLaVeille: z.literal(true).optional(), reposAuCamp: z.enum(['du', 'pris']).optional(),
   }).optional(),
   extendedProgress: z.record(z.string(), z.number().nonnegative()).optional(),
+  moindreDR: z.record(z.string(), z.number()).optional(),
   diseasesAtStart: z.array(z.string()).optional(),
   vivresGates: z.literal(true).optional(),
   etapeDesBetes: z.literal(true).optional(),

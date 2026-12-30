@@ -83,6 +83,7 @@ import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items/inventaire';
+import { factureDe } from './qualities/craftEconomy';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
 import {
@@ -360,14 +361,14 @@ export interface MagieEnLecture {
   arg?: string;
   /** Le porteur est hors de tout intérieur. */
   pleinAir: boolean;
-  /** L'objet est identifié et son porteur peut parler. */
+  /** Le groupe connaît le mot de l'objet et son porteur peut parler. */
   motPrononce: boolean;
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
 }
-/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
- *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
-export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
+/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, les milieux du site où elle
+ *  se joue, et si son auteur la mène de front avec une autre (`StagePosting.jumeau`). DSLF 116 l.13 ; DSLF 118 l.17 ; DSLF 121 l.13-15 */
+export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[]; jumelee?: true }
 
 /** Ce qu'un corps trouve là où il se tient, lu par les Conditions du lieu et de l'arène, chacune son fait. */
 export interface FaitsDuLieu {
@@ -630,7 +631,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { target, caster } = ctx;
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
+      const couvrants = cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [];
+      return unitesDuTrapping(cond.facture === undefined ? couvrants : couvrants.map((p) => ({ items: p.items?.filter((i) => factureDe(i, cat) === cond.facture) })), id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -864,7 +866,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
-    case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
+    case 'testDActivite': return ctx.activiteDuTest !== undefined
+      && (cond.activite === undefined ? !!cond.jumelee && !!ctx.activiteDuTest.jumelee : ctx.activiteDuTest.id === cond.activite.id)
       && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'roundDeCombat': return !!ctx.roundDeCombat;
@@ -912,7 +915,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'profane': return ctx[cond.who]?.profane === true;
     case 'skill':
       return matchParty(ctx, cond.who ?? 'any', (m) => (m.skills ?? []).some((s) =>
-        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)));
+        competenceCouverte({ id: cond.id, spec: cond.spec }, s, cat) && (s.advances ?? 0) >= (cond.advances ?? 0)
+        && (!cond.duTrajet || (s.spec !== undefined && !!ctx.monde?.trajet?.savoirs.includes(s.spec)))));
     case 'career': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.acheve === undefined ? m.career === cond.id : rangAcheve(m, cond.id, cond.acheve, cat)));
     case 'classeDeCarriere': return matchParty(ctx, 'any', (m) => {
       const siennes = classesDeCarriere(m, cond.depuis, cat);
@@ -1042,6 +1046,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   deImpose?: { when: Condition; de: 100 };
   /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 06 l.403 */
   parLaMonture?: true;
+  /** L'un des gens à bord du véhicule visé jette à sa place, ses branches visant le véhicule. MDG 04 l.150 */
+  parLeBord?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
   value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */

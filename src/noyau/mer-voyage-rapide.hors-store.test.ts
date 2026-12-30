@@ -693,7 +693,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     ]);
     expect(get().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaFastVoyage')).toBe(false);
     // Combat gagné → reprise : la traversée s’achève en rapide (arrivée), sans rejouer l’embuscade.
-    set({ battle: null });
+    set({ battle: null, pendingRoundStart: null });
     get().reprendreLeVoyage();
     expect(get().pendingCascade?.purpose).toBe('seaHealth');
     expect(get().pendingShoreLeave).toBeNull();
@@ -731,7 +731,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(get().gameTime).toBe(avant);
       expect(contamines()).toEqual([]);
 
-      set({ battle: null });
+      set({ battle: null, pendingRoundStart: null });
       get().reprendreLeVoyage();
       const parPorteur = new Map<string, number>();
       const heuresDesBandes = new Map<string, number>();

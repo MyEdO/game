@@ -545,7 +545,38 @@
         "page": 33,
         "note": "EDOC 8 — Météo, « Temps sec » l.52-59 (aucun effet de combat/mouvement ; -10 Approvisionnement porté par l'Activité) ; EDOC 08 l.64"
       },
-      "icon": "meteo/sec"
+      "icon": "meteo/sec",
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": 1,
+          "unite": "dr",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "naviguer"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "naviguer"
+                  },
+                  "milieux": [
+                    "foret"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "maison": "Son ciel dégagé sert à qui navigue hors des routes (DSLF 118 l.42), sauf sous une forêt profonde, qui le cache (DSLF 117 l.20). Le livre ne nomme pas les temps au ciel dégagé. Valeur maison révisable."
     },
     {
       "id": "beau",
@@ -555,7 +586,38 @@
         "page": 33,
         "note": "EDOC 8 — Météo, « Beau temps » l.52-59 (aucun effet) ; EDOC 08 l.70"
       },
-      "icon": "meteo/beau"
+      "icon": "meteo/beau",
+      "passive": [
+        {
+          "op": "testMod",
+          "amount": 1,
+          "unite": "dr",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "testDActivite",
+                "activite": {
+                  "id": "naviguer"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "testDActivite",
+                  "activite": {
+                    "id": "naviguer"
+                  },
+                  "milieux": [
+                    "foret"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "maison": "Son ciel dégagé sert à qui navigue hors des routes (DSLF 118 l.42), sauf sous une forêt profonde, qui le cache (DSLF 117 l.20). Le livre ne nomme pas les temps au ciel dégagé. Valeur maison révisable."
     },
     {
       "id": "pluie",
