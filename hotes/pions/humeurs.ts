@@ -31,7 +31,7 @@ const HUMEURS: Readonly<Record<Humeur, TraitsDeLHumeur>> = {
   },
   harangue: {
     oeil: { blanc: 'M-1.5,.1Q0,-1.5 1.7,-.2Q.2,1.1 -1.5,.1Z', paupiere: 'M-1.6,.1Q0,-1.7 1.9,-.3', pupille: [0, -0.1, 0.62] },
-    sourcils: ['M5,-3Q3.2,-4.1 1.2,-2.9', 'M4.9,-2.3Q3,-2.9 1.1,-1.8'],
+    sourcils: ['M5,-2.4Q3.2,-3.4 1.2,-2.4', 'M4.9,-1.9Q3,-2.5 1.1,-1.5'],
     bouche: ouverte('M-2,-.8Q0,-1.6 2,-.8C2.2,.8 1.3,1.6 0,1.6C-1.3,1.6 -2.2,.8 -2,-.8Z', 'M-1.6,-.7Q0,-1.3 1.6,-.7L1.3,-.1Q0,-.5 -1.3,-.1Z', 'M-1.1,1.1Q0,.2 1.1,1.1Q.6,1.4 0,1.4Q-.6,1.4 -1.1,1.1Z'),
   },
   rit: {
@@ -42,7 +42,7 @@ const HUMEURS: Readonly<Record<Humeur, TraitsDeLHumeur>> = {
   },
   jubile: {
     oeil: { blanc: 'M-1.6,.4Q0,-1.7 1.7,.3Q.1,.7 -1.6,.4Z', paupiere: 'M-1.7,.5Q0,-1.9 1.9,.4', pupille: [0, -0.2, 0.62], cerne: 'M-1.4,1Q.1,1.5 1.6,.9' },
-    sourcils: pareils('M5,-2.6Q3.2,-4.2 1.2,-3.1'),
+    sourcils: pareils('M5,-2.1Q3.2,-3.5 1.2,-2.6'),
     bouche: ouverte('M-3,-1.4Q0,-.8 3,-1.4C2.9,.8 1.7,1.9 0,1.9C-1.7,1.9 -2.9,.8 -3,-1.4Z', 'M-2.6,-1.1Q0,-.6 2.6,-1.1L2.2,-.3Q0,.1 -2.2,-.3Z', 'M-1.5,1.3Q0,.3 1.5,1.3Q.9,1.7 0,1.7Q-.9,1.7 -1.5,1.3Z'),
     rides: 'M4.4,1.5L5.2,1.2M3.6,3.2Q4.1,4 3.7,5',
   },
@@ -69,7 +69,7 @@ const HUMEURS: Readonly<Record<Humeur, TraitsDeLHumeur>> = {
   },
   ruse: {
     oeil: { blanc: 'M-1.5,0Q0,-1 1.6,-.2Q.2,1.1 -1.5,0Z', paupiere: 'M-1.7,0Q0,-1.2 1.9,-.3', pupille: [0.4, 0, 0.55] },
-    sourcils: ['M4.9,-2.8Q3.2,-4.2 1.2,-2.6', 'M4.9,-1.5L1,-1'],
+    sourcils: ['M4.9,-2Q3.2,-3.5 1.2,-2.2', 'M4.9,-1.3L1,-.9'],
     bouche: levre('M-1.9,.2Q.6,.9 2.2,-.5'),
   },
   gronde: {
