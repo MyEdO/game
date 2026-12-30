@@ -33,6 +33,7 @@ import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLE
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
+import { avantageDeCharge } from '../../engine/traits/dispatch';
 import { composantLie } from '../../engine/magic';
 import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
 import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
@@ -641,14 +642,16 @@ export const regimeDuSort = (caster: Combatant, contrecoups: readonly Contrecoup
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
 /** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
- *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) : SOURCE UNIQUE de la déclaration
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) et que remplace celui de ses Traits (`avantageDeCharge`) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
  *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
   const enGroupe = groupAdvantage(get().catalogue);
-  const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
-  if (adv) {
-    if (enGroupe) chargeur.elanDeCharge = true;
+  const duTrait = avantageDeCharge(chargeur.traits, get().catalogue);
+  const elan = duTrait || (enGroupe ? 0 : adv);
+  const gain = elan ? campGain(get, chargeur, elan, 'charge') : null;
+  if (enGroupe && adv) chargeur.elanDeCharge = true;
+  if (adv || duTrait) {
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }

@@ -120,7 +120,11 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
   it('toutes les Carrières de la donnée sont couvertes — tout angle mort est NOMMÉ', () => {
     // Le jour où un livre à Carrières entre sans table lisible, ce test le nomme au lieu de le taire.
     expect(audit.nonCouvertes).toEqual({});
-    expect(audit.couvertes).toBe(audit.totalCarrieres);
+    expect(audit.couvertes + audit.adaptees).toBe(audit.totalCarrieres);
+  });
+
+  it('une Carrière adaptée suit la table de celle qu’elle remplace, aux ajustements que son livre écrit près (DSLF 039 l.17)', () => {
+    expect(audit.ajustements).toEqual([{ career: 'detourneur-de-fonds', base: 'voleur', level: 1, ote: ['agilite'], mis: ['intelligence'] }]);
   });
 
   it('une table du Source/ que la donnée ne réclame pas est NOMMÉE à sa place, pas tue', () => {

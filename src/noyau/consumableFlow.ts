@@ -165,11 +165,11 @@ function usageCompteDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVis
 const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
   depenserLaChance(porteur, get, set, (depense) => { depense(); set(touchActors(get())); });
 
-/** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
+/** PAIE l'usage de `item` `vise` par `hero`, ou du `sort` qu'il y lit, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
  *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.458-461 */
-export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
+export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise, sort?: string): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
@@ -178,7 +178,7 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
     const unites = ficheDObjetPorte(item, resoudre)?.doses ? 1 : usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item);
     retirerLesUnites(hero, { [item.uid]: unites }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
-  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
+  const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s), sort);
   const capricieux = !!pouvoir && usageCapricieux(item, pouvoir, s.gameTime);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);

@@ -2403,7 +2403,8 @@
               "id": "athletisme"
             },
             "difficulty": "intermediaire",
-            "label": "Peau ardente"
+            "label": "Peau ardente",
+            "contexte": "enFlammes"
           },
           "reussite": {
             "kind": "sequence",

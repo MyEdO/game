@@ -507,7 +507,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|enFlammes|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -632,6 +632,7 @@ const NOMMES = [
   'tous|hostiles',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|groupesDAppartenance|metauxEtGemmes|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
   'woundsCurrent|woundsMax|altitude|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|piecesEnEtat|allonge|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin|mouvement|altitudeEnPieds|mats|excesDeProfondeur|chance|focalisation|minutesDepuisCorruption|heuresDepuisLaMort|corruption|peche|echelonDeStatut',
+  'yeux|nez|oreilles|bouche',
   'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onBlessuresRegagnees|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onBruit|onHorloge|onDeplacement|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onMiscast|onSonSortDissipe|onRituelRompu|onSortDissipe|onDistraction|onAsperge|onRencontre|onFinDuVoyage|onProieTrouvee|onBattement|onProtectionPretee|onHorsSurete|onVehiculeBrise|onAllureForcee|onDesarmement|onDepouille|onSaisieEnLAir|onToucheMalgreLaDefense|onSauvegarde|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onSortSubi|onGainDeCorruption|onAgression|onAgresse|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie|onDelit',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation|aBord|sonVehicule|porteurs',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
@@ -731,7 +732,7 @@ const NOMMES = [
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement|crb',
-  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee',
+  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee|campReposant',
   // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
   'table|especesAleatoires',
   // `refDEtatSchema` (`grammaire/mecanique/valeursDOp.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.

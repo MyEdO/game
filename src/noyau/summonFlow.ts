@@ -266,6 +266,14 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
+    if (summon.acquis) {
+      c.characteristics = structuredClone(caster.characteristics);
+      c.movement = caster.movement;
+      c.wounds = structuredClone(caster.wounds);
+      c.skills = structuredClone(caster.skills);
+      c.talents = structuredClone(caster.talents);
+      c.spells = structuredClone(caster.spells);
+    }
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
     if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);

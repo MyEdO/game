@@ -4,6 +4,7 @@ import type { CatalogStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { modeleDe, MODELES_DE_PROGRESSION } from '../../engine/modeleDeProgression';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { effectiveTalents } from '../../engine/talentsPossedes';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
@@ -193,9 +194,12 @@ export function modificateursDuGenre<K extends ModificateurDIntermede['op']>(s: 
   return modificateursDe(s, heroId).filter((m): m is Extract<ModificateurDIntermede, { op: K }> => m.op === op);
 }
 
-/** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes) ? */
+/** Le modificateur vise-t-il la Classe du héros (sans `classes`, toutes), ou celle du métier honnête que montre sa Carrière
+ *  (`CareerData.couverture`) ? DSLF 039 l.37-39 */
 export const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Catalogue): boolean => {
   if (!m.classes) return true;
+  const couverture = entreeDe('careers', h.career, cat)?.couverture;
+  if (couverture && !couverture.sauf.some((t) => effectiveTalents(h, cat).some((x) => x.talentId === t.id && x.spec === t.spec))) return m.classes.includes(couverture.class.id);
   const siennes = classesDeCarriere(h, undefined, cat);
   return m.classes.some((c) => siennes.has(c));
 };

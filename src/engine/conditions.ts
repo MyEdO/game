@@ -1788,7 +1788,7 @@ export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], ca
  *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
  *  `augmentations`, `vol`, `gratuites`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
  *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan` et `determination` nomment qui les
- *  impose ; le Mouvement prend le PIRE
+ *  impose, une attaque interdite à quelques cibles près (`restriction.sauf`) relevant de `detourneDe` ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
@@ -1823,7 +1823,7 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
-  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
+  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.sauf ? { ...m.op.gating, interdit: undefined } : m.op.gating, passivePartLine(m, 0, cat).label);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues };
 }
 

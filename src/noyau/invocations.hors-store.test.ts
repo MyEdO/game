@@ -129,6 +129,16 @@ describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.4
     expect(effectiveMovement(invoquer({ movement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
     expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
   });
+
+  it('ses acquis sont ceux du lanceur : Caractéristiques, Blessures, Compétences, Talents et Sorts, à elle seule (ADE3 56 l.65-79)', () => {
+    Object.assign(lu('lanceur'), { skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 15 }], talents: [{ talentId: 'imperturbable', times: 1 }, { talentId: 'veloce', times: 1 }], spells: ['alerte'] });
+    const [c] = invoquer({ acquis: true });
+    const { skills, talents, spells } = lu('lanceur');
+    expect({ skills: c.skills, talents: c.talents, spells: c.spells }).toEqual({ skills, talents, spells });
+    expect(c.skills).not.toBe(skills);
+    const profil = (x: Combatant) => [effectiveChar(x, 'force-mentale', CAT), effectiveMovement(x, CAT), x.wounds.current];
+    expect(profil(c)).toEqual(profil(lu('lanceur')));
+  });
 });
 
 describe('le nombre et l’Indice par DR', () => {

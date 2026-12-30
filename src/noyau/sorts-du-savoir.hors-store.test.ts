@@ -24,7 +24,9 @@ import {
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { detourneDe } from '../engine/engagement';
 import { apercoit } from '../engine/perception';
+import { sansVoix } from '../engine/voix';
 import { testValue } from '../engine/skills';
 import { COND, stacks, tenuSansDefense } from '../engine/conditions';
 import { semble } from '../engine/trauma';
@@ -33,6 +35,7 @@ import { deployerLesOptions } from '../engine/optionsDuChoix';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { refusDAttaquer } from './refusDuTour';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { castTargetSightBlocked } from './combat/deplacement';
@@ -83,6 +86,17 @@ describe('percer un voile au prix d’un Test', () => {
     lancer(b, 'chevaucher-l-obscurite');
     const esprit = b.getState().battle!.combatants.find((x) => x.summon)!, voit = (de: Combatant, a: Combatant) => apercoit(de, a, b.getState().catalogue, 'adversaire');
     expect(['spectre', 'demon', 'mortel'].map((id) => [voit(lu(b, id), esprit), voit(esprit, lu(b, id))])).toEqual([[true, true], [true, true], [false, false]]);
+  });
+
+  it('Mirkride d’Archives III : l’esprit n’atteint d’une attaque que l’éthéré, le démon et l’invisible, et lance ses Sorts sur tous (ADE3 56 l.75)', () => {
+    const invisible = { activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never;
+    const b = ouvrir('4e', [mage({ spells: ['flechette'] }), pion('spectre', 'ennemi', 7, { traits: [{ id: 'ethere' }] }), pion('demon', 'ennemi', 8, { groups: ['demon'] }), pion('voile', 'ennemi', 9, invisible), pion('mortel', 'ennemi', 10), loin()],
+      true, {}, { 'sorcellerie-de-village-ade3': true });
+    lancer(b, 'chevaucher-l-obscurite');
+    const { battle, catalogue } = b.getState();
+    const esprit = battle!.combatants.find((x) => x.summon)!;
+    expect(['spectre', 'demon', 'voile', 'mortel'].map((id) => detourneDe(esprit, lu(b, id), battle!.combatants, catalogue))).toEqual([false, false, false, true]);
+    expect([refusDAttaquer(esprit, 'all', catalogue), sansVoix(esprit, catalogue), esprit.spells, stacks(lu(b, 'mage'), COND.aTerre, catalogue)]).toEqual([null, null, ['flechette'], 1]);
   });
 
   it.each([[2, 10], [4, 10], [6, 13]])('Illusion du cœur 5e : qui a la Seconde vue doit battre les %i DR de l’Incantation, et finit en %i (CRB 071 l.527)', (dr, x) => {

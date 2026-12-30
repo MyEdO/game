@@ -19,7 +19,7 @@ import {
 import { levelsForCareer, premierNiveau } from '../../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../../grammaire/avancement';
-import { statutSousConditionSchema } from '../../grammaire/campagne';
+import { couvertureDeCarriereSchema, statutSousConditionSchema } from '../../grammaire/campagne';
 import { coeurSchema } from '../../grammaire/valeurs/enums';
 import { seuilsDesDomainesSchema } from '../../grammaire/valeurs/incantation';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
@@ -75,6 +75,8 @@ const doc = document(
     seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
     /** HEPG 44 l.211 */
     statutSous: statutSousConditionSchema.optional(),
+    /** DSLF 039 l.29, l.37-39 */
+    couverture: couvertureDeCarriereSchema.optional(),
     /** HEPG 44 l.228 */
     passive: passifsDe().optional(),
     /** CRB 021 l.460 */
@@ -113,6 +115,7 @@ const doc = document(
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
     seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils du Talent' },
     statutSous: { label: 'Statut sous condition', hint: 'Présent : tant que sa condition est vraie, le porteur est tenu pour de ce Statut, à la place de celui de son niveau' },
+    couverture: { label: 'Couverture', hint: 'Présente : le métier honnête sous lequel passe le porteur, aux Tests sociaux et aux Événements d’intermède' },
     passive: { label: 'Effets continus', hint: 'Présents : ce que tient qui suit la carrière' },
     mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },

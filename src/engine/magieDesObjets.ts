@@ -13,6 +13,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
+import { buildActorView } from './actorView';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
@@ -55,7 +56,8 @@ export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemIns
     motPrononce: !tue && peutParler(c, cat),
     joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : it.tenuDepuis?.jour ?? aujourdhui),
   };
-  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
+  const vue = buildActorView(c, cat);
+  return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, party: [c], caster: vue, target: vue, magie }, cat);
 }
 
 /** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et ce qui l'endort : `tue`, qui tait tous ceux du porteur, ou sa Particularité. */

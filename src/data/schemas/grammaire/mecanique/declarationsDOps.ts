@@ -2228,10 +2228,11 @@ export const DECLARATIONS_D_OPS = {
     vers: { label: 'devient', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
   }),
   /** `gainMultiplie` — passif : chaque gain de l'État `etat` en pose `facteur` fois les pions (`pionsDuGain`), ou, sous `soin`, chaque
-   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`). RM 48 l.380 ; VDM 02 l.290 */
-  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), facteur: z.number().int().min(2) })
-    .refine((o) => (o.etat === undefined) !== (o.soin === undefined), { path: ['etat'], message: 'gainMultiplie : un État ou le soin, l’un des deux.' }), {
-    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
+   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`), ou l'État `blessuresDe` lui en ôte `facteur` fois autant
+   *  (`ops/blessures.ts`). RM 48 l.380 ; VDM 02 l.290 ; Lustria 69 l.9 */
+  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), blessuresDe: ref('etat').optional(), facteur: z.number().int().min(2) })
+    .refine((o) => [o.etat, o.soin, o.blessuresDe].filter((x) => x !== undefined).length === 1, { path: ['etat'], message: 'gainMultiplie : un État gagné, le soin, ou les Blessures d’un État, l’un des trois.' }), {
+    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, blessuresDe: { label: 'Blessures perdues de l’État', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
   }),
   /** `jaugeSurete` — passif : le maximum de la plage sûre de `jauge` varie de `amount`, chaque pion compté d'un État `perStack` (`sureteDe`). EW 17 l.28 */
   jaugeSurete: nommerChamps(z.strictObject({ op: z.literal('jaugeSurete'), jauge: ref('jauge', undefined, 'vehicule'), amount: z.number().int() }), {
@@ -2247,8 +2248,14 @@ export const DECLARATIONS_D_OPS = {
    *  (`noyau/relanceImposee.ts`) ; sous `jusqua`, la relance est d'office. LDB 48 l.197 ; CRB 072 l.128 */
   relanceImposee: nommerChamps(z.strictObject({ op: z.literal('relanceImposee'), jusqua: z.int().min(1).optional() }), { op: { label: 'opération' }, jusqua: { label: 'dé le plus haut relancé', hint: 'Présent : tout dé jusqu’à lui se relance sans payeur, tant que le porteur est sans Chance' } }),
   /** `restriction` — passif : ce que l'effet ôte à son porteur (`conditionGating`, `engine/conditions.ts`). LDB 48 l.35 ;
-   *  LDB 51 l.49 ; VDM 04 l.495 ; LRCC 23 l.279 */
-  restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
+   *  LDB 51 l.49 ; VDM 04 l.495 ; LRCC 23 l.279 ; `sauf` : ceux que l'attaque interdite atteint encore (`detourneDe`, `engine/engagement.ts`). ADE3 56 l.75 */
+  restriction: nommerChamps(z.strictObject({
+    op: z.literal('restriction'),
+    gating: gatingDeStatutSchema,
+    sauf: nommerChamps(z.strictObject({ groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }), traits: refs('trait', { min: 1 }), invisible: z.literal(true).optional() }), {
+      groupes: { label: 'ces Groupes', texte: { regime: 'technique' } }, traits: { label: 'les porteurs de ces Traits', texte: { regime: 'technique' } }, invisible: { label: 'qui est invisible' },
+    }).optional(),
+  }).refine((o) => !o.sauf || !!o.gating.interdit?.includes('all'), { path: ['sauf'], message: '« sauf » excepte des cibles de l’attaque interdite (`gating.interdit` à « all »).' }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' }, sauf: { label: 'attaques permises contre' } }),
   /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
    *  tour, ou il agit de lui-même (`aiDriven`, `siegeDe`) ; `prudent` : l'ordre qu'il refuse (`refusDuPrudent`) ; `portage` : une bête à la fois, qu'il
    *  emmène au sortir de la rencontre jusqu'au terme du voyage (`emmenerLesBetesDeCharge`, `noyau/lienDeLaBete.ts`). VDM 08 l.548 ; DSLF 022 l.13 ; LDB 47 l.61 ; LDB 48 l.68 ; ADE3 34 l.29 */
@@ -2768,6 +2775,8 @@ export const DECLARATIONS_D_OPS = {
     movement: z.literal(true).optional(),
     /** Sa Perception vaut cette Compétence du lanceur. HEPG 42 l.181 */
     perceptionDe: refOuSpec('skill').optional(),
+    /** Elle a les Compétences, les Talents et les Sorts du lanceur. ADE3 56 l.75 */
+    acquis: z.literal(true).optional(),
     addTraits: listeSansCle(z.array(traitInvoqueSchema)).optional(),
     size: sizeCategorySchema.optional(),
     camp: campDeLInvocationSchema.optional(),
@@ -2811,7 +2820,7 @@ export const DECLARATIONS_D_OPS = {
       if (envers && !ciblage.varianteAdmise(envers.id, 'individu')) ctx.addIssue({ code: 'custom', path: ['envers'], message: `« ${envers.id} » ne vise pas un individu : voir ses « targets » (psychology.json).` });
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, demeure: { label: 'reste après le Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, acquis: { label: 'Caractéristiques, Blessures, Compétences, Talents et Sorts du lanceur' }, demeure: { label: 'reste après le Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
    *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
    *  manœuvre sur la route du véhicule les porte (`defs/creatures/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au

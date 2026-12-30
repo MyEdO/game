@@ -542,7 +542,7 @@ export function passifPose<O extends GameOp>(op: O, c: Combatant, cat: Catalogue
 export function ecritsOublies(c: Combatant, o: Oubli, ctx: Pick<OpsCtx, 'sortDuContrecoup' | 'catalogue' | 'resolveTrapping'>): ItemInstance[] {
   const sort = o.spell?.id ?? ctx.sortDuContrecoup;
   const cat = catalogueDu(ctx);
-  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort ? [p.item] : [])) : [];
+  return o.ecrits ? parcheminsDe(c, ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat))).flatMap((p) => (p.sort === sort && !p.recueil ? [p.item] : [])) : [];
 }
 
 /** Le Talent de `c` qui ouvre le Sort du contrecoup (`OpsCtx.sortDuContrecoup`). CRB 070 l.193 */

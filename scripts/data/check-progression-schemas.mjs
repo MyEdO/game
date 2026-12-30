@@ -44,6 +44,8 @@ console.log(
   `progression : ${a.couvertes}/${a.totalCarrieres} Carrières appariées à une table du Source/ ` +
     `(${a.totalTables} tables, livres : ${a.livres.join(', ')})`,
 )
+console.log(`  ${a.adaptees} Carrière(s) adaptée(s) de celle qu'elles remplacent`)
+for (const x of a.ajustements) console.log(`  AJUSTEMENT ${x.career} niveau ${x.level} (${x.base}) : ${x.ote.join(', ')} → ${x.mis.join(', ')}`)
 for (const [book, n] of Object.entries(a.parLivre).sort()) console.log(`  ${book} : ${n}`)
 for (const [book, ids] of Object.entries(a.nonCouvertes).sort()) {
   console.log(`  ANGLE MORT ${book} : ${ids.length} Carrière(s) non couverte(s) — ${ids.join(', ')}`)

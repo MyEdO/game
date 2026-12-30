@@ -91,6 +91,7 @@ import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import type { SourceDuFait } from '../engine/journal';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { deferredUpkeepSteps } from './restFlow';
 import { nourrisDuJour } from './entretien/journee';
 import { testDeFaim } from './entretien/tests';
@@ -170,8 +171,12 @@ function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): A
   return etat && (stacks(hero, etat.id) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
 }
 
-/** Un Plein air réussi à l'Étape `stage` dispense le groupe de tout Test d'Exposition dû au mauvais temps. EDOC 08 l.141 */
-export const dispenseParLePleinAir = (stage: StageContext): boolean => aggregateActivityOutcomes(stage.results).gates.includes('suppressExposure');
+/** Un Plein air réussi à l'Étape `stage`, ou un camp reposant, dispense le groupe de tout Test d'Exposition dû au mauvais temps.
+ *  EDOC 08 l.141 ; DSLF 119 l.33 */
+export const dispenseParLePleinAir = (stage: StageContext): boolean => {
+  const { gates } = aggregateActivityOutcomes(stage.results);
+  return gates.includes('suppressExposure') || gates.includes('campReposant');
+};
 
 /** EDOC 08 l.157. */
 export const groupeAuxAguets = (stage: StageContext | undefined): boolean => !!stage && guetVeille(stage.results);
@@ -659,9 +664,10 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
     if (r.resolver !== 'forage') continue;
-    const methode = garanti(activityById(r.activityId, s.catalogue)?.fourrage, r.activityId, 'méthode de fourrage');
-    if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, methode, s.catalogue));
-    else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(methode, r.gibier, s.catalogue), sl: r.sl });
+    const def = activityById(r.activityId, s.catalogue);
+    const methode = garanti(def?.fourrage, r.activityId, 'méthode de fourrage');
+    if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, methode, s.catalogue, def?.rule?.id));
+    else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(methode, r.gibier, s.catalogue, def?.rule?.id), sl: r.sl });
   }
   const jetsDeCarte = aggregateActivityOutcomes(results).etendus.mapMade ?? [];
   return {
@@ -687,10 +693,12 @@ function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number,
 }
 
 /** Applique à l'auteur du jet `acheveur`, qui achève un Test étendu, ce que son Activité déclare à l'achèvement
- *  (`extended.acheve`). EDOC 8 l.161 */
-function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu): Applique {
+ *  (`extended.acheve`), l'objet donné au prix de ses `etapes` (`extended.prixParEtape`). EDOC 8 l.161 ; DSLF 118 l.57 */
+function appliquerLAchevement(get: Get, set: Set, acheveur: JetDEtendu, etapes: number): Applique {
   const def = garanti(activityById(acheveur.activityId, get().catalogue), acheveur.activityId, 'Activité du Test étendu');
-  const ops = def.extended && 'acheve' in def.extended ? def.extended.acheve : undefined;
+  const { acheve, prixParEtape } = def.extended ?? {};
+  const price = prixParEtape && fromBrass(toBrass(toMoney(prixParEtape)) * etapes * (acheveur.sl > 0 ? 2 : 1));
+  const ops = price ? acheve?.map((o) => (o.op === 'giveTrapping' ? { ...o, price } : o)) : acheve;
   const auteur = porteurParId(get(), acheveur.actorId);
   return ops && auteur ? applyOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
 }
@@ -773,7 +781,7 @@ function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis:
     // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
     const cumul = carte.done ? carte.cible : carte.echoue ? 0 : carte.total; // CRB 076 l.113
     ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, extendedProgress: cumul }));
-    acheve = carte.acheveur ? appliquerLAchevement(get, set, carte.acheveur) : [];
+    acheve = carte.acheveur ? appliquerLAchevement(get, set, carte.acheveur, carte.cible) : [];
     const activite = { sorte: 'etendu', test: 'activite', objet: carte.objet, cumul, cible: carte.cible } as const;
     if (carte.echoue) etendu = [{ ...activite, echoue: true }];
     else if (!acheve.length) etendu = [activite];

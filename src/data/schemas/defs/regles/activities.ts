@@ -102,14 +102,20 @@ const doc = document(
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
     /** LDB 12 l.170-185 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional(),
+      /** Le prix par Étape de l'objet achevé, doublé quand le Test qui l'achève donne 1 DR ou plus. DSLF 118 l.57 */
+      prixParEtape: moneyPartialSchema.optional() })
       .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
-    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
+    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" }, prixParEtape: { label: 'prix de l’objet achevé, par Étape' } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
     /** MDG 15 l.295 */
     prixParMarin: moneyPartialSchema.optional(),
     camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
+    /** L'Activité ne se teste que sous cet État ; sans lui, elle réussit. DSLF 119 l.55 */
+    testSiEtat: ref('etat').optional(),
+    /** La Difficulté du Test de récupération de qui dort dehors, hors d'un camp reposant. DSLF 119 l.33 */
+    recuperationAuCamp: difficultySchema.optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
     /** LDB 09 l.562-564 */
@@ -234,6 +240,8 @@ const doc = document(
     ouvrage: { label: 'Ouvrage', hint: 'Son Test étendu se poursuit d’un interlude à l’autre' },
     camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
     failExtenue: { label: 'Échec inflige Exténué' },
+    testSiEtat: { label: 'Testée sous cet État', hint: 'Sans cet État, l’Activité réussit sans Test' },
+    recuperationAuCamp: { label: 'Récupération au camp', hint: 'Difficulté du Test de récupération de qui dort dehors, sauf camp reposant' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
@@ -327,7 +335,7 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
-    variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
+    variantes: ['tests', 'stake', 'flow', 'rule', 'descRef', 'source', 'extended', 'failExtenue', 'issues', 'stageOutcome', 'testSiEtat', 'recuperationAuCamp', 'maison'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; prixParMarin?: object; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };

@@ -69,6 +69,15 @@ export interface ProgressionFolioGap {
   imprime: number | null;
 }
 
+/** Un niveau d'une Carrière adaptée de `base`, et les Caractéristiques que son livre y retire et y met. */
+export interface ProgressionAjustement {
+  career: string;
+  base: string;
+  level: number;
+  ote: string[];
+  mis: string[];
+}
+
 export interface ProgressionAudit {
   violations: ProgressionViolation[];
   ambigus: ProgressionAmbiguity[];
@@ -78,6 +87,9 @@ export interface ProgressionAudit {
   folioEcarts: ProgressionFolioGap[];
   /** Carrières de `careers.json` qu'aucune table ne couvre, groupées par livre — l'ANGLE MORT. */
   nonCouvertes: Record<string, string[]>;
+  /** Carrières sans table qui suivent celle de la Carrière qu'elles remplacent. */
+  adaptees: number;
+  ajustements: ProgressionAjustement[];
   /** Tables appariées à une Carrière, par livre. */
   parLivre: Record<string, number>;
   totalTables: number;

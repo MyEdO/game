@@ -34,6 +34,8 @@ import { argumentDeLObjet } from './argumentDeLObjet';
 import { refKey } from './careerSlots';
 import { testDeSoinDe } from './healing';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { t } from '../i18n';
 import { estCharge, rechargeA, type PouvoirRechargeable } from './recharge';
 import {
   objetAgissant,
@@ -329,28 +331,30 @@ export function usageConsommeLObjet(item: ObjetAUsage, resolveTrapping: Trapping
   return !ficheDObjetPorte(item, resolveTrapping)?.reutilisable && !pouvoirDeLObjet(item, resolveTrapping, cat);
 }
 
-/** Le pouvoir que l'usage de l'objet dépense, celui de sa fiche ou d'une de ses Qualités (`qualiteDUsage`), `null` sans
- *  `recharge`. ADE II 04 l.465-468 ; LSS 09 l.59 */
-export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue): PouvoirRechargeable | null {
+/** Le pouvoir que l'usage de l'objet dépense, celui de sa fiche, compté pour le seul `sort` qu'on y lit quand elle en porte
+ *  plusieurs (`lecture.spells`), ou d'une de ses Qualités (`qualiteDUsage`), `null` sans `recharge`. ADE II 04 l.465-468 ; LSS 09 l.59 ;
+ *  LRCC 21 l.334 */
+export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingResolver, cat: Catalogue, sort?: string): PouvoirRechargeable | null {
   const fiche = ficheDObjetPorte(item, resolveTrapping);
-  return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
+  const parSort = sort !== undefined && !!fiche?.lecture && 'sansTest' in fiche.lecture && !!fiche.lecture.spells;
+  return fiche?.recharge ? { src: parSort ? { kind: 'sort', id: sort } : { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : qualiteDUsage(item, resolveTrapping, cat);
 }
 
-/** Refus d'user de `item` par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+/** Refus d'user de `item`, ou du `sort` qu'il y lit, par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
  *  main principale n'y est pas (ADE II 04 l.442), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
-export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue, sort?: string): RaisonDuRefus | null {
   const hors = refusHorsDuMonde(item, cat);
   if (hors) return hors;
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
-  const pouvoir = pouvoirDeLObjet(item, resoudre, cat);
+  const pouvoir = pouvoirDeLObjet(item, resoudre, cat, sort);
   const reserves = pouvoir?.src.kind === 'qualite' ? entreeDe('qualities', pouvoir.src.id, cat)?.reserveeAuxGroupes : undefined;
   if (reserves && !reserves.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return { motif: 'objetReserveAuxGroupes', objet, groupes: reserves };
   const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
   if (prete === Infinity) return { motif: 'objetDepensePourLAventure', objet };
-  if (prete !== null) return { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
+  if (prete !== null) return { motif: 'objetEnRecharge', objet: pouvoir?.src.kind === 'sort' ? dataLabel(t('objet.sortDeLObjet', { objet, sort: refLabel('spells', { id: pouvoir.src.id }, undefined, cat) })) : objet, heures: Math.ceil((prete - maintenant) / 60) };
   if (!magieDeFicheEndormie(item)) return null;
   if (item.identified === false) return { motif: 'objetSansReaction', objet };
   const raison = raisonDuSommeil(item);

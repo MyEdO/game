@@ -347,7 +347,7 @@ function employerLesComposants({ get, set, cat, caster, spell, res, isSort, comp
   if (malepierre && !maitriseLaMalepierre(caster, cat)) runConsumable(get, set, caster, malepierre);
   const parchemin = spell.lecture && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
-    const { perdu, suites } = payerLUsage(get, set, caster, parchemin);
+    const { perdu, suites } = payerLUsage(get, set, caster, parchemin, undefined, spell.id);
     lignes.push(...perdu, ...suites);
     const effets = effetsDeLaLecture(parchemin, objetDuNarratif(get().campaignNarratif, cat), cat);
     if (effets) runConsumable(get, set, caster, parchemin, { flow: effets });

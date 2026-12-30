@@ -1485,14 +1485,14 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
 
 /** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.146) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.750), et par les passifs d'un effet, leur portée au Test restant à
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.750 ; Trait imprimé, Lustria 69 l.7-9), et par les passifs d'un effet, leur portée au Test restant à
  *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
  *  Lue par les lignes NOMMÉES du détail de jet (`globalTestLines`, conditions.ts) : le `src` de chaque `PassiveMod`
  *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return passiveMods(c, cat)
+  return passifsAvecLesTraits(c, cat)
     .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque' || m.kind === 'magique') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || testModRestreint(m.op)));
 }
 

@@ -17,6 +17,7 @@ import {
 } from './grimoire';
 import { choixDeSorts } from './sortsDuPnj';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
@@ -289,6 +290,16 @@ describe('le contenu d’un grimoire (VDM 12 l.643-651 ; VDM 02 l.23, l.367-369)
     const c = hero();
     opsAuxDes(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat }, makeRNG(1));
     expect(c.items![c.items!.length - 1].sortsEcrits).toEqual([RITUEL.id]);
+  });
+
+  it('un livre imprimé porte les Sorts de sa fiche, sans dé (Lustria 27 l.41)', () => {
+    const vivant = catalogueDuProcessus();
+    const naitre = () => itemFromGive({ trappingId: 'liber-bubonicus' }, idsDeTest, undefined, (id) => entreeDe('trappings', id, vivant), contexteDeNaissanceDObjet(hero(), vivant), vivant);
+    const sansDe = (): never => { throw new Error('aucun dé'); };
+    const imprimes = ecrireLeGrimoire(naitre(), sansDe, vivant).sortsEcrits;
+    expect(imprimes).toEqual(entreeDe('trappings', 'liber-bubonicus', vivant)!.sortsEcrits);
+    expect(imprimes).toContain('flot-de-corruption');
+    expect(ecrireLeGrimoire({ ...naitre(), sortsEcrits: ['cauteriser'] }, sansDe, vivant).sortsEcrits).toEqual(['cauteriser']);
   });
 });
 

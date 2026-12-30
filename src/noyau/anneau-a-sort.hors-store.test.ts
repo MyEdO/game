@@ -1,5 +1,5 @@
-/** L'anneau qui lance son Sort sans Test : son issue à +0 DR, sa recharge, ses Expositions. ADE II 04 l.418, l.459-467 ;
- *  LDB 46 l.101, l.156 ; SHP 06 l.23 ; MyEdO/game#742 */
+/** L'objet qui lance son Sort sans Test, anneau, livre ou parchemin impie : son issue à +0 DR, sa recharge, ses Expositions.
+ *  ADE II 04 l.418, l.459-467 ; LDB 46 l.101, l.156 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 ; MyEdO/game#742, #5934 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -8,12 +8,13 @@ import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { tirerLeSort } from '../engine/lecture';
 import { castTestOf } from '../engine/magic';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combat/surincantation';
-import { isDispellableCast } from './combat/incantation';
+import { isDispellableCast, supportDuSort } from './combat/incantation';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -42,6 +43,9 @@ const ANNEAU = 'anneau-a-sort-de-test';
 const RUBIS = 'anneau-a-trois-sorts-de-test';
 const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
+const RECUEIL = 'recueil-de-test';
+const IMPIE = 'parchemin-impie-de-test';
+const LETTRE = 'talent-de-lecture-de-test';
 const TABLE = 'table-des-sorts-de-test';
 const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] } } };
 const bijou = (id: string, champs: object) => ({
@@ -55,8 +59,11 @@ const CAT = catalogueAvec({
     bijou(ANNEAU, { specsSource: 'sorts', lecture: { sansTest: true, effects: EXPOSE }, recharge: { heures: 24 } }),
     bijou(RUBIS, { lecture: { sansTest: true, spell: { id: PROJECTILE } }, recharge: { heures: 24, usages: 3 } }),
     bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, when: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
+    bijou(RECUEIL, { lecture: { sansTest: true, spells: [SORT, SORT_NOIR], when: { kind: 'has', who: 'caster', what: 'talent', ref: { id: LETTRE } } }, recharge: { heures: 24 } }),
+    bijou(IMPIE, { specsSource: 'sorts', lecture: { sansTest: true, domain: { id: NOIR.id } } }),
     bijou(ECORCE, { specsSource: 'creaturesVisees' }),
   ],
+  'talents.json': [{ id: LETTRE, type: 'talents', label: 'Talent de lecture de test', max: 1, desc: 'Talent de test.', source: LIVRE }] as never,
   'tables.json': [{
     id: TABLE, type: 'tables', kind: 'tiree', label: 'Table des Sorts de test', die: { n: 1, sides: 100 }, source: LIVRE,
     entries: [{ min: 1, max: 100, id: 'noir', label: 'Noir', ops: [{ op: 'giveTrapping', objet: { id: ANNEAU }, sortTire: { famille: 'arcane', domain: { id: NOIR.id }, ni: 12, table: { id: TABLE } } }] }],
@@ -174,6 +181,22 @@ describe('l’anneau à l’ombre du soleil (SHP 06 l.23)', () => {
   });
 });
 
+describe('le sceptre qui se recharge trois Rounds (Salzenmund 56 l.69-71)', () => {
+  it('ne sert plus tant que court sa recharge', () => {
+    const lecture = entreeDe('trappings', 'sceptre-de-la-mort-ardente', CAT)!.lecture as { spell: { id: string } };
+    const a = objet('sceptre-de-la-mort-ardente');
+    const h = porteur(a);
+    const refus = () => {
+      auCombat(h);
+      const lu = supportDuSort(etat(), h, entreeDe('spells', lecture.spell.id, CAT)!, a.uid);
+      return 'refus' in lu ? lu.refus.motif : null;
+    };
+    expect(refus()).toBeNull();
+    opsAuxDes(h, [{ op: 'effetDurable', effet: 'sceptre-qui-se-recharge', durationRounds: 3 }] as never, { idNeuf: idsDeTest, catalogue: CAT } as never, makeRNG(4));
+    expect(refus()).toBe('conditionDOptionNonTenue');
+  });
+});
+
 describe('l’anneau à trois usages, au Sort de sa fiche', () => {
   it('jette la Localisation de son Projectile, et rien d’autre (LDB 46 l.101)', () => {
     const a = objet(RUBIS);
@@ -210,6 +233,44 @@ describe('l’anneau à trois usages, au Sort de sa fiche', () => {
       return arme;
     });
     expect(lances).toEqual([true, true, true, false]);
+  });
+});
+
+describe('le livre dont chaque Sort se lance une fois par jour (LRCC 21 l.334)', () => {
+  const lecteur = (talents: Combatant['talents']) => {
+    const livre = objet(RECUEIL);
+    const h = { ...porteur(livre), talents };
+    banc.setState({ party: [h], gameTime: 600 });
+    return { livre, h };
+  };
+  const sorts = (h: Combatant, livre: ItemInstance) => offre(h, livre).choix.map((c) => c.geste.args[1]);
+
+  it('offre ses Sorts à qui remplit sa condition, et se recharge pour chacun', () => {
+    const { livre, h } = lecteur([{ talentId: LETTRE, times: 1 }]);
+    expect(sorts(h, livre)).toEqual([SORT, SORT_NOIR]);
+    vise(h, livre, SORT);
+    expect(incantationEnCours(etat())!.result).toMatchObject({ cast: true, sansTest: true, sl: 0 });
+    etat().jetValider('cascade');
+    expect(heros(h).items!.map((i) => i.uid), 'le livre reste').toEqual([livre.uid]);
+    expect(sorts(h, livre)).toEqual([SORT_NOIR]);
+    vise(h, livre, SORT);
+    expect(incantationEnCours(etat())).toBeNull();
+    banc.setState({ gameTime: 600 + 24 * 60 });
+    expect(sorts(h, livre)).toEqual([SORT, SORT_NOIR]);
+  });
+
+  it('ne lance rien pour un autre', () => {
+    const { livre, h } = lecteur([]);
+    expect(offre(h, livre)).toMatchObject({ refus: { motif: 'conditionDOptionNonTenue' }, choix: [] });
+  });
+});
+
+describe('le parchemin d’un seul Domaine (LRCC 21 l.342)', () => {
+  it.each([[SORT_NOIR, undefined], [SORT, 'supportSansCeSort']])('%s', (id, motif) => {
+    const p = objet(IMPIE, id);
+    const h = porteur(p);
+    banc.setState({ party: [h] });
+    expect(offre(h, p).refus?.motif).toBe(motif);
   });
 });
 

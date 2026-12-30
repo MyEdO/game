@@ -2218,6 +2218,43 @@
     }
   },
   {
+    "id": "guerisseur-d-animaux",
+    "type": "careers",
+    "label": "Guérisseur d’animaux",
+    "labelF": "Guérisseuse d’animaux",
+    "class": {
+      "id": "ruraux"
+    },
+    "grantGroups": [
+      "sorcieres"
+    ],
+    "races": [
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "sorcier-de-village"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alternative-skills-and-talents",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c28a0b02d225af61"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62,
+      "note": "ADE3 56 l.9"
+    }
+  },
+  {
     "id": "villageois",
     "type": "careers",
     "label": "Villageois",
@@ -6720,6 +6757,44 @@
     }
   },
   {
+    "id": "pretre-de-ranald",
+    "type": "careers",
+    "label": "Prêtre de Ranald",
+    "labelF": "Prêtresse de Ranald",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "pretre"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "013",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "playing-a-priest-of-ranald",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "68ec4dec63708b55"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 13,
+      "note": "DSLF 013 l.5-9"
+    }
+  },
+  {
     "id": "faussaire",
     "type": "careers",
     "label": "Faussaire",
@@ -6755,6 +6830,149 @@
     "enGeole": true
   },
   {
+    "id": "vide-gousset",
+    "type": "careers",
+    "label": "Vide-gousset",
+    "class": {
+      "id": "roublards"
+    },
+    "races": [
+      "humain",
+      "nain",
+      "halfling",
+      "gnome",
+      "gobelin",
+      "goule",
+      "homme-bete",
+      "skaven"
+    ],
+    "aLaPlaceDe": {
+      "id": "voleur"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pickpocket-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a606b887cff7d876"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 27,
+      "note": "DSLF 027 l.5"
+    },
+    "enGeole": true
+  },
+  {
+    "id": "monte-en-l-air",
+    "type": "careers",
+    "label": "Monte-en-l’air",
+    "class": {
+      "id": "roublards"
+    },
+    "races": [
+      "humain",
+      "nain",
+      "halfling",
+      "gnome",
+      "gobelin",
+      "goule",
+      "homme-bete",
+      "skaven"
+    ],
+    "aLaPlaceDe": {
+      "id": "voleur"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "028",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "burglars",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "f45ac69f2a132ed0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 30,
+      "note": "DSLF 028 l.13-15"
+    },
+    "enGeole": true
+  },
+  {
+    "id": "detourneur-de-fonds",
+    "type": "careers",
+    "label": "Détourneur de fonds",
+    "labelF": "Détourneuse de fonds",
+    "class": {
+      "id": "roublards"
+    },
+    "races": [
+      "humain",
+      "nain",
+      "halfling",
+      "gnome",
+      "gobelin",
+      "goule",
+      "homme-bete",
+      "skaven"
+    ],
+    "aLaPlaceDe": {
+      "id": "voleur"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "embezzlers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "82431ba619c84309"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 42,
+      "note": "DSLF 039 l.5-39"
+    },
+    "enGeole": true,
+    "couverture": {
+      "statut": {
+        "tier": "argent",
+        "standing": 1
+      },
+      "class": {
+        "id": "citadins"
+      },
+      "sauf": [
+        {
+          "id": "criminel"
+        },
+        {
+          "id": "savoir-vivre",
+          "spec": "criminels"
+        }
+      ]
+    },
+    "maison": "« Does not engage with other criminals » se lit aux Talents que cette carrière échange contre d’autres : qui a Criminel ou Savoir-vivre (Criminels) fréquente le milieu (DSLF 039 l.17-19, l.39)."
+  },
+  {
     "id": "pretre-rodeur",
     "type": "careers",
     "label": "Prêtre-rôdeur",
@@ -6787,6 +7005,81 @@
       "book": "deft-steps-light-fingers",
       "page": 86,
       "note": "DSLF 078 l.3"
+    }
+  },
+  {
+    "id": "pretre-de-taal",
+    "type": "careers",
+    "label": "Prêtre de Taal",
+    "labelF": "Prêtresse de Taal",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "pretre"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "080",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "priests",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "68a4b3d3c055e94a"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.17-19"
+    }
+  },
+  {
+    "id": "nonne-du-cerf-blanc",
+    "type": "careers",
+    "label": "Nonne du Cerf Blanc",
+    "class": {
+      "id": "lettres"
+    },
+    "grantGroups": [
+      "figures-symboles-religieux",
+      "religion"
+    ],
+    "races": [
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "nonne"
+    },
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "080",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nuns-and-monks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "03ada52c406d3749"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 89,
+      "note": "DSLF 080 l.35-39"
     }
   },
   {

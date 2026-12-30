@@ -132,7 +132,8 @@
           "id": "groupe-2"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -283,7 +284,8 @@
             "id": "blessure-purulente"
           }
         },
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -449,7 +451,8 @@
           "id": "groupe-3"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -632,7 +635,8 @@
           "id": "groupe-1"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1079,7 +1083,8 @@
           "id": "groupe-3"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1184,7 +1189,8 @@
           "id": "groupe-1"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1327,7 +1333,8 @@
           "id": "groupe-3"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1524,7 +1531,8 @@
         "capabilities": null,
         "groupeDeRemede": null,
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1623,7 +1631,8 @@
           "id": "groupe-1"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1759,7 +1768,8 @@
           "id": "groupe-1"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1859,7 +1869,8 @@
           "id": "groupe-2"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -1924,7 +1935,8 @@
           "id": "groupe-2"
         },
         "incision": null,
-        "grantsManeuvers": null
+        "grantsManeuvers": null,
+        "passiveParOrgane": null
       }
     ]
   },
@@ -2288,7 +2300,68 @@
       "book": "rat-cornu-compagnon",
       "page": 26,
       "note": "LRCC 17 l.120-122"
-    }
+    },
+    "passiveParOrgane": {
+      "yeux": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "vue"
+        }
+      ],
+      "nez": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "odorat"
+        }
+      ],
+      "oreilles": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "perception"
+            }
+          ],
+          "sense": "ouie"
+        }
+      ],
+      "bouche": [
+        {
+          "op": "testMod",
+          "amount": -3,
+          "unite": "dr",
+          "skills": [
+            {
+              "id": "langue"
+            }
+          ]
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 188,
+        "note": "Lustria 79 l.146-158",
+        "quote": "Perception Tests that rely on sight suffer a –3 SL penalty."
+      }
+    ]
   },
   {
     "id": "desorientation-lustria",

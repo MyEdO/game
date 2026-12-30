@@ -1226,6 +1226,49 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hunt-or-fish-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7ba85d334c5ccf86"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 125,
+          "note": "DSLF 118 l.15-19"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 2 personnes par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          }
+        ],
+        "rule": {
+          "id": "fourrage-de-deft-steps",
+          "type": "regle"
+        }
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Gibier visé (DSLF 121 l.15, DSLF 124 l.7-39) : sa Difficulté durcit celle de l’Activité des crans qui la séparent d’Intermédiaire ; un Test réussi le prend autant de fois que son rendement nourrit ses jours de nourriture, une fois au moins ; absent de la route, il cède au petit gibier. Une bête prise reste en bon état : la décote de DSLF 124 l.5 n’est pas chiffrée. Bêtes de chasse (DSLF 126 l.61, DSLF 127 l.43) : toute bête possédée, présente avec la compagnie et en état d’agir, qu’un Trait dit dressée à la chasse aide au Test comme un Soutien, sous le même plafond que les héros et sans Augmentation exigée ; au petit gibier et à un gibier de chair, ni au poisson ni au piégeage ; Dressé (Dompté) seul ne suffit pas. En voyage, chacune aide un seul chasseur par Étape, son maître s’il chasse, sinon le premier dont le plafond n’est pas atteint, sans tenir de poste. Valeurs maison révisables."
@@ -1337,6 +1380,50 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trap-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "f5bf96cd6b9b71b8"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.45-49"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          }
+        ],
+        "maison": "DSLF 119 l.47 : « A Critical Success could result in double that » laisse le double au MJ ; le rendement suit les DR seuls, qui montent déjà avec la réussite. La Maladresse qui attire un prédateur n’est pas jouée. Valeurs maison révisables.",
+        "rule": {
+          "id": "fourrage-de-deft-steps",
+          "type": "regle"
+        }
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 119 l.47 (« Challenging (+0) Set Trap »). Sous le cœur 5e, le Piégeage est toujours admis, ce que CRB 030 l.27 laisse au MJ, et le piège se lit sur le héros qui piège. Valeur maison révisable."
@@ -1431,6 +1518,84 @@
             "effet": "rien de trouvé, et un État Exténué."
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forage-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ced89870935d037d"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 125,
+          "note": "DSLF 118 l.5-7"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire"
+          },
+          {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "failExtenue": false,
+        "issues": [
+          {
+            "on": "maladresse",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empoisonne"
+                },
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "maison": "DSLF 118 l.7 : une Maladresse « could mean » une nourriture gâtée ou vénéneuse ; elle ne rapporte rien, et qui l’a cueillie, et goûtée, est Empoisonné. L’Activité de cuisine qui écarte la Courante galopante n’est pas jouée (#5966).",
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "de quoi nourrir 1 personne par DR — autant de rations, chacune à qui en porte le moins."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "rien de trouvé."
+          },
+          {
+            "genre": "echecCritique",
+            "titre": "Maladresse",
+            "effet": "rien de trouvé, et un État Empoisonné."
+          }
+        ],
+        "rule": {
+          "id": "fourrage-de-deft-steps",
+          "type": "regle"
+        }
       }
     ],
     "maison": "Difficulté Intermédiaire : LDB 09 l.560 la laisse aux « circonstances », CRB 030 l.25 à la « harshness of conditions » ; appui DSLF 118 l.15 (« Challenging (+0) Outdoor Survival »). Valeur maison révisable."
@@ -1534,7 +1699,57 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "watch-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "f0b0f0be6afe0b35"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.53-55"
+        },
+        "tests": [
+          {
+            "characteristic": "force-mentale",
+            "difficulty": "accessible"
+          }
+        ],
+        "testSiEtat": {
+          "id": "extenue"
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "le groupe ne peut pas être surpris pendant cette Étape."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "le guetteur Exténué s’endort."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "porter-la-cargaison",
@@ -1766,7 +1981,78 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "118",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "map-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8408feee491a31df"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 126,
+          "note": "DSLF 118 l.55-57"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "metier",
+              "spec": "cartographe"
+            },
+            "difficulty": "accessible"
+          },
+          {
+            "skill": {
+              "id": "art",
+              "spec": "dessin"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "extended": {
+          "reussiteParEtape": true,
+          "prixParEtape": {
+            "silver": 3
+          },
+          "acheve": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "carte"
+              }
+            }
+          ]
+        },
+        "failExtenue": false,
+        "stake": [
+          {
+            "genre": "etendu",
+            "titre": "Test à chaque Étape",
+            "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet ; elle vaut 3 pistoles par Étape, le double si le dernier Test donne 1 DR ou plus."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "la carte n’avance pas."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "pratiquer-competence",
@@ -1974,7 +2260,15 @@
     "fermeeParLEtat": {
       "id": "extenue"
     },
-    "stageOutcome": "countsAsRest"
+    "stageOutcome": "countsAsRest",
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 127,
+        "note": "DSLF 119 l.39-41",
+        "quote": "Sometimes it can be prudent to simply not travel for a day"
+      }
+    ]
   },
   {
     "id": "monter-camp",
@@ -2030,7 +2324,70 @@
         "effet": "un État Exténué."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "activites-de-voyage-deft-steps",
+          "equals": true
+        },
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "119",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "make-camp-endeavour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "290cf675c961059e"
+            }
+          ]
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 127,
+          "note": "DSLF 119 l.31-35"
+        },
+        "tests": [
+          {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire"
+          }
+        ],
+        "stageOutcome": "suppressExposure",
+        "issues": [
+          {
+            "on": "reussite",
+            "palier": "stupefiant",
+            "stageOutcome": "campReposant"
+          }
+        ],
+        "recuperationAuCamp": "intermediaire",
+        "maison": "DSLF 119 l.33 : le « Critical Success » est la Réussite Stupéfiante. DSLF 119 l.35 : le sommeil d’un camp raté « is not restful », pour tous : il n’abrite personne de l’Exposition et n’allège aucun Test de récupération, et l’État Exténué d’EDOC 08 l.133 va à qui l’a monté ; le défaut que le MJ invente sur une Maladresse n’est pas joué.",
+        "stake": [
+          {
+            "genre": "reussite",
+            "titre": "Réussite",
+            "effet": "le groupe est à l’abri de l’Exposition pour l’Étape."
+          },
+          {
+            "genre": "palier",
+            "titre": "Réussite Stupéfiante",
+            "effet": "de plus, qui dort dehors récupère à la Difficulté Accessible (+20) au lieu d’Intermédiaire (+0)."
+          },
+          {
+            "genre": "echec",
+            "titre": "Échec",
+            "effet": "un État Exténué."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "revenus",

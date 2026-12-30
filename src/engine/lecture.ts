@@ -37,35 +37,38 @@ export type LectureDeSort = { uid: string; langue: string; difficulty: Difficult
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>
   (t?.lecture && 'spell' in t.lecture ? t.lecture.spell?.id : undefined);
 
-/** La fiche de lecture de l'objet `item` et le Sort qu'il porte, celui de sa fiche ou de sa spécialisation ; `null` s'il n'en
- *  porte aucun, ou s'il reste à achever (`ebauche`). */
+/** La fiche de lecture de l'objet `item` et les Sorts qu'il porte, ceux de sa fiche (`recueil` quand elle en laisse le choix)
+ *  ou celui de sa spécialisation ; `null` s'il n'en porte aucun, ou s'il reste à achever (`ebauche`). LRCC 21 l.334 */
 export function parcheminDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche'>, resoudre: TrappingResolver,
-): { sort: string; lecture: NonNullable<TrappingData['lecture']> } | null {
+): { sorts: string[]; recueil?: true; lecture: NonNullable<TrappingData['lecture']> } | null {
   const fiche = ficheDObjetPorte(item, resoudre);
   const lecture = fiche?.lecture;
+  if (!lecture || item.ebauche) return null;
+  if ('sansTest' in lecture && lecture.spells) return { sorts: [...lecture.spells], recueil: true, lecture };
   const sort = sortDeLaFiche(fiche) ?? item.spec;
-  return lecture && sort !== undefined && !item.ebauche ? { sort, lecture } : null;
+  return sort === undefined ? null : { sorts: [sort], lecture };
 }
 
-/** Un parchemin porté et le Sort qu'il porte. */
-export interface ParcheminPorte { item: ItemInstance; sort: string }
+/** Un parchemin porté et un Sort qu'il porte, un parmi d'autres quand il est un `recueil`. */
+export interface ParcheminPorte { item: ItemInstance; sort: string; recueil?: true }
 
-/** Les parchemins écrits que porte `c`, chacun avec le Sort qu'il porte. */
+/** Les parchemins écrits que porte `c`, chacun avec chaque Sort qu'il porte. */
 export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingResolver): ParcheminPorte[] =>
   (c.items ?? []).flatMap((item) => {
     const p = item.destroyed ? null : parcheminDe(item, resoudre);
-    return p ? [{ item, sort: p.sort }] : [];
+    return p ? p.sorts.map((sort) => ({ item, sort, ...(p.recueil ? { recueil: p.recueil } : {}) })) : [];
   });
 
 /** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse, `tient` jugeant la condition de
- *  l'usage. ADE II 04 l.420, l.465-467 ; VDM 12 l.63-65 ; LDB 10 l.651 ; SHP 06 l.23 */
+ *  l'usage. ADE II 04 l.420, l.465-467 ; VDM 12 l.63-65 ; LDB 10 l.651 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 */
 export function lectureDe(
   c: Combatant, item: ItemInstance, sort: string, maintenant: number, tient: (condition: Condition) => boolean, resoudre: TrappingResolver, cat: Catalogue,
 ): { lecture: LectureDeSort } | { refus: RaisonDuRefus } {
   const p = parcheminDe(item, resoudre);
-  if (p?.sort !== sort) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
-  const refus = refusDUsage(c, item, maintenant, resoudre, cat);
+  const domaine = p && 'sansTest' in p.lecture ? p.lecture.domain?.id : undefined;
+  if (!p?.sorts.includes(sort) || (domaine !== undefined && entreeDe('spells', sort, cat)?.domain?.id !== domaine)) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
+  const refus = refusDUsage(c, item, maintenant, resoudre, cat, sort);
   if (refus) return { refus };
   if ('sansTest' in p.lecture) {
     const { when: condition, imparfaite } = p.lecture;

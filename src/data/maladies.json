@@ -1905,7 +1905,7 @@
       },
       {
         "symptom": "defaillance-d-un-organe",
-        "spec": "Yeux"
+        "organe": "yeux"
       },
       {
         "symptom": "persistant",
@@ -1916,7 +1916,83 @@
       "book": "rat-cornu-compagnon",
       "page": 26,
       "note": "LRCC 17 l.108-118"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-de-lustria",
+          "equals": true
+        },
+        "aLaMort": null,
+        "aggravationInfection": null,
+        "apresGuerison": null,
+        "contagionParContact": null,
+        "contaminatesWaterBarrel": null,
+        "contractDifficulty": "accessible",
+        "dailyTest": null,
+        "descRef": {
+          "book": "lustria",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bleeding-eyerot",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e8b4e9961408af3f"
+            }
+          ]
+        },
+        "destin": null,
+        "duration": {
+          "dice": {
+            "n": 3,
+            "sides": 10,
+            "plus": 8
+          },
+          "unite": "days"
+        },
+        "dureeAuFrais": null,
+        "endTestDifficulty": null,
+        "epargne": null,
+        "epreuveTiree": null,
+        "expositionQuotidienne": null,
+        "incubation": {
+          "dice": {
+            "n": 3,
+            "sides": 10,
+            "plus": 5
+          },
+          "unite": "days"
+        },
+        "infectionPassive": null,
+        "jusquALaMort": null,
+        "mutation": null,
+        "neToucheQue": null,
+        "prolongations": null,
+        "reExposition": null,
+        "selonLePorteur": null,
+        "source": {
+          "book": "lustria",
+          "page": 186,
+          "note": "Lustria 79 l.21-31"
+        },
+        "suite": null,
+        "symptoms": [
+          {
+            "symptom": "defaillance-d-un-organe",
+            "organe": "yeux"
+          },
+          {
+            "symptom": "persistant",
+            "difficulty": "intermediaire"
+          }
+        ],
+        "testDeContraction": null,
+        "traitement": null
+      }
+    ]
   },
   {
     "id": "pourriture-de-nurgle",

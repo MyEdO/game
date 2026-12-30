@@ -209,6 +209,11 @@ export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof T
   return !!traitALaCapacite(traits, cap, cat);
 }
 
+/** L'Avantage qu'une Charge vaut aux Traits du porteur, 0 sans Trait qui en donne. Lustria 76 l.27 */
+export function avantageDeCharge(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(0, ...(traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.avantageDeCharge ?? 0));
+}
+
 /** Le Trait de `traits` qui porte la capacité `cap` (`traitCapability`), comme source d'effet ; `undefined` sans lui. */
 export function traitALaCapacite(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
   const list = traits ?? [];
