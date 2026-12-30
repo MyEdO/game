@@ -35,6 +35,7 @@ import {
   estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
+  paDeLaFiche,
   formatMoney,
   fromBrass,
   gestesDeLObjet,
@@ -778,7 +779,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         ...boutonDuRenvoi(a),
       ],
     })),
-    armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, String(a.pa))),
+    armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, paDeLaFiche(a))),
     traits: [
       ...f.traits.map((x, i) => trait(`trait/${i}`, x, achats?.vue.traits.find((o) => o.owned && o.trait === x.renvoi?.id))),
       ...aApprendre((achats?.vue.traits ?? []).filter((o) => !o.owned).map((o) => trait(`trait/offert/${o.trait}`, renvoyable('traits', o.trait, o.label, cat), o))),

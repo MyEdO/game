@@ -28,7 +28,11 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
-import { idDeLIncantation } from './incantation.testkit';
+import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
+import { incantationEnCours } from './etapeDIncantation';
+import { armerLeCarreau, repondantDuContreSort } from './contre-sort.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -198,6 +202,37 @@ describe('événements du noyau — lus par la seule surface', () => {
       expect(defense).toMatchObject([{ porteur: E.id, issue: { roll: defenseEnCours(garde)!.atk.roll } }, { porteur: H.id }]);
     } finally {
       rouverte.fermer();
+    }
+  });
+
+  it.each([
+    { geste: 'jetRelancer', origine: { relance: true } },
+    { geste: 'jetForcerLaReussite', origine: { forcee: true } },
+  ] as const)('une partie rouverte sur une incantation masquée, née de $geste : le jet révélé dit son origine (MyEdO/game#4893)', ({ geste, origine }) => {
+    const garde = surUnBancHorsTest((banc) => {
+      const get = banc.getState;
+      armerLeCarreau(banc, testScene(), () => herosDeScenario(idsDeTest, 'sorcier'));
+      banc.setState({ net: { ...get().net, slots: [0, 1, 1, 0], gmSeat: 2 } });
+      get().battle!.combatants.find((c) => c.id === incantationEnCours(get())!.casterId)!.resilience = 1;
+      imposerLesD100(95, 30);
+      jeterLIncantation(get());
+      expect(appliquerLIntentionDUnSiege(get, 2, geste, ['cascade', idDeLIncantation(get())])).toBe('appliquee');
+      return get();
+    });
+    const { casterId, result } = incantationEnCours(garde)!;
+    const partie = creerPartie(garde, ENTREES);
+    try {
+      const jetes: TestJete[] = [];
+      const declaration = () => { const p = partie.etat().pendingCascade!; return p.participants[p.cursor].id; };
+      for (const intention of [
+        () => ({ type: 'jetValider', args: ['cascade'], siege: 2 }),
+        () => ({ type: 'jetRegler', args: ['cascade', 'choix', 'solo', declaration()], siege: 1 }),
+        () => ({ type: 'jetValider', args: ['cascade'], siege: 1 }),
+        () => ({ type: 'jetLancer', args: ['cascadeEnBande', repondantDuContreSort], siege: 1 }),
+      ]) jetes.push(...testsJetes(partie.envoyer(intention() as Parameters<typeof partie.envoyer>[0])));
+      expect(jetes.filter((j) => j.porteur === casterId)).toEqual([expect.objectContaining({ porteur: casterId, issue: expect.objectContaining({ roll: result!.roll }), ...origine })]);
+    } finally {
+      partie.fermer();
     }
   });
 

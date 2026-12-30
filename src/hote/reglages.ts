@@ -9,7 +9,6 @@ import {
   blessuresAuxArmesOffertes,
   coeurDeLaPartie,
   DIFFICULTY_NAMES,
-  initialNet,
   OPTIONAL_RULES,
   PREFERENCES,
   preferenceDef,
@@ -34,7 +33,15 @@ import type { Stockage } from '../lib/stockage';
 import { entite, ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
-import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
+import { composerLeJeu } from './catalogue';
+import {
+  prendreLeTemoinDesReglesMaison,
+  reglerUneRegleDeLaPartie,
+  reglerUneRegleDuJeu,
+  reglesDUnePartieNeuve,
+  type JeuQuiSeRegle,
+  type PartieReglee,
+} from './reglesMaison';
 
 /**
  * Les zones des réglages, que la méthode `reglages` rend avec ou sans partie ouverte. Chaque entrée y est rendue par
@@ -155,12 +162,15 @@ const pluriel = (n: number) => ({ n, s: n > 1 ? 's' : '' });
 const actionDe = (r: OptionalRule, valeur: RuleValue, refus: string | null, horsPartie: boolean): Bouton | null => (r.action?.when !== valeur ? null
   : { type: 'bouton', id: `action/${r.id}`, libelle: r.action.label, jeu: { suite: [{ type: r.action.run, args: [] }] }, presse: false, focus: false, detail: null, touche: null, refus: refus ?? (horsPartie ? t('ecran.reglages.horsPartie') : null), icone: r.action.icon });
 
+/** Les valeurs `surcharges` changent-elles la règle `r` de son défaut. */
+const estSurchargee = (r: OptionalRule, surcharges: Readonly<Record<string, RuleValue>>): boolean => (surcharges[r.id] ?? r.default) !== r.default;
+
 /** La règle `r` en entité, `cote` sa page : sa référence, son aide, son contrôle, « Défaut » quand `surcharges` la
  *  porte, son action quand elle vaut `action.when`. `refus` : le verrou du noyau ; `horsPartie` : aucune partie
  *  ouverte, où son action ne se joue pas. */
 function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
-  const surchargee = r.id in surcharges;
-  const valeur = surchargee ? surcharges[r.id] : r.default;
+  const surchargee = estSurchargee(r, surcharges);
+  const valeur = surcharges[r.id] ?? r.default;
   const ref = r.maison === undefined ? r.ref : t('ecran.reglages.valeurMaison', { ref: r.ref });
   const action = actionDe(r, valeur, refus, horsPartie);
   return {
@@ -177,25 +187,22 @@ function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: R
 }
 
 /** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 06 l.556 ; CRB 038 l.96-98 ; #6164 */
-function refusDuReglage(r: OptionalRule, cat: Catalogue | null): string | null {
+function refusDuReglage(r: OptionalRule, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
   if (!regleOffertePour(r, coeur)) return t('houseRules.refus.horsCoeur', { id: r.id, coeur });
-  if (!cat) return null;
   if (r.offreBlessures === 'supplement' && !blessuresAuxArmesOffertes(cat)) return t('houseRules.refus.sansAuxArmes');
   if (r.offreBlessures === 'crb' && regimeDesBlessures(cat).regime !== 'crb') return t('houseRules.refus.sansBlessuresCrb');
   return null;
 }
 
 /** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.45+92-98 ; CRB 116 l.7 ; #6164 */
-function reglesOffertes(cat: Catalogue | null): OptionalRule[] {
-  const offertes = OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null);
-  return cat ? offertes.map((r) => regleDuPanneau(r, cat)) : offertes;
-}
+const reglesOffertes = (cat: Catalogue): OptionalRule[] =>
+  OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null).map((r) => regleDuPanneau(r, cat));
 
 /** Le domaine `groupe` des règles `offertes` en entité : son nombre de règles, sa cire, ses feuillets. */
 function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
   const regles = offertes.filter((r) => r.group === groupe);
-  const modifiees = regles.filter((r) => r.id in surcharges).length;
+  const modifiees = regles.filter((r) => estSurchargee(r, surcharges)).length;
   const parFeuillet = 2 * REGLES_PAR_PAGE;
   const total = Math.ceil(regles.length / parFeuillet);
   const feuillets = Array.from({ length: total }, (_, i): FeuilletDesReglages => {
@@ -220,21 +227,28 @@ function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surc
   };
 }
 
-/** Les règles de la partie `etat`, sinon de l'hôte (`regles`) : celles qu'elle offre, les valeurs qui remplacent leur défaut, ce qui les
- *  ferme, et ce que le registre en a retiré, dit une fois. */
-function lireLesRegles(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null) {
-  const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
-  const retraits = prendreLeTemoinDesReglesMaison(stockage);
+/** Ce que les réglages lisent de la partie ouverte. */
+type EtatRegle = Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'>;
+
+/** Le catalogue d'une partie neuve du jeu `jeu`, aux règles que le joueur y a réglées à `stockage`. */
+const catalogueDUneNeuve = (stockage: Stockage | null, jeu: JeuQuiSeRegle): Catalogue => composerLeJeu({ ...jeu.composition, regles: reglesDUnePartieNeuve(stockage, jeu) });
+
+/** Les règles de la partie `etat`, sinon d'une partie neuve du jeu `jeu` : celles qu'elle offre, aucune sans partie ni jeu, les valeurs
+ *  qui remplacent leur défaut, ce qui les ferme, et ce que le registre en a retiré, dit une fois. */
+function lireLesRegles(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null) {
+  const cat = etat?.catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu));
+  const verrou = etat && reglesMaisonMutables(etat);
+  const retraits = jeu && prendreLeTemoinDesReglesMaison(stockage, jeu);
   return {
-    surcharges: etat?.catalogue.composition.regles ?? regles, refus: verrou.mutable ? null : humanizeRefus(verrou.reason, etat?.catalogue),
-    offertes: reglesOffertes(etat?.catalogue ?? null), retraits: retraits && t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }),
+    surcharges: cat?.composition.regles ?? {}, refus: !verrou || verrou.mutable ? null : humanizeRefus(verrou.reason, etat.catalogue),
+    offertes: cat ? reglesOffertes(cat) : [], retraits: retraits && t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }),
   };
 }
 
 /** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, dont le catalogue porte les règles maison et le
- *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
-export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
-  const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, regles, etat);
+ *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent celles d'une partie neuve du jeu `jeu`. */
+export function zonesDesReglages(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null): ZonesDesReglages {
+  const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, jeu, etat);
   const groupes = [...new Set(offertes.map((r) => r.group))];
   return {
     'reglages.preferences': PREFERENCES.flatMap(preferenceEnElements),
@@ -268,10 +282,10 @@ function preferenceEnScene(p: Preference): PreferenceEnScene {
   return { controle: controle('preference', p, p.get(), null), aide, autres: Object.values(p.aides ?? {}).filter((x) => x !== aide) };
 }
 
-/** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles de l'hôte `regles` (`zonesDesReglages`),
+/** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles d'une partie neuve du jeu `jeu` (`zonesDesReglages`),
  *  dont le départ est celui du jeu, `duJeu`, sinon le livre. */
-export function reglagesEnScene(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Parameters<typeof zonesDesReglages>[2], duJeu: Readonly<Record<string, RuleValue>>): ReglagesEnScene {
-  const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, regles, etat);
+export function reglagesEnScene(stockage: Stockage | null, jeu: JeuQuiSeRegle | null, etat: EtatRegle | null, duJeu: Readonly<Record<string, RuleValue>> = jeu?.composition.regles ?? {}): ReglagesEnScene {
+  const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, jeu, etat);
   const deVolet = (volet: Preference['volet']) => PREFERENCES.filter((p) => p.volet === volet).map(preferenceEnScene);
   return {
     volets: { son: deVolet('son'), jeu: deVolet('jeu') },
@@ -287,20 +301,19 @@ export function reglagesEnScene(stockage: Stockage | null, regles: Readonly<Reco
   };
 }
 
-/** Joue le geste des réglages `geste` sur `stockage` et le persiste ; `partie` : la partie ouverte, `null` sans partie.
- *  Rend les règles maison de l'hôte après le geste, d'après ses règles `regles`, une règle maison réglée se composant
- *  aussi dans le catalogue de `partie` (`hote/reglesMaison.ts`), et `reprise`, le résultat de la reprise de la cadence
- *  de `partie` quand le geste change la cadence de combat (`reprendreLaCadence`), que l'hôte remet à son
- *  `apresLAppel` comme celui de tout appel, `null` sinon. Lève l'erreur de validation d'un geste, d'un id ou
- *  d'une valeur que la table ou le registre refuse, d'une règle que le cœur de `partie` n'offre pas
- *  (`regleOffertePour`), et l'erreur de règle du verrou du noyau (`reglesMaisonMutables` : un combat en cours, un
- *  invité). */
+/** Joue le geste des réglages `geste` ; `partie` : la partie ouverte, `null` sans partie. Une préférence se persiste à
+ *  `stockage` ; une règle maison se compose dans le catalogue de `partie`, sinon se règle pour les parties neuves du jeu
+ *  `jeu` (`hote/reglesMaison.ts`). Rend le résultat de la reprise de la cadence de `partie` quand le geste change la
+ *  cadence de combat (`reprendreLaCadence`), que l'hôte remet à son `apresLAppel` comme celui de tout appel, `null`
+ *  sinon. Lève l'erreur de validation d'un geste, d'un id ou d'une valeur que la table ou le registre refuse, d'une
+ *  règle que son cœur n'offre pas (`regleOffertePour`) ou réglée sans partie ni jeu, et l'erreur de règle du verrou du
+ *  noyau (`reglesMaisonMutables` : un combat en cours, un invité). */
 export function jouerUnReglage<R>(
   stockage: Stockage | null,
-  regles: Readonly<Record<string, RuleValue>>,
+  jeu: JeuQuiSeRegle | null,
   geste: { type: unknown; args: unknown },
   partie: (PartieReglee & { reprendreLaCadence: () => R }) | null,
-): { regles: Readonly<Record<string, RuleValue>>; reprise: R | null } {
+): R | null {
   const args = Array.isArray(geste.args) ? geste.args : [];
   const [id, valeur] = args;
   const refuser = (categorie: 'validation' | 'regle', raison: string): never => {
@@ -314,19 +327,21 @@ export function jouerUnReglage<R>(
     const lireCadence = preferenceDef('combat-cadence')!.get;
     const cadenceAvant = lireCadence();
     if (!reglerUnePreference(stockage, id, conforme)) return refuser('validation', t('ecran.reglages.nonConforme', { valeur: JSON.stringify(valeur), id }));
-    return { regles, reprise: partie && cadenceAvant !== lireCadence() ? partie.reprendreLaCadence() : null };
+    return partie && cadenceAvant !== lireCadence() ? partie.reprendreLaCadence() : null;
   }
   if (geste.type !== 'regle' && geste.type !== 'retablir') return refuser('validation', 'type, `preference`, `pourcent`, `regle` ou `retablir`');
   const regle = OPTIONAL_RULES.find((r) => r.id === id);
   if (!regle || args.length !== (geste.type === 'regle' ? 2 : 1)) return refuser('validation', t('refus.regleOptionnelleInconnue', { id }));
-  const refus = refusDuReglage(regle, partie?.etat().catalogue ?? null);
+  const cat = partie?.etat().catalogue ?? (jeu && catalogueDUneNeuve(stockage, jeu));
+  if (!cat) return refuser('validation', 'une règle maison se règle dans une partie, ou pour un jeu');
+  const refus = refusDuReglage(regle, cat);
   if (refus !== null) return refuser('validation', refus);
   const conforme = valeurConforme(regle, valeur);
   if (geste.type === 'regle' && !conforme) return refuser('validation', t('refus.valeurNonConforme', { valeur: JSON.stringify(valeur), id: regle.id }));
-  const verrou = reglesMaisonMutables(partie?.etat() ?? { battle: null, net: initialNet() });
-  if (!verrou.mutable) return refuser('regle', humanizeRefus(verrou.reason, partie?.etat().catalogue));
-  const reglees = geste.type === 'retablir'
-    ? remettreUneRegleMaison(stockage, regles, partie, regle.id)
-    : reglerUneRegleMaison(stockage, regles, partie, regle.id, valeur as RuleValue);
-  return { regles: garanti(reglees, regle.id, 'règles réglées'), reprise: null };
+  const reglee = geste.type === 'regle' ? (valeur as RuleValue) : undefined;
+  if (partie) {
+    const verrou = reglerUneRegleDeLaPartie(partie, regle.id, reglee);
+    if (verrou) return refuser('regle', humanizeRefus(verrou, cat));
+  } else reglerUneRegleDuJeu(stockage, garanti(jeu, regle.id, 'jeu réglé'), regle.id, reglee);
+  return null;
 }

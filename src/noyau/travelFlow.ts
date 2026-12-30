@@ -136,7 +136,7 @@ import {
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
-import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, suivreLesOrdres } from './cascade';
 import {
   choiceStep,
   monoStep,
@@ -203,7 +203,6 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
-import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
@@ -320,6 +319,9 @@ export interface TravelPlan {
    *  pilote du jour joue tout jet d'office) ou JOUR-PAR-JOUR (une fenêtre par jet), lue par `traverseeCommandee` ;
    *  absents, jour par jour. */
   orders?: import('./voyageCadence').VoyageOrders;
+  /** Le réglage que chaque voyageur a pris à la dernière nuit du trajet : la halte suivante le repropose (`nuitRetenue`,
+   *  `restFlow.ts`). MyEdO/game#2533 */
+  nuit?: import('./restFlow').NuitRetenue;
   /** Postes d'Activité de l'Étape : un héros → ≤1 Activité (EDOC 8). Initialisé depuis les rôles
    *  PERSISTANTS (`travelRole`) au départ, réutilisé chaque Étape (0 ré-assignation par jour). */
   postes?: Record<string, StagePosting>;
@@ -708,7 +710,8 @@ export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: 
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
-export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): void {
+export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, demande: OptionsDeDepart = {}): void {
+  const opts = { ...demande, cadence: demande.cadence ?? get().cadenceDeVoyage };
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
   const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, { refus: unknown }>;
   const { catalogue } = get();
@@ -823,7 +826,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
-    orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
+    orders: { cadence: opts.cadence },
     ...(allure ? { allure } : {}),
     ...(devis.possede && opts.rythme ? { rythme: opts.rythme } : {}),
     ...(devis.contourne ? { contourne: true as const } : {}),
@@ -1020,7 +1023,7 @@ function runTravelDays(get: Get, set: Set): void {
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
       // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finirLaChaine`).
       const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
-      jouerLaJournee(get, set, [...betes, premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      jouerLaJournee(get, set, [...betes, premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, true);
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
@@ -1060,7 +1063,7 @@ function runTravelDays(get: Get, set: Set): void {
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
     if (daySteps.length) {
-      jouerLaJournee(get, set, daySteps, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      jouerLaJournee(get, set, daySteps, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, true);
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     // Aucun jet influençable : finalisation immédiate (arrivée / halte de nuit) — comme la cascade le
@@ -1530,7 +1533,12 @@ export function creerActionsDuVoyage(get: Get, set: Set) {
     },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
-    fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },
+    fixerLaCadence: (cadence) => {
+      const p = get().travelPlan;
+      if (!p) return;
+      set({ cadenceDeVoyage: cadence, travelPlan: { ...p, orders: { ...p.orders, cadence } } });
+      suivreLesOrdres(get, set);
+    },
   } satisfies FabriqueDuNoyau;
 }
 

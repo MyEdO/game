@@ -4,6 +4,7 @@ import {
   codexLookupById,
   faitsDeLancement,
   formatMoney,
+  paDeLaFiche,
   weaponStatParts,
   type Catalogue,
   type CodexItem,
@@ -205,7 +206,7 @@ const SECTIONS_DE_LA_FICHE: readonly (readonly [string, MsgKey | string, (f: Fic
   ['armure', 'ecran.statbloc.armure', (f, c) => [
     ...(c.bonusDEndurance === undefined ? [] : [{ nom: 'Bonus d’Endurance', valeur: c.bonusDEndurance }]),
     ...c.armures.map((a) => ({ nom: a.libelle, renvoi: a.renvoi, valeur: `+${a.pa}`, precision: precisionDe(a.emplacement ? [a.emplacement] : [], a.qualites, ' ; ') })),
-    ...(f.armure.length ? [{ nom: 'Total', precision: precisionDe(f.armure.map((a) => `${a.localisation.nom} ${a.pa}`)) }] : []),
+    ...(f.armure.length ? [{ nom: 'Total', precision: precisionDe(f.armure.map((a) => `${a.localisation.nom} ${paDeLaFiche(a)}`)) }] : []),
   ]],
   ['traits', 'ecran.statbloc.traits', (f) => f.traits.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'traits' }))],
   ['mutations', 'ecran.statbloc.mutations', (f) => f.mutations.map((x) => ({ nom: x.libelle, renvoi: x.renvoi, sorteDeDescription: 'mutations' }))],

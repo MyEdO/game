@@ -20,7 +20,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { fenetreDuButin } from './fenetreDuButin';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import type { LootGear } from './pendings/butin';
-import { reglerUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { findCreatureById } from '../data';
@@ -126,7 +126,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
       pendingLoot: porteur === 'butin' ? { title: fixtureText('Coffre'), gear: [butin] } : null,
       pendingVictory: porteur === 'victoire' ? { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin], destinataires: {} } : null,
     });
-    if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
+    if (delai !== undefined) expect(reglerUneRegleDeLaPartie(partieDuBanc(banc), regle, delai)).toBeNull();
     g().ensemencerLeTirage(graine);
     ouvrirEvaluation(null);
     g().jetLancer('cascade', etapeDEvaluation()!.id);

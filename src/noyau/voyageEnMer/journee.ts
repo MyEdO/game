@@ -495,8 +495,8 @@ function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): vo
   // sa reprise et son dénouement (`dispatchCascadeDone`) jouent la clôture. `rowSurface: 'pv'` : les rangées
   // des bandes du jour se montrent au PROCÈS-VERBAL (`TravelPlan.procesVerbal`, écrit au commit de chaque
   // bande) — le journal ne redit pas leurs dés (#1291). Les monos du tableau y gardent leur ligne.
-  const commandee = traverseeCommandee(get()) && seaDayAllRoutine(get);
-  jouerLaJournee(get, set, steps, { title: t('sv.dayTitle'), purpose: 'travelDay', ...(commandee ? { rowSurface: 'pv' as const } : {}) }, commandee);
+  const routine = seaDayAllRoutine(get);
+  jouerLaJournee(get, set, steps, { title: t('sv.dayTitle'), purpose: 'travelDay', ...(routine && traverseeCommandee(get()) ? { rowSurface: 'pv' as const } : {}) }, routine);
 }
 
 // ── Seam de jet (#275 Ronde 1) — appliers des sites de jet ouverts par `openRoll` ────────────────

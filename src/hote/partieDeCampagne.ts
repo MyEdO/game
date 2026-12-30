@@ -21,6 +21,7 @@ import {
   type PlanMisEnPage,
   premierTour,
 } from '../noyau/index';
+import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import type { ContenuDUnJeu } from './contenu';
@@ -49,6 +50,16 @@ export interface OuvertureDuJeu {
   tour?: number;
 }
 
+/** Ce qu'une partie neuve prend de son lancement : les règles maison que le joueur a changées, le cœur de règles, les factions à des
+ *  joueurs, le niveau et la garde de ses héros. */
+export interface OptionsDUneNeuve {
+  regles?: Composition['regles'];
+  coeur?: Coeur;
+  humaines?: readonly string[];
+  niveau?: string;
+  persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros'];
+}
+
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
   /** Ce dont partent ses parties neuves : la campagne et son ouverture. */
@@ -59,10 +70,11 @@ export interface PartieDeCampagne {
   prets: readonly HerosPret[];
   /** Les Activités que la semaine d'une bande préfère pour chacun, la première qui lui est offerte l'emportant (`preparerLaSemaine`). MyEdO/game#7875 */
   semaine: readonly string[];
-  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
-   *  du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des joueurs, au niveau `niveau` (`JeuOuvert.niveaux`),
-   *  ouverte à l'écran de campagne au tour 1 ; `persisterLeHeros` garde ses héros hors de sa sauvegarde (absent : aucun). */
-  ouvrir(graine: number, coeur?: Coeur, humaines?: readonly string[], niveau?: string, persisterLeHeros?: EntreesDeLaPartie['persisterLeHeros']): PartieAuGroupe;
+  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu) et les règles maison `regles`
+   *  posées par-dessus celles du jeu, sur la carte du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des
+   *  joueurs, au niveau `niveau` (`JeuOuvert.niveaux`), ouverte à l'écran de campagne au tour 1 ; `persisterLeHeros` garde ses héros hors
+   *  de sa sauvegarde (absent : aucun). */
+  ouvrir(graine: number, options?: OptionsDUneNeuve): PartieAuGroupe;
   /** Joue l'ouverture du jeu dans la partie neuve `o`, les jets de ses compagnies de départ soldés, dans la scène où elle
    *  se tient, celle du lieu du groupe si elle n'en a aucune : le même début à qui la joue et à qui l'observe ; lève son
    *  refus. MyEdO/game#5215 */
@@ -102,7 +114,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     semaine,
     recrues: ouverture?.recrues,
     guide,
-    ouvrir: (graine, coeur, humaines, niveau, persisterLeHeros = sansPersistance) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, {}, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
+    ouvrir: (graine, { regles = {}, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;
       jouerLesGestesAttendus(o, [], {}, () => null);

@@ -80,7 +80,7 @@ import { emptyStatblock } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
-import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';
+import { copiesDeLaSelection, refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';
 import { identiteNeuve } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -327,6 +327,7 @@ describe('session d’édition', () => {
     expect(entiteDeLaSelection(sceneEditee(copie), copie.sel)?.pos).toEqual({ x: 0, y: 0 });
     const pleine = poser(emptyScene('pleine', 1, 1), 0, 0);
     expect(editer(pleine, { geste: 'dupliquer' })).toBe(pleine);
+    expect([copiesDeLaSelection(bord, { geste: 'dupliquer' }), copiesDeLaSelection(pleine, { geste: 'dupliquer' })], 'la session dit qu’aucune case ne tient').toEqual([expect.anything(), null]);
     expect(sceneEditee(pleine).entities).toHaveLength(1);
     expect(pleine.historique.passe).toHaveLength(1);
   });

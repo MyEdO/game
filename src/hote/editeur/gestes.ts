@@ -9,6 +9,7 @@ import {
   sameSel,
   refusDeLaValeur,
   refusDuRenommage,
+  copiesDeLaSelection,
   refusDuTirage,
   casesDuRect,
   editer,
@@ -191,7 +192,7 @@ function estUnGesteDuPointeur(g: unknown): g is Extract<GesteDEdition, { point: 
  *  première faute (`fautesDeLEntite`, dite par `refusDeValeurDit`), ou le geste d'un bouton des zones
  *  (`boutonDeLEdition`), refusé en `validation` sans lui, en `regle` de son refus. Une valeur que la session n'écrit pas
  *  (`refusDeLaValeurDit`), un nom, un identifiant qu'elle ne donne pas (`refusDuRenommage`), un tirage qu'elle ne joue pas
- *  (`refusDuTirageDit`), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
+ *  (`refusDuTirageDit`), une copie sans case où tenir (`copiesDeLaSelection`, #6653), ou, au placement, une case où le personnage glissé ne tient pas (`tientALaCase`) se refuse en `regle`. Les
  *  effets d'`enregistrer` et de `tester` restent à l'hôte qui les porte. #6548 */
 export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdition {
   let geste: GesteDEdition;
@@ -226,7 +227,8 @@ export function gesteDuJeuDeLEdition(s: SessionDEdition, jeu: object): GesteDEdi
     }
     geste = edition as GesteDEdition;
   }
-  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : geste.geste === 'tirer' || geste.geste === 'relancer' ? refusDuTirageDit(s, geste) : null;
+  const refus = geste.geste === 'valeur' ? refusDeLaValeurDit(s, geste) : geste.geste === 'nommer' || geste.geste === 'identifier' ? refusDuRenommage(s, geste) : geste.geste === 'tirer' || geste.geste === 'relancer' ? refusDuTirageDit(s, geste)
+    : (geste.geste === 'dupliquer' || geste.geste === 'troupe') && !copiesDeLaSelection(s, geste) ? t('ecran.editeur.copies.refus') : null;
   if (refus) throw new ErreurDeGeste('regle', refus);
   return geste;
 }

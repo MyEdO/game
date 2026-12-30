@@ -322,7 +322,7 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
       jouerLeJeu(o, debut!, null);
       const tour = o.partie.etat().battle!;
       expect(o.partie.etat().party.some((h) => h.id === tour.order[tour.turn]), 'le tour n’est pas celui d’un héros').toBe(true);
-      const { reprise } = jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, o.partie);
+      const reprise = jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, o.partie);
       expect(reprise, 'la bascule de cadence ne rend pas sa reprise').not.toBeNull();
       jouerLeResultat(o, reprise!, null);
       expect(o.partie.etat().battle?.over?.groupe, 'la rencontre ne va pas à son issue').toBe('victoire');

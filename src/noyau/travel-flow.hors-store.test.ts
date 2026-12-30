@@ -2023,7 +2023,19 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     expect(get().battle, 'le combat attend l’acquittement du récit').toBeNull();
   });
 
-  it('fixerLaCadence en route : jour par jour → commandée, le jour suivant se joue sans arrêt', () => {
+  it('à terre, les ordres donnés à la première fenêtre sont ceux du premier jour (#4173)', () => {
+    seedBattleRng(1);
+    setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
+    allumerLesEtapes();
+    banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    expect(get().pendingCascade, 'chemin : le premier jour attend').toMatchObject({ purpose: 'travelDay' });
+    get().fixerLaCadence('commande');
+    expect(get().pendingCascade?.purpose, 'le premier jour ne rouvre aucune fenêtre').not.toBe('travelDay');
+    expect(get().travelPlan!.log!.length).toBeGreaterThan(0);
+  });
+
+  it('fixerLaCadence en route : jour par jour → commandée, les jours suivants se jouent sans arrêt jusqu’à l’arrivée', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
     allumerLesEtapes();
@@ -2034,9 +2046,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     expect(get().pendingRest).toBeTruthy();
     get().fixerLaCadence('commande');
     dormir();
-    expect(get().pendingCascade, 'jour 2 : aucune fenêtre').toBeNull();
-    expect(get().travelPlan!.log!.length, 'le jour 2 est joué jusqu’à sa halte').toBe(2);
-    expect(get().pendingRest).toBeTruthy();
+    expect([get().pendingCascade, get().pendingRest, positionDuGroupe(get())?.lieu], 'aucune fenêtre du matin à l’arrivée').toEqual([null, null, 'pb']);
   });
 
   it('fixerLaCadence en route : commandée → jour par jour, le jour suivant s’arrête', () => {
@@ -2115,7 +2125,8 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'etapePoste', actor: a, label: t('step.stagePostes'), difficulty: 'accessible',
         stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
-      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, commandee);
+      banc.setState({ travelPlan: commandee ? { orders: { cadence: 'commande' } } as never : null });
+      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, true);
       const pc = get().pendingCascade;
       if (!commandee) {
         expect(pc?.participants[pc.cursor].kind, 'jour par jour : arrêt sur la bande').toBe('etapePosteEnBande');
@@ -2264,6 +2275,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     expect(get().pendingRest, 'prémisse : la halte du premier soir').toBeTruthy();
     expect(get().travelPlan?.mode).toBe('monture');
     get().quitterLaSelle('m1');
+    get().fixerLaCadence('jourParJour');
     get().fenetreValider('repos');
   }
 

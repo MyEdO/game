@@ -33,10 +33,7 @@ export interface VoyageOrders {
   cadence: VoyageCadence;
 }
 
-/** Ordres par DÉFAUT d'un `TravelPlan` construit sans cadence explicite — SOURCE UNIQUE, consommée par les plans
- *  de terre, de mer et de fleuve (`travelFlow`, `buildSeaPlan`, `buildRiverPlan`), `fixerLaCadence`, l'ordre des
- *  cadences offertes (`CADENCES_AU_CHOIX`) et le sélecteur de départ de `WorldMapView` (aucune copie en dur du
- *  littéral ailleurs). */
+/** Les ordres d'une partie neuve (`Jeu.cadenceDeVoyage`) et d'un plan construit sans cadence : SOURCE UNIQUE. */
 export const DEFAULT_VOYAGE_ORDERS: VoyageOrders = { cadence: 'jourParJour' };
 
 /** Chaque cadence, une fois. */

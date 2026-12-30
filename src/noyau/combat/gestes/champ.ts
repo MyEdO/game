@@ -52,7 +52,6 @@ import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
-import { champAttendSaFenetre } from '../../targetingHolder';
 import { controlsCombatant } from '../../netOwnership';
 import { type Applique, entreeDeFait } from '../../../engine/faits';
 import { campOf } from '../../../engine/relations';
@@ -179,7 +178,7 @@ export function gestesDuChamp(get: Get, set: Set) {
     },
     cliquerLaCaseDuCombat: (pt: Pt, opts?: OptionsDuClic) => {
       const { battle, scene } = get();
-      if (!battle || !scene || battle.over || champAttendSaFenetre(get())) return;
+      if (!battle || !scene || battle.over) return;
       const active = activeCombatant(battle);
       if (!active || !controlsCombatant(get(), active)) return;
       // INTENTION LOCALE armée (spec zone 4) : ce clic EST son commit — elle se dissout et vaut
@@ -301,7 +300,6 @@ export function gestesDuChamp(get: Get, set: Set) {
         get().declencherLeTirPreventif(aiming, id);
         return;
       }
-      if (champAttendSaFenetre(get())) return;
       const active = activeCombatant(battle);
       if (!active || !controlsCombatant(get(), active)) return;
       // INTENTION LOCALE armée (spec zone 4) : ce clic EST son commit — elle se dissout, et vaut

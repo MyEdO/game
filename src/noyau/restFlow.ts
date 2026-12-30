@@ -120,6 +120,7 @@ import {
 } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
+import { traverseeCommandee } from './voyageCadence';
 import type { EtatDesRangs } from './lieutenants';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -1130,6 +1131,10 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDOuvrirLeRepos(s) };
 }
 
+/** Les pitances offertes au dormeur `h` de la table `table`, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16 */
+const pitancesDeLaNuit = (s: Jeu & CatalogueDeLaPartie, nuit: Pick<PendingRest, 'places' | 'couchages' | 'jours'>, table: readonly Combatant[], h: Combatant): RestFood[] =>
+  (nuit.jours === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, table, s.catalogue));
+
 /** Le réglage que la nuit propose à chaque héros vivant du groupe, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
  *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
@@ -1142,14 +1147,35 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.jours === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
+  const pitances = vivants.map((h) => pitancesDeLaNuit(s, nuit, vivants, h));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
   return nuits.find((perHero) => !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
 }
 
-/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Une nuit déjà à régler devient
+/** Ce qu'un trajet garde d'une nuit passée (`TravelPlan.nuit`), par dormeur ; sans pitance pour qui avait déjà mangé. */
+export type NuitRetenue = Record<string, { lodging: RestLodging; food?: RestFood }>;
+
+/** Le réglage de la dernière nuit du trajet, quand chaque voyageur vivant en retrouve le couchage ici et que les bourses
+ *  couvrent la note : sa pitance s'il la retrouve, sinon la première offerte ; `null` : la nuit se propose neuve. #2533 */
+function nuitRetenue(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>): PendingRest['perHero'] | null {
+  const { party, catalogue: cat } = s;
+  const retenue = s.travelPlan?.nuit;
+  const vivants = party.filter((h) => !h.dead);
+  if (!retenue || !vivants.every((h) => retenue[h.id])) return null;
+  const perHero = Object.fromEntries(vivants.map((h) => {
+    const { lodging, food } = retenue[h.id];
+    const pitances = pitancesDeLaNuit(s, nuit, vivants, h);
+    return [h.id, { lodging, food: food && pitances.includes(food) ? food : pitances[0] }];
+  }));
+  const offerte = vivants.every((h) => couchagesDeLaNuit({ ...nuit, perHero }, party, h.id).some((c) => c.id === perHero[h.id].lodging && c.refus === null));
+  return offerte && !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat)) ? perHero : null;
+}
+
+/** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Sous les ordres du trajet
+ *  (`traverseeCommandee`), une halte où la nuit d'avant se reprend (`nuitRetenue`) se règle d'elle-même, sauf si quelqu'un y jeûne, et ne s'arrête
+ *  qu'à ce que la nuit ouvre (MyEdO/game#2533). Une nuit déjà à régler devient
  *  la halte de voyage demandée, à son endroit (#4123) ; celle d'un voyage interrompu l'attend (`faireAttendreLaHalte`).
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 ; CRB 072 l.91 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
@@ -1178,9 +1204,12 @@ export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
       : couchages.map((couchage) => couchage === repas ? { ...couchage, price: prixDuCouchage(couchage, quality, facteurAliments, st.catalogue) } : couchage),
   };
   const days = Math.max(1, opts.jours ?? 1);
-  const perHero = nuitParDefaut(st, { ...nuit, quality, jours: days });
+  const offre = { ...nuit, quality, jours: days };
+  const retenue = opts.travelHalt ? nuitRetenue(st, offre) : null;
+  const perHero = retenue ?? nuitParDefaut(st, offre);
   set({ ...logPatch, pendingRest: { ...nuit, lieu: opts.lieu, quality, jours: days, perHero, phase: 'setup', ...halte } });
   if (repasRefuse) get().ecrireAuJournal(repasRefuse);
+  if (retenue && traverseeCommandee(st) && !st.party.some((h) => retenue[h.id]?.food === 'rien' && h.hunger?.coveredDay !== true)) dormir(get, set);
 }
 
 /** Le dormeur `pid` de la nuit à régler : un héros du groupe qui dort ici, tant que la nuit n'est pas réglée. */
@@ -1254,6 +1283,10 @@ function servirLaPitance(h: Combatant, food: RestFood): Applique {
 function dormir(get: Get, set: Set): void {
   const s = get();
   const reglee = s.pendingRest!;
+  const nuit: NuitRetenue = Object.fromEntries(s.party.flatMap((h) => {
+    const cfg = reglee.perHero[h.id];
+    return cfg ? [[h.id, reglee.jours === 1 && h.hunger?.coveredDay === true ? { lodging: cfg.lodging } : cfg]] : [];
+  }));
   // « rien » ne refuse que la ration offerte (`foodOptions`) : à qui n'en a pas, le garde-manger du jour reste ouvert à ce
   // que le camp ou un des siens y apporte. LDB 09 l.554 ; LDB 10 l.864, l.915 ; #4770
   const offerte = foodOptions(s, reglee, s.party, s.catalogue).includes('ration');
@@ -1291,7 +1324,8 @@ function dormir(get: Get, set: Set): void {
   //    nuit est reconstruite APRÈS que la précédente ait été validée, chaînée par `dispatchCascadeDone`
   //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
-  set({ pendingRest: null });
+  const { travelPlan } = get();
+  set({ pendingRest: null, ...(p.travelHalt && travelPlan ? { travelPlan: { ...travelPlan, nuit } } : {}) });
   openRestNight(get, set, p, p.jours, extraContagion);
 }
 

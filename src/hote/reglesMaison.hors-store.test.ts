@@ -1,12 +1,19 @@
 /**
- * LES RÈGLES MAISON d'un hôte (#3041, #5081) : lues au `Stockage` élaguées (#1463 LD.1, #2404), le stockage réécrit
- * élagué et le TÉMOIN des retraits écrit dans le même stockage, consommé une fois par `prendreLeTemoinDesReglesMaison` ;
- * une règle se règle sur les règles de l'hôte et se persiste sous le verrou de la partie ouverte (`reglesMaisonMutables`),
- * refusée en combat et chez un invité, dont le stockage reste intact ; réglée en partie, elle recompose son catalogue.
- * Un stockage absent ou qui lève ne casse aucun geste : les règles restent pour la session.
+ * LES RÈGLES MAISON d'un hôte (#3041, #5081, MyEdO/game#8053) : celles d'un jeu, lues au `Stockage` élaguées (#1463 LD.1, #2404), le
+ * stockage réécrit élagué et le TÉMOIN des retraits écrit dans le même stockage, consommé une fois par `prendreLeTemoinDesReglesMaison` ;
+ * hors partie, une règle se règle pour les parties neuves du jeu ; en partie, elle recompose son catalogue sous le verrou du noyau
+ * (`reglesMaisonMutables`), refusée en combat et chez un invité. Un stockage absent ou qui lève ne casse aucun geste.
  */
 import { afterEach, describe, it, expect } from 'vitest';
-import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, reglesDuStockage, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
+import {
+  prendreLeTemoinDesReglesMaison,
+  reglerUneRegleDeLaPartie,
+  reglerUneRegleDuJeu,
+  reglesDuStockage,
+  reglesDUnePartieNeuve,
+  type JeuQuiSeRegle,
+  type PartieReglee,
+} from './reglesMaison';
 import { composerLeJeu } from './catalogue';
 import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
 import { OPTIONAL_RULES, type OptionalRule } from '../engine/policy';
@@ -15,7 +22,9 @@ import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 
-const CLE = 'wfrp4.house-rules';
+/** Un jeu qui laisse chaque règle à son défaut. */
+const JEU: JeuQuiSeRegle = { id: 'essai', composition: { regles: {} } };
+const CLE = 'wfrp4.house-rules.essai';
 const REGLE_INCONNUE = 'regle-hors-registre';
 const FLAG = OPTIONAL_RULES.find((r) => r.kind === 'flag')!;
 const MODE = OPTIONAL_RULES.find((r): r is Extract<OptionalRule, { kind: 'mode' }> => r.kind === 'mode' && r.options.some((o) => o !== r.default))!;
@@ -47,41 +56,41 @@ describe('les règles maison d’un stockage', () => {
   it('rend le jeu persisté, sans témoin', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify({ [MODE.id]: AUTRE_MODE }));
-    expect(reglesDuStockage(s)).toEqual({ [MODE.id]: AUTRE_MODE });
-    expect(prendreLeTemoinDesReglesMaison(s)).toBeNull();
+    expect(reglesDuStockage(s, JEU)).toEqual({ [MODE.id]: AUTRE_MODE });
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toBeNull();
   });
 
   it('un id hors du registre : SEUL lui est retiré, le reste est rendu, le stockage est réécrit, témoin qui le nomme, consommé une fois', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: !FLAG.default, [REGLE_INCONNUE]: true }));
-    expect(reglesDuStockage(s)).toEqual({ [FLAG.id]: !FLAG.default });
+    expect(reglesDuStockage(s, JEU)).toEqual({ [FLAG.id]: !FLAG.default });
     expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {}, profils: [] });
-    expect(prendreLeTemoinDesReglesMaison(s), 'le témoin se consomme une fois').toBeNull();
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {}, profils: [] });
+    expect(prendreLeTemoinDesReglesMaison(s, JEU), 'le témoin se consomme une fois').toBeNull();
   });
 
   it('le témoin survit à la lecture suivante, qui n’élague plus rien, jusqu’à sa prise', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify({ [REGLE_INCONNUE]: true }));
-    reglesDuStockage(s);
-    reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {}, profils: [] });
+    reglesDuStockage(s, JEU);
+    reglesDuStockage(s, JEU);
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {}, profils: [] });
   });
 
   it('deux lectures qui élaguent des règles différentes avant la prise : le témoin les CUMULE', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify({ [REGLE_INCONNUE]: true }));
-    reglesDuStockage(s);
+    reglesDuStockage(s, JEU);
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: 'oui' }));
-    reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [], entrees: {}, profils: [] });
+    reglesDuStockage(s, JEU);
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [], entrees: {}, profils: [] });
   });
 
   it('un magasin conforme, `param` à sa borne `max` compris : tout est rendu, sans témoin (#2404)', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: !FLAG.default, [MODE.id]: AUTRE_MODE, [PARAM.id]: PARAM.max }));
-    expect(valeurs(reglesDuStockage(s))).toEqual([!FLAG.default, AUTRE_MODE, PARAM.max]);
-    expect(prendreLeTemoinDesReglesMaison(s)).toBeNull();
+    expect(valeurs(reglesDuStockage(s, JEU))).toEqual([!FLAG.default, AUTRE_MODE, PARAM.max]);
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toBeNull();
   });
 
   it('une valeur non conforme à la forme de sa règle : SEULE elle est retirée, ses voisines conformes sont rendues (#2404)', () => {
@@ -93,49 +102,68 @@ describe('les règles maison d’un stockage', () => {
     for (const { magasin, retiree, attendu } of cas) {
       const s = stockageEnMemoire();
       s.setItem(CLE, JSON.stringify(magasin));
-      expect(valeurs(reglesDuStockage(s)), JSON.stringify(magasin)).toEqual(attendu);
+      expect(valeurs(reglesDuStockage(s, JEU)), JSON.stringify(magasin)).toEqual(attendu);
       expect(Object.keys(persiste(s) as object), JSON.stringify(magasin)).not.toContain(retiree);
-      expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [retiree], etats: [], groupes: [], entrees: {}, profils: [] });
+      expect(prendreLeTemoinDesReglesMaison(s, JEU)).toEqual({ regles: [retiree], etats: [], groupes: [], entrees: {}, profils: [] });
     }
   });
 
   it('un magasin qui n’est pas un dictionnaire est ignoré', () => {
     const s = stockageEnMemoire();
     s.setItem(CLE, JSON.stringify([FLAG.id]));
-    expect(reglesDuStockage(s)).toEqual({});
-    expect(prendreLeTemoinDesReglesMaison(s)).toBeNull();
+    expect(reglesDuStockage(s, JEU)).toEqual({});
+    expect(prendreLeTemoinDesReglesMaison(s, JEU)).toBeNull();
   });
 
   it('un stockage absent ou qui lève : aucune règle, rien ne casse', () => {
     for (const s of [null, stockageQuiLeve]) {
-      expect(reglesDuStockage(s)).toEqual({});
-      expect(prendreLeTemoinDesReglesMaison(s)).toBeNull();
+      expect(reglesDuStockage(s, JEU)).toEqual({});
+      expect(prendreLeTemoinDesReglesMaison(s, JEU)).toBeNull();
     }
   });
 });
 
-describe('le réglage d’une règle maison sous le verrou de la partie ouverte', () => {
-  it('hors partie : la règle se règle sur celles de l’hôte et se persiste ; sa remise au défaut aussi', () => {
+describe('le réglage hors partie, celui du jeu', () => {
+  it('la règle réglée se persiste et toute partie neuve du jeu la prend ; revenue à sa valeur, elle quitte le stockage', () => {
     const s = stockageEnMemoire();
-    const reglees = reglerUneRegleMaison(s, {}, null, FLAG.id, !FLAG.default);
-    expect(reglees).toEqual({ [FLAG.id]: !FLAG.default });
-    expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
-    expect(remettreUneRegleMaison(s, reglees!, null, FLAG.id)).toEqual({});
-    expect(persiste(s)).toEqual({});
+    reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
+    expect([persiste(s), reglesDUnePartieNeuve(s, JEU)]).toEqual([{ [FLAG.id]: !FLAG.default }, { [FLAG.id]: !FLAG.default }]);
+    reglerUneRegleDuJeu(s, JEU, FLAG.id);
+    expect([persiste(s), reglesDUnePartieNeuve(s, JEU)]).toEqual([{}, {}]);
   });
 
-  it('en partie : la règle recompose son catalogue, se persiste, et l’hôte la garde ; remise au défaut, elle quitte les deux', () => {
+  it('elle ne vaut que pour ce jeu (#8053)', () => {
     const s = stockageEnMemoire();
+    reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
+    expect(reglesDUnePartieNeuve(s, { id: 'autre', composition: { regles: { [MODE.id]: AUTRE_MODE } } })).toEqual({ [MODE.id]: AUTRE_MODE });
+  });
+
+  it('une règle que le jeu règle : son défaut choisi se garde, la valeur du jeu quitte le stockage', () => {
+    const s = stockageEnMemoire(), regleur: JeuQuiSeRegle = { id: 'essai', composition: { regles: { [FLAG.id]: !FLAG.default } } };
+    reglerUneRegleDuJeu(s, regleur, FLAG.id);
+    expect([persiste(s), reglesDUnePartieNeuve(s, regleur)]).toEqual([{ [FLAG.id]: FLAG.default }, { [FLAG.id]: FLAG.default }]);
+    reglerUneRegleDuJeu(s, regleur, FLAG.id, !FLAG.default);
+    expect([persiste(s), reglesDUnePartieNeuve(s, regleur)]).toEqual([{}, { [FLAG.id]: !FLAG.default }]);
+  });
+
+  it('sans stockage, ou un stockage qui lève : rien ne casse, la partie neuve prend les règles du jeu', () => {
+    for (const s of [null, stockageQuiLeve]) {
+      reglerUneRegleDuJeu(s, JEU, FLAG.id, !FLAG.default);
+      expect(reglesDUnePartieNeuve(s, JEU)).toEqual({});
+    }
+  });
+});
+
+describe('le réglage de la partie ouverte, sous son verrou', () => {
+  it('la règle recompose son catalogue ; remise au défaut, elle le quitte', () => {
     const banc = ouvrirLeBanc();
     const partie = partieDuBanc(banc);
     const ouvert = banc.getState().catalogue;
-    const reglees = reglerUneRegleMaison(s, {}, partie, FLAG.id, !FLAG.default);
+    expect(reglerUneRegleDeLaPartie(partie, FLAG.id, !FLAG.default)).toBeNull();
     expect(banc.getState().catalogue, 'le catalogue de la partie est recomposé').not.toBe(ouvert);
     expect(regle(FLAG.id, banc.getState().catalogue)).toBe(!FLAG.default);
-    expect([reglees, persiste(s)]).toEqual([{ [FLAG.id]: !FLAG.default }, { [FLAG.id]: !FLAG.default }]);
-    expect(remettreUneRegleMaison(s, reglees!, partie, FLAG.id)).toEqual({});
+    expect(reglerUneRegleDeLaPartie(partie, FLAG.id)).toBeNull();
     expect(regle(FLAG.id, banc.getState().catalogue)).toBe(FLAG.default);
-    expect(persiste(s)).toEqual({});
   });
 
   describe('sous une composition à modifications', () => {
@@ -146,38 +174,28 @@ describe('le réglage d’une règle maison sous le verrou de la partie ouverte'
       const banc = ouvrirLeBanc();
       banc.recomposer(composerLeJeu({ regles: {}, modifications: renommerLeGroupe('Groupe renommé') }));
       const ouvert = banc.getState().catalogue;
-      reglerUneRegleMaison(stockageEnMemoire(), {}, partieDuBanc(banc), FLAG.id, !FLAG.default);
+      reglerUneRegleDeLaPartie(partieDuBanc(banc), FLAG.id, !FLAG.default);
       const recompose = banc.getState().catalogue;
       expect(recompose, 'le catalogue de la partie est recomposé').not.toBe(ouvert);
       expect([regle(FLAG.id, recompose), entreeDe('weaponGroups', GROUPE_A_MODIFIER, recompose)?.label]).toEqual([!FLAG.default, 'Groupe renommé']);
     });
   });
 
-  it('en combat : le réglage et la remise au défaut sont REFUSÉS, ni le catalogue ni le stockage ne changent', () => {
-    const s = stockageEnMemoire();
-    const reglees = reglerUneRegleMaison(s, {}, null, FLAG.id, !FLAG.default)!;
-    const partie = partieAuVerrou(EN_COMBAT);
+  it.each([
+    ['en combat', EN_COMBAT, 'reglesVerrouilleesEnCombat'],
+    ['chez un invité', CHEZ_L_INVITE, 'reglesALHote'],
+  ])('%s : le réglage et la remise au défaut rendent la raison du verrou, le catalogue ne change pas', (_, verrou, motif) => {
+    const partie = partieAuVerrou(verrou);
     const avant = partie.catalogue();
-    expect(reglerUneRegleMaison(s, reglees, partie, MODE.id, AUTRE_MODE)).toBeNull();
-    expect(remettreUneRegleMaison(s, reglees, partie, FLAG.id)).toBeNull();
+    expect(reglerUneRegleDeLaPartie(partie, MODE.id, AUTRE_MODE)).toEqual({ motif });
+    expect(reglerUneRegleDeLaPartie(partie, FLAG.id)).toEqual({ motif });
     expect(partie.catalogue()).toBe(avant);
-    expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
   });
 
   it('combat fini : la porte se rouvre', () => {
     const partie = partieAuVerrou(COMBAT_FINI);
-    expect(reglerUneRegleMaison(null, {}, partie, FLAG.id, !FLAG.default)).toEqual({ [FLAG.id]: !FLAG.default });
+    expect(reglerUneRegleDeLaPartie(partie, FLAG.id, !FLAG.default)).toBeNull();
     expect(regle(FLAG.id, partie.catalogue())).toBe(!FLAG.default);
-  });
-
-  it('chez un invité : le verrou rend sa raison ; le réglage et la remise au défaut sont REFUSÉS, son stockage intact', () => {
-    expect(reglesMaisonMutables(CHEZ_L_INVITE)).toEqual({ mutable: false, reason: { motif: 'reglesALHote' } });
-    const s = stockageEnMemoire();
-    const reglees = reglerUneRegleMaison(s, {}, null, FLAG.id, !FLAG.default)!;
-    const partie = partieAuVerrou(CHEZ_L_INVITE);
-    expect(reglerUneRegleMaison(s, reglees, partie, MODE.id, AUTRE_MODE)).toBeNull();
-    expect(remettreUneRegleMaison(s, reglees, partie, FLAG.id)).toBeNull();
-    expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
   });
 
   it('hors d’un invité, les verdicts du verrou sont ceux du combat : partie locale, hôte d’une session, combat en cours', () => {
@@ -186,9 +204,5 @@ describe('le réglage d’une règle maison sous le verrou de la partie ouverte'
     expect(reglesMaisonMutables(COMBAT_FINI)).toEqual({ mutable: true });
     expect(reglesMaisonMutables(EN_COMBAT)).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
     expect(reglesMaisonMutables({ ...CHEZ_L_HOTE, battle: EN_COMBAT.battle })).toEqual({ mutable: false, reason: { motif: 'reglesVerrouilleesEnCombat' } });
-  });
-
-  it('sans stockage, ou un stockage qui lève : la règle reste celle de l’hôte pour la session', () => {
-    for (const s of [null, stockageQuiLeve]) expect(reglerUneRegleMaison(s, {}, null, FLAG.id, !FLAG.default)).toEqual({ [FLAG.id]: !FLAG.default });
   });
 });
