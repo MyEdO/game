@@ -39,6 +39,9 @@ const doc = document(
      *  le forgeron) — routage vers le système marchand EXISTANT via `ouvrirLaBoutique`, aucune donnée
      *  de commerce dupliquée ici (#369). */
     merchantArchetype: ref('merchant').optional(),
+    /** Le profil du lieu que cette sorte montre sans qu'il la déclare : son port (`MapPlace.port`), son marché
+     *  (`MapPlace.market`), ou l'auberge de sa scène (`placeServices`). MyEdO/game#6057 */
+    profil: z.enum(['port', 'marche', 'auberge']).optional(),
     /** Service d'HÉBERGEMENT : son offre de couchage est celle du lieu, sinon celle de la scène liée (`placeServices`). */
     hebergement: z.literal(true).optional(),
     /** Un établissement de cette sorte loge et nourrit sans note les compagnies de qui le tient (`logementDuLieu`). MyEdO/game#7616 */
@@ -105,6 +108,7 @@ const doc = document(
     metierF: { label: 'Métier au féminin', texte: { regime: 'designation' } },
     backdrop: { label: 'Bande d’ambiance', hint: 'Illustration d’arrière-plan par défaut du service' },
     merchantArchetype: { label: 'Archétype marchand ouvert', hint: 'Marchand ouvert par ce service (catalogue des marchands)' },
+    profil: { label: 'Profil du lieu', hint: 'Ce que le lieu montre sans déclarer d’établissement : son port, son marché ou l’auberge de sa scène' },
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },

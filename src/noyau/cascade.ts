@@ -671,7 +671,7 @@ export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
   const elanEngage = st.meta?.avantage;
   return {
     porteur: st.actorId ?? null, teste: st.teste, ...cadreRange(st), ...contexteDuJet(st), ...etenduRange(st), ...malusNomme(st),
-    ...(typeof elanEngage === 'number' && elanEngage ? { elanEngage } : {}),
+    ...(elanEngage ? { elanEngage } : {}),
   };
 }
 
@@ -765,7 +765,7 @@ export function drDuJetDeCascade(
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t);
+  const b = avecLeDRSiRate(p, mod !== undefined ? bumpSL(t, drCompte(t, mod)) : t);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }
@@ -825,10 +825,10 @@ export function aggregateBatchRolls(
  *  qui n'est pas le sien. */
 export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
   const meta = step.meta;
-  const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
-  const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
-  const opposeSl = typeof meta?.aggregateOpposeSl === 'number' ? meta.aggregateOpposeSl : 0;
-  const ruleId = typeof meta?.aggregateSuccessRule === 'string' ? meta.aggregateSuccessRule : undefined;
+  const flatDR = (meta?.aggregateFlatDR ?? 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
+  const capTo = meta?.aggregateCapTo;
+  const opposeSl = meta?.aggregateOpposeSl ?? 0;
+  const ruleId = meta?.aggregateSuccessRule;
   const regleDeSucces = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
   if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
   const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;

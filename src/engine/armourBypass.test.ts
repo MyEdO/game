@@ -74,7 +74,7 @@ const cat = catalogueDeTest({
   'spells.json': [
     {
       id: 'putrefaction', type: 'spells', label: 'Putréfaction', desc: 'Sort de la fixture.',
-      famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0, source: { ...source, page: 241 },
+      famille: 'mineure', cn: 0, source: { ...source, page: 241 },
       range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
       effects: { kind: 'sequence', etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', matiere: 'cuir' }] } },

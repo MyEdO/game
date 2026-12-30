@@ -60,8 +60,7 @@ function codexRefLiterals(file: string, src: string, sf = ast({ rel: file, text:
       const lire = (p: ts.ObjectLiteralElementLike | undefined) =>
         p && ts.isPropertyAssignment(p) ? texteLitteral(p.initializer) : null;
       // FORME, jamais fichier : toutes les clés appartiennent au vocabulaire d'une ref Codex. Un
-      // littéral qui porte une clé ÉTRANGÈRE est d'une autre espèce — `ResolvedPlaceService`
-      // (`{ id, category: 'auberge', icon, rest }`) a un `category` de service, pas de catalogue.
+      // littéral qui porte une clé ÉTRANGÈRE est d'une autre espèce.
       const formeRef = node.properties.every((p, k) => ts.isSpreadAssignment(p) || (!!names[k] && CODEX_REF_KEYS.has(names[k]!)));
       if (formeRef && c && i) {
         const category = lire(c);
@@ -118,9 +117,9 @@ describe('refs Codex écrites EN LITTÉRAL — chacune pointe une fiche RÉELLE'
   });
 
   it('HORS ESPÈCE : un `category` qui n’est pas celui d’un catalogue (clé étrangère au littéral)', () => {
-    // Les clés `icon` et `rest` distinguent une catégorie de service d’une ref du Codex.
-    const service = "const s = { id: 'repos', category: 'auberge', label: 'Repos', icon: 'navigation/repos', rest: r };";
-    expect(codexRefLiterals('x.ts', service).statiques).toEqual([]);
+    // La clé `icon` distingue une autre espèce d’une ref du Codex.
+    const etranger = "const s = { id: 'repos', category: 'auberge', label: 'Repos', icon: 'navigation/repos' };";
+    expect(codexRefLiterals('x.ts', etranger).statiques).toEqual([]);
     // …et la même paire, SEULE ou avec les seules clés d'affichage, reste une ref.
     expect(codexRefLiterals('x.ts', "const s = { id: 'repos', category: 'auberge', label: 'Repos' };").statiques)
       .toHaveLength(1);

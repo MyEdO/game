@@ -29,8 +29,8 @@
 // illustration porte hors d'une primitive, `data-primitive`) n'entre pas au rapport : il va au même fichier, que
 // l'agrégat compte par gabarit. Sous `RELEVE_STYLES=<dossier>`, chaque état écrit aussi en `<écran>--<état>.json`, de
 // la même page, le style calculé de chaque élément à texte propre (`styles`), que `scripts/maquettes/pixels.mjs` compare
-// à sa référence. Le rendu sort en code 1 si une page a une erreur, un
-// relevé non vide ou du défilement de la page ; `passe.mjs` rend tous les écrans et agrège :
+// à sa référence. Le rendu sort en `CODE_RELEVE_NON_VIDE` si une page a une erreur, un
+// relevé non vide ou du défilement de la page, en 1 s'il plante (une exception non rattrapée) ; `passe.mjs` rend tous les écrans et agrège :
 //   node rendre.mjs --ecrans                                    les écrans qui portent des états, un par ligne : ceux de
 //     `maquettes/`, puis ceux des projets (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`)
 //   node rendre.mjs --formats                                   les formats (`FORMATS`), un par ligne
@@ -43,6 +43,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { CODE_RELEVE_NON_VIDE } from '../guards/lib/codesDeSortie.mjs'
 import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
 import { lancerLeNavigateurEpingle } from '../recette/navigateur.mjs'
 import { construireLePaquetDuKit } from '../web/construire-une-page.mjs'
@@ -390,7 +391,7 @@ async function capturer(maquette, sortie) {
   console.log(`${maquette?.nom ?? cible} erreurs`, erreurs.length, erreurs.slice(0, 5).join(' | '))
   const vu = rendu ? { ...rapport, ...rendu } : rapport
   console.log(JSON.stringify(vu))
-  if (erreurs.length || vu.erreur || vu.defile || Object.values(vu).some((v) => Array.isArray(v) && v.length)) process.exitCode = 1
+  if (erreurs.length || vu.erreur || vu.defile || Object.values(vu).some((v) => Array.isArray(v) && v.length)) process.exitCode = CODE_RELEVE_NON_VIDE
   await p.close()
 }
 if (page) await capturer(null, png)

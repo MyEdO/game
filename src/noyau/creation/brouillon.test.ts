@@ -563,7 +563,7 @@ describe('second lancer sur la variante de la carrière tirée (AA 10 l.5-9 ; VD
     expect(avecLeSecondLancer(frereLoup, 0, 1, cat)).toBe(frereLoup);
   });
 
-  it('une substitution prise garde le bonus de son jet (Middenheim 54 l.11)', () => {
+  it('une substitution prise garde le bonus de son jet (MCLB 54 l.11)', () => {
     expect(careerXp(withCareer(frereLoup, 'flagellant'), cat)).toBe(50);
   });
   it('caractéristiques : +50 gardées, +25 réassignées, 0 après relance ou 100 Points — et 0 sans le GESTE', () => {
@@ -827,7 +827,7 @@ describe('Magie mineure à la création (LDB 10 l.711) — BFM sorts inclus au T
       careerTalent: { id: 'magie-mineure' },
     };
   }
-  const minorsOf = (n: number) => spells.filter((s) => s.ecole === 'Magie mineure').slice(0, n).map((s) => s.id);
+  const minorsOf = (n: number) => spells.filter((s) => s.famille === 'mineure').slice(0, n).map((s) => s.id);
 
   it('quota = BFM final ; l\'étape 4 exige EXACTEMENT ce nombre de sorts', () => {
     const d = sorcererDraft();

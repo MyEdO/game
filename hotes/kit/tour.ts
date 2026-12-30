@@ -28,6 +28,7 @@ import {
   LOCALISATIONS,
   options,
   reglage,
+  repartirLeReglage,
   sensDuJet,
   silhouette,
   testeurs,
@@ -900,8 +901,10 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
   const horsPlace = [...new Set([...offerts, ...horsTable])].filter((e) => !choisis.includes(e));
   // Sous un jet, ce qui se règle à côté du dé se replie : la fenêtre reste à son Test.
   const replies = testeurALaPlace ? horsPlace.filter((e) => (z[reglages] ?? []).some((r) => r === e)) : [];
-  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d)
-    + (replies.length ? menuDeGestes(AUTRES_MOYENS, dessinerLesElements(replies, d)) : '');
+  const auCentre = repartirLeReglage([...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
+    LIGNES_DU_REGLAGE.map((l, k) => [...l.flatMap((p) => pieces[p]), ...(k || html('reglages') ? [] : pieces.notes)]));
+  const menu = dessinerLesElements(replies, d) + auCentre.replies.join('');
+  const restes = dessinerLesElements(horsPlace.filter((e) => !replies.includes(e)), d) + (menu && menuDeGestes(AUTRES_MOYENS, menu));
   const tombe = testeurALaPlace?.type === 'jet' && testeurALaPlace.verdict !== null;
   const droite = A_DROITE.map(html).join('') + restes;
   const sort = de('sort').flatMap((e) => (e.type === 'ligne' ? [esc(e.texte)] : [])).join(separateur());
@@ -918,8 +921,7 @@ export function fenetreDeCombat(zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>, 
       })
       : sous || sort || html('figure') || html('sorte') || html('phrase')
       ? reglage({
-        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: [...pieces.termes, ...pieces.cartes, ...pieces.cartesAuSurvol],
-        lignes: LIGNES_DU_REGLAGE.map((l, k) => l.map(html).join('') + (k || html('reglages') ? '' : html('notes'))),
+        sous, mot: html('sorte') || sort, notes: html('reglages') && html('notes'), figure: html('figure'), cartes: auCentre.cartes, lignes: auCentre.lignes,
         cumul: html('cumul'), phrase: html('phrase'),
       })
       : { [html('gauche') || droite || de('centre').reduce((n, e) => n + (e.type === 'ligne' ? e.texte.length : 0), 0) <= LETTRES_DU_CENTRE ? 'centre' : 'toute']: html('centre'), ...(seulAuLarge ? { centre: '', toute: html('centre') + html('large') } : {}) }),

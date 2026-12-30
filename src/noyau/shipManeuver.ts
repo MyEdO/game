@@ -330,9 +330,9 @@ export const TABLES = {
     /** MDG 61 l.32-39, MDG 62 l.5-9 */
     [MANOEUVRE_DU_BARREUR]: (get, set, step) => {
       const { battle, catalogue, travelPlan } = get();
-      const ship = inBattleId(battle, String(step.meta?.hullId));
+      const ship = inBattleId(battle, step.meta?.hullId);
       if (!ship || !step.result) return;
-      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), Number(step.meta?.turnSteps), step.meta?.distance === undefined ? undefined : Number(step.meta.distance));
+      applyShipManeuver(get, set, ship.id, deriveManeuver(ship, step.result, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), garanti(step.meta?.turnSteps, step.id, 'crans de virage'), step.meta?.distance);
       journaliser(get, set, rompreAuTestManque(get, set, ship, 'manoeuvre', step.result), 'etat', { actorId: ship.id });
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -16,7 +16,7 @@ const ACIDE = 'acide-de-fixture';
 const CAT = catalogueAvec({
   'spells.json': [{
     id: ACIDE, type: 'spells', label: 'Acide de fixture', desc: 'Sort de la fixture.',
-    famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2, source,
+    famille: 'arcane', cn: 2, source,
     range: { kind: 'distance', value: 1, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, duration: { kind: 'instant' },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', atHitLocation: true }] } },
   }],

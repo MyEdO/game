@@ -201,7 +201,7 @@ export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameO
 /** Le groupe atteint-il l'entité `ent` : à sa portée (`aPorteeDe`), ou à celle de la plus longue main des siens (`allongeDeLaPrise`), pour ce
  *  que pèse l'objet qu'elle garde au sol ; jamais un décor inaperçu (`decorInapercu`). DSLF 018 l.23 */
 export const aPorteeDuGroupe = (s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, ent: SceneEntity): boolean =>
-  !decorInapercu(s, ent) && aPorteeDe(s.scene, s.partyPos, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
+  !decorInapercu(s, ent) && aPorteeDe(s.scene, { pos: s.partyPos }, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est

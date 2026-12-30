@@ -379,12 +379,12 @@ interface SuiteDEntretien {
 
 function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
   const meta = step.meta;
-  if (typeof meta?.activityId !== 'string') return undefined;
+  if (meta?.activityId === undefined) return undefined;
   return {
     activityId: meta.activityId,
     usureTentee: meta.usureTentee === true,
     blessuresTraitees: meta.blessuresTraitees === true,
-    critiquesTentes: Array.isArray(meta.critiquesTentes) ? meta.critiquesTentes.map(String) : [],
+    critiquesTentes: meta.critiquesTentes ?? [],
   };
 }
 
@@ -469,7 +469,7 @@ function testDEntretien(
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!specs.length) return undefined;
   const label = kind === 'merEntretienUsure'
-    ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(String(meta?.cibleCritique), get().catalogue) });
+    ? t('sact.entretienUsure') : t('sact.entretienCritique', { note: noteDuCritiqueDeNavire(garanti(meta?.cibleCritique, hero.id, 'Critique visé'), get().catalogue) });
   return monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, icon: ICONE_ENTRETIEN, contexte: 'reparation', label: composeRollLabel(hero, label, {}, get().catalogue),
     groupe: groupeDUnSeul(hero), test: voiesDeLActivite(specs, kind === 'merEntretienCritique' ? 'difficile' : undefined), difficulty: DIFFICULTE_PAR_DEFAUT,
@@ -481,7 +481,7 @@ function testDEntretien(
 function critiqueVise(step: CascadeStep, etat: Pick<EtatDEntretien, 'vessel'>, index: number): string | undefined {
   const snapshot = step.meta?.critiques;
   const critiques = etat.vessel.criticals ?? [];
-  return Array.isArray(snapshot) && snapshot.length === critiques.length && critiques.every((note, i) => note === snapshot[i])
+  return snapshot && snapshot.length === critiques.length && critiques.every((note, i) => note === snapshot[i])
     ? critiques[index] : undefined;
 }
 
@@ -555,7 +555,7 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
 interface DevisDuCritique { index: number; note: string; pieces: number; bois: number }
 
 function devisDuCritique(step: CascadeStep, etat: EtatDEntretien, pieces: number): DevisDuCritique | RaisonDuRefus {
-  const index = Number(step.meta?.indexCritique);
+  const index = garanti(step.meta?.indexCritique, step.id, 'rang du Critique');
   const note = critiqueVise(step, etat, index);
   const { min, max } = ventilationDuCritique(etat);
   if (note === undefined) return { motif: 'entretienTravauxCaducs' };
@@ -616,7 +616,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat, faits, source), faits);
   }
-  const devis = devisDuCritique(step, etat, Number(step.meta?.piecesCritique));
+  const devis = devisDuCritique(step, etat, garanti(step.meta?.piecesCritique, step.id, 'pièces du Critique'));
   const refus = 'motif' in devis ? devis : soinDuCritique(get, set, etat, devis, suite, hero, faits, source);
   return repriseDEntretien(get, set, hero, def, suite, refus, faits);
 }
@@ -640,10 +640,10 @@ export const TABLES = {
     /** MDG 80 l.25-29 */
     'merActiviteCarte': (get, set, step, hero) => {
       if (!step.result || !hero) return;
-      const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
+      const stashGold = step.meta?.stashGold ?? 0;
       const applique: Applique = [];
       if (step.result.success) {
-        const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
+        const def = garanti(activityById(garanti(step.meta?.activityId, step.id, 'Activité'), get().catalogue), step.meta?.activityId, 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
         const avant = new Set(hero.items?.map((i) => i.uid));
         applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, montant: { brass: valeur * PA_PER_CO } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
@@ -665,7 +665,7 @@ export const TABLES = {
      *  (`appliquerIssueActivite`, source unique terre et mer). */
     'merActiviteGenerique': (get, set, step, hero) => {
       if (!step.result || !hero) return;
-      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
+      const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);

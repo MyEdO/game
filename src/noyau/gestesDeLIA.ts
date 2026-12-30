@@ -113,7 +113,7 @@ import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { decorInapercu } from './visionDuGroupe';
 import { alliesAEncourager, gainAuCalme, teamCommandTargets } from './monde/commandTeam';
-import { aPorteeDe } from './monde/exploreNav';
+import { aPorteeDe, corpsDuGeste } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { vehiculeDeBord } from './monde/shipPostes';
@@ -770,12 +770,12 @@ const marcherVersLArme: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat } = x;
   const { scene } = s;
   if (!scene || !marcheEtAgit(x, 'ramassage')) return [];
-  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, moi.pos!, e, cat));
+  const loin = scene.entities.filter((e) => s.objetsAuSol[e.id] && !decorInapercu(s, e) && !aPorteeDe(scene, corpsDuGeste(moi, moi.pos!), e, cat));
   if (!loin.length) return [];
   const cases = [...casesDuMouvement(scene, battle, moi, cat)].map(([cle, cout]) => ({ vers: tileFromKey(cle), cout }));
   return loin.flatMap((e): Evaluation[] => {
     const valeur = enMain(x, s.objetsAuSol[e.id][0]);
-    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, vers, e, cat)), ({ cout }) => -cout);
+    const but = valeur > 0 && maxBy(cases.filter(({ vers }) => aPorteeDe(scene, corpsDuGeste(moi, vers), e, cat)), ({ cout }) => -cout);
     return but ? [{ valeur, marche: true, economie: 'action', geste: { verbe: 'cliquerLaCase', args: [but.item.vers, undefined, { confirm: true }] } }] : [];
   });
 };

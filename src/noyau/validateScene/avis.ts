@@ -18,8 +18,8 @@ export interface Warning {
   architectureRef?: ArchitectureWarningRef;
   /** Défaut de PLAN (`scope: 'plan'`) : famille + endroit à corriger, pour que l'éditeur y emmène. */
   plan?: { family: PlanDefectFamily; at: PlanDefectAt };
-  /** Le point d'entrée (`entree`, son id) ou l'ancre de bataille (`station`, son rang) fautifs, où l'éditeur emmène. */
-  fautif?: { entree: string } | { station: number };
+  /** L'id du point d'entrée fautif, où l'éditeur emmène. */
+  entree?: string;
   message: string;
 }
 

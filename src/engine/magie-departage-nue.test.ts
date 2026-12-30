@@ -31,7 +31,7 @@ import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 const CAT = catalogueDeTest(LIVRE_D_INCANTATION);
 const POLITIQUE = getTestPolicy(CAT);
 
-const ARCANE: SpellLike = { label: 'Sort d’essai', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 1, duration: { kind: 'instant' } };
+const ARCANE: SpellLike = { label: 'Sort d’essai', famille: 'arcane', cn: 1, duration: { kind: 'instant' } };
 
 function mage(intelligence: number, advances: number, over: Partial<Combatant> = {}, id = 'c'): Combatant {
   const base: Characteristics = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };

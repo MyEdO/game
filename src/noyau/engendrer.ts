@@ -235,7 +235,7 @@ export const TABLES = {
       if (!effet || !step.table?.result) return;
       const cat = get().catalogue;
       const gen = generateurDe(effet, cat);
-      const etape = garanti(gen.etapes.find((e) => e.id === step.meta?.opsDeCle), String(step.meta?.opsDeCle), 'étape du générateur');
+      const etape = garanti(gen.etapes.find((e) => e.id === step.meta?.opsDeCle), step.meta?.opsDeCle, 'étape du générateur');
       const des = { ...effet.des, ...Object.fromEntries(desDeLaGrappe(step, sctx)) };
       const dite = [rangeeDite(gen, etape, des, cat)];
       journaliser(get, set, dite);

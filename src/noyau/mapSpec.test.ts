@@ -45,7 +45,7 @@ const CAT = catalogueDeTest({
     ...LIVRE_DE_SCENE['materials.json'],
     { id: 'chaume', type: 'materials', label: 'Chaume de test', domain: 'roof', couverture: true },
   ],
-  'props.json': ['enseigne', 'cheminee', 'clocheton', 'etal-marche'].map((id) => ({
+  'props.json': ['enseigne', 'foyer-de-forge', 'clocheton', 'etal-marche'].map((id) => ({
     id, type: 'props', label: id, volume: { capIdentite: 'S', primitives: [] },
   })),
   'structureAppearance.json': [

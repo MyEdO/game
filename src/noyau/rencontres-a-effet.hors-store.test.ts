@@ -16,7 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeSansObjet } from '../engine/journal';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bourseBrass } from '../engine/bourse';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
 import { nomDe } from '../engine/nom';
 import { avecLArrivee, avecLesProfils, avecLesTablesDEtape, rangeeDeFixture, TABLES_D_ETAPE, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -27,6 +27,9 @@ import { creditBourse } from './bourseFlow';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const [DEPART, ARRIVEE, REGION] = [lieuDeTest('depart'), lieuDeTest('arrivee'), regionDeTest('pays')];
 const BOURSE = 5000;
@@ -147,8 +150,8 @@ describe('la Phase d’arrivée (MyEdO/game#4155)', () => {
   });
 
   it('la maladie prise en route s’y déclare, celle du départ non ; EDOC 055 l.13', () => {
-    const verole = () => contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!;
-    voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'contractDisease', disease: { id: 'verole-urticante' } })), groupe: [heros('anna'), heros('bert', { diseases: [verole()] })] });
+    const verole = () => contractDisease('verole-de-test', { incubation: enJours(300), duration: enJours(5) })!;
+    voyager({ catalogue: catalogueALaRencontre(ops('heros', { op: 'contractDisease', disease: { id: idDeMaladie('verole-de-test') } })), groupe: [heros('anna'), heros('bert', { diseases: [verole()] })] });
     expect(get().party.map((h) => h.diseases?.map((d) => d.phase))).toEqual([['active'], ['incubation']]);
   });
 });

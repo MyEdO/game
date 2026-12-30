@@ -46,7 +46,7 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
   const { routeId, vehicule } = step.meta ?? {};
   const route = s.worldMap?.routes.find((r) => r.id === routeId);
   const ici = lieuDuGroupe(s);
-  if (!route || !ici || typeof vehicule !== 'string') return;
+  if (!route || !ici || vehicule === undefined) return;
   const billet = billetDAuteur(route, vehicule, ici.id);
   if (!billet) return;
   const tarif = { price: billet.price, paliers: billet.marchandage?.paliers };

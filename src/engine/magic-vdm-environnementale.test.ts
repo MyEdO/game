@@ -373,7 +373,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
       ...p,
     }) as unknown as Combatant);
 
-  const feu = { id: 's', label: 'Flamme d’essai', ecole: 'Magie des Arcanes', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
+  const feu = { id: 's', label: 'Flamme d’essai', domain: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, damage: 0, desc: '' };
   const lieu = { saturationLevelId: 'elevee', dominantWinds: ['feu'] };
 
   it('resolveCasting : +1 DR sur le MÊME jet dans une zone Élevée dominée par Aqshy', () => {

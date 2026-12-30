@@ -25,7 +25,7 @@ const catalogue = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation', citation: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'spells.json': [{
-    id: 'chute', type: 'spells', label: 'Chute', ecole: 'Magie des Arcanes', subType: null, famille: 'arcane', cn: 1,
+    id: 'chute', type: 'spells', label: 'Chute', famille: 'arcane', cn: 1,
     range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'instant' }, effects: { kind: 'sequence', etapes: [] }, source,
   }],

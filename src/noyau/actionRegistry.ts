@@ -197,7 +197,7 @@ import {
   reserveAEvacuer,
 } from '../engine/magic';
 import { t } from '../i18n';
-import { aPorteeDe } from './monde/exploreNav';
+import { aPorteeDe, corpsDuGeste } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
 import { decorInapercu, nomEnVue } from './visionDuGroupe';
 import { nomDe } from '../engine/nom';
@@ -557,7 +557,6 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  pas (loi du refus visible au point du geste, arbitrage 2026-08-19). */
   'equipage-suffisant': (ctx) =>
     (pushSlot(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).undercrew ? no({ motif: 'pushUndercrew' }) : ok),
-  'navire-action': ({ battle }) => (battle.acted ? no({ motif: 'actionSpent' }) : ok),
   // ── PRÉALABLES DE VERBE : le prédicat même que lit le verbe, pour que l'offre refuse ce qu'il refuse.
   /** L'arme de la case (`args.weaponUid`), ou à défaut une arme du Tour, est à recharger par un porteur à l'Action
    *  libre (`rechargeDuTour`, lu par `rechargerLArme`) ; sinon, la munition qui manque à la sienne (`munitionQuiManque`). */
@@ -980,7 +979,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return (state.scene?.entities ?? [])
       // La portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, étage compris) : ce que l'alvéole
       // propose de ramasser est exactement ce que `ramasserLObjet` acceptera.
-      .filter((e) => e.kind === 'prop' && !decorInapercu(state, e) && aPorteeDe(state.scene, { ...active.pos!, altitude: active.altitude }, e, cat, allongeDeLaPrise(active, state.objetsAuSol[e.id]?.[0].enc ?? 0, cat)))
+      .filter((e) => e.kind === 'prop' && !decorInapercu(state, e) && aPorteeDe(state.scene, corpsDuGeste(active, active.pos!), e, cat, allongeDeLaPrise(active, state.objetsAuSol[e.id]?.[0].enc ?? 0, cat)))
       // L'ÉPUISEMENT n'est pas une garde séparée : `entityPickables` ne rend que les feuilles des
       // actions ENCORE jouables (`actionsAuthorees` filtre les drapeaux), donc un décor épuisé sort
       // avec zéro candidat sans qu'une seconde garde ait à redire la même chose.

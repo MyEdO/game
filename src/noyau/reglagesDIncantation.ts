@@ -130,7 +130,7 @@ export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: 
   const pc = incantationCourante(s);
   const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
   const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
-  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? garanti(etape.meta?.sort, etape.id, 'Sort de l’étape') : undefined), cat);
   if (!lanceur || !sort) return [];
   const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : canauxDeFocalisation(lanceur, sort, cat);
   return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));

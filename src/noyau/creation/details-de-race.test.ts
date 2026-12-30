@@ -39,6 +39,10 @@ const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).
   return espece ? [{ id, race: espece.refChar.id }] : [];
 });
 
+/** Les rangées de texte que la fiche de l'espèce `id` affiche, et le champ d'où chacune sort. */
+const textesDeLEspece = (id: string, cat: Catalogue) =>
+  raceDetailSection(collectionDuCatalogue('species', cat).find((e) => e.id === id)!, cat).rows.flatMap((r) => (r.t === 'text' && r.porteur ? [{ text: r.text, ...r.porteur }] : []));
+
 describe('détails physiques au document de la race', () => {
   it.each(PROCEDURES)('procédure %s : chaque espèce jouée tire les tables de sa race', (procedure, cat) => {
     expect(newDraft(1, cat).procedure).toBe(procedure);
@@ -72,5 +76,17 @@ describe('détails physiques au document de la race', () => {
         `1d1+${100 + k} ans`, `1d1+${200 + k} cm`, `Yeux ${espece.refChar.id}`, `Cheveux ${espece.refChar.id}`,
       ]));
     }
+  });
+
+  it('une race affiche les textes d’aide de son document, et la Taille commune quand elle n’en a pas la sienne (#5951)', () => {
+    const [aidee, nue] = [...new Set(collectionDuCatalogue('species', PROCEDURES[0][1]).filter((e) => !e.horsDeLaCreation).map((e) => e.refChar.id))];
+    const cat = catalogueDeTest({ ...fixture, 'races.json': fixture['races.json']!.map(({ aides: _, ...race }) => (race.id === aidee ? { ...race, aides: { nom: 'Aide au nom', age: 'Aide à l’âge', taille: 'Aide à la taille' } } : race)) });
+    const espece = (race: string) => collectionDuCatalogue('species', cat).find((e) => !e.horsDeLaCreation && e.refChar.id === race)!.id;
+    expect(textesDeLEspece(espece(aidee), cat)).toEqual([
+      { text: 'Aide à l’âge', type: 'races', id: aidee, chemin: 'aides.age' },
+      { text: 'Aide à la taille', type: 'races', id: aidee, chemin: 'aides.taille' },
+      { text: 'Aide au nom', type: 'races', id: aidee, chemin: 'aides.nom' },
+    ]);
+    expect(textesDeLEspece(espece(nue), cat)).toEqual([{ text: cat['details.json']!.texts.taille, type: 'details', id: 'details', chemin: 'texts.taille' }]);
   });
 });

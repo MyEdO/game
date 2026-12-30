@@ -184,7 +184,7 @@ function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: stri
   const porteur = step.worldOwner ? equipageCollectif(get, set)?.contraction(maladieId, sujet) : hero && porteurDeContraction(hero, maladieId, cielSubiPar(get(), hero.id), sujet, cat);
   return porteur && buildBand(get, bandeDeContraction(
     `contraction-${step.id}`, step.worldOwner ? 'maladieDeLEquipage' : 'maladieDeFinDeCombat', garanti(step.label, step.id, 'libellé de l’épreuve'),
-    { disease: maladieId, difficulty: easeDifficulty(difficulty, Number(step.meta?.crans ?? 0)), entry: 'contagion', instant: !!step.meta?.instant }, [porteur], cat,
+    { disease: maladieId, difficulty: easeDifficulty(difficulty, step.meta?.crans ?? 0), entry: 'contagion', instant: !!step.meta?.instant }, [porteur], cat,
   ));
 }
 
@@ -193,7 +193,7 @@ function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: stri
 function testsDus(get: Get, set: Set, step: CascadeStep, hero: Combatant, rang: number, geste: (defer: UpkeepDeferTest) => void): BuiltCascadeStep[] {
   const { catalogue: cat } = get();
   const dus: DeferredUpkeepTest[] = [];
-  geste(differe(get, set, hero, Number(step.meta?.day ?? dayIndex(get().gameTime)), (test) => { dus.push(test); }, cat));
+  geste(differe(get, set, hero, step.meta?.day ?? dayIndex(get().gameTime), (test) => { dus.push(test); }, cat));
   return nightBands(deferredUpkeepSteps(get(), dus, rang, cat), get);
 }
 
@@ -205,7 +205,7 @@ export const TABLES = {
       const total = step.de?.result?.total;
       if (total === undefined) return;
       const { catalogue: cat } = get();
-      const maladieId = String(step.meta?.diseaseName);
+      const maladieId = garanti(step.meta?.diseaseName, step.id, 'maladie');
       const sur = garanti(step.meta?.tempsDe, step.id, 'temps de la maladie');
       if (step.worldOwner) {
         const equipage = equipageCollectif(get, set);
@@ -232,7 +232,7 @@ export const TABLES = {
       const paye = payerLeDestin(get, step, hero, null, applique);
       const incubation = incubationPendantLeVoyage(get);
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
-        applique.push(...repondreAuDestinDeLaFiche(hero, String(step.meta?.diseaseName), paye, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup));
+        applique.push(...repondreAuDestinDeLaFiche(hero, garanti(step.meta?.diseaseName, step.id, 'maladie'), paye, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup));
       });
       set(touchActors(get()));
       return { applique, insert };
@@ -241,7 +241,7 @@ export const TABLES = {
     'epreuve-de-maladie': (get, set, step, hero, ctx) => {
       const total = step.table?.result?.die;
       if (total === undefined || (hero ? hero.dead : !step.worldOwner)) return;
-      const maladieId = String(step.meta?.diseaseName);
+      const maladieId = garanti(step.meta?.diseaseName, step.id, 'maladie');
       if (step.meta?.contraction) {
         const bande = contractionTiree(get, set, step, maladieId, total, hero);
         return { insert: bande ? [bande] : [] };
@@ -254,7 +254,7 @@ export const TABLES = {
       const { catalogue: cat } = get();
       let applique: Applique = [];
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
-        applique = contractDiseaseOnce(hero, String(step.meta?.diseaseName), tempsALEntretien(defer, cat), undefined, cat);
+        applique = contractDiseaseOnce(hero, garanti(step.meta?.diseaseName, step.id, 'maladie'), tempsALEntretien(defer, cat), undefined, cat);
       });
       set(touchActors(get()));
       return { applique, insert };

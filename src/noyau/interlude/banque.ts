@@ -92,7 +92,7 @@ export function appliquerLIndiceBancaire(get: Get, set: Set, step: CascadeStep):
   const h = herosDeLInterlude(get()).find((x) => x.id === step.meta?.heroId);
   const indice = step.de?.result?.total;
   if (!h || indice == null) return [];
-  return constituerLeDepot(get, set, h, 'investir', Number(step.meta?.montant), indice);
+  return constituerLeDepot(get, set, h, 'investir', garanti(step.meta?.montant, step.id, 'montant placé'), indice);
 }
 
 /** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.166 ; planque : aucune,
@@ -167,7 +167,7 @@ function solderLeDepot(get: Get, set: Set, dep: BankDeposit, roll: number | null
 
 /** L'issue du d100 d'un dépôt : la faillite vérifiée le perd ou le laisse en banque, le retrait le solde. */
 export function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJournal[] {
-  const dep = (get().bank ?? []).find((d) => d.uid === String(step.meta?.depotId ?? ''));
+  const dep = (get().bank ?? []).find((d) => d.uid === step.meta?.depotId);
   const roll = step.result?.roll;
   if (!dep || roll == null) return [];
   if (step.meta?.pour === 'faillite' && !step.result!.success) return [];

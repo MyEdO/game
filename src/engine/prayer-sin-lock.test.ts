@@ -19,9 +19,9 @@ const priest = (cult: string, sin: number, kind: 'beni' | 'invocation' = 'invoca
     wounds: blessuresDeBase(12), weapons: [], movement: 4,
   })) as unknown as Combatant;
 
-const miracle: SpellLike = { label: 'Lame de fond', ecole: 'Miracle', cn: null, famille: 'invocation' };
-const blessing: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Bénédiction', cn: null, famille: 'beni' };
-const arcane: SpellLike = { label: 'Trait', ecole: 'Sort', cn: 0, famille: 'arcane' };
+const miracle: SpellLike = { label: 'Lame de fond', cn: null, famille: 'invocation' };
+const blessing: SpellLike = { label: 'Bénédiction de Bataille', cn: null, famille: 'beni' };
+const arcane: SpellLike = { label: 'Trait', cn: 0, famille: 'arcane' };
 
 describe('Gating Péché des cultes (MDG 53 l.5 — Stromfels, GodData.sinLocks)', () => {
   it('la donnée Stromfels porte le verrou RAW : Invocation ≥ 2, Béni ≥ 5', () => {

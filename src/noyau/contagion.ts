@@ -108,19 +108,19 @@ export const appliquerLeRisqueDeContagion: CascadeApplier = (get, set, step) => 
 
 export const appliquerContagion: CascadeApplier = (get, set, step) => {
   const diseaseName = step.meta?.diseaseName;
-  if (typeof diseaseName !== 'string' || !step.participants) return;
+  if (diseaseName === undefined || !step.participants) return;
   const dues: ContagionSpec[] = [];
   for (const row of step.participants) {
-    const jour = Number(row.meta?.jour);
+    const jour = garanti(row.meta?.jour, row.id, 'jour de l’étape');
     const retenue = row.meta?.retenue === true;
     for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, jour, { retenue }))) get().ecrireAuJournal(l.entree);
     const nombre = row.meta?.contagionRestante;
-    if (typeof nombre === 'number' && nombre > 0 && row.difficulty) {
+    if (nombre !== undefined && nombre > 0 && row.difficulty) {
       dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre, jour, ...(retenue ? { retenue } : {}) });
     }
   }
   if (!dues.length) return {};
-  const vague = Number(step.meta?.vagueContagion ?? 0) + 1;
+  const vague = (step.meta?.vagueContagion ?? 0) + 1;
   const suivante = bandeDeContagion(get, porteursDeMaladies(get, set), String(step.id).split('#w')[0], diseaseName, vague, dues);
   return { insert: suivante ? [suivante] : [] };
 };

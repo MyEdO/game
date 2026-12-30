@@ -58,8 +58,8 @@ const cataloguePrive = (
     capabilities: { psychType: idDeFixtureSousCatalogue('psychology', psychologie, undefined, vide) },
   }],
   'spells.json': [{
-    id: idSort, type: 'spells', label: 'Invocation du banc', famille: 'arcane', ecole: 'Magie des Arcanes',
-    subType: null, cn: null, range: null, target: null, duration: { kind: 'rounds', value: 2 },
+    id: idSort, type: 'spells', label: 'Invocation du banc', famille: 'arcane', 
+    cn: null, range: null, target: null, duration: { kind: 'rounds', value: 2 },
     desc: 'Invoque deux créatures du banc.', source,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{
       op: 'summon', creature: { id: squelette }, count: 2, addTraits: [{ id: idTrait, value: 2 }],

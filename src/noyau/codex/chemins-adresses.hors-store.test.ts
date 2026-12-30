@@ -40,8 +40,8 @@ function porteursEmis(): Porteur[] {
 }
 
 describe('câblage `CHEMINS_ADRESSES` ⇄ porteurs réellement émis (#1392 §10)', () => {
-  /** Un chemin émis, ramené à sa forme DÉCLARÉE : les index et les clés variables sont génériques. */
-  const forme = (chemin: string): string => chemin.replace(/\[\d+\]/g, '[]').replace(/bySpecies\.[^.]+$/, 'bySpecies.<espèce>');
+  /** Un chemin émis, ramené à sa forme DÉCLARÉE : les index sont génériques. */
+  const forme = (chemin: string): string => chemin.replace(/\[\d+\]/g, '[]');
   const EMIS = detenteur(() => new Set(porteursEmis().map((p) => `${p.type}|${forme(p.chemin)}`)));
 
   it('tout porteur émis par le registre est DANS la liste fermée', () => {

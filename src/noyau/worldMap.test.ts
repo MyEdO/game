@@ -409,7 +409,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     const couchages = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
     const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { qualiteDuRepos: 'grande', couchages } }] });
     const svc = placeServices(p, undefined, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
     expect(svc[1].market).toBe(p.market);
     expect(marcheDuLieu(p, conditionCtx({ flags: {}, gameTime: 0 })), 'le profil du marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
@@ -420,10 +420,10 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
     expect(svc[1].icon).toBe('marchand/pieces');
   });
 
-  it('services de catalogue (temple/forgeron) → catégorie « autre », libellé/icône du catalogue', () => {
+  it('services de catalogue (temple/forgeron) → aucun repos, libellé et icône du catalogue', () => {
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }, { id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }] }), undefined, CAT);
     expect(svc.map((s) => s.id)).toEqual(['temple', 'forgeron']);
-    expect(svc.every((s) => s.category === 'autre')).toBe(true);
+    expect(svc.every((s) => s.rest === undefined)).toBe(true);
     expect(svc[0].label).toBe('Temple du Clocher');
     expect(svc[0].icon).toBe('foi/priere');
   });
@@ -435,21 +435,21 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   it('auberge DÉRIVÉE de l\'offre de repos de la scène si non déclarée en service propre', () => {
     const scene = { id: 's1', rest: { auberge: true, camp: true } } as Scene;
     const svc = placeServices(place({}), scene, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['auberge']);
     expect(svc[0].rest).toEqual({ places: { auberge: true, maison: undefined, camp: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('l\'établissement d\'hébergement l\'emporte : pas de doublon avec l\'offre de la scène, ni de ses lieux ou de sa qualité', () => {
     const scene = { id: 's1', rest: { auberge: true, maison: true, qualiteDuRepos: 'pietre' } } as Scene;
     const svc = placeServices(place({ services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }] }), scene, CAT);
-    expect(svc.filter((s) => s.category === 'auberge')).toHaveLength(1);
+    expect(svc.filter((s) => s.rest)).toHaveLength(1);
     expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', couchages: couchagesDeLAubergeDeScene(CAT) });
   });
 
   it('offre d\'auberge via une restZone de la scène (pas seulement scene.rest)', () => {
     const scene = { id: 's1', restZones: [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true } }] } as Scene;
     const svc = placeServices(place({}), scene, CAT);
-    expect(svc.map((s) => s.category)).toEqual(['auberge']);
+    expect(svc.map((s) => s.kind)).toEqual(['auberge']);
   });
 });
 

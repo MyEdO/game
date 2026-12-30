@@ -10,8 +10,7 @@ import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequenc
 import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
 import { comptePorteursDeSuite } from '../effets/suites';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { BatchParticipant, PendingCascade } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { BatchParticipant, CascadeStep, PendingCascade } from '../pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
@@ -64,9 +63,9 @@ const enCombat = (get: Get, id: string): Combatant =>
  *  (`renforts`), tous à l'ouverture. M2 de #6968 */
 interface Departage { places: string[]; attente: string[]; membre: number; suivants: string[]; rang: number; renforts?: string[] }
 
-const departageDe = (meta: CascadeStepMeta | undefined): Departage => ({
-  places: meta?.places as string[], attente: meta?.attente as string[], membre: Number(meta?.membre),
-  suivants: meta?.suivants as string[], rang: Number(meta?.rang), renforts: meta?.renforts as string[] | undefined,
+const departageDe = ({ id, meta }: Pick<CascadeStep, 'id' | 'meta'>): Departage => ({
+  places: garanti(meta?.places, id, 'membres placés'), attente: garanti(meta?.attente, id, 'entrants à départager'), membre: Number(garanti(meta?.membre, id, 'membre affronté')),
+  suivants: garanti(meta?.suivants, id, 'groupes suivants'), rang: garanti(meta?.rang, id, 'rang de l’étape'), renforts: meta?.renforts,
 });
 
 /** L'étape du d10 d'Initiative de combat de `c`, de modificateur `mod`, doublée en garde de deux jets sous Combat Reflexes.
@@ -219,10 +218,10 @@ export const TABLES = {
       const { catalogue } = get();
       const rangees = new Map((step.participants ?? []).map((r) => [r.id, r]));
       const rangee = (id: string) => garanti(rangees.get(id), id, 'rangée du départage d’Agilité');
-      const renforts = step.meta?.renforts as string[] | undefined;
+      const renforts = step.meta?.renforts;
       const entre = (id: string) => !renforts || renforts.includes(id);
       const encoreEgaux: string[][] = [];
-      for (const groupe of garanti(step.meta?.groupes, step.id, 'groupes à départager') as string[][]) {
+      for (const groupe of garanti(step.meta?.groupes, step.id, 'groupes à départager')) {
         const classe = groupe.filter(entre).reduce((rang, id) => {
           const at = rang.findIndex((x) => comparerLesRangees(rangee(id), rangee(x), catalogue) < 0);
           return at < 0 ? [...rang, id] : [...rang.slice(0, at), id, ...rang.slice(at)];
@@ -236,7 +235,7 @@ export const TABLES = {
         }
         encoreEgaux.push(...tranches.filter((g) => g.length > 1 && g.some(entre)));
       }
-      const reprise = bandeDAgilite(get, encoreEgaux, Number(step.meta?.rang) + 1, renforts);
+      const reprise = bandeDAgilite(get, encoreEgaux, garanti(step.meta?.rang, step.id, 'rang de l’étape') + 1, renforts);
       return reprise ? { insert: [reprise] } : undefined;
     },
     /** Égalité de DR et d'issue : le Test se rejoue (M5 de #6968) ; sinon le vainqueur choisit d'agir avant ou après le
@@ -244,7 +243,7 @@ export const TABLES = {
     [TEST_D_INITIATIVE]: (get, _set, step) => {
       const [duMembre, deLEntrant] = step.participants ?? [];
       if (!duMembre || !deLEntrant) return;
-      const d = departageDe(step.meta);
+      const d = departageDe(step);
       const ordre = comparerLesRangees(duMembre, deLEntrant, get().catalogue);
       if (ordre === 0 && estJete(duMembre.result)) {
         const rejoue = etapeOpposee(get, { ...d, rang: d.rang + 1 });
@@ -264,7 +263,7 @@ export const TABLES = {
     /** L'entrant passe devant le membre affronté, ou affronte le membre suivant, ou se place après le dernier.
      *  M2 de #6968 */
     [AVANT_OU_APRES]: (get, set, step) => {
-      const d = departageDe(step.meta);
+      const d = departageDe(step);
       const entrantAvant = (step.meta?.vainqueur === d.attente[0]) === (step.chosen === 'avant');
       const suite = entrantAvant
         ? suiteDuDepartage(get, set, place(d, d.membre))

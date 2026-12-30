@@ -422,7 +422,7 @@ export function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUME
 /** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 78 l.28, MDG 79 l.11, l.50 */
 export const TIRAGES_SOUS_HUMEUR = {
   [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
-  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
+  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, meta.crewDR ?? 0),
   [EVENEMENT_DE_PORT]: (get, meta) => tirageDeLEvenementDePort(get, meta.relache === true),
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 

@@ -781,7 +781,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
     const inventee = sourcesDeLEntreprise(get(), ref);
     return entree({ nature: 'sourceInventee', source: dataLabel(inventee[inventee.length - 1].label) });
   }
-  const standing = Number(step.meta?.standing);
+  const standing = garanti(step.meta?.standing, heroId, 'Statut');
   const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
   return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });

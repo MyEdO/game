@@ -1,7 +1,6 @@
 /**
  * Projection isométrique (2.5D « à la Baldur's Gate ») — géométrie PURE (#161 :
- * hors du foyer du rendu car l'orchestration (curseur de combat `combatCursor`, pas clavier d'exploration
- * `exploreNav`) en a besoin pour sa PROPRE logique — projection de tuile, pas du rendu SVG. Les dérivés
+ * hors du foyer du rendu car l'orchestration du noyau en a besoin pour sa PROPRE logique — projection de tuile, pas du rendu SVG. Les dérivés
  * qui ont vraiment besoin du monde (métrique `WALL_H_M`/`isoPxToM`, via `noyau/monde/relief`) restent chez le
  * rendu, qui importe cette géométrie plutôt que la redéfinir.
  *

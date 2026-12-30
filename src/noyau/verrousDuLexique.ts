@@ -1,6 +1,6 @@
 /** Les verrous du lexique : chaque nom du noyau s'y prend, à la compilation. */
 import type { ClesDeLUnion, MotDuLexique, Mots, Segments, Verrou, VerrouDeLaMachinerie, VerrouDuLexique } from './lexique';
-import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { AxeDuChoix, ChoixDesFenetres } from './choixDesFenetres';
 import type { TavernOpponent } from './tavernFlow';
@@ -44,7 +44,6 @@ import type { AttackPlan, MovementResolution } from './combat/deplacement';
 import type { Effect, effectTargetSchema } from '../data/schemas/defs-scenes/effets';
 import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { IssueDeLaBataille } from '../engine/massBattle';
-import type { Station } from './stations';
 import type { EffectTargeting, Flow } from '../engine/flowCore';
 import type { PendingBase, RollFlowSpec } from './fluxDeJet/contrat';
 import type { MsgKey } from '../i18n';
@@ -75,7 +74,6 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 const verrousDuLexique: [
   VerrouDuLexique<keyof ActionsDuNoyau>,
   VerrouDeLaMachinerie<keyof MachinerieDuNoyau>,
-  Verrou<Mots<PasRelatif>, MotDuLexique>,
   Verrou<Mots<ChoixDesFenetres['destin']['issue']>, MotDuLexique>,
   Verrou<Mots<TavernOpponent['nature']>, MotDuLexique>,
   Verrou<Mots<AxeDuChoix>, MotDuLexique>,
@@ -126,7 +124,7 @@ const verrousDuLexique: [
   Verrou<Mots<MovementResolution['status'] | Extract<MovementResolution, { status: 'possible' }>['kind'] | Extract<MovementResolution, { status: 'bloque' }>['reason']>, MotDuLexique>,
   Verrou<Mots<AttackPlan['kind'] | NonNullable<BattleState['preview']>['kind']>, MotDuLexique>,
   Verrou<Mots<NonNullable<Extract<Effect, { type: 'castSpell' }>['mode']>>, MotDuLexique>,
-  Verrou<Mots<Equipe | IssueDeLaBataille | Station['faction']>, MotDuLexique>,
+  Verrou<Mots<Exclude<Camp, `camp-${number}`> | Equipe | IssueDeLaBataille>, MotDuLexique>,
   Verrou<Mots<Flow['kind'] | Exclude<ClesDeLUnion<Flow>, 'kind' | 'icon'>>, MotDuLexique>, // #3977
   Verrou<Mots<keyof NonNullable<RollFlowSpec<PendingBase>['caps']>>, MotDuLexique>,
   Verrou<Mots<Segments<Extract<MsgKey, `codex.op.${string}`>>>, MotDuLexique>,
@@ -149,5 +147,5 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq'> | keyof SequenceDef | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;

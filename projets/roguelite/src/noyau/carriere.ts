@@ -28,6 +28,7 @@ import {
   type EntreeDuDataset,
   ligneDuHeros,
   collectionDuCatalogue,
+  natureDuSort,
   refLabelSousCatalogue,
   memeSpecialisation,
   buildAdvancementView,
@@ -224,7 +225,8 @@ export const nomDeTalent = (ref: { id: string; spec?: string }, cat: Catalogue):
 /** Ce qu'un sort ou une prière est sous le catalogue `cat` (`spells.json`) : son libellé, sa nature (école, dieu, NI). */
 export function ficheDuSort(id: string, cat: Catalogue): { label: string; nature: string } {
   const s = entreeDe('spells', id, cat);
-  const nature = s ? [`${s.ecole}${s.subType ? ` (${s.subType})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
+  const [famille, rangement] = s ? natureDuSort(s, cat) : [];
+  const nature = s ? [`${famille}${rangement ? ` (${rangement})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
   return { label: s?.label ?? id, nature };
 }
 

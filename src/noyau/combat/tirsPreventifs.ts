@@ -57,7 +57,7 @@ export function perdreDeLaFocalisation(get: Get, set: SetFn, lanceur: Combatant,
 export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: number): Applique {
   const cat = get().catalogue;
   const lanceur = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
-  const sort = String(step.meta?.sort);
+  const sort = garanti(step.meta?.sort, step.id, 'Sort de l’étape');
   const contrecoup = optionsDuContrecoup(lanceur, garanti(resolveSpell(sort, cat), sort, 'Sort focalisé'), 'focalisation', step.meta?.composant === true, cat);
   const perdus = Math.min(tire, lanceur.focus?.dr ?? 0);
   const reste = (lanceur.focus?.dr ?? 0) - perdus;

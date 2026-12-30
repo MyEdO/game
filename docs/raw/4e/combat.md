@@ -3315,7 +3315,7 @@ Lectures tranchées (#4208, arbitrages du 2026-11-24) :
 
 - **Emplacements « Tous »** : les six Localisations (`LDB 63 l.99`).
 - **Superposition** : l'Armure légère ou l'Armure moyenne se porte sous l'Armure lourde par l'Atout Flexible (`LDB 63 l.72`), jamais deux armures Flexibles l'une sur l'autre (#4208 c.7145166938). Légère + lourde : 4 PA à chaque Localisation ; moyenne + lourde : 5 PA.
-- **Option active, les armures par pièces sont remplacées en vente** par les trois armures d'une pièce : #4208 c.7144445060 « Remplacées », appui `LDB 63 l.95` et `Aventures à Ubersreik 07 l.88` (« une Armure de plate complète (ou une Armure lourde, si vous utilisez l'option des règles rapides d'Armure) »).
+- **Option active, les armures par pièces sont remplacées en vente** par les trois armures d'une pièce : #4208 c.7144445060 « Remplacées », appui `LDB 63 l.95` et `AU1 18 l.113` (« une Armure de plate complète (ou une Armure lourde, si vous utilisez l'option des règles rapides d'Armure) »).
 - **Armures de monture** : bardes et caparaçons ne sont pas convertis et restent en vente ; l'option vise les armures de personnage (`LDB 63 l.13` ; #4208 c.7145490398 « Oui, les cinq », proposition 3).
 
 Lectures de conversion des armures possédées (#4208) :

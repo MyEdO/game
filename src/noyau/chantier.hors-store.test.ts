@@ -500,6 +500,28 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
     expect(inexplique(etape(get))).toBe(0);
   });
 
+  it('l’équipage répare au chantier par son Test d’Entretien, à −2 DR, sans constructeur ni charpentier dans le groupe (MDG 73 l.61-67)', () => {
+    const { getState: get } = bancDe([reparateur({}, 10)], { ...ENDOMMAGE, crew: [{ role: 'mousse', count: 30 }, { role: 'timonier', count: 1 }, { role: 'navigateur', count: 1 }] });
+    expect(refus(get)).toEqual({ motif: 'sansReparateurEnMer' });
+    get().reparerAvecLEquipage();
+    expect([etape(get).kind, etape(get).meta?.crewTestType]).toEqual(['mer-reparation-du-groupe', 'entretien']);
+    expect((etape(get).meta?.aggregateDRMods ?? []).map((l) => l.dr)).toEqual([reparationMaritime(get().catalogue).entretienCrewTestDR]);
+    imposerLesD100(...etape(get).participants!.map(() => 1), 50, 30);
+    expect(draineCascade(get, 10)).toEqual(['mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree']);
+    expect(get().vessel!.wounds).toEqual({ current: B - 3, max: B });
+    expect(piecesDe(get), 'MDG 80 l.43').toBeLessThan(10);
+  });
+
+  it.each([
+    ['nul n’est apte à bord', (h: Combatant) => ({ ...h, dead: true }), 10, 'entretienSansEquipage'],
+    ['pas de pièces détachées', (h: Combatant) => h, 0, 'sansPiecesDetachees'],
+  ] as const)('l’équipage ne répare pas : %s', (_cas, etat, pieces, motif) => {
+    const { getState: get } = bancDe([etat(reparateur({}, pieces))]);
+    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparationParLEquipage).toMatchObject({ motif });
+    get().reparerAvecLEquipage();
+    expect(get().pendingCascade).toBeNull();
+  });
+
   it('un second héros au même Métier soutient le réparateur (LDB 12)', () => {
     const party = [reparateur({ [CONSTRUCTEUR]: 10 }, 10, 0), reparateur({ [CONSTRUCTEUR]: 5 }, 0, 1)];
     const { getState: get } = bancDe(party);

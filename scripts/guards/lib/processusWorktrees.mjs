@@ -187,6 +187,7 @@ export function mesurerProcessusWorktrees({ platform = process.platform, pids, p
     try {
       const avant = readFileSync(dossier + '/stat', 'utf8')
       const champs = avant.slice(avant.lastIndexOf(')') + 2).split(' ')
+      if (estThreadNoyau(champs)) continue
       const creation = champs[19]
       item.ppid = Number(champs[1])
       item.etat = champs[0]
@@ -219,6 +220,13 @@ export function mesurerProcessusWorktrees({ platform = process.platform, pids, p
   const vue = { utilisateur: String(uid), processus, erreurs: [], pids }
   return identites ? vue : porteeProcessus(vue)
 }
+
+/** Le bit `PF_KTHREAD` de `include/linux/sched.h`, au neuvième champ de `/proc/<pid>/stat`. */
+const PF_KTHREAD = 0x00200000
+
+/** Un thread noyau Linux, lu dans les `champs` de `/proc/<pid>/stat` qui suivent son nom : il n'a ni image, ni
+ *  commande, ni répertoire, et ne tient aucun arbre (#5249). */
+export const estThreadNoyau = (champs) => (Number(champs[6]) & PF_KTHREAD) !== 0
 
 export function racineProcessusLinux(platform = process.platform) {
   if (platform !== 'linux') throw new Error('namespace processus non supporté : ' + platform)

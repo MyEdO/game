@@ -14,7 +14,7 @@
 //     standard.
 // Sort en 1 si un PNG de la référence manque au rendu ou l'inverse, si un relevé a une entrée neuve, si un PNG diffère de
 // plus de `TOLERANCE` pixels (sous `--attendu` : si un état hors attendu diffère), et sous `--style-bloquant` si le
-// style a un écart :
+// style a un écart ; dans les deux modes, si un `rendre.mjs` plante, ne rend aucun relevé ou relève un état sans PNG :
 //   node pixels.mjs --reference [<référence>] [--ecran <écran>…]    par défaut `dist/maquettes-reference`, vidé avant
 //   node pixels.mjs --comparer [<référence>] [--sortie <dossier>] [--ecran <écran>…] [--attendu <fichier.json>…] [--style-bloquant]
 //     le rendu sous `dist/maquettes-pixels`, vidé avant
@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { CODE_RELEVE_NON_VIDE } from '../guards/lib/codesDeSortie.mjs'
 import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
 import { enFileBornee } from '../guards/lib/fileBornee.mjs'
 import { ecart } from '../recette/ecart.mjs'
@@ -64,8 +65,13 @@ async function rendreTout(dossier, ecrans, formats) {
     p.stdout.on('data', (d) => { sortie += d })
     p.stderr.on('data', (d) => { erreur += d })
     p.on('close', (code) => {
-      if (code !== 0 && code !== 1) return fini(`${ecran} ${format} : code ${code}\n${erreur}`)
-      Object.assign(releves[format], relevesDeLaSortie(ecran, sortie))
+      if (code !== 0 && code !== CODE_RELEVE_NON_VIDE) return fini(`${ecran} ${format} : code ${code}\n${erreur}`)
+      const vus = relevesDeLaSortie(ecran, sortie)
+      const pngs = Object.keys(vus).map((cle) => pngDe(...cle.split('/')))
+      if (!pngs.length) return fini(`${ecran} ${format} : aucun état rendu\n${erreur}`)
+      const absents = pngs.filter((png) => !existsSync(join(dossier, dossierDu(format), png)))
+      if (absents.length) return fini(`${ecran} ${format} : relevé sans PNG, ${absents.join(', ')}`)
+      Object.assign(releves[format], vus)
       fini(null)
     })
   })

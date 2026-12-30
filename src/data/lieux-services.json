@@ -105,7 +105,8 @@
         "note": "ADE3 15 l.9 ; ADE3 15 l.21"
       },
       "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
-    }
+    },
+    "profil": "auberge"
   },
   {
     "id": "port",
@@ -147,7 +148,8 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "profil": "port"
   },
   {
     "id": "marche",
@@ -174,7 +176,8 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "profil": "marche"
   },
   {
     "id": "temple",

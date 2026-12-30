@@ -102,12 +102,12 @@ if (erreurs.length) {
 }
 
 let poses = 0;
-for (const { entry } of cibles) if (entry.pool !== false) { entry.pool = false; poses++; }
+for (const { entry } of cibles) if (entry.pool === undefined) { entry.pool = false; poses++; }
 
 const full = path.join(DATA_DIR, 'skills.json');
 const avant = fs.readFileSync(full, 'utf8');
 const apres = serializeDataset(skills);
 if (apres !== avant) fs.writeFileSync(full, apres, 'utf8');
 
-console.log(`Entrées de la table : ${TABLE.length} — « pool: false » posé sur ${poses}, déjà posé sur ${TABLE.length - poses}.`);
+console.log(`Entrées de la table : ${TABLE.length} — « pool: false » posé sur ${poses}, « pool » déjà renseigné sur ${TABLE.length - poses}.`);
 console.log(`skills.json ${apres === avant ? 'inchangé (rejeu)' : 'réécrit'}.`);

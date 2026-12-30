@@ -37,8 +37,8 @@ export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalo
   const { annee: year } = toDate(gameTime, cat);
   const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
   const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
-    const { mois: month, jour: day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
-    return fromDate({ annee: an, mois: month, jour: day, heure: 0, minute: 0 }, cat);
+    const debut = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
+    return fromDate({ annee: an, ...debut, heure: 0, minute: 0 }, cat);
   }));
   return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
 }

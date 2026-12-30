@@ -196,7 +196,7 @@ export const TABLES = {
     [DE_DU_PLAN]: (get, set, step) => {
       const [suite] = step.meta?.planSuivi ?? [];
       if (!suite || !get().pendingCascade?.participants.some((x) => x.id === step.id)) return;
-      const cle = String(garanti(step.meta?.opsDeCle, step.id, 'clé du dé'));
+      const cle = garanti(step.meta?.opsDeCle, step.id, 'clé du dé');
       const { roll } = garanti(step.de?.result, step.id, 'dé tombé');
       confierLaSuite(set, [{ ...suite, reprise: { ...suite.reprise, faces: { ...suite.reprise.faces, [cle]: roll } } }]);
     },

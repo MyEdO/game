@@ -37,7 +37,7 @@ import type {
   architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
   architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
   dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
+  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, triggerSchema,
   victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
@@ -475,12 +475,6 @@ export interface Scene {
   dialogues: Dialogue[];
   triggers: Trigger[];
   encounters: EncounterDef[];
-  /** Ancres AUTHORÉES des Scènes de bataille sur le plan (S2) — chaque `sceneId` de la pioche de
-   *  Puissance de Bataille (`MassBattleState.pool`) reçoit un emplacement sur la carte. La PUISSANCE
-   *  des armées reste une abstraction NON rendue ; seul l'emplacement de l'ACTION cinématique (la
-   *  Scène du moment que résout un PJ) est posé, pour que `battleScenesToStations` en fasse des
-   *  Stations spatiales. Non peuplé = repli déterministe (le consommateur étale les Scènes). */
-  stations?: SceneStationAnchor[];
   flags: Record<string, boolean>;
   /** Points d'arrivée nommés (pour les transitions depuis une autre scène). `z` = étage visé (défaut 0,
    *  cf. `normalizeScene`) — une transition vers un étage doit pouvoir NOMMER cet étage (#835 FU-5). */
@@ -540,7 +534,6 @@ export type SceneDesCouronnes = Pick<Scene, (typeof CHAMPS_DES_COURONNES)[number
 /** Les valeurs des `CHAMPS_DU_PLAN` de `scene`, dans leur ordre : une écriture qui n'en touche aucun les rend identiques. */
 export const champsDuPlan = (scene: Scene): readonly unknown[] => CHAMPS_DU_PLAN.map((c) => scene[c]);
 
-export type SceneStationAnchor = z.infer<typeof sceneStationAnchorSchema>;
 
 /** Offre de repos EFFECTIVE de la scène entière : absente, le groupe peut camper. Source UNIQUE de l'offre
  *  implicite — la lisent le repos (`noyau/restFlow.restPlacesHere`), l'éditeur et la zone de repos neuve

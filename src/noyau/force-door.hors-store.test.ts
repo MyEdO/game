@@ -34,7 +34,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
   it('chacun frappe indépendamment ; les dégâts cumulés font céder la porte (flag posé)', () => {
     banc.getState().ensemencerLeTirage(7);
     const [a, b] = heroes();
-    banc.getState().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 24, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
+    banc.getState().enfoncerLaPorte({ label: 'Porte de la cave', BE: 0, B: 24, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     let guard = 0;
     while (porteFrappee(banc.getState()) && guard++ < 40) frapperLaPorte(banc); // chacun SON jet, puis la somme du Round
     expect(porteFrappee(banc.getState())).toBeNull(); // la porte a cédé
@@ -49,7 +49,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
 
   it('chaque héros a sa rangée, la fenêtre est à tous les sièges, et la suite du Flow attend que la porte cède (#2689)', () => {
     const [a, b] = heroes();
-    banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 8, heroIds: [a.id, b.id] });
+    banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 0, B: 8, heroIds: [a.id, b.id] });
     const { etape, rangees } = porteFrappee(banc.getState())!;
     expect(rangees.map((r) => [r.id, r.interactive, r.result])).toEqual([[a.id, true, null], [b.id, true, null]]);
     expect(etape).toMatchObject({ groupOwner: true, label: 'Porte', meta: { differeLaSuite: true } });
@@ -60,7 +60,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const [a, b] = heroes();
     const { getState: get } = banc;
     banc.setState({ net: { ...get().net, mode: 'hote', ownership: { [a.id]: 0, [b.id]: 1 }, slots: [0, 1, 0, 0] } });
-    get().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 0, doorB: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
+    get().enfoncerLaPorte({ label: 'Porte de la cave', BE: 0, B: 1, heroIds: [a.id, b.id], flag: 'cave_ouverte' });
     get().jetForcerLaReussite('cascadeEnBande', a.id);
     const refus: RaisonDuRefus[] = [];
     expect(appliquerLIntentionDUnSiege(get, 1, 'jetLancer', ['cascadeEnBande', a.id], (texte) => refus.push(texte)), 'la rangée d’un autre siège').toBe('refusee');
@@ -97,15 +97,15 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
 
   it('EDO : DR + BF < BE → 0 dégât (la porte ne bouge pas) — objets sans minimum 1', () => {
     const [a, b] = heroes();
-    banc.getState().enfoncerLaPorte({ label: 'Porte blindée', doorBE: 8, doorB: 5, heroIds: [a.id, b.id] });
+    banc.getState().enfoncerLaPorte({ label: 'Porte blindée', BE: 8, B: 5, heroIds: [a.id, b.id] });
     // Coups faibles (comme Gerhardt : DR −2 + BF 4 = 2 < BE 8 → 0).
     frapperLaPorte(banc, -2);
-    expect(porteFrappee(banc.getState())).toMatchObject({ doorB: 5, rangees: [{ result: null }, { result: null }] }); // 0 dégât → Blessures inchangées, nouveau Round
+    expect(porteFrappee(banc.getState())).toMatchObject({ B: 5, rangees: [{ result: null }, { result: null }] }); // 0 dégât → Blessures inchangées, nouveau Round
   });
 
   it('Résilience garantit un coup ; chaque héros dépense SES propres ressources', () => {
     const [a] = heroes();
-    banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 50, heroIds: [a.id] });
+    banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 0, B: 50, heroIds: [a.id] });
     banc.getState().jetForcerLaReussite('cascadeEnBande', a.id); // « Je ne faillirai pas ! » → DR max → dégâts
     expect(porteFrappee(banc.getState())!.rangees[0].result?.sl).toBeGreaterThan(0);
     expect(banc.getState().party[0].resilience).toBe(1); // 1 Point de Résilience dépensé (le SIEN)
@@ -119,7 +119,7 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     const [a] = heroes();
     a.characteristics['capacite-de-combat'] = 65; // Bagarre (Corps à corps) → cible ~65 (dizaines 6)
     banc.setState({ party: [a] });
-    banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 80, heroIds: [a.id] });
+    banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 0, B: 80, heroIds: [a.id] });
     banc.getState().jetForcerLaReussite('cascadeEnBande', a.id); // « Je ne faillirai pas ! »
     const r = garanti(porteFrappee(banc.getState())?.rangees[0].result, a.id, 'jet du héros');
     const maxDR = Math.floor(Math.min(garanti(r.target, a.id, 'cible du jet'), 95) / 10); // dizaines de la cible = DR forcé MAXIMAL

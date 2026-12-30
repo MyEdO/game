@@ -163,6 +163,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     ecrire: routeEcrite,
     creer: routeCreee,
     avecs: lieuxAJoindre,
+    avecsDe: 'lieu',
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRoute(carte, id)),
   },
   pose: ecritureDuDecor('poses'),

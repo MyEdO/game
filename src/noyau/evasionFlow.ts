@@ -62,8 +62,8 @@ export const TABLES = {
      *  échec dans une prison notoire. DSLF 095 l.15-19 */
     evasion: (get, set, p, reussie) => {
       const { catalogue } = get();
-      const heroId = String(p.outcome?.meta?.heroId);
-      const def = garanti(activityById(String(p.outcome?.meta?.activite), catalogue), heroId, 'Activité d’évasion');
+      const heroId = garanti(p.outcome?.meta?.heroId, p.outcome?.kind, 'détenu');
+      const def = garanti(activityById(garanti(p.outcome?.meta?.activite, heroId, 'Activité d’évasion'), catalogue), heroId, 'Activité d’évasion');
       const { lieu, captif } = detenuDe(get(), heroId);
       const notoire = get().worldMap && placeById(get().worldMap!, lieu.lieu)?.services?.find((sv) => sv.id === lieu.etablissement)?.evasion;
       const issues = garanti(def.evasion, def.id, 'issues de l’évasion');

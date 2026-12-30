@@ -1,9 +1,10 @@
 // #1773, #2329, #2475, #2603
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { envDeDepotForge, envGitFeint, instanceDeDepot, sousGitFeint } from '../guards/lib/depotGabarit.mjs'
@@ -487,6 +488,24 @@ const CHAINE_DE_LA_BARRIERE = [...new Set([
   ...clotureDImports([join(RACINE, 'scripts', 'hooks', 'barriere-outil.mjs')], { racine: RACINE, typesEffaces: true }),
   ...clotureDImports([join(RACINE, 'scripts', 'hooks', 'repartiteur.mjs')], { racine: RACINE, typesEffaces: true, dynamiques: false }),
 ])]
+
+test('#6645 un `node_modules` en lien symbolique : `npm ci` non lancé, l’installation visée intacte, refus nommé', () => {
+  const { racine } = fusionReelle({ 'package-lock.json': '{}' }, { 'package-lock.json': '{}\n' })
+  const partage = mkdtempSync(join(tmpdir(), 'banc6645-'))
+  const sorties = []
+  try {
+    writeFileSync(join(partage, 'temoin'), 'x')
+    symlinkSync(partage, join(racine, 'node_modules'), 'junction')
+    const vu = reconstruireApresGit({ cwd: racine, hook: 'post-merge', annoncer: (texte) => sorties.push(texte),
+      npm: () => assert.fail('npm ci lancé à travers le lien'), code: () => assert.fail('génération lancée'), demander: () => assert.fail('demande inscrite') })
+    assert.deepEqual(vu, { code: 1, seq: null })
+    assert.match(sorties.join(''), /`npm ci` non lancé : node_modules est un lien vers une installation partagée/)
+    assert.equal(existsSync(join(partage, 'temoin')), true)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+    rmSync(partage, { recursive: true, force: true })
+  }
+})
 
 test('#2187 matrice 16 : `package-lock` changé — un hook d’outil lancé pendant le `npm ci` sort en 2, jamais en 1', () => {
   const lock = JSON.stringify({ name: 'banc2187', version: '1.0.0', lockfileVersion: 3, packages: { '': { name: 'banc2187', version: '1.0.0' } } })

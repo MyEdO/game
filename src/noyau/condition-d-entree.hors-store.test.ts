@@ -1,7 +1,7 @@
 /**
  * LA CONDITION D'ENTRÉE D'UN NIVEAU : un accès réservé (`careerLevels.when`) aux sorts connus (Condition `sorts`), jugé quand le
  * héros y monte ou y entre pour la première fois, dans sa carrière ou une autre, alternatif compris, par le geste, la vue et le plan. Carrières, sorts et héros DÉCLARÉS par la suite.
- * High Elf Player's Guide 35 l.15-19 ; #7492
+ * HEPG 35 l.15-19 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,7 +31,7 @@ const CAT = catalogueAvec({
   ...livre,
   'careerLevels.json': livre['careerLevels.json'].map((n) => (RESERVES.includes(n.id) ? { ...n, when: QUATRE_SORTS, refus: { texte: REFUS, adapteDe: SOURCE } } : n)),
   'spells.json': [A, B, C, D, E, HORS_LISTE].map((id) => ({
-    id, type: 'spells', label: id, famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
+    id, type: 'spells', label: id, famille: 'mineure', cn: null, range: null, target: null, duration: null, desc: 'Sort de fixture.', source: SOURCE,
   })),
 } as never);
 

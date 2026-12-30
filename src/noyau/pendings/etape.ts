@@ -3,8 +3,10 @@ import type { AttaqueDue } from './attaque';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
+import type { ExposureLevel } from '../../engine/corruption';
+import type { ContractionEntry } from '../combat/finDeCombat';
 import type { PairedSense } from '../../engine/ops/contexte';
-import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, Main, LigneDeDR } from '../../engine/types';
+import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, HitLocation, Main, LigneDeDR, TestedAvailability } from '../../engine/types';
 import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
@@ -26,7 +28,6 @@ import type { RollParticipant } from '../fluxDeJet/contrat';
 import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail } from '../../engine/skills';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GenreDeCascade, RegleDeSucces } from '../tablesPosees';
 import type { PosteDuBord } from '../etat';
 import type { ArriveeDuDecor, CibleARenommer, DeDeNaissance, DesignationEnCours, EperonnageEnRoute, OptionAuJet, SortGaranti } from './designation';
@@ -74,120 +75,10 @@ export interface JetSubi { qui: string; detail: RollBreakdown }
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
- *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
+ *  snapshoté/transmis). Chaque clé est déclarée et se lit sous son type ;
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
-  /** Un type par ligne, triés au nom. #5041 */
-  [key: string]:
-    | { spellId: string; supportUid?: string }
-    | EchecDuTestDAgir
-    | import('../embuscade').ActeDEmbuscade
-    | readonly { naturel: number; effectif: number }[]
-    | import('../chasse').ActeDeTraque
-    | import('../intrigueFlow').ActeEnJeu
-    | import('../interlude/activite').ActiviteEnCours
-    | ArriveeDuDecor
-    | BladeTrapFreeze
-    | ActeReconnu
-    | boolean
-    | ChargeDeChoc
-    | import('../recolte').Chasse
-    | ChuteVolontaire
-    | CibleARenommer
-    | Ciel
-    | CiblesAcquises
-    | import('../../engine/types').TransmetteurDeMaladie | import('../verdictsDInterlude/confirmation').CibleDeDressage
-    | Cloture[]
-    | ColonnesDeMutation
-    | CorruptionDue
-    | CoupALocaliser
-    | CoupRetenu
-    | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
-    | CritiqueSansTouche
-    | CritiqueDeStructureDu
-    | DebrisDus
-    | CoutChiffre
-    | readonly DeclarationDeContreSort[]
-    | DeDeNaissance
-    | AttaqueDue
-    | DefenseDue
-    | DesarmementEnSuspens
-    | DesignationEnCours
-    | DispersionDifferee
-    | [import('../effets/equipage').EffetATirer]
-    | EffectSource
-    | EtapeDeVortex
-    | EperonnageEnRoute
-    | import('../recolte').EtatDeRecolte
-    | Pick<import('../sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
-    | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
-    | Extract<Effect, { type: 'engendrer' }>
-    | import('../critiqueDeNavire').FileDeCritiques
-    | import('../incendieDeCoque').Incendie
-    | import('../combatArea').SouffleDeCoque
-    | Flow
-    | FileDeFrappes['frappes'][number]
-    | FormationDEquipage
-    | FreeAttackFreeze
-    | GainPare
-    | Pick<FreeAttackFreeze, 'key'>
-    | import('../gainDesRevenus').GainATirer
-    | readonly import('../etatsDesLieux').FretDuPrix[]
-    | GameOp[]
-    | GesteRetenu
-    | import('../reparationEnRoute').GesteDeReparation
-    | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
-    | IssueDeTest
-    | JetSubi
-    | import('../../engine/rest').JourneeVecue
-    | LigneDeDR[]
-    | ManeuverDefenseFreeze
-    | ToucheDuJet
-    | ModLine[]
-    | MunitionPerdue
-    | NaissanceEnCours
-    | number
-    | OpposedFreeze
-    | AttackComposition
-    | PendingAmorti
-    | OpsCtxPorte
-    | LancerRetenu
-    | readonly import('../noeudDeChoix').OptionPortee[]
-    | IncantationDue
-    | IllusionDeCritique
-    | PorteurDuFlow
-    | PosteDuBord
-    | QueueDuCoup
-    | OptionAuJet
-    | Readonly<Record<string, number>>
-    | import('../../engine/contacts').RefDeContact
-    | import('../../data/schemas/grammaire/lieu').RefDeLieu
-    | RenvoiDuCoup
-    | SoinDeclare
-    | RepartitionEnCours
-    | import('../restFlow').RepriseDuRepos
-    | RituelEnCours
-    | import('../rumeursDeCommerce').RumeurATirer
-    | SortGaranti
-    | SouffleDeSort
-    | (SoupconDObjet & { parmi: string[] })
-    | string
-    | string[]
-    | [import('../../data/schemas/grammaire/reference').TrappingRef]
-    | readonly (readonly string[])[]
-    | import('./test').TestDeScene
-    | import('./testEtendu').TestEtendu
-    | import('./testEtendu').PorteAEnfoncer
-    | import('./testEtendu').TestDeChacun
-    | import('../effets/testDuFlux').TestSocialEnAttente
-    | TirAuHasardDu
-    | BordeeAJouer
-    | TirsDeBordee
-    | [import('../../engine/flowCore').TriggeredEffect]
-    | import('../../engine/croissances').OrigineDAmenagement
-    | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
   /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
@@ -434,8 +325,8 @@ export interface CascadeStepMeta {
   /** La condition à laquelle l'étape somme une place de se rendre (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
   reddition?: import('../../engine/siegeDUnePlace').ConditionDeReddition;
   /** L'accord que propose la compagnie de l'étape, à qui, et si elle en devrait le dû (`noyau/accords.ts`). MyEdO/game#7712 */
-  accord?: string;
-  faction?: string;
+  accord?: Id<'accord'>;
+  faction?: Id<'faction'>;
   doit?: boolean;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('../embuscade').ActeDEmbuscade;
@@ -655,6 +546,362 @@ export interface CascadeStepMeta {
    *  trace — porteur, libellé, dé/cible, issue — le journal étant SA SEULE surface. Étampe de RANGÉE
    *  (`BatchParticipant.meta`), jamais d'étape. */
   autoResolved?: boolean;
+  /** Les héros et bêtes que l'étape nomme : son sujet (`heroId`), qui a jeté (`porteur`), l'autre partie du geste (`adversaire`, `cibleId`). */
+  heroId?: string;
+  porteur?: string;
+  adversaire?: string;
+  cibleId?: string;
+  /** La cible du geste, par son id, ou la valeur que vise le lancer d'un jeu de taverne. */
+  cible?: string | number;
+  /** Ceux qu'Intimider vise encore. */
+  cibles?: string[];
+  /** La compagnie dont l'étape joue le trajet ou l'affaire ; absente, le groupe. */
+  compagnie?: IdDeCompagnie;
+  /** Le jour calendaire (`dayIndex`) où le Test de l'étape est dû. */
+  day?: number;
+  /** La clé du dé que tire l'étape, et la grappe des dés dont il est (`desDeLaGrappe`). */
+  opsDeCle?: string;
+  opsDeGroupe?: string;
+  /** Les ops que l'étape joue une fois son dé tombé ou son choix fait. */
+  operationsDe?: GameOp[];
+  /** Le contexte de l'op du monde dont l'étape tire le dé (`ContexteDuMonde`) : héros visés, libellé, porteur, rangée source. CRB 046 l.9 */
+  mondeHeros?: string[];
+  mondeLabel?: string;
+  mondePorteur?: string;
+  mondeSource?: string;
+  /** L'issue du Test se tait au journal. */
+  issueTue?: boolean;
+  /** L'étape se joue hors des ordres de la traversée. */
+  horsOrdres?: boolean;
+  /** Ce que les circonstances ajoutent au DR du Test. */
+  modificateurDR?: number;
+  /** L'intention du clic que l'étape a fait attendre, et la case qu'il visait. LDB 21 l.27 */
+  intentionId?: string;
+  x?: number;
+  y?: number;
+  z?: number;
+  /** La source de Peur que l'étape fait approcher. LDB 21 l.27 */
+  sourcePsy?: string;
+  /** Les cases (`tileKey`) de la Course. LDB 15 l.41 */
+  chemin?: string[];
+  /** L'arme (`Weapon.uid`) ou la pièce que sert l'étape. */
+  arme?: string;
+  /** L'objet (`ItemInstance.uid`) dont traite l'étape. */
+  itemUid?: string;
+  /** L'objet que la Maladresse a touché. */
+  objetMaladroit?: string;
+  /** La Localisation de la pièce d'armure usée. */
+  localisation?: HitLocation;
+  /** La manœuvre de l'attaquant (`attaqueDeCle`), et l'Avantage qu'il y engage. */
+  attaque?: string;
+  avantage?: number;
+  /** Le membre qui saisit, par sa clé, ou le rang du membre qu'affronte un départage d'Initiative (`Departage`). */
+  membre?: string | number;
+  /** Le jet qui a gagné l'Empoignade. */
+  jetDeForce?: number;
+  /** L'État dont l'étape joue la récupération. */
+  etat?: string;
+  /** Celui dont le porteur esquive le coup. */
+  esquiveContreId?: string;
+  /** La cible est surprise dans la voie choisie, ou l'étape naît des ténèbres. */
+  surprend?: boolean;
+  tenebres?: boolean;
+  /** La hauteur de la chute, en mètres. */
+  chuteMetres?: number;
+  /** Le départage d'Initiative (`Departage`) : membres placés, entrants, groupes suivants, renforts, groupes à égalité, vainqueur du duel. M2 de #6968 */
+  places?: string[];
+  attente?: string[];
+  suivants?: string[];
+  renforts?: string[];
+  groupes?: readonly (readonly string[])[];
+  vainqueur?: string;
+  /** Le rang de l'étape dans sa suite. */
+  rang?: number;
+  /** Le Sort (id) que joue l'étape ; `sourceSpellId`, celui qu'elle prolonge. */
+  sort?: string;
+  sourceSpellId?: string;
+  /** Le Domaine et le Vent où l'étape focalise. HEPG 35 l.29 ; EDOC 104 l.25 */
+  domaine?: string;
+  canal?: string;
+  /** La Focalisation emploie un composant. */
+  composant?: boolean;
+  /** Le Sort que l'étape dissipe : qui le dissipe, qui l'a lancé, son libellé, son NI. */
+  lanceur?: string;
+  lanceurDuSort?: string;
+  libelle?: string;
+  ni?: number;
+  /** Le navire dont l'étape joue la chanson ou le naufrage, et cette chanson. */
+  navire?: string;
+  chanson?: string;
+  /** La manœuvre du navire `hullId` : la distance déclarée, et les crans de virage pris. */
+  distance?: number;
+  turnSteps?: number;
+  /** Les manches qui restent à l'équipage, et l'urgence qui les ouvre. */
+  rounds?: number;
+  urgence?: boolean;
+  /** L'altitude, en pieds, que vise le pilote. */
+  altitude?: number;
+  /** Ce qui fait atterrir l'aéronef. */
+  motifDAtterrissage?: 'arrivee' | 'enRoute' | 'dansLaTempete';
+  /** La maladie que l'étape met en jeu ou suit. */
+  disease?: string;
+  diseaseId?: string;
+  diseaseName?: string;
+  /** Ce qui fait contracter la maladie, et si elle se déclare aussitôt. */
+  entry?: ContractionEntry;
+  instant?: boolean;
+  /** Les crans de Difficulté qu'ajoute la contagion, et la maladie contractée plutôt que retardée par le Destin. */
+  crans?: number;
+  contraction?: boolean;
+  /** Le symptôme dont l'étape joue le Test, et le Bonus d'Endurance de la perte localisée. */
+  symptom?: string;
+  be?: number;
+  /** La vague de contagion, les porteurs qui restent à exposer, leur jour, et l'exposé retenu. */
+  vagueContagion?: number;
+  contagionRestante?: number;
+  jour?: number;
+  retenue?: true;
+  /** Le jour où cesse le Test de l'infection. */
+  dernierJour?: number;
+  /** La protection du soignant : les maladies du patient `patientId`, et ceux qui étaient là. LDB 09 l.265 ; CRB 039 l.201 */
+  maladies?: string[];
+  presents?: string[];
+  patientId?: string;
+  /** La fracture qui se consolide : sa gravité, sa Localisation, sa règle du CRB. */
+  severity?: string;
+  location?: string;
+  crb?: boolean;
+  /** Les bêtes privées de soins. AA 66 l.7, l.9 */
+  betes?: string[];
+  /** La soupe servie à bord allège le Test du scorbut. */
+  soup?: boolean;
+  /** Le degré de l'exposition à la Corruption. */
+  niveau?: ExposureLevel;
+  /** La bande d'Exposition en vagues (`exposureWaveBand`) : son id, son volet (ou ce que fait une infection de plaie), la vague jouée, leur nombre, la Difficulté, l'abri, le repos. LDB 18 l.326, l.330 */
+  id?: string;
+  kind?: import('../../engine/exposure').ExposureKind | 'plaie' | 'aggravation';
+  wave?: number;
+  waves?: number;
+  difficulte?: Difficulty;
+  abri?: boolean;
+  auRepos?: boolean;
+  /** La bande d'Exposition dont l'étape ouvre la vague suivante. */
+  nextWaveOf?: string;
+  /** Le tirage de la maladie tenue de l'eau : son id, son modificateur ; l'exposition au fleuve : son mode, sa source. MSRC 54 l.41-55 */
+  exposition?: string;
+  mod?: number;
+  exposureMode?: import('../effets/contratDesEffets').WaterExposureMode;
+  exposureSource?: string;
+  /** La chaîne du camp (`ChaineDuCamp`) : ses milieux, sa nuit d'Exposition, ses campeurs, les pourvus, ceux qui ont tenté. LDB 09 l.552 */
+  milieux?: string[];
+  expose?: true;
+  campeurs?: string[];
+  pourvus?: string[];
+  testes?: string[];
+  /** L'Activité (id) que joue l'étape. */
+  activite?: string;
+  activityId?: string;
+  /** La Compétence libre de l'Activité, et le gibier qu'elle vise. DSLF 121 l.17 */
+  freeSkillId?: string;
+  freeSkillSpec?: string;
+  gibier?: string;
+  /** L'Activité supplémentaire offerte : ses héros, le rang de celui qui choisit, les choix faits. */
+  herosDuSupplement?: string[];
+  indexDuSupplement?: number;
+  choixDuSupplement?: string[];
+  /** Le camp qui répartit ses DR : son rang, ce qu'il lui en reste, les soignés. */
+  indexCamp?: number;
+  drDuCamp?: number;
+  soignesAuCamp?: string[];
+  /** L'Étape du trajet, par son rang, ou l'étape de cascade dont la manche se relance. */
+  etape?: number | string;
+  /** Les km parcourus au soir, et le nombre d'Étapes du trajet. */
+  kmFin?: number;
+  etapes?: number;
+  /** Combien de résultats l'Étape portait à l'ouverture, ou le lieu d'où part le billet. */
+  depuis?: number | string;
+  /** Le temps du trajet qui reste à jouer : son moyen, ses minutes, sa phase (`phaseDeTrajet`). */
+  trajet?: 'terrestre' | 'fleuve' | 'air' | 'naufrage' | 'plongee';
+  minutes?: number;
+  phaseDuTrajet?: 'rounds' | 'horloge' | 'jour' | 'reprise';
+  /** L'allure forcée : km à faire, km galopés, km et heures du jour. EDOC 044 l.48, l.72 */
+  kmLeft?: number;
+  galloped?: number;
+  km?: number;
+  hours?: number;
+  /** La rangée des Problèmes de véhicule subie faute de le maîtriser. EDOC 044 l.103 */
+  nonMaitrise?: string;
+  /** Les bêtes que leurs cavaliers forcent à l'allure. */
+  betesObligees?: string[];
+  /** Le véhicule (uid) que répare ou qu'équipe l'étape, et l'amélioration posée. */
+  vesselUid?: string;
+  vehicule?: string;
+  amelioration?: string;
+  /** La réparation permanente : l'escale, l'artisan et sa spécialité, la valeur de son constructeur, le plafond et le tarif du devis. */
+  escale?: string;
+  artisanId?: string;
+  specialiteReparation?: string;
+  constructeur?: number;
+  plafondReparation?: number;
+  tarifReparation?: number;
+  /** La réparation d'objet ajuste aussi la pièce. */
+  ajuster?: boolean;
+  /** La rencontre : l'enjeu et la rangée qui la font survenir, les tables, l'id du tirage, son dé inversé, les rangées déjà tirées et leurs jets. LSS 35 l.35 ; Lustria 83 l.80 */
+  enjeu?: string;
+  survenue?: string;
+  table?: string;
+  tablesDuJour?: string[];
+  tablesDuTerrain?: string[];
+  tirageDeRencontre?: string;
+  deInverse?: boolean;
+  rangees?: string[];
+  jets?: { naturel: number; effectif: number }[];
+  /** La rangée (id) que joue l'étape, ou l'Obstacle qu'elle pose. */
+  rangee?: string;
+  /** La poursuite à étapes : le coureur, son Obstacle, la rangée subie, les coureurs du siège, ceux qui ont fait leur geste. AA 83 l.62-69 */
+  coureur?: string;
+  obstacle?: number;
+  subie?: string;
+  siens?: string[];
+  faits?: string[];
+  /** La manche de la poursuite ou du jeu de taverne. */
+  round?: number;
+  /** Le péril de la route, par son rang, et l'interruption qu'il porte. */
+  perilIndex?: number;
+  interruptId?: import('../tablesPosees').InterruptionDePeril;
+  /** Le péril du fleuve (id), et sa chance en %. */
+  perilId?: string;
+  chancePct?: number;
+  /** Le barrage du fleuve : son id, son Endurance, ses Blessures. */
+  idDuBarrage?: string;
+  endurance?: number;
+  blessures?: number;
+  /** Ce qui vient de se jouer avant la journée du fleuve. MSRC 30 l.11 */
+  apres?: 'secours' | 'reparation';
+  /** Le redressement du bateau : le Round joué, et combien de Rounds. MSRC 28 l.24 */
+  rightRound?: number;
+  rightRounds?: number;
+  /** L'écluse : le DR du choc, les travaux faits du dehors, leur Test réussi, les Blessures rendues à la porte. */
+  dr?: number;
+  dehors?: boolean;
+  reussi?: boolean;
+  rendues?: number;
+  /** Ceux que le naufrage laisse inconscients. */
+  inconscients?: string[];
+  /** Les dégâts de l'allure forcée du navire. */
+  overspeedDamage?: number;
+  /** Le DR de l'équipage à la manche de Poursuite, ou celui du palier rapide. */
+  drDeLEquipage?: number;
+  crewDR?: number;
+  /** Le modificateur (id) de la zone maritime que joue l'étape. */
+  modificateurDeZone?: string;
+  /** L'événement de port tiré, et le navire en relâche. */
+  evenementId?: string;
+  relache?: boolean;
+  /** Le tirage que l'Humeur de Manann décale, et les héros à qui un Miracle a été offert. MDG 50 l.55 ; MDG 78 l.28 */
+  tirage?: 'mer-evenement-de-bord' | 'mer-evenement-de-port' | 'mer-voyage-rapide';
+  sollicites?: string[];
+  /** La journée de mer reprend derrière l'étape : sa Progression, ou ce qui la suit. */
+  construireLaProgression?: boolean;
+  suiteDuJour?: boolean;
+  /** L'entretien du navire : ce qui en est tenté ou fait, ses Critiques, celui que vise l'étape, ses pièces. */
+  usureTentee?: boolean;
+  blessuresTraitees?: boolean;
+  critiques?: string[];
+  critiquesTentes?: string[];
+  cibleCritique?: string;
+  indexCritique?: number;
+  piecesCritique?: number;
+  /** L'or de la cachette. */
+  stashGold?: number;
+  /** Le jeu de taverne : son id, l'adversaire et la mise de la partie, le siège du lanceur, le jet du pot, la rangée visée, le camp servi, le lanceur et son camp. NADJ 64 l.7 */
+  gameId?: string;
+  opponentName?: string;
+  stakeBrass?: number;
+  seat?: number;
+  potRoll?: number;
+  row?: number;
+  side?: string;
+  who?: string;
+  camp?: import('../../engine/tavernGame').CampDeTaverne;
+  /** L'échoppe ou le marchand (id de l'entité), la bête et l'objet qu'on y juge, et le geste. */
+  entityId?: string;
+  bete?: string;
+  aEvaluer?: string;
+  mode?: import('../merchantFlow').ModeDeMarche | 'troc' | 'detection' | 'evaluation';
+  /** La recherche d'un article : son id, sa Disponibilité, le seuil relancé, la minute du tirage, la période du réassort. */
+  articleId?: string;
+  availability?: TestedAvailability;
+  seuilDeRelance?: number;
+  rolledAt?: number;
+  restockPeriod?: number;
+  /** Le négoce de cargaison : la cargaison ou l'offre achetée, qui la porte, l'Encombrement voulu, son prix. */
+  cargoId?: string;
+  offreId?: string;
+  porteurId?: string;
+  want?: number;
+  basePrice?: number;
+  /** La vente de cargaison : le lot, l'Encombrement vendu, l'offre en %, la moitié permise, le rang de l'essai. */
+  lotId?: string;
+  sellEnc?: number;
+  offerPct?: number;
+  retryHalf?: boolean;
+  attempt?: number;
+  /** Le marchandage : qui négocie, le DR du vendeur, le jet de l'acheteur, l'issue figée en %, l'absence de Marchandeur. */
+  merchantNegotiator?: boolean;
+  drDuVendeur?: number;
+  acheteur?: OpposedFreeze;
+  pct?: number;
+  sansMarchandeur?: boolean;
+  /** La route dont l'étape négocie le billet. */
+  routeId?: string;
+  /** L'offre d'un établissement que l'étape conclut. */
+  etablissement?: string;
+  offre?: string;
+  /** La banque : le montant placé, le dépôt, et ce que son dé décide. */
+  montant?: number;
+  depotId?: string;
+  pour?: 'retrait' | 'faillite';
+  /** La Source d'où viennent les Revenus. */
+  sourceDeRevenu?: string;
+  /** Le choix de l'Entreprise (`appliquerLeChoixDeLEntreprise`). ADE3 09 l.107, l.123, l.127, l.131 ; ADE3 16 l.31 ; ADE3 17 l.37 ; ADE3 18 l.19 ; ADE3 13 l.31 */
+  standing?: number;
+  jusqua?: Extract<GameOp, { op: 'statutDeSource' }>['jusqua'];
+  inventee?: boolean;
+  niveauSuivant?: boolean;
+  acquis?: boolean;
+  effet?: Extract<GameOp, { op: 'competenceAuChoix' }>['effet'];
+  miracle?: boolean;
+  faveur?: boolean;
+  /** L'aménagement (sa marque) dont l'étape est le choix. ADE3 06 l.42 */
+  marque?: string;
+  /** La persuasion d'un conseil : la délibération, l'issue défendue, la façon de peser, la voix visée, son revenu à dire. */
+  deliberation?: string;
+  decision?: string;
+  facon?: import('../siegerEnVille').FaconDePeser | 'discours';
+  voix?: string;
+  prixDit?: boolean;
+  /** Le héros tenu à la geôle. */
+  detenu?: boolean;
+  /** Le site que l'étape fait découvrir est sur une piste. Lustria 84 l.44 */
+  surPiste?: boolean;
+  /** La porte ou le contenant (sa clé) que l'étape ouvre, et le moyen joué. LDB 09 l.168-176 */
+  cle?: string;
+  moyen?: import('../monde/moyensDOuverture').MoyenDOuverture;
+  /** Le prisme de Pouvoir : le Vent réfracté, celui qu'il devient, l'échange des deux. VDM 21 l.160, l.164 */
+  de?: string;
+  vers?: string;
+  echange?: boolean;
+  /** L'écriture d'un parchemin : le support, le Sort, l'objet écrit. VDM 74 l.26 */
+  uid?: string;
+  spellId?: string;
+  ecrit?: string;
+  /** L'objet et la rune dont l'étape tire le défaut. */
+  objet?: string;
+  rune?: string;
+  /** Le Talent prêté, et ce qu'il en reste. */
+  talent?: string;
+  reste?: number;
 }
 
 /**

@@ -155,16 +155,8 @@
           "sec": "mendiant",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "4a91be54595d2181"
-        },
-        {
-          "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
-          "sum": "c4eb20e90fa1251a"
+          "b1": 10,
+          "sum": "3096337335271ae0"
         }
       ]
     },
@@ -3798,23 +3790,15 @@
           "sec": "mendiant",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "4a91be54595d2181"
-        },
-        {
-          "kind": "blocs",
-          "sec": "roi-des-mendiants-argent-2",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 9,
-          "sum": "c4eb20e90fa1251a"
+          "b1": 10,
+          "sum": "3096337335271ae0"
         }
       ]
     },
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.458"
+      "note": "LDB 08 l.472"
     },
     "alsoIn": [
       {

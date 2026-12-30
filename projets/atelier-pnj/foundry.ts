@@ -91,10 +91,11 @@ function sort(id: string): Pick<ObjetFoundry, 'type' | 'system'> {
   const faits = entreeDuCodex('spells', id)?.meta ?? [];
   const fait = (label: string) => v(faits.find((f) => f.label === label)?.value ?? '');
   const degats = typeof fiche.damage === 'number' ? String(fiche.damage) : '';
+  const dieu = fiche.dieu && libelleDe('gods', fiche.dieu.id);
   const commun = { description: html(fiche.desc), range: fait('Portée'), target: { ...fait('Cible'), aoe: fiche.target?.kind === 'area' }, duration: fait('Durée'), damage: v(degats) };
-  if (isPrayerFamily(fiche.famille)) return { type: 'prayer', system: { ...commun, type: v(fiche.famille === 'beni' ? 'blessing' : 'miracle'), god: v(fiche.subType ?? '') } };
+  if (isPrayerFamily(fiche.famille)) return { type: 'prayer', system: { ...commun, type: v(fiche.famille === 'beni' ? 'blessing' : 'miracle'), god: v(dieu ?? '') } };
   const domaine = entreeDe('domains', fiche.domain?.id, catalogue());
-  const lore = fiche.famille === 'mineure' ? ['petty'] : domaine ? [domaine.foundry ?? domaine.label] : fiche.subType ? [fiche.subType] : [];
+  const lore = fiche.famille === 'mineure' ? ['petty'] : domaine ? [domaine.foundry ?? domaine.label] : dieu ? [dieu] : [];
   return { type: 'spell', system: { ...commun, lore: v(lore), cn: v(fiche.cn ?? 0), magicMissile: v(!!fiche.missile), memorized: v(true) } };
 }
 

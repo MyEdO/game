@@ -18,7 +18,7 @@ import type { Combatant, Weapon } from './types';
 
 const source = { book: 'livre-de-base', page: 238 } as const;
 const sort = (id: string) => ({
-  id, type: 'spells' as const, label: id, ecole: 'Magie des Arcanes', famille: 'arcane' as const, subType: null, cn: 4, commun: true as const,
+  id, type: 'spells' as const, label: id, famille: 'arcane' as const, cn: 4, commun: true as const,
   range: { kind: 'distance' as const, value: 6, unite: 'm' as const }, target: { kind: 'count' as const, n: 1 }, duration: { kind: 'rounds' as const, value: 3 }, desc: '', source,
 });
 const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('sort-a'), sort('sort-b')] });

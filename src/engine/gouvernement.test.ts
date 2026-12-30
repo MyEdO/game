@@ -39,7 +39,7 @@ const KEMPERBAD = lire({
   label: 'Conseil des treize',
   sieges: [{ id: 'guildes', label: 'Élus des guildes', poids: 7, pourvu: 'election' }, { id: 'familles', label: 'Élus des familles', poids: 6, pourvu: 'election' }],
 });
-/** A Guide to Ubersreik 03 l.205-223 */
+/** BIU 04 l.13-29 */
 const UBERSREIK = lire({
   label: 'Conseil municipal',
   sieges: [

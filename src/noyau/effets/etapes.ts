@@ -9,7 +9,6 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Suite } from '../pendings/cloture';
 import { demandesDeDes, demandesDeDesDuMonde } from '../../engine/faitsDOp';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { estOpAChoix, resoudreLeChoixDOp } from '../../engine/opAChoix';
 import { fallFromTest } from '../../engine/movement';
 import { estJete } from '../../engine/tests';
@@ -103,7 +102,7 @@ export const TABLES = {
   issuesDeTestEtendu: {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
     opsDuPorteur: (get, set, p, done) => {
-      if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
+      if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: garanti(p.outcome?.meta?.heroId, p.outcome?.kind, 'héros des ops'), ops: garanti(p.outcome?.meta?.operationsDe, p.outcome?.kind, 'ops du porteur') }], undefined, p.label));
     },
     /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
     testDeChacun: (get, set, p, done) => {
@@ -153,10 +152,10 @@ export const TABLES = {
       const o = opsDeLEtape(step)?.[0];
       if (!o || (!step.de?.result && !step.table?.result && !step.chosen)) return;
       const des = desDeLaGrappe(step, sctx);
-      const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
-      const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
-      const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
-      const porteur = typeof step.meta?.mondePorteur === 'string' ? step.meta.mondePorteur : undefined;
+      const heros = step.meta?.mondeHeros ?? [];
+      const label = step.meta?.mondeLabel;
+      const source = step.meta?.mondeSource;
+      const porteur = step.meta?.mondePorteur;
       const compagnie = step.meta?.mondeCompagnie;
       const cotisation = compagnie === undefined ? undefined : { compagnie };
       const ctx: ContexteDuMonde = {
@@ -213,7 +212,7 @@ export const TABLES = {
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {
-      const cible = typeof step.meta?.choiceTargetId === 'string' ? porteurParId(get(), step.meta.choiceTargetId) : decideur;
+      const cible = step.meta?.choiceTargetId !== undefined ? porteurParId(get(), step.meta.choiceTargetId) : decideur;
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (!op || !estOpAChoix(op) || !choix) return;
@@ -290,7 +289,7 @@ export const TABLES = {
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
+      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, step.meta?.disease ?? '', dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
      *  le DR qui reste. MSRC 08 l.13 */
@@ -321,7 +320,7 @@ export const TABLES = {
     [CHUTE_RATTRAPEE]: (get, set, step) => {
       const metres = step.meta?.chuteMetres;
       const rangee = step.participants?.[0];
-      if (typeof metres !== 'number' || !rangee || !estJete(rangee.result)) return;
+      if (metres === undefined || !rangee || !estJete(rangee.result)) return;
       const cible = porteurParId(get(), rangee.id);
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const { effectiveMetres } = fallFromTest(rangee.result, metres, get().catalogue);
@@ -332,7 +331,7 @@ export const TABLES = {
     chuteDe: (get, set, step, hero) => {
       const metres = step.meta?.chuteMetres;
       // Le dé n'a pas encore de résultat : l'étape est ouverte, rien à appliquer — le goulot repassera.
-      if (typeof metres !== 'number' || !step.de?.result) return;
+      if (metres === undefined || !step.de?.result) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const applique = jouerLaChute(get, set, hero, metres, step.de.result.total);

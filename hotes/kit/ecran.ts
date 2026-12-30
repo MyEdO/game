@@ -95,6 +95,7 @@ const PLACES_DU_REGLAGE = {
   'ligne-1': [362, 51, 280, 30], 'ligne-2': [362, 81, 280, 30], 'ligne-3': [362, 111, 280, 30],
   'pleine-1': [300, 51, 342, 52], 'pleine-2': [300, 81, 342, 30], 'pleine-3': [300, 111, 342, 30],
   'carte-1': [308, 53, 161, 26], 'carte-2': [473, 53, 161, 26], 'carte-3': [308, 83, 161, 26], 'carte-4': [473, 83, 161, 26],
+  'tiers-1': [300, 53, 110, 26], 'tiers-2': [416, 53, 110, 26], 'tiers-3': [532, 53, 110, 26],
   cumul: [308, 88, 326, 14], phrase: [308, 104, 326, 34],
 };
 /** Un jet tombé au centre de la fenêtre, quelle que soit sa situation (`verdict`, `jet.ts`) : ce

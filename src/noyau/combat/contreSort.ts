@@ -377,8 +377,8 @@ export function ouvertureDeLaDissipation(get: Get, lanceur: Combatant, cible: Di
  *  LDB 46 l.161-165 ; VDM 10 l.182-186 ; CRB 076 l.113 ; DPG 34 l.219 */
 export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: garanti(step.extendedDrTarget, step.id, 'NI du Sort dissipé') };
-  const libelle = dataLabel(String(step.meta?.libelle));
+  const sort = { spellId: garanti(step.meta?.sort, step.id, 'Sort de l’étape'), spellCasterId: garanti(step.meta?.lanceurDuSort, step.id, 'lanceur du Sort'), ni: garanti(step.extendedDrTarget, step.id, 'NI du Sort dissipé') };
+  const libelle = dataLabel(step.meta?.libelle);
   const participants = participantsDuJet(step).flatMap((id) => actorIn(get(), id) ?? []);
   const { total, done, echoue } = progresDeDissipation(sort, participants, { ...step.result, isDouble: isDoubleRoll(step.result.roll) }, cat);
   const lignes: Applique = [];
@@ -398,5 +398,5 @@ export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep &
   else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
   set(touchActors(get()));
   for (const c of participants) noterLaMagieDuTour(get, set, c);
-  return step.meta?.sansAction ? lignes : [...lignes, ...payerLesActions(get, set, [String(step.meta?.lanceur), ...participantsDuJet(step)], step.meta?.source)];
+  return step.meta?.sansAction ? lignes : [...lignes, ...payerLesActions(get, set, [garanti(step.meta?.lanceur, step.id, 'lanceur du Contre-sort'), ...participantsDuJet(step)], step.meta?.source)];
 }

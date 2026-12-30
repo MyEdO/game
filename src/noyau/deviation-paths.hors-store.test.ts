@@ -65,7 +65,7 @@ const mage = (camp: Combatant['camp'], id: string): Combatant =>
 
 // Sort Projectile arcane MINIMAL (curé=non → pas de Flow d'effet) ; `damage` ADDITIF (+ DR + BFM).
 const missileSpell = (over: Record<string, unknown> = {}): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8, ...over }) as never;
+  ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8, ...over }) as never;
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {

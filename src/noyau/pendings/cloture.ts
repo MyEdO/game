@@ -328,7 +328,7 @@ export type Suite = Cloture[];
 /** Le RÉFÉRENT des Formules d'une étape : celui de son contexte porté (étape mono), sinon `casterId`
  *  (bande). */
 export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | undefined {
-  return step.meta?.opsDeCtx?.casterId ?? (typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined);
+  return step.meta?.opsDeCtx?.casterId ?? step.meta?.casterId;
 }
 
 export type IdentitesDuChoix = { sceneId: string | null; ids: string[] };

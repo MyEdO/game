@@ -392,7 +392,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
 
   it('règle maison active (défaut) : une étape qui inflige des Dégâts à la coque est suivie du Test ; désactivée : non', () => {
     colmater();
-    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage' } }));
+    const heurter = () => appliquer(etapeJouee('fleuveChoixDObstacle', { result: null, chosen: 'forcer', meta: { perilId: 'barrage', endurance: 40, blessures: 10, idDuBarrage: 'barrage', rang: 0 } }));
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
     let avant = coque();
     const issue = heurter();

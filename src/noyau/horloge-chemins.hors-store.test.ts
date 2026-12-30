@@ -1,4 +1,4 @@
-import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, maladieAuxDes, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 /**
  * #668, #2817 D7 — chaque chemin RÉEL qui avance l'horloge hors `avancerLeTemps` (nuit du joueur `restFlow`,
  * voyages terrestre `travelFlow`, fluvial `riverVoyageFlow` et en mer `voyageEnMer/`) passe par l'écrivain
@@ -28,6 +28,9 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -98,7 +101,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     const quai = (id: string) => buildScene({ id, label: id, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
     seedBattleRng(7);
     const passager = tousLesHerosDeScenario(idsDeTest)[0];
-    gunnar.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!];
+    gunnar.diseases = [contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(5) })!];
     get().fixerLeGroupe([gunnar, passager]);
     get().chargerLeProjet({ scenes: [quai('quai-a'), quai('quai-b')], entryId: 'quai-a', worldMap: reik, projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], flags: {}, scheduledEffects: [] });
@@ -145,14 +148,14 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   }
 
   it.each([['à quai', 'port'], ['en mer', undefined]] as const)('%s, sa maladie guérit au bout de sa Durée', (_lieu, escale) => {
-    navire({ diseases: [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(2) })!] }, escale);
+    navire({ diseases: [contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(2) })!] }, escale);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(get().vessel!.porteurDeLEquipage?.diseases ?? []).toEqual([]);
-    expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-urticante', issue: 'guerie', valeur: -1 });
+    expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-de-test', issue: 'guerie', valeur: -1 });
   });
 
   it('à quai, son scorbut décompte sa Durée ; en mer aux biscuits, non (MDG 75 l.31)', () => {
-    const scorbut = () => maladieAuxDes('scorbut', makeRNG(2))!;
+    const scorbut = () => maladieAuxDes('carence-de-test', makeRNG(2))!;
     const aux = { joursSansVivreFrais: 30, joursDeSoupe: 0 };
     navire({ diseases: [scorbut()], regimeDeBord: aux }, 'port');
     const avant = get().vessel!.porteurDeLEquipage!.diseases![0].minutesLeft;

@@ -44,9 +44,9 @@ describe('dataset — la famille COMMANDE la branche de résolution', () => {
 
 describe('câblage — le moteur lit la FAMILLE, jamais un champ-drapeau', () => {
   /** Littéral NU : la famille tranche seule, la donnée ne porte aucun champ-drapeau. */
-  const beni: SpellLike = { label: 'Bénédiction témoin', ecole: 'Béni', famille: 'beni', cn: null };
-  const invocation: SpellLike = { label: 'Miracle témoin', ecole: 'Miracle', famille: 'invocation', cn: null };
-  const arcane: SpellLike = { label: 'Sort témoin', ecole: 'Arcane', famille: 'arcane', cn: 4 };
+  const beni: SpellLike = { label: 'Bénédiction témoin', famille: 'beni', cn: null };
+  const invocation: SpellLike = { label: 'Miracle témoin', famille: 'invocation', cn: null };
+  const arcane: SpellLike = { label: 'Sort témoin', famille: 'arcane', cn: 4 };
 
   it('Béni et Invocation roulent le Test de Prière, sans Niveau d’Incantation', () => {
     expect(castInfo(beni)).toEqual({ skill: { id: 'priere' }, requireNI: false });
@@ -64,7 +64,7 @@ describe('câblage — le moteur lit la FAMILLE, jamais un champ-drapeau', () =>
   });
 
   it('une famille ABSENTE reste un Sort (aucun repli sur `cn: null`)', () => {
-    expect(castInfo({ label: 'Sans famille', ecole: '?', cn: null })).toEqual({ skill: { id: 'langue', spec: 'magick' }, requireNI: true });
+    expect(castInfo({ label: 'Sans famille', cn: null })).toEqual({ skill: { id: 'langue', spec: 'magick' }, requireNI: true });
   });
 });
 

@@ -53,6 +53,7 @@ import {
   type PieceEnVue,
   type SensDuPrix,
   qualitesSues,
+  natureDuSort,
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -513,11 +514,11 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     if (regard.plusieurs) return choix('pieceCapacite', v.valeur);
     return retenus.length === 1 && retenus[0].valeur === v.valeur ? undefined : { suite: [...retenus.filter((r) => r.valeur !== v.valeur), ...(retenus.some((r) => r.valeur === v.valeur) ? [] : [v])].map((r) => choix('pieceCapacite', r.valeur)) };
   };
-  const domaineDe = (id: string) => { const sort = entreeDe('spells', id, cat); return sort?.domain ? garanti(entreeDe('domains', sort.domain.id, cat), id, 'Domaine du Sort').label : garanti(sort, id, 'Sort au catalogue').ecole; };
+  const rayonDuSort = (id: string) => { const [famille, rangement] = natureDuSort(garanti(entreeDe('spells', id, cat), id, 'Sort au catalogue'), cat); return rangement ?? famille; };
   const rayons = new Map<string, TuileAuComptoir[]>();
   const auRayon = (nom: string, tuile: TuileAuComptoir) => rayons.set(nom, [...(rayons.get(nom) ?? []), tuile]);
   if (pris && suivant) for (const v of suivant.valeurs) {
-    auRayon(suivant.axe === 'pieceSort' ? domaineDe(v.valeur as string) : t(`ecran.comptoir.piece.rayon.${suivant.axe}`), { id: String(v.valeur), nom: enTete(v.nom), precision: regard.plusieurs || suivant.axe !== 'pieceCapacite' ? v.refus : null, prix: null, mention: null, tenue: retenus.includes(v), pale: regard.plusieurs && !!v.refus,
+    auRayon(suivant.axe === 'pieceSort' ? rayonDuSort(v.valeur as string) : t(`ecran.comptoir.piece.rayon.${suivant.axe}`), { id: String(v.valeur), nom: enTete(v.nom), precision: regard.plusieurs || suivant.axe !== 'pieceCapacite' ? v.refus : null, prix: null, mention: null, tenue: retenus.includes(v), pale: regard.plusieurs && !!v.refus,
       ...(collection ? { apercu: auLivre(collection, String(v.valeur), enTete(v.nom), cat).apercu } : {}), jeu: poser(v) });
   } else for (const o of duGenre) {
     auRayon(o.chose.groupe?.nom ?? o.genre.label, { id: o.trapping.id, nom: o.trapping.label, precision: enBref(o.chose) || null, prix: o.prix === undefined ? null : fromBrass(o.prix), mention: null, tenue: o === choisi, pale: false });

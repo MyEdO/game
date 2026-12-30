@@ -239,8 +239,8 @@ export function splitBandRows(band: CascadeStep, keep: (rowId: string) => boolea
  */
 export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[] {
   const m = band.meta ?? {};
-  const wave = Number(m.wave ?? 0) + 1;
-  const vagues = Number(m.waves ?? 1);
+  const wave = (m.wave ?? 0) + 1;
+  const vagues = m.waves ?? 1;
   if (wave >= vagues || !band.stake) return [];
   const etat = get();
   const heros = (band.participants ?? []).flatMap((r) => {
@@ -248,13 +248,13 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
     return h && !h.dead && !attendSonDestin(etat, h) ? [h] : [];
   });
   const { bande, applique } = exposureWaveBand(heros, {
-    route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
-    difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
-    etape: typeof m.abri === 'boolean' ? { abri: m.abri } : null,
+    route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: garanti(m.id, band.id, 'bande d’Exposition'), volet: garanti(m.kind === 'froid' || m.kind === 'chaleur' ? m.kind : undefined, band.id, 'volet de l’Exposition'),
+    difficulte: garanti(m.difficulte, band.id, 'Difficulté de l’Exposition'), vagues, stake: band.stake,
+    etape: m.abri === undefined ? null : { abri: m.abri },
     ...(m.ciel ? { ciel: m.ciel } : {}),
-    ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
+    ...(m.temperature === undefined ? {} : { temperature: m.temperature }),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
-    ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
+    ...(m.auRepos === undefined ? {} : { auRepos: m.auRepos }),
   }, etat.catalogue);
   for (const l of applique) etat.ecrireAuJournal(l);
   const id = `${String(band.id).split('#w')[0]}#w${wave}`;

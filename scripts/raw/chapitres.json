@@ -5303,7 +5303,7 @@
     {
       "book": "mort-sur-le-reik-compagnon",
       "ch": 40,
-      "catalogue": "creatures"
+      "catalogue": "divers"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
@@ -5323,6 +5323,66 @@
     {
       "book": "mort-sur-le-reik-compagnon",
       "ch": 44,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 45,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 46,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 47,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 48,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 49,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 50,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 51,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 52,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 53,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 54,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 55,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 56,
       "catalogue": "divers"
     },
     {

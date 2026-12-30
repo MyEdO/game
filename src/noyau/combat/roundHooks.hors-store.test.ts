@@ -48,8 +48,8 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
   'spells.json': [{
-    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', famille: 'arcane', ecole: 'Magie des Arcanes',
-    commun: true, subType: null, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
+    id: 'arme-aethyrique', type: 'spells', label: 'Arme aethyrique', famille: 'arcane', 
+    commun: true, cn: null, range: null, target: null, source, desc: 'Sort du témoin.',
     duration: { kind: 'rounds', value: 1, plus: true },
   }],
   'surincantation.json': TABLES_DE_SURINCANTATION,

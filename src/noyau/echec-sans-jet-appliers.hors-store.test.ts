@@ -32,6 +32,10 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +55,7 @@ const appliquer = (step: CascadeStep, hero?: Combatant) =>
 const refusRagot = (h: Combatant) => refusNePeutTenter(h, { skill: { id: 'ragot' } });
 
 /** Étape MONO de Ragot non tentable, montée par `monoStep` avec le refus de son porteur. */
-const ragotSansJet = (kind: Extract<GenreDEtape, CombatStakeId>, hero: Combatant, label: PlayerText, meta: Record<string, string | number>): CascadeStep =>
+const ragotSansJet = (kind: Extract<GenreDEtape, CombatStakeId>, hero: Combatant, label: PlayerText, meta: NonNullable<CascadeStep['meta']>): CascadeStep =>
   monoStep({
     id: kind, kind, label, actor: hero, difficulty: 'intermediaire', stake: combatStakeRef(kind),
     ligne: { test: { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, refus: refusRagot(hero) },
@@ -204,7 +208,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   const SONDE = 'sonde-echec-sans-jet';
   const SYMPTOMES_LIVRES = [...symptoms];
   const porteur = (): Combatant => heros({
-    diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
+    diseases: [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: SONDE }], minutesLeft: 1e5, durationMinutes: 1e5 }],
   } as Partial<Combatant>);
   beforeEach(() => {
     setDataset('symptoms', [...SYMPTOMES_LIVRES, {

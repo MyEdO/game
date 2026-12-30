@@ -397,12 +397,15 @@ export {
   humeurDeLaTenue,
   dessinDeLaPiece,
   silhouetteDeLaRace,
+  objetDessine,
+  armeRangeeAu,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
   type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
+  type ObjetDessine,
   type EmblemeResolu,
   type Palette,
 } from './apparence/gardeRobe';
@@ -683,6 +686,7 @@ export {
   porteurDuProjet,
   porteursDuProjet,
   idDuPorteur,
+  nomDuPorteur,
   type DonneeDuPorteur,
   type SorteDeDocument,
   type SorteDePorteur,
@@ -754,7 +758,6 @@ export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
-export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
@@ -858,6 +861,7 @@ export {
   type ConsequenceEnVue,
   type JetEnVue,
   type LigneDeJet,
+  type PosteDeLigne,
 } from './jetsEnVue';
 export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
@@ -876,6 +880,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  ICONE_DE_LA_BETE,
   iconeDeLObjet,
   foiDe,
   mauxDe,
@@ -1101,7 +1106,7 @@ export { reglageDuChoixDeFenetre, reglagesDesChoix, type CoutDeLaValeur } from '
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-export { formatDice, formatEffetSigne } from '../engine/dice';
+export { formatDice, formatEffetSigne, type DiceSpec } from '../engine/dice';
 export {
   facesDuDe,
   findTierEntry,
@@ -1113,6 +1118,7 @@ export {
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr,
   displayLabelForSex,
+  natureDuSort,
   refLabel as refLabelSousCatalogue,
   sexeDuPorteur,
 } from '../data/schemas/catalogue/libelles';

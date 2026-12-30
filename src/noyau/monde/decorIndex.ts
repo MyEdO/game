@@ -1,9 +1,10 @@
 /**
- * INDEX case → ENTITÉS d'une scène — les seules lectures de « qu'y a-t-il sur cette case ? », en DEUX
- * questions distinctes : « quel DÉCOR la COUVRE ? » (empreinte) et « quelles entités y sont ANCRÉES ? ».
+ * INDEX case → ENTITÉS d'une scène — les seules lectures de « qu'y a-t-il sur cette case ? », en TROIS
+ * questions distinctes : « quel DÉCOR la COUVRE ? » (empreinte), « quelles entités y sont ANCRÉES ? » et « quelles
+ * entités, décors ou personnages, la TIENNENT ? ».
  *
- * Les cases viennent de `propFootTiles` (`noyau/monde/footprint.ts`), la couture UNIQUE de l'empreinte
- * effective d'un décor (le corps tourné de sa recette) : aucun
+ * Les cases viennent de `entiteFootTiles` (`noyau/monde/footprint.ts`), la couture UNIQUE de l'empreinte
+ * d'une entité (pour un décor, le corps tourné de sa recette) : aucun
  * consommateur ne rebâtit de cases pour répondre à cette question, et un décor de plus d'une case
  * répond donc sur TOUTES les siennes, pas seulement sur celle de son ancre.
  *
@@ -23,7 +24,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { propFootTiles } from './footprint';
+import { entiteFootTiles } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import { type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -36,6 +37,8 @@ interface IndexDecor {
   /** Clé `x,y,z` — la vue ANCRAGE : TOUTES les entités dont la POSE tombe sur la case, dans l'ordre
    *  du document. */
   ancrees: ReadonlyMap<string, readonly SceneEntity[]>;
+  /** Clé `x,y,z` : TOUTES les entités dont l'empreinte (`entiteFootTiles`) couvre la case, dans l'ordre du document. */
+  tenantes: ReadonlyMap<string, readonly SceneEntity[]>;
 }
 
 const AUCUNE: readonly SceneEntity[] = Object.freeze([]); // #2097
@@ -44,6 +47,7 @@ function bati(entities: readonly SceneEntity[], mpt: number, cat: Catalogue): In
   const parCase = new Map<string, SceneEntity[]>();
   const parCaseEtage = new Map<string, SceneEntity[]>();
   const ancrees = new Map<string, SceneEntity[]>();
+  const tenantes = new Map<string, SceneEntity[]>();
   const ranger = (index: Map<string, SceneEntity[]>, cle: string, e: SceneEntity) => {
     const deja = index.get(cle);
     if (deja) deja.push(e);
@@ -52,13 +56,14 @@ function bati(entities: readonly SceneEntity[], mpt: number, cat: Catalogue): In
   for (const e of entities) {
     const z = e.z ?? 0;
     ranger(ancrees, `${e.pos.x},${e.pos.y},${z}`, e);
-    if (e.kind !== 'prop') continue;
-    for (const t of propFootTiles(e.decor?.id, e.pos, e, mpt, cat)) {
+    for (const t of entiteFootTiles(e, mpt, cat)) {
+      ranger(tenantes, `${t.x},${t.y},${z}`, e);
+      if (e.kind !== 'prop') continue;
       ranger(parCase, `${t.x},${t.y}`, e);
       ranger(parCaseEtage, `${t.x},${t.y},${z}`, e);
     }
   }
-  return { parCase, parCaseEtage, ancrees };
+  return { parCase, parCaseEtage, ancrees, tenantes };
 }
 
 const index = memoByRefDeps<readonly SceneEntity[], IndexDecor>();
@@ -86,6 +91,10 @@ export const decorsEnCaseEtage = (scene: Scene, x: number, y: number, z: number,
 export const entitesEnCaseEtage = (scene: Scene, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
   indexDe(scene, cat).ancrees.get(`${x},${y},${z}`) ?? AUCUNE;
 
-/** Les cases de l'empreinte du décor `e` (`propFootTiles`), en clés `x,y`. */
+/** TOUTES les entités dont l'empreinte couvre la case (x, y, z), dans l'ordre du document : ce qu'un clic d'exploration désigne. */
+export const entitesSurLaCase = (scene: Scene, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
+  indexDe(scene, cat).tenantes.get(`${x},${y},${z}`) ?? AUCUNE;
+
+/** Les cases de l'empreinte du décor `e` (`entiteFootTiles`), en clés `x,y`. */
 export const casesDuDecor = (scene: Scene, e: SceneEntity, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<string> =>
-  new Set(propFootTiles(e.decor?.id, e.pos, e, sceneMetresPerTile(scene), cat).map((t) => `${t.x},${t.y}`));
+  new Set(entiteFootTiles(e, sceneMetresPerTile(scene), cat).map((t) => `${t.x},${t.y}`));

@@ -70,7 +70,6 @@ import {
 } from './negoceDeCargaison';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
-import type { OpposedFreeze } from './pendings/gels';
 import { garanti } from '../lib/garanti';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import {
@@ -477,7 +476,7 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
 export interface AchatALaHalle { porteurId: string; offreId: string; want: number }
 
 const achatDeLEtape = (step: Pick<CascadeStep, 'meta'>): AchatALaHalle => ({
-  porteurId: String(step.meta?.porteurId ?? ''), offreId: String(step.meta?.offreId ?? ''), want: Number(step.meta?.want ?? 0),
+  porteurId: step.meta?.porteurId ?? '', offreId: step.meta?.offreId ?? '', want: step.meta?.want ?? 0,
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre, le porteur désigné (plafond DUR #327) et
@@ -670,7 +669,7 @@ const LAND_SELL_HALF_KIND = 'halle-vente-moitie';
 /** La vente qu'une étape de Marchandage de vente ou de conclusion porte (`meta`). */
 export interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
 
-const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteALaHalle => ({ lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0) });
+const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteALaHalle => ({ lotId: step.meta?.lotId ?? '', sellEnc: step.meta?.sellEnc ?? 0 });
 
 /** Les termes de la vente `v` du lot `lot` à la halle `st` : le prix à la variation `pct` du Marchandage (MSRC 40 l.154) d'une
  *  offre par point d'Enc. Licite, la Mise à prix (MSRC 40 l.144-152) et la rumeur du board que la compagnie du groupe a entendue et qui
@@ -922,7 +921,7 @@ export const TABLES = {
     },
     [LAND_WINE_EVAL_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
-      const offreId = String(step.meta?.offreId ?? '');
+      const offreId = step.meta?.offreId ?? '';
       const offer = get().landMarket?.offers.find((o) => o.id === offreId);
       if (!offer) return {};
       const { success, sl } = step.result;
@@ -931,10 +930,10 @@ export const TABLES = {
     },
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};
-      const lotId = String(step.meta?.lotId ?? '');
-      const sellEnc = Number(step.meta?.sellEnc ?? 0);
+      const lotId = step.meta?.lotId ?? '';
+      const sellEnc = step.meta?.sellEnc ?? 0;
       const retryHalf = !!step.meta?.retryHalf;
-      const attempt = Number(step.meta?.attempt ?? 1);
+      const attempt = step.meta?.attempt ?? 1;
       const s = get();
       const st = s.landMarket;
       const lot = lotDeCargaison(vueDuMarche(s), lotId, s.catalogue)?.lot;
@@ -949,8 +948,8 @@ export const TABLES = {
       return {};
     },
     [LAND_SELL_HALF_KIND]: (get, set, step) => {
-      if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));
-      else poserLeRefus(get, set, String(step.meta?.lotId ?? ''));
+      if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, step.meta?.lotId ?? '', step.meta?.sellEnc ?? 0, false, 2));
+      else poserLeRefus(get, set, step.meta?.lotId ?? '');
       return {};
     },
     [LAND_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
@@ -988,7 +987,7 @@ export const TABLES = {
       const s = get();
       const { dr } = s.catalogue['contrebande.json'].charme;
       const { acheteur, ...transaction } = step.meta ?? {};
-      const { aT, attackerName } = garanti(acheteur as OpposedFreeze | undefined, step.id, 'opposition figée de l’acheteur');
+      const { aT, attackerName } = garanti(acheteur, step.id, 'opposition figée de l’acheteur');
       const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente');
       return { insert: [marchandageDeVenteALaHalle(s, { ...transaction, opposed: oppositionDuMarchand(aT, attackerName, step.result.success ? dr : -dr) }, marchandeur, s.catalogue)] };
     },

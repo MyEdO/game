@@ -111,7 +111,7 @@ export const vitrineSpec: MapSpec = {
   })),
   entities: [
     { id: 'orn-vit-taverne-enseigne', kind: 'prop', pos: { x: 10, y: 13 }, facing: 'S', decor: { id: 'enseigne' } },
-    { id: 'orn-vit-forge-cheminee', kind: 'prop', pos: { x: 10, y: 18 }, decor: { id: 'cheminee' } },
+    { id: 'vit-forge-foyer', kind: 'prop', pos: { x: 12, y: 20 }, facing: 'N', decor: { id: 'foyer-de-forge' } },
     { id: 'orn-vit-chapelle-clocheton', kind: 'prop', pos: { x: 22, y: 16 }, decor: { id: 'clocheton' } },
     { id: 'orn-vit-echoppe-etal', kind: 'prop', pos: { x: 26, y: 19 }, facing: 'S', decor: { id: 'etal-marche' } },
   ],

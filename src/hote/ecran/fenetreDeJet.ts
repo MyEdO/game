@@ -2,6 +2,7 @@ import {
   campDuGroupe,
   campOf,
   formatDice,
+  lectureDuTotal,
   testSkillLabel,
   batailleEnVue,
   fenetreDuJeu,
@@ -50,6 +51,8 @@ import type {
   Jeu,
   JetEnVue,
   LigneDeJet,
+  PosteDeLigne,
+  DiceSpec,
   LigneDuJournal,
   LigneDeDR,
   LigneDeSource,
@@ -234,6 +237,12 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
   return elements.filter((e): e is Element => e !== null);
 }
 
+/** Ce qui motive le Test d'une ligne, étoilé quand son rôle est essentiel. */
+const nomDuPoste = ({ nom, essentiel }: PosteDeLigne): string => (essentiel ? t('ecran.jet.posteEssentiel', { nom }) : nom);
+
+/** Ce qui se tire d'un dé nu, et ses dés. */
+export const nomDuDe = ({ de, des }: { de: string; des?: DiceSpec }): string => (des ? t('ecran.jet.deNu', { nom: de, des: formatDice(des) }).trim() : de);
+
 /** Une ligne de jet d'une fenêtre (`jetsEnVue`) : qui jette, le Test, la table ou le dé, et ce qui est tombé : le dé
  *  et son verdict, ou ce que la table ou le dé lit. */
 function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string, l: LigneDeJet): Jet {
@@ -249,7 +258,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
+        ...qui, ...nomme, ...(l.poste ? { poste: { nom: nomDuPoste(l.poste), ...(l.poste.enjeux ? { enjeux: l.poste.enjeux } : {}) } } : {}), ...(l.objet ? { objet: l.objet } : {}), ...(l.porteur ? { porteur: l.porteur } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: [...(l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources)), ...(l.jet?.ecarte === undefined ? [] : [puce(`${id}/ecarte`, t('ecran.jet.deEcarte'), String(l.jet.ecarte))])],
         ...(chances === null ? {} : { chances: { pourcent: chances, dit: t(l.sources?.some((x) => x.sens === 'avantage') ? 'ecran.jet.chances.avantage' : 'ecran.jet.chances', { chances }) } }),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
@@ -262,7 +271,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
         } : {}),
       });
     case 'table': return jet(id, { ...qui, libelle: l.table, ...(l.jet ? { resultat: String(l.jet.effectif), verdict: verdictDuTirage(l.jet) } : {}) });
-    case 'de': return jet(id, { ...qui, libelle: l.de, ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.jet.lecture !== String(l.jet.total) ? l.jet.lecture : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
+    case 'de': return jet(id, { ...qui, libelle: nomDuDe(l), ...(l.jet ? { resultat: String(l.jet.naturel), verdict: l.jet.total === l.jet.naturel || l.unite || l.seuil ? lectureDuTotal(l, l.jet.total, cat) : t('ecran.jet.total', { total: l.jet.total }) } : {}) });
   }
 }
 

@@ -521,7 +521,7 @@ function reglagesDeLEtape(get: Get, set: Set) {
       if (!pc || !e || !attaquant) return;
       const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
       const { attaque, cible, passe } = e.meta ?? {};
-      const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
+      const etape = etapeDeManoeuvre(get, attaquant, { attaque: garanti(attaque, e.id, 'manœuvre'), ...(typeof cible === 'string' ? { cible } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
       if (etape) poserLaCourante(get, set, etape);
     },
     effort: (n) => {

@@ -102,6 +102,15 @@ describe('la cadence et les dés fixés du joueur (#7945)', () => {
     expect(lues()).toEqual(['rapide', true]);
   });
 
+  it('ce que le joueur choisit pendant qu’une seconde partie est ouverte vaut pour la première à sa reprise (#6074)', () => {
+    const [premiere, seconde] = [ouvrir('auto'), ouvrir('auto')];
+    choisirLaPreference('combat-cadence', 'manuel');
+    seconde.fermer();
+    premiere.relever();
+    expect(lues()).toEqual(['manuel', false]);
+    premiere.fermer();
+  });
+
   it('une partie ouverte pendant une autre rend à celle-ci les siennes, puis celle-ci au joueur', () => {
     const [premiere, seconde] = [ouvrir('rapide'), ouvrir('auto')];
     seconde.fermer();

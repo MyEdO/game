@@ -3,18 +3,10 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weather } from '../engine/travelStages';
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { MALADIE_DE_TEST } from '../engine/maladie.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
-/** La maladie de fixture que contracte un échec d'Exposition des températures de fixture : incubation et prolongation
- *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 052 l.45, l.75 */
-export const MALADIE_DE_TEST = {
-  id: idDeFixture('maladie', 'rhume-de-test'), type: 'maladies', label: 'Rhume de test', source: { book: 'livre-meteo-de-test', page: 1 },
-  contractDifficulty: 'intermediaire',
-  incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' },
-  duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
-  symptoms: [],
-  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unite: 'days' } },
-} as const satisfies NonNullable<LivreDeTest['maladies.json']>[number];
+export { MALADIE_DE_TEST };
 
 /** La suite d'un échec d'Exposition des températures de fixture : la maladie de fixture contractée au cours d'une Étape
  *  en saison froide, sinon prolongée chez qui la porte déjà. EDOC 052 l.45, l.75 */

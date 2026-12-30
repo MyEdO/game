@@ -157,7 +157,7 @@ const CAT = catalogueDeTest({
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
   }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'arcane', cn: 5,
     range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{

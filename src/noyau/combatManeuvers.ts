@@ -963,7 +963,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
-    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 38 l.22). Les vivantes seules : `cibleVivante`.
+    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, MCLB 38 l.22). Les vivantes seules : `cibleVivante`.
     const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, echelle);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
     const affected = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat),

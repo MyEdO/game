@@ -227,13 +227,16 @@ it('la halle sans offre le dit, avec ce que le lieu produit et demande', () => {
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+/** La compagnie tire « Ruine des cités » à la première semaine. Lustria 87 l.15 */
+function ruineAnnoncee(o: PartieDeLHote): boolean {
+  pilote(o).passer();
+  return !!o.partie.etat().ruinesAnnoncees[COLONIE];
+}
+
 it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () => {
-  // Lustria 87 l.15. Cette compagnie tire « Ruine des cités » à la première semaine.
-  const o = ouvrir(11);
+  const { o } = premierePartie(ruineAnnoncee);
   const { passer, choisir } = pilote(o);
   try {
-    passer();
-    expect(o.partie.etat().ruinesAnnoncees[COLONIE]).toBeTruthy();
     expect(cycle(o).issue).toBeNull();
     expect(cycle(o).aide).toContain('au prochain interlude');
     choisir('swamp-town');

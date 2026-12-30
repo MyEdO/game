@@ -212,7 +212,7 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
     const catalogue = catalogueDeTest({
       regles: { 'priere-conviction': true },
       'spells.json': [{
-        id: spellId, label: 'Bénédiction du témoin', type: 'spells', ecole: 'Béni', famille: 'beni', subType: null, cn: null,
+        id: spellId, label: 'Bénédiction du témoin', type: 'spells', famille: 'beni', cn: null,
         range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
         desc: '', source: { book: 'livre-de-base', page: 221 },
       }],

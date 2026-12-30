@@ -38,8 +38,8 @@ const CAT = catalogueDeTest({
   'etats.json': collectionDuCatalogue('etats', catalogueDuBanc())
     .filter(({ id }) => id === 'brise' || id === 'en-flammes'),
   'spells.json': [{
-    id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', famille: 'arcane', ecole: 'Arcanes',
-    subType: null, domain: { id: 'bete' }, cn: null, range: null, target: null, duration: null,
+    id: SORT_DE_ZONE, type: 'spells', label: 'Zone de test', famille: 'arcane', 
+    domain: { id: 'bete' }, cn: null, range: null, target: null, duration: null,
     desc: 'Sort de test.', source: { book: 'livre-de-base', page: 1 },
   }],
 });

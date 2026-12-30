@@ -1596,13 +1596,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   forceDoor: {
     group: 'Tests', label: libelleEffet('forceDoor'), icon: 'action/enfoncer',
-    make: () => ({ type: 'forceDoor', label: t('eff.defaut.porte'), doorBE: 3, doorB: 10, flag: '' }),
+    make: () => ({ type: 'forceDoor', label: t('eff.defaut.porte'), BE: 3, B: 10, flag: '' }),
     refusDOuverture: (_e, s) => (enfonceursDeLaPorte(s).length ? null : { motif: 'sansHerosVivant' }),
     apply: (e, env) => {
       // Enfoncer une PORTE/objet à plusieurs (EDO Append. 2) : tout le groupe vivant frappe.
       const heroes = enfonceursDeLaPorte(env.get());
       if (!heroes.length) return;
-      env.get().enfoncerLaPorte({ label: e.label, doorBE: e.doorBE, doorB: e.doorB, heroIds: heroes, flag: e.flag });
+      env.get().enfoncerLaPorte({ label: e.label, BE: e.BE, B: e.B, heroIds: heroes, flag: e.flag });
     },
   },
 };

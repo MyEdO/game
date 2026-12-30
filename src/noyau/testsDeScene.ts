@@ -278,7 +278,7 @@ export const TABLES = {
         set(touchActors(get()));
       }
       get().ecrireAuJournal(entreeDeCompte({ flux: 'enfoncement', porte: garanti(step.label, step.id, 'nom de la porte'), degats, reste }));
-      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, doorB: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
+      if (reste) return roundSuivant(get, step, { ...bandeDeLaPorte(get, step.label, { ...porte, B: reste }, rangees.map((r) => r.id), step.meta), id: step.id });
       if (porte.flag) set({ flags: { ...get().flags, [porte.flag]: true } });
       if (porte.verrou) cederALaForce(get, set, porte.verrou);
     },

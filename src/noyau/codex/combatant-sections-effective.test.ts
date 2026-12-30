@@ -19,8 +19,8 @@ function catalogue(famille: 'mineure' | 'beni') {
   return catalogueDeTest({
     ...PALIERS,
     'spells.json': sorts.map(({ id, label }) => ({
-      id, label, type: 'spells', famille, ecole: famille === 'mineure' ? 'Magie mineure' : 'Béni',
-      subType: null, cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source,
+      id, label, type: 'spells', famille,
+      cn: null, range: null, target: null, duration: null, desc: 'Sort de test.', source,
     })),
     'skills.json': [{
       id: competence.id, label: 'Levage', characteristic: competence.characteristic,

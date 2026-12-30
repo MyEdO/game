@@ -153,7 +153,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Recherche universitaire sur un sort hors de la liste : refusé et dit', () => {
-    const feu = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
+    const feu = spells.filter((sp) => sp.domain?.id === 'feu').map((sp) => sp.id);
     const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) } });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });

@@ -182,7 +182,7 @@ describe('la contrebande par les gestes du jeu (MyEdO/game#7473)', () => {
     expect(toBrass(c.marche().bourse)).toBe(toBrass(paye) + toBrass(lot.devis!.estimation));
   }), 60_000);
 
-  // Ubersreik 04 l.73
+  // BIU 12 l.27-30
   it('une eau-de-vie achetée au grand jour à la Marktplatz répond de la douane de Teubrücke', () => enContrebande(partie, 'marktplatz', (c) => {
     c.entrerALaHalle(...DE_L_EAU_DE_VIE);
     expect(c.marche().offres).toMatchObject([{ id: 'vin-eau-de-vie', nature: null }]);

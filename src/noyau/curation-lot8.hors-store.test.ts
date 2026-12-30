@@ -33,8 +33,8 @@ describe('désambiguïsation et classification', () => {
     const arcane = findSpellById('enchevetrement')!;
     const taal = findSpellById('enchevetrement-2')!;
     expect(arcane.label).toBe(taal.label);
-    expect(arcane.ecole).toBe('Magie des Arcanes');
-    expect(taal.ecole).toBe('Invocation');
+    expect(arcane.famille).toBe('arcane');
+    expect(taal.famille).toBe('invocation');
   });
 
   it('spellSupportOf : classification mécanique / partiel / narratif', () => {

@@ -87,19 +87,19 @@ const INTERACTIONS: Record<'attaque' | 'defense' | 'incantation' | 'jet' | 'jetO
   incantation: { patch: incantationPosee({ casterId: E.id, targetId: H.id, spellId: 'alerte', missile: false, result: { cast: true, roll: 21, target: 45, sl: drFixe(2), isCritical: false, isFumble: false } }), flux: ['cascade'] },
   jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
-    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: verdictFixe(true) }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
+    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: verdictFixe(true) }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label), test: RESISTANCE } } }) },
     flux: ['cascade'],
     oppose: true,
   },
   jetSubi: { patch: { pendingCascade: cascade({ id: 'f', kind: 'toucheEnFuyant', actorId: H.id, rollLabel: 'Calme', difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, target: 40, base: 40, result: jet(66, 40), meta: { jetSubi: { qui: E.id, detail: bd('Corps à corps', 21, 45) } } }) }, flux: ['cascade'] },
   batch: { patch: { pendingCascade: cascade({ id: 'b', kind: 'testDeclencheEnBande', groupOwner: true, aggregate: 'none', participants: [{ ...PART, label: 'Calme' }] }) }, flux: ['cascadeEnBande'] },
   batchOppose: {
-    patch: { pendingCascade: cascade({ id: 'b', kind: 'testDeclencheEnBande', groupOwner: true, aggregate: 'none', participants: [{ ...PART, label: 'Calme' }], meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
+    patch: { pendingCascade: cascade({ id: 'b', kind: 'testDeclencheEnBande', groupOwner: true, aggregate: 'none', participants: [{ ...PART, label: 'Calme' }], meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label), test: RESISTANCE } } }) },
     flux: ['cascadeEnBande'],
     oppose: true,
   },
   table: { patch: () => ({ pendingCascade: cascade(tableJetee()) }), flux: ['cascadeTirage'] },
-  de: { patch: { pendingCascade: cascade({ id: 'd', kind: 'testDeclenche', actorId: H.id, de: { spec: { n: 2, sides: 10 }, unite: 'm', result: { roll: 7, total: 7 } } }) }, flux: ['cascadeTirage'] },
+  de: { patch: { pendingCascade: cascade({ id: 'd', kind: 'testDeclenche', actorId: H.id, label: fixtureText('Hauteur'), de: { spec: { n: 2, sides: 10 }, unite: 'm', result: { roll: 7, total: 7 } } }) }, flux: ['cascadeTirage'] },
   bilan: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45), committed: true }, 1) }, flux: ['cascade'] },
 };
 
@@ -114,7 +114,7 @@ function tableJetee(): CascadeStep {
 function ligneLue(l: LigneDeJet): boolean {
   if (l.genre === 'test') return !!l.test && l.etat === 'revele' && !!l.jet && Number.isFinite(l.jet.d100) && Number.isFinite(l.jet.dr) && l.jet.verdict === (l.jet.reussi ? 'reussite' : 'echec');
   if (l.genre === 'table') return !!l.table && !!l.jet && Number.isFinite(l.jet.d100) && !!l.jet.ligne;
-  return !!l.de && !!l.jet && Number.isFinite(l.jet.total) && !!l.jet.lecture;
+  return !!l.de && !!l.jet && Number.isFinite(l.jet.total);
 }
 
 function verifier(nom: string, f: Fixture): Set<JetEnVue['flux']> {
@@ -186,7 +186,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     const etape: CascadeStep = {
       id: 'force', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE,
       target: 45, base: 45, forcee: true, result: jet(1, 45),
-      meta: { opposed: { aT: tr(1, 90), attackerId: E.id, attackerName: fixtureText(E.label) } },
+      meta: { opposed: { aT: tr(1, 90), attackerId: E.id, attackerName: fixtureText(E.label), test: RESISTANCE } },
     };
     const [vue] = jetsEnVue({ ...BASE, pendingCascade: cascade(etape) });
     expect(vue).toMatchObject({ sorte: 'oppose', oppose: null });
@@ -216,7 +216,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   it('le jet figé d’un Test opposé reste à lancer, sans gagnante ni DR net, tant que la réponse n’est pas jetée', () => {
     const s = { ...BASE, pendingCascade: cascade(esquiveOpposee(tr(20, 50), null)) } as Jeu;
     expect(jetsEnVue(s)).toMatchObject([{ flux: 'cascade', sorte: 'oppose', oppose: null, lignes: [
-      { genre: 'test', qui: E.id, test: `${E.label} — Corps à corps`, cible: null, jet: null, etat: 'masque' },
+      { genre: 'test', qui: E.id, test: 'Corps à corps', cible: null, jet: null, etat: 'masque' },
       { genre: 'test', qui: H.id, test: 'Esquive', cible: 40, jet: null, etat: 'aJouer' },
     ] }]);
   });

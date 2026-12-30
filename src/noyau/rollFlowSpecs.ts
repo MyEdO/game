@@ -130,7 +130,7 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
 function plancherDeCascade(p: Pick<CibleMesuree, 'sources'> & Pick<CascadeStep, 'meta'>, opposed: ReturnType<typeof stepOpposedFreeze>, requis = 0): number {
   if (p.meta?.defense) return plancherDeLaDefense(p.meta.defense);
   const mod = p.meta?.modificateurDR;
-  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : Math.max(requis, 1)) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
+  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : Math.max(requis, 1)) - (mod !== undefined ? drCompte(p, mod) : 0);
 }
 
 /** L'arme dont `actor` pare la défense `due` offre-t-elle d'en inverser le Test ? LSS 10 l.55 */

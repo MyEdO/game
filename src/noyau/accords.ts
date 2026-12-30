@@ -534,7 +534,7 @@ export function epreuveDeNegociation(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
 /** L'issue de la négociation de l'étape `step` : la faction tranche, au DR de qui a parlé, si rien ne s'y oppose plus. */
 function jugerLaNegociation(get: Get, set: Ecrire, step: CascadeStep): void {
   const { faction, accord, doit, compagnies } = garanti(step.meta, step.id, 'accord proposé');
-  const x = propositionDe(garanti(compagnies, step.id, 'compagnie qui propose')[0], faction as Id<'faction'>, accord as Id<'accord'>, !!doit);
+  const x = propositionDe(garanti(compagnies, step.id, 'compagnie qui propose')[0], garanti(faction, step.id, 'faction de l’accord'), garanti(accord, step.id, 'accord proposé'), !!doit);
   if (empechement(get(), x)) return;
   trancher(get, set, x, garanti(step.result, step.id, 'jet de la négociation').sl);
 }

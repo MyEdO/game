@@ -39,7 +39,7 @@ function foeAt(id: string, x: number, y: number): Combatant {
 
 /** `SpellData` réduit aux champs lus par l'évaluateur (effects/missile/damage/opposed). */
 function spellData(over: Partial<SpellData> = {}): SpellData {
-  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
+  return { id: idDeFixture('spell', 'sp'), type: 'spells', label: 'Sort', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...over };
 }
 type OpsDeSort = Extract<NonNullable<SpellData['effects']>, { kind: 'effet' }>['effet']['ops'];
 const doOps = (ops: OpsDeSort, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });

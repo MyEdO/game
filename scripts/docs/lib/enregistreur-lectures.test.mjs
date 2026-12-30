@@ -44,6 +44,28 @@ for (const fin of ['naturelle', 'exit0', 'exit7']) test(`collecte JSON principal
   } finally { rmSync(racine, { recursive: true, force: true }) }
 })
 
+test('#5436 programme TypeScript natif : la mesure porte ses modules et sa configuration, hors le module posé en recouvrement', () => {
+  const racine = mkdtempSync(path.join(tmpdir(), 'collecte-native-'))
+  const sortie = path.join(racine, 'lecture')
+  const fixture = path.join(racine, 'generateur.mjs')
+  const ignores = path.join(racine, 'ignores.json')
+  writeFileSync(ignores, '[]')
+  writeFileSync(path.join(racine, 'tsconfig.json'), '{ "compilerOptions": { "strict": true, "types": [], "module": "esnext", "moduleResolution": "bundler" } }')
+  writeFileSync(path.join(racine, 'forme.ts'), 'export interface Forme { cote: number }')
+  writeFileSync(path.join(racine, 'etat.ts'), "import type { Forme } from './forme'; export interface Etat { forme: Forme }")
+  writeFileSync(fixture, `import { repoProgram } from ${JSON.stringify(new URL('../../guards/lib/tsProgram.mjs', import.meta.url).href)}
+    const session = repoProgram(${JSON.stringify(racine)}, (_, cle) => [cle + '/etat.ts', cle + '/pose.ts'], { 'pose.ts': 'export const pose = 1' }); session.dispose()`)
+  try {
+    const vu = spawnSync(process.execPath, ['--import', pathToFileURL(path.join(ICI, 'enregistreur-lectures.mjs')).href, fixture], {
+      cwd: racine, encoding: 'utf8', timeout: 60_000,
+      env: { ...process.env, NODE_OPTIONS: '', WFRP_LECTURES_RACINE: racine, WFRP_LECTURES_SORTIE: sortie, WFRP_LECTURES_IGNORES: ignores },
+    })
+    assert.equal(vu.status, 0, vu.stderr)
+    const { fichiers } = JSON.parse(readFileSync(`${sortie}.${vu.pid}.json`, 'utf8'))
+    assert.deepEqual(fichiers.filter((f) => /\.ts$|tsconfig/.test(f)).sort(), ['etat.ts', 'forme.ts', 'tsconfig.json'])
+  } finally { rmSync(racine, { recursive: true, force: true }) }
+})
+
 test('collecte hooks : append impossible après préparation rejette import et préserve JSON principal', () => {
   const racine = mkdtempSync(path.join(tmpdir(), 'collecte-hooks-'))
   const sortie = path.join(racine, 'lecture')

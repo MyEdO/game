@@ -184,7 +184,7 @@ export const groupeAuxAguets = (stage: StageContext | undefined): boolean => !!s
 /** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */
 function freeSkillFromMeta(meta?: CascadeStepMeta): RefDesignee | undefined {
   const id = meta?.freeSkillId;
-  return typeof id === 'string' ? { id, spec: typeof meta?.freeSkillSpec === 'string' ? meta.freeSkillSpec : undefined } : undefined;
+  return id === undefined ? undefined : { id, spec: meta?.freeSkillSpec };
 }
 
 /** Le meta d'une étape ou d'une rangée qui tient le poste `posting` : son Activité, sa compétence libre et son gibier. */
@@ -198,7 +198,7 @@ function metaDuPoste(posting: StagePosting): CascadeStepMeta {
 /** Le poste que tient l'étape ou la rangée de meta `meta` (`metaDuPoste`). */
 function posteDuMeta(meta?: CascadeStepMeta): StagePosting | undefined {
   const freeSkill = freeSkillFromMeta(meta);
-  return typeof meta?.activityId === 'string' ? { activityId: meta.activityId, ...(freeSkill ? { freeSkill } : {}), ...(typeof meta.gibier === 'string' ? { gibier: meta.gibier } : {}) } : undefined;
+  return meta?.activityId !== undefined ? { activityId: meta.activityId, ...(freeSkill ? { freeSkill } : {}), ...(meta.gibier !== undefined ? { gibier: meta.gibier } : {}) } : undefined;
 }
 
 /** Modificateur météo au Test d'une Activité — DONNÉE (`ActivityDef.weatherMod`, plus d'`id` en dur) :
@@ -932,20 +932,20 @@ export const TABLES = {
     choixDActiviteSupplementaire: (get, _set, step) => {
       if (!step.chosen) return;
       const meta = garanti(step.meta, step.id, 'meta du choix d’Activité supplémentaire');
-      const heros = meta.herosDuSupplement as string[];
-      const choix = [...(meta.choixDuSupplement as string[]), step.chosen];
+      const heros = garanti(meta.herosDuSupplement, step.id, 'héros de l’Activité supplémentaire');
+      const choix = [...garanti(meta.choixDuSupplement, step.id, 'choix déjà faits'), step.chosen];
       const voyageurs = voyageursDuMeta(meta);
-      const suivant = choixDActiviteSupplementaire(get(), voyageurs, heros, Number(meta.indexDuSupplement) + 1, choix);
+      const suivant = choixDActiviteSupplementaire(get(), voyageurs, heros, garanti(meta.indexDuSupplement, step.id, 'rang du héros') + 1, choix);
       return { insert: suivant ? [suivant] : bandeSupplementaire(get, voyageurs, heros, choix) };
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;
       const voyageurs = voyageursDuMeta(step.meta);
       const camps = aggregateActivityOutcomes(trajetDEtape(get(), voyageurs)?.stage?.results ?? []).aRepartir.campCare ?? [];
-      const index = Number(step.meta?.indexCamp);
+      const index = garanti(step.meta?.indexCamp, step.id, 'rang du camp');
       const camp = garanti(camps[index], step.id, 'camp de l’Étape');
-      const dr = Number(step.meta?.drDuCamp);
-      const soignes = step.meta?.soignesAuCamp as string[];
+      const dr = garanti(step.meta?.drDuCamp, step.id, 'DR du camp');
+      const soignes = garanti(step.meta?.soignesAuCamp, step.id, 'soignés du camp');
       const insert: BuiltCascadeStep[] = [];
       if (step.chosen === 'renoncer') {
         pousseSi(insert, choixDuCamp(get(), voyageurs, camps, index + 1));

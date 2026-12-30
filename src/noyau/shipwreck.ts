@@ -218,8 +218,8 @@ export const TABLES = {
       if (ctx.steps.slice(ctx.index + 1).some((s) => s.kind === step.kind)) return { applique: a };
       const m = step.meta ?? {};
       const naufrage: NaufrageEnCours = {
-        navire: { nom: String(m.navire) },
-        inconscients: (m.inconscients as string[] | undefined) ?? [],
+        navire: { nom: garanti(m.navire, step.id, 'navire du naufrage') },
+        inconscients: m.inconscients ?? [],
         rivage: m.lieu ? placeById(get().worldMap as WorldMap, m.lieu) : undefined,
       };
       // L'étape en cours porte SON résultat ; les nageurs précédents, le leur (`ctx.steps`).

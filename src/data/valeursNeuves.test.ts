@@ -51,7 +51,7 @@ const CAT = catalogueDeTest({
   'qualities.json': [{ id: 'qualite-de-l-atelier', type: 'qualities', label: 'Qualité de l’atelier', polarite: 'atout', subType: 'arme', source }],
   'traits.json': [{ id: 'trait-de-l-atelier', type: 'traits', label: 'Trait de l’atelier', desc: 'Trait du banc.', source }],
   'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: null,
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', famille: 'mineure', cn: null,
     range: null, target: null, duration: null, desc: 'Sort du banc.', source,
   }],
 });

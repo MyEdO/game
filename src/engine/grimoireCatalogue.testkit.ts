@@ -18,8 +18,8 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Dieu = NonNullable<LivreDeTest['gods.json']>[number];
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 
-const sort = (id: string, famille: Sort['famille'], ecole: string, subType: string | null = null, domainId?: Sort['domain']): Sort => ({
-  id, type: 'spells', label: id, famille, ecole, subType, domain: domainId,
+const sort = (id: string, famille: Sort['famille'], domainId?: Sort['domain']): Sort => ({
+  id, type: 'spells', label: id, famille, domain: domainId,
   cn: famille === 'arcane' ? 4 : null, range: null, target: null, duration: null, desc: 'Sort de test.', source: SOURCE,
 });
 
@@ -69,17 +69,17 @@ const LIVRE: LivreDeTest = {
     { id: 'ombres', type: 'domains', label: 'Ombres de test' },
   ],
   'spells.json': [
-    ...['alerte', 'bruits', 'choc', 'conservation', 'flechette', 'drain', SORT_MINEUR_PROPRE].map((id) => sort(id, 'mineure', 'Magie mineure')),
-    { ...sort('arme-aethyrique', 'arcane', 'Magie des Arcanes'), commun: true },
-    sort(SORT_SANS_DOMAINE, 'arcane', 'Magie des Arcanes'),
-    sort(SORT_LISTE_PAR_LE_FEU, 'arcane', 'Magie des Arcanes'),
+    ...['alerte', 'bruits', 'choc', 'conservation', 'flechette', 'drain', SORT_MINEUR_PROPRE].map((id) => sort(id, 'mineure')),
+    { ...sort('arme-aethyrique', 'arcane'), commun: true },
+    sort(SORT_SANS_DOMAINE, 'arcane'),
+    sort(SORT_LISTE_PAR_LE_FEU, 'arcane'),
     ...['cauteriser', 'coeurs-ardents', 'couronne-de-flammes', 'arcane-du-feu-de-test-i', 'arcane-du-feu-de-test-ii']
-      .map((id) => sort(id, 'arcane', 'Magie des Arcanes', 'Feu', { id: 'feu' })),
-    sort('destrier-d-ombre', 'arcane', 'Magie des Arcanes', 'Ombres', { id: 'ombres' }),
-    ...[SIGMAR, ULRIC, TAAL].flatMap((dieu) => dieu.miracles.map((id) => sort(id, 'invocation', 'Invocation', dieu.label))),
-    ...[...new Set([...SHALLYA.blessings, ...SIGMAR.blessings])].map((id) => sort(id, 'beni', 'Béni')),
-    ...[TZEENTCH, NURGLE, SLAANESH].flatMap((dieu) => (dieu.chaosSpells ?? []).map((id) => sort(id, 'chaos', 'Chaos', dieu.label))),
-    sort('aspect-sublime', 'chaos', 'Chaos'),
+      .map((id) => sort(id, 'arcane', { id: 'feu' })),
+    sort('destrier-d-ombre', 'arcane', { id: 'ombres' }),
+    ...[SIGMAR, ULRIC, TAAL].flatMap((dieu) => dieu.miracles.map((id) => sort(id, 'invocation'))),
+    ...[...new Set([...SHALLYA.blessings, ...SIGMAR.blessings])].map((id) => sort(id, 'beni')),
+    ...[TZEENTCH, NURGLE, SLAANESH].flatMap((dieu) => (dieu.chaosSpells ?? []).map((id) => sort(id, 'chaos'))),
+    sort('aspect-sublime', 'chaos'),
   ],
   'traits.json': [
     { id: 'lanceur-de-sorts', type: 'traits', label: 'Lanceur de Sorts', source: SOURCE, desc: 'Trait de test.', capabilities: { spellcaster: true } },

@@ -140,7 +140,7 @@ describe('la porte verrouillée', () => {
   it('enfoncée, elle est abattue et ses verrous ne comptent plus', () => {
     const { banc, g } = devant(piece([SERRURE]), [heros()]);
     g().actionnerLaPorte(porteDe(g).id, 'force');
-    expect(porteFrappee(g())).toMatchObject({ doorBE: 5, doorB: 10 });
+    expect(porteFrappee(g())).toMatchObject({ BE: 5, B: 10 });
     frapperLaPorte(banc, 20);
     const scene = g().scene!;
     expect([structureIsDown(scene, scene.walls![0]), wallIsOpen(scene, scene.walls![0]), mis(g)]).toEqual([true, true, 0]);

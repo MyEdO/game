@@ -55,6 +55,10 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -481,7 +485,7 @@ describe('VERBE_DE_VALIDATION — la validation d’une fenêtre, désignée san
 
 describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui passent, hors combat', () => {
   /** Une Colique déclarée, `jours` jours de Durée. LDB 20 */
-  const colique = (jours: number) => ({ id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
+  const colique = (jours: number) => ({ id: 'colique-de-test', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: jours * MINUTES_PER_DAY, durationMinutes: jours * MINUTES_PER_DAY });
   const malade = (): Combatant => ({ ...heros('soldat'), id: 'malade', diseases: [colique(10)] });
   const soignant = (): Combatant => {
     const h = { ...heros('soldat'), id: 'soignant' };

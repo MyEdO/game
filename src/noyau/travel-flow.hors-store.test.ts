@@ -27,7 +27,7 @@ import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings/cascade';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { prevoirLaMeteo } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
@@ -101,6 +101,8 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { dangersDeLaRoute } from './bandeDeRencontre';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -644,7 +646,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = (incubation = 1) => contractDisease('rhume-commun', { incubation: enJours(incubation), duration: enJours(5) })!;
+    const rhume = (incubation = 1) => contractDisease('rhume-de-test', { incubation: enJours(incubation), duration: enJours(5) })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -828,7 +830,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
   /** La rangée `rangeeId` de la table des péripéties (LDB 51 l.210-221) tirée : son applier joue sa conséquence, dont le
    *  Test attend le joueur. */
   const peripetieTestee = (rangeeId: string) => {
-    const step = { id: 'p', kind: 'rencontreDeVoyage', table: { tableId: 'peripeties', result: { id: rangeeId, roll: 4, die: 4, lines: [] } } } as never;
+    const step = { id: 'p', kind: 'rencontreDeVoyage', meta: { tirageDeRencontre: 'p' }, table: { tableId: 'peripeties', result: { id: rangeeId, roll: 4, die: 4, lines: [] } } } as never;
     applierDe('rencontreDeVoyage')!(get, set, step, undefined, { steps: [step], index: 0 });
     return garanti(testOuvert(get()), rangeeId, 'Test de la péripétie');
   };
@@ -1384,7 +1386,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     { ouvreur: 'test', etape: 'testDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
     { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
     { ouvreur: 'volontaires', etape: 'volontaireDeFlux', flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui monte la garde ?' }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
-    { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } } },
+    { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'purulence-de-test' } }] } } },
   ];
   const volontaire: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? 'oui' : undefined);
   const jours = () => get().travelPlan?.log?.length ?? 0;
@@ -1776,7 +1778,6 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', langue: 'VF', folder: null }],
-      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([
@@ -2519,7 +2520,6 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre de la fuite', abbr: 'TEST', langue: 'VF', folder: null }],
       ...livreAugmente(fond, LIVRE_DE_LA_BETE),
-      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: meteo } }], { n: 1, sides: 100 }),

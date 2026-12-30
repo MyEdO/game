@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 /**
  * Modale de REPOS (noyau/restFlow) : offre par lieu/zone, choix PAR HÉROS (couchage + pitance,
  * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.325-332). UNE NUIT comme
@@ -57,6 +57,9 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -225,13 +228,13 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // DERNIER maillon de prod : la bande est verrouillée par `jetValider('cascade')`, l'applier `maladie-test-quotidien`
     // lit `row.meta.onFail` et le passe à `applyOps`. Aucun appel direct au moteur ici.
     const { party: [h], catalogue } = banc.getState();
-    h.diseases = [maladieAuxDes('pneumonie', battleRngFor(), undefined, catalogue)!];
+    h.diseases = [maladieAuxDes('pneumonie-de-test', battleRngFor(), undefined, catalogue)!];
     banc.setState((s) => ({ party: [...s.party] }));
-    const onFail = spellOps(diseaseDefs(catalogue)['pneumonie'].dailyTest!.test.echec, 'target');
+    const onFail = spellOps(diseaseDefs(catalogue)['pneumonie-de-test'].dailyTest!.test.echec, 'target');
     const bande = (id: string) => cascadeDeTest([
       { id, kind: 'maladie-test-quotidien', label: fixtureText('Fièvre (Pneumonie)'), aggregate: 'none',
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
-          meta: { source: { kind: 'maladie', id: 'pneumonie' }, symptom: 'fievre', opsEchec: onFail },
+          meta: { source: { kind: 'maladie', id: 'pneumonie-de-test' }, symptom: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
     ], { title: fixtureText('Entretien'), purpose: 'night' });
 
@@ -533,7 +536,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
   function malade(): Combatant {
     const { party: [h], catalogue } = banc.getState();
     seedBattleRng(7);
-    const dz = maladieAuxDes('blessure-purulente', battleRngFor(), undefined, catalogue)!;
+    const dz = maladieAuxDes('purulence-de-test', battleRngFor(), undefined, catalogue)!;
     h.diseases = [...(h.diseases ?? []), dz];
     // Comme le helper de recette `__wfrp.disease(..., { phase:'active' })` : on AVANCE le vrai cycle.
     if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, auxDes(battleRngFor(), catalogue), () => {}, undefined, catalogue);
@@ -569,7 +572,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
 });
 
 describe('Contagion de proximité (LDB 20 l.200 ; MDG 75 l.7)', () => {
-  const verole = () => contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) }, banc.getState().catalogue)!;
+  const verole = () => contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(5) }, banc.getState().catalogue)!;
 
   const aube = () => {
     const { gameTime, catalogue } = banc.getState();
@@ -612,7 +615,7 @@ describe('Contagion de proximité (LDB 20 l.200 ; MDG 75 l.7)', () => {
     ouvrirLeCouchage({ camp: true }, 181);
     banc.getState().fenetreValider('repos');
     expect(draineContagion(100)).toEqual(['s1']);
-    expect(banc.getState().party.find((h) => h.id === 's1')!.diseases?.map((d) => d.id)).toEqual(['verole-urticante']);
+    expect(banc.getState().party.find((h) => h.id === 's1')!.diseases?.map((d) => d.id)).toEqual(['verole-de-test']);
   });
 
   it('les occupants de deux chambres privatives passent la nuit séparés (LDB 66 l.12-13, l.28)', () => {
@@ -667,8 +670,8 @@ describe('Contagion de proximité (LDB 20 l.200 ; MDG 75 l.7)', () => {
   it('un PJ contagieux à bord expose le PJ sain et l’équipage, qui contractent sur échec', () => {
     dormirABord([hero({ id: 'm1', diseases: [verole()] }), hero({ id: 's1', label: 'Sain' })], { bord: true });
     expect(draineContagion(100)).toEqual(['s1', WORLD_STEP_OWNER]);
-    expect(banc.getState().vessel!.porteurDeLEquipage?.diseases?.map((d) => d.id)).toEqual(['verole-urticante']);
-    expect(banc.getState().party.find((h) => h.id === 's1')!.diseases?.map((d) => d.id)).toEqual(['verole-urticante']);
+    expect(banc.getState().vessel!.porteurDeLEquipage?.diseases?.map((d) => d.id)).toEqual(['verole-de-test']);
+    expect(banc.getState().party.find((h) => h.id === 's1')!.diseases?.map((d) => d.id)).toEqual(['verole-de-test']);
   });
 
   it('hors du bord, seul le groupe de campement est exposé', () => {

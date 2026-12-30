@@ -52,6 +52,7 @@ import { deSelonLaPlage } from './dice.testkit';
 import { nomDe } from './nom';
 import { MINUTES_PER_DAY } from './clock';
 import { fabriqueLocale } from './fabriqueDId';
+import { idDeMaladie } from './maladie.testkit';
 
 const RATION = 'ration';
 const SOUPE = 'ration-soupe-chou-fermente' as Id<'trapping'>;
@@ -716,7 +717,7 @@ describe('les vivres assurés d’une expédition (Lustria 88 l.62-68)', () => {
 });
 
 describe('la lassitude d’un vivre mangé seul (SYL 16 l.72)', () => {
-  const LASSITUDE = { apresJours: 3, chance: 20, disease: { id: 'courante-galopante' as const } };
+  const LASSITUDE = { apresJours: 3, chance: 20, disease: { id: idDeMaladie('courante-de-test') } };
   const cat = catalogueDeTest({ ...livreDe(catalogue), 'trappings.json': catalogue['trappings.json'].map((v) => (v.id === BISCUITS ? { ...v, lassitude: LASSITUDE } : v)) });
   /** La lassitude de chacun des jours que nourrissent `repas`. */
   const jourParJour = (repas: readonly Parameters<typeof noterLeRepas>[1][]) => {

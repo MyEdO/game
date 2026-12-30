@@ -878,14 +878,14 @@ export const TABLES = {
       if (!rangee) return;
       const surPiste = step.meta?.surPiste === true;
       const compagnie = step.meta?.compagnie;
-      if (typeof compagnie !== 'string') return { applique: poserLeSite(get, set, rangee, surPiste) };
+      if (compagnie === undefined) return { applique: poserLeSite(get, set, rangee, surPiste) };
       decouvrirEnVisite(get, set, compagnie, rangee, surPiste);
       return { applique: [] };
     },
     /** Lustria 84 l.44-51 */
     [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
       if (!step.result || !hero) return;
-      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
+      const def = step.meta?.activityId !== undefined ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
@@ -893,7 +893,7 @@ export const TABLES = {
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */
     [ETAPE_DU_RAMASSAGE]: (get, set, step) => {
       const compagnie = garanti(step.meta?.compagnies, step.id, 'compagnie de la question')[0];
-      const def = garanti(activityById(garanti(step.meta?.activityId as string | undefined, step.id, 'Activité de la question'), get().catalogue), step.id, 'Activité de la question');
+      const def = garanti(activityById(garanti(step.meta?.activityId, step.id, 'Activité de la question'), get().catalogue), step.id, 'Activité de la question');
       const enCours = garanti(rangeeEnCours(get(), { compagnie }), step.id, 'site de la question');
       const etat = { ...enCours.etat, ...step.meta?.visite };
       const avant = comptePorteursDeSuite(get());

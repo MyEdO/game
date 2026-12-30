@@ -1761,16 +1761,19 @@ function litterauxZod(node: ts.Node, sf: ts.SourceFile, resoudre: Resolveur) {
 
 type LitteralDef = { def: string } & LitteralZod;
 
-/** Les dossiers des modules de schéma des documents : ceux des registres de `SchemaDef` (`REGISTRIES`,
- *  `cibles-registres.mjs`), jamais une liste écrite ici. */
-export const DOSSIERS_DE_DEFS: readonly string[] = REGISTRIES.filter((r) => r.type === 'SchemaDef').map((r) => r.dir);
+/** Les dossiers des modules de schéma des documents que déclarent `registres` : ceux des registres de `SchemaDef`. */
+export const dossiersDeDefsDe = (registres: readonly { type: string; dir: string }[]): readonly string[] =>
+  registres.filter((r) => r.type === 'SchemaDef').map((r) => r.dir);
 
-/** Tous les littéraux d'objet zod des modules de `DOSSIERS_DE_DEFS`, avec leur `def:ligne`, leur champ et
+/** Ceux que déclare cet arbre (`REGISTRIES`, `cibles-registres.mjs`), jamais une liste écrite ici. */
+export const DOSSIERS_DE_DEFS = dossiersDeDefsDe(REGISTRIES);
+
+/** Tous les littéraux d'objet zod des modules de `dossiers`, avec leur `def:ligne`, leur champ et
  *  leurs clés. Le `def` est le BASENAME du module : deux modules homonymes de deux dossiers qui portent un littéral LÈVENT. */
-function litterauxDefs(root: string, resoudre: Resolveur = resolveurDe(sourcesGrammaire(root))): LitteralDef[] {
+function litterauxDefs(root: string, resoudre: Resolveur = resolveurDe(sourcesGrammaire(root)), dossiers = DOSSIERS_DE_DEFS): LitteralDef[] {
   const out: LitteralDef[] = [];
   const dossierDu = new Map<string, string>();
-  for (const dossier of DOSSIERS_DE_DEFS) {
+  for (const dossier of dossiers) {
     const dir = join(root, dossier);
     const modules = listerArbre(dir, { absent: 'vide', filtre: (f) => estModule(f) && !estSuiteVitest(f) });
     for (const { fichier, sourceFile: sf } of analyserCorpus(modules.map((f) => ({ rel: join(dir, f), text: readFileSync(join(dir, f), 'utf8') })))) {
@@ -1875,8 +1878,8 @@ const admisAuConcept = (
   return parCle ? [...etiquettes].every(([k, v]) => parCle.get(k)?.has(v) ?? false) : (declarations.get(classe.concept) ?? 0) > 1;
 };
 
-/** Redéclarations locales dans les modules de `DOSSIERS_DE_DEFS` (un seul walk des defs). */
-export function scannerRedeclarations(root: string): {
+/** Redéclarations locales dans les modules de `dossiers` (un seul walk des defs). */
+export function scannerRedeclarations(root: string, dossiers = DOSSIERS_DE_DEFS): {
   redeclarations: Redeclaration[];
   totalLitteraux: number;
   /** Littéraux de def à spread (vus sur leurs seules clés propres) et littéraux de grammaire PARTIELS (exclus des communs). */
@@ -1885,7 +1888,7 @@ export function scannerRedeclarations(root: string): {
   const grammaire = sourcesGrammaire(root);
   const resoudre = resolveurDe(grammaire);
   const communPour = schemasCommuns(grammaire, resoudre);
-  const lits = litterauxDefs(root, resoudre);
+  const lits = litterauxDefs(root, resoudre, dossiers);
   const litsGrammaire = grammaire.flatMap((sf) => litterauxZod(sf, sf, resoudre));
   const admises = etiquettesDesPoses();
   const classer = (l: { cles: string[]; champ: string }): Classement | null => {

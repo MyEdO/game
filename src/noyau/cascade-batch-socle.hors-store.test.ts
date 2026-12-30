@@ -15,6 +15,10 @@ import { EMPTY_FLOW, type Flow } from '../engine/flowCore';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,16 +83,16 @@ describe('CHARGE UTILE par rangée (`meta`) — l’applier lit la donnée DE LA
     startCascade(banc.getState, banc.setState, {
       title: fixtureText('Bande'), purpose: 'test',
       steps: [band('bande-meta', [
-        row(h1.id, { meta: { psychKind: 'peur', prevDR: 2 } }),
-        row(h2.id, { meta: { psychKind: 'peur', prevDR: 0 } }),
+        row(h1.id, { meta: { itemUid: 'cape', rang: 2 } }),
+        row(h2.id, { meta: { itemUid: 'cape', rang: 0 } }),
       ])],
     });
     banc.getState().jetLancer('cascadeEnBande', h1.id);
     banc.getState().jetLancer('cascadeEnBande', h2.id);
     banc.getState().jetValider('cascade');
     expect(vues[0].meta).toEqual([
-      { id: 'h1', psychKind: 'peur', prevDR: 2 },
-      { id: 'h2', psychKind: 'peur', prevDR: 0 },
+      { id: 'h1', itemUid: 'cape', rang: 2 },
+      { id: 'h2', itemUid: 'cape', rang: 0 },
     ]);
   });
 });
@@ -185,7 +189,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.
  */
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+const COLIQUE = { id: 'colique-de-test', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 
 /** Pose des jets DÉTERMINISTES sur les rangées de l'étape courante, puis valide (aucun RNG en jeu). */
 function commitRows(results: BatchParticipant['result'][]): void {

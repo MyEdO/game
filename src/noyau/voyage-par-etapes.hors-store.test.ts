@@ -437,15 +437,15 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
 });
 
 describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 052 l.5, l.17-21, l.45 ; Lustria 83 l.21, l.25', () => {
-  /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
-  const le = (mois: number, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
+  /** 8 h, le jour `day` du mois `mois` de l'année de la campagne. */
+  const le = (mois: string, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
   const meteoOuverte = () => garanti(get().pendingCascade?.participants.find((st) => st.kind === 'etape-meteo')?.table, 'etape-meteo', 'Météo d’Étape ouverte');
 
   for (const [jour, saison, meteo] of [[16, SAISON_INONDEE, 'pluie'], [17, SAISON_SECHE, 'sec']] as const) {
     it(`profil à deux saisons, le ${jour} Sommerzeit : la table et le dé de la saison ${saison}, sa météo tirée`, () => {
       poser(enEtapes(1), true, {}, DEUX_SAISONS);
-      banc.setState({ gameTime: le(4, jour) });
+      banc.setState({ gameTime: le('sommerzeit', jour) });
       partir();
       const table = meteoOuverte();
       expect([table.tableId, tableStepDef(table.tableId, get().catalogue)?.die]).toEqual([`ciel-temps-${saison}`, { n: 1, sides: 10 }]);

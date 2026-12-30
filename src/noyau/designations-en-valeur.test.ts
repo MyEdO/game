@@ -27,8 +27,8 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
 const commun: SortDeTest = {
-  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane',
-  subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
+  id: 'sort-commun', label: 'Sort du premier livre', type: 'spells', famille: 'arcane',
+  cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 238 },
 };
 const exclusif: SortDeTest = { ...commun, id: 'sort-exclusif', label: 'Sort exclusif' };
 const etatDesSorts = (sorts: SortDeTest[]): Jeu & CatalogueDeLaPartie =>

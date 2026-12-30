@@ -76,7 +76,7 @@ import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import { jeuBranche } from './branchement';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { aucunDe, deFixe, deMin, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
@@ -90,6 +90,9 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
 import { aguerrir, equipageDeBarge, mettreAQuai, perilsAEchouageCertain, type TrajetDuBanc } from './descente.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /**
  * VOYAGE FLUVIAL (MSRC 26) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -1690,7 +1693,7 @@ describe('l’accostage joue la fin de voyage commune (MyEdO/game#4155)', () => 
     seedBattleRng(1);
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
     const [malade] = get().party;
-    set({ party: get().party.map((h) => (h.id === malade.id ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!] } : h)) });
+    set({ party: get().party.map((h) => (h.id === malade.id ? { ...h, diseases: [contractDisease('verole-de-test', { incubation: enJours(300), duration: enJours(5) })!] } : h)) });
     for (let jour = 0; jour < 8 && (get().travelPlan || get().pendingCascade); jour++) {
       draineEtapes(get, 400);
       if (get().pendingRest) get().fenetreValider('repos');
@@ -1712,7 +1715,7 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
    *  clôture injectée (journée jouée d'un trait) et par la validation d'étape (fenêtre, `advanceCascade`). */
   function descendre(km: number, cadence: 'commande' | 'jourParJour', contagieux: boolean, trace: Partial<MapRouteTrace>) {
     launch(false, km, trace);
-    if (contagieux) set({ party: get().party.map((h, k) => (k === 0 ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!] } : h)) });
+    if (contagieux) set({ party: get().party.map((h, k) => (k === 0 ? { ...h, diseases: [contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(5) })!] } : h)) });
     get().ecrireAuJournal(Array.from({ length: 45 }, (_, i) => entreeDeNarration(fixtureText(`ligne antérieure ${i}`))));
     const clos: PendingCascade[] = [];
     const vents: { vent: { force: string; direction: string }; pourcentageDuVent: number; derive: boolean }[] = [];

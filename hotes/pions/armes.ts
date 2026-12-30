@@ -1,7 +1,7 @@
 /**
  * Les armes des pions, chacune dessinée debout : le poing qui la tient à l'origine, sa pointe vers le haut.
  */
-import type { TeteDessinee } from '../../src/hote/projection';
+import type { ObjetPorteDessine, TeteDessinee } from '../../src/hote/projection';
 import { assombrir, BRONZE, C, cerne, ENCRE, p, rond, trait } from './trace';
 
 /** La facture des armes d'une race de rendu (`raceAppearance`), l'ordinaire sans elle. */
@@ -311,7 +311,7 @@ const ARMES = {
   fusil: { longueur: 40, dessin: fusil },
   fouet: { longueur: 24, dessin: fouet },
   fleau: { longueur: 29, dessin: fleau },
-} as const;
+} as const satisfies Partial<Record<ObjetPorteDessine['silhouette'], unknown>>;
 export type Arme = keyof typeof ARMES;
 
 /** L'arme `arme` dessinée debout, le poing à l'origine ; `auFourreau` : une épée rangée dans son fourreau. */

@@ -182,6 +182,7 @@ export const mer = {
   'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
   'port.reparationAutonome': 'Réparer nous-mêmes',
+  'port.reparationDeLEquipage': 'Réparer avec l’équipage',
   'port.offreRemisee': '{label} (client suspect, −{pct} %)',
   'port.overloaded': 'Cale SURCHARGÉE ({pct} % de la Contenance) : {label} — {m} M, {dr} DR Manœuvre.',
   'port.titre': 'Port — {lieu}',

@@ -1,4 +1,4 @@
-import type { Scene, SceneEntity, SceneStationAnchor } from '../monde/scene';
+import type { Scene, SceneEntity } from '../monde/scene';
 import { rectJouable } from '../monde/scene';
 import { idDEntiteNeuf } from '../monde/idsDEntites';
 import type { IdsDesAutresScenes } from '../monde/idsDEntites';
@@ -212,10 +212,3 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
   return ent ? removeEntity(scene, ent.id, cat) : scene;
 }
 
-/** Patche l'ancre de bataille d'indice `i`, sa case plafonnée à la zone jouable (`borneALaCarte`, comme `editEntry`) ; la
- *  scène telle quelle sans elle. */
-export function patchStation(scene: Scene, i: number, patch: Partial<SceneStationAnchor>): Scene {
-  const stations = scene.stations ?? [];
-  const borne = (st: SceneStationAnchor): SceneStationAnchor => (patch.pos ? { ...st, pos: borneALaCarte(scene, patch.pos, true) } : st);
-  return i in stations ? { ...scene, stations: stations.map((st, j) => (j === i ? borne({ ...st, ...patch }) : st)) } : scene;
-}

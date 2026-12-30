@@ -593,7 +593,7 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     expect([z['editeur.scenes'], z['editeur.options'], z['editeur.couches'], z['editeur.presse'], z['editeur.pointee']]).toEqual([[], [], [], [], []]);
     expect((z['editeur.outils'][0] as Choix).valeurs.map((b) => [b.id, b.presse])).toEqual([['outil/select', true], ['outil/lieu', false], ['outil/chemin', false], ['outil/motif', false], ['outil/etendue', false], ['outil/trace', false], ['outil/region', false]]);
     expect(logique(carte).filter((id) => !/^logique\/(lieu|route|pose|etendue|trace|region)/.test(id)), 'la logique de la scène ne s’y liste pas').toEqual([]);
-    const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.libelle);
+    const lieux = (z['editeur.logique'].find((el) => el.id === 'logique/lieu/liste') as Choix).valeurs.map((b) => b.id.slice('logique/lieu/'.length));
     const plan = planDe(carte);
     expect([plan.id, plan.unites], 'le plan publie les unités de son pointeur').toEqual(['carte/plan', UNITES_DU_PLAN_DE_CARTE]);
     expect(plan.points.map((p) => p.id), 'chaque lieu de la liste est un point du plan').toEqual(lieux);
@@ -707,6 +707,22 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     const zone = /^<path d="([^"]+)"/.exec(planDe(tracee).decor.fragments.find((f) => f.includes('var(--carte-encre)') && f.includes('fill="none"'))!)![1];
     expect(planDe(tracee).surligne).toMatch(/^<path d="[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
     expect(planDe(tracee).surligne).toContain(`d="${zone}"`);
+  });
+
+  it('la zone Logique nomme chaque porteur : le libellé d’un lieu et d’une région, les deux lieux d’une route, le motif d’une pose, l’identifiant départageant les homonymes (#5671)', () => {
+    const { editer } = auPoste(contenuDeLEditeur);
+    const presser = (b: Bouton) => editer(b.jeu);
+    const carte = presser(boutonDe(editer({ ouvrir: CAMPAGNE }), 'document/carte'));
+    const noms = (x: Edition, sorte: string) => Object.fromEntries(((x.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => [b.id.slice(`logique/${sorte}/`.length), b.libelle]));
+    const lieux = noms(carte, 'lieu');
+    expect(lieux).toEqual(Object.fromEntries(planDe(carte).points.map((p) => [p.id, p.nom])));
+    const [route, trait] = [Object.values(noms(carte, 'route'))[0], planDe(carte).traits[0]];
+    expect(route).toBe(`${lieux[trait.de]} – ${lieux[trait.vers]}`);
+    presser(valeursDe(presser(boutonDe(carte, 'outil/motif')), 'motifs')[0]);
+    const motif = valeursDe(editer(surLePlan('appui', 0.9, 0.9)), 'motifs')[0].libelle;
+    expect(Object.values(noms(editer(surLePlan('relache', 0.9, 0.9)), 'pose'))).toEqual([motif]);
+    editer(surLePlan('appui', 0.8, 0.8));
+    expect(Object.entries(noms(editer(surLePlan('relache', 0.8, 0.8)), 'pose')).every(([id, nom]) => nom === `${motif} (${id})`)).toBe(true);
   });
 
   it('une pose qu’un lieu glissé recouvre, que l’appui au plan ne désigne plus, se choisit à la zone Logique, s’inspecte et se supprime (#5630)', () => {
@@ -2116,7 +2132,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     expect(scene.triggers[0].flow).toEqual({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'transition', scene: { id: valeurDe(offertes[0]) } } }] });
   });
 
-  it('la musique, les ancres de bataille, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
+  it('la musique, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
     const { editer } = auPoste();
     let e = editer({ ouvrir: servi.id, projet: servi });
     const jouer = (edition: unknown) => (e = editer({ edition }));
@@ -2154,17 +2170,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     ecrireLeMessage(texte);
     expect(message()).toMatchObject({ valeur: texte });
 
-    expect(inspecteur().find((el) => el.id === 'scene/stations')).toMatchObject({ texte: 'Aucune ancre de bataille : les Scènes de Round s’étalent d’office.' });
-    choisir('scene/stations/ajouter');
-    choisir('scene/stations/ajouter', 1);
-    expect(boutonDe(e, 'scene/stations/0/pointee').refus, 'sans case pointée').toBe('Appuyez d’abord sur une case de la carte');
-    jouer({ geste: 'appui', point: point(1, 2) });
-    jouer({ geste: 'relache', point: point(1, 2) });
-    presser('scene/stations/1/pointee');
-    expect(inspecteur().find((el) => el.id === 'scene/stations/1/position')).toMatchObject({ texte: 'Ancre 2 : case (1, 2), couche 0' });
-    presser('scene/stations/0/retirer');
-    const ancre = liste('scene/stations/0').find((b) => b.presse)!;
-
     choisir('scene/groupes/ajouter');
     const groupe = (inspecteur().find((el) => el.id === 'scene/groupes/retirer') as Choix).valeurs[0].libelle;
 
@@ -2188,7 +2193,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     const neuve = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.architecture?.length && sc.startMessage)!;
     expect(neuve.music, 'retirée, la musique quitte la scène').toBeUndefined();
     expect(neuve.startMessage).toEqual({ texte });
-    expect(neuve.stations).toEqual([{ sceneId: ancre.id.split('/').pop(), pos: { x: 1, y: 2 } }]);
     expect(neuve.groupes).toEqual([groupe]);
     expect(neuve.architecture![0].facades[0].features![0].appearance).toBe(apparence.id.split('/').pop());
     e = rouvrir(boutonDe(rouverte, `scenes/${neuve.id}`).jeu);
@@ -2266,7 +2270,7 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
     return { editer, presser, ouverte, narratif: presser(boutonDe(ouverte, 'document/narratif')) };
   }
   const inspecte = (e: Edition, id: string) => e.vue.zones['editeur.inspecteur'].find((el) => el.id === id);
-  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.libelle);
+  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.id.slice(`logique/${sorte}/`.length));
   /** Le déclencheur `t-pont` du projet que rend l'enregistrement de l'édition `e`. */
   function revele(presser: (b: Bouton) => Edition, e: Edition): unknown {
     const depot = presser(boutonDe(e, 'enregistrer')).depot!;

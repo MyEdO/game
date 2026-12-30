@@ -483,7 +483,7 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 
 ## Commerce de cargaison (MSRC Compagnon ch.11)
 
-**Source : MSRC Compagnon 13 l.1-350** (Chapitre 11 — Règles du commerce)
+**Source : MSRC 13 l.1-350** (Chapitre 11 — Règles du commerce)
 
 ### Règle
 

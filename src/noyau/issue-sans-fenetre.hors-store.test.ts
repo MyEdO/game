@@ -28,8 +28,12 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { sleepParty } from './restFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
-const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+
+const COLIQUE = { id: 'colique-de-test', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', camp: 'groupe', diseases: [COLIQUE], ...p });
 const sonnes = (a: readonly EntreeDuJournal[]) => a.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne');
 

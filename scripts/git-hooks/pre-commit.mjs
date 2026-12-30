@@ -49,6 +49,7 @@ const FORMES = Object.freeze({
   'JSDoc orpheline': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "revendication d'autorité": 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   'renvoi de ligne': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
+  'commentaires non lus': 'suite (`npm test`) — src/comment-poison-guard.test.ts',
   "emoji d'affordance": 'suite (`npm test`) — src/no-emoji-affordance.test.ts',
   'forme du stock permanent': 'types-hooks (`npm run test:hooks`) — scripts/guards/memoire-forme.test.mjs',
   lint: 'types (`npm run lint`)',
@@ -140,14 +141,18 @@ export async function jugerLIndex(cwd = process.cwd(), { disque = true } = {}) {
     const isTestFile = estFichierVitest(rel);
     const text = texteAJuger(rel);
     if (text === null) continue;
-    for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanDecisionClaims(rel, text)) avertir("revendication d'autorité", `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
-    for (const x of scanRawClaims(rel, text))
-      signaux.push(`${rel}:${x.line} [affirmation RAW non ancrée] ${x.detail}`);
+    try {
+      for (const x of scanTombstones(rel, text)) avertir('pierre tombale', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanExcuses(rel, text)) avertir('excuse sans tag', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanLegacyVocab(rel, text)) avertir("vocabulaire de l'ancien état", `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanJsdocOrphelines(rel, text)) avertir('JSDoc orpheline', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanDecisionClaims(rel, text)) avertir("revendication d'autorité", `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanRenvoisDeLigne(rel, text)) avertir('renvoi de ligne', `${rel}:${x.line} ${x.detail}`);
+      for (const x of scanRawClaims(rel, text))
+        signaux.push(`${rel}:${x.line} [affirmation RAW non ancrée] ${x.detail}`);
+    } catch (e) {
+      avertir('commentaires non lus', `${rel} — ${raisonCourte(e?.message ?? e)}`);
+    }
     if (!isTestFile && estDansLaPorteeHardcode(rel))
       for (const x of scanHardcode(rel, text)) signaux.push(`${rel}:${x.line} [hardcode réactif par-nom] ${x.detail}`);
     if (!isTestFile && /^src\/(ui|state|gameIso)\//.test(rel))

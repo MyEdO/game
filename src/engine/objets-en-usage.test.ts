@@ -19,6 +19,7 @@ import { incomingAttackLines, incomingTestLines } from './ops/passifs';
 import { eviterLePremier } from './premierEvite';
 import { testValue } from './skills';
 import { montantDe, type Combatant } from './types';
+import { MALADIES_DE_TEST } from './maladie.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -26,6 +27,7 @@ const objet = (id: string, champs: Partial<Pick<Objet, 'passive' | 'effects'>>):
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, ...champs,
 });
 const cat = catalogueAvec({
+  'maladies.json': MALADIES_DE_TEST,
   'trappings.json': [
     objet('manteau', { passive: [
       { op: 'incomingAttackMod', mode: 'distance', amount: -20, environments: ['rural', 'sauvage'] },
@@ -77,7 +79,7 @@ it('le bonus de Compétence ne vaut que pour la spécialisation nommée (ADE II 
 
 it('le bonus contre l’attrape d’une maladie ne vaut que pour elle (ADE II 21 l.492)', () => {
   const c = porteur('faience');
-  const { contexte } = sujetDeContraction('infection-mineure', cat);
+  const { contexte } = sujetDeContraction('infection-de-test', cat);
   expect([combatTestPenalty(c, { skill: { id: 'resistance' }, contexte }, cat), combatTestPenalty(c, { skill: { id: 'resistance' } }, cat)]).toEqual([10, 0]);
 });
 

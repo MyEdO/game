@@ -185,6 +185,7 @@ import {
   voyageursDuMeta,
 } from './voyageursDuTrajet';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import { type Cloture, type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -1096,10 +1097,10 @@ const metaDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, etape: number, kmF
  *  trajet dure ce que durent ses Étapes (`dureParSesEtapes`), leur nombre changé depuis. LSS 34 l.7 */
 function kmAuSoir(get: Get, step: CascadeStep): number {
   const voyageurs = voyageursDuMeta(step.meta);
-  const kmFin = Number(garanti(step.meta?.kmFin, step.id, 'km parcourus au soir'));
+  const kmFin = garanti(step.meta?.kmFin, step.id, 'km parcourus au soir');
   if (!dureParSesEtapes(get(), voyageurs)) return kmFin;
   const { etapes, km } = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
-  return Math.min(km, (kmFin * Number(step.meta?.etapes)) / garanti(etapes, step.id, 'Étapes du trajet'));
+  return Math.min(km, (kmFin * garanti(step.meta?.etapes, step.id, 'Étapes à la pose')) / garanti(etapes, step.id, 'Étapes du trajet'));
 }
 
 const METEO_PREVUE_KIND = 'meteoPrevue';
@@ -1411,7 +1412,7 @@ const auxRenes = ({ party, catalogue }: Jeu & CatalogueDeLaPartie, conducteur: C
 
 /** Les km et les heures du jour, une fois l'attelage repassé au pas, que l'étape `step` porte. */
 const journeeDuPasDeCourse = (step: CascadeStep) => ({
-  km: Number(garanti(step.meta?.km, step.id, 'km du jour')), hours: Number(garanti(step.meta?.hours, step.id, 'heures du jour')),
+  km: garanti(step.meta?.km, step.id, 'km du jour'), hours: garanti(step.meta?.hours, step.id, 'heures du jour'),
 });
 
 /** L'étape du km `galloped` de l'allure forcée, `conducteur` aux rênes (`auxRenes`). EDOC 044 l.48 ; LDB 12 l.189 */
@@ -1435,8 +1436,7 @@ function buildForcedPaceStep(s: Jeu & { catalogue: Catalogue }, conducteur: Comb
   }, catalogue);
 }
 
-const TRAJETS = ['terrestre', 'fleuve', 'air', 'naufrage', 'plongee'] as const;
-type Trajet = (typeof TRAJETS)[number];
+type Trajet = NonNullable<CascadeStepMeta['trajet']>;
 
 /** Les Rounds du trajet, puis son horloge ; un franchissement en route précède les choix du camp du soir. Récupération
  *  en fin de jour : les Tests du jour se jouent avant le reliquat de trajet, dont l’étape de reprise reste dans la
@@ -1578,9 +1578,8 @@ export const INTERRUPTIONS_DE_PERIL = [PERIL_DIFFERE] as const;
 export const TABLES = {
   appliers: {
     suiteDuTrajet: (get, set, step) => {
-      const trajet = TRAJETS.find((tr) => tr === step.meta?.trajet);
-      const minutes = step.meta?.minutes;
-      if (!trajet || typeof minutes !== 'number') return;
+      const { trajet, minutes } = step.meta ?? {};
+      if (!trajet || minutes === undefined) return;
       switch (step.meta?.phaseDuTrajet) {
         case 'rounds': {
           const fin = get().gameTime + minutes;
@@ -1603,7 +1602,7 @@ export const TABLES = {
       const { tableId, mod, clamp } = table;
       set({ travelPlan: { ...plan, meteosPrevues: { ...plan.meteosPrevues, [String(step.meta?.etape)]: { tableId, ...(mod === undefined ? {} : { mod }), ...(clamp === 'plage' ? { clamp } : {}), roll: tiree.roll } } } });
       const lanceur = porteurParId(get(), garanti(step.actorId, step.id, 'lanceur'));
-      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: Number(step.meta?.rang), temps: tiree.id as Weather }, ...(lanceur?.camp === 'groupe' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
+      return { applique: [{ sorte: 'revelation', revele: { quoi: 'meteo', etape: garanti(step.meta?.rang, step.id, 'rang de l’étape'), temps: tiree.id as Weather }, ...(lanceur?.camp === 'groupe' ? { auSiegeDe: lanceur.id } : { auMJ: true as const }) }] };
     },
     [STAGE_WEATHER_KIND]: (get, set, step) => {
       const tiree = step.table?.result;
@@ -1662,8 +1661,8 @@ export const TABLES = {
     rythmeForceATerre: (get, set, step, hero) => {
       if (!step.result) return;
       const m = step.meta!;
-      const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
-      let km = Number(m.km), hours = Number(m.hours);
+      const kmLeft = garanti(m.kmLeft, step.id, 'km à faire'), galloped = garanti(m.galloped, step.id, 'km galopés');
+      let km = garanti(m.km, step.id, 'km du jour'), hours = garanti(m.hours, step.id, 'heures du jour');
       const plan = get().travelPlan!;
       const cat = get().catalogue, possede = vehiculeDuGroupeEnRoute(get());
       const gallopKmh = vitesseDeLAttelage(attelageDuTrajet(get()), 'galop', cat);
@@ -1732,7 +1731,7 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
         ? finirLaChaine(get, set, journee, [])
-        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? [], hero);
+        : subirLeProbleme(get, set, garanti(step.meta?.nonMaitrise, step.id, 'rangée subie'), journee, [], step.meta?.apresSuite ?? [], hero);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuCiel],

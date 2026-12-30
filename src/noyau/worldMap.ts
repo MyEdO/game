@@ -731,18 +731,14 @@ export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel,
   return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
-/** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
- *  panneau dédié ; `autre` = service de catalogue générique (temple/forgeron/guilde…). */
-export type PlaceServiceCategory = 'port' | 'marche' | 'auberge' | 'autre';
-
 /** Une offre d'un service résolu, que le seul héros `preneur` prend quand il est dit. */
 export type OffreOfferte = OffreDEtablissement & { preneur?: string };
 
 /** Le tronc d'un service résolu (`ResolvedPlaceService`). `port` et `market` pointent la donnée d'auteur du nœud ; le
  *  profil que le moteur en reçoit se compose en jeu (`portDuLieu`, `marcheDuLieu`). */
 interface ServiceResolu {
-  /** id de routage : `'port'`, `'marche'`, l'`id` d'un établissement déclaré, ou `'auberge'` (dérivée de la scène). */
-  id: IdDEtablissement | (typeof SERVICE_CITE)[keyof typeof SERVICE_CITE];
+  /** id de routage : celui d'un établissement déclaré, ou celui de la sorte d'un profil du lieu (`sorteDuProfil`). */
+  id: IdDEtablissement | IdsParEspace['lieux-services.json'];
   /** L'entrée du catalogue `lieux-services.json` dont le service est une instance. */
   kind: string;
   label: string;
@@ -771,8 +767,8 @@ interface ServiceResolu {
 /** Un couchage d'auberge de la nuit : celui d'un établissement, ou celui de son type au catalogue (`couchagesDuType`). */
 export type CouchageDuRepos = Omit<CouchageDAuberge, 'source'>;
 
-/** Les couchages d'une auberge de scène, hors de tout établissement déclaré : ceux du type `auberge` au catalogue. */
-export const couchagesDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] => couchagesDuType(SERVICE_CITE.auberge, cat);
+/** Les couchages d'une auberge de scène, hors de tout établissement déclaré : ceux de la sorte de ce profil. */
+export const couchagesDeLAubergeDeScene = (cat: Catalogue = catalogueDuProcessus()): readonly CouchageDAuberge[] => sorteDuProfil('auberge', cat).couchages ?? [];
 
 /** Le repos d'un établissement d'hébergement, résolu une fois (`placeServices`) : ses lieux de repos, sa qualité et ses
  *  couchages d'auberge, RÉFÉRENCÉS depuis leur porteur. */
@@ -784,11 +780,14 @@ export interface ReposDeLEtablissement {
 
 /** Un établissement d'hébergement résolu : il porte TOUJOURS son repos (celui de l'établissement déclaré, ou celui de la
  *  scène pour l'auberge dérivée). */
-export type ServiceDHebergement = ServiceResolu & { category: 'auberge'; rest: ReposDeLEtablissement };
+export type ServiceDHebergement = ServiceResolu & { rest: ReposDeLEtablissement };
 
 /** Un service RÉSOLU d'un lieu (sortie de `placeServices`) — vocabulaire UNIQUE consommé par le hub de lieu (#343) et
  *  l'auberge : un établissement d'hébergement, ou un service sans repos. */
-export type ResolvedPlaceService = ServiceDHebergement | (ServiceResolu & { category: Exclude<PlaceServiceCategory, 'auberge'>; rest?: never });
+export type ResolvedPlaceService = ServiceDHebergement | (ServiceResolu & { rest?: never });
+
+/** Ce service héberge-t-il ? */
+export const estHebergement = <T extends ResolvedPlaceService>(svc: T): svc is T & ServiceDHebergement => svc.rest !== undefined;
 
 /** Icône (id du registre `src/data/schemas/icons`) d'un service résolu : le catalogue (`lieux-services.json`) fournit
  *  la sienne via `placeServices`, sinon un défaut générique. PUR (id → id), source unique partagée par le
@@ -821,9 +820,12 @@ export function sceneAubergeOffer(scene?: Scene): ReturnType<typeof reposDeLaSce
   return zone && reposDeLaScene(scene, zone);
 }
 
-/** Les services de lieu que le CODE cite par id (`placeServices`), typés par l'espace
- *  `lieux-services.json` de `IdsParEspace`. */
-export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge' } as const satisfies Record<string, IdsParEspace['lieux-services.json']>;
+/** Une sorte de service du catalogue `lieux-services.json`. */
+type SorteDeService = NonNullable<Catalogue['lieux-services.json']>[number];
+
+/** La sorte de service qui montre le `profil` d'un lieu ou de sa scène. */
+export const sorteDuProfil = (profil: NonNullable<SorteDeService['profil']>, cat: Catalogue): SorteDeService =>
+  garanti((cat['lieux-services.json'] ?? []).find((sorte) => sorte.profil === profil), profil, 'sorte du profil de lieu');
 
 /** Les offres que décline une offre `parCible` (`offresParCible`, `noyau/cibleDesignee.ts`). */
 type DeclinaisonParCible = (offre: OffreDEtablissement) => OffreOfferte[];
@@ -891,18 +893,18 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
   const out: ResolvedPlaceService[] = [];
   const defs = cat['lieux-services.json'] ?? [];
   if (place.port) {
-    const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.port, cat), SERVICE_CITE.port, 'service de lieu');
-    out.push({ id: 'port', kind: SERVICE_CITE.port, category: 'port', label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
+    const def = sorteDuProfil('port', cat);
+    out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, port: place.port, hostLine: def.hostLine, backdrop: def.backdrop?.id, merchantArchetype: def.merchantArchetype?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   const marche = marcheEcrit(place, cat);
   if (marche) {
-    const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.marche, cat), SERVICE_CITE.marche, 'service de lieu');
-    out.push({ id: 'marche', kind: SERVICE_CITE.marche, category: 'marche', label: def.label, icon: def.icon, desc: def.desc, market: marche, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+    const def = sorteDuProfil('marche', cat);
+    out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, market: marche, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
   }
   for (const s of place.services ?? []) {
     const entree = entreeDeLaCollection(defs, s.kind.id, cat);
     // Une place de marché d'un lieu sans profil commercial n'est qu'un repère : ni halle, ni hôte qui l'annonce.
-    const def = entree && s.kind.id === SERVICE_CITE.marche && !marche ? { ...entree, hostLine: undefined, offres: undefined } : entree;
+    const def = entree && entree.profil === 'marche' && !marche ? { ...entree, hostLine: undefined, offres: undefined } : entree;
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
@@ -919,18 +921,18 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     };
     const repos = apportsActifs(def?.niveaux, niveauEnVue(vue, place.id, s), s, cat).flatMap(({ apporte }) => apporte.rest ?? []).slice(-1)[0];
     const qualite = repos?.qualiteDuRepos ?? s.rest?.qualiteDuRepos ?? 'normale';
-    out.push(def?.hebergement ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
-      : repos ? { ...service, category: 'auberge', rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
-        : { ...service, category: 'autre' });
+    out.push(def?.hebergement ? { ...service, rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
+      : repos ? { ...service, rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
+        : service);
   }
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre
   // le couchage en auberge — source unique = la scène.
-  if (!out.some((sv) => sv.category === 'auberge' && sv.rest.places.auberge)) {
+  if (!out.some((sv) => sv.rest?.places.auberge)) {
     const repos = sceneAubergeOffer(scene);
     if (repos) {
-      const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');
+      const def = sorteDuProfil('auberge', cat);
       const rest: ReposDeLEtablissement = { ...repos, couchages: repos.couchages ?? def.couchages ?? [] };
-      out.push({ id: 'auberge', kind: SERVICE_CITE.auberge, category: 'auberge', label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
+      out.push({ id: def.id, kind: def.id, label: def.label, icon: def.icon, desc: def.desc, rest, hostLine: def.hostLine, backdrop: def.backdrop?.id, offres: offresDuService(vue.parCible, def.offres) });
     }
   }
   return out;

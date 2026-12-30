@@ -48,7 +48,7 @@ import { type Difficulty, libelleDeDifficulte, montantAffiche } from '../../../e
 import { formatDice } from '../../../engine/dice';
 import { file as fichierNavigationAerienne } from '../../../data/schemas/defs/voyage/air-navigation';
 import type { EffetDuVentEnVol } from '../../../engine/airNavigation';
-import { libelleOuAbsence, refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
+import { refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import { type Weather } from '../../../engine/travelStages';
 import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
@@ -269,7 +269,7 @@ export const CATEGORIES_VOYAGE = {
   calendarIntercalary: {
     ordre: 'livre', label: 'codex.fiche.calendrierJoursIntercalaires', group: 'tables', cluster: 'codex.fiche.calendrier',
     build: (_bibliotheque, cat) => collectionDuCatalogue('calendarIntercalary', cat).map((i) => depuisEnveloppe(i, {
-      sub: i.afterMonth < 0 ? tr('codex.fiche.avantLe1Mois') : tr('codex.fiche.apres', { v: libelleOuAbsence(collectionDuCatalogue('calendarMonths', cat)[i.afterMonth], 'mois', String(i.afterMonth)) }),
+      sub: i.afterMonth === undefined ? tr('codex.fiche.avantLe1Mois') : tr('codex.fiche.apres', { v: refLabelAuCatalogue('calendarMonths', { id: i.afterMonth }, undefined, cat) }),
       meta: facts(fact(tr('codex.fiche.nomNain'), i.labelNain)),
     }, cat)),
   },

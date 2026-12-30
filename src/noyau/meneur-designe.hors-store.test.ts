@@ -66,7 +66,7 @@ describe('le meneur désigné mène le groupe', () => {
     const anims: string[] = [];
     const ecoute = (p: { id: string }) => anims.push(p.id);
     bus.on(EVT.ANIM_MOVE, ecoute as never);
-    banc.getState().avancerDUnPas('avant');
+    banc.getState().cliquerLaCase({ x: 5, y: 6 });
     bus.off(EVT.ANIM_MOVE, ecoute as never);
     expect(anims, 'la marche anime le meneur désigné').toEqual([B]);
     banc.setState({ party: banc.getState().party.map((h) => (h.id === A ? ({ ...h, activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant) : h)) });

@@ -85,7 +85,7 @@ export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: 
   const { rounds, etat, ...suite } = meta;
   const reprise = coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) });
   const avant = comptePorteursDeSuite(get());
-  if (rounds) get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound);
+  if (rounds) get().avancerLeTemps(rounds * TIME_COST.combatRound);
   if (comptePorteursDeSuite(get()) > avant) return { insert: [reprise] };
   const { catalogue, party, gameTime, travelPlan } = get();
   if (isOutOfAction(coque, catalogue)) return { stopSequence: true };

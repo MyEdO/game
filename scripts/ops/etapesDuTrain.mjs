@@ -57,15 +57,18 @@ export function refusDeBranche(branche, filtres) {
 
 /**
  * Les refus de l'ÉTAT LOCAL que l'étape `preflight` oppose avant toute lecture d'origin, dans son ordre : rebase
- * entamé (`entame`, `rebaseEntame` de gitPorte.mjs), HEAD détachée hors publication isolée, branche hors des
- * `push.branches` de `ci.yml` (`refusDeBranche` ; `lireFiltres` rend ceux de `filtresDePushDe`, son exception est
- * un refus). Le préflight rend le premier ; l'essai à blanc des portes (`scripts/git-hooks/essai.mjs`) les rend tous.
- * @param {{ entame: string | null, detachee: boolean, publication: boolean, branche: string, lireFiltres: () => string[] | null }} etat
+ * entamé (`entame`, `rebaseEntame` de gitPorte.mjs), vitest absent de l'arbre `racine` (`resoudreOutilLocal`, #5616),
+ * HEAD détachée hors publication isolée, branche hors des `push.branches` de `ci.yml` (`refusDeBranche` ; `lireFiltres`
+ * rend ceux de `filtresDePushDe`, son exception est un refus). Le préflight rend le premier ; l'essai à blanc des portes
+ * (`scripts/git-hooks/essai.mjs`) les rend tous.
+ * @param {{ racine: string, entame: string | null, detachee: boolean, publication: boolean, branche: string, lireFiltres: () => string[] | null }} etat
  * @returns {string[]}
  */
-export function refusDeLEtatLocal({ entame, detachee, publication, branche, lireFiltres }) {
+export function refusDeLEtatLocal({ racine, entame, detachee, publication, branche, lireFiltres }) {
   const refus = []
   if (entame) refus.push(`rebase interrompu (${entame}) : \`git rebase --abort\` ou \`--continue\` à la main, puis \`--reprendre\``)
+  const outil = resoudreOutilLocal(racine, 'vitest', 'vitest')
+  if (outil.refus) refus.push(outil.refus)
   if (detachee && !publication) {
     refus.push('HEAD DÉTACHÉ : le train publie une branche, pas un sha errant')
     return refus
@@ -445,7 +448,7 @@ export const ETAPES = [
     jouer(ctx, journal) {
       const { racine, questions } = ctx
       const [refusLocal] = refusDeLEtatLocal({
-        entame: questions.rebaseEntame(), detachee: questions.brancheDe() === null, publication: Boolean(ctx.publication),
+        racine, entame: questions.rebaseEntame(), detachee: questions.brancheDe() === null, publication: Boolean(ctx.publication),
         branche: ctx.branche, lireFiltres: () => ctx.filtresDePush,
       })
       if (refusLocal) return { ok: false, raison: refusLocal }
@@ -458,8 +461,6 @@ export const ETAPES = [
       if (!fusions.ok) return { ok: false, raison: fusions.texte }
       const finalisation = finaliserFusion(ctx, journal)
       if (!finalisation.ok) return finalisation
-      const outil = resoudreOutilLocal(racine, 'vitest', 'vitest')
-      if (outil.refus) return { ok: false, raison: outil.refus }
       // Une branche déjà fusionnée (étape `file` verte) n'a plus rien d'absent du tronc : sa reprise
       // rejoue le pilotage.
       if (!journal.etapes.file?.detail?.fusion && !questions.combienDe([PLAGE_DE_CITATIONS]))

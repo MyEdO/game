@@ -67,7 +67,7 @@ const surLaCible = (ops: Ops): Flow => ({ kind: 'effet', effet: { type: 'ops', o
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
 
 function sort(id: string, champs: Pick<SpellData, 'effects' | 'opposed'>): SpellData {
-  return { id: idDeFixtureSousCatalogue('spell', id, undefined, CAT), type: 'spells', label: id, ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
+  return { id: idDeFixtureSousCatalogue('spell', id, undefined, CAT), type: 'spells', label: id, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, ...champs };
 }
 
 const FRENESIE = surLaCible([{ op: 'grantTrait', trait: { id: 'frenesie' } }]);

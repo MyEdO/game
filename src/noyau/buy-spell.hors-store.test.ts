@@ -210,7 +210,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
   const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: ['arme-aethyrique', 'rituel-reduit-de-test', 'rituel-sans-ni-de-test'], enc: 1, qualities: [] } as never;
 
   const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
-    id, type: 'spells', label: `Rituel ${id}`, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,
+    id, type: 'spells', label: `Rituel ${id}`, famille: 'arcane', isRitual: true,
     range: null, target: { kind: 'self' }, duration: null, desc: 'Rituel de test.', source: { book: 'vents-de-la-magie', page: 1 }, ...champs,
   });
   const RUBRIQUES: NonNullable<Sort['ritual']> = { type: 'Domaine de la Nécromancie', domains: ['necromancie'], xp: 200, components: '', conditions: '', sacrifices: '', consequences: '' };

@@ -16,7 +16,8 @@ import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec } from '../grammaire/valeurs/incantation';
+import { libelleDeValeur } from '../grammaire/meta';
+import { castingKindSchema, type CountSpec } from '../grammaire/valeurs/incantation';
 import type { Sexe } from '../grammaire/valeurs/apparence';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
@@ -353,19 +354,17 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
   return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
 }
 
+/** Ce qu'est un Sort, puis ce qui le range : son Domaine, ou son dieu. LDB 46 l.180 ; VDM 12 l.5 */
+export const natureDuSort = (s: Pick<EntreeDuDataset<'spells'>, 'famille' | 'isRitual' | 'domain' | 'dieu'>, cat: Catalogue): [string, string?] => [
+  s.isRitual ? t('codex.fiche.rituel') : libelleDeValeur(castingKindSchema, s.famille),
+  s.domain ? refLabel('domains', s.domain, undefined, cat) : s.dieu ? refLabel('gods', s.dieu, undefined, cat) : undefined,
+];
+
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
 const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;
-/** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
-function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
-  switch (ref.type) {
-    case 'vehicle':
-      return libelleDe('vehicles', ref.id, cat);
-    case 'creature':
-      return libelleDe('creatures', ref.id, cat);
-    case 'engin':
-      return refLabel('siegeEngines', ref, undefined, cat);
-  }
-}
+const CATEGORIE_DE_POSSESSION = { creature: 'creatures', vehicle: 'vehicles', engin: 'siegeEngines' } as const satisfies Record<DotationDePossession['type'], CategorieADataset>;
+/** La catégorie du Codex où vit l'entrée que nomme la dotation `ref` : celle de son `type`, sinon les Possessions. */
+export const categorieDeLaDotation = (ref: BrancheDeDotation | ObjetMagiqueOffert) => ('type' in ref ? CATEGORIE_DE_POSSESSION[ref.type] : 'trappings');
 /** LDB 08 l.1154 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
@@ -378,9 +377,7 @@ export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, ca
     ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: libelleDe('weaponGroups', ref.groupe.id, cat) }) : t('ref.armeAuChoix'))
     : estMention(ref)
       ? ref.label
-      : !('type' in ref)
-        ? refLabel('trappings', ref, undefined, cat)
-        : libelleDeLaPossession(ref, cat);
+      : refLabel(categorieDeLaDotation(ref), ref, undefined, cat);
   const quantite: CountSpec | undefined = 'count' in ref ? ref.count : undefined;
   const count = quantite ? ('fixed' in quantite ? ` (${quantite.fixed})` : ` (${formatDice(quantite.roll)})`) : '';
   if ('qualityChoice' in ref && ref.qualityChoice) return t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base: base + count });

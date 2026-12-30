@@ -23,6 +23,10 @@ import {
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
+import { MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
@@ -203,8 +207,8 @@ describe('couchages d’auberge d’un établissement (#4277)', () => {
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 23 l.56' };
   /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 23 l.56 */
   const ASILE: CouchageDAuberge[] = [
-    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
-    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
+    { id: 'commune', price: { brass: 5 }, risque: { disease: { id: idDeMaladie('verole-de-test') }, pct: 5 }, source: ACE },
+    { id: 'repas', price: { brass: 3 }, risque: { disease: { id: idDeMaladie('courante-de-test') }, pct: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
   const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };

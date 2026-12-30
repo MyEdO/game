@@ -60,7 +60,7 @@ function catalogueDesMarques() {
     }] as never,
     'domains.json': [...(base['domains.json'] ?? []), { id: DOMAINE, type: 'domains', label: 'Domaine de la fixture', couleur: TEINTE_DU_DOMAINE, rendu: null }] as never,
     'spells.json': [...(base['spells.json'] ?? []).filter((sort) => sort.id !== SORT), {
-      id: SORT, type: 'spells', label: 'Sort de la fixture', ecole: 'Magie des Arcanes', subType: null, commun: true, cn: 2,
+      id: SORT, type: 'spells', label: 'Sort de la fixture', commun: true, cn: 2,
       range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', effects: { kind: 'sequence', etapes: [] },
       source: SOURCE, famille: 'arcane', domain: { id: DOMAINE },
     }] as never,

@@ -160,7 +160,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
       // La Difficulté posée à la construction de l'étape voyage jusqu'à la ligne.
       expect(e.d!.difficulty).toBe('intermediaire');
       // Le RÔLE tenu est la provenance (libellé d'entrée), et la rubrique groupe les contributeurs.
-      expect(roleLabels.has((e.label ?? '').replace(' ★', ''))).toBe(true);
+      expect(roleLabels.has(e.label)).toBe(true);
       expect(e.group).toBeTruthy();
     }
     expect(new Set(crewLines.map((e) => e.group)).size).toBe(1); // un seul Test → une seule rubrique

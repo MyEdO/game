@@ -17,7 +17,8 @@
  *   portée, celle de son ensemble comme celle d'une armure, la variante qu'en porte la carrière (#6434, `varierSesPieces`) ;
  *   une seule tenue au plus est `parDefaut`, celle du pion d'un humanoïde sans tenue (#6455) ; son `masque` nomme les pièces
  *   que ne porte pas qui a cette tenue, quoi qui les apporte, sa tenue ou un objet (#6455).
- * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
+ * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef, et la partie du corps où
+ *   s'y dessine une arme rangée (`armeRangee`, #6063).
  * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
  *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
  *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456). Son pion (#6455) : ses `dessins`, un par partie
@@ -109,7 +110,7 @@ const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
   tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
-  emplacement: ['couvreChef'],
+  emplacement: ['couvreChef', 'armeRangee'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'carquois', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
   ensemble: ['habille', 'pieces'],
@@ -201,6 +202,7 @@ const doc = document(
     categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
     couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
+    armeRangee: enumNomme({ dos: 'Au dos', gauche: 'À la ceinture, à gauche', droite: 'À la ceinture, à droite' }).optional(),
     piece: ref('gardeRobe', undefined, 'piece').optional(),
     localisations: z.array(hitLocationSchema).min(1).optional(),
     carrieres: refs('career', { min: 1 }).optional(),
@@ -252,6 +254,7 @@ const doc = document(
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
     emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
     couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
+    armeRangee: { label: 'Arme rangée', hint: 'Où se dessine sur un pion l’arme rangée à cet emplacement ; absent, elle ne se voit pas' },
     piece: { label: 'Pièce', hint: 'La pièce dont la variante est une autre apparence' },
     localisations: { label: 'Localisations', hint: 'Localisations que couvre une pièce d’armure, revêtue par l’armure portée qui les couvre' },
     carrieres: { label: 'Carrières', hint: 'Carrières dont c’est la tenue' },

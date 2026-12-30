@@ -854,7 +854,7 @@ interface PinteDuLanceur { camp: CampDeTaverne; who: string }
 /** Lit les données du lanceur posées par `torchonRate`. */
 function lirePinte(meta: CascadeStepMeta | undefined): PinteDuLanceur {
   const camp = meta?.camp;
-  if ((camp !== 'joueur' && camp !== 'adversaire') || typeof meta?.who !== 'string')
+  if (camp === undefined || meta?.who === undefined)
     throw new Error('[taverneBoisson] étape sans lanceur alors que `torchonRate` le pose (#1906)');
   return { camp, who: meta.who };
 }
@@ -1432,7 +1432,7 @@ function potTotalOf(step: BuiltCascadeStep | CascadeStep): number | null {
   const pose = step.table?.result?.roll;
   if (pose != null) return pose;
   const rapporte = step.meta?.potRoll;
-  return typeof rapporte === 'number' ? rapporte : null;
+  return rapporte ?? null;
 }
 
 /** Le tour tel que le voit un effet de pot (famille 5) : total, cible, mise, pot — le paramètre
@@ -2703,14 +2703,14 @@ export const TABLES = {
       if (!seq || !p || !game?.pot) return {};
       const total = potTotalOf(step);
       if (total == null) return {};
-      const joueur = p.seats?.[Number(step.meta?.seat ?? p.seat ?? 0)];
+      const joueur = p.seats?.[step.meta?.seat ?? p.seat ?? 0];
       const cible = Number(step.meta?.cible ?? p.target ?? 0);
       const { row, outcome } = resolveSequencePotTurn(seq.parametres, potTurnOf(p, total, cible));
       const du = outcome.owes ?? p.stakeBrass;
       if (outcome.choose && joueur) offrirLePli(get, set, seq.manche, p.net ?? {}, joueur, du);
       // Le lancer dit ce qu'il produit, pas seulement la plage où il tombe ; il tait la rafle et la reprise, que dit la
       // clôture (`potJoueTour`). NADJ 55 l.7
-      const lanceur = garanti(joueur, Number(step.meta?.seat ?? p.seat ?? 0), 'siège du pot');
+      const lanceur = garanti(joueur, step.meta?.seat ?? p.seat ?? 0, 'siège du pot');
       const { wins, takes, ...issue } = outcome;
       const compte = { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: { id: lanceur.id, nom: lanceur.label }, total } as const;
       return { applique: [entreeDeCompte(wins || takes ? compte : { ...compte, issue, plage: dataLabel(garanti(row, total, 'plage du pot').label) })] };

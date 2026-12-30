@@ -44,7 +44,7 @@ export function ouvrirParMoyen(get: Get, set: Set, cle: string, moyen: MoyenDOuv
   if (moyen === 'graveur') return poser(set, defaireLesVerrous(scene, tenu.p, rangsDuGraveur(scene, tenu.p, porteurs)));
   if (moyen === 'force') {
     const { BE, B } = solidite(scene, tenu, cat);
-    return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), doorBE: BE, doorB: B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
+    return get().enfoncerLaPorte({ label: t('contenant' in tenu ? 'verrou.leContenant' : 'verrou.laPorte'), BE, B, heroIds: porteurs.filter((h) => !h.dead).map((h) => h.id), verrou: cle });
   }
   const { rang, test } = garanti(aCrocheter(scene, tenu.p, cat), cle, 'serrure crochetée');
   const { ou, label, drCible, skill, difficulty } = test;
@@ -69,7 +69,7 @@ export const TABLES = {
     crochetage: (get, set, p, done) => {
       const { scene, catalogue } = get();
       const { cle, moyen } = p.outcome?.meta ?? {};
-      const tenu = scene && fermetureDe(scene, String(cle), catalogue);
+      const tenu = scene && fermetureDe(scene, garanti(cle, p.outcome?.kind, 'fermeture à crocheter'), catalogue);
       const serrure = tenu && aCrocheter(scene, tenu.p, catalogue);
       if (!serrure) return;
       if (done) poser(set, defaireLesVerrous(scene, tenu.p, [serrure.rang]));

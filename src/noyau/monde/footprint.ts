@@ -54,8 +54,11 @@ export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt
   return c.footprint !== undefined ? (c.footprint * mpt) / 2 : garanti(cat['sizes.json']?.radiusM?.[effectiveSize(c.size)], 'sizes.json', 'rayon du corps');
 }
 
+/** Ce dont se mesure une entité posée : sa place, et ce qui dit son corps, absent d'un simple objet au sol. */
+export type EntiteMesuree = Pick<SceneEntity, 'pos'> & Partial<SceneEntity>;
+
 /** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */
-export const rayonDeLEntite = (ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
+export const rayonDeLEntite = (ent: EntiteMesuree, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
   rayonDuCorps({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, mpt, cat);
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */
@@ -124,14 +127,24 @@ function empreinteDeLaFiche(ent: Pick<SceneEntity, 'vehicule' | 'engin'>, cat: C
 }
 
 /** Le côté de l'empreinte d'un corps de scène (`footprintN`), celui de son combattant. */
-export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+export const coteDeLEmpreinte = (ent: EntiteMesuree, cat: Catalogue = catalogueDuProcessus()): number =>
   footprintN({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
 
 /** Les cases d'une entité de scène : l'empreinte dérivée au cap pour un DÉCOR (`propFootTiles`, la
  *  couture unique de la marchabilité et de la ligne de vue), sinon le carré de `coteDeLEmpreinte`. */
-export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+export function entiteFootTiles(ent: EntiteMesuree, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat);
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
+}
+
+/** L'écart au sol du corps `de` à l'entité `ent`, dans l'unité du plan : le plus petit des cases de l'un à celles de l'autre ;
+ *  au déplacement libre, le corps et un personnage se mesurent à leur disque. LDB 15 l.12 */
+export function ecartALEntite(scene: Scene | null, de: Corps, ent: EntiteMesuree, cat: Catalogue = catalogueDuProcessus()): number {
+  const echelle = echelleDe(scene), libre = scene?.deplacement === 'libre', disque = libre && ent.kind !== 'prop';
+  const cases = disque ? [ent.pos] : entiteFootTiles(ent, sceneMetresPerTile(scene), cat);
+  const corps = libre ? [de.pos] : footprintTiles(de.pos, footprintN(de, cat));
+  const debord = debordDuCorps(scene, de, cat) + (disque ? debordDuCorps(scene, { size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat) : 0);
+  return Math.max(0, Math.min(...cases.flatMap((c) => corps.map((d) => distanceEntre(echelle, d, c)))) - debord);
 }
 
 /** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une

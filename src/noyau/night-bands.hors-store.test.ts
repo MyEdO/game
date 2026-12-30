@@ -31,7 +31,7 @@ import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './effets/effets';
 import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -44,6 +44,9 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -271,18 +274,18 @@ describe('une bande par MALADIE', () => {
   it('deux MALADIES distinctes → DEUX fenêtres ; deux héros exposés à la MÊME → UNE fenêtre à deux rangées', () => {
     // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.200, « Toux et éternuements ») — une
     // `ContagionSpec` ne porte AUCUN id de source : la bande « par source » est inconstructible.
-    const deux = nightBands([contagion('c1', 'h1', 'verole-urticante'), contagion('c2', 'h1', 'courante-galopante')]);
+    const deux = nightBands([contagion('c1', 'h1', 'verole-de-test'), contagion('c2', 'h1', 'courante-de-test')]);
     expect(deux).toHaveLength(2);
-    expect(deux.map((band) => band.meta?.diseaseName)).toEqual(['verole-urticante', 'courante-galopante']);
+    expect(deux.map((band) => band.meta?.diseaseName)).toEqual(['verole-de-test', 'courante-de-test']);
 
-    const une = nightBands([contagion('c1', 'h1', 'verole-urticante'), contagion('c2', 'h2', 'verole-urticante')]);
+    const une = nightBands([contagion('c1', 'h1', 'verole-de-test'), contagion('c2', 'h2', 'verole-de-test')]);
     expect(une).toHaveLength(1);
     expect(une[0].participants!.map((r) => r.id)).toEqual(['h1', 'h2']);
     expect(une[0].menace, 'le tag Menace de la Résistance (LDB 10) survit à la bande').toBe('maladie');
   });
 
   it('CHEMIN RÉEL : un compagnon contagieux ouvre UNE fenêtre de Contagion, une rangée par héros sain', () => {
-    const sick = contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!;
+    const sick = contractDisease('verole-de-test', { incubation: 'instant', duration: enJours(5) })!;
     set({ party: [h('m1', { diseases: [sick] }), h('s1'), h('s2')], scene: emptyScene('scene-test', 6, 6) } as never);
     get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     for (const id of ['m1', 's1', 's2']) get().fenetreChoisir('repos', 'pitance', 'rien', id);
@@ -390,7 +393,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
     // `maladieDeFinDeCombat` n'est PAS un `NightTestKind` → `nightBands` la laisse passer INTACTE.
     const etrangere = nuit({
       id: 'maladieDeFinDeCombat-manuel-x', kind: 'maladieDeFinDeCombat', hero: 'manuel', label: 'Résistance',
-      base: 40, target: 40, meta: { disease: 'courante-galopante' },
+      base: 40, target: 40, meta: { disease: 'courante-de-test' },
     });
     expect(nightBands([etrangere])[0]).toBe(etrangere); // garde du prémisse : elle traverse la fabrique telle quelle
     set({

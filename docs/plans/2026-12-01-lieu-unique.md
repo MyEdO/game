@@ -328,8 +328,8 @@ montrant les zones contrôlées par des nobles. Même si on a pas de règle pré
 
 - Un découpage imbriqué : Provinces Électrices, provinces rattachées, Domaines « divisés en de nombreux fiefs plus
   petits » (EDOC 05 l.23, l.38, l.67), le fief « gouverné par une Maison noble » (EDOC 05 l.73) ; « Le duché
-  comporte sept fiefs, eux-mêmes divisés en nombreux petits Domaines » (Ubersreik 06 l.9), chaque fief avec sa
-  maison (Ubersreik 06 l.11-87), sa population et sa garnison (l.125) **[R17]** ; les Domaines du Reikland (LDB 54 l.5).
+  comporte sept fiefs, eux-mêmes divisés en nombreux petits Domaines » (BIU 21 l.5), chaque fief avec sa
+  maison (BIU 21 l.9-82), sa population et sa garnison (l.126-137) **[R17]** ; les Domaines du Reikland (LDB 54 l.5).
 - La météo : la table d'EDOC 08 vaut pour le Reikland ; « plus au nord du Reikland, ajoutez entre +10 et +30 au
   résultat », plus au sud on retire autant (EDOC 08 l.62-66) ; en mer, une mer plus chaude retire 2 (MDG 13 l.166) **[R17]**.
 - Les milieux : l'« Emplacement des ingrédients » d'une potion (VDM 12 l.147, six milieux), la récolte en une
@@ -400,7 +400,7 @@ merChaude?: true; terreTenue?: true; etendue?: 'localite' | 'province' | 'grande
   `kislev`), migrées dans le lot. 14 scènes y sont rattachées sans être la scène d'un lieu (`arene-zone1` à
   `arene-zone13`, `ls-epilogue-salzenmund`) : elles se lisent par la position du groupe, et la migration de l'arène
   pose un lieu au départ (aujourd'hui `lieu = null` sur `arene-zone1`, `src/noyau/entreeEnScene.ts:106`) **[R7]**.
-- **Ce qu'elle ne porte pas** : population et garnison des fiefs (Ubersreik 06 l.125) n'ont aucun lecteur ; elles
+- **Ce qu'elle ne porte pas** : population et garnison des fiefs (BIU 21 l.126-137) n'ont aucun lecteur ; elles
   restent dans la prose jusqu'à un cas qui les lise.
 
 ## 4. Ce que chaque cas devient

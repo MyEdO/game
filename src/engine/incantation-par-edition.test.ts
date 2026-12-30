@@ -32,7 +32,7 @@ const LIVRE = {
     windModifiers: [{ tests: ['incantation', 'focalisation'], dr: -1, source: SOURCE, desc: 'Vent de fixture.' }],
     variants: [{ when: { coeur: '5e' }, windModifiers: [] }] }],
   'spells.json': [{
-    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 4, commun: true,
+    id: 'sort-du-temoin', type: 'spells', label: 'Sort du témoin', famille: 'arcane', cn: 4, commun: true,
     range: { kind: 'distance', value: 6, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE,
   }],
 } satisfies LivreDeTest;

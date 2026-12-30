@@ -1,6 +1,6 @@
 /**
  * Migration #7554 — huit adresses de prose suivent leur passage rétabli d'après la page du livre : une citation, une
- * description ou une règle qui ouvre son propre bloc (LDB 08 l.490, LDB 11 l.206, VDM 04 l.375, VDM 09 l.416), un mot tel
+ * description ou une règle qui ouvre son propre bloc (LDB 08 l.506, LDB 11 l.206, VDM 04 l.375, VDM 09 l.416), un mot tel
  * qu'imprimé (MDG 16 l.411). Seuls les rangs `b0` et `b1` et l'empreinte `sum` du dernier passage sont réécrits.
  *
  * ENTRÉES :

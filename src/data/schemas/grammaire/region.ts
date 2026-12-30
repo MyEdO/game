@@ -67,7 +67,7 @@ export function villesParentesDe<R extends { id: string; parent?: { id: string }
 }
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 011 l.13,
- *  EDOC 012 l.7, EDOC 013 l.5, EDOC 014 l.5 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
+ *  EDOC 012 l.7, EDOC 013 l.5, EDOC 014 l.5 ; BIU 21 l.5 ; MyEdO/game#5490 */
 export const regionSchema = nommerChamps(z.strictObject({
   id: idDeRegionSchema,
   label: z.string().min(1),

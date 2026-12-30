@@ -11,7 +11,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
 import { sourceDeLaGraine } from './rollSeam';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { cleDeDe } from '../engine/faitsDOp';
 import { constaterDeces } from '../engine/fortune';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -39,6 +39,9 @@ import { sleepParty } from './restFlow';
 import { beginShipwreck } from './shipwreck';
 import { siegeDe } from './sieges';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -207,13 +210,13 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   it.each([['la bête', 'pos-a'], ['le maître', 'maitre']] as const)('%s meurt de maladie : le Test de Calme reste dû à l’autre, sans Trauma', (_cas, qui) => {
     const maitre = heros('Maître', 1);
     maitre.fate = 0;
-    const maladie = contractDisease('infection-du-sang', { incubation: 'instant', duration: enJours(30) }, cat())!;
+    const maladie = contractDisease('septicemie-de-test', { incubation: 'instant', duration: enJours(30) }, cat())!;
     const parLaBete = qui === 'pos-a';
     if (!parLaBete) maitre.diseases = [maladie];
     poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));
     const mort = () => (parLaBete ? possession()!.corps : porteur(maitre.id));
     for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => { sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }); draineEtapes(banc.getState, 40, undefined, PREMIER); });
-    expect(mort()).toMatchObject({ dead: true, deces: { genre: 'maladie', maladieId: 'infection-du-sang' } });
+    expect(mort()).toMatchObject({ dead: true, deces: { genre: 'maladie', maladieId: 'septicemie-de-test' } });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     const eprouve = parLaBete ? maitre.id : 'pos-a';
     expect(duLien(eprouve)).toEqual(['epreuve']);

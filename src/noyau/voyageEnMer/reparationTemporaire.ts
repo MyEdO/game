@@ -8,6 +8,7 @@ import { reparationMaritime } from '../../engine/seaNavigation';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import type { Combatant, Difficulty } from '../../engine/types';
+import { garanti } from '../../lib/garanti';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
@@ -77,7 +78,7 @@ export function appliquerLaReparationTemporaire(step: CascadeStep, failDamage: T
   if (!step.result || step.result.success) return;
   const degats = dieStep({
     id: `${step.id}-degats`, kind: 'reparation-temporaire-degats', worldOwner: true, icon: 'voyage/reparer',
-    label: t('sv.reparationTemporaireDegats'), spec: failDamage.dice, meta: { hullId: String(step.meta?.hullId) },
+    label: t('sv.reparationTemporaireDegats'), spec: failDamage.dice, meta: { hullId: garanti(step.meta?.hullId, step.id, 'coque de l’étape') },
   });
   return degats && { insert: [degats] };
 }

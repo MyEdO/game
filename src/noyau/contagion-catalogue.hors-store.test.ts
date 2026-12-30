@@ -4,7 +4,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -13,8 +13,11 @@ import { applierDe, rollBatchParticipant } from './cascade';
 import { etapesDeContagion } from './contagion';
 import { calculerLePasDExposition } from './expositionAMaladie';
 import { dayIndex } from '../engine/clock';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 
-const maladie = 'verole-urticante';
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
+
+const maladie = 'verole-de-test';
 const symptome = 'demangeaisons';
 const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unite: 'hours' } as const);
 

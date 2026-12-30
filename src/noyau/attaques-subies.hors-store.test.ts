@@ -69,6 +69,11 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -487,7 +492,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('Crampes abdominales, Défense ratée à DR −5 : Sonné, le Test de Force Mentale est la seule fenêtre, sa clôture ouvre la Défense suivante, la série se ferme : MSRC 56 l.9-15 ; #4011', () => {
     const { banc, H } = horsBataille(testScene());
-    banc.setState({ party: [{ ...H, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }] }] });
+    banc.setState({ party: [{ ...H, diseases: [{ id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }] }] });
     applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
     imposerLesD100(20, 23, 99, 96);
     banc.getState().jetImposerLeResultat('cascadeTirage', 2, banc.getState().pendingCascade!.participants[0].id);
@@ -914,9 +919,9 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 });
 
 describe('série d’attaques subies sur un membre de l’équipage tiré au hasard (#4458)', () => {
-  const ratsGeants = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
+  const ratsGeants = jugerSousCatalogue(catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({
     op: 'attaquesSubies', count: { dice: { n: 1, sides: 10 } },
-    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-du-rongeur' }] } },
+    assaillant: { statblock: { ...rats, traits: [...rats.traits, { id: 'maladie', arg: 'fievre-de-test' }] } },
   }));
   /** Une coque sans voile : la Navigation d'un marin y reste au choix de son profil. */
   const SANS_VOILE = 'barque-fluviale';
@@ -1100,7 +1105,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 79 l.65 ; LDB 20 l.25)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1, ratsGeants);
-    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
+    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-de-test', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
     const bande = bandeDeLEquipage(banc);
     expect(bande?.meta).toEqual(membre().diseaseExposure![0]);
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);

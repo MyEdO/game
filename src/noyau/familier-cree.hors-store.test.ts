@@ -11,7 +11,7 @@ import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { applyContraction } from '../engine/disease';
 import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
-import { auxDes } from '../engine/maladie.testkit';
+import { auxDes, MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
@@ -20,7 +20,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { applyRecoveryDay } from '../engine/rest';
 import type { Combatant, Weapon } from '../engine/types';
-import { composerLeJeu } from '../hote/catalogue';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDuPatient } from './acteDeSoin';
 import { humanizeSansObjet } from './codex/mots/sansObjet';
@@ -30,11 +30,11 @@ import { spellActionValue } from './monde/aiSpellValue';
 import { projeterLaBete } from './monde/spawn';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
-const CAT = composerLeJeu({ regles: {}, coeur: '4e' });
-const CAT_5E = composerLeJeu({ regles: {}, coeur: '5e' });
+const CAT = catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }, { regles: {}, coeur: '4e' });
+const CAT_5E = catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }, { regles: {}, coeur: '5e' });
 const FICHES = ['familier-de-combat', 'familier-de-sorts', 'familier-de-pouvoir'];
 const ETATS = ['empoisonne', 'extenue', 'hemorragique'] as const;
-const MALADIE = 'infection-mineure';
+const MALADIE = idDeMaladie('infection-de-test');
 
 const bete = (id: string, cat = CAT, uid = `pos-${id}`): Combatant =>
   projeterLaBete({ uid, nature: 'bete', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } }, undefined, cat);

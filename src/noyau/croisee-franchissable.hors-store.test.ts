@@ -178,7 +178,7 @@ describe('enjamber la croisée de plain-pied — exploration', () => {
     expect(refusPose()).toEqual({ motif: 'personneNePeutAgir' });
   });
 
-  it('dialogue ouvert → rien ne bouge (garde de `stepPartyDir`)', () => {
+  it('dialogue ouvert → rien ne bouge (`marcheOuverte`)', () => {
     explorer(plainPied(), { ...dedans, z: 0 });
     banc.setState({ dialogue: {} as never });
     banc.getState().franchirLArete(dehors, 'enjamber');

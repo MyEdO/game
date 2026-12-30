@@ -87,7 +87,7 @@ import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesA
 import type { GroupeDuLancement, OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { ObjetVise } from '../../engine/items/usure';
 import { caseDuRegard } from '../visionState';
-import { aPorteeDe } from '../monde/exploreNav';
+import { aPorteeDe, corpsDuGeste } from '../monde/exploreNav';
 import { valeurAuDR, valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
 import { evalCondition, cibleLue, spellOps, opsDuSortAuNavire, EMPTY_FLOW, spellEffectOps } from '../../engine/flowCore';
@@ -517,7 +517,7 @@ function refusDuSortActif(s: JeuAvecCatalogue, caster: Combatant, spell: SpellDa
 
 /** Les objets posés à portée de main de `c` (`aPorteeDe`). DPG 34 l.441 */
 const posesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): ObjetPose[] =>
-  (c.pos ? objetsPoses(s.scene, s.objetsAuSol, catalogueDu(s)).filter(({ pos }) => aPorteeDe(s.scene, { ...c.pos!, altitude: c.altitude }, { pos, z: pos.z }, catalogueDu(s))) : []);
+  (c.pos ? objetsPoses(s.scene, s.objetsAuSol, catalogueDu(s)).filter(({ pos }) => aPorteeDe(s.scene, corpsDuGeste(c, c.pos!), { pos, z: pos.z }, catalogueDu(s))) : []);
 
 /** Les runes que `c` sait frapper sur les objets posés à portée de main (`runesAFrapper`). DPG 34 l.441-443 */
 export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<CatalogueDeLaPartie>, c: Combatant): (ParcheminPorte & Pick<ObjetPose, 'pos'>)[] =>
@@ -832,8 +832,8 @@ export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cibl
   const depuis = caseDuRegard(s, caster);
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;
   const portee = porteeAvecSesOptions(caster, spell, echelleDe(scene), cat);
-  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, depuis, e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
-  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, depuis, e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
+  const auSol = scene.entities.filter((e) => objetsAuSol[e.id] && (portee === null ? aPorteeDe(scene, corpsDuGeste(caster, depuis), e, cat) : distanceEntre(echelleDe(scene), depuis, e.pos) <= portee));
+  const decors = !spell.cibleObjet.decor ? [] : scene.entities.filter((e) => e.kind === 'prop' && !objetsAuSol[e.id] && aPorteeDe(scene, corpsDuGeste(caster, depuis), e, cat, portee === null ? 0 : portee * sceneMetresPerTile(scene)));
   return [...surLaCible, ...auSol.flatMap((e) => objetsDuSort(caster, porteurDuLot(caster, objetsAuSol[e.id]), spell, drs, cat).map((o): ObjetVise => ({ ...o, lieu: 'auSol' }))),
     ...decors.map((e): ObjetVise => ({ uid: e.id, label: libelleDuDecor(e, cat), lieu: 'decor' }))];
 }
@@ -1582,7 +1582,7 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
   const lanceur = etape?.kind === FOCALISATION_KIND ? actorIn(get(), etape.actorId ?? '') : undefined;
   if (!pc || !etape || !lanceur) return;
   const { canal: _canal, ...meta } = etape.meta ?? {};
-  const choix = canauxOuverts(lanceur, { id: String(meta.sort) }).includes(domaine) ? { canal: domaine } : { domaine };
+  const choix = canauxOuverts(lanceur, { id: garanti(meta.sort, etape.id, 'Sort focalisé') }).includes(domaine) ? { canal: domaine } : { domaine };
   const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id });
   if (refaite) poserLaCourante(get, set, refaite);
 }

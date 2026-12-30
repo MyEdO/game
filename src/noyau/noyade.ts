@@ -82,7 +82,7 @@ export const TABLES = {
   appliers: {
     lutteContreLaNoyade: (get, set, step) => {
       const { result } = step;
-      const etat = String(step.meta?.etat);
+      const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
       const noye = porteurParId(get(), garanti(step.meta?.choiceTargetId, step.id, 'noyé'));
       if (!estJete(result) || !noye) return;
       const applique = issueDeLaRecuperation(get, set, noye, { ...step, result });

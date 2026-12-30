@@ -255,7 +255,7 @@ export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta 
 
 /** Les voyageurs que nomme le `meta` d'une étape (`metaDesVoyageurs`). */
 export const voyageursDuMeta = (meta: CascadeStepMeta | undefined): VoyageursDuTrajet =>
-  (typeof meta?.compagnie === 'string' ? { compagnie: meta.compagnie } : 'groupe');
+  (meta?.compagnie !== undefined ? { compagnie: meta.compagnie } : 'groupe');
 
 /** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
  *  (k+1)·km/N. EDOC 048 l.9 */

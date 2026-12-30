@@ -34,7 +34,7 @@ import { objetDuNarratif } from '../../monde/resolveursDuNarratif';
 import { choisirLaMunition } from '../../../engine/items/munitions';
 import { ramasserDuSol, ramasserHorsCombat } from '../../objetsAuSol';
 import { entityPickables, remettreLeDon } from '../../effets/butin';
-import { aPorteeDe } from '../../monde/exploreNav';
+import { aPorteeDe, corpsDuGeste } from '../../monde/exploreNav';
 import { allongeDeLaPrise, tenirEnMainLibre } from '../../../engine/items/reception';
 import { dataLabel } from '../../../data/schemas/dataLabel';
 import { actionsAuthorees, cleFeuilleRamassee } from '../../monde/usable';
@@ -204,7 +204,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(s.scene, ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
-      if (!active.pos || !aPorteeDe(get().scene, { ...active.pos, altitude: active.altitude }, ent, get().catalogue, allongeDeLaPrise(active, s.objetsAuSol[entityId]?.[0].enc ?? 0, get().catalogue))) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
+      if (!active.pos || !aPorteeDe(get().scene, corpsDuGeste(active, active.pos), ent, get().catalogue, allongeDeLaPrise(active, s.objetsAuSol[entityId]?.[0].enc ?? 0, get().catalogue))) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDePortee', objet: dataLabel(pickable.label) });
       if (s.objetsAuSol[entityId]) {
         const faits = ramasserDuSol(get, set, entityId, active.id);
         set((s) => ecrireActeur(s, active.id, (c) => { const clone = structuredClone(c); tenirEnMainLibre(clone, key, get().catalogue); return clone; }));

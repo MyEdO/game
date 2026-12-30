@@ -30,7 +30,12 @@ import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
 import { humanizeOp } from '../humanize';
 import { mentionDeLObjetVise } from '../mots/noms';
-import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as testSkillLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
+import {
+  libelleDAuteur,
+  natureDuSort,
+  refLabel as refLabelAuCatalogue,
+  testSkillLabel as testSkillLabelAuCatalogue,
+} from '../../../data/schemas/catalogue/libelles';
 import type { Formula } from '../../../engine/ops/formules';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
@@ -397,7 +402,7 @@ export const CATEGORIES_MAGIE = {
     build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => {
       const lancement = faitsDeLancement(s, cat);
       return depuisEnveloppe(s, {
-      sub: join(s.ecole, s.subType),
+      sub: join(...natureDuSort(s, cat)),
       meta: facts(
         lancement.ni,
         fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),

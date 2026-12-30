@@ -285,10 +285,10 @@ export const discreditClueSchema = nommerChamps(z.strictObject({ type: z.literal
 export const forceDoorSchema = nommerChamps(z.strictObject({
   type: z.literal('forceDoor'),
   label: z.string(),
-  doorBE: z.number(),
-  doorB: z.number(),
+  BE: z.number(),
+  B: z.number(),
   flag: z.string().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, BE: { label: "Bonus d’Endurance de la porte" }, B: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
 /** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
  *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les

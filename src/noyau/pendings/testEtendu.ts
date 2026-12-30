@@ -12,8 +12,8 @@ export type AidantDuTestEtendu = { id: string; difficulty: Difficulty } & LigneM
  *  EDO 80 l.11-17 */
 export interface PorteAEnfoncer {
   /** Son Bonus d'Endurance, et les Blessures qui lui restent. */
-  doorBE: number;
-  doorB: number;
+  BE: number;
+  B: number;
   /** Drapeau de scène posé quand elle cède. */
   flag?: string;
   /** Ce qui s'ouvre quand elle cède (`PorteurDeVerrous.cle`). */

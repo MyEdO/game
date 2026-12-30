@@ -39,7 +39,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { emptyScene } from './monde/scene';
 import { applierDe, runCascadeImmediate } from './cascade';
 import { stepInteraction } from './interactionDEtape';
-import { jetsEnVue } from './jetsEnVue';
+import { jetsEnVue, lectureDuTotal } from './jetsEnVue';
 import { spyApplier, jouerLaMaladresse } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings/cascade';
@@ -116,7 +116,7 @@ function poser(valeur: number): string {
   if (st!.de) banc.getState().jetImposerLeResultat('cascadeTirage', valeur, st!.id);
   if (st!.table) banc.getState().jetImposerLeResultat('cascadeTirage', valeur, st!.id);
   const [rangee] = jetsEnVue(banc.getState()).find((j) => j.flux === 'cascadeTirage')?.lignes ?? [];
-  if (rangee?.genre === 'de' && rangee.jet) desLus.push(rangee.jet.lecture);
+  if (rangee?.genre === 'de' && rangee.jet) desLus.push(lectureDuTotal(rangee, rangee.jet.total));
   banc.getState().jetValider('cascade');
   return st!.id;
 }

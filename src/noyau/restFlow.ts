@@ -80,7 +80,6 @@ import {
   partyHasTent,
   perilDExposition,
   dropHeaviestPossession,
-  type ExposureKind,
 } from '../engine/exposure';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -194,6 +193,8 @@ export interface NightEntry {
   actorId?: string;
   icon?: IconId;
   label: string;
+  /** Le rôle que nomme `label` est essentiel à son Test d'équipage. MDG 72 l.9-15 */
+  essentiel?: true;
   /** Le jet (base + mods = cible · d100 · DR). */
   d?: RollBreakdown;
   /** Issue / note du jet (« +7 PB », « jour 4/6 »), rédigée par l'hôte, entrées jointes par une espace. */
@@ -446,7 +447,7 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
  *  clé d'enjeu doit nommer pour que le renvoi descende à SA fiche (et non à l'intro du chapitre). */
 function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
-  return typeof meta?.symptom === 'string' ? meta.symptom : undefined;
+  return meta?.symptom;
 }
 
 /** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
@@ -471,7 +472,8 @@ export function buildExposureBand(
 /** L'applier commun des routes d'Exposition (`EXPOSURE_BAND_KINDS`). LDB 18 l.328-332 */
 const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   if (hero.dead) return;
-  const kind = band.meta?.kind as ExposureKind;
+  const volet = band.meta?.kind;
+  const kind = garanti(volet === 'froid' || volet === 'chaleur' ? volet : undefined, band.id, 'volet de l’Exposition');
   fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (row.result!.success) return { applique: [] };
   const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
@@ -488,8 +490,8 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     return { applique: [], insert: [drop] };
   }
   // L'horloge est déjà à l'aube. CRB 037 l.55-59 et #6164 c.7652158286.
-  const vagues = Number(band.meta?.waves ?? 1);
-  const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
+  const vagues = band.meta?.waves ?? 1;
+  const restantes = vagues - (band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, issue, ecoulees);
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
@@ -514,9 +516,9 @@ function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readon
  *  reste, sa Durée encore écoulée ou les minuits qu'elle attendait, s'insèrent à l'issue du précédent (MDG 75 l.19). */
 const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
-  const diseaseName = String(row.meta?.diseaseName ?? '');
+  const diseaseName = row.meta?.diseaseName ?? '';
   const suivant: DeferredUpkeepTest[] = [];
-  const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
+  const defer = differe(get, set, hero, garanti(band.meta?.day, band.id, 'jour de l’étape'), (test) => { suivant.push(test); }, cat);
   const issue = issueDeTest(row.result!, { requis: 0 }, cat);
   const ouvrir = tempsALEntretien(defer, cat);
   const incubation = incubationPendantLeVoyage(get);
@@ -574,8 +576,8 @@ export const etapesDeLaMarche = (get: Get, ids: readonly string[]): BuiltCascade
  *  à la reprise de la cascade. Une Infection résorbée n'appelle plus de jet. */
 const denouerLaPlaie: NightRowApplier = (get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
-  const jour = Number(row.meta?.day ?? band.meta?.day);
-  const fin = Number(row.meta?.dernierJour);
+  const jour = garanti(row.meta?.day ?? band.meta?.day, row.id, 'jour de la plaie');
+  const fin = garanti(row.meta?.dernierJour, row.id, 'dernier jour de l’infection');
   const echec = band.kind === 'infection-plaie' && !row.result!.success;
   const temps: DeferredUpkeepTest[] = [];
   const ouvrir = tempsALEntretien(differe(get, set, hero, jour, (test) => { temps.push(test); }, cat), cat);
@@ -1445,7 +1447,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
   if (ctx.auCoucher) {
     const camp = etapes.filter((e) => e.kind === 'campement');
     const campAuCoucher = {
-      abrites: camp[camp.length - 1].meta!.pourvus as string[],
+      abrites: garanti(camp[camp.length - 1].meta?.pourvus, camp[camp.length - 1].id, 'campeurs pourvus'),
       aResister: camp.flatMap((e) => (e.result?.success || e.actorId === undefined ? [] : [e.actorId])),
     };
     return openRestNight(get, set, { ...ctx.p, campAuCoucher }, ctx.nightsLeft, ctx.auCoucher);
@@ -1512,7 +1514,7 @@ export const TABLES = {
       const journee = garanti(row.meta?.journee, row.id, 'journée de la récupération');
       const jour = {
         journeesDeRepos: journeesDeRepos(hero, journee, catalogue),
-        ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
+        ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, garanti(row.meta?.day ?? band.meta?.day, row.id, 'jour de la récupération')) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);
       if (hero.wounds.current <= before) sortie.unshift(entreeDeFait(hero, { genre: 'blessures', cible: hero.id, camp: campOf(hero), valeur: 0 }));
@@ -1542,7 +1544,11 @@ export const TABLES = {
     campement: (get, set, step, hero) => {
       if (!step.result || !hero || attendSonDestin(get(), hero)) return;
       const { catalogue } = get();
-      const chaine = step.meta as unknown as ChaineDuCamp;
+      const meta = garanti(step.meta, step.id, 'chaîne du camp');
+      const chaine: ChaineDuCamp = {
+        ...meta, day: garanti(meta.day, step.id, 'aube du camp'), difficulte: garanti(meta.difficulte, step.id, 'Difficulté du camp'), milieux: garanti(meta.milieux, step.id, 'milieux du camp'),
+        campeurs: garanti(meta.campeurs, step.id, 'campeurs'), pourvus: garanti(meta.pourvus, step.id, 'campeurs pourvus'), testes: garanti(meta.testes, step.id, 'testeurs du camp'),
+      };
       const auCoucher = !!get().pendingCascade?.restNights?.auCoucher;
       const campeurs = campeursVivants(get, chaine.campeurs);
       const pourvus = [...chaine.pourvus];
@@ -1594,7 +1600,7 @@ export const TABLES = {
       if (row.result!.success) return {};
       const { catalogue } = get();
       const test = testDeLaBeteNegligee();
-      const betes = ((row.meta?.betes ?? []) as string[]).flatMap((id) => {
+      const betes = (row.meta?.betes ?? []).flatMap((id) => {
         const b = porteurParId(get(), id);
         return b && !b.dead ? [b] : [];
       });
@@ -1614,7 +1620,7 @@ export const TABLES = {
     // LDB 09 l.483 ; #253 ; #6849
     dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => ({
-      applique: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), get().catalogue, row.meta?.crb === true ? true : undefined),
+      applique: applyFractureEnd(hero, row.result!.success, row.meta?.severity ?? 'mineur', row.meta?.location ?? '', get().catalogue, row.meta?.crb),
     })),
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
@@ -1631,9 +1637,9 @@ export const TABLES = {
     }),
     // LDB 20 l.170 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
-      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
+      const source = { kind: 'maladie' as const, id: row.meta?.diseaseName ?? '' };
       const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
-      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, Number(row.meta?.be ?? 0), get().catalogue);
+      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, row.meta?.be ?? 0, get().catalogue);
       return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation, issue })] : applique };
     }),
     // MSRC 55 l.74 ; LDB 20 l.170 ; CRB 039 l.179
@@ -1641,7 +1647,7 @@ export const TABLES = {
       const rangee = step.table?.result?.id;
       if (!hero || !rangee) return;
       const lieu = localisationTiree(rangee);
-      const source = { kind: 'maladie' as const, id: String(step.meta?.diseaseName) };
+      const source = { kind: 'maladie' as const, id: garanti(step.meta?.diseaseName, step.id, 'maladie') };
       const ops = localiserLaMaladie(hero, source.id, lieu, get().catalogue);
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
@@ -1655,13 +1661,13 @@ export const TABLES = {
     'protection-du-soignant': bandeDeNuit((get, set, _band, row, hero) => {
       if (!row.result!.success) return {};
       const cat = get().catalogue;
-      const maladies = (row.meta?.maladies ?? []) as string[];
-      const jour = Number(row.meta?.jour);
+      const maladies = row.meta?.maladies ?? [];
+      const jour = garanti(row.meta?.jour, row.id, 'jour de l’étape');
       const { aLaReussite, parDR } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
       const exposes = new Set((get().pendingCascade?.participants ?? [])
-        .filter((st) => st.kind === 'contagion' && maladies.includes(String(st.meta?.diseaseName)))
+        .filter((st) => st.kind === 'contagion' && maladies.includes(garanti(st.meta?.diseaseName, st.id, 'maladie')))
         .flatMap((st) => (st.participants ?? []).filter((r) => r.meta?.jour === jour).map((r) => r.id)));
-      const presents = (row.meta?.presents ?? []) as string[];
+      const presents = row.meta?.presents ?? [];
       const autres = porteursDeMaladies(get, set)
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
@@ -1675,7 +1681,7 @@ export const TABLES = {
     // LDB 20 l.157 ; CRB 039 l.197
     'maladie-fin-de-symptome': bandeDeNuit((get, set, _band, row, hero) => {
       const { catalogue } = get();
-      const symptome = String(row.meta?.symptom);
+      const symptome = garanti(row.meta?.symptom, row.id, 'symptôme');
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};

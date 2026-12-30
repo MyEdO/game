@@ -48,7 +48,7 @@ const horsIncantation: GameOp = { op: 'testMod', amount: -AILLEURS, unite: 'dr',
 const catalogue = (coeur: Coeur): Catalogue => {
   const source = sourceDuCoeur(coeur);
   const sort = (id: string, champs: object) => ({
-    id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0, desc: '', source,
+    id, label: id, type: 'spells', famille: 'arcane', cn: 0, desc: '', source,
     range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, ...champs,
   });
   const talent = (id: string, passive: GameOp[]) => ({ id, label: id, type: 'talents', max: 1, desc: '', source, passive });
@@ -56,7 +56,7 @@ const catalogue = (coeur: Coeur): Catalogue => {
     'talents.json': [talent('malus-du-feu', [duFeu]), talent('malus-hors-incantation', [horsIncantation])],
     'spells.json': [
       sort(FEU, { domain: { id: 'feu' }, cn: NI }), sort(OMBRES, { domain: { id: 'ombres' } }), sort(COMMUN, { commun: true }),
-      sort(PRIERE, { famille: 'beni', ecole: 'Bénédiction' }),
+      sort(PRIERE, { famille: 'beni' }),
     ],
   } as never, { regles: {}, coeur });
 };

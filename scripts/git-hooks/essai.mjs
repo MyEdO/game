@@ -1,5 +1,5 @@
 // ESSAI À BLANC DES PORTES (#5573) : `npm run porte:essai -- [--message <fichier>] [--index]`.
-// Rend, porte par porte et au fil de l'eau, la liste COMPLÈTE des refus à venir du commit, du push et de
+// Rend, porte par porte et au fil de l'eau, tous les refus à venir des juges ci-dessous, au commit, au push et à
 // la publication du diff de l'arbre (indexé ET non indexé ; l'index seul sous `--index`) ; sort en 1 s'il en
 // existe un, en 0 sinon. Aucune règle n'est écrite ici : chaque porte est son JUGE, appelé.
 //   pre-commit      `jugerLIndex` (`pre-commit.mjs`) : intégrité, et les formes que la CI refuse ;
@@ -7,7 +7,8 @@
 //                   message synthétisé ferme (`corrige #N`) chaque solde `.claude/soldes/<N>.md` de l'image ;
 //                   un `--message` fourni n'est pas complété, ses soldes non fermés sont une NOTE ;
 //   pre-push        `jugerPush` (`pre-push.mjs`) sur un commit SANS REF (`commitSansRef`) ;
-//   publication     `refusDeLEtatLocal` (`scripts/ops/etapesDuTrain.mjs`, le préflight du train) et
+//   publication     `refusDeLEtatLocal` (`scripts/ops/etapesDuTrain.mjs`, l'état local du préflight du train ; ses
+//                   refus qui lisent origin, et le ticket de son commit de miroirs, restent au train) et
 //                   `verdictDePublication` (`livraison.mjs`) sur `origin/main..<ce commit>` ;
 //   couverture      `verdictDeLaTable` (`scripts/gates/toutes.mjs`) sur `ci.yml` ;
 //   écrivains       le banc `scripts/corpus/gates/ecrivainsAtteints.test.mjs`, joué tel quel (son registre
@@ -180,7 +181,7 @@ export async function essayer({
 
       await juger('publication', () => {
         refuser('publication', refusDeLEtatLocal({
-          entame: rebaseEntame(depot), detachee: branche === null, publication: false, branche: branche ?? 'HEAD',
+          racine, entame: rebaseEntame(depot), detachee: branche === null, publication: false, branche: branche ?? 'HEAD',
           lireFiltres: () => filtresDePushDe(racine),
         }))
         const { ok, texte: verdict } = verdictDePublication(depotDe(racine), { base: TRONC.suivi, tete: sha })

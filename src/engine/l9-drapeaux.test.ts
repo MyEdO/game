@@ -12,12 +12,15 @@ import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
-import { enJours } from './maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from './maladie.testkit';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
@@ -161,7 +164,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 'instant', duration: enJours(1) })!;
+    const dz = contractDisease('rage-de-test', { incubation: 'instant', duration: enJours(1) })!;
     const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });

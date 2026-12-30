@@ -1268,7 +1268,8 @@ Si tu as tiré l'une de ces Carrières, tu peux relancer 1d100, ou garder la pre
 | Garde | 01–15 : Bedeau ; 16–00 : Garde |
 | Mystique | 01–10 : Devin ; 11–00 : Mystique |
 
-**Portée :** les « tableaux des pages 30-31 » sont les colonnes Humain, Nain, Halfling, Haut Elfe et Elfe sylvain du [Tableau des Classes et Carrières aléatoires](#tableau-des-classes-et-carrières-aléatoires-verbatim) (portions Côtiers comprises, `MDG 39 l.9`). Les colonnes Middenheimer, Middenlander et Nordlander les reçoivent en valeur maison (`AA 10 l.7` ; « Globalement, les Middenlanders ont le même type d'occupation que les Reiklanders » `Middenheim 54 l.5` ; #3908) ; la table norse (`MDG 35 l.11-43`), distincte, non.
+**Portée :** les « tableaux des pages 30-31 » sont les colonnes Humain, Nain, Halfling, Haut Elfe et Elfe sylvain du [Tableau des Classes et Carrières aléatoires](#tableau-des-classes-et-carrières-aléatoires-verbatim) (portions Côtiers comprises, `MDG 39 l.9`). Les colonnes Middenheimer, Middenlander et Nordlander les reçoivent en valeur maison (`AA 10 l.7` ; #3908), pas la table norse, distincte (`MDG 35 l.11-43`).
+« Globalement, les Middenlanders ont le même type d'occupation que les Reiklanders » (`MCLB 54 l.5`).
 
 ---
 

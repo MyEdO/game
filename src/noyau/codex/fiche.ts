@@ -12,6 +12,7 @@ import {
   refLabel as refLabelAuCatalogue,
   testSkillLabel as testSkillLabelAuCatalogue,
   trappingRefLabel,
+  categorieDeLaDotation,
 } from '../../data/schemas/catalogue/libelles';
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
@@ -254,16 +255,7 @@ export const chips = (title: string, rows: CodexRow[]): CodexSection | null =>
  *  `pick`/`wildcard` restent un texte composite (pas de `t:'choice'` multi-catégorie ici). */
 const trappingRefRow = (ref: TrappingRef, cat: Catalogue): CodexRow => {
   const show = trappingRefLabel(ref, cat);
-  if ('type' in ref)
-    switch (ref.type) {
-      case 'creature':
-        return idRefRow('creatures', ref.id, undefined, show, cat);
-      case 'vehicle':
-        return { t: 'ref', category: 'vehicles', id: ref.id, label: libelleDe('vehicles', ref.id, cat), show };
-      case 'engin':
-        return idRefRow('siegeEngines', ref.id, undefined, show, cat);
-    }
-  if ('id' in ref) return idRefRow('trappings', ref.id, undefined, show, cat);
+  if ('id' in ref) return idRefRow(categorieDeLaDotation(ref), ref.id, undefined, show, cat);
   // PASTILLE NUE, jamais de la prose : une somme, une mention ou un `{text}` est un NOM (« Grand hôtel particulier avec
   // jardins » y ferait lier « Grand »), et `pick`/`wildcard` sont des libellés composites. Aucune
   // entité du Codex n'est désignée — donc pas de `t:'ref'` non plus, et aucun porteur : le libellé

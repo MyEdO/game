@@ -2,8 +2,8 @@
 /**
  * Génère `projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json` (`projectDoc()` : paquet de projet au
  * schema courant, forme décidée par `documentDeProjet`).
- * Modelé sur `projets/jeu-de-role/campagnes/arene/generate.mjs` — RÉUTILISE `scene()`/`hero()`/`NPC()`/`P()`/`flowOf()`/
- * `flagWhen()`/`testNode()`/`poste()` de `projets/jeu-de-role/campagnes/lib.mjs` (IMPORT, zéro modification de ce fichier).
+ * Modelé sur `projets/jeu-de-role/campagnes/arene/generate.mjs` — RÉUTILISE les fabriques de
+ * `projets/jeu-de-role/campagnes/lib.mjs`.
  *
  * `scene()` valide le corps des ennemis TERSE (`encounters[].enemies[]`) dans son catalogue (`corpsValide`) — un
  * `vehicule` de NAVIRE (`vehicles.json` : `cogue`/`langskip`/`loup-imperial`) passe (#218). Les entités-COQUE (Grimm/cogue/langskip) restent posées en `entities` BRUTES +
@@ -18,7 +18,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scene, hero, NPC, P, flowOf, flagWhen, testNode, poste, resetIds, projectDoc, remetLeDocument } from '../lib.mjs';
+import { scene, hero, NPC, P, flowOf, flagWhen, testNode, hull, poste, resetIds, seaRows, projectDoc, remetLeDocument } from '../lib.mjs';
 import { dailyWaterLitres, effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
@@ -44,26 +44,6 @@ function armedPoste(trappingId, side, coffre) {
 // #241 — fond de cale du Grimm au départ, pour 43 personnes et 4 jours.
 // MDG 76 l.9
 const GRIMM_WATER_LITRES = dailyWaterLitres('mediane') * 43 * 4;
-
-/** Entité-COQUE brute (navire = Combattant à PV, `vehicule` de `vehicles.json`) — chemin `entities` du
- *  MapSpec (jamais validé par `corpsValide`), cf. commentaire d'en-tête. `upgrades` = améliorations
- *  d'INSTANCE (`NavalTraitRef[]` : `{ id, value? }`, lues au spawn par `spawn.ts` puis par les Tests
- *  d'équipage de combat via `Combatant.upgrades`). */
-function hull(id, ref, x, y, facing, label, crewIds, postes, upgrades) {
-  return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, crewIds, postes, ...(upgrades ? { upgrades } : {}) };
-}
-/** Rangées ASCII d'une scène MER : `w`×`h` cases d'eau ('.') avec DEUX empreintes rectangulaires ('=')
- *  posées par coordonnées — construites par CODE (pas comptées à la main) pour éviter l'erreur de
- *  largeur de `parseAsciiRows` (chaque ligne DOIT faire exactement `w` caractères). */
-function seaRows(w, h, footprints) {
-  const rows = [];
-  for (let y = 0; y < h; y++) {
-    const chars = new Array(w).fill('.');
-    for (const f of footprints) if (y >= f.y && y < f.y + f.h) for (let x = f.x; x < f.x + f.w; x++) chars[x] = '=';
-    rows.push(chars.join(''));
-  }
-  return rows;
-}
 
 /** Compétences NAVALES d'un marin représentant (MDG 72 l.34) : le Timonier tient la Voile, l'Artilleur la
  *  Poudre noire — de quoi que le navire MANŒUVRE et FASSE FEU à la couche Mer (Tests d'équipage). */

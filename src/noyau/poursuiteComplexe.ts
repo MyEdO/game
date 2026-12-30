@@ -51,6 +51,7 @@ import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import type { CascadeStep } from './pendings/cascade';
+import type { CascadeStepMeta } from './pendings/etape';
 import type { Cloture, Suite } from './pendings/cloture';
 import {
   CONDUITE_D_ATTELAGE,
@@ -362,7 +363,7 @@ export function ouvrirLaPoursuiteComplexe(get: Get, set: Set, camps: CampsDePour
 // ── LES FENÊTRES D'UN ROUND ──────────────────────────────────────────────────────────────────────
 
 /** La carte que tient une étape : son id, unique dans la séquence, et l'icône des courses. */
-const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: Record<string, string | number | boolean | string[]> = {}) =>
+const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: CascadeStepMeta = {}) =>
   ({ id: idDansLaSequence(get, `${kind}-${id}`), kind, icon: 'voyage/a-pied' as const, meta: { coureur: id, ...meta } });
 
 /** L'enjeu d'un Test que la règle de la poursuite exige. */
@@ -707,10 +708,10 @@ const denouer: NonNullable<SequenceDef<CourseEnPoints>['denouer']> = (get, set, 
 // ── LES APPLIERS ─────────────────────────────────────────────────────────────────────────────────
 
 /** Les coureurs que l'étape nomme sous `cle`. */
-const idsDe = (step: CascadeStep, cle: 'siens' | 'faits'): string[] => garanti(step.meta?.[cle], step.id, cle) as string[];
+const idsDe = (step: CascadeStep, cle: 'siens' | 'faits'): string[] => garanti(step.meta?.[cle], step.id, cle);
 
 /** Le coureur que porte l'étape. */
-const idDuCoureur = (step: CascadeStep): string => String(garanti(step.meta?.coureur, step.id, 'coureur de l’étape'));
+const idDuCoureur = (step: CascadeStep): string => garanti(step.meta?.coureur, step.id, 'coureur de l’étape');
 
 /** L'Obstacle que porte l'étape, `undefined` quand un autre coureur vient de le défaire. */
 const poseDe = (p: CourseEnPoints, step: CascadeStep): ObstaclePose | undefined => p.obstacles.find((o) => o.uid === step.meta?.obstacle);
@@ -929,15 +930,15 @@ export const TABLES = {
     courseCalme: auTest((get, _set, step, r) => {
       if (r.success) return {};
       const cat = catalogueDu(get());
-      const o = obstacleDe(get(), String(step.meta?.rangee));
+      const o = obstacleDe(get(), garanti(step.meta?.rangee, step.id, 'rangée'));
       const { difficulty, ...sujet } = garanti(o.enlisement, o.id, 'enlisement').noyade.test;
       const pris = prisDe(get, step);
-      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', String(step.meta?.coureur), { rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
+      return { insert: inserer(monoStep({ ...carte(get, 'courseNoyade', garanti(step.meta?.coureur, step.id, 'coureur de l’étape'), { rangee: o.id }), id: `${step.id}-noyade`, label: t('step.course.noyade', { nom: nomDe(pris) }), ...testDe(get, pris), test: sujet, difficulty, stake: enjeu(cat) }, cat)) };
     }),
     /** AA 83 l.90 */
     courseNoyade: auTest((get, set, step, r) => {
       if (r.success) return {};
-      const o = obstacleDe(get(), String(step.meta?.rangee));
+      const o = obstacleDe(get(), garanti(step.meta?.rangee, step.id, 'rangée'));
       return { applique: infliger(get, set, prisDe(get, step), garanti(o.enlisement, o.id, 'enlisement').noyade.echec, dataLabel(o.label)) };
     }),
     /** EDOC 044 l.72-105 */
@@ -947,7 +948,7 @@ export const TABLES = {
       if (tiree) return subirLeProbleme(get, set, step, id, tiree.id, auPas(get(), laCourse(get), id));
     },
     /** EDOC 044 l.103 */
-    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : briserLeVehicule(get, set, id, String(step.meta?.subie), [], step.meta?.apresSuite ?? []))),
+    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : briserLeVehicule(get, set, id, garanti(step.meta?.subie, step.id, 'rangée subie'), [], step.meta?.apresSuite ?? []))),
     /** AA 83 l.54-56 */
     coursePerception: auTest((get, _set, step, r, id) => {
       const p = laCourse(get);
@@ -989,7 +990,7 @@ export const TABLES = {
     /** AA 83 l.95-96 */
     courseEpreuve: auTest((get, set, step, r) => {
       if (r.success) return {};
-      const o = obstacleDe(get(), String(step.meta?.rangee));
+      const o = obstacleDe(get(), garanti(step.meta?.rangee, step.id, 'rangée'));
       return { applique: infliger(get, set, garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'porteur de l’épreuve'), o.epreuve?.echec ?? [], dataLabel(o.label)) };
     }),
     /** AA 83 l.88 */
@@ -1058,7 +1059,7 @@ export const TABLES = {
       const s = get();
       const p = laCourse(get);
       const position = p.positions[id];
-      if (r.success) return void poser(get, set, String(step.meta?.rangee), position, Object.keys(p.positions).filter((x) => p.positions[x] >= position));
+      if (r.success) return void poser(get, set, garanti(step.meta?.rangee, step.id, 'rangée'), position, Object.keys(p.positions).filter((x) => p.positions[x] >= position));
       const { deployer } = regleLue(s);
       changer(get, set, () => ({ positions: { ...p.positions, [id]: position - deployer.recul } }));
       return { applique: impressionnant(r, catalogueDu(s)) ? infliger(get, set, coureur(get, id).h, deployer.pireEchec) : [] };
@@ -1071,7 +1072,7 @@ export const TABLES = {
       const { relancer, epuisement: { betes } } = regleLue(s);
       const { h, skill, allure } = coureur(get, id);
       const bete = step.meta?.beteLiee !== undefined;
-      const corps = garanti(porteurParId(s, String(step.meta?.beteLiee ?? h.id)), step.id, 'coureur éprouvé');
+      const corps = garanti(porteurParId(s, step.meta?.beteLiee ?? h.id), step.id, 'coureur éprouvé');
       const applique = infliger(get, set, corps, [
         { op: 'condition', id: { id: COND.extenue }, value: 1 }, ...(bete && impressionnant(r, cat) ? betes.pireEchec : []), ...(bete && stupefiant(r, cat) ? betes.stupefiant : []),
       ]);

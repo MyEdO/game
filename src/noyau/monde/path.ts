@@ -177,9 +177,8 @@ function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<str
 }
 
 /** Voisins 8-connexes MARCHABLES d'une case (toutes couches reliées à pied : surface `flat`/`ramp`,
- *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. SOURCE
- *  UNIQUE de connectivité réutilisée par le pas clavier d'exploration (`exploreStepDest`) : strictement
- *  la même que celle du BFS (`pathTo`), zéro ambiguïté de z. */
+ *  arête non murée) — wrapper PUBLIC de `neighborsOf`, valeur partagée. La
+ *  connectivité du BFS (`pathTo`). */
 export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus(), swim?: MoveEnv['swim']): readonly Pt[] {
   return neighborsOf(scene, p, cat, swim);
 }

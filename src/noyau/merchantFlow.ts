@@ -72,7 +72,6 @@ import {
   disponibiliteDecalee,
   priceAfterHalvings,
   isTradable,
-  estDisponibiliteTestee,
   outOfTradeReason,
   quantiteEnStock,
   disponibiliteEnSaison,
@@ -789,7 +788,7 @@ function lireLeRecoursDeGuilde(s: Jeu, meta: CascadeStepMeta | undefined, cat: C
   const { entityId, rolledAt, articleId, availability, seuilDeRelance } = meta;
   const m = s.merchant;
   if (!m || m.entityId !== entityId) return null;
-  if (typeof articleId !== 'string' || typeof seuilDeRelance !== 'number' || !estDisponibiliteTestee(availability)) return null;
+  if (articleId === undefined || seuilDeRelance === undefined || availability === undefined) return null;
   const stock = s.merchantStocks[m.entityId];
   if (!stock || stock.rolledAt !== rolledAt || stock.stock.some(({ id }) => id === articleId)) return null;
   const article = catalogEntryOf(articleId, cat);
@@ -2034,7 +2033,7 @@ function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique
   const meta = step.meta ?? {};
   const refuse = step.chosen === 'refuser';
   if (meta.routeId !== undefined) {
-    const cle = cleDeBillet(String(meta.routeId), String(meta.vehicule), String(meta.depuis));
+    const cle = cleDeBillet(meta.routeId, garanti(meta.vehicule, step.id, 'véhicule du billet'), String(garanti(meta.depuis, step.id, 'départ du billet')));
     set((s) => ({ marchandagesDeBillet: { ...s.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } }));
     return refuse ? [] : applique;
   }
@@ -2287,7 +2286,7 @@ function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
 /** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 68 l.5 ; LDB 12 l.94 */
 function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const id = String(step.meta?.bete), echoppe = String(step.meta?.entityId);
+  const id = garanti(step.meta?.bete, step.id, 'bête jugée'), echoppe = garanti(step.meta?.entityId, step.id, 'échoppe');
   const { success, sl } = step.result;
   if (!success && sl >= 0) return [];
   set((s) => ({ merchantStocks: { ...s.merchantStocks, [echoppe]: { ...s.merchantStocks[echoppe], dressages: { ...s.merchantStocks[echoppe]?.dressages, [id]: success ? 'reconnu' as const : dayIndex(s.gameTime) } } } }));
@@ -2435,23 +2434,23 @@ export const TABLES = {
     [MERCHANT_RAGOT_KIND]: (get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
-      const entityId = String(meta.entityId ?? '');
+      const entityId = meta.entityId ?? '';
       const m = get().merchant;
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
-      finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
+      finalizeSearchAvailability(get, set, entityId, meta.restockPeriod ?? MINUTES_PER_DAY, gossipDay);
       if (!gossipDay) return {};
       const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
       return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
     },
     [MERCHANT_BARGAIN_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {}),
     [MERCHANT_APPRAISE_KIND]: (get, set, step) => {
-      const evaluee = cibleAEvaluer(get(), String(step.meta?.aEvaluer), get().catalogue);
+      const evaluee = cibleAEvaluer(get(), garanti(step.meta?.aEvaluer, step.id, 'objet à évaluer'), get().catalogue);
       return estJete(step.result) && evaluee ? { applique: acquitterLEvaluation(get, set, { ...step, result: step.result }, evaluee) } : {};
     },
     [MERCHANT_INSPECTION_KIND]: (get, set, step) => {
       const { merchant } = get();
-      const porte = objetDUnMembre(get(), String(step.meta?.aEvaluer));
+      const porte = objetDUnMembre(get(), garanti(step.meta?.aEvaluer, step.id, 'objet à évaluer'));
       if (!merchant || !porte || !estJete(step.result)) return {};
       const { success } = step.result;
       set((s) => ecrireActeur(s, porte.heros.id, (h) => ({ ...h, items: h.items?.map((i) => (i.uid === porte.item.uid && i.prixFeint

@@ -564,9 +564,10 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
   const first = metas[0];
   if (!first) return undefined;
   const out: Record<string, unknown> = {};
+  const valeurs = metas.map((m) => m && new Map<string, unknown>(Object.entries(m)));
   for (const [k, v] of Object.entries(first)) {
     const j = JSON.stringify(v);
-    if (metas.every((m) => m && JSON.stringify(m[k]) === j)) out[k] = v;
+    if (valeurs.every((m) => m && JSON.stringify(m.get(k)) === j)) out[k] = v;
   }
   return Object.keys(out).length ? (out as CascadeStepMeta) : undefined;
 }

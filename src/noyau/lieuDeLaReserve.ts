@@ -23,6 +23,7 @@ import {
   type PlaceService,
   type ResolvedPlaceService,
   type ServiceDHebergement,
+  estHebergement,
 } from './worldMap';
 import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
@@ -332,7 +333,7 @@ export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id:
   if (desSiens) return { lieu: lieu.id, etablissement: desSiens.id };
   if (tenuParUnHostile(s, compagnie.faction, lieu.id)) return undefined;
   const hebergement = placeServices(lieu, undefined, s.catalogue)
-    .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
+    .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => estHebergement(svc) && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
   return estHabite(s.worldMap, lieu, s.catalogue) && compagnie.assiege === undefined && !lieuAffame(s, lieu.id) ? { lieu: lieu.id } : undefined;
 }

@@ -238,6 +238,24 @@ export function poste(trappingId, side, crewIds = []) {
   return { engin: { id: trappingId }, side, crewIds };
 }
 
+/** Coque de navire posée telle quelle dans `entities`, jamais normalisée par `corpsValide` : `vehicule` nomme sa ligne de
+ *  `vehicles.json`, avec son équipage exposé, ses postes et ses améliorations d'instance (`NavalTraitRef[]`). Elle
+ *  s'enrôle par `encounters[].members`. */
+export function hull(id, ref, x, y, facing, label, crewIds, postes, upgrades) {
+  return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, crewIds, postes, ...(upgrades ? { upgrades } : {}) };
+}
+
+/** Rangées ASCII d'une scène MER : `w`×`h` cases d'eau (`.`), chaque empreinte rectangulaire de `footprints` posée en `=`. */
+export function seaRows(w, h, footprints) {
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const chars = new Array(w).fill('.');
+    for (const f of footprints) if (y >= f.y && y < f.y + f.h) for (let x = f.x; x < f.x + f.w; x++) chars[x] = '=';
+    rows.push(chars.join(''));
+  }
+  return rows;
+}
+
 /** Flow PLAT (séquence de `effet`) à partir d'une liste d'Effets — forme attendue par `Trigger.flow`. */
 export function flowOf(effects) {
   return { kind: 'sequence', etapes: effects.map((effet) => ({ kind: 'effet', effet })) };

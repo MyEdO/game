@@ -241,11 +241,11 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
-  const marin = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
-  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(String(step.meta?.arme), battle.combatants)?.poste;
+  const marin = garanti(inBattleId(battle, step.meta?.porteur), step.meta?.porteur, 'porteur de la recharge');
+  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(garanti(step.meta?.arme, step.id, 'arme de l’étape'), battle.combatants)?.poste;
   const porteur = servie ? auService(marin, servie) : marin;
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
-  const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
+  const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), step.meta?.arme, 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
   const { total, done } = progresDeRecharge({ ...step.result, isDouble: isDoubleRoll(step.result.roll) }, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
   if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
@@ -299,9 +299,9 @@ export function jetNaturelDeFocalisation(
 /** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`).
  *  HEPG 35 l.29 ; EDOC 104 l.25 */
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
-  const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
+  const sort = garanti(entreeDe('spells', step.meta?.sort, cat), step.meta?.sort, 'Sort focalisé');
   const { domaine, canal } = step.meta ?? {};
-  return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
+  return { ...sort, ...(domaine ? { domain: { id: domaine } as SpellData['domain'] } : {}), ...(canal ? { canal } : {}) };
 }
 
 /** Le Critique et la Maladresse du Round de Focalisation jeté `step`, dé choisi compris. LDB 46 l.139, l.143 ; LDB 17 l.68 */
@@ -332,11 +332,11 @@ export function appliquerLApproche(get: Get, set: SetFn, step: CascadeStep & { r
   set({ battle: { ...battle, fearGate: ok ? 'passed' : 'failed' } });
   if (ok) {
     const { adversaire, intentionId, x, y, z } = step.meta ?? {};
-    const opts = { confirm: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+    const opts = { confirm: true, ...(intentionId === undefined ? {} : { intentionId }) };
     reprendreLeClic(get, porteur.id, () => {
       // La cible du couple monté a déjà été choisie avant le Test de Peur.
-      if (typeof adversaire === 'string') get().cliquerLeCombattant(adversaire, { ...opts, skipMountChoice: true });
-      else get().cliquerLaCaseDuCombat({ x: Number(x), y: Number(y), ...(z != null ? { z: Number(z) } : {}) }, opts);
+      if (adversaire !== undefined) get().cliquerLeCombattant(adversaire, { ...opts, skipMountChoice: true });
+      else get().cliquerLaCaseDuCombat({ x: garanti(x, step.id, 'colonne de la case visée'), y: garanti(y, step.id, 'rangée de la case visée'), ...(z === undefined ? {} : { z }) }, opts);
     });
   }
 }
@@ -365,7 +365,7 @@ export function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { re
   const scene = garanti(get().scene, step.id, 'scène de la Course');
   const c = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'porteur de la Course');
   const from = garanti(c.pos, step.id, 'case du porteur de la Course');
-  const chemin = (Array.isArray(step.meta?.chemin) ? step.meta.chemin.filter((k): k is string => typeof k === 'string') : []).map(tileFromKey);
+  const chemin = (step.meta?.chemin ?? []).map(tileFromKey);
   const geom = mountOf(battle, c) ?? c;
   const cat = get().catalogue;
   const echelle = echelleDe(scene);

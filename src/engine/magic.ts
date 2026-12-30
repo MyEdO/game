@@ -218,10 +218,6 @@ export interface SpellLike {
    *  entre parenthèses (`VDM 12 l.40`), gatée sur les Domaines que PRATIQUE le lanceur. */
   ritual?: { reduced?: RitualReduced };
   label: string;
-  /** ÉCOLE — libellé d'affichage hérité du Sort (`SpellData.ecole`) ; le discriminant moteur est `famille`. */
-  ecole: string;
-  /** Domaine/Vent (« Feu », « Ombres »…) ou culte — null pour les sorts génériques. */
-  subType?: string | null;
   /** Domaine de magie (`SpellData.domain`) — source RUNTIME des attributs de Domaine (LDB 48). */
   domain?: { id: string };
   /** Les Vents d'un Sort qui en réunit plusieurs. HEPG 37 l.5 */

@@ -136,19 +136,18 @@ export function raceCareerSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
 /** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
   const race = documentDeRace(s.refChar.id, cat);
-  const ref = race.id;
-  const details = cat[fichierDetails];
   const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
   const rows: CodexRow[] = [];
-  /** La rangée du texte d'aide `cle` de la race : sa surcharge, sinon le texte de toutes les races ; aucune sans texte. */
+  /** La rangée du texte d'aide `cle` de la race ; aucune sans texte. */
   const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
-    const surcharge = details?.texts[cle].bySpecies[ref];
-    const text = surcharge ?? details?.texts[cle].all;
-    const chemin = surcharge ? `texts.${cle}.bySpecies.${ref}` : `texts.${cle}.all`;
-    return text ? [{ t: 'text', text, porteur: { type: 'details', id: 'details', chemin } }] : [];
+    const text = race.aides?.[cle];
+    return text ? [{ t: 'text', text, porteur: { type: 'races', id: race.id, chemin: `aides.${cle}` } }] : [];
   };
+  const commune = cat[fichierDetails]?.texts.taille;
+  const taille = aide('taille');
   rows.push({ t: 'sub', label: tr('codex.fiche.age') }, { t: 'text', text: tr('codex.fiche.ans', { v: formatDice(race.age.dice) }) }, ...aide('age'));
-  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` }, ...aide('taille'));
+  rows.push({ t: 'sub', label: tr('codex.fiche.taille') }, { t: 'text', text: `${formatDice(race.taille.dice)} cm` },
+    ...(taille.length || !commune ? taille : [{ t: 'text' as const, text: commune, porteur: { type: 'details', id: 'details', chemin: 'texts.taille' } }]));
   for (const [tableau, titre] of [['yeux', tr('codex.fiche.yeux')], ['cheveux', tr('codex.fiche.cheveux')]] as const) {
     if (couleurs(tableau).length) rows.push({ t: 'sub', label: titre }, { t: 'text', text: couleurs(tableau).join(', ') });
   }

@@ -134,8 +134,8 @@ export const GENRES_D_ETAPE = [DE_DE_LA_RUMEUR] as const;
 export const TABLES = {
   appliers: {
     [DE_DE_LA_RUMEUR]: (get, set, { id, de, meta }) => {
-      const porteur = String(meta?.compagnie);
-      if (!porteurParId(get(), String(meta?.heroId))) return {};
+      const porteur = garanti(meta?.compagnie, id, 'compagnie qui retient la rumeur');
+      if (!porteurParId(get(), garanti(meta?.heroId, id, 'héros de la rumeur'))) return {};
       return { applique: retenirLaRumeur(get, set, sujetsInconnus(get(), porteur, meta?.lieu), garanti(de?.result, id, 'dé tombé').total) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

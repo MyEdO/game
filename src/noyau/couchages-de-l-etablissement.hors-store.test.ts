@@ -15,12 +15,16 @@ import { appariementEnChambres, couchagesDeLaNuit, foodOptions, partsDuRepos, pr
 import { toBrass } from '../engine/money';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 23 l.56' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 23 l.56 */
 const ASILE: CouchageDAuberge[] = [
-  { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
-  { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
+  { id: 'commune', price: { brass: 5 }, risque: { disease: { id: idDeMaladie('verole-de-test') }, pct: 5 }, source: ACE },
+  { id: 'repas', price: { brass: 3 }, risque: { disease: { id: idDeMaladie('courante-de-test') }, pct: 5 }, source: ACE },
 ];
 
 let banc: Banc;
@@ -67,7 +71,7 @@ describe('l’asile de nuit (ACE 23 l.56)', () => {
       g().fenetreChoisir('repos', 'pitance', 'rien', a.id);
     }
     g().fenetreValider('repos');
-    expect(risquesDeContagion(g)).toEqual([[preneur.id, 'courante-galopante'], [preneur.id, 'verole-urticante']]);
+    expect(risquesDeContagion(g)).toEqual([[preneur.id, 'courante-de-test'], [preneur.id, 'verole-de-test']]);
   });
 
   /** L'asile au risque certain : un preneur qui ne règle que `reglage`, les autres dehors et sans pitance ; les
@@ -88,12 +92,12 @@ describe('l’asile de nuit (ACE 23 l.56)', () => {
 
   it('la salle commune sans repas n’expose qu’à la vérole urticante', () => {
     const contagions = contagionsDuPreneur({ couchage: 'commune', pitance: 'rien' });
-    expect(contagions).toEqual([[vivants()[0].id, 'verole-urticante']]);
+    expect(contagions).toEqual([[vivants()[0].id, 'verole-de-test']]);
   });
 
   it('le repas sans salle commune n’expose qu’à la courante galopante', () => {
     const contagions = contagionsDuPreneur({ couchage: 'dehors', pitance: 'repas' });
-    expect(contagions).toEqual([[vivants()[0].id, 'courante-galopante']]);
+    expect(contagions).toEqual([[vivants()[0].id, 'courante-de-test']]);
   });
 });
 

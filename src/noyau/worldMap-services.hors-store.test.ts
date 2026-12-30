@@ -45,10 +45,8 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
   it('liste port, marché puis auberge, chacun porteur de sa donnée référencée', () => {
     const list = placeServices(townPlace(), undefined, CAT);
     expect(list.map((s) => s.id)).toEqual(['port', 'marche', 'auberge']);
-    expect(list.find((s) => s.id === 'port')!.category).toBe('port');
     expect(list.find((s) => s.id === 'marche')!.market, 'le marché d’auteur, référencé').toBe(market);
     const auberge = list.find((s) => s.id === 'auberge')!;
-    expect(auberge.category).toBe('auberge');
     expect(auberge.rest).toEqual({ places: { auberge: true }, quality: 'grande', couchages: couchagesDuType('auberge', CAT) });
   });
 

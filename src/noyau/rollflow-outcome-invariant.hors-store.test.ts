@@ -19,7 +19,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 const sort: SpellData = {
-  id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
+  id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', 
   famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
 };
 const role: CrewRoleData = {

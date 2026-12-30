@@ -290,10 +290,6 @@ export function battleSceneById(id: string, cat: Catalogue = catalogueDuProcessu
   const d = activityById(id, cat);
   return d?.contexts.includes('bataille-round') ? d : undefined;
 }
-/** Les cibles d'une ancre de bataille (`Scene.stations[].sceneId`), chacune son id et son libellé : les Scènes de
- *  Round du catalogue, le seul espace d'ids que `battleScenesToStations` résout (`battleSceneById`), jamais les Scènes
- *  du projet. */
-export const ciblesDAncreDeBataille = (cat: Catalogue = catalogueDuProcessus()): { id: string; label: string }[] => ROUND_SCENES(cat).map((def) => ({ id: def.id, label: def.label }));
 /** Activité de préparation par id (repli undefined). */
 export function battleActivityById(id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
   const d = activityById(id, cat);
@@ -840,12 +836,12 @@ function applyHoldResolution(
 function appliquerLaPreparation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la préparation');
-  const def = garanti(battleActivityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de préparation');
+  const def = garanti(battleActivityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de préparation');
   const issue = issueDeLEtape(step, step.result, cat); // ADE II 28 l.19, l.46
   const applied = applyBattleBands(mb, def, testResolution(issue, step.result.roll, def, cat), [], false, get().forgerUnId, cat);
   const next = issue.reussi && def.grantsFlag ? { ...applied.mb, [def.grantsFlag]: true } as MassBattleState : applied.mb;
   set({ massBattle: { ...next, activitiesDone: uniq([...next.activitiesDone, def.id]) } });
-  const meneur = String(step.meta?.heroId);
+  const meneur = garanti(step.meta?.heroId, step.id, 'héros de l’étape');
   depenserDesActivites(get, set, meneur);
   if (regle('interlude-assister-coute-un-creneau', cat) === true) {
     for (const id of participantsDuJet(step)) if (id !== meneur) depenserDesActivites(get, set, id);
@@ -877,7 +873,7 @@ function traverserLeChamp(get: Get, set: Set, ids: readonly string[]): void {
  *  chacun de ses participants a agi ce Round, et traversé le champ. ADE II 29 l.7-116, l.205-213 */
 function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de bataille');
+  const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de bataille');
   const issue = issueDeLEtape(step, step.result, cat);
   const applied = applyBattleBands(garanti(get().massBattle, step.id, 'bataille de la Scène'), scene, testResolution(issue, step.result.roll, scene, cat), participantsDuJet(step), true, get().forgerUnId, cat);
   const fin = issue.reussi ? mettreFinALAlea(applied.mb, scene, cat) : { mb: applied.mb, lines: [] };
@@ -892,7 +888,7 @@ function appliquerLaScene(get: Get, set: Set, step: CascadeStep & { result: Casc
 function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): BuiltCascadeStep {
   const cat = get().catalogue;
   const mb = garanti(get().massBattle, step.id, 'bataille de la tenue');
-  const activite = String(step.meta?.activite);
+  const activite = garanti(step.meta?.activite, step.id, 'Activité');
   const scene = garanti(battleSceneById(activite, cat), activite, 'Scène de tenue');
   const jeteur = garanti(get().party.find((h) => h.id === step.actorId), step.actorId, 'jeteur de la tenue');
   const opposed: OpposedFreeze = {
@@ -908,7 +904,7 @@ function opposerLArmee(get: Get, step: CascadeStep & { result: CascadeRoll }): B
  *  ADE II 29 l.205, l.211 ; LDB 12 l.160 */
 function appliquerLaTenue(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, tenue: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const scene = garanti(battleSceneById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Scène de tenue');
+  const scene = garanti(battleSceneById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Scène de tenue');
   const o = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition de la tenue');
   const jet = { sl: tenue.result.sl, roll: tenue.result.roll, enemySL: o.defender.sl - o.attacker.sl };
   const applied = applyHoldResolution(garanti(get().massBattle, step.id, 'bataille de la tenue'), scene, jet, participantsDuJet(tenue), get().forgerUnId, cat);
@@ -1118,7 +1114,7 @@ const jouerPourLesHeros = (get: Get, set: Set, rangee: HazardRow, flow: Flow): {
   jouerLeFlowDeLaCompagnie(get, set, get().party.find((h) => !h.dead), flow, rangee.label);
 
 /** Le facteur que joue l'étape `step` de la fin du Round. */
-const aleaDeLEtape = (get: Get, step: CascadeStep): HazardRow => garanti(entreeDe('massBattleHazards', String(step.meta?.alea), get().catalogue), step.id, 'aléa de bataille');
+const aleaDeLEtape = (get: Get, step: CascadeStep): HazardRow => garanti(entreeDe('massBattleHazards', step.meta?.alea, get().catalogue), step.id, 'aléa de bataille');
 
 /** Une armée de la bataille `mb` est-elle détruite ? ADE II 27 l.5, ADE II 29 l.15 */
 const uneArmeeDetruite = (mb: MassBattleState): boolean => isDestroyed(armyMight(mb.allie)) || isDestroyed(armyMight(mb.ennemi));

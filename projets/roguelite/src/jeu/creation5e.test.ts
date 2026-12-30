@@ -118,7 +118,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(ecarts).toEqual([]);
   }, 60_000);
 
-  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe ; le nom de clan suit. LDB 06 l.305-329', () => {
+  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe, ou composé des racines de sa race ; le nom de clan suit. LDB 06 l.305-363', () => {
     const ecarts: string[] = [];
     const sexes = new Set<string>();
     for (const [p, recrues] of recruesDesProfils()) {
@@ -126,7 +126,9 @@ describe('recrues : la création 5e du noyau', () => {
         const sexe = h.c.appearance?.sex;
         const banque = races.find((n) => n.id === findSpeciesById(h.c.species)?.refChar.id)!;
         const [prenom, ...reste] = h.c.label.split(' ');
-        const prenoms = sexe === 'F' ? banque.femaleFirstNames : banque.maleFirstNames;
+        const { firstNamePrefixes: racines, firstNameMiddles: medianes = [], firstNameSuffixes: finales = [] } = banque;
+        const prenoms = racines ? racines.flatMap((r) => ['', ...medianes].flatMap((m) => finales.map((f) => `${r}${m}${f}`)))
+          : sexe === 'F' ? banque.femaleFirstNames : banque.maleFirstNames;
         const suffixes = banque.lastNameSuffixes?.[sexe!];
         if (!sexe) { ecarts.push(`${p.id} × ${h.c.species} : sans sexe`); continue; }
         sexes.add(sexe);

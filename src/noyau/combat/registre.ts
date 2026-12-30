@@ -300,9 +300,9 @@ export const TABLES = {
     // ZI 13 l.51. L'État d'un véhicule (`meta.hullId`) est levé par son équipage ; en voyage, une manche suit l'autre.
     liberation: (get, set, step, hero) => {
       const coqueId = step.meta?.hullId;
-      const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), String(coqueId)), step.id, 'porteur de la récupération');
+      const porteur = garanti(coqueId === undefined ? hero : coqueParId(get(), coqueId), step.id, 'porteur de la récupération');
       if (step.couture) return mancheDeLEquipage(get, set, porteur, step.meta ?? {});
-      const etat = String(step.meta?.etat);
+      const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
       if (!get().battle && !step.meta?.auRound && presse(etat, get().catalogue)) compterLArret(get, set, porteur, TIME_COST.combatRound);
       const bande = step.participants?.flatMap((p) => (p.result ? appliquerLaRecuperation(get, set, porteur, etat, { success: p.result.success, netSL: Math.max(0, p.result.sl) * (p.meta?.hommes ?? 1) }, step.meta?.source) : []));
       if (!bande && !estJete(step.result)) return {};
@@ -367,7 +367,7 @@ export const TABLES = {
       if (de === undefined || !caster) return;
       const cible = actorIn(get(), garanti(step.meta?.candidats?.[de - 1], step.id, 'cible tirée'));
       if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      return { applique: lancerLeSortGaranti(get, set, caster, cible, String(step.meta?.sort)) };
+      return { applique: lancerLeSortGaranti(get, set, caster, cible, garanti(step.meta?.sort, step.id, 'Sort de l’étape')) };
     },
     // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
     // la Peur (`peurInfligee`), de sa cause, de qui ne l'ignore pas (`immuniseALaPeurDe`), ou l'influence
@@ -382,7 +382,7 @@ export const TABLES = {
       const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
       const regle = garanti(entreeDe('regles', garanti(action.rule, action.id, 'règle de l’action').id, cat), step.id, 'règle d’Intimider');
-      const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
+      const visees = garanti(step.meta?.cibles, step.id, 'cibles d’Intimider').flatMap((id) => inBattleId(battle, id) ?? []);
       const { statuQuo, success } = step.result;
       const cibles = success ? ciblesGagnees(action.id, visees, mover, net, cat) : [];
       const poses = regle.ciblesDetournees ? jouerLInfluence(get, battle, mover, action.id, cibles, statuQuo ? 'statuQuo' : success ? 'gagne' : 'perdu')
@@ -399,7 +399,7 @@ export const TABLES = {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Battement');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
+      const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'adversaire du Battement');
       const issue = resolveBattement(get, foe, step.result);
       set(touchActors(get()));
       return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -448,14 +448,14 @@ export const TABLES = {
       }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
-      const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
+      const cible = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'cible de la Protection');
       const intentionId = step.meta?.intentionId;
       const sort = step.meta?.sortRetenu;
       if (sort?.enZone) {
         reglerLIncantation(set, (pc) => ({ gardes: { ...pc.gardes, [cible.id]: success } }));
         return { applique };
       }
-      const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
+      const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(intentionId === undefined ? {} : { intentionId }) };
       if (success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, null, sort.supportUid, undefined, sort.libre, true) : get().cliquerLeCombattant(cible.id, opts)));
       return { applique };
     },
@@ -465,8 +465,8 @@ export const TABLES = {
       const cat = get().catalogue;
       const battle = garanti(get().battle, step.id, 'combat de la manœuvre');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la manœuvre');
-      const a = garanti(attaqueDeCle(traitsPortes(attaquant, cat), String(step.meta?.attaque), cat, attaquant), step.id, 'manœuvre de l’attaquant');
-      jouerLaManoeuvre(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a, hydrateTR(step.result, cat), Number(step.meta?.avantage), typeof step.meta?.cible === 'string' ? inBattleId(battle, step.meta.cible) : undefined);
+      const a = garanti(attaqueDeCle(traitsPortes(attaquant, cat), garanti(step.meta?.attaque, step.id, 'manœuvre'), cat, attaquant), step.id, 'manœuvre de l’attaquant');
+      jouerLaManoeuvre(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer de la manœuvre'), attaquant, a, hydrateTR(step.result, cat), garanti(step.meta?.avantage, step.id, 'Avantage engagé'), typeof step.meta?.cible === 'string' ? inBattleId(battle, step.meta.cible) : undefined);
       return {};
     },
     // LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318
@@ -504,7 +504,7 @@ export const TABLES = {
     issueDAuContact: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Au contact');
       const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire d’Au contact');
+      const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'adversaire d’Au contact');
       return { applique: [applyAuContact(get, set, mover, foe, step.chosen === 'contact' ? 'contact' : 'normal')] };
     },
     // La suite que la créature choisit après la touche de sa Langue. LDB 85 l.213 ; CRB 115 l.328
@@ -526,9 +526,9 @@ export const TABLES = {
     ouvertureDEmpoignade: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'partenaire d’Empoignade');
       if (step.chosen === 'tester') {
-        const test = etapeDEmpoignade(get, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe, step.meta?.membre as string | undefined);
+        const test = etapeDEmpoignade(get, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe, typeof step.meta?.membre === 'string' ? step.meta.membre : undefined);
         return test ? { insert: [test] } : {};
       }
       clearGrapple(actor, foe);
@@ -547,7 +547,7 @@ export const TABLES = {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
       const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'partenaire d’Empoignade');
-      const membre = step.meta?.membre as string | undefined;
+      const membre = step.meta?.membre;
       const gratuite = membre ? gratuiteDeLaPrise(get().scene, battle, actor, foe, cat) : undefined;
       if (gratuite) payerLaGratuiteDeLaPrise(get, set, actor, gratuite);
       const applique: Applique = membre ? [] : payerLesActions(get, set, [actor.id, ...participantsDuJet(step)], step.meta?.source);
@@ -575,9 +575,9 @@ export const TABLES = {
     issueDEmpoignade: (get, set, step) => {
       const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
       const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      const foe = garanti(inBattleId(battle, step.meta?.adversaire), step.id, 'partenaire d’Empoignade');
       const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
-      const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue, { ...crochetsDeBlessure(get, set), ...crochetDuSol(get, set) });
+      const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), garanti(step.meta?.jetDeForce, step.id, 'jet de l’Empoignade'), get().forgerUnId, get().catalogue, { ...crochetsDeBlessure(get, set), ...crochetDuSol(get, set) });
       applique.push(...purgeExpiredSummons(get, set, battle, battle.round));
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
@@ -726,7 +726,9 @@ export const TABLES = {
       if (!porteur || (step.chosen !== 'jeter' && step.chosen !== 'imposer')) return;
       const impose = step.chosen === 'imposer' ? deImposeALaDissipation(get(), porteur, true)?.op.de : undefined;
       const { sort, lanceurDuSort, libelle, ni } = step.meta ?? {};
-      const test = etapeDeDissipation(get, porteur, { spellId: String(sort), casterId: String(lanceurDuSort), label: String(libelle), ni: Number(ni) }, impose === undefined ? undefined : { impose });
+      const test = etapeDeDissipation(get, porteur, {
+        spellId: garanti(sort, step.id, 'Sort à dissiper'), casterId: garanti(lanceurDuSort, step.id, 'lanceur du Sort'), label: garanti(libelle, step.id, 'libellé du Sort'), ni: garanti(ni, step.id, 'NI du Sort'),
+      }, impose === undefined ? undefined : { impose });
       return test ? { insert: [test] } : undefined;
     },
     /** Le résultat de l'Imparfaite Mineure est réduit, ou gardé : son tirage se rejoue au même dé. CRB 021 l.342 */
@@ -792,7 +794,7 @@ export const TABLES = {
     /** L'écart de l'Esquive est décidé : la case du sens choisi, relue à la décision. CRB 021 l.616 */
     ecartDeLEsquive: (get, set, step, esquiveur) => {
       const id = step.meta?.esquiveContreId;
-      if (typeof id !== 'string' || step.chosen === undefined) return;
+      if (id === undefined || step.chosen === undefined) return;
       const attaquant = porteurParId(get(), id);
       if (!attaquant || !esquiveur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const choisi = ecartsDeLEsquive(get, attaquant, esquiveur).find(({ sens }) => sens === step.chosen);
@@ -1033,7 +1035,7 @@ export const TABLES = {
      *  échec = contracte la maladie (`applyContraction`). La maladie et l'incubation « Instantanée »
      *  (Contagieux) sont lues dans la charge de rangée, la bande portant l'entrée de règle commune. */
     maladieDeFinDeCombat: bandeDeFinDeCombat((get, set, _band, row, hero, meta) => {
-      const disease = typeof meta.disease === 'string' ? meta.disease : undefined;
+      const disease = meta.disease;
       if (!disease) return [];
       return avecLesDus(get, set, (ouvrir) => applyContraction(hero, disease, row.result!.success, ouvrir, dayIndex(get().gameTime), { ...(meta.instant === true ? { instant: true } : {}), ...(meta.transmetteur ? { transmetteur: meta.transmetteur } : {}) }, get().catalogue));
     }),

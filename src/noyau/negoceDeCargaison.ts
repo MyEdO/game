@@ -261,7 +261,7 @@ export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeSte
 }
 
 /** L'issue figée sur l'étape de conclusion `step` par `etapeDeConclusion`. */
-export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(step.meta?.pct ?? 0), ...(step.meta?.sansMarchandeur === true ? { sansMarchandeur: true } : {}) });
+export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: step.meta?.pct ?? 0, ...(step.meta?.sansMarchandeur === true ? { sansMarchandeur: true } : {}) });
 
 /** L'application de l'étape de choix de négoce validée `step` : « Marchander » insère l'étape de `marchandage` sur son
  *  `meta`, « Charmer » celle du Test de Charme qui le précède ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre

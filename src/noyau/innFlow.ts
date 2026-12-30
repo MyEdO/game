@@ -46,7 +46,7 @@ function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, m
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
-    ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
+    ...(meta.compagnie !== undefined ? { membres: membresDebout(get(), meta.compagnie) } : {}),
     actionLabel: dataLabel(def.label),
     difficulty: difficulty ?? test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
@@ -94,7 +94,7 @@ export const TABLES = {
   appliers: {
     [INN_GOSSIP_KIND]: (get, set, step, hero) => {
       const cat = get().catalogue;
-      const porteur = typeof step.meta?.compagnie === 'string' ? step.meta.compagnie : get().compagnieDuGroupe;
+      const porteur = step.meta?.compagnie ?? get().compagnieDuGroupe;
       if (step.result?.success && hero) {
         return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur }, compagnieParId(get(), porteur)?.position?.lieu) };
       }

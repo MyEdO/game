@@ -389,13 +389,8 @@ export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, repris
   return MAIN_RENDUE;
 }
 
-/** Les ops DIFFÉRÉES que porte une étape — le `meta` est une union (il porte aussi des ids), donc la
- *  lecture NOMME ce qu'elle attend : un tableau d'objets à `op`. Rien d'autre n'est appliqué. */
-export function opsDeLEtape(step: CascadeStep): GameOp[] | null {
-  const v = step.meta?.operationsDe;
-  if (!Array.isArray(v) || !v.every((o) => typeof o === 'object' && o !== null && 'op' in o)) return null;
-  return v as GameOp[];
-}
+/** Les ops différées que porte une étape. */
+export const opsDeLEtape = (step: CascadeStep): GameOp[] | null => step.meta?.operationsDe ?? null;
 
 /** Programme chaque op `delayed` d'`ops` sur `cible`, aux dés que la porte a posés (`ctx.des`). */
 function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: readonly GameOp[], ctx: OpsCtx): void {
@@ -420,7 +415,7 @@ export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues, mir
   (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues, ...(miracleCompte ? { miracleCompte } : {}) } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
-export const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
+export const groupeDe = (s: CascadeStep): string => s.meta?.opsDeGroupe ?? s.id;
 
 /** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
  *  recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré. */
@@ -430,7 +425,7 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
   for (const s of steps.slice(0, index + 1)) {
     const cle = s.meta?.opsDeCle;
     const valeur = s.de?.result?.total ?? s.table?.result?.roll ?? ((s.kind === 'operationsDe' || s.kind === 'operationsDuMondeDe') && (s.chosen === 'garder' || s.chosen === 'relancer') ? DECISION_DE_RELANCE[s.chosen] : undefined);
-    if (groupeDe(s) === groupe && typeof cle === 'string' && valeur !== undefined) des.set(cle, valeur);
+    if (groupeDe(s) === groupe && cle !== undefined && valeur !== undefined) des.set(cle, valeur);
   }
   return des;
 }

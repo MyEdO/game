@@ -20,7 +20,7 @@ import { ecrireActeur } from '../noyau/monde/combatants';
 import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { RANGEES, carteAuSite } from '../noyau/sites.testkit';
 import { aLInterieur, versLaPersonne } from '../noyau/sortiesDeLaScene';
-import { SERVICE_CITE, type WorldMap } from '../noyau/worldMap';
+import type { WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
 import { departEnScene, enScene, jourDeRoute, offresDuLieu } from './enScene';
 
@@ -98,7 +98,7 @@ describe('la porte d’un établissement', () => {
 
   it('une route de mer sort au quai, une route de terre dans sa direction sur la carte (MyEdO/game#7984)', () => {
     const enMer = { ...carte, routes: [...carte.routes, { ...carte.routes[0], id: 'traversee', b: { id: ILE }, modes: ['mer'], voie: { id: 'maritime' } }], places: [...carte.places, { id: ILE, label: 'L’Île', pos: { x: 0, y: -50 }, scene: { id: 'fort' } }] } as unknown as WorldMap;
-    const quai = chose('quai', 2, 8, SERVICE_CITE.port);
+    const quai = chose('quai', 2, 8, 'port');
     const cases = (banc: Banc) => Object.fromEntries(enScene(partie(banc))!.sorties.map((s) => [s.nom, s.pos]));
     const [sans, avec] = [cases(dansLaRue(enMer)), cases(dansLaRue(enMer, quai))];
     expect(sans['L’Île'].y, 'sans quai, au nord comme sur la carte').toBe(1);

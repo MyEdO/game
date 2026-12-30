@@ -66,7 +66,7 @@ const CAT = catalogueDeTest({
     activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee',
     ecartDeTailleMin: 1, subType: { id: 'bagarre' }, damage: { plusBF: true, flat: 0 }, effects: [], source: SOURCE, rendu: null }],
   'spells.json': [{ id: 'projectile-des-modes', type: 'spells', label: 'Projectile des modes', famille: 'arcane',
-    ecole: 'Fixture', subType: null, cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
+    cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
     target: null, duration: null, desc: '', missile: true, damage: 3, source: SOURCE }],
   'actions.json': [
     { id: 'attaque-trait-du-temoin', type: 'actions', label: 'Choisir une attaque de test', icon: 'action/attaquer',

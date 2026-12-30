@@ -280,6 +280,9 @@ portés, pictogrammes) ; les états vivent dans `sources/combat/cour.js`.
   montre son nom et la valeur qui décide (seuil, prix), le reste de son détail au survol (la chanson de marin ne
   montre que son nom) ; la sorte se lit opposée quand l'autre camp teste aussi, simple sinon (le harpon contre une
   cible qui ne teste pas).
+- Au-delà de ces états (#7816), les places servies ensemble ne se croisent jamais : trois réactions et une ligne en
+  bande 2 mettent les cartes au tiers d'un rang (300|416|532,53,110,26) ; sous quatre cartes, seule la ligne 3 reste ;
+  les réglages sans place se replient au rond « Autres moyens » (`repartirLeReglage`, `hotes/kit/jet.ts`).
 - Verbes : `jetRegler('cascade', 'arme' | 'localisation' | 'deuxArmes' | 'retenirSesCoups' | 'empoigner', valeur)`,
   `jetLancer('cascade')`, `jetForcerLaReussite('cascade')`, `jetAnnuler('cascade')`.
 - Réfs : LDB 10 l.763-769, LDB 14 l.78 (main secondaire, −20), LDB 14 l.157, AA 45 l.37-39 ; conditions de chaque

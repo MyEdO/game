@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { DiseaseTime } from '../data/schemas/defs/sante/maladies';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { rollDice, type RNG } from './dice';
 import { MINUTES_PER_DAY, dayIndex } from './clock';
@@ -93,3 +94,65 @@ export function maladieAuxDes(id: string, rng: RNG, opts: Parameters<typeof cont
   auxDes(rng, cat)(porteur, id, dz.tempsDus[0]);
   return dz;
 }
+
+type EntreeDeMaladie = NonNullable<LivreDeTest['maladies.json']>[number];
+const SANS_DONNEE = catalogueDeTest({});
+/** L'id typé de la maladie de fixture `id` (`MALADIES_DE_TEST`), que le type fermé de la donnée livrée ne connaît pas. */
+export const idDeMaladie = (id: string): Id<'maladie'> => idDeFixtureSousCatalogue('maladie', id, undefined, SANS_DONNEE);
+const auxDe = (n: number, plus: number, unite: 'hours' | 'days') => ({ dice: { n, sides: 10, plus }, unite });
+const maladie = (id: string, label: string, champs: Omit<EntreeDeMaladie, 'id' | 'type' | 'label' | 'source' | 'desc'>): EntreeDeMaladie =>
+  ({ id: idDeMaladie(id), type: 'maladies', label, desc: 'Maladie de fixture.', source: { book: 'livre-de-base', page: 186 }, ...champs });
+const PNEUMONIE = idDeMaladie('pneumonie-de-test');
+const surLeMalade = <const O>(op: O) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [op] } });
+
+/** La maladie de fixture que contracte un échec d'Exposition des températures de fixture : incubation et prolongation
+ *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 052 l.45, l.75 */
+export const MALADIE_DE_TEST = {
+  id: idDeMaladie('rhume-de-test'), type: 'maladies', label: 'Rhume de test', desc: 'Maladie de fixture.', source: { book: 'livre-de-base', page: 186 },
+  contractDifficulty: 'intermediaire',
+  incubation: { dice: { n: 1, sides: 10 }, unite: 'hours' },
+  duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
+  symptoms: [],
+  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unite: 'days' } },
+} as const satisfies EntreeDeMaladie;
+
+/** Les maladies de fixture d'une suite, `MALADIE_DE_TEST` comprise : une par forme que la règle distingue (symptômes, immunité,
+ *  contagion au contact, durée jusqu'au traitement, tonneau, infection passive, Test quotidien, épreuve tirée). La suite les
+ *  pose au seam du registre (`poserLeDataset`) ou les joint au livre de son catalogue. LDB 20 l.10-14 */
+export const MALADIES_DE_TEST: readonly EntreeDeMaladie[] = [
+  MALADIE_DE_TEST,
+  maladie('infection-de-test', 'Infection de test', { contractDifficulty: 'tresFacile', incubation: auxDe(1, 0, 'days'), duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'blesse' }, { symptom: 'malaise' }, { symptom: 'persistant', difficulty: 'facile' }] }),
+  maladie('purulence-de-test', 'Purulence de test', { contractDifficulty: 'facile', aggravationInfection: { id: idDeMaladie('septicemie-de-test') }, incubation: auxDe(1, 0, 'days'), duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'fievre' }, { symptom: 'persistant', difficulty: 'intermediaire' }, { symptom: 'malaise' }, { symptom: 'blesse' }] }),
+  maladie('septicemie-de-test', 'Septicémie de test', { contractDifficulty: 'tresFacile', incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'fievre', gravite: 'grave' }, { symptom: 'malaise' }, { symptom: 'toxine' }] }),
+  maladie('courante-de-test', 'Courante de test', { contractDifficulty: 'facile', testDeContraction: { characteristic: 'endurance' }, contaminatesWaterBarrel: true, incubation: auxDe(1, 0, 'hours'), duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'malaise' }, { symptom: 'nausee' }] }),
+  maladie('flux-de-test', 'Flux de test', { contractDifficulty: 'facile', testDeContraction: { characteristic: 'endurance' }, contaminatesWaterBarrel: true, incubation: auxDe(2, 0, 'days'), duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'malaise' }, { symptom: 'nausee' }] }),
+  maladie('fievre-de-test', 'Fièvre de test', { contractDifficulty: 'accessible', incubation: auxDe(3, 5, 'days'), duration: auxDe(3, 10, 'days'),
+    symptoms: [{ symptom: 'fievre' }, { symptom: 'malaise' }, { symptom: 'persistant', difficulty: 'accessible' }] }),
+  maladie('grande-peste-de-test', 'Grande peste de test', { contractDifficulty: 'accessible', contaminatesWaterBarrel: true, incubation: auxDe(1, 0, 'hours'), duration: auxDe(3, 0, 'days'),
+    symptoms: [{ symptom: 'bubons' }, { symptom: 'malaise' }] }),
+  maladie('verole-de-test', 'Vérole de test', { contractDifficulty: 'accessible', contaminatesWaterBarrel: true, incubation: auxDe(1, 0, 'days'), duration: auxDe(1, 7, 'days'),
+    symptoms: [{ symptom: 'demangeaisons' }, { symptom: 'touxEternuements' }], apresGuerison: 'immunite' }),
+  maladie('carence-de-test', 'Carence de test', { contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: auxDe(1, 0, 'days'), dureeAuFrais: true,
+    symptoms: [{ symptom: 'malaise' }, { symptom: 'nausee' }] }),
+  maladie('colique-de-test', 'Colique de test', { contractDifficulty: 'intermediaire', incubation: auxDe(1, 0, 'hours'), duration: auxDe(2, 0, 'days'),
+    symptoms: [{ symptom: 'crampes-abdominales' }, { symptom: 'fievre' }, { symptom: 'nausee' }] }),
+  maladie('vers-de-test', 'Vers de test', { contractDifficulty: 'intermediaire', incubation: auxDe(1, 5, 'days'), duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'weeks' }, symptoms: [{ symptom: 'vers-de-carie' }] }),
+  maladie('ver-localise-de-test', 'Ver localisé de test', { contractDifficulty: 'intermediaire', incubation: auxDe(1, 85, 'days'), duration: { dice: { n: 0, sides: 0, plus: 7 }, unite: 'days' },
+    symptoms: [{ symptom: 'vers-du-reik' }], infectionPassive: [{ op: 'diseaseTestMod', amount: -5 }] }),
+  maladie('fievre-cerebrale-de-test', 'Fièvre cérébrale de test', { contractDifficulty: 'accessible', contagionParContact: true, incubation: auxDe(1, 0, 'hours'), duration: auxDe(1, 0, 'days'),
+    symptoms: [{ symptom: 'convulsions' }, { symptom: 'fievre', gravite: 'grave' }, { symptom: 'persistant', difficulty: 'difficile' }, { symptom: 'toxine' }] }),
+  maladie('rage-de-test', 'Rage de test', { contractDifficulty: 'facile', incubation: auxDe(3, 5, 'hours'), duration: auxDe(3, 10, 'days'),
+    symptoms: [{ symptom: 'persistant', difficulty: 'accessible' }, { symptom: 'rage-meurtriere' }] }),
+  maladie('pneumonie-de-test', 'Pneumonie de test', { contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: auxDe(3, 0, 'days'),
+    symptoms: [{ symptom: 'touxEternuements' }, { symptom: 'fievre' }, { symptom: 'malaise' }],
+    dailyTest: { symptom: 'fievre', test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] },
+      echec: surLeMalade({ op: 'aggravateSymptom', disease: { id: PNEUMONIE }, symptom: { id: 'fievre' }, gravite: 'grave', sinon: [{ op: 'grantSymptom', disease: { id: PNEUMONIE }, symptom: { id: 'toxine' } }] }) } } }),
+  maladie('vermine-de-test', 'Vermine de test', { contractDifficulty: 'accessible', contagionParContact: true, incubation: auxDe(1, 5, 'hours'), duration: 'jusquAuTraitement', symptoms: [{ symptom: 'demangeaisons' }] }),
+  maladie('brume-de-test', 'Brume de test', { apresGuerison: 'accoutumance', incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'weeks' }, symptoms: [],
+    epreuveTiree: { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 5, test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' } }, { min: 6, max: 10, test: { skill: { id: 'calme' }, difficulty: 'complexe' } }] } }),
+];

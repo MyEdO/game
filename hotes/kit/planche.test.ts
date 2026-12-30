@@ -302,6 +302,7 @@ const OUTILS = new Set([
   'reglageDeScene',
   'releve',
   'rencontreDeScene',
+  'repartirLeReglage',
   'repartirLesRegles',
   'reposerLesRondsDuZoom',
   'rondDeScene',

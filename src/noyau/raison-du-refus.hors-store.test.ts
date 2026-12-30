@@ -54,6 +54,10 @@ import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
 import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -329,7 +333,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
   roleSansTitulaire: [{ role: { id: 'timonier' } }],
-  maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],
+  maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'purulence-de-test' } }],
   autreSorte: [{ sorte: { id: 'auberge' } }],
   sansNiveau: [{ sorte: { id: 'auberge' } }],
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
@@ -344,7 +348,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   verrouDUnPassif: [{ etat: { id: 'a-terre' }, par: { category: 'regles', id: 'espace-clos' } }],
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
-  determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
+  determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'purulence-de-test' } }],
   protectionInterdite: [{ qui: HILDA, par: { category: 'careers', id: 'tueur' } }, { qui: HILDA, par: { category: 'plansDeCarriere', id: 'tueur' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, sorts: 8, augmentations: 20 }],
@@ -439,8 +443,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' }, { reste: 'age' },
   ],
   reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
-  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
-  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
+  incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
+  sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'purulence-de-test' } }],
   apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   reputationPurseKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
@@ -719,14 +723,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
-  });
-
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {

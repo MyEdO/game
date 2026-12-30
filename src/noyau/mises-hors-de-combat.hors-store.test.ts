@@ -103,7 +103,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
     .toEqual({ misPar: a.id, onSlain: true, onKill: true, fait: [v.id] });
 }
 /** Projectile arcane de test (LDB 46 l.104) : Dégâts 8 + DR + BFM. */
-const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+const PROJECTILE = ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
   applyOps(cible, ops, { idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id, catalogue: cat() });

@@ -27,6 +27,8 @@ import type { Scene } from './monde/scene';
 import { openRestNight, type PendingRest } from './restFlow';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { WorldMap } from './worldMap';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 
 const vide = catalogueDeTest({});
 const TOUX = idDeFixtureSousCatalogue('maladie', 'toux-de-test', undefined, vide);
@@ -42,7 +44,7 @@ const base = livreDe(catalogueDuBanc());
 const HEBERGEMENT = 'hebergement-de-test';
 const CATALOGUE: Catalogue = catalogueDeTest({
   ...base,
-  'maladies.json': [...(base['maladies.json'] ?? []),
+  'maladies.json': [...(base['maladies.json'] ?? []), ...MALADIES_DE_TEST,
     maladie(TOUX, { symptoms: [{ symptom: 'touxEternuements' }] }),
     maladie(CONTACT, { contagionParContact: true }),
     maladie(ECLAIR, { incubation: { dice: { n: 0, sides: 0, plus: 1 }, unite: 'hours' }, symptoms: [{ symptom: 'touxEternuements' }] }),
@@ -115,8 +117,8 @@ describe('la cadence de la contagion', () => {
   });
 
   it('celle du contact suit la règle `maladie-contact-heures`, l’heure de la Toux non', () => {
-    const cat = catalogueDuBanc({ 'maladie-contact-heures': 6 });
-    expect(['poux', 'verole-urticante'].map((id) => cadenceDeContagion(contractDisease(id, undefined, cat)!, cat))).toEqual([6 * H, H]);
+    const cat = catalogueAvec({ 'maladies.json': MALADIES_DE_TEST }, { regles: { 'maladie-contact-heures': 6 } });
+    expect(['vermine-de-test', 'verole-de-test'].map((id) => cadenceDeContagion(contractDisease(id, undefined, cat)!, cat))).toEqual([6 * H, H]);
   });
 });
 
@@ -179,8 +181,8 @@ describe('le groupe au pas ordinaire', () => {
       const [p] = banc.getState().possessions;
       return [testes, portees(banc.getState().party[0]!), (p?.nature === 'bete' && p.corps?.diseases || []).map((d) => d.id)];
     };
-    expect(contractees(['poux'], [])).toEqual([['chien'], ['poux'], ['poux']]);
-    expect(contractees([], ['poux'])).toEqual([['h'], ['poux'], ['poux']]);
+    expect(contractees(['vermine-de-test'], [])).toEqual([['chien'], ['vermine-de-test'], ['vermine-de-test']]);
+    expect(contractees([], ['vermine-de-test'])).toEqual([['h'], ['vermine-de-test'], ['vermine-de-test']]);
   });
 
   it('en incubation, la maladie de contact se transmet déjà, voyage compris ; la Toux attend d’être déclarée (MSR 53 l.21 ; EDO 81 l.13 ; LDB 20 l.12, l.200)', () => {
@@ -276,7 +278,7 @@ describe('l’équipage collectif', () => {
       const testes = Array.from({ length: n }, () => { banc.getState().avancerLeTemps(J); return exposes(banc); }).flat();
       return [banc, testes] as const;
     };
-    const [banc, testes] = jours('poux', 90);
+    const [banc, testes] = jours('vermine-de-test', 90);
     expect([new Set(testes), testes.length, deLEquipage(banc)]).toEqual([new Set(['sain']), 90, []]);
     expect(new Set(jours(TOUX, 1)[1])).toEqual(new Set(['sain', WORLD_STEP_OWNER]));
   });

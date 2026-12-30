@@ -227,8 +227,8 @@ describe('`poserLEtatDuLieu` (RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21)', () => {
   });
 
   it('la fin de saison : au début du calendrier de la suivante', () => {
-    const mi = fromDate({ annee: 2512, mois: 4, jour: 1, heure: 0, minute: 0 });
-    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.index, d.jour]; })).toEqual([[2512, 6, 17], [2512, 9, 18], [2513, 6, 17]]);
+    const mi = fromDate({ annee: 2512, mois: 'sommerzeit', jour: 1, heure: 0, minute: 0 });
+    expect([finDeSaison(mi, 0), finDeSaison(mi, 1), finDeSaison(mi, 4)].map((m) => { const d = toDate(m); return [d.annee, d.mois?.id, d.jour]; })).toEqual([[2512, 'nachgeheim', 17], [2512, 'kaldezeit', 18], [2513, 'nachgeheim', 17]]);
     expect(finDeSaison(finDeSaison(mi, 0), 0)).toBe(finDeSaison(mi, 1));
     expect(finDeSaison(mi, 0) - mi).toBeGreaterThan(jours(30));
   });

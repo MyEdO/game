@@ -481,8 +481,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             pistes de musique), `mapQC.ts` (harnais d'atteignabilité d'une carte),
                             `planDefects.ts`, `dialogueLibelle.ts` (le libellé d'une réponse qui recopie
                             ce que la fenêtre annonce, lu aussi par `scripts/guards/lib/dialogueLabelTest.mjs`).
-                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste),
-                            `stations.ts` (les stations d'une scène pour la vue du dessus). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
+                            Modèle-vue que tout hôte dessine : `poste.ts` (l'assignation à un poste). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept

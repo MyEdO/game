@@ -38,7 +38,7 @@ const TONIQUE = {
 };
 /** Un Projectile magique qui blesse et enflamme. */
 const TRAIT_DE_FEU = {
-  type: 'spells', id: 'trait-de-feu-du-banc', label: 'Trait de feu du banc', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6,
+  type: 'spells', id: 'trait-de-feu-du-banc', label: 'Trait de feu du banc', cn: 6,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source,
   domain: { id: 'feu' }, famille: 'arcane', duration: { kind: 'instant' }, missile: true, damage: 4,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } },

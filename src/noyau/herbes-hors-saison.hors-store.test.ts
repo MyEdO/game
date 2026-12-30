@@ -46,7 +46,7 @@ const CARTE: WorldMap = {
 
 /** Les herbes de la suite en stock à l'officine, le groupe au Bourg au mois `mois` (Pflugzeit 2 : printemps ; Brauzeit 8 :
  *  automne). */
-function enStock(mois: number): string[] {
+function enStock(mois: string): string[] {
   resetSceneRegistry();
   const scene = { ...emptyScene('scene-bourg', 6, 6), label: 'Bourg' };
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
@@ -60,10 +60,10 @@ function enStock(mois: number): string[] {
 
 describe('la Disponibilité d’une herbe hors saison (MSRC 07 l.9)', () => {
   it('en saison, l’étal tient l’herbe Rare et l’herbe Commune', () => {
-    expect(enStock(2).sort()).toEqual([COMMUNE, PRINTANIERE].sort());
+    expect(enStock('pflugzeit').sort()).toEqual([COMMUNE, PRINTANIERE].sort());
   });
 
   it('hors saison, la Rare devient Exotique et quitte l’étal ; la Commune, devenue Limitée, y reste', () => {
-    expect(enStock(8)).toEqual([COMMUNE]);
+    expect(enStock('brauzeit')).toEqual([COMMUNE]);
   });
 });

@@ -24,6 +24,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -100,7 +104,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     fresh([dormeur]);
     const { steps } = buildNightCascade(get, set, restPending([dormeur]), {
       fedDaily: 'offert',
-      extraContagion: [{ porteurId: dormeur.id, diseaseName: 'courante-galopante', difficulty: 'accessible' }],
+      extraContagion: [{ porteurId: dormeur.id, diseaseName: 'courante-de-test', difficulty: 'accessible' }],
     } as never);
 
     const contagion = jetDe(steps.find((s) => s.kind === 'contagion')!);

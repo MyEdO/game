@@ -244,7 +244,7 @@
   :is(.scene-fixe,.epreuve-du-groupe)>#jet .silhouette{margin:auto}
   #jet #critique .tete-c{flex-wrap:wrap;row-gap:4px}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place="fenetre/reglage-figure"]~[data-place^="fenetre/reglage-ligne-"]{grid-column:2;text-align:left}
-  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/reglage-carte-"],:is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/carte-"]{grid-column:auto}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>:is([data-place^="fenetre/reglage-carte-"],[data-place^="fenetre/reglage-tiers-"]),:is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/carte-"]{grid-column:auto}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/carte-"]{display:grid;min-height:88px}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>#suites{position:sticky !important;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 -10px;padding:8px 10px;background:linear-gradient(transparent,color-mix(in srgb,var(--parchemin),var(--parchemin-sombre) 35%) 8px);z-index:2}
   :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>#suites{order:1}

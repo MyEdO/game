@@ -168,13 +168,12 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
       const coiffures = gardeRobe.filter((e) => e.kind === 'coiffure' && e.svg !== undefined);
-      const taille = (id: string) => ({ nain: 1.1, halfling: 1.38, gnome: 1.1 })[id] ?? 0.94;
       for (const { id } of gardeRobe.filter((e) => e.kind === 'tete')) {
         for (const c of [undefined, ...coiffures]) {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
           const portee = teteDessineePortee(pion.portee)!;
           const sommet = Math.min(portee.sommet, ...portee.coiffures.flatMap(({ sommet: s }) => (s === undefined ? [] : [s])));
-          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + taille(id) * sommet));
+          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + (portee.tailleDeLaTete ?? 0.94) * sommet));
           expect(Number(/viewBox="[-\d.]+ ([-\d.]+)/.exec(buste(pion, 'groupe'))![1]), `${id} ${c?.id ?? 'nue'}`).toBeLessThan(-hauteurDeLaFigurine(pion));
         }
       }

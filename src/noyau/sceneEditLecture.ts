@@ -57,7 +57,7 @@ import {
   type TraceDeCarte,
   type ZoneDeCarte,
 } from '../data/schemas/grammaire/decor';
-import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
+import { NATURE_DES_MOTIFS, libellesDesMotifs } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import { origineSchema } from '../data/schemas/defs-scenes/origine';
@@ -710,6 +710,8 @@ interface FormulaireDuPorteur<D> {
   /** Le porteur se liste à la zone Logique de l'éditeur quand son document est ouvert, qui le sélectionne ; sinon il
    *  s'atteint sur le plan. */
   logique?: true;
+  /** Le nom sous lequel il s'y liste (`nomDuPorteur`) ; absent, son identifiant. */
+  nom?: (donnee: D, cadre: CadreDuPorteur) => string | undefined;
   champs: (donnee: D, cadre: CadreDuPorteur) => CheminsOfferts;
   /** Les chemins de sa donnée qui se retirent entiers sans s'écrire entiers (`avecLaValeurDuPorteur`) : d'une clé,
    *  l'objet qu'elle porte ; d'un rang, l'élément de sa liste. */
@@ -1486,23 +1488,40 @@ function choixDuPreset(preset: PresetPnj, chemin: readonly Segment[], { projet: 
  *  (`PresetPnj.profil.appearance.apparencesObjets`). */
 const APPARENCES_DU_PRESET = [['appearance', 'apparencesObjets'], ['profil', 'appearance', 'apparencesObjets']] as const;
 
+const leTitre = ({ titre }: { titre: string }): string => titre;
+const leLibelle = ({ label }: { label: string }): string => label;
+
+/** Une route se nomme de ses deux lieux. */
+function nomDeLaRoute(route: MapRoute, { projet: { worldMap } }: CadreDuPorteur): string {
+  const [de, vers] = [route.a, route.b].map(({ id }) => worldMap?.places.find((p) => p.id === id)?.label ?? id);
+  return t('ecran.editeur.logique.route.nom', { de, vers });
+}
+
+const LIBELLE_DES_MOTIFS = libellesDesMotifs('seme', 'symbole', 'aplat', 'trace');
+/** Un élément du décor se nomme de son motif et du lieu qu'il montre. */
+function nomDuMotifPose({ motif, lieu }: PoseDeCarte | ZoneDeCarte | TraceDeCarte, { catalogue }: CadreDuPorteur): string {
+  const nom = LIBELLE_DES_MOTIFS[motif], du = entreeDe('locations', lieu?.id, catalogue)?.label;
+  return du ? t('ecran.editeur.logique.motifDuLieu', { motif: nom, lieu: du }) : nom;
+}
+
 /** Ce que déclare le formulaire d'une entrée de chaque registre créable du narratif (`RegistreCreable`) : son schéma,
  *  ses champs, chacun hors de son identifiant, que le renommage propage (`renommeAuProjet`), et les choix de son
  *  contexte ; d'un indice, ses champs (`champsDeLIndice`) aux choix de son contexte (`choixDeLIndice`) ; d'un PNJ, les
  *  choix du sien (`choixDuPreset`) ; d'un état, ses champs (`champsDeLEtat`), ses retraits déclarés (`retraitsDeLEtat`)
  *  et les choix de son contexte (`choixDeLEtat`) ; d'un objet, ses champs hors aussi de son enveloppe de catalogue
  *  (`type`, que pose son corps neuf). */
-const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<FormulaireDuPorteur<DonneeDuPorteur[R]>, 'schema' | 'champs' | 'retraits' | 'choix'> } = {
-  affaires: { schema: affaireSchema, champs: () => champsSauf(affaireSchema, ['id']) },
-  indices: { schema: indiceSchema, champs: champsDeLIndice, choix: choixDeLIndice },
-  presetsPnj: { schema: presetPnjSchema, champs: () => champsSauf(presetPnjSchema, ['id']), choix: choixDuPreset },
-  documents: { schema: documentNarratifSchema, champs: () => champsSauf(documentNarratifSchema, ['id']) },
-  etats: { schema: etatNarratifSchema, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
-  ambitions: { schema: ambitionSchema, champs: champsDeLAmbition, choix: choixDeLAmbition },
+const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<FormulaireDuPorteur<DonneeDuPorteur[R]>, 'schema' | 'champs' | 'retraits' | 'choix' | 'nom'> } = {
+  affaires: { schema: affaireSchema, nom: leTitre, champs: () => champsSauf(affaireSchema, ['id']) },
+  indices: { schema: indiceSchema, nom: leTitre, champs: champsDeLIndice, choix: choixDeLIndice },
+  presetsPnj: { schema: presetPnjSchema, nom: (preset, { catalogue }) => preset.profil?.label ?? entreeDe('creatures', preset.base?.id, catalogue)?.label, champs: () => champsSauf(presetPnjSchema, ['id']), choix: choixDuPreset },
+  documents: { schema: documentNarratifSchema, nom: leTitre, champs: () => champsSauf(documentNarratifSchema, ['id']) },
+  etats: { schema: etatNarratifSchema, nom: leLibelle, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
+  ambitions: { schema: ambitionSchema, nom: leTitre, champs: champsDeLAmbition, choix: choixDeLAmbition },
   origines: { schema: origineSchema, champs: () => champsSauf(origineSchema, ['id']) },
-  clotures: { schema: clotureSchema, champs: () => champsSauf(clotureSchema, ['id']) },
+  clotures: { schema: clotureSchema, nom: leTitre, champs: () => champsSauf(clotureSchema, ['id']) },
   objets: {
     schema: trappingEntree,
+    nom: leLibelle,
     champs: () => champsSauf(trappingEntree, ['id', 'type', ...CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE]),
   },
 };
@@ -1573,15 +1592,15 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
   scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['milieux'], ['provenanceDesMilieux'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ...LISTES_DU_TERRAIN.map((liste) => [liste]), ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
-    acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
+    acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, nom: leLibelle, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
   },
-  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
-  pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
-  etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['milieu'], ['provenanceDuMilieu'], ['lieu']] },
-  trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
+  route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, nom: nomDeLaRoute, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
+  pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['lieu']] },
+  etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['milieu'], ['provenanceDuMilieu'], ['lieu']] },
+  trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, nom: nomDuMotifPose, champs: () => [['motif'], ['largeur'], ['lieu']] },
   region: {
-    acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, choix: choixDeLaRegion,
+    acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, nom: leLibelle, choix: choixDeLaRegion,
     champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [[...(['plan'] as const satisfies readonly (keyof Region)[]), 'motif']] : []), ...(region.plan?.decor ? champsDuTerrainNu('plan', 'decor') : [])],
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
     exclus: exclusDeLaRegion,
@@ -1716,6 +1735,13 @@ export function projetAvecLePorteur<D>(acces: AccesDuPorteur<D>, projet: ProjetD
 export function formeDuPorteur<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): FormeDuFormulaire {
   const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
   return { noeud: formeAuPoint(formulaire.schema, donnee, cadre.catalogue)?.noeud, champs: formulaire.champs(donnee, cadre), retraits: retraitsDuPorteur(sorte, donnee) };
+}
+
+/** Le nom du porteur de sorte `sorte` et de donnée `donnee` (`FormulaireDuPorteur.nom`), `undefined` quand rien d'autre
+ *  que son identifiant ne le nomme. #5671 */
+export function nomDuPorteur<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], cadre: CadreDuPorteur): string | undefined {
+  const formulaire: FormulaireDuPorteur<DonneeDuPorteur[S]> = FORMULAIRES[sorte];
+  return formulaire.nom?.(donnee, cadre) || undefined;
 }
 
 /** Les retraits déclarés du porteur de sorte `sorte`, de donnée `donnee` (`FormulaireDuPorteur.retraits`) ; aucun s'il

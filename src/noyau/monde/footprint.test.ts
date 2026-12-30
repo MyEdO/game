@@ -170,6 +170,17 @@ describe('propFootTiles — l’empreinte d’un décor vient du CATALOGUE', () 
     expect(propFootTiles('table-2x1', { x: 3, y: 2 }, { facing: 'O' }, MPT, catDecors)).toEqual([{ x: 3, y: 2 }, { x: 3, y: 3 }]);
   });
 
+  it('la même recette couvre d’autant plus de cases que l’échelle de la scène est fine', () => {
+    const cases = (mParCase: number) => propFootTiles('table-2x1', { x: 0, y: 0 }, { facing: 'S' }, mParCase, catDecors).length;
+    expect([3, 2, 1].map(cases)).toEqual([1, 2, 3]);
+  });
+
+  it('un décor posé couvre les cases de son type : ses deux cases bloquent, la troisième non', () => {
+    const cat = catalogueDeTest({ ...LIVRE_DE_SCENE, 'props.json': [{ ...decorDeTest('charrette', 3, 1), solid: true }] });
+    const scene: Scene = { ...emptyScene('scene-test', 8, 8, cat), entities: [{ id: 'c', kind: 'prop', pos: { x: 2, y: 2 }, decor: { id: 'charrette' } }] };
+    expect([2, 3, 4].map((x) => entityBlockedAt(scene, x, 2, 0, cat))).toEqual([true, true, false]);
+  });
+
   /**
    * L'ÉTENDUE N'EST PAS LA PORTE. La dérivation (#1509) alimente les CASES d'un décor ; ce qui décide
    * qu'un décor BLOQUE reste `entityBlockedAt` (`sceneRules.ts`) : interaction ou solidité. Ces

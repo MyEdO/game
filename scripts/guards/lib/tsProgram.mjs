@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ChildProcess } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -141,6 +142,12 @@ function ouvrir(root, configurer, choisirProjet = (snapshot, plan) => snapshot.g
   } catch (error) { libererSessions([{ dispose }], [error]); }
 }
 
+/** Relit dans CE processus ce que `tsc --api` a lu dans le sien, sous l'enregistreur de lectures d'un générateur
+ *  (`enregistreur-lectures.mjs`) seul : sa mesure porte ainsi chaque module du programme et sa configuration (#5436). */
+function declarerLesLectures(chemins) {
+  if (process.env.WFRP_LECTURES_SORTIE) for (const chemin of chemins) if (!chemin.includes('/node_modules/')) readFileSync(chemin);
+}
+
 /** Ouvre un projet d'analyse qui hérite du tsconfig du dépôt et surcharge ses options localement. `porte` : la passe de la
  *  porte des projets (`porteDesProjets.mjs`, #5037) qu'exige une racine ou un module du programme sous `projets/` de ce
  *  dépôt. */
@@ -163,7 +170,10 @@ export function repoProgram(root, choisirRootNames, recouvrement = {}, compilerO
   });
   // Les racines sont des modules du programme : un seul relevé refuse l'une comme l'autre.
   try {
-    for (const module of session.program.getSourceFileNames()) exigerLaPorte(path.resolve(module), porte, 'repoProgram');
+    const modules = session.program.getSourceFileNames();
+    for (const module of modules) exigerLaPorte(path.resolve(module), porte, 'repoProgram');
+    const poses = new Set(fichiers.map(([nom]) => nom));
+    declarerLesLectures([config, ...modules.filter((module) => !poses.has(module))]);
   } catch (erreur) { libererSessions([session], [erreur]); }
   return session;
 }

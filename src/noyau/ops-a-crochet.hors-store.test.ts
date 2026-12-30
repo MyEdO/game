@@ -43,7 +43,7 @@ describe('zone de la branche d’un Test déclenché résolu inline (#5676)', ()
 
 describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () => {
   const sort: EntreeVivante<EntreeDuDataset<'spells'>> = {
-    id: 'sort-de-zone-5676', type: 'spells', label: 'Zone de test', famille: 'arcane', ecole: 'Arcanes', subType: null,
+    id: 'sort-de-zone-5676', type: 'spells', label: 'Zone de test', famille: 'arcane', 
     cn: 2, range: null, target: null, duration: null, desc: '', source: { book: 'livre-de-base', page: 1 },
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }] } },
   };

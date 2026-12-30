@@ -77,7 +77,7 @@ interface Tirees { rangees: string[]; jets: JetDeRencontre[] }
 const AUCUNE: Tirees = { rangees: [], jets: [] };
 
 /** Les rangées tirées que porte le `meta` d'une étape. */
-const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: (meta?.rangees as string[] | undefined) ?? [], jets: (meta?.jets as JetDeRencontre[] | undefined) ?? [] });
+const tireesDuMeta = (meta: CascadeStepMeta | undefined): Tirees => ({ rangees: meta?.rangees ?? [], jets: meta?.jets ?? [] });
 
 /** Le tirage de la table `table` pour les `voyageurs`, étape du monde d'id `id`, après les rangées `tirees`, son dé, d'un
  *  d100, `inverse` ou non. Lustria 83 l.80 */
@@ -329,19 +329,19 @@ export const TABLES = {
       const tiree = step.table?.result;
       if (!tiree || neRencontrePlus(get(), voyageursDuMeta(step.meta))) return {};
       const survenue = tiree.id === step.meta?.survenue;
-      const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
+      const applique = [entreeDeDonnee({ category: 'stakes', id: garanti(step.meta?.enjeu, step.id, 'enjeu de la rencontre') }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
       const voyageurs = voyageursDuMeta(step.meta);
-      const duTerrain = step.meta?.tablesDuTerrain as string[] | undefined;
-      const tables = duTerrain ? tableDuTerrain(get(), voyageurs, duTerrain) : tablesNommees(garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[], get().catalogue);
-      const suite = etapeDeRencontre(get, voyageurs, tables, String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
+      const duTerrain = step.meta?.tablesDuTerrain;
+      const tables = duTerrain ? tableDuTerrain(get(), voyageurs, duTerrain) : tablesNommees(garanti(step.meta?.tablesDuJour, step.id, 'tables du jour'), get().catalogue);
+      const suite = etapeDeRencontre(get, voyageurs, tables, garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre'), step.meta?.deInverse === true);
       return { applique, insert: suite ? [suite] : [] };
     },
     /** Lustria 83 l.131 */
     [AU_CHOIX]: (get, _set, step) => {
       if (!step.chosen) return;
       const table = garanti(entreeDe('effectTables', step.chosen, get().catalogue), step.chosen, 'table de rencontre choisie');
-      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
+      const suite = tirageDeLaTable(table, voyageursDuMeta(step.meta), garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre'), step.meta?.deInverse === true);
       return { insert: suite ? [suite] : [] };
     },
     /** EDOC 054 l.3-54 ; LDB 51 l.210-221 ; CRB 076 l.158-198 ; Lustria 83 l.110-147 ; LSS 35 l.35 */
@@ -354,7 +354,7 @@ export const TABLES = {
       const tirees: Tirees = { rangees: [...avant.rangees, tiree.id], jets: [...avant.jets, { naturel: tiree.roll, effectif: tiree.die }] };
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;
       const aTirer = temps === undefined ? 1 : degreDuCiel('temps', temps, get().catalogue).rencontresTirees ?? 1;
-      const id = String(step.meta?.tirageDeRencontre);
+      const id = garanti(step.meta?.tirageDeRencontre, step.id, 'tirage de la rencontre');
       if (tirees.jets.length < aTirer) {
         const suite = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees);
         return { insert: suite ? [suite] : [] };
@@ -372,7 +372,7 @@ export const TABLES = {
     /** LSS 35 l.35 */
     [RETENUE]: (get, set, step) => {
       if (!step.chosen) return;
-      const table = garanti(entreeDe('effectTables', String(step.meta?.table), get().catalogue), step.id, 'table de rencontre');
+      const table = garanti(entreeDe('effectTables', step.meta?.table, get().catalogue), step.id, 'table de rencontre');
       const { rangees, jets } = tireesDuMeta(step.meta);
       return jouerLaRencontre(get, set, table, step.chosen, jets[rangees.indexOf(step.chosen)], voyageursDuMeta(step.meta));
     },

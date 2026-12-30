@@ -81,6 +81,10 @@ import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [] });
 
@@ -1090,7 +1094,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
 describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.92)', () => {
   const CAUSES = {
     coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
-    maladie: { genre: 'maladie', maladieId: 'infection-mineure' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'flechette' } },
+    maladie: { genre: 'maladie', maladieId: 'infection-de-test' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'flechette' } },
     noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
   } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
   for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
@@ -1107,25 +1111,25 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
 
   it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
-      undefined, undefined, undefined, { kind: 'maladie', id: 'infection-mineure' }, { kind: 'sort', id: 'flechette' }, undefined, undefined, undefined, undefined,
+      undefined, undefined, undefined, { kind: 'maladie', id: 'infection-de-test' }, { kind: 'sort', id: 'flechette' }, undefined, undefined, undefined, undefined,
     ]);
   });
 });
 
 describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 l.10-14, l.166-172, l.194 ; EDOC 052 l.75)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
-  const disease = refLabel('maladies', { id: 'infection-mineure' });
-  const vers = refLabel('maladies', { id: 'blessure-purulente' });
+  const disease = 'Infection de test';
+  const vers = 'Purulence de test';
   it.each<[string, FaitApplique, string]>([
-    ['contractée', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'contractee', valeur: 1 }, t('journal.maladie.contractee', { name: 'Cobaye', disease })],
-    ['déclarée', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'declaree', valeur: 1 }, t('journal.maladie.declaree', { name: 'Cobaye', disease })],
-    ['Localisation qui s’aggrave', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'perteLocalisee', echecs: 2, localisation: 'jambeD', valeur: 1 },
+    ['contractée', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'contractee', valeur: 1 }, t('journal.maladie.contractee', { name: 'Cobaye', disease })],
+    ['déclarée', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'declaree', valeur: 1 }, t('journal.maladie.declaree', { name: 'Cobaye', disease })],
+    ['Localisation qui s’aggrave', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'perteLocalisee', echecs: 2, localisation: 'jambeD', valeur: 1 },
       t('journal.maladie.perteLocalisee', { name: 'Cobaye', disease, echecs: 2, localisation: locationLabel('jambeD') })],
-    ['Localisation perdue', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'perteLocalisee', echecs: 3, localisation: 'tete', perdue: true, valeur: 1 },
+    ['Localisation perdue', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'perteLocalisee', echecs: 3, localisation: 'tete', perdue: true, valeur: 1 },
       t('journal.maladie.perteLocalisee.perdue', { name: 'Cobaye', disease, echecs: 3, localisation: locationLabel('tete') })],
-    ['guérie', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'guerie', valeur: -1 }, t('journal.maladie.guerie', { name: 'Cobaye', disease })],
-    ['aggravée', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'aggravee', vers: 'blessure-purulente', valeur: 1 }, t('journal.maladie.aggravee', { name: 'Cobaye', disease, vers })],
-    ['muée', { genre: 'maladie', ...sur, id: 'infection-mineure', issue: 'muee', vers: 'blessure-purulente', valeur: 1 }, t('journal.maladie.muee', { name: 'Cobaye', disease, vers })],
+    ['guérie', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'guerie', valeur: -1 }, t('journal.maladie.guerie', { name: 'Cobaye', disease })],
+    ['aggravée', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'aggravee', vers: 'purulence-de-test', valeur: 1 }, t('journal.maladie.aggravee', { name: 'Cobaye', disease, vers })],
+    ['muée', { genre: 'maladie', ...sur, id: 'infection-de-test', issue: 'muee', vers: 'purulence-de-test', valeur: 1 }, t('journal.maladie.muee', { name: 'Cobaye', disease, vers })],
   ])('%s', (_issue, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f))).toBe(texte);
   });
@@ -1287,9 +1291,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'porteur' }, `Cobaye est déjà porteur d’${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'immunise' }, `Cobaye est immunisé contre ${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'horsDeSaCible' }, `${refLabel('maladies', { id: 'infection-mineure' })} ne touche pas Cobaye : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'porteur' }, `Cobaye est déjà porteur d’Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'immunise' }, `Cobaye est immunisé contre Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'horsDeSaCible' }, `Infection de test ne touche pas Cobaye : rien de nouveau.`],
     ],
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
     provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eauDouce' }, t('eff.eauSansSuivi')]],

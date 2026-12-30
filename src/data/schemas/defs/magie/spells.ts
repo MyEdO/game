@@ -117,10 +117,9 @@ const ritualSchema = nommerChamps(z.strictObject({
 /** Champs PROPRES d'une entrée de `spells.json` — l'enveloppe (id/label/desc/source/alsoIn/variants)
  *  est posée par `document()`. */
 const champs = {
-  /** VDM */
-  ecole: z.string(),
-  subType: z.string().nullable(),
   domain: ref('domain').optional(),
+  /** LDB 41 l.5 */
+  dieu: ref('god').optional(),
   /** LDB 47 l.307 ; VDM 11 l.5-7. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
@@ -220,12 +219,8 @@ const doc = document(
   famille,
   champs,
   {
-    ecole: {
-      label: 'École',
-      hint: 'Libellé d’école hérité, non normalisé (18 valeurs, casse double) — la famille de logique vit sur Famille de sort et Domaine',
-    },
-    subType: { label: 'Sous-type' },
     domain: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
+    dieu: { label: 'Dieu', hint: 'Celui qui accorde ce Miracle, ou dont les fidèles lancent ce Sort' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
     onlyGroups: { label: 'Groupes autorisés', hint: 'Présent : seuls leurs membres apprennent ce Sort' },
     ventsDeMagie: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },

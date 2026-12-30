@@ -132,6 +132,8 @@ export const TYPES = {
   tavernGame: { espace: 'tavernGames.json', catalogue: 'jeux de taverne' },
   // PSYCHOLOGIE (#1595) : `traits.json › capabilities.psychType` résout AU PARSE.
   psychology: { espace: 'psychology.json', catalogue: 'psychologies' },
+  // EDO 84 l.24-39 : le mois d'un jour du calendrier et celui que suit un jour intercalaire résolvent AU PARSE.
+  mois: { espace: 'calendarMonths.json', catalogue: 'mois du calendrier' },
   phaseDuJour: { espace: 'calendarPhases.json', catalogue: 'phases du jour' },
   regle: { espace: 'regles.json', catalogue: 'règles' },
   // LDB 46 l.34-83 ; VDM 10 l.218-267 : la règle « Incantations Imparfaites » nomme ses tables en vigueur.

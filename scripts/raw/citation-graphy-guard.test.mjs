@@ -11,11 +11,11 @@ import {
   scanGraphyViolations, scanDocsRawViolations, scanImplProseViolations, BOOK_NO_CHAPTER_RE,
   scanChDotViolations, scanBareFolioViolations, scanBookNoChapterSrcViolations, scanUnknownAbbrViolations,
   scanChapterBoundaryFolioViolations, scanFolioSrcViolations, scanMultiFolioSplitViolations, STOCK_PATH,
-  scanTout, cliquets, FAMILLES_CLIQUETEES, regenerations,
+  scanTout, detecteChapitreMalEcrit, cliquets, FAMILLES_CLIQUETEES, regenerations,
 } from './citation-graphy-guard.mjs'
 import { CHAMPS_DE_CLE, CHAMPS_D_ECHEANCE } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace, texteRegenere } from '../guards/lib/stockDeSites.mjs'
-import { allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
+import { BOOKS, allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
 import { avecAtlasFixture, foliosForges } from './atlasFixture.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { gitDe } from '../test/gitDeBanc.mjs'
@@ -498,6 +498,27 @@ test('(g) abréviation inconnue : détectée nominativement, abréviation connue
       assert.equal(v[0].abbr, 'RAW')
     },
   )
+})
+
+test('(g) un livre écrit par son titre devant `NN l.X` est refusé ; un mot courant, un sigle et un livre sans sigle passent (#5089)', () => {
+  const titre = BOOKS.find(([sigle]) => sigle === 'MCLB')[1].split('/')[1].split(' - ')[1].split(' ')[0]
+  withTempSrcAndRawDir(
+    { 'x.ts': `// ${titre} 5 l.10\n// Bout portant 14 l.40, voir 12 l.3, d'${siglesDeCoeur()[0]} 14 l.4, Winds of Magic 07 l.30\n` },
+    {},
+    (srcDir, rawDir) => {
+      const v = scanUnknownAbbrViolations(srcDir, ['.ts'], rawDir)
+      assert.deepEqual(v.map((x) => [x.row, x.abbr]), [[1, titre]])
+    },
+  )
+})
+
+test('(m) chapitre : le numéro écrit est celui du nom de fichier (#5097)', () => {
+  const sigle = siglesDeCoeur()[0]
+  assert.deepEqual(detecteChapitreMalEcrit(`${sigle} 5 l.10, ${sigle} 05 l.10, ${sigle} 999 l.1`), [{ ref: `${sigle} 5`, attendu: '05' }])
+})
+
+test('non-régression : le dépôt écrit tout chapitre comme son fichier (#5097)', () => {
+  assert.deepEqual(auDepot((lecteur) => scanTout(undefined, undefined, undefined, lecteur).chapitreMalEcrit).map((x) => `${x.fichier}:${x.row} [${x.ref} → ${x.attendu}]`), [])
 })
 
 test('(g) abréviation inconnue : ancienne graphie ADEII (tout capitales) EST désormais une inconnue (identité stricte, #585 lot B) ; "Midd" reste hors format (casse mixte, invisible d\'UNKNOWN_ABBR_RE)', () => {

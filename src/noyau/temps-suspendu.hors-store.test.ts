@@ -7,7 +7,7 @@ import { contractDisease } from '../engine/disease';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { endOfRound, peutPrendrePourCible, poserLEtat, purgerLesEtats, stacks, suivreLaSuspension, tickDurations } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyRecoveryDay, needsRecoveryRoll } from '../engine/rest';
@@ -24,6 +24,9 @@ import { castTargetBlock } from './combat/incantation';
 import { adversairesDe } from './monde/ai/frappe';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { sourcesDEtats } from './triggeredEffects';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const STASE: GameOp = { op: 'tempsSuspendu' };
 const FLECHE = findSpellById('carreau')!;
@@ -132,7 +135,7 @@ describe('l’horloge', () => {
       banc.setState({ battle: null, mode: 'exploration' } as never);
       const h = s().party[0];
       h.activeEffects = [];
-      h.diseases = [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(9) }, s().catalogue)!];
+      h.diseases = [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(9) }, s().catalogue)!];
       if (suspendu) suspendre(h, { defaultUntilTime: s().gameTime + 60 * 24 * 40 });
       s().avancerLeTemps(60 * 24 * 2);
       return s().party[0].diseases![0].minutesLeft;

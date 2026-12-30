@@ -382,9 +382,9 @@ function cleDuSort(o: ProlongationEnAttente): string {
 /** Retrouve l'offre de prolongation (effets GELÉS d'un Sort) visée par une étape « Durée + », par les ids STABLES
  *  du sort et de son lanceur (`sourceSpellId`, `casterId`, #142 — jamais le `label`, affichage). */
 function findAwaitingExtension(hero: Combatant, step: CascadeStep): ProlongationEnAttente | undefined {
-  const spellId = typeof step.meta?.sourceSpellId === 'string' ? step.meta.sourceSpellId : undefined;
+  const spellId = step.meta?.sourceSpellId;
   if (!spellId) return undefined;
-  const casterId = typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined;
+  const casterId = step.meta?.casterId;
   return pendingPlusExtensions(hero).find((o) => o.sourceSpellId === spellId && o.casterId === casterId);
 }
 

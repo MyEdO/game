@@ -34,6 +34,10 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -94,7 +98,7 @@ const dissiper = (b: Banc, id: string, de?: number): void => {
 };
 const etats = (b: Banc, id: string) => lu(b, id).conditions.map((c) => `${c.id}:${stacks(lu(b, id), c.id, cat(b))}`);
 const regard = (b: Banc, caps: object): void => b.setState((s) => ({ facing: { ...s.facing, ...caps } as never }));
-const MALADE = { diseases: [{ id: 'infection-du-sang', label: 'Infection du sang', symptoms: [] }] } as never as Partial<Combatant>;
+const MALADE = { diseases: [{ id: 'septicemie-de-test', label: 'Infection du sang', symptoms: [] }] } as never as Partial<Combatant>;
 const FOCALISATEUR = (fm: number) => mage({ characteristics: { 'force-mentale': fm, intelligence: 40, endurance: 30, initiative: 40 }, skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }] } as never);
 const ferme = (b: Banc, id: string, case_ = '10,5'): boolean => !!barrieresContre(b.getState().scene!, b.getState().battle!, lu(b, id), cat(b)).blocked?.has(case_);
 const perdues = (b: Banc, id: string): number => 60 - lu(b, id).wounds.current;

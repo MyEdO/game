@@ -17,7 +17,6 @@
   "scripts/git-hooks/porte-du-commit.test.mjs": 2300,
   "scripts/guards/lib/canonUnique.mjs": 1600,
   "scripts/guards/lib/commandeShell.mjs": 2200,
-  "scripts/guards/lib/commentPoison.mjs": 1200,
   "scripts/guards/lib/editabiliteDesChamps.mjs": 1200,
   "scripts/guards/lib/gitPorte.mjs": 2500,
   "scripts/guards/lib/gitPorte.test.mjs": 2800,

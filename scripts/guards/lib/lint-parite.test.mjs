@@ -529,6 +529,8 @@ test('murs/porte-du-jet, issue-scellee et jet-declare : un flux ne tire, ne scel
     ['src/noyau/parite-de-alias.ts',"import { rollTest as jeter } from '../engine/tests';\nexport const c=jeter;",'murs/porte-du-jet'],
     ['src/noyau/parite-de-espace.ts',"import * as des from '../engine/dice';\nexport const c=des.d10;",'murs/porte-du-jet'],
     ['src/noyau/parite-de-relai.ts',"export { rollDice } from '../engine/dice';",'murs/porte-du-jet'],
+    ['projets/roguelite/src/jeu/parite-de.ts',"import { rollTest } from '../noyau';\nexport const c=rollTest;",'murs/porte-du-jet'],
+    ['hotes/pions/parite-de.ts',"import { makeRNG } from '../../src/noyau';\nexport const c=makeRNG;",'murs/porte-du-jet'],
     ['src/hote/parite-rng.ts',"import { battleRng } from '../noyau/battleRng';\nexport const c=battleRng;",'murs/porte-du-jet'],
     ['src/noyau/parite-cible.ts',"import { modificateurDeDifficulte } from '../engine/types';\nexport const c=modificateurDeDifficulte;",'murs/porte-du-jet'],
     ['src/hote/parite-type.ts',"import type * as Noyau from '../noyau/index';\nexport type C=typeof Noyau;",null],

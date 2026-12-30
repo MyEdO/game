@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease, MALADIES_DE_TEST } from './maladie.testkit';
 /**
  * Tests comportementaux — Fièvre Cérébrale Pourpre + symptômes Délire / Gonflement
  * Source : EDO (L'Ennemi dans l'Ombre) 81.
@@ -25,6 +25,9 @@ import { findSymptomById, findDiseaseById } from '../data';
 import { deFixe, desDuTest } from './dice.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const sick = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ label: 'Cobaye', diseases: [], ...over });
@@ -34,7 +37,7 @@ const sick = (over: Partial<Combatant> = {}): Combatant =>
 describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
   it("contractDisease → incubation 1d10 HEURES (sous-journalière) — vrai temps, plus arrondi à 0", () => {
     // incubation 1d10 heures (jet=5 → 300 min) : la dette « heures ≈ 0 jour » est levée → phase incubation.
-    const dz = maladieAuxDes('fievre-cerebrale-pourpre', deFixe(5))!;
+    const dz = maladieAuxDes('fievre-cerebrale-de-test', deFixe(5))!;
     expect(dz).not.toBeNull();
     expect(dz.phase).toBe('incubation');
     expect(dz.minutesLeft).toBe(5 * 60);
@@ -60,7 +63,7 @@ describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
   });
 
   it("passifs cumulés (convulsions −10 + fièvre −10) : CC, CT, F, E, Ag, Dex pénalisés ×2 ; Soc pénalisé ×1", () => {
-    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 'instant', duration: enJours(3) })!;
+    const dz = contractDisease('fievre-cerebrale-de-test', { incubation: 'instant', duration: enJours(3) })!;
     const c = sick({ diseases: [dz] });
     const ops = diseasePassiveOps(c);
     const mods = ops.map((m) => m.op).filter((o) => o.op === 'testMod') as { op: string; characteristic: string; amount: number }[];
@@ -72,7 +75,7 @@ describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
   });
 
   it("tick jour 1 — Toxine (Très Facile) réussit ; Persistant (Difficile) réussit → guérison", () => {
-    const dz = contractDisease('fievre-cerebrale-pourpre', { incubation: 'instant', duration: enJours(1) })!;
+    const dz = contractDisease('fievre-cerebrale-de-test', { incubation: 'instant', duration: enJours(1) })!;
     const c = sick({ diseases: [dz] });
     // Les deux Tests (Toxine Très Facile, Persistant Difficile) partent à la porte ; issues INJECTÉES : réussis.
     const { specs, defer } = porteEntretien();
@@ -80,7 +83,7 @@ describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
     const log = specs.flatMap((s) => applique(c, s, { success: true }, desDuTest));
     expect(c.diseases).toHaveLength(0);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([
-      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'fievre-cerebrale-pourpre', issue: 'guerie', valeur: -1 },
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'fievre-cerebrale-de-test', issue: 'guerie', valeur: -1 },
     ]);
   });
 

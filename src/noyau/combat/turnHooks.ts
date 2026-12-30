@@ -362,7 +362,7 @@ export const TABLES = {
     },
     // EDOC 103 l.27 ; VDM 75 l.447
     reperage: (get, set, step, hero) => {
-      const cible = inBattleId(get().battle, String(step.meta?.cibleId));
+      const cible = inBattleId(get().battle, step.meta?.cibleId);
       if (!hero || !cible || !step.result) return;
       if (step.meta?.tenebres) {
         if (!step.result.success) return {};

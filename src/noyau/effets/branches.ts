@@ -7,6 +7,7 @@ import type { PorteurDuFlow } from '../pendings/dialogue';
 import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
+import { TEST_DE_PRIERE } from '../../engine/magic';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -162,7 +163,7 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
 }
 
 /** L'index du premier de `heros` qui sait Prier, que vise un Péché sans coupable nommé. LDB 40 l.25 */
-export const premierPriant = (heros: readonly Combatant[]): number => Math.max(0, heros.findIndex((h) => h.skills.some((sk) => sk.id === 'priere' && sk.advances >= 1)));
+export const premierPriant = (heros: readonly Combatant[]): number => Math.max(0, heros.findIndex((h) => h.skills.some((sk) => sk.id === TEST_DE_PRIERE.skill.id && sk.advances >= 1)));
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose

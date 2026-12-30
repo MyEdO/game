@@ -526,7 +526,7 @@ const pageDeLOption = (id: string, v: ValeurDe<'option'>, desc: string | null): 
 /** La page du bagage `objets` sous le catalogue `cat`, nommée `libelle` : chaque objet en puce, son nombre à sa valeur,
  *  son aperçu ; sa page, son nom et son icône. */
 const pageDuBagage = (libelle: string, objets: ValeurDe<'bagage'>['objets'], cat: Catalogue): Entite => entite('bagage', libelle, objets.map((o, k) => ({
-  ...puce(`objet/${k}`, o.libelle, o.nombre > 1 ? t('ecran.fiche.nombre', { nombre: o.nombre }) : null),
+  ...puce(`objet/${k}`, o.libelle, o.nombre !== undefined && o.nombre > 1 ? t('ecran.fiche.nombre', { nombre: o.nombre }) : null),
   apercu: apercuDuRenvoyable(o, cat),
   page: entite(o.uid, o.libelle, [{ type: 'icone', id: 'icone', icone: o.icone }]),
 })));

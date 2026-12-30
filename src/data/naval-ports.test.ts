@@ -6,9 +6,10 @@ import { describe, it, expect } from 'vitest';
 import { navalPorts, findNavalPortById } from './index';
 import { marchandisesDe } from '../engine/cargo';
 import { schema as navalPortsSchema } from './schemas/defs/mer/naval-ports';
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 
 describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   it('charge et porte au moins les entrées connues', () => {
@@ -38,6 +39,21 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
         expect(cargoIds.has(id), `${p.id} : demande id inconnu "${id}"`).toBe(true);
       }
     }
+  });
+
+  it('le dirigeant est dans une rangée de tableau du livre : entier d’un livre en VF, son nom propre d’un livre en VO (MDG 81 l.132-195 ; Lustria 86 l.56-62)', () => {
+    const cat = catalogueDuProcessus();
+    const plat = (s: string) => s.replace(/<br>|\s+/g, ' ').replace(/’/g, "'");
+    const absents = violationsDuLecteur((lecteur) => {
+      const rangees = new Map([...new Set(navalPorts.map((p) => p.source.book))].map((livre) =>
+        [livre, lecteur.textes(livre).flatMap((x) => x.texte.split('\n')).filter((l) => l.startsWith('|')).map(plat)]));
+      return navalPorts.flatMap(({ id, dirigeant, source: { book } }) => {
+        if (!dirigeant) return [];
+        const attendu = plat(entreeDe('books', book, cat)?.langue === 'VO' ? dirigeant.split(' ').slice(-2).join(' ') : dirigeant);
+        return rangees.get(book)!.some((l) => l.includes(attendu)) ? [] : [`${id} : « ${attendu} » absent de ${book}`];
+      });
+    });
+    expect(absents).toEqual([]);
   });
 
   it('Salzenmund : Taille 4, Richesse 4, Surplus produits-de-luxe +1, Demande armes+céréales +1 (MDG 81 l.143, folio 138)', () => {

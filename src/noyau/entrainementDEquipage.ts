@@ -122,7 +122,7 @@ function former(get: Get, set: Set, hero: Combatant, def: ActivityDef, { compete
 function suivre(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined) {
   if (!hero || hero.dead || hero.outOfRencontre) return;
   const { catalogue } = get();
-  const id = String(step.meta?.activityId);
+  const id = garanti(step.meta?.activityId, step.id, 'Activité');
   const def = garanti(activityById(id, catalogue), id, 'Activité de formation');
   if (step.kind === 'merFormationChoix') {
     const choisie = leconDe(get, hero, step.chosen)?.competence;

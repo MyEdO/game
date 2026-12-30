@@ -21,6 +21,7 @@ export type {
   SujetDuJet,
 } from '../../../../src/noyau';
 export {
+  COND,
   aubeApresNuits,
   carriereSousLEdition,
   dayIndex,

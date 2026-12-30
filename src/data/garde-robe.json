@@ -34,49 +34,57 @@
     "id": "dos",
     "type": "garde-robe",
     "label": "Dos",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "ceinture_g",
     "type": "garde-robe",
     "label": "Ceinture, côté gauche",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "gauche"
   },
   {
     "id": "ceinture_d",
     "type": "garde-robe",
     "label": "Ceinture, côté droit",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_avant",
     "type": "garde-robe",
     "label": "Ceinture, devant",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_avant_d",
     "type": "garde-robe",
     "label": "Ceinture, devant droit",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "ceinture_arriere",
     "type": "garde-robe",
     "label": "Ceinture, derrière",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "cuisse_g",
     "type": "garde-robe",
     "label": "Cuisse gauche",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "gauche"
   },
   {
     "id": "cuisse_d",
     "type": "garde-robe",
     "label": "Cuisse droite",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "droite"
   },
   {
     "id": "genou_g",
@@ -119,13 +127,15 @@
     "id": "bandouliere",
     "type": "garde-robe",
     "label": "Bandoulière",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "charge_dos",
     "type": "garde-robe",
     "label": "Charge du dos",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "armeRangee": "dos"
   },
   {
     "id": "main_libre",

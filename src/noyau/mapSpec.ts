@@ -36,7 +36,6 @@ import type {
   Dialogue,
   EncounterMember,
   EncounterDef,
-  SceneStationAnchor,
   VictoryCondition,
   WallClimb,
   WallSecret,
@@ -312,9 +311,6 @@ export interface MapSpec {
   triggers?: Trigger[];
   dialogues?: Dialogue[];
   encounters?: EncounterSpec[];
-  /** Ancres AUTHORÉES des Scènes de bataille sur le plan (S2, Puissance de Bataille) — passées telles
-   *  quelles sur la Scène construite (`Scene.stations`), consommées par `battleScenesToStations`. */
-  stations?: SceneStationAnchor[];
 }
 
 /** Découpe une chaîne ASCII en lignes, en ne retirant QUE les lignes vides de tête/queue (une chaîne
@@ -979,7 +975,6 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   const peuplee = peupler(s, spec, releve.marqueurs, cat);
   s = poserLesZones(asseoir(peuplee.scene, spec, cat), spec);
   s = poserLesRencontres(s, spec, peuplee.enroles);
-  if (spec.stations) s = { ...s, stations: spec.stations };
 
   // Les masses se dérivent (#829) puis se valident (#823) contre le plancher réel, une fois les zones connues.
   if (spec.architecture?.length) {

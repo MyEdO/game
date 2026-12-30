@@ -46,12 +46,12 @@ const rmTalent = (times: number) => [{ talentId: 'resistance-a-la-magie', times 
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM 3. */
 const missileSpell = (): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+  ({ id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 /** Sort de SOUTIEN : État Aveugle dont la magnitude s'échelonne sur le DR (1 pion / 2 DR). */
 const stateSpell = (): never =>
   ({
-    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', subType: null, famille: 'arcane',
+    id: 'ombre-test', label: 'Ombre', type: 'Magie des Arcanes', famille: 'arcane',
     cn: 0, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 },
     duration: { kind: 'rounds', value: 3 }, desc: '',
     effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1, valueParDR: { every: 2, amount: 1 } }] } }] },

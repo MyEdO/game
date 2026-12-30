@@ -548,8 +548,7 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
 - `atDate: { annee?, jour: { mois, jour }, heure?, minute? }` — date impériale ABSOLUE ; `annee` absente = année
   courante de la partie. `jour` est le jour du calendrier (`jourDuCalendrierSchema`, `grammaire/valeurs/plages.ts`), refusé au
-  parse hors du calendrier de la partie ; ⚠ `mois` est **0-based** (index dans la collection `calendarMonths` du
-  catalogue de la partie) — utiliser le formulaire de l’éditeur pour la saisie.
+  parse hors du calendrier de la partie ; `mois` est l'id d'un mois de `calendarMonths`.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)

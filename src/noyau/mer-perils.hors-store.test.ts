@@ -409,10 +409,10 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32
     set({ travelPlan: { ...plan, sea } });
     return plan;
   }
-  function step(kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: Record<string, number>): CascadeStep {
+  function step(kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: CascadeStep['meta']): CascadeStep {
     return { id: kind, kind, label: fixtureText(kind), result: { roll: 0, target: 0, sl: drFixe(sl), success: verdictFixe(success) }, meta };
   }
-  const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: Record<string, number>) =>
+  const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1, meta?: CascadeStep['meta']) =>
     applierDe(kind)!(get, set, step(kind, sl, success, meta), undefined, { steps: [], index: 0 });
 
   it('pas de survitesse (M dans les clous, ≤ M+4) → la Progression n’insère aucun Test de survitesse', () => {

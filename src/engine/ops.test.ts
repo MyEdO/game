@@ -66,7 +66,7 @@ const arme = (id: string, label: string, options: Partial<ObjetDeTest> = {}): Ob
   damage: { flat: 2, plusBF: true }, source, ...options,
 });
 const priereDeTest = (id: string, famille: 'beni' | 'invocation', mod: number): NonNullable<LivreDeTest['spells.json']>[number] => ({
-  id, type: 'spells', label: id, ecole: 'Prières de test', subType: null, famille, cn: null, range: null, target: null, duration: null, source,
+  id, type: 'spells', label: id, famille, cn: null, range: null, target: null, duration: null, source,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod }] } },
 });
 const cat = catalogueDeTest({

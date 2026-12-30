@@ -247,16 +247,13 @@ export interface ZonesDeLEditeur {
    * `scene/repos/couchage/ajouter/<couchage>` par couchage qu'elle ne vend pas (`boutonsDesCouchages`), et, dès qu'elle déclare ses
    * couchages, auberge ou non, `scene/repos/couchages/retirer`, qui les retire, ceux du catalogue revenant,
    * ses drapeaux de départ, chacun pressé s'il est vrai, que sa pression bascule, puis en liste, à
-   * retirer, et le formulaire qui en ajoute un, vrai, puis ses ancres de bataille : de chacune sa Scène de Round en
-   * liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée, refusé sans case pointée, la retirer, puis
-   * en liste chaque Scène de Round à ancrer.
+   * retirer, et le formulaire qui en ajoute un, vrai.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
    * `meteo`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
    * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
-   * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`
-   * ou `{ retirer }`, refusé à un rang absent). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
+   * (`null` retirant le drapeau) ou `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique). `zoneJouable: null` (option de l'outil zone jouable) retire la zone jouable.
    *
    * D'une entité : le formulaire qui la nomme, prérempli de son nom d'auteur ; le type d'un décor ou la fiche d'un
    * personnage du bestiaire, en liste ; son cap parmi ceux que son type admet (`capsOfferts` : les cardinaux d'un

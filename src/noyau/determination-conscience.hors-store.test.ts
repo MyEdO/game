@@ -1,4 +1,4 @@
-import { enJours, auxDes, maladieAuxDes, vivreUnJour } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, vivreUnJour, MALADIES_DE_TEST } from '../engine/maladie.testkit';
 /**
  * Fenêtre de CONSCIENCE par Détermination — LDB 20 l.164, verbatim :
  * « Si la fièvre dont vous souffrez est indiquée comme (Grave), vous vous retrouvez dans un état de
@@ -48,6 +48,9 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -60,7 +63,7 @@ const malade = (): Combatant => {
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    diseases: [maladieAuxDes('pneumonie', seq([5, 5, 5]))!],
+    diseases: [maladieAuxDes('pneumonie-de-test', seq([5, 5, 5]))!],
   }) as unknown as Combatant;
   // Chemin RAW : le Test quotidien raté fait passer la Fièvre en (Grave) → EDOC 052 l.57.
   const dz = c.diseases![0];
@@ -300,7 +303,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
   /** LDB 20 l.182 : le Malaise déclare `resolveWindow: 'none'` → aucune fenêtre, la dépense est refusée. */
   it('Malaise : AUCUNE fenêtre, et la raison NOMME sa source (le refus est en donnée)', () => {
     const c = { id: 'm', label: 'Malade', conditions: [], activeEffects: [], resolve: 2,
-      diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] } as unknown as Combatant;
+      diseases: [contractDisease('infection-de-test', { incubation: 'instant', duration: enJours(5) })!] } as unknown as Combatant;
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
     expect(fenetreDetermination(c, 'extenue', 10_000)).toBeUndefined();

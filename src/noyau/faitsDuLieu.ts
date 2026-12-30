@@ -36,7 +36,7 @@ import { shipOfCrew } from './monde/shipPostes';
 import { terrainSousLeCorps } from './monde/spawn';
 import { eclairageDeLaCase, porteUneFlamme } from './monde/vision';
 import { casesDuDecor, decorDeLaScene, decorVise, largeurDeLaFlammeM, propEnFeu } from './monde/decorVise';
-import { aPorteeDe } from './monde/exploreNav';
+import { aPorteeDe, corpsDuGeste } from './monde/exploreNav';
 import { distanceDeContact } from './monde/footprint';
 import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
@@ -82,7 +82,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       if (source.de === 'objetsPerdus') return objetsPerdus(s);
       if (source.de === 'objetsPoses') {
         const cat = catalogueDu(s), ici = lanceur && caseDuRegard(s, lanceur);
-        return !s.scene || !ici ? [] : s.scene.entities.filter((e) => e.kind === 'prop' && aPorteeDe(s.scene, ici, e, cat)).map((e) => ({ id: e.id, label: decorVise(s.scene, e.id, cat)?.label ?? e.id }));
+        return !s.scene || !ici ? [] : s.scene.entities.filter((e) => e.kind === 'prop' && aPorteeDe(s.scene, corpsDuGeste(lanceur, ici), e, cat)).map((e) => ({ id: e.id, label: decorVise(s.scene, e.id, cat)?.label ?? e.id }));
       }
       if (source.de === 'navireDuGroupe') {
         const fiche = entreeDe('vehicles', s.vessel?.vehicleId, catalogueDu(s));

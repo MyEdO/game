@@ -214,7 +214,7 @@ export const TABLES = {
   appliers: {
     [AMENAGEMENT]: (get, set, { id, chosen, meta }, hero) => {
       const ref = garanti(meta?.bien, id, 'établissement aménagé');
-      const c = choixSuivant(get, ref, typeof meta?.marque === 'string' ? meta.marque : undefined);
+      const c = choixSuivant(get, ref, meta?.marque);
       if (!hero || !c || c.niveau !== meta?.amenagement?.niveau || c.choix.id !== meta.amenagement.choix || c.marque !== meta.marque || !c.options.some((o) => o.key === chosen)) return {};
       const fait = faireLeChoix(get, set, ref, c, garanti(chosen, id, 'option choisie'), hero.id);
       const { lignes, etape } = avancer(get, set, ref, fait.aPreciser);

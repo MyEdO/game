@@ -172,7 +172,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     const catalogueDeVie = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => {
       const base = livreDe(catalogueDuBanc(regles));
       return catalogueDeTest({ ...base, 'spells.json': [...(base['spells.json'] ?? []), {
-        id: SORT_DE_VIE, type: 'spells', label: 'Sort de Vie', ecole: 'Magie des Arcanes', subType: 'Vie', famille: 'arcane', domain: { id: 'vie' },
+        id: SORT_DE_VIE, type: 'spells', label: 'Sort de Vie', famille: 'arcane', domain: { id: 'vie' },
         cn: NI, range: { kind: 'self' }, target: { kind: 'self' }, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
       }] as never });
     };

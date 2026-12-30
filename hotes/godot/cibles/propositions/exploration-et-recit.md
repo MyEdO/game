@@ -100,8 +100,8 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   actionId)` ou `ramasserLObjet(entityId, key, heroId?)` selon ce qu'elle porte. `ui_cancel` libère la souris pour le
   chrome, un clic la reprend. Regard : comme `exploration-dessus`.
 - Décision : « Pourquoi faut réinventer le mode libre ? Pour moi les cases n ont de sens qu en combat mais c est
-  tout » (utilisateur, 2026-11-17). `pivoterLeGroupe` et `avancerDUnPas` (`src/noyau/actionsDuNoyau.ts:310`, `:317`)
-  sont donc à retirer du noyau : aucune vue ne les joue.
+  tout » (utilisateur, 2026-11-17). Le noyau n'a donc ni pas relatif au
+  regard ni pivot du groupe (#5288).
 - À valider : l'infobulle sur ce que vise le point de mire et les pastilles des choses à portée, que l'immersion
   n'affiche pas aujourd'hui ; les PNJ visibles dans cette vue.
 

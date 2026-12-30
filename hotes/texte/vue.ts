@@ -46,6 +46,7 @@ import {
   elanDe,
   foiDe,
   libelleDeLaLigne,
+  lectureDuTotal,
   libelleDeLUnite,
   montantAffiche,
   uniteDElan,
@@ -78,6 +79,7 @@ import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
+import { nomDuDe } from '../../src/hote/ecran/fenetreDeJet';
 import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
@@ -314,7 +316,7 @@ function texteDeLigneDeJet(l: LigneDeJet): string {
 /** Une ligne de jet : qui jette, quoi, puis le dé tombé (un Test : d100 sur la cible, DR, verdict à son palier ; une table : d100, la
  *  valeur lue et sa ligne ; un dé : naturel, total et lecture), ou ce qu'il reste à jeter. */
 function texteDuDeDeLigne(l: LigneDeJet): string {
-  const qui = l.qui ? `${l.qui} ` : '';
+  const jeteur = l.qui ?? l.porteur, qui = jeteur ? `${jeteur} ` : '';
   switch (l.genre) {
     case 'test': {
       const sujet = `${qui}${l.test}`;
@@ -326,7 +328,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
     case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${verdictDuTirage(l.jet)}` : 'à tirer'}`;
-    case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
+    case 'de': return `${qui}${nomDuDe(l)} ${l.jet ? `${l.jet.naturel} → ${l.jet.total} : ${lectureDuTotal(l, l.jet.total)}` : 'à jeter'}`;
   }
 }
 

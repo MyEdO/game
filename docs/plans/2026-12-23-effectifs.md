@@ -2,7 +2,7 @@
 
 Ticket: #7672
 
-Sources : MSRC 13 l.183-282 (garnisons, milices, qualités), Livre d'Ubersreik 06 l.125-130, ADE II 08 l.13-124 (Puissance,
+Sources : MSRC 13 l.183-282 (garnisons, milices, qualités), BIU 21 l.126-137, ADE II 08 l.13-124 (Puissance,
 siège, coût de la guerre), EERC 102-109 (Diesdorf), MDG 14 l.293-302 (équipage), ADE3 10-19 (personnel des Entreprises),
 DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 

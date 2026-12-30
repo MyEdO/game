@@ -51,6 +51,10 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -180,7 +184,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
   function avecLesionVisible(loc: 'tete' | 'corps'): Combatant {
     const h = heros(45);
     h.diseases = [{
-      id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
+      id: 'ver-localise-de-test', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
       localisation: loc, symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     return h;
@@ -456,7 +460,7 @@ describe('Vue d’acteur — `visiblePassive` ne balaie qu’à la LECTURE, et u
   it('la VALEUR est inchangée, lésion apparente comprise, et survit à une copie à plat', () => {
     const malade = heros(45);
     malade.diseases = [{
-      id: 'vers-du-reik', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
+      id: 'ver-localise-de-test', phase: 'active', minutesLeft: 4320, durationMinutes: 4320,
       localisation: 'tete', symptoms: [{ symptom: 'vers-du-reik' }],
     }];
     expect(buildActorView(malade)!.visiblePassive).toBe(true);

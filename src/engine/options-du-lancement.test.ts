@@ -40,7 +40,7 @@ const VDM = livre({
     entries: [{ id: 'p1', label: '1', seuil: 1, targets: 1, damage: 1, range: 3, zone: 3, duration: 3 }] },
 });
 const sort = (champs: object = {}) => ({
-  id: 's', type: 'spells', label: 'S', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
+  id: 's', type: 'spells', label: 'S', famille: 'arcane', cn: 0, range: { kind: 'distance', value: 10, unite: 'm' },
   target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Prose de test.', source, effects: ops('target', SOIN), ...champs,
 });
 const donnee = (champs: object = {}) => sort(champs) as unknown as SpellData;

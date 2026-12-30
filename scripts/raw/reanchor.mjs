@@ -2,7 +2,7 @@
 // Pour chaque réf `<ABRÉV> NN l.X[-Y]` ATTACHÉE à une citation verbatim « … », on relocalise la
 // citation par MATCH EXACT (normalisé, accents conservés) dans le `.md` source courant, et on
 // vérifie/répare le numéro de ligne (une ré-extraction Marker fait dériver les lignes). La réf est
-// attachée APRÈS la citation (`« … » LDB 7 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
+// attachée APRÈS la citation (`« … » LDB 07 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
 //   node scripts/raw/reanchor.mjs            → rapport + GATE (exit 1 sur dérive/ambigu/hausse ❌)
 //   node scripts/raw/reanchor.mjs --apply    → réécrit dans les fiches les dérives HIGH (citation unique)
 //   node scripts/raw/reanchor.mjs --check    → même GATE, puis comparaison du rapport au disque

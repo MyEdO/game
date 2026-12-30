@@ -81,6 +81,8 @@ import { activeLoadout } from '../engine/items/lots';
 import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
 import { isWearable } from '../engine/items/port';
 import { itemLabel } from '../engine/items/don';
+import { gabaritDObjet } from '../engine/items/gabarit';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { modeleSu, qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { compteSesMunitions, libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
@@ -109,6 +111,8 @@ import {
   refLabel,
   skillInstanceLabel,
   sourceRefLabel,
+  categorieDeLaDotation,
+  trappingRefLabel,
 } from '../data/schemas/catalogue/libelles';
 import type { Accord } from '../data/schemas/grammaire/valeurs/motifs';
 import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
@@ -195,6 +199,23 @@ export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.e
 export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
   entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
     ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
+
+/** L'icône de la bête, de possession ou de dotation : le bestiaire n'en porte pas. */
+export const ICONE_DE_LA_BETE = 'voyage/en-selle';
+
+/** L'icône de la dotation `ref` : celle de son véhicule, de la bête, sinon de son objet ou de son engin (`iconeDeLObjet`). */
+const iconeDeLaDotation = (ref: TrappingRef, cat: Catalogue): string => {
+  if ('type' in ref && ref.type === 'creature') return ICONE_DE_LA_BETE;
+  if ('type' in ref && ref.type === 'vehicle') return entreeDe('vehicles', ref.id, cat)?.icon ?? iconeDeLObjet({}, cat);
+  return iconeDeLObjet(('id' in ref && gabaritDObjet(ref.id, undefined, undefined, cat)) || {}, cat);
+};
+
+/** La dotation `ref` : son nom, son entrée au Codex. */
+export const dotationRenvoyable = (ref: TrappingRef, cat: Catalogue): Renvoyable =>
+  renvoyable(categorieDeLaDotation(ref), 'id' in ref ? ref.id : undefined, trappingRefLabel(ref, cat), cat);
+
+/** La dotation `ref` en vue (`dotationRenvoyable`), avec son icône. */
+export const dotationEnVue = (ref: TrappingRef, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> => ({ ...dotationRenvoyable(ref, cat), icone: iconeDeLaDotation(ref, cat) });
 
 /** Les mentions d'une nature (`mentionsParNature`) : sa nature, son libellé de rubrique, et chacune, son libellé et son
  *  nombre. */

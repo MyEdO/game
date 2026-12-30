@@ -10,7 +10,7 @@ import { idDeFixture } from '../../../idDeFixture.testkit';
 
 const sort = (target: Record<string, unknown>): Record<string, unknown> => ({
   id: idDeFixture('spell', 'ligne'), type: 'spells', label: 'Ligne', desc: 'Une ligne.', source: { book: 'guide-frenchy', page: 1 },
-  ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: { kind: 'self' }, target, duration: { kind: 'instant' },
+  famille: 'arcane', cn: 0, range: { kind: 'self' }, target, duration: { kind: 'instant' },
 });
 const champsRefuses = (target: Record<string, unknown>): string[] => {
   const r = parserSousCatalogue(sortSchema, sort(target), catalogueDuProcessus());

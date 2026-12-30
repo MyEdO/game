@@ -89,7 +89,7 @@ export const appliquerLaMaladieDeLEau: CascadeApplier = (get, set, step, hero) =
   if (!hero || !step.table?.result) return;
   const cat = get().catalogue;
   const { id: maladie } = step.table.result;
-  if (seRetire(hero, maladie, cat)) return { insert: [etapeDeMaladieDeLEau(hero, String(step.meta?.exposition), Number(step.meta?.mod), Number(step.meta?.rang) + 1, cat)] };
+  if (seRetire(hero, maladie, cat)) return { insert: [etapeDeMaladieDeLEau(hero, garanti(step.meta?.exposition, step.id, 'tirage de la maladie'), garanti(step.meta?.mod, step.id, 'modificateur du tirage'), garanti(step.meta?.rang, step.id, 'rang de l’étape') + 1, cat)] };
   const jour = dayIndex(get().gameTime);
   const sans = expositionSansObjet(hero, maladie, jour, cat);
   return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : avecLesDus(get, set, (ouvrir) => applyContraction(hero, maladie, false, ouvrir, jour, undefined, cat)) };

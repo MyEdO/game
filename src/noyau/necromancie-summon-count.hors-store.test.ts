@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Jet d'Incantation FIGÉ (aucun dé) : seul le DR pilote le compte. */
 const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false });
 
-/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 60 l.87) + N adversaires DANS la zone posée. */
+/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, MCLB 60 l.87) + N adversaires DANS la zone posée. */
 function setup(foes: number): Combatant {
   const necro = spawnEnemy({ ref: 'babrakkos' }, 'necro', { x: 5, y: 5 }, sourceDeLaGraine);
   necro.camp = 'ennemis';

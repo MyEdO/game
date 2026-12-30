@@ -112,8 +112,8 @@ export function manoeuvreCourante(s: Pick<Jeu, 'pendingCascade' | 'battle'>): { 
   return etape && ship && { etape, ship };
 }
 
-const viragePris = (etape: CascadeStep): number => Number(etape.meta?.turnSteps ?? 0);
-const distancePrise = (etape: CascadeStep): number | undefined => (etape.meta?.distance === undefined ? undefined : Number(etape.meta.distance));
+const viragePris = (etape: CascadeStep): number => etape.meta?.turnSteps ?? 0;
+const distancePrise = (etape: CascadeStep): number | undefined => etape.meta?.distance;
 
 /** La manœuvre courante a-t-elle une distance à choisir ? DPG 28 l.19 */
 export function distanceAChoisir(s: Pick<Jeu, 'pendingCascade' | 'battle'>): boolean {

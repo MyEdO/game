@@ -7,7 +7,7 @@
       "id": "printemps",
       "label": "Printemps",
       "debut": {
-        "mois": 0,
+        "mois": "nachhexen",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -69,7 +69,7 @@
       "id": "ete",
       "label": "Été",
       "debut": {
-        "mois": 3,
+        "mois": "sigmarzeit",
         "jour": 18
       },
       "provenanceDuDebut": {
@@ -123,7 +123,7 @@
       "id": "automne",
       "label": "Automne",
       "debut": {
-        "mois": 6,
+        "mois": "nachgeheim",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -184,7 +184,7 @@
       "id": "hiver",
       "label": "Hiver",
       "debut": {
-        "mois": 9,
+        "mois": "kaldezeit",
         "jour": 18
       },
       "provenanceDuDebut": {
@@ -246,7 +246,7 @@
       "id": "lustrie-seche",
       "label": "Saison sèche de Lustrie",
       "debut": {
-        "mois": 4,
+        "mois": "sommerzeit",
         "jour": 17
       },
       "provenanceDuDebut": {
@@ -314,7 +314,7 @@
       "id": "lustrie-inondee",
       "label": "Saison des crues de Lustrie",
       "debut": {
-        "mois": 10,
+        "mois": "ulriczeit",
         "jour": 17
       },
       "provenanceDuDebut": {

@@ -4,7 +4,7 @@
  * s'écrit dans la scène. PUR.
  */
 import { conditionCtxDe } from './bourseFlow';
-import { adjacentWalkable } from './monde/exploreNav';
+import { abordDeLEntite } from './monde/exploreNav';
 import { cheminsDepuis, type Pt } from './monde/path';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
@@ -16,7 +16,7 @@ import {
   otherEnd,
   routeEnMer,
   routesCliquables,
-  SERVICE_CITE,
+  sorteDuProfil,
   type EtatDuLieuDuGroupe,
   type MapPlace,
   type MapRoute,
@@ -64,7 +64,7 @@ function sortiesVers(scene: Scene, ici: MapPlace, voisins: readonly Voisin[], ca
       const chemin = chemins.vers(c);
       return chemin ? [{ c, chemin, gene: Object.values(DIR8_DELTA).filter((d) => entityBlockedAt(scene, c.x + d.gx, c.y + d.gy, z, cat)).length }] : [];
     });
-    const quai = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === SERVICE_CITE.port)?.pos;
+    const quai = scene.entities.find((e) => 'etablissement' in e && e.etablissement?.id === sorteDuProfil('port', cat).id)?.pos;
     const posees: SortieDeLaScene[] = [];
     for (const { lieu: { id, pos }, route } of voisins) {
       const [dx, dy] = [pos.x - ici.pos.x, pos.y - ici.pos.y];
@@ -118,7 +118,7 @@ export function entreeDansLaScene(s: EtatDesSorties, scene: Scene): Pt | undefin
   const quitte = interieurDe(ici, s.scene?.id);
   const porte = quitte && porteDe(scene, quitte.id);
   const depart = startOf(scene);
-  if (porte) return (depart && adjacentWalkable(scene, { ...porte.pos, z: porte.z }, depart, catalogueDu(s))) ?? undefined;
+  if (porte) return (depart && abordDeLEntite(scene, porte, depart, catalogueDu(s))) ?? undefined;
   const depuis = lieuDeLaScene(s.worldMap, s.scene?.id);
   return depuis && sortiesDuLieuDansSaScene(s, ici, scene).find((x) => x.lieu === depuis.id)?.entree;
 }

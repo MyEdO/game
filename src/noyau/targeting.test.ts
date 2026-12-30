@@ -22,7 +22,7 @@ import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
-const SORT = { type: 'spells', famille: 'arcane', ecole: 'Magie de test', target: null, subType: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
+const SORT = { type: 'spells', famille: 'arcane', target: null, cn: 0, duration: null, desc: '', source: SOURCE } as const;
 const SORTS: SortDeTest[] = [
   { ...SORT, id: 'projectile-du-reticule', label: 'Projectile du témoin', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, missile: true, damage: 4 },
   { ...SORT, id: 'barriere-du-reticule', label: 'Barrière du témoin', range: { kind: 'self' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } } },

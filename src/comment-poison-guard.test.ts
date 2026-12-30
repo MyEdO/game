@@ -57,8 +57,6 @@ const GARDE = {
       'pour sujet, idem (5 sites, tous une copie à l’exécution ou de fixture).',
     'Un énoncé de règle qui n’emploie AUCUN mot des familles passe : la garde mesure un vocabulaire, pas une intention.',
     'Une occurrence en CHAÎNE est invisible par construction (`extractComments` ne lit que les commentaires) — dont les DONNÉES d’une garde.',
-    'Le lexeur d’`extractComments` perd les commentaires qui suivent un gabarit IMBRIQUÉ (`` `…${`…`}…` ``) : mesuré le ' +
-      '2026-12-06 contre oxc-parser, 538 commentaires perdus dans 81 fichiers, qu’aucune famille ne lit (#6274).',
     'Motifs NON couverts par la famille (e), mesurés le 2026-08-23 : « obsolescence », « hérité », « transitoire », ' +
       '« provisoire », « compatibilité ascendante » — aucun n’est détecté.',
     'Les motifs « fin du/de la <nom> » et « était <participe> » restent HORS des familles : mesurés le 2026-08-23 à ' +

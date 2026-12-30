@@ -28,6 +28,10 @@ import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';
 import { applyTriggeredEffects } from './triggeredEffects';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const PERTE = 5;
 const BLESSE: GameOp = { op: 'wounds', amount: PERTE, ignoreTB: true, ignoreAP: true };
@@ -42,7 +46,7 @@ const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
 
 interface Famille { nom: string; porteur?: object; combat?: true; avant?: (b: Banc) => void; jouer: (b: Banc) => void }
 const VERS_DU_REIK = {
-  id: 'colique', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
+  id: 'colique-de-test', phase: 'active', symptoms: [{ symptom: 'vers-du-reik' }], activeDaysElapsed: 6, minutesLeft: 1e5, durationMinutes: 1e5,
 };
 const FAMILLES: Famille[] = [
   {

@@ -148,7 +148,7 @@ const RESERVEE = expect.objectContaining({ motif: 'accesReserve' });
 function approcher(id: string): void {
   const scene = garanti(get().scene, id, 'scène');
   const ent = garanti(scene.entities.find((e) => e.id === id), id, 'entité');
-  const abord = [...reachableCells(scene, startOf(scene)!)].map((c) => c.split(',').map(Number)).find(([x, y, z]) => aPorteeDe(null, { x, y, z }, ent));
+  const abord = [...reachableCells(scene, startOf(scene)!)].map((c) => c.split(',').map(Number)).find(([x, y, z]) => aPorteeDe(null, { pos: { x, y, z } }, ent));
   const [x, y, z] = garanti(abord, id, 'abord atteignable');
   poserLeGroupe(get, banc.setState, { x, y, z });
 }

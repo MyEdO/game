@@ -53,7 +53,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lierDependances } from '../../migrations/replay-head.mjs';
-import { scannerRedeclarations } from '../../docs/lib/structures-scan.mjs';
+import { REGISTRIES } from '../../docs/lib/cibles-registres.mjs';
+import { dossiersDeDefsDe, scannerRedeclarations } from '../../docs/lib/structures-scan.mjs';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { OPS_NON_TYPEES } from '../../../src/data/schemas/grammaire/mecanique/regimes';
 import { enfantsDe, ouverts } from '../../../src/data/schemas/grammaire/descente';
@@ -92,10 +93,18 @@ export type Comptes = ReadonlyMap<string, readonly EntreeDeCompte[]>;
 /** Une liste de sites comme entrées de compte. */
 const enEntrees = (sites: readonly object[]): EntreeDeCompte[] => sites as unknown as EntreeDeCompte[];
 
-/** Les comptes de la racine `root` (le répertoire courant pour `Source/`) mesurés sur le code de l'image. */
-const comptesDeLaRacine = (root: string): Comptes =>
+/** Les registres que déclare l'image posée à `root` (`COPIE_DES_CIBLES`), sinon ceux du détecteur (#5086). */
+const registresDe = async (root: string): Promise<typeof REGISTRIES> => {
+  const deLImage = join(root, COPIE_DES_CIBLES, CIBLES_DECLAREES);
+  if (!existsSync(deLImage)) return REGISTRIES;
+  return ((await import(pathToFileURL(deLImage).href)) as { REGISTRIES?: typeof REGISTRIES }).REGISTRIES ?? REGISTRIES;
+};
+
+/** Les comptes de la racine `root` (le répertoire courant pour `Source/`) mesurés sur le code de l'image, ses defs aux
+ *  dossiers `defs`. */
+const comptesDeLaRacine = (root: string, defs: readonly string[]): Comptes =>
   new Map([
-    [STRUCTURES_REDECLARATIONS.nom, STRUCTURES_REDECLARATIONS.mesure(scannerRedeclarations(root).redeclarations)],
+    [STRUCTURES_REDECLARATIONS.nom, STRUCTURES_REDECLARATIONS.mesure(scannerRedeclarations(root, defs).redeclarations)],
     [DETTE_OPS.nom, enEntrees(sitesDeDetteDOps(OPS_NON_TYPEES, OP_DEFS))],
     [FEUILLES_D_ID.nom, enEntrees(sitesEnEntrees(cheminsDeDocument()))],
     [SOURCE_FORMAT.nom, enEntrees(sitesEnEntrees(scanAll()))],
@@ -609,4 +618,4 @@ export function jugerLesComptes({ depot, base = TRONC.suivi, tete = 'HEAD', mess
   }
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify([...comptesDeLaRacine(process.cwd())]));
+if (import.meta.main) process.stdout.write(JSON.stringify([...comptesDeLaRacine(process.cwd(), dossiersDeDefsDe(await registresDe(process.cwd())))]));

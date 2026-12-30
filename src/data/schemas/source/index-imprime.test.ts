@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { parseChapitre, titreDuFichier } from './decoupe.ts';
 import { MOTIFS_D_INDEX_IMPRIME, lireIndexImprime, type EntreeDIndexImprime } from './index-imprime.ts';
 import { estLivreExtrait } from './livre-extrait.ts';
-import { indexerLivre, resoudreRenvoi, type LivreIndexe } from './renvoi.ts';
+import { MOTIFS_DE_RENVOI, indexerLivre, resoudreRenvoi, type LivreIndexe } from './renvoi.ts';
 import { books } from '../../index.ts';
 import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 
@@ -38,8 +38,21 @@ describe('lireIndexImprime — règles sur fixtures', () => {
     ]);
   });
 
+  it('VF : l’article entre parenthèses reste au terme, l’intertitre d’une colonne ne porte rien, une liste à puces se lit comme une table', () => {
+    const vf = (lignes: string[]) => lireIndexImprime(lignes.join('\n'), 'VF');
+    expect(vf(["| Aile ouest (L')35 | PNJ |", '| | Abbesse Mathild102 |', '| Golthog31, 122 | |'])).toEqual([
+      { terme: "Aile ouest (L')", pages: [35], ligne: 1, fin: 1 },
+      { terme: 'Abbesse Mathild', pages: [102], ligne: 2, fin: 2 },
+      { terme: 'Golthog', pages: [31, 122], ligne: 3, fin: 3 },
+    ]);
+    expect(vf(['#### A', '', '- Aiguillon 32', '- Armes du Forestier, Aux 109'])).toEqual([
+      { terme: 'Aiguillon', pages: [32], ligne: 3, fin: 3 },
+      { terme: 'Armes du Forestier, Aux', pages: [109], ligne: 4, fin: 4 },
+    ]);
+  });
+
   it('une langue sans motifs, ou un terme replié sans page, est une erreur', () => {
-    expect(() => lireIndexImprime('| Abc 1 |', 'VF')).toThrow(/VF/);
+    expect(() => lireIndexImprime('| Abc 1 |', 'XX')).toThrow(/XX/);
     expect(() => lire(['| A | Beacon of |', '|---|---|', '| Abc 1 | |'])).toThrow(/Beacon of/);
   });
 });
@@ -49,32 +62,36 @@ describe('lireIndexImprime — règles sur fixtures', () => {
 const LIVRES_A_MOTIFS = books.filter((b) => estLivreExtrait(b) && b.langue != null && MOTIFS_D_INDEX_IMPRIME[b.langue])
   .map((b) => ({ book: b.id, langue: b.langue as string }));
 
-/** Les violations d'`invariant` sur chaque index imprimé du domaine (le chapitre de titre « Index », `titreDuFichier`),
- *  lu en entrées et joué contre son livre indexé ; `juges` compte les entrées, pour refuser le vert sur le vide. */
-function violationsDesIndex(invariant: (entrees: EntreeDIndexImprime[], livre: LivreIndexe) => string[]) {
-  let juges = 0;
+/** Les violations d'`invariant` sur chaque index imprimé des `cites` (le chapitre de titre « Index », `titreDuFichier`),
+ *  lu en entrées et joué contre son livre indexé et les folios que ses ancres portent ; `juges` compte les entrées par
+ *  livre à index, pour refuser le vert sur le vide. */
+function violationsDesIndex(invariant: (entrees: EntreeDIndexImprime[], livre: LivreIndexe, folios: ReadonlySet<number>) => string[], cites = LIVRES_A_MOTIFS) {
+  const juges: Record<string, number> = {};
   const violations = violationsDesLivres(
     (chapitres, [{ book, langue }]) =>
       chapitres.filter((c) => titreDuFichier(c.fichier) === 'Index').flatMap((c) => {
         const entrees = lireIndexImprime(c.texte, langue);
-        juges += entrees.length;
-        return invariant(entrees, indexerLivre(book, langue, chapitres)).map((v) => `${c.fichier} ${v}`);
+        juges[book] = entrees.length;
+        const folios = new Set(chapitres.flatMap((x) => [...x.texte.matchAll(/data-folio="(\d+)"/g)].map((m) => Number(m[1]))));
+        return invariant(entrees, indexerLivre(book, langue, chapitres), folios).map((v) => `${c.fichier} ${v}`);
       }),
-    { cites: LIVRES_A_MOTIFS },
+    { cites },
   );
   return { violations, juges };
 }
 
 describe('lireIndexImprime — invariants de chaque index imprimé du corpus (porte du Source)', () => {
-  it('invariants : terme non vide, jamais une lettre seule, ligne ≤ fin, toute page portée par un texte du livre', () => {
-    const { violations, juges } = violationsDesIndex((entrees, livre) => entrees.flatMap((e) => [
+  it('invariants : terme non vide, jamais une lettre seule, ligne ≤ fin, toute page portée par un texte ou par l’ancre d’un titre du livre', () => {
+    const { violations, juges } = violationsDesIndex((entrees, livre, folios) => entrees.flatMap((e) => [
       ...(e.terme.trim() === '' ? [`l.${e.ligne} : terme vide`] : []),
       ...(/^\p{Lu}$/u.test(e.terme) ? [`l.${e.ligne} : lettre seule « ${e.terme} »`] : []),
       ...(e.ligne > e.fin ? [`l.${e.ligne} : fin l.${e.fin} avant la ligne (${e.terme})`] : []),
-      ...e.pages.filter((p) => !livre.parFolio.has(p)).map((p) => `l.${e.ligne} : ${e.terme} p.${p} sans texte au livre`),
+      ...e.pages.filter((p) => !livre.parFolio.has(p) && !folios.has(p)).map((p) => `l.${e.ligne} : ${e.terme} p.${p} sans texte au livre`),
     ]));
-    console.log(`INDEX IMPRIMÉS — ${juges} entrées sur ${LIVRES_A_MOTIFS.length} livre(s) à motifs`);
-    expect(juges, 'aucune entrée d’index imprimé jugée : le domaine est vide').toBeGreaterThan(0);
+    console.log(`INDEX IMPRIMÉS — entrées par livre : ${JSON.stringify(juges)}`);
+    const vides = LIVRES_A_MOTIFS.filter((l) => l.langue === 'VF' && juges[l.book] === 0).map((l) => l.book);
+    expect(vides, 'un index imprimé VF lu sans aucune entrée').toEqual([]);
+    expect(Object.keys(juges).length, 'aucun index imprimé jugé : le domaine est vide').toBeGreaterThan(0);
     expect(violations).toEqual([]);
   });
 });
@@ -90,9 +107,9 @@ describe('resoudreRenvoi — une entrée d’index EST un renvoi', () => {
         ...(r.niveau === 'section-phrase' ? [`${e.terme} p.${p} : section-phrase`] : []),
         ...((r.cible != null) !== prouve ? [`${e.terme} p.${p} : niveau ${r.niveau}, cible ${r.cible == null ? 'absente' : 'présente'}`] : []),
       ];
-    })));
+    })), LIVRES_A_MOTIFS.filter((l) => MOTIFS_DE_RENVOI[l.langue]));
     console.log(`INDEX IMPRIMÉS — niveaux des pages d’entrée : ${JSON.stringify(n)}`);
-    expect(juges, 'aucune entrée d’index imprimé jugée : le domaine est vide').toBeGreaterThan(0);
+    expect(Object.keys(juges), 'aucun index imprimé jugé : le domaine est vide').not.toEqual([]);
     expect(violations).toEqual([]);
   });
 

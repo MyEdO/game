@@ -79,7 +79,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { parLibelle } from '../../lib/ordre.mjs';
-import { ficheDuCombattant } from '../ficheDuPorteur';
+import { ficheDuCombattant, ICONE_DE_LA_BETE } from '../ficheDuPorteur';
 import { CHAR_KEYS } from '../../engine/types';
 import { schema as schemaDesNoms } from '../../data/schemas/defs/personnages/races';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -253,8 +253,8 @@ describe('la banque de noms traditionnels des ogres (ADE II 08 l.233-281)', () =
   it.each([
     ['une racine sans terminaison', { firstNameSuffixes: undefined }, 'vont de pair'],
     ['une banque vide', { firstNamePrefixes: undefined, firstNameSuffixes: undefined }, 'former un nom'],
-    ['des composantes avec des noms de famille', { lastNames: ['Des Saules'] }, 'remplacent les listes de noms'],
-    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de noms'],
+    ['une racine et une liste de noms de famille', { lastNames: ['Des Saules'], lastNamePrefixes: ['Grum'], lastNameEndings: ['tar'] }, 'remplacent les listes de prénoms'],
+    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de prénoms'],
     ['une terminaison blanche', { firstNameSuffixes: [' '] }, 'former un seul mot'],
     ['une racine à plusieurs mots', { firstNamePrefixes: ['Grum tar'] }, 'former un seul mot'],
   ] as const)('refuse %s au Codex', (_, champs, erreur) => {
@@ -578,6 +578,22 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
+  });
+
+  it('une bête et un véhicule de dotation se montrent à leur catégorie du Codex, à leur icône, et rejoignent le bagage (LDB 06 l.236 ; #7155)', () => {
+    const bete = collectionDuCatalogue('creatures', cat)[0].id, vehicule = collectionDuCatalogue('vehicles', cat).find((v) => v.icon)!;
+    const dote = catalogueAvecDotations(cat, 'artiste', { niveau: [{ id: bete, type: 'creature' }, { id: vehicule.id, type: 'vehicle' }] });
+    const d = withCareer(withSpecies(newDraft(7, dote), 'humains-reiklander'), 'artiste');
+    const attendus = [
+      { libelle: trappingRefLabel({ id: bete, type: 'creature' }, dote), renvoi: { categorie: 'creatures', id: bete }, icone: ICONE_DE_LA_BETE },
+      { libelle: vehicule.label, renvoi: { categorie: 'vehicles', id: vehicule.id }, icone: vehicule.icon },
+    ];
+    const page = rubriquesDeLaPage(d, 'trappings', undefined, dote);
+    expect((donnee(page, 'dotations/1') as Extract<ReturnType<typeof donnee>, { genre: 'dotations' }>).objets.slice(-2)).toEqual(attendus);
+    const { objets } = donnee(page, 'bagage') as Extract<ReturnType<typeof donnee>, { genre: 'bagage' }>;
+    expect(objets.slice(-2)).toMatchObject(attendus);
+    expect(new Set(objets.map((o) => o.uid)).size, 'chaque ligne du bagage a son adresse').toBe(objets.length);
+    expect(acquisDuBrouillon(d, 'trappings', dote).find((a) => a.page === 'trappings')!.retenu).toMatchObject({ n: objets.length });
   });
 
   it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 06 l.168 ; #7066)', () => {

@@ -3,7 +3,6 @@
     "id": "hexenstag",
     "type": "calendarIntercalary",
     "label": "Hexenstag",
-    "afterMonth": -1,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -36,7 +35,7 @@
     "id": "mitterfruhl",
     "type": "calendarIntercalary",
     "label": "Mitterfruhl",
-    "afterMonth": 1,
+    "afterMonth": "jahrdrung",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -69,7 +68,7 @@
     "id": "sonnstill",
     "type": "calendarIntercalary",
     "label": "Sonnstill",
-    "afterMonth": 4,
+    "afterMonth": "sommerzeit",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -102,7 +101,7 @@
     "id": "geheimnistag",
     "type": "calendarIntercalary",
     "label": "Geheimnistag",
-    "afterMonth": 5,
+    "afterMonth": "vorgeheim",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -135,7 +134,7 @@
     "id": "mittherbst",
     "type": "calendarIntercalary",
     "label": "Mittherbst",
-    "afterMonth": 7,
+    "afterMonth": "erntezeit",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,
@@ -168,7 +167,7 @@
     "id": "mondstille",
     "type": "calendarIntercalary",
     "label": "Mondstille",
-    "afterMonth": 10,
+    "afterMonth": "ulriczeit",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,

@@ -151,9 +151,9 @@ export const TABLES = {
     [REVENUS_DU_TRAVAIL]: (get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
-      const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
+      const def = garanti(activityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de Revenus');
       const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
-      const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
+      const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu);
       const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'),
         source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
       const insert: BuiltCascadeStep[] = [];

@@ -36,7 +36,7 @@ const CATALOGUE = catalogueDeTest({
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
   'spells.json': [{
     id: 'cauteriser', type: 'spells', label: 'Cautériser', famille: 'arcane', domain: { id: 'feu' },
-    ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+    cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
   }],
 });
 

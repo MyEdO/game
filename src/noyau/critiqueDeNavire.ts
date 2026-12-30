@@ -463,12 +463,12 @@ export const TABLES = {
     critiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
       ouvrirLesCritiques(get, set, { ...f, de: garanti(step.table?.result, step.id, 'Critique tiré').die })),
     deDuCritiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
-      ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [String(step.meta?.opsDeCle)]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
+      ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [garanti(step.meta?.opsDeCle, step.id, 'clé du dé')]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
     /** MDG 70 l.27-37, l.57 */
     risqueDeChute: (get, set, step) => {
       const { catalogue, forgerUnId } = get();
       const marin = actorIn(get(), step.actorId ?? '');
-      const coque = coqueParId(get(), String(step.meta?.hullId));
+      const coque = coqueParId(get(), garanti(step.meta?.hullId, step.id, 'coque de l’étape'));
       const { entree } = entreeDuCritiqueDeNavire(garanti(step.meta?.critiqueDeLaMontee, step.id, 'Critique de la montée'), catalogue);
       const chance = garanti(entree.aLaMontee, step.id, 'risque de la montée').chance, coup = garanti(coupALaMontee(entree, catalogue), step.id, 'coup de la montée');
       if (!marin || !coque || garanti(step.de?.result, step.id, 'dé de la montée').total > chance) return;
