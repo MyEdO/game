@@ -116,6 +116,7 @@ import { premierOffert, sorteSemee } from '../../data/schemas/catalogue/semences
 import { designeGaranti } from '../ligneDeJet';
 import { campOf } from '../../engine/relations';
 import { touchActors } from '../combatOrParty';
+import { batailleEnCours } from '../objectifDeBataille';
 import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
@@ -172,7 +173,7 @@ import {
   refusDesOps,
   refusDeLaChute,
   refusDeDifferer,
-  refusDeLancerLeCombat,
+  refusDEngagerLaRencontre,
   ECRANS_D_ETABLISSEMENT,
   lieuDuPort,
   refusDuMissileHorsCombat,
@@ -618,9 +619,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startDialogue: {
     group: 'Narration', label: libelleEffet('startDialogue'), icon: 'journal/dialogue',
     make: () => ({ type: 'startDialogue', dialogue: { id: '' } }),
-    refusDOuverture: (e, s) => (e.speakerId ? refusDInteragir(s, e.speakerId.id) : null),
+    horsDuCombat: true,
+    refusDOuverture: (e, s) => (s.battle ? { motif: 'enCombat', effet: e.type } : e.speakerId ? refusDInteragir(s, e.speakerId.id) : null),
     apply: (e, env) => {
-      const scene = env.get().scene;
+      const { scene, battle } = env.get();
+      if (battle) return;
       const dlg = scene && dialoguesDeLaScene(scene).get(e.dialogue.id);
       if (dlg) env.set({ dialogue: ouvrirDialogue(env.get(), dlg, e.speakerId?.id) });
     },
@@ -1186,6 +1189,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   rest: {
     group: 'Temps & repos', label: libelleEffet('rest'), icon: 'repos/lit',
     make: () => ({ type: 'rest', jours: 1 }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDuReposClos(s),
     apply: (e, env) => {
       // Repos déclenché par l'éditeur (trigger/dialogue) : ouvre la MODALE DE NUIT (couchage +
@@ -1197,6 +1201,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   interlude: {
     group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
     make: () => ({ type: 'interlude', semaines: 1 }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDeLInterlude(s),
     apply: (e, env) => {
       // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
@@ -1265,6 +1270,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transition: {
     group: 'Navigation', label: libelleEffet('transition'), icon: 'navigation/point-d-entree',
     make: () => ({ type: 'transition', scene: { id: '' }, entry: '' }),
+    horsDuCombat: true,
     refusDOuverture: (e) => refusDeQuitterLaScene(e.scene.id),
     apply: (e, env) => {
       const cur = env.get();
@@ -1276,6 +1282,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transitionBack: {
     group: 'Navigation', label: libelleEffet('transitionBack'), icon: 'interface/revenir',
     make: () => ({ type: 'transitionBack' }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => (s.previousScene ? null : { motif: 'aucuneSceneDOrigine' }),
     apply: (_e, env) => {
       const prev = env.get().previousScene;
@@ -1288,6 +1295,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openWorldMap: {
     group: 'Navigation', label: libelleEffet('openWorldMap'), icon: 'voyage/cosmopolite',
     make: () => ({ type: 'openWorldMap' }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDOuvrirLaCarte(s),
     apply: (_e, env) => { env.get().ouvrirLaCarte(); }, // « Partir en voyage » depuis une porte/route de la scène (#T2)
   },
@@ -1380,8 +1388,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startCombat: {
     group: 'Combat & social', label: libelleEffet('startCombat'), icon: 'action/attaquer',
     make: () => ({ type: 'startCombat', encounter: { id: '' } }),
-    refusDOuverture: (e, s) => refusDeLancerLeCombat(s, e.encounter.id),
-    apply: (e, env) => { env.get().lancerLeCombat(e.encounter.id); },
+    refusDOuverture: (e, s) => refusDEngagerLaRencontre(s, e.encounter.id),
+    apply: (e, env) => { env.get()[batailleEnCours(env.get()) ? 'faireEntrerLaRencontre' : 'lancerLeCombat'](e.encounter.id); },
   },
   startPursuit: {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
@@ -1405,6 +1413,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startMassBattle: {
     group: 'Combat & social', label: libelleEffet('startMassBattle'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDAmorcerLaBataille(s),
     apply: (e, env) => { env.get().amorcerLaBataille(e.battle); }, // ouvre l'écran de bataille sur le spec authoré (ADE II 08)
   },

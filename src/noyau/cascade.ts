@@ -1237,12 +1237,12 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
 }
 
 /**
- * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`) ou la reprise du
- * Round (`repriseDuRound`) ou de la phase d'Initiative (`ouvertureDuCombat`, `relanceDInitiative`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
+ * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`), une borne de combat ou
+ * la suite de l'appelant (`apresSequence`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
  * joue à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant poursuit sur
  * place.
  */
-export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative'>): boolean {
+export function confierLaBorne(get: Get, set: Set, borne: Omit<BornesDuFragment, 'restNights'>): boolean {
   if (fenetreInsertion) {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, borne);
     return true;

@@ -794,7 +794,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     runeDormante: { combattants: () => auContact(aRune(ordinaire({ fortune: 2, groups: ['nain'] })), adversaire(1, 4, 5)) },
     runeCapricieuse: {
       combattants: () => auContact(aRune(ordinaire({ fortune: 2, groups: ['nain'] }), 'capricieuse'), adversaire(1, 4, 5)),
-      preparer: () => runCombatHooks('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} }),
+      preparer: () => runCombatHooks('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: banc.getState().battle!.combatants, sink: () => {} }),
     },
     graveur: { combattants: () => [graveur(), adversaire(1, 8, 5), allie(2, 7)], scene: { entities: enclume ? [{ id: enclume.id, kind: 'prop', decor: { id: enclume.id }, pos: { x: 2, y: 5 } }] : [] } as Partial<Scene> },
     armeAuSol: {

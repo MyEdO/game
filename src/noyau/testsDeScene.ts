@@ -42,8 +42,6 @@ import { refuserGeste } from './refusVisible';
 import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { applyZoneCrossings } from './combatPlacement';
-import { memeCase } from './monde/seating';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
@@ -197,10 +195,8 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {
-    const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
-    if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
   }
   return undefined;
 }

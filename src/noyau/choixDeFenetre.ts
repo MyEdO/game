@@ -735,8 +735,7 @@ export const OUVERTS_DU_CHOIX = {
     destinataire: aLEchoppe('destinataire', (s, m, cat) => [ouverte(null, t('valeur.destinataire.plusTard')), ...destinatairesDesAchats(s, m, cat).map((h) => ouverte(h.id, nomDuMembre(s, h)))], (s) => s.merchant?.destinataire ?? null),
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
-      const { total } = devisDuPanier(m, contexte, cat);
-      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...payeursDuPanier(s, m).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
+      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...payeursDuPanier(s, m).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, devisDuPanier(m, { ...contexte, payeur: h }, cat).total)))];
     }, (s) => s.merchant?.payeur ?? null),
     beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s, m) => {
       const titulaires = titulairesDuRabaisDIntermede(s, m);

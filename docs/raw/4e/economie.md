@@ -204,7 +204,7 @@ Ce qui coûte ton Statut ou moins, tu l'achètes autant de fois que tu veux : 2 
 
 Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement déclarer ce qui est disponible.
 
-**Option « Tenir les comptes »** (LDB 59 l.12) : si on suit la monnaie sou par sou :
+**Option « Tenir les comptes »** (LDB 59 l.11) : si on suit la monnaie sou par sou :
 - Objet coûtant ≤ Statut du personnage (ex. Statut Argent 2 → ≤ 2 pistoles) : achat libre, autant de fois que nécessaire.
 - Objet au-delà du Statut : maximum **1 achat par jour**, avec un Test de **Marchandage** (difficulté fixée par le MJ selon le prix et le marché local).
 

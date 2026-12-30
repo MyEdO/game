@@ -1074,7 +1074,8 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
   it.each<[RaisonDeLEntree, SourceDuFait | undefined, string]>([
     ['invocation', par('Sort du banc'), 'Cobaye entre dans la rencontre, par invocation (Sort du banc).'],
     ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
-    ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['abordage', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['renfort', undefined, 'Cobaye arrive en renfort.'],
     ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
     ['rejoint', undefined, 'Cobaye est rattrapé et reprend le combat.'],
   ])('%s', (raison, source, texte) => {

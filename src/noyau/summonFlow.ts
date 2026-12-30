@@ -136,24 +136,30 @@ function pointADistance(scene: Scene, battle: Pick<BattleState, 'combatants' | '
   return retenu;
 }
 
-function insertAfter(order: string[], afterId: string | undefined, id: string): void {
-  const i = afterId === undefined ? -1 : order.indexOf(afterId);
+function insertAfter(order: string[], afterId: string, id: string): void {
+  const i = order.indexOf(afterId);
   if (i >= 0) order.splice(i + 1, 0, id);
   else order.push(id); // sans place nommée dans l'ordre → le combattant agit en fin de Round
 }
 
-/** Inscrit `c` en bataille : parmi les combattants, dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
- *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre sans lui), puis dans la réserve
- *  d'Avantage de son camp (AA 11 l.11-13). Mute la bataille. L'invocation et l'outillage de recette l'appellent. */
-export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: string): void {
+/** Les `corps` prennent part à la bataille, sous un nom distinct (`distinguerLesHomonymes`) et dans la réserve d'Avantage de leur camp ;
+ *  leur Initiative les range dans l'ordre (`rangerLesRenforts`). Mute la bataille. AA 11 l.11-13 */
+export function prendrePart(battle: BattleState, corps: Combatant[]): void {
+  distinguerLesHomonymes(battle.combatants, corps);
+  battle.combatants.push(...corps);
+  if (battle.advantagePools) mirrorPools(battle.advantagePools, corps);
+}
+
+/** Inscrit l'invoqué `c` en bataille (`prendrePart`), dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
+ *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre s'il n'y est pas). Mute la bataille.
+ *  L'invocation et l'outillage de recette l'appellent. */
+export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId: string): void {
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
   // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
-  distinguerLesHomonymes(battle.combatants, [c]);
-  battle.combatants.push(c);
+  prendrePart(battle, [c]);
   insertAfter(battle.baseOrder, apresId, c.id);
   insertAfter(battle.order, apresId, c.id);
-  if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
 }
 
 export interface SummonOpts extends PorteeDInvocation {
