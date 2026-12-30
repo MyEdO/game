@@ -70,7 +70,14 @@ import { applyFractureEnd } from '../engine/trauma';
 import { type CouvertDuJour, caleDuGroupe, reservistesAuCamp } from './entretien/journee';
 import { type DeferredUpkeepTest, differe, testDeLaBeteNegligee, testDeLInfection } from './entretien/tests';
 import { runDailyUpkeep } from './upkeep';
-import { fixerLEcheanceDExposition, heaviestPossession, mettreALAbri, perilDExposition, dropHeaviestPossession, type ExposureKind } from '../engine/exposure';
+import {
+  fixerLEcheanceDExposition,
+  heaviestPossession,
+  mettreALAbri,
+  perilDExposition,
+  dropHeaviestPossession,
+  type ExposureKind,
+} from '../engine/exposure';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
@@ -234,7 +241,17 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { SKILL_RESISTANCE, campeursVivants, type ChaineDuCamp, reglesDuCamp, etapesDuCampDuGroupe, etapeDeResistanceDuCamp, expositionDuCamp, pourvoirAuCamp, trouverLeLieuDuCamp } from './nuitAuCamp';
+import {
+  SKILL_RESISTANCE,
+  campeursVivants,
+  type ChaineDuCamp,
+  reglesDuCamp,
+  etapesDuCampDuGroupe,
+  etapeDeResistanceDuCamp,
+  expositionDuCamp,
+  pourvoirAuCamp,
+  trouverLeLieuDuCamp,
+} from './nuitAuCamp';
 
 /** LDB 18 l.296 ; MSRC 16 l.95 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }

@@ -10,7 +10,16 @@ import { testValue, type TestDesigne } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { immuniseALaPeurDe } from './combat/psychologie';
-import { adversairesAIntimider, adversairesAuxOrdres, difficulteDIntimider, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer } from './combatManeuvers';
+import {
+  adversairesAIntimider,
+  adversairesAuxOrdres,
+  difficulteDIntimider,
+  animauxADresser,
+  animauxAInfluencer,
+  ciblesGagnees,
+  dressageContre,
+  sensiblesACharmer,
+} from './combatManeuvers';
 import type { IdDIntimidation } from './designations';
 import { malusDeLaLigne } from './ligneDeJet';
 import { voileDuLieu } from './meteoDuLieu';

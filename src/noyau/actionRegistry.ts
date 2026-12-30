@@ -25,7 +25,14 @@ import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import { ACTION_PORTEURS, type ActionPorteur, type GesteAuChoix, type ManoeuvreSurSoi, type SecoursALaCoque, type UsageOffert } from './porteursDesActions';
+import {
+  ACTION_PORTEURS,
+  type ActionPorteur,
+  type GesteAuChoix,
+  type ManoeuvreSurSoi,
+  type SecoursALaCoque,
+  type UsageOffert,
+} from './porteursDesActions';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type {
   IdDAffliction,

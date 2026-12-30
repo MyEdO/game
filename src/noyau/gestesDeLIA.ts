@@ -12,7 +12,19 @@ import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/f
 import { forceDuPorteur } from '../engine/characteristics';
 import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
-import { COND, hasCondition, isActionLocked, pionsQuiBlessent, poseDeterminationCanceller, recoveredStacks, regleDeLaPose, retirerLEtat, retirerLesPions, stacks, releaseConditionLocks } from '../engine/conditions';
+import {
+  COND,
+  hasCondition,
+  isActionLocked,
+  pionsQuiBlessent,
+  poseDeterminationCanceller,
+  recoveredStacks,
+  regleDeLaPose,
+  retirerLEtat,
+  retirerLesPions,
+  stacks,
+  releaseConditionLocks,
+} from '../engine/conditions';
 import { consommableDe, usageConsommeLObjet } from '../engine/consumables';
 import { attaqueDeCle, selfManeuversOf, type ManoeuvreComposee } from '../engine/creatureAttacks';
 import { etatsDuModeDeTouche } from '../engine/critical';
@@ -66,7 +78,23 @@ import { buildAiInput } from './combat/vueIA';
 import { crowdEligible, firedWeapon } from './combat/arme';
 import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
-import { adversairesADesarmer, alliesDuRang, avantageDebite, availableAttacks, battementFoes, battementRemoval, ciblesDeManoeuvre, distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee, type AttackOption, valeurDeLaDefense } from './combatManeuvers';
+import {
+  adversairesADesarmer,
+  alliesDuRang,
+  avantageDebite,
+  availableAttacks,
+  battementFoes,
+  battementRemoval,
+  ciblesDeManoeuvre,
+  distraireFoes,
+  frappesDArmeDuTour,
+  gratuitesRestantes,
+  meilleurTestDuDistraire,
+  refusDeCibleDeManoeuvre,
+  roundsDeLaFumee,
+  type AttackOption,
+  valeurDeLaDefense,
+} from './combatManeuvers';
 import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDuCoupDAvantage } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
@@ -75,7 +103,21 @@ import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
 import { nouveauMemoDeLaDecision, type DecisionDeLIA, type EnemyAction, type EnemyTurnInput } from './monde/ai/contrat';
-import { bestAttackEV, cloneSousLesOps, expectedDamage, FRIENDLY_FIRE_AVERSION, harmOfOps, HORIZON_DE_BENEFICE, issuesDeLaManoeuvre, malDeLaFumee, prixALaReserve, valeurDUnAvantage, opValue, soinPerdu, valeurDeLaManoeuvre } from './monde/aiSpellValue';
+import {
+  bestAttackEV,
+  cloneSousLesOps,
+  expectedDamage,
+  FRIENDLY_FIRE_AVERSION,
+  harmOfOps,
+  HORIZON_DE_BENEFICE,
+  issuesDeLaManoeuvre,
+  malDeLaFumee,
+  prixALaReserve,
+  valeurDUnAvantage,
+  opValue,
+  soinPerdu,
+  valeurDeLaManoeuvre,
+} from './monde/aiSpellValue';
 import { chanceDeLOppose, chanceDuTest, drsMedians } from './monde/chanceDuTest';
 import { hitProbability } from './monde/chanceDeToucher';
 import { inBattleId, porteurParId } from './monde/combatants';
@@ -93,12 +135,36 @@ import { parametresDuSoin, remedeDuSoin, soinAEngager } from './acteDeSoin';
 import { porteurDeLObjet } from './monde/carrier';
 import { aiDriven } from './netOwnership';
 import type { SoinPret } from './pendings/soin';
-import { estSoignable, estUneOuverture, objetsAEngager, ouvertureDuSoin, refusDuModeDuSoin, soinOuvert, soinSousLActe, soinSousLaFourniture } from './soin';
+import {
+  estSoignable,
+  estUneOuverture,
+  objetsAEngager,
+  ouvertureDuSoin,
+  refusDuModeDuSoin,
+  soinOuvert,
+  soinSousLActe,
+  soinSousLaFourniture,
+} from './soin';
 import { chancesDuJet } from './soldeDuJet';
 import { effectSourcesOf, maneuverEffects } from './triggeredEffects';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { ciblesDeLaVisee } from './visee';
-import { CALME, type MomentDeLIA, type Plateau, type Evaluation, type ValeurDuGeste, gainDuClone, chanceDuSien, armeDeMelee, sansElan, siens, unDesSiensAgit, gainDUnPas, sansLArme, plateauDe } from './plateauDeLIA';
+import {
+  CALME,
+  type MomentDeLIA,
+  type Plateau,
+  type Evaluation,
+  type ValeurDuGeste,
+  gainDuClone,
+  chanceDuSien,
+  armeDeMelee,
+  sansElan,
+  siens,
+  unDesSiensAgit,
+  gainDUnPas,
+  sansLArme,
+  plateauDe,
+} from './plateauDeLIA';
 import { intimider, dresser, influencerLesAnimaux, charmer, ordonner } from './influenceDeLIA';
 
 /** `decision` : la lecture qui la joue déjà ; `horsDeLIA` : pourquoi l'IA ne la joue pas. */
