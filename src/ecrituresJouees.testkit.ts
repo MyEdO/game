@@ -48,6 +48,7 @@ import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { detenteur } from './lib/detenteur.testkit';
+import { tableTotale } from './lib/tableTotale';
 import { ecrituresDesOutilsDeScene } from './ecrituresDesOutilsDeScene.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { manifesteDe } from '../scripts/source/prose-source-plugin.mjs';
@@ -1102,7 +1103,7 @@ type NomDeRacine = keyof typeof RACINES;
  *  écritures et l'audit d'une racine, partagés avec les autres cas du fichier. */
 export function garderLesRacines(bancs: Record<NomDeRacine, (out: EcritureJouee[]) => EcritureJouee[]>, planchers: Record<NomDeRacine, number>, delai: number) {
   const racines = Object.keys(bancs) as NomDeRacine[];
-  const parRacine = <T>(de: (racine: NomDeRacine) => T) => Object.fromEntries(racines.map((racine) => [racine, de(racine)])) as Record<NomDeRacine, T>;
+  const parRacine = <T>(de: (racine: NomDeRacine) => T) => tableTotale(racines, de);
   const perimetre = detenteur(() => programmeDuPerimetre(ROOT, Object.values(RACINES)), (session) => session.dispose());
   const jouees = detenteur(() => {
     const partie: EcritureJouee[] = [];
