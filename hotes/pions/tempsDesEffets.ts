@@ -56,23 +56,29 @@ function creneauDe(e: Effet, libre: boolean, joues: Joues): number {
   return e.quoi === 'flottant' ? ECART_DES_FLOTTANTS_MS : 0;
 }
 
-/** Quand commence chacun des `effets`, l'un après l'autre, et ce qu'ils durent : le geste de qui vient de se déplacer, sa Charge ou sa
+/** Ce qui les prend tous, une peur, une fureur, les prend ensemble : le geste `e` suit-il celui d'un autre, de la même entité ? */
+export const ensemble = (e: Effet, avant: Effet | undefined): boolean => e.quoi === 'geste' && avant?.quoi === 'geste' && e.de !== avant.de && e.entite.kind === avant.entite.kind && e.entite.id === avant.entite.id;
+
+/** Quand commence chacun des `effets`, l'un après l'autre, et ce qu'ils durent : ceux d'un même mal ensemble (`ensemble`) ; le geste de qui vient de se déplacer, sa Charge ou sa
  *  Course, se dit à son départ et le suit, sans créneau à lui. */
 export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: Joues): { debuts: number[]; duree: number } {
   const debuts: number[] = [], departs = new Map<string, number>();
   let t = 0;
-  for (const e of effets) {
-    const depart = e.quoi === 'geste' ? departs.get(e.de) : undefined;
+  effets.forEach((e, i) => {
+    const depart = e.quoi === 'geste' ? departs.get(e.de) ?? (ensemble(e, effets[i - 1]) ? debuts[i - 1] : undefined) : undefined;
     debuts.push(depart ?? t);
     if (e.quoi === 'deplacement' && deLuiMeme(e) && !departs.has(e.qui)) departs.set(e.qui, t);
     if (depart === undefined) t += creneauDe(e, libre, joues);
-  }
+  });
   return { debuts, duree: t };
 }
 
-/** Quand arrive sur chacun le dernier des `effets` qui le vise : un coup, ou une incantation. */
+/** Quand arrive sur chacun le dernier des `effets` qui le vise : un coup, une incantation, ou l'État et la Psychologie qui le prennent. */
 export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues): Map<string, number> {
   const { debuts } = fileDesEffets(effets, libre, joues), impacts = new Map<string, number>();
-  effets.forEach((e, i) => { if (e.quoi === 'coup' || e.quoi === 'incantation') impacts.set(e.vers, Math.max(impacts.get(e.vers) ?? 0, debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, joues) : CRENEAU_MS / 2))); });
+  effets.forEach((e, i) => {
+    if (e.quoi === 'coup' || e.quoi === 'incantation') impacts.set(e.vers, Math.max(impacts.get(e.vers) ?? 0, debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, joues) : CRENEAU_MS / 2)));
+    else if (e.quoi === 'geste' && (e.entite.kind === 'etat' || e.entite.kind === 'psychologie')) impacts.set(e.de, Math.max(impacts.get(e.de) ?? 0, debuts[i]));
+  });
   return impacts;
 }

@@ -244,3 +244,24 @@ export const placeDeLEclat = (e: Eclat, x: number, y: number, s: number, poids: 
   const course = (e.v * (1 - Math.exp(-3 * s))) / 3;
   return [x + Math.cos(e.a) * course, y + Math.sin(e.a) * course * 0.75 + poids * s * s];
 };
+
+/** Un écu de `couleur` centré en (`x`, `y`), haut d'une trentaine d'unités à l'échelle `k`, fendu le long de `fente` : ses moitiés s'écartent
+ *  de `ouvre`, de 0 à 1, en versant chacune de son côté, et tombent de `chute`. */
+export function ecuFendu(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, couleur: string, fente: readonly number[], ouvre: number, chute: number, vie = 1) {
+  if (vie <= 0.01) return;
+  const n = fente.length, ligne = fente.map((dx, i): Point => [i === 0 || i === n - 1 ? 0 : dx, -15 + (32 * i) / (n - 1)]);
+  for (const cote of [-1, 1]) {
+    ctx.save();
+    ctx.globalAlpha *= vie;
+    ctx.translate(x + cote * 10 * ouvre * k, y + chute); ctx.rotate(cote * 0.45 * ouvre); ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(...ligne[0]);
+    ctx.quadraticCurveTo(cote * 7, -12.5, cote * 13, -14.5); ctx.bezierCurveTo(cote * 14, 0, cote * 10, 11, 0, 17);
+    for (let i = n - 2; i > 0; i--) ctx.lineTo(...ligne[i]);
+    ctx.closePath();
+    ctx.fillStyle = melange(couleur, cote < 0 ? LUMIERE : ENCRE, cote < 0 ? 0.12 : 0.22); ctx.fill();
+    ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cote * 10.4, -11.6); ctx.bezierCurveTo(cote * 11, 0, cote * 8, 8.6, cote * 2.6, 12.6);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
+    ctx.restore();
+  }
+}

@@ -120,12 +120,14 @@ const doc = document(
     /** MDG 13 l.586 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),
     ...champsDeMarque,
+    rendu: ref('rendu').optional(),
   },
   {
     condition: { label: 'Condition du livre', hint: 'Sa pose gagnée fait perdre le Momentum au cœur 5e' },
     passive: { label: 'Effets passifs', hint: 'Effets mécaniques appliqués en continu tant que l’État est actif' },
     localisation: { label: 'Localisation de coque', hint: 'La partie du navire que l’État frappe : ses effets passifs ne pèsent que sur les propulsions de cette localisation ; vide : sur tout le navire' },
     effects: { label: 'Effets déclenchés' },
+    rendu: { label: 'Rendu', hint: 'Rendu visuel et sonore de l’État quand il prend son porteur (`rendus.json`), sous sa vignette ; absent : son nom seul' },
     gating: { label: 'Restrictions Action/Mouvement/défense', hint: 'Limite Action/Mouvement/défense pendant l’État' },
     gravite: { label: 'Sévérité' },
     perStack: { label: 'Par cumul', hint: 'L’effet se recalcule à chaque palier de cumul, pas une seule fois' },

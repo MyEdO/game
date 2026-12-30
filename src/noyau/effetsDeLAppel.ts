@@ -312,11 +312,20 @@ export const TEINTE_DU_GESTE = '#e8dcc0';
  *  sans rendu ; aucun pour une entité hors des natures à geste (`NATURES_A_GESTE`) ou absente du catalogue. Le rendu d'une
  *  manœuvre est celui de son coup ou de sa zone, joué sur sa cible : sa vignette n'en garde que la teinte, sans impact. */
 function geste(de: string, entite: EffectSource, cat: Catalogue): EffetEmis[] {
-  if (!aUnGeste(entite.kind)) return [];
-  const entree = entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat);
-  if (!entree) return [];
-  const r = entree.rendu ? renduParId(entree.rendu.id, cat) : null;
-  return [{ quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null }];
+  const entree = aUnGeste(entite.kind) ? entreeDe(CATEGORY_BY_SOURCE_KIND[entite.kind], entite.id, cat) : undefined;
+  return entree ? [vignette(de, entite, entree.rendu, cat)] : [];
+}
+
+/** La vignette de l'entité `entite` au-dessus de `de`, et ce que montre sur lui le rendu `rendu` que nomme sa donnée. */
+function vignette(de: string, entite: EffectSource, rendu: { id: string } | null | undefined, cat: Catalogue): EffetEmis {
+  const r = rendu ? renduParId(rendu.id, cat) : null;
+  return { quoi: 'geste', de, entite: { kind: entite.kind, id: entite.id }, couleur: r?.couleur ?? TEINTE_DU_GESTE, rendu: r && entite.kind !== 'manoeuvre' ? arriveeDe(r, false) : null };
+}
+
+/** Un État qui prend son porteur `sur` : la vignette et le rendu que nomme sa donnée, à défaut son nom qui flotte. */
+function etatGagne(sur: string, marque: EffectSource, cat: Catalogue): EffetEmis {
+  const rendu = entreeDe('etats', marque.id, cat)?.rendu;
+  return rendu ? vignette(sur, marque, rendu, cat) : { quoi: 'flottant', sur, case: null, flottant: flottant('etat', refLabel('etats', marque, undefined, cat)) };
 }
 
 /** La traînée d'un déplacement à l'allure de l'action d'id `allure` : celle de son rendu, `null` sans allure, sans rendu
@@ -487,16 +496,18 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
 /** Les effets des événements `evenements` sur l'état `etat`, dans leur ordre ; un coup, une incantation ou une zone dont
  *  un combattant n'est pas posé n'en rend aucun ; une incantation ratée ne dépend que de son lanceur. Un déplacement
  *  rend son chemin et sa traînée quand il quitte sa case, puis ses pas ; un pas refusé son heurt, la victoire son gong,
- *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son flottant sur son porteur (toute autre marque gagnée,
- *  aucun : elle se voit) ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité. */
+ *  les dés du joueur (`EVT.DICE_ROLL`) leur son ; un État gagné, son rendu ou son flottant sur son porteur (`etatGagne`, toute autre marque gagnée,
+ *  aucun : elle se voit) ; le geste d'une ligne du journal, sa vignette, une par combattant et par entité, sauf celui d'une psychologie déjà là (`dejaLa`). */
 function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readonly Evenement[]): EffetEmis[] {
   const cat = catalogueDu(etat);
   const gestesVus = new Set<string>();
+  /** Une psychologie qu'un combattant porte déjà, qu'un jet confirme sans qu'elle le prenne de nouveau. */
+  const dejaLa = (de: string, { kind, id }: EffectSource) => kind === 'psychologie' && !evenements.some((e) => e.type === 'marqueGagnee' && e.porteur === de && e.marque.kind === kind && e.marque.id === id) && !!porteurParId(etat, de)?.psychState?.some((p) => p.type === id);
   return evenements.flatMap((e): EffetEmis[] => {
-    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [{ quoi: 'flottant', sur: e.porteur, case: null, flottant: flottant('etat', refLabel('etats', e.marque, undefined, cat)) }] : [];
+    if (e.type === 'marqueGagnee') return e.marque.kind === 'etat' && !e.perte ? [etatGagne(e.porteur, e.marque, cat)] : [];
     if (e.type === 'geste') {
       const cle = `${e.de}|${e.entite.kind}|${e.entite.id}`;
-      if (gestesVus.has(cle)) return [];
+      if (gestesVus.has(cle) || dejaLa(e.de, e.entite)) return [];
       gestesVus.add(cle);
       return geste(e.de, e.entite, cat);
     }

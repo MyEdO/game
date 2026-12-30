@@ -42,6 +42,7 @@ export const visuelDEffetSchema = enumNomme({
   dechirure: 'Déchirure',
   fureur: 'Fureur',
   effroi: 'Effroi',
+  deroute: 'Déroute',
   griffures: 'Griffures',
   machoires: 'Mâchoires',
   balayage: 'Balayage',

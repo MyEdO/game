@@ -3,7 +3,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { figurineDe } from '../../src/hote/galerieDesPions';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { AVANT_LE_CHOC_MS, avantLeTir, confier, corpsAJouer, courir, estJoue, frapper, immobiliser, recevoir, tenir, tirer } from './figurants';
+import {
+  AVANT_LE_CHOC_MS,
+  avantLeTir,
+  confier,
+  corpsAJouer,
+  courir,
+  emoiDe,
+  eprouver,
+  estJoue,
+  frapper,
+  immobiliser,
+  recevoir,
+  tenir,
+  tirer,
+} from './figurants';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
 const ORC = apparence('orc-essai', 'orc'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
@@ -55,6 +69,25 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect([estJoue(laisse), laisse.classList.contains('en-jeu'), !!laisse.querySelector('canvas')]).toEqual([false, false, false]);
     confier(joue, null, -1);
     expect([estJoue(joue), joue.classList.contains('en-jeu'), !!joue.querySelector('canvas')]).toEqual([false, false, false]);
+  });
+
+  it('la déroute se dit avant la peur, et rien d’autre n’est un émoi', () => {
+    expect(emoiDe([{ visuel: 'effroi' }, { visuel: 'deroute' }])).toBe('deroute');
+    expect(emoiDe([{ visuel: 'effroi' }, { visuel: null }])).toBe('effroi');
+    expect(emoiDe([{ visuel: 'feu' }])).toBeNull();
+  });
+
+  it('joue l’émoi qui le saisit une seule fois, sur sa case, et le garde sans le jouer quand il l’avait', () => {
+    const [saisi, porteur] = [poser(ORC, -1), poser(ORC, -1)], avant = horloges.length;
+    eprouver(porteur, 'effroi', false, 1);
+    expect([porteur.dataset.emoi, horloges.length]).toEqual(['effroi', avant]);
+    eprouver(saisi, 'deroute', true, 1);
+    expect([saisi.dataset.emoi, horloges.length]).toEqual(['deroute', avant + 1]);
+    for (const part of [0.25, 0.5, 0.75]) expect(Math.abs(a(saisi, horloges[avant].duree * part)[0])).toBeLessThanOrEqual(DEMI_CASE);
+    eprouver(saisi, 'deroute', true, 1);
+    expect(horloges.length).toBe(avant + 1);
+    eprouver(saisi, null, false, 1);
+    expect(saisi.dataset.emoi).toBeUndefined();
   });
 
   it('au repos, le peint une fois, sans horloge', () => {

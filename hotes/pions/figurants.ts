@@ -253,18 +253,20 @@ export function rugir(el: HTMLElement, t0: number, vitesse: number): void {
   f.rage = de;
   f.jeu = [...f.jeu.filter(([[t]]) => t < de), ...surPlace(RAGE, f.sens).map(([[t, ...reste], y]): Joue => [[de + t, ...reste] as Temps, y])];
 }
-/** Le pion `el` prend les `marques` : la plus grave de celles qui l'émeuvent change sa garde, et se `joue` quand elle vient de le
- *  prendre. Rend alors cette marque. */
-export function eprouver<M extends { visuel: string | null }>(el: HTMLElement, marques: readonly M[], joue: boolean, vitesse: number): M | null {
-  const marque = marques.find(({ visuel }) => visuel === 'deroute') ?? marques.find(({ visuel }) => visuel === 'effroi') ?? null, emoi = (marque?.visuel ?? null) as keyof typeof EMOIS | null;
-  const f = figurants.get(el), pris = joue && !!emoi && el.dataset.emoi !== emoi;
+export type Emoi = keyof typeof EMOIS;
+/** L'émoi que disent les `marques` d'un combattant : sa déroute, à défaut sa peur. */
+export const emoiDe = (marques: readonly { visuel: string | null }[]): Emoi | null => (['deroute', 'effroi'] as const).find((emoi) => marques.some(({ visuel }) => visuel === emoi)) ?? null;
+/** Le pion `el` vit cet `emoi`, qui change sa garde ; il le `joue` quand il en est saisi. */
+export function eprouver(el: HTMLElement, emoi: Emoi | null, joue: boolean, vitesse: number): void {
   if (emoi) el.dataset.emoi = emoi; else delete el.dataset.emoi;
-  if (f && f.emoi !== emoi) {
-    f.emoi = emoi;
-    if (pris && !f.couche && !mouvementReduit()) { const pas = EMOIS[emoi]; ajouter(f, surPlace(pas, tourneVers(f)), pas[pas.length - 1][0], vitesse); }
-    else if (instant(f) === null && f.finesse) seTenir(f);
-  }
-  return pris ? marque : null;
+  const f = figurants.get(el);
+  if (!f || f.emoi === emoi) return;
+  const avant = f.emoi ? GARDE_DE[f.emoi] : 'garde';
+  f.emoi = emoi;
+  if (emoi && joue && !f.couche && !mouvementReduit()) {
+    const pas: readonly Temps[] = EMOIS[emoi];
+    ajouter(f, surPlace(pas.map(([t, x, posture, ...reste]): Temps => [t, x, t ? posture : avant, ...reste]), tourneVers(f)), pas[pas.length - 1][0], vitesse);
+  } else if (instant(f) === null && f.finesse) seTenir(f);
 }
 /** Tourne `f` vers `sens` à l'instant `ms` de son horloge. */
 function tourner(f: Figurant, sens: Sens, ms: number): void {

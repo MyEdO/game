@@ -942,5 +942,12 @@
     "label": "Effroi",
     "couleur": "#8fa8c8",
     "impactVisuel": "effroi"
+  },
+  {
+    "id": "deroute",
+    "type": "rendus",
+    "label": "Déroute",
+    "couleur": "#c060c0",
+    "impactVisuel": "deroute"
   }
 ]

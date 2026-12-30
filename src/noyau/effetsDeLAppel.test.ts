@@ -53,6 +53,7 @@ const CATALOGUE = catalogueDeTest({
     { id: 'incantation-ratee', type: 'rendus', label: 'Incantation ratée', couleur: '#777777', departVisuel: 'dissipation', departSon: { id: 'souffle' } },
     { id: 'course', type: 'rendus', label: 'Trace', couleur: '#5e4d3c', traineeVisuel: 'glissade', traineeSon: { id: 'heurt' } },
     { id: 'fureur', type: 'rendus', label: 'Fureur', couleur: '#c0392b', impactVisuel: 'fureur', impactSon: { id: 'impact' } },
+    { id: 'deroute', type: 'rendus', label: 'Déroute', couleur: '#c060c0', impactVisuel: 'deroute' },
   ],
   'actions.json': [
     { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'action', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
@@ -90,6 +91,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'etats.json': [
     { id: 'en-flammes', type: 'etats', label: 'En flammes', marqueCouleur: '#123456', source: SOURCE },
+    { id: 'brise', type: 'etats', label: 'Brisé', marqueCouleur: '#654321', source: SOURCE, rendu: { id: 'deroute' } },
   ],
 });
 
@@ -264,6 +266,13 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(effetsDeLAppel(ETAT, [geste('a', 'etat', 'en-flammes'), geste('a', 'trait', 'inconnu')])).toEqual([]);
   });
 
+  it('une psychologie se voit quand elle prend, et se tait quand un jet la confirme', () => {
+    const [enrage, ...autres] = ETAT.battle!.combatants, deja = { ...ETAT, battle: { ...ETAT.battle!, combatants: [{ ...enrage, psychState: [{ type: 'frenesie' }] } as typeof enrage, ...autres] } } as typeof ETAT;
+    const prend: Evenement = { type: 'geste', de: enrage.id, entite: { kind: 'psychologie', id: 'frenesie' } };
+    expect(effetsDeLAppel(deja, [prend])).toEqual([]);
+    expect(effetsDeLAppel(deja, [prend, { type: 'marqueGagnee', porteur: enrage.id, marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toMatchObject([{ quoi: 'geste', de: enrage.id }]);
+  });
+
   it('les flottants d’un coup à son arrivée : ses Blessures, critiques à leur teinte, encaissé, hors de combat ; paré ou esquivé, raté', () => {
     const epee = arme({ subType: 'base' });
     const flottants = (defense: 'parade' | 'aucune', r: Partial<AttackResult>) => {
@@ -302,6 +311,12 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toEqual([]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: 'tour' }])).toEqual([]);
+  });
+
+  it('un État gagné dont la donnée nomme un rendu le montre sous sa vignette, au lieu de son nom', () => {
+    const brise = (perte: 'tour' | null): Evenement => ({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'brise' }, perte });
+    expect(effetsDeLAppel(ETAT, [brise(null)])).toEqual([{ quoi: 'geste', de: 'b', entite: { kind: 'etat', id: 'brise' }, couleur: '#c060c0', rendu: { visuel: 'deroute', son: null } }]);
+    expect(effetsDeLAppel(ETAT, [brise('tour')])).toEqual([]);
   });
 
   it('le même tir et le même État gagné suivent le catalogue de la partie à chaque appel', () => {

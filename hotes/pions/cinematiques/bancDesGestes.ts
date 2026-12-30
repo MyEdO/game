@@ -102,7 +102,7 @@ const tire = (nom: NomDeTir, arme: Arme): GesteDuBanc => (ctx, ms, l, h) => {
   peindreActeur(ctx, c, place, allure);
   if (nom === 'poing' && vole >= 0) {
     const [X, Y] = mainEnScene(c, place, a(ms - vole).allure, 1);
-    VISUELS['eclair-de-bouche'](X + 23 * e, Y + 24 * e, { couleur: '#ffb050', echelle: e, graine: 3, sens: 1 }).peindre(ctx, vole);
+    VISUELS['eclair-de-bouche'](X + 15 * e, Y + 21.4 * e, { couleur: '#ffb050', echelle: e, graine: 3, sens: 1 }).peindre(ctx, vole);
   }
   if (nom === 'sort') {
     const [X, Y] = mainEnScene(c, place, vole < 0 ? allure : a(ms - vole).allure, 0), forme = fenetre(vole, -620, -60), lumiere = { couleur: '#9b7bff', echelle: e, graine: 5 };
@@ -169,7 +169,7 @@ const crie: GesteDuBanc = (ctx, ms, l, h) => {
 const COULEURS = { effroi: '#8a70c0', deroute: '#c060c0' } as const;
 const eprouve = (emoi: keyof typeof EMOIS): GesteDuBanc => (ctx, ms, l, h) => {
   const c = chasseur('epee'), { e, sol } = plancher(ctx, l, h, 200), t = ms % 4200 - 500, encre = { couleur: COULEURS[emoi], echelle: e, graine: 6, sens: 1 }, x = l / 2, pas = EMOIS[emoi], fin = 500 + pas[pas.length - 1][0];
-  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), [Math.max(fin + 1, 3500), 0, GARDE_DE[emoi]], [4200, 0, 'garde']], { echelle: e, objet: 'arme' }), effet = VISUELS[emoi](x, sol, encre);
+  const { x: dx, allure } = enBoucle(c, ms, [[0, 0, 'garde'], ...depuis(pas, 500), [Math.max(fin + 1, 3500), 0, GARDE_DE[emoi]], [4200, 0, 'garde']], { echelle: e, objet: 'arme' }), effet = VISUELS[emoi](x, sol, { ...encre, echelle: 1.8 * e });
   const joueLEffet = () => { if (t >= 0 && t < effet.dureeMs) effet.peindre(ctx, t); };
   if (emoi === 'effroi') joueLEffet();
   peindreActeur(ctx, c, { x: x + dx, y: sol, echelle: e }, allure);

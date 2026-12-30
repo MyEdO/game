@@ -18,6 +18,7 @@ import {
   brasier,
   brisee,
   cloche,
+  ecuFendu,
   ENCRE,
   etoile,
   fenetre,
@@ -93,27 +94,6 @@ function contact(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: num
   }
 }
 
-/** Un écu de `couleur` centré en (`x`, `y`), haut d'une trentaine d'unités à l'échelle `k`, fendu le long de `fente` : ses moitiés s'écartent
- *  de `ouvre`, de 0 à 1, en versant chacune de son côté, et tombent de `chute`. */
-export function ecuFendu(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, couleur: string, fente: readonly number[], ouvre: number, chute: number, vie = 1) {
-  if (vie <= 0.01) return;
-  const n = fente.length, ligne = fente.map((dx, i): Point => [i === 0 || i === n - 1 ? 0 : dx, -15 + (32 * i) / (n - 1)]);
-  for (const cote of [-1, 1]) {
-    ctx.save();
-    ctx.globalAlpha *= vie;
-    ctx.translate(x + cote * 10 * ouvre * k, y + chute); ctx.rotate(cote * 0.45 * ouvre); ctx.scale(k, k);
-    ctx.beginPath(); ctx.moveTo(...ligne[0]);
-    ctx.quadraticCurveTo(cote * 7, -12.5, cote * 13, -14.5); ctx.bezierCurveTo(cote * 14, 0, cote * 10, 11, 0, 17);
-    for (let i = n - 2; i > 0; i--) ctx.lineTo(...ligne[i]);
-    ctx.closePath();
-    ctx.fillStyle = melange(couleur, cote < 0 ? LUMIERE : ENCRE, cote < 0 ? 0.12 : 0.22); ctx.fill();
-    ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cote * 10.4, -11.6); ctx.bezierCurveTo(cote * 11, 0, cote * 8, 8.6, cote * 2.6, 12.6);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
-    ctx.restore();
-  }
-}
-
 // ─── Les visuels d'une phase ──────────────────────────────────────────────────────────────────────────────────
 
 /** L'encre d'un visuel, et le côté où pousse ce qui le cause : 1 la droite de l'écran, -1 sa gauche. */
@@ -122,24 +102,29 @@ type FaiseurDeVisuel = (x: number, y: number, e: Required<Encre> & { sens: numbe
 /** Les visuels d'une phase, chacun peint au pied de la figure ou sur la case qu'il touche, par le nom que lui donne le
  *  catalogue des rendus. */
 export const VISUELS = {
-  /** Le feu et la fumée d'une bouche à poudre. */
-  'eclair-de-bouche': (x, pied, { couleur, echelle: k, graine }) => {
+  /** Le feu et la fumée d'une bouche à poudre, crachés du côté `sens`. */
+  'eclair-de-bouche': (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const branches = bosses(r, 7, 0.9);
-    const fumee = gerbe(r, 5, { v: [20, 50], t: [6, 11] });
+    const fumee = Array.from({ length: 8 }, (_, i) => ({ va: 5 + 3.4 * i + 3 * r(), h: (r() - 0.5) * 7, monte: 4 + 9 * r(), t: 2.6 + 2.4 * r(), d: 26 * i, b: bosses(r, 8, 0.4) }));
+    const pointes = [0, 1, 2, 3, 4].map((i) => ({ a: (i - 2) * 0.42 + (r() - 0.5) * 0.16, l: [7, 11, 18, 11, 7][i] }));
     return {
-      dureeMs: 650,
+      dureeMs: 900,
       peindre(ctx, ms) {
-        const u = fenetre(ms, 80, 650);
-        nuee(ctx, fumee.map((f) => { const [px, py] = placeDeLEclat(f, x, y, u * 0.6, -40); return { x: px, y: py, rayon: f.t * k * (0.6 + u), b: f.b }; }), '#7a746a', 1 - u);
-        const flash = 1 - fenetre(ms, 0, 170);
-        etoile(ctx, x, y, 22 * k * flash, branches, couleur, graine);
+        nuee(ctx, fumee.map((f) => { const u = fenetre(ms, f.d, 620 + f.d); return { x: x + sens * f.va * k * sortie(u), y: y + (f.h * sortie(u) - f.monte * u * u) * k, rayon: f.t * k * sortie(Math.min(1, u * 4)) * (1 + 0.5 * u), b: f.b }; }), '#8a8378', 0.85 * (1 - fenetre(ms, 260, 900)));
+        const flash = 1 - fenetre(ms, 40, 150);
+        if (flash <= 0) return;
+        for (const [part, teinte] of [[1, couleur], [0.55, LUMIERE]] as const) {
+          polygone(ctx, [[x, y - 2.4 * k * part], ...pointes.flatMap(({ a, l }, i): Point[] => [[x + sens * Math.cos(a) * l * k * part * flash, y + Math.sin(a) * l * k * part * flash], ...(i < 4 ? [[x + sens * Math.cos(a + 0.21) * 5.4 * k * part * flash, y + Math.sin(a + 0.21) * 5.4 * k * part * flash] as Point] : [])]), [x, y + 2.4 * k * part]]);
+          if (part === 1) { ctx.lineJoin = 'round'; ctx.lineWidth = 1.5 * k; ctx.strokeStyle = ENCRE; ctx.stroke(); }
+          ctx.fillStyle = teinte; ctx.fill();
+        }
       },
     };
   },
   /** Les volutes qui se nouent autour du lanceur et convergent vers lui. */
-  canalisation: (x, y, { couleur, echelle: k, graine }) => {
+  canalisation: (x, y, { couleur, echelle, graine }) => {
+    const k = echelle * 0.6;
     const r = hasard(graine);
     const fils = gerbe(r, 10, { v: [40, 64], t: [3, 5] });
     const b = bosses(r, 7, 0.3);
@@ -148,7 +133,7 @@ export const VISUELS = {
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 700);
         const vie = Math.min(1, 0.7 + ms / 80) * (1 - fenetre(ms, 560, 700));
-        const cy = y - 24 * k;
+        const cy = y - 24 * echelle;
         const rayon = 52 * k * (1 - sortie(u) * 0.7);
         ctx.save();
         ctx.translate(x, y);
@@ -204,13 +189,13 @@ export const VISUELS = {
   /** La poussière qu'un projectile soulève en manquant. */
   poussiere: (x, y, { echelle: k, graine }) => {
     const r = hasard(graine);
-    const nuees = gerbe(r, 7, { v: [40, 90], t: [8, 13], ouverture: Math.PI, axe: -Math.PI / 2 });
-    const cailloux = gerbe(r, 8, { v: [50, 110], t: [1.2, 2.4], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 });
+    const nuees = Array.from({ length: 11 }, (_, i) => ({ dx: (i % 2 ? 1 : -1) * (8 + 26 * r()), h: 3 + 11 * r(), t: 3.4 + 3.4 * r(), d: 220 * r(), b: bosses(r, 8, 0.4) }));
+    const cailloux = gerbe(r, 8, { v: [50, 110], t: [0.8, 1.5], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 });
     return {
-      dureeMs: 800,
+      dureeMs: 900,
       peindre(ctx, ms) {
-        const u = fenetre(ms, 0, 800);
-        nuee(ctx, nuees.map((n) => { const [px, py] = placeDeLEclat(n, x, y, u * 0.8, -8); return { x: px, y: py, rayon: n.t * k * (0.7 + sortie(u) * 1.2), b: n.b }; }), TERRE, 1 - u);
+        const u = fenetre(ms, 0, 900);
+        nuee(ctx, nuees.map((n) => { const v = fenetre(ms, n.d * 0.4, 680 + n.d); return { x: x + n.dx * k * sortie(v), y: y - n.h * k * sortie(v) * (0.5 + 0.5 * v), rayon: n.t * k * sortie(Math.min(1, v * 3)) * (1 - 0.75 * v * v), b: n.b }; }), TERRE, 1 - u * u);
         for (const c of cailloux) {
           const [px, py] = placeDeLEclat(c, x, y, u * 0.6, 320);
           if (py <= y + 4) tache(ctx, px, py, c.t * k, c.b, ENCRE);
@@ -318,7 +303,7 @@ export const VISUELS = {
             [5.4 * k * (1 - v), melange(couleur, LUMIERE, 0.2, 1 - v)],
           ]);
         }
-        etoile(ctx, x, cy, 15 * k * (0.55 + 0.45 * cloche(fenetre(ms, 0, 500))) * vie, [1, 0.75, 1, 0.75, 1, 0.75, 1, 0.75], couleur, u * 0.8);
+        etoile(ctx, x, y - 58 * k, 10 * k * (0.55 + 0.45 * cloche(fenetre(ms, 0, 500))) * vie, [1, 0.75, 1, 0.75, 1, 0.75, 1, 0.75], couleur, u * 0.8);
         for (const l of lueurs) tache(ctx, x + Math.cos(l.a) * l.v * k, y - u * 80 * k * (0.5 + l.t / 3), l.t * k * cloche(u), l.b, LUMIERE, ENCRE);
       },
     };
@@ -546,7 +531,6 @@ export const VISUELS = {
   'poussiere-d-or': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const grains = Array.from({ length: 34 }, () => ({ dx: (r() - 0.5) * 88, h: 60 + r() * 80, d: r() * 620, t: 1.3 + r() * 2.3, ph: r() * 6, sol: (r() - 0.5) * 18, b: bosses(r, 6, 0.5) }));
-    const patine = bosses(r, 10, 0.3);
     const rond = bosses(r, 10, 0.08);
     return {
       dureeMs: 1500,
@@ -554,7 +538,6 @@ export const VISUELS = {
         const fin = 1 - fenetre(ms, 1100, 1500);
         const lueur = sortie(fenetre(ms, 0, 400)) * fin;
         for (const [rayon, alpha] of [[44, 0.1], [32, 0.12], [20, 0.14]]) tache(ctx, x, pied - 40 * k, rayon * k * lueur, rond, melange(couleur, LUMIERE, 0.4, alpha));
-        tache(ctx, x, pied, 36 * k * sortie(fenetre(ms, 250, 1100)), patine, melange(couleur, '#6a4a08', 0.35, 0.55 * fin), melange(couleur, ENCRE, 0.6, 0.7 * fin), 0, 0.42);
         for (const g of grains) {
           const f = fenetre(ms, g.d, g.d + 820);
           if (f <= 0) continue;
@@ -697,7 +680,8 @@ export const VISUELS = {
     };
   },
   /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.501 */
-  suaires: (x, pied, { couleur, echelle: k, graine }) => {
+  suaires: (x, pied, { couleur, echelle, graine }) => {
+    const k = echelle * 0.72;
     const r = hasard(graine);
     const lambeaux = [-1, 1, -0.35, 0.55].map((cote, i) => ({ cote, haut: [96, 84, 116, 66][i] + r() * 8, long: 44 + r() * 14, w: 11 + r() * 3, d: i * 110, ph: r() * 6 }));
     const sable = Array.from({ length: 30 }, () => ({ dx: (r() - 0.5) * 56, d: r() * 1200, v: 140 + r() * 60, t: 0.8 + r() * 0.8 }));
@@ -732,9 +716,10 @@ export const VISUELS = {
     };
   },
   /** Une fange sombre et stagnante qui sourd du sol, ses bulles et ses reflets verdâtres. LDB 45 l.111 */
-  bourbier: (x, pied, { couleur, echelle: k, graine }) => {
+  bourbier: (x, pied, { couleur, echelle, graine }) => {
+    const k = echelle * 0.74;
     const r = hasard(graine);
-    const flaque = bosses(r, 11, 0.45);
+    const flaque = bosses(r, 11, 0.22);
     const remous = bosses(r, 9, 0.4);
     const bulles = gerbe(r, 7, { v: [0, 26], t: [3, 6], d: [150, 1100] });
     const reflets = gerbe(r, 7, { v: [4, 30], t: [3, 5], d: [100, 1200] });
@@ -871,7 +856,8 @@ export const VISUELS = {
   },
   /** La fureur qui prend une figure : la terre rougeoie sous elle, son souffle brûlant monte de ses épaules, et son cri part de
    *  sa tête en traits courts, deux fois. */
-  fureur: (x, pied, { couleur, echelle: k, graine }) => {
+  fureur: (x, pied, { couleur, echelle, graine }) => {
+    const k = echelle * 0.72;
     const tete = pied - CORPS * k * 0.85;
     const r = hasard(graine);
     const souffles = gerbe(r, 6, { v: [26, 44], t: [3, 5.5], ouverture: 0.9, axe: -Math.PI / 2, d: [0, 480] }).map((g) => ({ ...g, x: (r() - 0.5) * 22 }));
@@ -896,7 +882,8 @@ export const VISUELS = {
   },
   /** La peur qui prend une figure : son ombre se lève du sol dans son dos, s'élargit au-dessus d'elle en une forme voûtée qui
    *  ouvre deux yeux pâles, referme ses griffes de part et d'autre de sa tête, puis se ravale. */
-  effroi: (x, pied, { couleur, echelle: k, graine, sens }) => {
+  effroi: (x, pied, { couleur, echelle, graine, sens }) => {
+    const k = echelle * 0.64;
     const r = hasard(graine), nuit = melange(couleur, '#0b0714', 0.84), bordure = melange(couleur, LUMIERE, 0.1), lambeaux = Array.from({ length: 4 }, () => 0.75 + r() * 0.5);
     return {
       dureeMs: 1500,
@@ -939,7 +926,8 @@ export const VISUELS = {
     };
   },
   /** Le courage qui se brise : un écu paraît au-dessus de la figure, se fend d'un coup, et ses deux moitiés tombent de part et d'autre. */
-  deroute: (x, pied, { couleur, echelle: k, graine }) => {
+  deroute: (x, pied, { couleur, echelle, graine }) => {
+    const k = echelle * 0.62;
     const r = hasard(graine), fente = [0, 1, 2, 3, 4].map((i) => (i % 2 ? 1 : -1) * (1.6 + r() * 1.8)), eclats = gerbe(r, 9, { v: [60, 150], t: [1.1, 2.4], ouverture: Math.PI * 1.3, axe: -Math.PI / 2 });
     const coin = bosses(r, 7, 0.7), CASSE = 330;
     return {
@@ -1215,7 +1203,8 @@ export const VISUELS = {
     };
   },
   /** Un regard pétrifiant : des rayons de pierre qui convergent sur la cible, la grisaille qui la gagne et ses fêlures. */
-  petrification: (x, pied, { couleur, echelle: k, graine }) => {
+  petrification: (x, pied, { couleur, echelle, graine }) => {
+    const k = echelle * 0.8;
     const y = pied - CORPS * k;
     const r = hasard(graine);
     const rayons = Array.from({ length: 10 }, (_, i) => ({ a: (i / 10) * Math.PI * 2 + (r() - 0.5) * 0.3, l: 50 + r() * 22 }));

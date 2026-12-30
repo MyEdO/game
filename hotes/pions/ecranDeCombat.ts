@@ -42,6 +42,7 @@ import {
   dureeDuVol,
   ECART_DES_FLOTTANTS_MS,
   ECLAIR_MS,
+  ensemble,
   fileDesEffets,
   impactsDe,
   GLISSE_DU_PION_MS,
@@ -55,7 +56,21 @@ import {
   type Trajet,
 } from './tempsDesEffets';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
-import { avantLeTir, confier, courir, eprouver, estJoue, FIN_DE_LA_CHUTE_MS, frapper, immobiliser, recevoir, rugir, sElance, tirer } from './figurants';
+import {
+  avantLeTir,
+  confier,
+  courir,
+  emoiDe,
+  eprouver,
+  estJoue,
+  FIN_DE_LA_CHUTE_MS,
+  frapper,
+  immobiliser,
+  recevoir,
+  rugir,
+  sElance,
+  tirer,
+} from './figurants';
 import { animer, coucher, devant, dire, fendre, flottantsSur, flotterSur, gisant, poserLEtat, seCouche } from './gestesDesPions';
 import { RUGIT_MS } from '../kit/animation/assauts';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -108,6 +123,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { musique } from './musique';
+import { aLaMesure, AU_CANON, COEUR, coeurDe, ecartDe, echelleDe, hautDe, piedDe, piedEnRoute } from './mesuresDesPions';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
 import { ouvrirLaPauseDeScene, type PartieEnPause } from './pauseDeScene';
 import { t } from '../../src/i18n';
@@ -497,13 +513,13 @@ function gaucheCouverte(champ: HTMLElement): number {
 }
 
 /** Où défile le champ pour montrer les pieds `pieds` (`piedDe`) au milieu de ce que la main en laisse voir : l'ensemble s'il y tient,
- *  sinon le premier ; `null` sans largeur. */
+ *  sinon les premiers ; `null` sans largeur. */
 function defilementVers(pieds: readonly Point[]): { left: number; top: number } | null {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
   if (!champ.clientWidth) return null;
   const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte - droiteCouverte(champ), { x, y } = plateau!.cadrage;
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
-  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return defilementVers([pieds[0]]);
+  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return defilementVers(pieds.slice(0, -1));
   return { left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2, top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2 };
 }
 /** Amène les pieds `pieds` en vue (`defilementVers`). */
@@ -518,8 +534,8 @@ function enVue([px, py]: Point, marge = 0): boolean {
   const gauche = cadre.offsetLeft + (px - x) * k - champ.scrollLeft, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - champ.scrollTop, [dx, dy] = [marge * (droite - couverte), marge * bas];
   return gauche >= couverte + dx && gauche <= droite - dx && haut >= dy && haut <= bas - dy;
 }
-/** À quelle distance des bords du champ se joue une action, en part de lui. */
-const MARGE_D_UNE_ACTION = 0.3;
+/** À quelle distance des bords du champ se joue une action, en part de lui, et celle d'un groupe qu'un même mal prend. */
+const MARGE_D_UNE_ACTION = 0.3, MARGE_D_UN_GROUPE = 0.1;
 
 const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
 
@@ -1183,10 +1199,6 @@ export const dureeDesEffets = (effets: readonly Effet[], libre = false): number 
 
 /** L'échelle d'un projectile en vol, à celle de sa figurine. */
 const EN_VOL = 1.15;
-/** La hauteur du pion `el`, sa jauge comprise. */
-const hautDe = (el: HTMLElement): number => parseFloat(el.style.getPropertyValue('--haut'));
-/** La hauteur du cœur de la figure du pion `el`, aux unités de la figurine ; celle où un visuel posé à un pied se peint (`VISUELS`). */
-const coeurDe = (el: HTMLElement): number => (el.matches('.couche') ? 12 : (hautDe(el) - JAUGE_AU_DESSUS) / 2), COEUR = 48;
 /** L'auteur `de` d'un tir ou d'un sort l'envoie à `t0` vers le pied `vers`, et son projectile vole de ses mains à `haut` au-dessus. */
 function envoyer(de: HTMLElement, { trajet, couleur }: { trajet: Trajet | null; couleur: string }, vers: Point, haut: number, t0: number, graine: number) {
   const s = echelleDe(de), [x, y] = piedDe(de), lance = trajet && (trajet.projectile === 'pierre' || trajet.projectile === 'objet-lance');
@@ -1194,18 +1206,6 @@ function envoyer(de: HTMLElement, { trajet, couleur }: { trajet: Trajet | null; 
   if (estJoue(de)) tirer(de, trajet?.projectile ?? null, [vers[0] - x, vers[1] - y], t0, vitesseDuCombat());
   else plusTard(t0, () => animer(de, 'tire'));
 }
-/** De combien la figure `vers` est à l'écart de la figure `de`, aux unités de la figurine. */
-const ecartDe = (de: HTMLElement, vers: HTMLElement): Point => { const [[x0, y0], [x1, y1]] = [piedDe(de), piedDe(vers)], k = echelleDe(de); return [(x1 - x0) / k, (y1 - y0) / k]; };
-
-/** L'échelle d'un pion sur le plateau. */
-const echelleDe = (el: HTMLElement) => Number(el.style.getPropertyValue('--s')) || 1;
-/** Le pied d'un pion sur le plateau. */
-const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dataset.py)];
-/** Le pied d'un pion là où l'écran le montre, en route d'un point à l'autre de sa marche (`suivreLeChemin`). */
-const piedEnRoute = (el: HTMLElement): Point => { const { left, top } = getComputedStyle(el); return [parseFloat(left) + PIED_DU_PION[0], parseFloat(top) + PIED_DU_PION[1]]; };
-/** L'échelle des effets peints sur un pion d'échelle `s` : à la mesure de sa figurine. */
-const aLaMesure = (s: number) => 1.8 * s;
-
 /** La finesse des marques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
 function finesseDesMarques(): number {
   return Math.min(4096 / plateau!.cadrage.largeur, echelleDuCadre() * densiteDeLEcran(window.devicePixelRatio));
@@ -1272,7 +1272,7 @@ const sonner = (son: Son | null | undefined, ms: number) => {
 };
 
 /** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
-const visuel = (nom: VisuelDuRendu | 'deroute', [x, y]: Point, couleur: string, k: number, ms: number, graine: number, sens = 1) =>
+const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number, sens = 1) =>
   peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine, sens }), ms, nom === 'effroi' ? AU_SOL : DESSUS);
 
 /** Les flottants d'un effet sur la figure ou la case `sur`, l'un après l'autre, dans `ms` ; elle se dit hors de combat une fois, quand elle vient de tomber sans pouvoir agir (`gisant`). */
@@ -1295,11 +1295,12 @@ function jouerLeCoup(e: DuCoup, t0: number, graine: number) {
   const sens = orienterLeCoup(de, vers, REACTION_PX[e.issue]);
   let contact: Point = [cible[0], cible[1] - coeur * s];
   if (de) {
-    if (e.depart?.visuel) visuel(e.depart.visuel, piedDe(de), e.couleur, k, part - (e.depart.visuel === 'canalisation' ? prepareDe(e, JOUES) : 0), graine);
+    const [px, py] = piedDe(de), feu = e.depart?.visuel === 'eclair-de-bouche', cote = sens[0] < 0 ? -1 : 1;
+    if (e.depart?.visuel) visuel(e.depart.visuel, feu ? [px + cote * AU_CANON[0] * echelleDe(de), py + AU_CANON[1] * echelleDe(de)] : [px, py], e.couleur, k, part - (e.depart.visuel === 'canalisation' ? prepareDe(e, JOUES) : 0), graine, cote);
     sonner(e.depart?.son, part);
     if (!e.trajet && estJoue(de)) {
-      const touche = frapper(de, vers, ecartDe(de, vers), coeur, t0 + vol, graine, vitesseDuCombat()), [x, y] = piedDe(de);
-      if (touche && !vers.matches('.couche')) contact = [x + touche[0] * echelleDe(de), y + touche[1] * echelleDe(de)];
+      const touche = frapper(de, vers, ecartDe(de, vers), coeur, t0 + vol, graine, vitesseDuCombat());
+      if (touche && !vers.matches('.couche')) contact = [px + touche[0] * echelleDe(de), py + touche[1] * echelleDe(de)];
     } else if (e.trajet) envoyer(de, e, cible, coeur * s, t0, graine);
     else plusTard(t0, () => fendre(de.querySelector('.figurine')!, sens, CONTACT_MS, vitesseDuCombat()));
   }
@@ -1351,9 +1352,9 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
   const debut = performance.now() + t0 / vitesseDuCombat(), encoreLa = (vignettes.get(de) ?? []).filter((fin) => fin > debut);
   let rang: number | null = null;
   vignettes.set(de, [...encoreLa, debut + vignette.dureeMs / vitesseDuCombat()]);
+  if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0 + (e.rendu.visuel === 'fureur' ? RUGIT_MS[0] : 0), graine + 1);
   peindre({ ...vignette, peindre(ctx, ms) { ms = tues.has(de) && tues.get(de)! > debut ? Math.max(ms, 1250 + performance.now() - tues.get(de)!) : ms; rang ??= encoreLa.length + flottantsSur($('.pions'), de); const [la, pose] = piedEnRoute(de), haut = pose - (rang * 24 + Math.max(0, hautDe(de) - 92)) * echelleDe(de); ctx.save(); ctx.translate(la, haut); vignette.peindre(ctx, ms); ctx.restore(); } }, t0);
   plusTard(t0, () => parler(de, vignette.dureeMs / vitesseDuCombat()));
-  if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0 + (e.rendu.visuel === 'fureur' ? RUGIT_MS[0] : 0), graine + 1);
   if (e.rendu?.visuel === 'fureur') rugir(de, t0, vitesseDuCombat());
   sonner(e.rendu?.son, t0);
 }
@@ -1438,20 +1439,21 @@ function accompagner(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, dureeMs: numb
   return suivre;
 }
 
-/** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne. */
-function impactDe(e: Effet): Point[] | null {
+/** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne ; un geste, sur tous ceux qu'il prend `ensemble` parmi les effets `suite`. */
+function impactDe(e: Effet, suite: readonly Effet[] = []): Point[] | null {
   if (e.quoi !== 'coup' && e.quoi !== 'incantation' && e.quoi !== 'zone' && e.quoi !== 'geste') return null;
   const pied = (id: string | null): Point[] => {
     const figure = id === null ? null : figureDe(id);
     return figure ? [piedDe(figure)] : [];
   };
-  const sur = e.quoi === 'zone' ? [plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0)] : e.quoi === 'geste' ? [] : pied(e.vers), porte = [...sur, ...pied(e.de)];
-  return sur.length || e.quoi === 'geste' && porte.length ? porte : null;
+  const sur = e.quoi === 'zone' ? [plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0)] : e.quoi === 'geste' ? pied(e.de) : pied(e.vers);
+  if (e.quoi === 'geste') for (let i = 0; i < suite.length && ensemble(suite[i], suite[i - 1] ?? e); i++) sur.push(...pied((suite[i] as typeof e).de));
+  return sur.length ? e.quoi === 'geste' ? sur : [...sur, ...pied(e.de)] : null;
 }
 
-/** Amène l'impact `impact` (`impactDe`) en vue s'il n'y est pas, tant que la vue est tenue. */
-function montrerLImpact(impact: readonly Point[] | null) {
-  if (impact?.length && enCours!.impact && !enVue(impact[0], MARGE_D_UNE_ACTION)) amenerEnVue(impact, true);
+/** Amène l'impact `impact` (`impactDe`) en vue s'il n'y est pas, tant que la vue est tenue ; d'un geste qui en prend plusieurs (`tous`), chacun. */
+function montrerLImpact(impact: readonly Point[] | null, tous = false) {
+  if (impact?.length && enCours!.impact && !(tous && impact.length > 1 ? impact.every((p) => enVue(p, MARGE_D_UN_GROUPE)) : enVue(impact[0], MARGE_D_UNE_ACTION))) amenerEnVue(impact, true);
 }
 
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite. */
@@ -1461,11 +1463,11 @@ function jouerLesEffets(effets: readonly Effet[]) {
   if (effets.some((e) => impactDe(e))) tenirLaVue(duree + SUITE_DES_EFFETS_MS);
   effets.forEach((e, i) => {
     const t = debuts[i], graine = (enCours!.i + 1) * 101 + i * 7;
-    if (impactDe(e) && !(e.quoi === 'geste' && partis.has(e.de))) {
+    if (impactDe(e) && !(e.quoi === 'geste' && partis.has(e.de)) && !ensemble(e, effets[i - 1])) {
       /** Qui tire ou lance un sort se voit d'abord le préparer. */
       const prepare = prepareDe(e, JOUES);
       if (prepare) plusTard(t, () => montrerLImpact([...impactDe(e) ?? []].reverse()));
-      plusTard(t + prepare, () => montrerLImpact(impactDe(e)));
+      plusTard(t + prepare, () => montrerLImpact(impactDe(e, effets.slice(i + 1)), e.quoi === 'geste'));
     }
     if (e.quoi === 'deplacement') {
       const mene = libre || court(e, JOUES);
@@ -1530,8 +1532,8 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
  *  (`voilerLesNomsCoupes`). */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[], poses = pions, joue = false) {
   for (const q of poses) {
-    const el = figureDe(q.id)!, marques = p.marques[q.id], pris = eprouver(el, marques, joue, vitesseDuCombat());
-    if (pris?.visuel === 'deroute') visuel('deroute', piedDe(el), pris.couleur, aLaMesure(echelleDe(el)), 0, grainePar(q.id));
+    const el = figureDe(q.id)!, marques = p.marques[q.id];
+    eprouver(el, emoiDe(marques), joue, vitesseDuCombat());
     poserLesMarques(el, marques.map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), jauge: q.couche ? undefined : PIED_DU_PION[1] - hauteurDeLaFigurine(q) - JAUGE_AU_DESSUS, echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
   }
   ecarterLesNoms(pions.map((q) => {

@@ -1,11 +1,11 @@
 // MyEdO/game#7981
 import { describe, expect, it } from 'vitest';
-import { dureeDeLaMarche, fileDesEffets, type DuDeplacement, type Effet, type Joues } from './tempsDesEffets';
+import { dureeDeLaMarche, fileDesEffets, impactsDe, type DuDeplacement, type Effet, type Joues } from './tempsDesEffets';
 
 const jouesParLeStudio: Joues = { joue: () => true, sElance: () => false, avantLeTir: () => 500 }, figes: Joues = { joue: () => false, sElance: () => false, avantLeTir: () => 0 };
 const cases = [0, 8].map((metres, x) => ({ x, y: 0, metres }));
 const marche = (allure: DuDeplacement['allure'], qui = 'a'): DuDeplacement => ({ quoi: 'deplacement', qui, cases, allure, trainee: null, emportePar: null });
-const geste = (de: string) => ({ quoi: 'geste', de, entite: { family: 'actions', id: 'charge' }, couleur: '#fff', rendu: null }) as unknown as Effet;
+const geste = (de: string, kind = 'action') => ({ quoi: 'geste', de, entite: { kind, id: 'x' }, couleur: '#fff', rendu: null }) as unknown as Effet;
 const coup = { quoi: 'coup', de: 'a', vers: 'b', issue: 'touche', trajet: null, depart: null, arrivee: null, couleur: '#fff', flottants: [] } as unknown as Effet;
 
 describe('la file des effets d’un pas', () => {
@@ -17,6 +17,19 @@ describe('la file des effets d’un pas', () => {
   it('fait attendre son tour au geste d’un autre', () => {
     const { debuts } = fileDesEffets([marche('charge'), geste('b')], false, jouesParLeStudio);
     expect(debuts[1]).toBe(dureeDeLaMarche(marche('charge'), jouesParLeStudio));
+  });
+
+  it('prend ensemble tous ceux qu’un même mal frappe à la suite, et le suivant attend', () => {
+    const { debuts, duree } = fileDesEffets([geste('a'), geste('b'), geste('c'), coup], false, figes);
+    expect(debuts.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(debuts[3]).toBeGreaterThan(0);
+    expect(duree).toBeGreaterThan(debuts[3]);
+  });
+
+  it('retient jusqu’à son geste les marques de qui prend un État ou une Psychologie, pas celles de qui agit', () => {
+    const arrive = dureeDeLaMarche(marche('charge'), jouesParLeStudio);
+    expect([...impactsDe([marche('charge'), geste('a'), geste('b', 'etat'), geste('c', 'etat')], false, jouesParLeStudio)]).toEqual([['b', arrive], ['c', arrive]]);
+    expect([...impactsDe([marche('charge'), geste('b', 'psychologie')], false, jouesParLeStudio)]).toEqual([['b', arrive]]);
   });
 
   it('ne prend un créneau pour un déplacement que si l’écran le mène point par point', () => {

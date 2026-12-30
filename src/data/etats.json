@@ -682,6 +682,9 @@
     "gravite": 70,
     "marqueCouleur": "#c060c0",
     "marqueVisuel": "deroute",
+    "rendu": {
+      "id": "deroute"
+    },
     "variants": [
       {
         "when": {
