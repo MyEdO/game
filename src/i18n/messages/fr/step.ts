@@ -82,6 +82,7 @@ export const step = {
   'step.choixDOp.ciel.visibilite': 'Choisir la visibilité',
   'step.choixDOp.ciel.vent': 'Choisir le vent',
   'step.choixDOp.objetPerdu': 'Choisir l’objet à détruire',
+  'step.choixDOp.vente': 'Choisir l’objet à vendre',
   'step.choixDOp.objetVole': 'Choisir l’objet à dérober',
   'step.choixDOp.atout': 'Choisir un Atout de l’objet',
   'step.choixDOp.defaut': 'Choisir un Défaut de l’objet',

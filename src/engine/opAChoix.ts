@@ -15,6 +15,7 @@ type Enchantement = Extract<GameOp, { op: 'augmentWeapon' }>;
 type PoseDeQualites = Extract<GameOp, { op: 'poserDesQualites' }>;
 type Suspension = Extract<GameOp, { op: 'suspendreLObjet' }>;
 type PerteDObjet = Extract<GameOp, { op: 'objetPerdu' }>;
+type Ecoulement = Extract<GameOp, { op: 'ecouler' }>;
 type SortOuvert = Extract<GameOp, { op: 'sortOuvert' }>;
 type EffetsDeclenches = Extract<GameOp, { op: 'effetsDeclenches' }>;
 type PerteDAcquis = Extract<GameOp, { op: 'perdreUnAcquis' }>;
@@ -23,9 +24,9 @@ type Meteo = Extract<GameOp, { op: 'meteoImposee' }>;
 type Aura = Extract<GameOp, { op: 'aura' }>;
 type Poussee = Extract<GameOp, { op: 'push' }>;
 /** Les ops qui laissent un choix : à leur cible, le Domaine ou le dieu d'un Trait octroyé, la Qualité qu'un objet gagne, le Sort ouvert, l'acquis perdu,
- *  le Trait psychologique qu'elle garde ; à leur auteur (`choixDeLAuteur`), l'objet ou le Sort suspendu, l'objet perdu, le cap des
+ *  le Trait psychologique qu'elle garde, l'objet qu'elle vend ; à leur auteur (`choixDeLAuteur`), l'objet ou le Sort suspendu, l'objet perdu, le cap des
  *  poussées `auChoix` d'effets déclenchés, celui d'une poussée `auChoixAChaqueFois`, le Trait psychologique accordé envers qui il désigne ou projeté,
- *  l'axe d'une météo ; l'objet de ses biens qu'une op touche. EDOC 13 l.245 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.80 ; HEPG 42 l.35, l.79, l.137 ; EDOC 13 l.295, l.416 ; TOS 28 l.107 */
+ *  l'axe d'une météo ; l'objet de ses biens qu'une op touche. EDOC 13 l.245 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.80 ; HEPG 42 l.35, l.79, l.137 ; EDOC 13 l.295, l.416 ; TOS 28 l.107 ; CRB 047 l.29 */
 export type OpAChoix =
   | (OctroiDeTrait & { choix: true })
   | (Enchantement & { auChoix: NonNullable<Enchantement['auChoix']> })
@@ -33,6 +34,7 @@ export type OpAChoix =
   | (Suspension & { auChoix: true })
   | (SortOuvert & { auChoix: true })
   | (PerteDObjet & { tirage: 'auChoix' })
+  | (Ecoulement & { objet?: undefined })
   | (PerteDAcquis & { auHasard?: undefined; talent?: undefined; skill?: undefined })
   | (OctroiPsy & { auChoix: NonNullable<OctroiPsy['auChoix']> })
   | Aura
@@ -48,6 +50,7 @@ const estOpSurUnObjet = (o: GameOp): o is OpSurUnObjet => (OPS_SUR_UN_OBJET as r
 export interface ChoixDOp {
   key: string;
   label: PlayerText;
+  detail?: string;
 }
 
 /** `o` laisse-t-elle son choix à l'auteur de l'effet ? */
@@ -71,6 +74,7 @@ const octroiTranche = (o: OctroiPsy, cle: string, cat: Catalogue): OctroiPsy =>
 /** `o` attend-elle encore son choix ? */
 export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet' || o.op === 'sortOuvert') && !!o.auChoix)
   || (o.op === 'objetPerdu' && o.tirage === 'auChoix')
+  || (o.op === 'ecouler' && o.objet === undefined)
   || (o.op === 'perdreUnAcquis' && !o.auHasard && !o.talent && !o.skill)
   || (o.op === 'push' && o.direction === 'auChoixAChaqueFois')
   || octroiPsyAuChoix(o) !== undefined
@@ -97,6 +101,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   if (o.op === 'aura') return { ...o, passive: o.passive.map((p) => (p.op === 'grantPsychTrait' && p.auChoix ? octroiTranche(p, cle, cat) as typeof p : p)) };
   if (o.op === 'perdreUnAcquis') return { ...o, ...designation(acquisDeLaCle(cle)) };
   if (o.op === 'objetPerdu') return { op: 'objetPerdu', tirage: 'designe', objet: cle, ...(o.aLaTire ? { aLaTire: true } : {}) };
+  if (o.op === 'ecouler') return { ...o, objet: cle };
   if (o.op === 'sortOuvert') {
     const { auChoix: _auChoix, ...ouvert } = o;
     return { ...ouvert, spell: { id: cle as Id<'spell'> } };

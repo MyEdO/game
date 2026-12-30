@@ -953,6 +953,7 @@ export const codex = {
   'codex.op.augmentationsPerdues': 'perd toutes ses Augmentations en {skill}',
   'codex.op.difficulteEnversLesFideles': 'tout Test envers un fidèle de son dieu est {difficulte}, sans rien qui l’améliore',
   'codex.op.ecouler': 'cède l’objet choisi pour {pourcent} % de sa valeur',
+  'codex.op.ecouler.unSeulAchat': 'cède un objet au choix pour {pourcent} % de sa valeur, un seul d’une pile',
   'codex.op.ecouler.clientele': 'vend à sa clientèle, dès la taille {taille}, l’objet choisi pour {pourcent} % de sa valeur',
   'codex.fiche.acheteursPreferes': 'Le paient plus cher',
   'codex.fiche.clientele': 'Clientèle',

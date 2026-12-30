@@ -8264,7 +8264,36 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Vendre un objet au collectionneur, au double de son prix",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "ecouler",
+                      "pct": 200,
+                      "unSeulAchat": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Is that an Original von Klapper? : l’objet est au choix du joueur parmi ceux du héros qui ont un prix ; d’une pile, un seul achat part"
       },
       {
         "id": "morr-s-embrace",

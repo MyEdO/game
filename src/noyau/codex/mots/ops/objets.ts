@@ -78,7 +78,7 @@ export const MOTS_DES_OBJETS = {
   augmentationsPerdues: (o, cat) => t('codex.op.augmentationsPerdues', { skill: refLabel('skills', o.skill, undefined, cat) }),
   ecouler: (o, cat) => {
     const pourcent = humanizeFormula(o.pct, cat);
-    return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t('codex.op.ecouler', { pourcent });
+    return o.clientele ? t('codex.op.ecouler.clientele', { pourcent, taille: libelleDeValeur(settlementSchema, o.clientele) }) : t(o.unSeulAchat ? 'codex.op.ecouler.unSeulAchat' : 'codex.op.ecouler', { pourcent });
   },
   dette: (o, cat) => t('codex.op.dette', { montant: typeof o.montant === 'number' ? formatMoney(fromBrass(o.montant)) : t('codex.op.argent.enSous', { valeur: humanizeFormula(o.montant, cat), s: plural(o.montant, '', 's') }) }),
   grantWeapon: (o, cat) => o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) }),

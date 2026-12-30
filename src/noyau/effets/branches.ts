@@ -16,7 +16,7 @@ import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { contexteDeQuiSOppose, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant } from '../../engine/psychology';
-import { objetsAPerdre } from '../../engine/items/inventaire';
+import { objetsAPerdre, objetsAPrix } from '../../engine/items/inventaire';
 import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { tempsSubiPar } from '../meteoDuLieu';
 import { maxBy } from '../../engine/pick';
@@ -123,7 +123,7 @@ export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?:
 };
 
 /** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame et l'objet désigné) qu'il n'a pas
- *  (`objetsAPrix`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
+ *  (`objetsAPrix`), ou à vendre (`ecouler`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
  *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix se paie dès que ses
  *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 02 l.507, l.513, l.612 */
 export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allies: readonly Combatant[], cat: Catalogue, fois = 1): RaisonDuRefus | null {
@@ -135,6 +135,7 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allie
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
   if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe' && o.tirage !== 'vise' && !objetsAPerdre(decideur, o, cat).length)) return { motif: 'sansBienDePrix' };
+  if (f.effet.ops.some((o) => o.op === 'ecouler' && o.objet === undefined) && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
   if (f.effet.ops.some((o) => o.op === 'alliePerdu') && allies.length < fois) return { motif: 'sansAllie' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.parDR ? valeurDeLaReserve(decideur, o.resource) : Infinity;

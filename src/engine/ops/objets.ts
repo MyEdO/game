@@ -34,7 +34,9 @@ import {
   poserLEtatDeLObjet,
   prisesEntieres,
   retirerLesUnites,
+  unitesDUnAchat,
   unitesDeLObjet,
+  valeurDUnAchat,
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
@@ -59,9 +61,9 @@ import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { casesDeMain } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
-import { giveTrappingLabel, itemFromGive, leverDeLExemplaire } from '../items/don';
+import { giveTrappingLabel, itemFromGive, itemLabel, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
-import { fromBrass } from '../money';
+import { formatMoney, fromBrass } from '../money';
 import { qualitesAuChoix } from '../qualities/craftEconomy';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
@@ -313,11 +315,17 @@ export const OPS_DES_OBJETS = {
     for (const s of target.skills) if (s.id === o.skill.id) s.advances = 0;
     appliquer(o);
   },
-  ecouler: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
+  ecouler: (o, { target, ctx, cat, sujets, sortie, emettre, applyOps }) => {
+    const prixDe = (i: ItemInstance): number => Math.floor(((o.unSeulAchat ? valeurDUnAchat(i, cat) : valeurDeLObjet(i, cat)) * formuleDuCtx(o.pct, sujets, ctx)) / 100);
+    if (estOpAChoix(o)) {
+      const options = objetsAPrix(target, cat).sort((a, b) => Number(a.equipped) - Number(b.equipped)).map((i): ChoixDOp => ({ key: i.uid, label: dataLabel(itemLabel(i, cat)), detail: formatMoney(fromBrass(prixDe(i))) }));
+      if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+      return;
+    }
     const objet = objetsAPrix(target, cat).find((i) => i.uid === o.objet);
     if (!objet) return;
-    const prix = Math.floor((valeurDeLObjet(objet, cat) * formuleDuCtx(o.pct, sujets, ctx)) / 100);
-    retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
+    const prix = prixDe(objet);
+    retirerLesUnites(target, { [objet.uid]: o.unSeulAchat ? unitesDUnAchat(objet, cat) : unitesDeLObjet(objet) }, sortie, sourceDuLot(ctx), cat);
     if (prix <= 0) return;
     setBourseBrass(target, bourseBrass(target) + prix, ctx.idNeuf, cat);
     emettre(target, faitDArgent(target, prix));
