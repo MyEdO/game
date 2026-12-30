@@ -4,7 +4,8 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
-import { activitesDeVoyage, activitesDuPoste, activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, activitesDuPoste } from '../engine/postesDEtape';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';

@@ -12,11 +12,12 @@ import { expositionDeLaNuit } from './combat/meteo';
 import { setCadence } from '../engine/cadence';
 import { prixListeDeLObjet, unitesDuTrapping } from '../engine/items/inventaire';
 import { eauAssureeParmi } from '../engine/provisions';
-import type { StagePosting } from '../engine/activities';
+import type { StagePosting } from '../engine/postesDEtape';
 import { garanti } from '../lib/garanti';
 import { lireSave, snapshotSave } from './persistance/save';
 import { testOuvert } from './testDeScene.testkit';
-import { activitesSurLaRoute, groupeAuxAguets, marcheursEnVue } from './travelPostes';
+import { activitesSurLaRoute, groupeAuxAguets } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import {
   banc,
   get,
@@ -279,10 +280,10 @@ const nuits = () => get().party.map((h) => testDeRecuperation(h, dayIndex(get().
 describe('le camp du soir, DSLF 116 l.5-7 ; DSLF 119', () => {
   it('le défaut navigue si nul ne l’a fait, campe, et se valide d’un geste', () => {
     partir({ h: 'naviguer', k: A_L_EAU });
-    const [h, k] = jouerLeJour({}).filter((j) => j.kind === 'choixDActiviteSupplementaire');
+    const [h, k] = jouerLeJour({}, { pourChacun: true }).filter((j) => j.kind === 'choixDActiviteSupplementaire');
     expect([h.defaut, k.defaut].sort()).toEqual([CAMPER, 'renoncer'].sort());
     partir({ h: A_L_EAU, k: A_L_EAU });
-    expect(jouerLeJour({}).filter((j) => j.kind === 'choixDActiviteSupplementaire').map((j) => j.defaut).sort()).toEqual([CAMPER, 'naviguer'].sort());
+    expect(jouerLeJour({}, { pourChacun: true }).filter((j) => j.kind === 'choixDActiviteSupplementaire').map((j) => j.defaut).sort()).toEqual([CAMPER, 'naviguer'].sort());
     expect([plan().etapes, plan().evenementDu]).toEqual([5, undefined]);
   });
 
@@ -342,7 +343,7 @@ describe('le camp du soir, DSLF 116 l.5-7 ; DSLF 119', () => {
         tires.push(p.participants[p.cursor].kind);
         avanceEtapeCascade(get, (e, r) => (e.id.startsWith('stage-postes-camp') ? { h: veille, k: 99 }[r!.id] : e.kind === 'etapeCampEpreuve' ? eveil : r || e.target != null ? 10
           : e.table?.tableId === 'defauts-du-camp' ? 2 : e.kind === 'etape-meteo' ? 15 : e.table?.tableId.startsWith('rencontre-en-pleine-nature') ? 1 : poseSansEffet(e)),
-        (e) => (e.kind === 'choixDActiviteSupplementaire' ? { h: poste, k: CAMPER }[e.actorId!] : undefined));
+        (e) => (e.kind === 'choixDActiviteSupplementaire' ? { h: poste, k: CAMPER }[e.actorId!] : e.kind === 'etapeCampConvenu' ? 'chacun' : undefined));
       }
       return { tires, then: get().travelRecap?.then as { noSurprise?: unknown } | undefined };
     };

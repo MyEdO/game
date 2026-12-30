@@ -143,6 +143,7 @@ export const codex = {
   'codex.c.hasItem.provenance.non': 'le lanceur ne tient pas « {objet} » pris à la cible',
   'codex.c.hasItem.duTrajet': 'le groupe possède « {objet} » du trajet en cours',
   'codex.c.hasItem.facture': '{objet} {facture}',
+  'codex.c.hasItem.nature': '{objet} ({nature})',
   'codex.c.hasItem.duTrajet.non': 'le groupe ne possède pas « {objet} » du trajet en cours',
   'codex.c.money': 'la bourse du groupe atteint {montant}',
   'codex.c.money.non': "la bourse du groupe n'atteint pas {montant}",

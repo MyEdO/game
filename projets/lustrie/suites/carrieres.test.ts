@@ -12,7 +12,8 @@ import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
-import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
+import { activityById, travelActivitySpec } from '../../../src/engine/activities';
+import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import { weatherCondition, type Weather } from '../../../src/engine/travelStages';
@@ -318,7 +319,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const siens = stage.results.filter((r) => r.actorId === medecin && r.activityId === role);
       return {
         tenable: tenable(x, stage.weather, role),
-        // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
+        // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/postesDEtape.ts)
         jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success).map(({ actorId, sl }) => ({ actorId, sl })),
         bilan: (aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? []).map(({ actorId, sl }) => ({ actorId, sl })), releves: stage.relevesDuCamp.length,
       };

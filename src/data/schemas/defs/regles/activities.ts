@@ -420,8 +420,8 @@ const doc = document(
         }
         const offre = v as { flow?: unknown; temps?: unknown; when?: ConditionCondCtx; refus?: { texte: string } };
         if (offre.when && a.contexts.includes('voyage')) walkConditionLeaves(offre.when, (feuille) => {
-          if (feuille.kind !== 'talent' && (feuille.kind !== 'hasItem' || feuille.portee !== undefined || feuille.duTrajet !== undefined))
-            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet) ou un de ses Talents (« talent »), composé par « any », « all » et « not ».` });
+          if (feuille.kind !== 'talent' && (feuille.kind !== 'hasItem' || feuille.duTrajet !== undefined))
+            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur les voyageurs — ce que porte le héros ou sa compagnie (« hasItem », sans trajet) ou un de ses Talents (« talent »), composé par « any », « all » et « not ».` });
         });
         if (offre.flow === undefined) {
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });

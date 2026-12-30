@@ -645,7 +645,7 @@ const NOMMES = [
   // Cible `decor` (`grammaire/sort.ts`) : ce qu'un Sort vise du décor. Lustria 53 l.151 ; LDB 47 l.392
   'structure|batiment|objet|porte|flamme',
   // `cibleObjet.nature` (#6255) : ce que l'objet visé est. LDB 47 l.230 ; DSLF 079 l.25
-  'aliment|liquide|sauvage',
+  'aliment|liquide|sauvage|cru',
   // `hasItem.provenance` (#6255) : au corps de qui l'objet fut pris. EDOC 13 l.493
   'target',
   // `verrouSchema` (#6255) : le genre et la qualité d'un verrou ; `porteDuDecor.geste` : ce que le sort fait de la porte. LDB 09 l.166-176
@@ -733,7 +733,7 @@ const NOMMES = [
   // #6164. Régime de la variante et offre du réglage associé dans le livre de la partie.
   'coeur|aa',
   'supplement|crb',
-  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee|routeTrouvee|pasDouble|campMonte|reposAuCamp',
+  'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare|abri|rencontreInversee|routeTrouvee|pasDouble|campMonte|repasCuit|reposAuCamp',
   // `tableTirableSchema` (`grammaire/generateur.ts`, MyEdO/game#7489) : ce que tire une étape de générateur.
   'table|especesAleatoires',
   // `refDEtatSchema` (`grammaire/mecanique/valeursDOp.ts`, #3606 M2a2) : les marqueurs narratifs, réserve de la référence d'État.

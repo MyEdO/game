@@ -7,7 +7,7 @@ import { entreeDeNarration } from '../../engine/journal';
 import { groupeDisponible, metiersAccueillis, postesSansTitulaire, recruesCherchees } from '../besoinsDeCompagnie';
 import type { Besoin } from '../besoinsDeCompagnie';
 import { aCourtDeVivres, vivresAssuresParmi } from '../../engine/provisions';
-import { activitesDeVoyage } from '../../engine/activities';
+import { activitesDeVoyage } from '../../engine/postesDEtape';
 import { maxBy } from '../../engine/pick';
 import { dayIndex } from '../../engine/clock';
 import { compagnieParId, designeLaCompagnie, membresDebout } from '../compagnies';

@@ -10,7 +10,8 @@ import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest, livreDe } from '../../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import { regionDeTest } from '../../../../engine/lieuDeTest.testkit';
-import { activitesDeVoyage, activitiesFor } from '../../../../engine/activities';
+import { activitiesFor } from '../../../../engine/activities';
+import { activitesDeVoyage } from '../../../../engine/postesDEtape';
 import { EMPIRE, LIVRE_DES_PROFILS, tablesDEtapeDeFixture } from '../../../../engine/profilsDeVoyageDeTest.testkit';
 
 const PROFILS = LIVRE_DES_PROFILS['profils-de-voyage.json'];

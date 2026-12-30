@@ -1,7 +1,7 @@
 /** LDB 64 l.11 */
 import { betesDuHeros } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
-import { aggregateActivityOutcomes } from '../engine/activities';
+import { aggregateActivityOutcomes } from '../engine/postesDEtape';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';

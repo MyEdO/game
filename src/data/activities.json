@@ -13829,6 +13829,14 @@
       "voyage"
     ],
     "stageOutcome": "reposAuCamp",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Sans Test",
+        "effet": "un jour de plus passé au camp ; au matin qui suit, plus aucun État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
     "maison": "Le jour de repos vaut pour tout le groupe, une seule fois quel que soit le nombre de ceux qui récupèrent. Le livre dit « get rid of any Fatigued Conditions » : tous leurs États Exténué partent au matin qui suit, sauf si le jour leur en donne un."
   },
   {
@@ -13975,6 +13983,7 @@
         "difficulty": "intermediaire"
       }
     ],
+    "stageOutcome": "repasCuit",
     "issues": [
       {
         "on": "reussite",
@@ -13991,7 +14000,7 @@
                 },
                 "cibleObjet": {
                   "dans": "possessions",
-                  "nature": "sauvage",
+                  "nature": "cru",
                   "count": "tous"
                 }
               }
@@ -14078,7 +14087,22 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "Un seul repas réussi cuit tout le cru des voyageurs. La perte prend les rations crues d’abord, puis les autres à qui en porte le plus."
+    "when": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "ration"
+      },
+      "nature": "cru",
+      "portee": "compagnie"
+    },
+    "refus": {
+      "texte": "Rien à cuire : aucun voyageur ne porte de nourriture crue.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 126
+      }
+    },
+    "maison": "Un seul repas par soir cuit tout le cru des voyageurs : de plusieurs cuisiniers, la meilleure issue vaut seule. D’office, nul ne cuisine sous 30 de cible. La perte prend les rations crues d’abord, puis les autres à qui en porte le plus."
   },
   {
     "id": "tenir-un-journal",

@@ -1324,6 +1324,7 @@ export type JalonDeFlux =
   | { flux: 'voyage'; moment: 'reprise' }
   /** LDB 51 l.215 */
   | { flux: 'voyage'; moment: 'retard' }
+  | { flux: 'voyage'; moment: 'rencontreInevitable'; rencontre: Designe }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }

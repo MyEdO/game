@@ -417,6 +417,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         }
         case 'reprise': return t('journal.jalon.voyage.reprise');
         case 'retard': return t('journal.jalon.voyage.retard');
+        case 'rencontreInevitable': return t('journal.jalon.voyage.rencontreInevitable', { rencontre: j.rencontre.nom });
         case 'interruption': return j.rapide ? t('journal.jalon.voyage.interruption.rapide') : t('journal.jalon.voyage.interruption', { vers: j.vers.nom });
         case 'arrivee': {
           const lieu = j.lieu.nom;

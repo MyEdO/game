@@ -8,6 +8,7 @@ import type { IssueDuGroupe } from '../../engine/combat';
 import type { Possession } from '../../engine/possession';
 import type { Combatant } from '../../engine/types';
 import type { SaveGame } from '../persistance/save';
+import { emettreLaFinDuVoyage } from '../finDuTrajet';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -452,7 +453,7 @@ export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompag
  *  de ses compagnies reste à confronter depuis `m` (`aConfronterDepuis`) ; chaque trajet du camp vaincu d'une compagnie
  *  à membre vivant perd sa piste (`piste`), garde `depart`, `heures`, `H` et `tranchesJugees`, échange `depuis` et `vers`, et arrive à la
  *  minute où ses heures marchées (`heuresMarchees`) atteignent le double de celles marchées jusqu'à `m`
- *  (`minuteDeMarche`). Valeur maison du tour, plan § 3.13. */
+ *  (`minuteDeMarche`), le voyage qu'il fait demi-tour finit (`emettreLaFinDuVoyage`). Valeur maison du tour, plan § 3.13. */
 export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute; minute: number }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): void {
   const s = get();
   const m = r.minute;
@@ -467,6 +468,7 @@ export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<Rencontr
     return [[id, { ...retour, depuis: tr.vers, vers: tr.depuis, arrivee: tr.depart + minuteDeMarche(2 * w, tr.H), aConfronterDepuis: m }]];
   });
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
+  for (const [id, tr] of apres) if (tr.vers !== trajets[id]!.vers) emettreLaFinDuVoyage(get, set, { compagnie: id });
 }
 
 /** La compagnie `c` est-elle celle d'assaillants d'une route (`poserLesAssaillants`) : sur pied sans tenir de lieu ? PUR. DSLF 113 */

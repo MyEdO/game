@@ -1,55 +1,48 @@
 /**
- * POSTES d'Activité d'une Étape de voyage (EDOC 8) — module FEUILLE (convention « baril ») :
- * n'importe RIEN de `travelFlow` (ré-exporté par lui). Chaque héros tient une Activité, ou deux de front (DSLF 116 l.13) ; depuis la
+ * POSTES d'Activité d'une Étape de voyage (EDOC 8) : n'importe RIEN de `travelFlow`, ni du camp (`campDuTrajet`). Chaque héros tient une Activité, ou deux de front (DSLF 116 l.13) ; depuis la
  * Phase B (voyage terrestre), TOUS les jets de l'Étape (Activités + Exposition de fin d'Étape) passent
  * par la CASCADE influençable du JOUR (`purpose:'travelDay'`) au lieu d'être auto-résolus inline —
  * Chance/Pacte/Résilience s'appliquent, exactement comme la nuit et le voyage fluvial.
  *
- * Deux temps, zéro duplication de formule (moteur PUR `engine/activities` + `engine/exposure`) :
+ * Deux temps, zéro duplication de formule (moteur PUR `engine/activities`, `engine/postesDEtape` + `engine/exposure`) :
  *  - `buildStageSteps` construit les ÉTAPES influençables de l'ouverture d'une Étape (la bande des postes, le bilan)
  *    et pose l'Étape en cours dans l'état d'Étape de ses voyageurs (`StageContext`, `ecrireLEtatDEtape`) ;
  *  - les APPLIERS (`etapePoste`, `etapeBilan`) appliquent la conséquence
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
- *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`travelFlow`) qui INSÈRE les jets
- *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (op du groupe
- *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
+ *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`etapesDuJour`) qui INSÈRE les jets
+ *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (`campDuTrajet`).
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
 import {
-  abriTrouve,
-  activitesDuPoste,
   specsAuTest,
   travelActivitySpec,
   travelActivitySpecs,
-  activitesDeVoyage,
-  activitiesFor,
-  aggregateActivityOutcomes,
   activityById,
-  chasseAvecDesBetes,
-  competencesAPratiquer,
-  defaultTravelRole,
-  fourrageDe,
-  guetVeille,
-  guidesInferes,
-  issueDuBilan,
-  meilleureActivite,
-  pireConsequence,
-  posteEpingle,
-  refusCandidatActivite,
-  seJumellent,
-  stageAssignmentFromRoles,
-  viseUnGibier,
   voiesDuGibier,
   voiesSousUneTente,
-  STAGE_OUTCOME_AGG,
   type ActivityDef,
-  type DrARepartir,
-  type StagePosting,
   type TravelActivityResult,
   type StageOutcome,
 } from '../engine/activities';
+import {
+  activitesDeVoyage,
+  abriTrouve,
+  activitesDuPoste,
+  aggregateActivityOutcomes,
+  chasseAvecDesBetes,
+  defaultTravelRole,
+  fourrageDe,
+  guetVeille,
+  issueDuBilan,
+  meilleureActivite,
+  prixDeLAbsence,
+  posteEpingle,
+  STAGE_OUTCOME_AGG,
+  type DrARepartir,
+  type StagePosting,
+  type JetDEtendu,
+} from '../engine/postesDEtape';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -76,19 +69,12 @@ import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from '.
 import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import {
-  entreeDeGeste,
-  type RaisonDuRefus,
-  entreeDeSansObjet,
-} from '../engine/journal';
+import { entreeDeGeste, entreeDeSansObjet } from '../engine/journal';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
-import { acheverLesOuvrages, deciderDuRepos, sansOuvrageEcrit, tendreLesPieges } from './campDuTrajet';
 import { avecLesDus } from './maladiesALaPorte';
-import { milieuxDeLEtape, ouEnChemin } from './milieuxDeLaCarte';
-import { devisDeTrajet } from './travelFlow';
-import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
+import { milieuxDeLEtape } from './milieuxDeLaCarte';
+import { betesDeChasse, gibierAuxSites } from './recolte';
 import { t } from '../i18n';
-import type { PlayerText } from '../i18n/playerText';
 import {
   stageCount, forageYield, priseDeChasse, severiteDExposition,
   weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
@@ -115,21 +101,15 @@ import type { CascadeStepMeta } from './pendings/etape';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { catalogueDu } from '../engine/catalogueDu';
-import type { IdDeHeros } from './designations';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
-import { ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   stepDetail,
 } from './rollSeam';
-import { postingTenu, type JetDEtendu } from '../engine/activities';
-import { refuserGesteDuSiege } from './refusVisible';
-import { betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
@@ -145,18 +125,10 @@ import {
   type TrajetDEtape,
   profilDuTrajet,
 } from './voyageursDuTrajet';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
-import {
-  etapeResumee,
-  ouSeTient,
-  profilDeVoyageDeLaRoute,
-  routeSansEtape,
-  type OuSurLaCarte,
-  routeEnMer,
-} from './worldMap';
+import { etapeResumee, profilDeVoyageDeLaRoute, routeSansEtape } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
@@ -190,7 +162,7 @@ export interface StageContext {
 }
 
 /** EDOC 08 l.176 */
-function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): ActivityDef['fermeeParLEtat'] {
+export function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): ActivityDef['fermeeParLEtat'] {
   const etat = def.fermeeParLEtat;
   return etat && (stacks(hero, etat.id) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
 }
@@ -290,20 +262,20 @@ export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { cata
 export const suffixeDEtape = (index: number | undefined): string => (index ? `-etape-${index + 1}` : '');
 
 /** Les Étapes du trajet `plan`, fixées à son départ. EDOC 8 l.9 */
-const etapesDuPlan = (plan: TrajetDEtape): number => garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
+export const etapesDuPlan = (plan: TrajetDEtape): number => garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
 
 /** Les vivants de l'effectif des `voyageurs` (`effectifDesVoyageurs`) qui ne sont pas hors de la rencontre. */
-const voyageursEnRoute = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
+export const voyageursEnRoute = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
   effectifDesVoyageurs(s, voyageurs).filter((h) => !h.dead && !h.outOfRencontre);
 
 /** Le poste `poste` là où vit le `gibier` : la même Activité au petit gibier quand le sien n'y est pas, son jumeau de même. PUR. DSLF 121 l.13 */
-function posteAuGibier(poste: StagePosting, gibier: readonly string[]): StagePosting {
+export function posteAuGibier(poste: StagePosting, gibier: readonly string[]): StagePosting {
   const { gibier: vise, jumeau, ...auPetitGibier } = poste;
   return { ...auPetitGibier, ...(vise !== undefined && gibier.includes(vise) ? { gibier: vise } : {}), ...(jumeau ? { jumeau: posteAuGibier(jumeau, gibier) } : {}) };
 }
 
 /** Le gibier qui vit sur la route du trajet `plan` (`gibierAuxSites`). */
-const gibierDeLaRoute = (s: Jeu & { catalogue: Catalogue }, plan: TrajetDEtape): string[] => gibierAuxSites(s, [{ route: plan.routeId }]);
+export const gibierDeLaRoute = (s: Jeu & { catalogue: Catalogue }, plan: TrajetDEtape): string[] => gibierAuxSites(s, [{ route: plan.routeId }]);
 
 /** Les Activités qu'offre le `trajet` (`profilDuTrajet`) sous le temps `temps` d'une Étape (`activitesDeVoyage`), ou de tout temps sans lui. */
 export const activitesSurLaRoute = (s: Pick<Jeu, 'worldMap'>, { routeId, contourne }: Pick<TrajetDEtape, 'routeId' | 'contourne'>, temps: Weather | undefined, cat: Catalogue): ActivityDef[] =>
@@ -312,8 +284,8 @@ export const activitesSurLaRoute = (s: Pick<Jeu, 'worldMap'>, { routeId, contour
 /** Le poste que joue `hero`, posté à `poste`, sous le temps `temps`, là où vit le `gibier` (`posteAuGibier`) : celui-là s'il
  *  est encore tenu, offert parmi les `activites` et ouvert (`posteEpingle`) ; sinon, d'un temps qui impose ses Activités
  *  (`activitesSeules`), celle qu'il réussit le mieux (`meilleureActivite`), et de tout autre temps son rôle au mieux (`defaultTravelRole`) ; `undefined` sans rôle à tenir. PUR. Lustria 83 l.60 */
-function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: Weather, gibier: readonly string[], activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
-  const epingle = posteEpingle({ ...hero, travelRole: poste }, activites, cat);
+export function posteDuMoment(hero: Combatant, poste: StagePosting | undefined, temps: Weather, gibier: readonly string[], activites: readonly ActivityDef[], compagnons: readonly Combatant[], cat: Catalogue): StagePosting | undefined {
+  const epingle = posteEpingle({ ...hero, travelRole: poste }, activites, cat, compagnons);
   if (epingle) return posteAuGibier(epingle, gibier);
   if (weatherCondition(temps, cat).activitesSeules) {
     const imposee = meilleureActivite(hero, activites, cat);
@@ -353,7 +325,7 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   const impose = weatherCondition(weather, cat).activitesSeules !== undefined;
   const postes = enRoute.flatMap((hero) => {
     const tenu = plan.postes?.[hero.id];
-    const poste = tenu || impose ? posteDuMoment(hero, tenu, weather, gibier, activites, cat) : undefined;
+    const poste = tenu || impose ? posteDuMoment(hero, tenu, weather, gibier, activites, enRoute, cat) : undefined;
     return poste ? [[hero, poste] as const] : [];
   });
   const steps = bandeDePostes(get, voyageurs, postes, stage, stages, suffixe);
@@ -387,7 +359,7 @@ function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: Voyageurs
  *  `suffixe` : un jet par poste TESTÉ, ceux des jumeaux (`StagePosting.jumeau`) dans leur propre bande, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG.
  *  Au camp, qui reprend son Activité de la route a +1 DR. DSLF 118 l.27, l.57 */
-function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly (readonly [Combatant, StagePosting])[], stage: StageContext, stages: number, suffixe: string): BuiltCascadeStep[] {
+export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly (readonly [Combatant, StagePosting])[], stage: StageContext, stages: number, suffixe: string): BuiltCascadeStep[] {
   const { weather } = stage;
   const { catalogue: cat } = get();
   const plan = trajetDEtape(get(), voyageurs);
@@ -450,242 +422,11 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
 
 /** Le suffixe des ids de la bande des Activités menées de front (`assertIdsUniques`). */
 const JUMEAU = '-jumeau';
-const RENONCER = 'renoncer';
-
-/** La clé d'option du poste `p`, par ids : l'Activité, puis la compétence libre et sa spécialisation, ou le gibier ; son jumeau, dans l'un ou l'autre ordre. */
-function cleDuPoste(p: StagePosting): string {
-  return activitesDuPoste(p).map((x) => [x.activityId, x.freeSkill?.id, x.freeSkill?.spec, x.gibier].filter(Boolean).join(':')).sort().join('+');
-}
-
-/** Les paires d'Activités que `hero` peut mener de front parmi les `activites` (`seJumellent`), la chasse au petit gibier. PUR. DSLF 116 l.13 */
-const postesJumeaux = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): StagePosting[] => {
-  const ouvertes = activites.filter((def) => def.jumelage && !refusCandidatActivite(hero, def, cat));
-  return ouvertes.flatMap((a, i) => ouvertes.slice(i + 1).filter((b) => seJumellent(a, b)).map((b) => ({ activityId: a.id, jumeau: { activityId: b.id } })));
-};
-
-/** Le nom des Activités que tient le poste `poste`. */
-const libelleDuPoste = (poste: StagePosting, cat: Catalogue): string => {
-  const [seul, jumeau] = activitesDuPoste(poste).map(({ activityId }) => activityById(activityId, cat)!.label);
-  return jumeau === undefined ? seul : t('tp.postesJumeaux', { une: seul, autre: jumeau });
-};
-
-/** Chaque poste d'Activité de voyage offert au héros `hero` là où vit le `gibier` : les `activites` de l'Étape, une fois par
- *  Compétence offerte à Pratiquer une Compétence, la chasse au petit gibier puis à chaque gibier, chacun fermé par
- *  son accès réservé ou par la raison qui empêche `hero` de le tenter (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 ; DSLF 121 l.13-15 */
-function postesOfferts(hero: Combatant, gibier: readonly string[], activites: readonly ActivityDef[], cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
-  return activites.flatMap((def): ReturnType<typeof postesOfferts> => {
-    if (!def.freeSkill) {
-      const refus = refusCandidatActivite(hero, def, cat) ?? null;
-      return [
-        { poste: { activityId: def.id }, label: dataLabel(def.label), refus },
-        ...(viseUnGibier(def) ? gibier : []).map((id) => ({
-          poste: { activityId: def.id, gibier: id }, label: t('tp.postePrecise', { activite: def.label, precision: refLabel('trappings', { id }, undefined, cat) }), refus,
-        })),
-      ];
-    }
-    return competencesAPratiquer(hero, def, cat).map(({ ref, refus }) => ({
-      poste: { activityId: def.id, freeSkill: ref },
-      label: t('tp.postePrecise', { activite: def.label, precision: refLabel('skills', ref, undefined, cat) }), refus: refus ?? null,
-    }));
-  });
-}
-
-/** Les familles des rôles de marche : trouver à manger, exercer une Compétence, aider le groupe à avancer. */
-export type FamilleDeRole = 'marche' | 'vivres' | 'exercice';
-const familleDuRole = (def: ActivityDef): FamilleDeRole => (def.freeSkill ? 'exercice' : def.fourrage ? 'vivres' : 'marche');
-/** Ce que rapporte l'Activité `def`, hors de son échec, selon son enjeu. */
-function effetDuRole(def: ActivityDef | undefined): string | null {
-  const enjeu = def?.stake;
-  return (typeof enjeu === 'string' ? enjeu : enjeu?.find((e) => e.genre !== 'echec')?.effet) ?? null;
-}
-
-/** Un membre du groupe et le rôle de marche qu'il tiendra sur la route (`Combatant.travelRole`) : ceux qui s'offrent à
- *  lui, chacun à sa `famille` (`null` : le premier), l'`effet` qu'il en attend, la `competence` qu'il y pratique, le sien `tenu`, le premier sans rôle épinglé, le sien au mieux
- *  (`defaultTravelRole`), et celui qu'il prend à court de vivres (`stageAssignmentFromRoles`). MyEdO/game#7024 ; MyEdO/game#7616 */
-export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermable & { id: string; libelle: string; famille: FamilleDeRole | null; effet: string | null; competence: string | null; tenu: boolean })[] }
-
-/** Les routes de terre et de fleuve qui partent du lieu du groupe, à tout mode : celles que son trajet peut prendre, à travers
- *  champs quand il en contournerait les postes à pied (`DevisDeTrajet.contourne`). */
-function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): Extract<OuSurLaCarte, { route: string }>[] {
-  const ou = ouSeTient(s);
-  if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => !routeEnMer(r, catalogueDu(s)) && (r.a.id === ou.lieu || r.b.id === ou.lieu))
-    .map((r) => ({ route: r.id, ...(devisDeTrajet(s, 'groupe', r, ou.lieu, 'pied').contourne && { horsPiste: true as const }) }));
-}
-
-/** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;
- *  toutes sans route. */
-function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): ActivityDef[] {
-  const profils = ou.flatMap((o) => ('lieu' in o ? [] : [profilDuTrajet(s.worldMap, o.route, o.horsPiste, cat)]));
-  return profils.length ? activitesDeVoyage(profils, cat) : activitiesFor('voyage', cat);
-}
-
-/** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
- *  elle. PUR. EDOC 08 l.131 ; MyEdO/game#7024 */
-export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurEnVue[] {
-  const cat = catalogueDu(s);
-  if (!regle('voyage-etapes', cat)) return [];
-  const ou = [...sitesAUneJournee(s), ...routesAuDepart(s)];
-  const gibier = gibierAuxSites(s, ou);
-  const ici = ouEnChemin(s);
-  const activites = activitesEnVue(s, ici && 'route' in ici ? [ici] : ou, cat);
-  const marcheurs = s.party.filter((h) => !h.dead);
-  const nourris = stageAssignmentFromRoles(marcheurs, activites, cat);
-  const sansVivres = stageAssignmentFromRoles(marcheurs, activites, cat, aCourtDeVivres(marcheurs, Infinity, cat).length);
-  return marcheurs.map((hero) => {
-    const epingle = posteEpingle(hero, activites, cat);
-    const tenu = epingle && posteAuGibier(epingle, gibier);
-    const parDefaut = defaultTravelRole(hero, activites, cat);
-    const auMieux = (epingle ? undefined : nourris[hero.id]) ?? (parDefaut === null ? undefined : { activityId: parDefaut });
-    const aJeun = epingle ? undefined : sansVivres[hero.id];
-    const activite = auMieux ? libelleDuPoste(auMieux, cat) : t('tp.roleSans');
-    const libelleAuMieux = aJeun !== undefined && (!auMieux || cleDuPoste(aJeun) !== cleDuPoste(auMieux)) ? t('tp.roleAuMieuxAJeun', { activite, fourrage: libelleDuPoste(aJeun, cat) })
-      : auMieux ? t('tp.roleAuMieux', { activite }) : activite;
-    const pris = (aJeun ?? auMieux)?.activityId;
-    const role = (poste: StagePosting | null) => ({ geste: { verbe: 'affecterAuRoleDeMarche', args: [hero.id, poste] } satisfies GesteDuNoyau, tenu: poste ? !!tenu && cleDuPoste(tenu) === cleDuPoste(poste) : !tenu });
-    return {
-      id: hero.id, nom: nomDe(hero),
-      roles: [
-        { id: 'au-mieux', libelle: libelleAuMieux, famille: null, effet: pris ? effetDuRole(activityById(pris, cat)) : null, competence: null, refus: null, ...role(null) },
-        ...postesOfferts(hero, gibier, activites, cat).filter(({ poste, refus }) => (!poste.freeSkill && poste.gibier === undefined) || refus === null).map(({ poste, label, refus }) => ({
-          id: cleDuPoste(poste), libelle: label, famille: familleDuRole(activityById(poste.activityId, cat)!), effet: effetDuRole(activityById(poste.activityId, cat)), competence: poste.freeSkill ? refLabel('skills', poste.freeSkill, undefined, cat) : null, refus, ...role(poste),
-        })),
-        ...postesJumeaux(hero, activites, cat).map((poste) => ({
-          id: cleDuPoste(poste), libelle: libelleDuPoste(poste, cat), famille: familleDuRole(activityById(poste.activityId, cat)!), effet: t('tp.postesJumeaux.effet'), competence: null, refus: null, ...role(poste),
-        })),
-      ],
-    };
-  });
-}
-
-/** Quand se tient une Activité de plus que celle de la route : au temps libre d'un événement, ou au camp du soir.
- *  EDOC 08 l.195 ; DSLF 116 l.5 */
-type MomentDuSupplement = 'supplement' | 'camp';
 
 /** Les Activités qu'offre le camp du trajet `plan` sous le temps `temps` (`listeDuCamp`, `activitesDeVoyage`). DSLF 116 l.5 */
 export function activitesDuCamp(s: Pick<Jeu, 'worldMap'> & { catalogue: Catalogue }, plan: Pick<TrajetDEtape, 'routeId' | 'contourne'>, temps: Weather): ActivityDef[] {
   const activites = listeDuCamp(s, plan);
   return activites ? activitesDeVoyage([{ activites }], s.catalogue, temps) : [];
-}
-
-/** Les Activités offertes au `moment` de l'Étape `stage` du trajet `plan`. EDOC 08 l.195 ; DSLF 116 l.5 */
-const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
-  (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
-
-/** L'Activité que nomme la clé d'option `choix` (`cleDuPoste`). */
-const activiteDuChoix = (choix: string): string => choix.split(':')[0];
-
-/** Ce que porte le meta d'une étape de la chaîne d'une Activité de plus (`metaDeLaSuite`). */
-const metaDeLaSuite = (moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): CascadeStepMeta =>
-  ({ momentDuSupplement: moment, herosDuSupplement: [...heros], choixDuSupplement: [...choix], ...metaDesVoyageurs(voyageurs) });
-function suiteDuMeta({ id, meta: sien }: { id: string; meta?: CascadeStepMeta }): { moment: MomentDuSupplement; voyageurs: VoyageursDuTrajet; heros: string[]; choix: string[] } {
-  const meta = garanti(sien, id, 'meta d’une Activité de plus');
-  return { moment: meta.momentDuSupplement as MomentDuSupplement, voyageurs: voyageursDuMeta(meta), heros: meta.herosDuSupplement as string[], choix: meta.choixDuSupplement as string[] };
-}
-
-/** Le choix par défaut, au camp, du premier de `restants` : une Activité à une seule issue que nul n'a tenue à l'Étape ni prise au
- *  camp (`choix`), s'il est de ceux qui la réussissent le mieux (`guidesInferes`) ; sinon renoncer. MyEdO/game#8014 */
-function choixParDefautAuCamp(stage: StageContext, restants: readonly Combatant[], choix: readonly string[], activites: readonly ActivityDef[], cat: Catalogue): string {
-  const tenues = new Set([...stage.results.map((r) => r.activityId), ...choix.map(activiteDuChoix)]);
-  return guidesInferes(restants, activites, tenues, cat).get(restants[0].id) ?? RENONCER;
-}
-
-/** Le choix de l'Activité de plus du héros des `voyageurs` qui suit ceux de `choix` (les clés déjà choisies par ceux
- *  d'avant) : chaque Activité offerte au `moment` qu'il peut tenir, une option par Compétence offerte à Pratiquer une Compétence et par
- *  gibier de la route, ou renoncer. EDOC 08 l.172, l.176, l.195 ; DSLF 116 l.5-7 */
-function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
-  const plan = trajetDEtape(s, voyageurs);
-  const stage = plan?.stage;
-  const heroId = heros[choix.length];
-  if (!stage || heroId === undefined) return undefined;
-  const { catalogue: cat } = s;
-  const restants = heros.slice(choix.length).map((id) => garanti(porteurParId(s, id), id, 'héros d’une Activité de plus'));
-  const [hero] = restants;
-  const offertes = activitesEnPlus(s, moment, plan, stage, choix.map(activiteDuChoix));
-  const options: { key: string; label: PlayerText; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), offertes, cat)
-    .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, cat)!, stage))
-    .map(({ poste, label, refus }) => ({ key: cleDuPoste(poste), label, ...(refus === null ? {} : { refus }) }));
-  const auCamp = moment === 'camp';
-  options.push({ key: RENONCER, label: t(auCamp ? 'tp.campSeReposer' : 'tp.supplementRenoncer') });
-  return choiceStep({
-    id: `activite-${moment}-${heroId}${suffixeDEtape(stage.index)}`, kind: 'choixDActiviteSupplementaire', actorId: heroId, icon: auCamp ? 'repos/campement' : 'voyage/boussole',
-    label: t(auCamp ? 'tp.campActivite' : 'tp.supplementChoix', { name: nomDe(hero) }),
-    options, ...(auCamp ? { defaultChoice: choixParDefautAuCamp(stage, restants, choix, offertes, cat) } : {}),
-    ...(auCamp && enDoubleJournee(stage, heroId) ? { stake: stakeRef('voyage', 'etape-double-journee', undefined, cat) } : {}),
-    meta: metaDeLaSuite(moment, voyageurs, heros, choix),
-  });
-}
-
-/** Ouvre le choix de l'Activité supplémentaire de chaque héros vivant, dans la séquence en cours. EDOC 08 l.195 */
-export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
-  const heros = voyageursEnRoute(get(), 'groupe').map((h) => h.id);
-  const choix = choixDActiviteSupplementaire(get(), 'supplement', 'groupe', heros, []);
-  if (choix) pushStep(set, choix, purposeDeLaCascadeEnCours);
-  return [];
-}
-
-/** Ouvre le camp de l'Étape en cours des `voyageurs`, quand elle l'attend (`campDu`) : le choix de chacun, puis son bilan. DSLF 116 l.5 */
-export function ouvrirLeCamp(get: Get, set: Set, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
-  if (!campDu(get(), voyageurs)) return [];
-  ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, auCamp: e.stage.results.length } } : e));
-  const choix = choixDActiviteSupplementaire(get(), 'camp', voyageurs, voyageursEnRoute(get(), voyageurs).map((h) => h.id), []);
-  return choix ? [choix] : [];
-}
-
-/** Le héros `id` a-t-il tenu un poste de la route à l'Étape `stage` ? DSLF 116 l.7 */
-const enDoubleJournee = ({ results, auCamp }: StageContext, id: string): boolean => results.slice(0, auCamp).some((r) => r.actorId === id);
-
-/** Le Test de Résistance de chacun des `heros` qui a tenu un poste de la route et prend une Activité au camp ; aucun sans. DSLF 116 l.7 */
-function prixDuCamp(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
-  const { catalogue: cat } = get();
-  const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, 'etapeCampPrix', 'Étape en cours');
-  const rangees = heros.flatMap((id, k) => {
-    const actor = porteurParId(get(), id);
-    return !actor || choix[k] === RENONCER || !enDoubleJournee(stage, id) ? []
-      : rangeeDuPorteur({ actor, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } } }, 'difficile', cat) ?? [];
-  });
-  return bandStep({ id: `camp-prix${suffixeDEtape(stage.index)}`, kind: 'etapeCampPrix', icon: 'repos/campement', label: t('step.campPrix'),
-    stake: stakeRef('voyage', 'etape-double-journee', undefined, cat), meta: metaDeLaSuite('camp', voyageurs, heros, choix) }, rangees);
-}
-
-/** Le Test que passe d'abord chacun des `heros` qui souffre de l'État que nomme son Activité (`epreuveSousLEtat`), puis la bande des
- *  postes (`bandeSupplementaire`), aussitôt sans lui. DSLF 119 l.55 */
-function epreuvesPuisBande(get: Get, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
-  const { catalogue: cat } = get();
-  const stage = trajetDEtape(get(), voyageurs)?.stage;
-  const rangees = heros.flatMap((id, k) => {
-    const actor = porteurParId(get(), id);
-    const epreuve = activityById(activiteDuChoix(choix[k]), cat)?.epreuveSousLEtat;
-    return !actor || !epreuve || stacks(actor, epreuve.etat.id, cat) === 0 ? []
-      : rangeeDuPorteur({ actor, ligne: { test: { skill: epreuve.test.skill, characteristic: epreuve.test.characteristic, contexte: 'etat' } } }, epreuve.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, cat) ?? [];
-  });
-  const bande = bandStep({ id: `camp-eveil${suffixeDEtape(stage?.index)}`, kind: 'etapeCampEpreuve', icon: 'action/viser', label: t('step.campEveil'),
-    stake: stakeRef('voyage', 'etape-guet-extenue', undefined, cat), meta: metaDeLaSuite(moment, voyageurs, heros, choix) }, rangees);
-  return bande ? [bande] : bandeSupplementaire(get, moment, voyageurs, heros, choix);
-}
-
-/** La bande des Activités de plus que tiennent les `heros` des `voyageurs` au `moment`, à leurs `choix`, chacun
- *  à son `posteDuMoment`, et son bilan (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs ; celui du camp vient même sans
- *  bande. EDOC 08 l.195 ; DSLF 116 l.5 */
-function bandeSupplementaire(get: Get, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
-  const s = get();
-  const plan = trajetDEtape(s, voyageurs);
-  if (!plan?.stage) return [];
-  const { stage } = plan;
-  const gibier = gibierDeLaRoute(s, plan);
-  const activites = activitesEnPlus(s, moment, plan, stage);
-  const postes = heros.flatMap((id, k) => {
-    const hero = porteurParId(s, id);
-    const choisi = hero && postesOfferts(hero, gibier, activites, s.catalogue).find(({ poste }) => cleDuPoste(poste) === choix[k])?.poste;
-    const poste = hero && choix[k] !== RENONCER ? posteDuMoment(hero, choisi, stage.weather, gibier, activites, s.catalogue) : undefined;
-    return hero && poste ? [[hero, poste] as const] : [];
-  });
-  if (!postes.length && moment !== 'camp') return [];
-  const suffixe = `-${moment}${suffixeDEtape(stage.index)}`;
-  const steps = bandeDePostes(get, voyageurs, postes, stage, etapesDuPlan(plan), suffixe);
-  steps.push(coutureStep({ id: `stage-agg${suffixe}`, kind: 'etapeBilanSupplementaire', icon: 'interface/bilan', label: t(moment === 'camp' ? 'step.campBilan' : 'step.stageAggSupplement'),
-    meta: { momentDuSupplement: moment, depuis: stage.auCamp ?? stage.results.length, ...metaDesVoyageurs(voyageurs) } }));
-  return steps;
 }
 
 /** La première réussite de `juges` dont les conséquences attendent le camp (`attendLeCamp`). DSLF 118 l.57 */
@@ -727,12 +468,13 @@ function applyPoste(
   if (!spec) return [];
   const etat = plan?.stage && etatQuiFerme(hero, def, plan.stage);
   if (etat) return [entreeDeSansObjet(nomDe(hero), { motif: 'etatPendantLEtape', etat, activite: dataLabel(def.label) })];
+  const issue = roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined;
   const { result, applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
   if (result.success) applique.push(...donnerLIssueIndividuelle(get, set, voyageurs, hero, result.stageOutcome));
   const stage = trajetDEtape(get(), voyageurs)?.stage;
-  if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...structuredClone(result), ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }), ...(betes ? { betes } : {}) }] } }));
+  if (stage) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, results: [...stage.results, { ...structuredClone(result), ...(issue ? { issue } : {}), ...(posting.gibier === undefined ? {} : { gibier: posting.gibier }), ...(betes ? { betes } : {}) }] } }));
   if (result.success && result.stageOutcome === 'abri') for (const h of voyageursEnRoute(get(), voyageurs)) abriterDeLExposition(h, get().gameTime, get().catalogue);
-  if (!issueDuBilan(result) && !(plan && attendLeCamp(get(), plan, result))) for (const flow of result.consequences ?? []) applique.push(...jouerLeFlowDeLaCompagnie(get, set, porteurParId(get(), hero.id), flow, def.label, { issue: roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined }).applique);
+  if (!issueDuBilan(result) && !(plan && attendLeCamp(get(), plan, result))) for (const flow of result.consequences ?? []) applique.push(...jouerLeFlowDeLaCompagnie(get, set, porteurParId(get(), hero.id), flow, def.label, { issue }).applique);
   return applique;
 }
 
@@ -789,23 +531,10 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
   return [];
 }
 
-export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
-  return {
-    affecterAuRoleDeMarche: (heroId, role) => {
-      const { catalogue: cat } = get();
-      const hero = porteurParId(get(), heroId);
-      const refus = role && !postingTenu(role, cat) ? { motif: 'posteNonTenu', poste: { id: role.activityId } } as const
-        : hero && role && activitesDuPoste(role).map(({ activityId }) => refusCandidatActivite(hero, activityById(activityId, cat)!, cat)).find((r) => r !== undefined);
-      if (refus) { refuserGesteDuSiege(get, set, refus); return; }
-      set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, travelRole: role ?? undefined })));
-    },
-  } satisfies FabriqueDuNoyau;
-}
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'etapePoste', 'etapePosteEnBande', 'etapeEpreuve', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation',
-  'choixDActiviteSupplementaire', 'etapeCampPrix', 'etapeCampEpreuve', 'etapeBilanSupplementaire', 'etapeSuiteDuTemps',
+  'etapeSuiteDuTemps',
 ] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
@@ -881,6 +610,20 @@ export function appliquerLAchevement(get: Get, set: Set, acheveur: Pick<JetDEten
   return ops && auteur ? applyOpsDeLActivite(get, set, auteur, def, ops, undefined) : [];
 }
 
+/** À la dernière Étape des `voyageurs`, chaque ouvrage d'un seul Test (`EtatDEtape.auteurs`) s'achève, à son auteur ou, s'il n'est
+ *  plus, à leur référent. DSLF 119 l.25-27 */
+export function acheverLesOuvrages(get: Get, set: Set, voyageurs: VoyageursDuTrajet): Applique {
+  const plan = garanti(trajetDEtape(get(), voyageurs), 'auteurs', 'trajet en cours');
+  const { auteurs, stage, etapes, moindreDR } = plan;
+  if (!auteurs || !stage || etapes === undefined || stage.index + 1 < etapes) return [];
+  ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, auteurs: undefined }));
+  const vivants = voyageursEnRoute(get(), voyageurs);
+  return Object.entries(auteurs).flatMap(([activityId, auteur]) => {
+    const actorId = vivants.some((h) => h.id === auteur) ? auteur : referentDesVoyageurs(get(), voyageurs)?.id;
+    return actorId === undefined ? [] : appliquerLAchevement(get, set, { activityId, actorId }, etapes, garanti(moindreDR?.[activityId], activityId, 'DR de l’ouvrage'));
+  });
+}
+
 /** Les rations que porte `h`, par `uid`. */
 const rationsDe = (h: Combatant): string[] => (h.items ?? []).filter((i) => isRation(i)).map((i) => i.uid);
 
@@ -936,7 +679,7 @@ export function epreuvesDeFaimDeLEtape(get: Get, voyageurs: VoyageursDuTrajet): 
 
 /** Solde le bilan `bilanDeLEtape(depuis)` des `voyageurs` : les rations, les prises, la progression des cartes, et la chaîne
  *  de camp insérée. EDOC 8 l.145, l.161, l.180 ; LDB 09 l.558-560 */
-function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
+export function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
   const bilan = bilanDeLEtape(get(), voyageurs, depuis);
   if (!bilan) return undefined;
   const vivants = voyageursEnRoute(get(), voyageurs);
@@ -1031,9 +774,9 @@ function choixDuCamp(
 }
 
 /** Joue ce que l'Étape des `voyageurs` retient une fois pour tous (`issueDuBilan`) : celle que tous tiennent, au bilan de la route ;
- *  la meilleure, la pire de chaque Activité à une seule issue que nul n'a tenue (`pireConsequence`), et la première carte réussie
+ *  la meilleure, la pire de chaque Activité à une seule issue que nul n'a tenue et dont l'absence se paie (`prixDeLAbsence`), et la première carte réussie
  *  (`attendLeCamp`), au dernier bilan de l'Étape, celui du camp quand elle en a un (`campeAuSoir`). DSLF 118 l.11, l.23, l.46-49, l.57 ; DSLF 117 l.14 */
-function jouerLesIssuesDuBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet): Applique {
+export function jouerLesIssuesDuBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet): Applique {
   const plan = garanti(trajetDEtape(get(), voyageurs), 'etapeBilan', 'trajet en cours');
   if (!plan.stage) return [];
   const { catalogue: cat } = get();
@@ -1047,11 +790,11 @@ function jouerLesIssuesDuBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet)
   const sansGuide = offertes.filter((def, i) => issueDuBilan(def) === 'meilleur' && offertes.indexOf(def) === i && !juges.some((r) => r.activityId === def.id));
   const carte = dernier ? carteDuCamp(get(), plan, juges) : undefined;
   const joues = [
-    ...[...retenus, ...(carte ? [carte] : [])].flatMap((r) => (r.consequences ?? []).map((flow) => ({ flow, id: r.activityId, porteur: porteurParId(get(), r.actorId) }))),
-    ...sansGuide.flatMap((def) => { const flow = pireConsequence(def); return flow ? [{ flow, id: def.id, porteur: undefined }] : []; }),
+    ...[...retenus, ...(carte ? [carte] : [])].flatMap((r) => (r.consequences ?? []).map((flow) => ({ flow, id: r.activityId, porteur: porteurParId(get(), r.actorId), issue: r.issue }))),
+    ...sansGuide.flatMap((def) => { const flow = prixDeLAbsence(def); return flow ? [{ flow, id: def.id, porteur: undefined, issue: undefined }] : []; }),
   ];
-  return joues.flatMap(({ flow, id, porteur }) =>
-    jouerLeFlowDeLaCompagnie(get, set, porteur ?? referentDesVoyageurs(get(), voyageurs), flow, activityById(id, cat)!.label).applique);
+  return joues.flatMap(({ flow, id, porteur, issue }) =>
+    jouerLeFlowDeLaCompagnie(get, set, porteur ?? referentDesVoyageurs(get(), voyageurs), flow, activityById(id, cat)!.label, { issue }).applique);
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1113,49 +856,6 @@ export const TABLES = {
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse));
       return solde;
-    },
-    /** EDOC 08 l.195 ; EDOC 09 l.5 ; DSLF 118 l.23, l.57 ; DSLF 119 l.33, l.39 */
-    etapeBilanSupplementaire: (get, set, step) => {
-      const voyageurs = voyageursDuMeta(step.meta);
-      const solde = solderLeBilan(get, set, voyageurs, Number(step.meta?.depuis ?? 0));
-      if (!solde || step.meta?.momentDuSupplement !== 'camp' || !referentDesVoyageurs(get(), voyageurs)) return solde;
-      solde.applique.push(...jouerLesIssuesDuBilan(get, set, voyageurs), ...acheverLesOuvrages(get, set, voyageurs), ...deciderDuRepos(get, set, voyageurs));
-      tendreLesPieges(get, set, voyageurs);
-      set(touchActors(get()));
-      return solde;
-    },
-    /** DSLF 116 l.7 */
-    etapeCampPrix: (get, set, step) => {
-      const { heros, choix, voyageurs } = suiteDuMeta(step);
-      for (const part of step.participants ?? []) {
-        const hero = porteurParId(get(), part.id);
-        const def = activityById(activiteDuChoix(choix[heros.indexOf(part.id)]), get().catalogue);
-        const applique = hero && def && !part.result?.success ? applyOpsDeLActivite(get, set, hero, def, [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], undefined) : [];
-        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
-      }
-      set(touchActors(get()));
-      return { insert: epreuvesPuisBande(get, 'camp', voyageurs, heros, choix) };
-    },
-    /** DSLF 119 l.55 */
-    etapeCampEpreuve: (get, set, step) => {
-      const { heros, choix, moment, voyageurs } = suiteDuMeta(step);
-      const manques = (step.participants ?? []).filter((p) => !p.result?.success).map((p) => p.id);
-      const rates = manques.map((id): TravelActivityResult => {
-        const def = garanti(activityById(activiteDuChoix(choix[heros.indexOf(id)]), get().catalogue), id, 'Activité éprouvée');
-        return { activityId: def.id, actorId: id, sl: 0, success: false, ops: [], extenue: false, stageOutcome: def.stageOutcome };
-      });
-      ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
-      return { insert: bandeSupplementaire(get, moment, voyageurs, heros, choix.map((c, k) => (manques.includes(heros[k]) ? RENONCER : c))) };
-    },
-    /** EDOC 08 l.172, l.195 ; DSLF 116 l.5 */
-    choixDActiviteSupplementaire: (get, _set, step) => {
-      if (!step.chosen) return;
-      const { heros, choix: faits, moment, voyageurs } = suiteDuMeta(step);
-      const choix = [...faits, step.chosen];
-      const suivant = choixDActiviteSupplementaire(get(), moment, voyageurs, heros, choix);
-      if (suivant) return { insert: [suivant] };
-      const prix = moment === 'camp' ? prixDuCamp(get, voyageurs, heros, choix) : undefined;
-      return { insert: prix ? [prix] : epreuvesPuisBande(get, moment, voyageurs, heros, choix) };
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;

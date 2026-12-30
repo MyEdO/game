@@ -82,7 +82,7 @@ import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
-import { unitesDuTrapping } from './items/inventaire';
+import { deLaNatureVisee, unitesDuTrapping } from './items/inventaire';
 import { factureDe } from './qualities/craftEconomy';
 import { domainSpellsKnown } from './grimoire';
 import { rangAcheve } from './advancement';
@@ -632,7 +632,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
       const couvrants = cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [];
-      return unitesDuTrapping(cond.facture === undefined ? couvrants : couvrants.map((p) => ({ items: p.items?.filter((i) => factureDe(i, cat) === cond.facture) })), id) >= need;
+      const { facture, nature } = cond;
+      const retenus = facture === undefined && nature === undefined ? couvrants
+        : couvrants.map((p) => ({ items: p.items?.filter((i) => (facture === undefined || factureDe(i, cat) === facture) && (nature === undefined || deLaNatureVisee(i, nature, cat))) }));
+      return unitesDuTrapping(retenus, id) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;

@@ -38,6 +38,7 @@ import { arriverAuLieu, quitterLeLieu } from '../lieuFlow';
 import { designeLeLieu, placeById, portDuLieu } from '../worldMap';
 import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
 import type { TravelPlan, TravelRecapDay } from '../travelFlow';
+import { quitterLeTrajet } from '../finDuTrajet';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { rangerLesEvenements } from '../evenementDuJour';
 import {
@@ -284,7 +285,8 @@ function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours
 /** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
  *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
 function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
-  set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
+  quitterLeTrajet(get, set, 'groupe');
+  set(avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime));
   log(get, set, [ligne]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   if (to) openPortAt(get, set, to);

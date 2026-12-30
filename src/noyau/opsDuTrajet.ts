@@ -42,7 +42,8 @@ import { choiceStep } from './rollSeam';
 import { accueilDuMonde, ouvrirAuSlotLibre, pushStep, type CascadeApplier } from './cascade';
 import { effectifDesVoyageurs, membreParId } from './compagnies';
 import { t } from '../i18n';
-import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
+import { gaterLesVivres, ouvrirLeTestDExposition } from './travelPostes';
+import { ouvrirLActiviteSupplementaire, perdreDesRations } from './campDuTrajet';
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import {
   changerLesEtapes,
@@ -52,7 +53,6 @@ import {
   type TrajetDEtape,
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
-import { perdreDesRations } from './campDuTrajet';
 import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';

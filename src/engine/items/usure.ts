@@ -33,7 +33,7 @@ import type { Applique, DureeDuFait, FaitDObjet } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { campOf } from '../relations';
 import { recomputeLoadout, ajouterLesArmesSansObjet, armesAlterees, mainsNuesDe, estUneVraieArme } from './armesDuPorteur';
-import { unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
+import { deLaNatureVisee, unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
 import { avantagesDuModele } from './mecanisme';
 import { objetTenu, gabaritDObjet } from './gabarit';
 import { wornArmourPoints } from './armure';
@@ -379,10 +379,6 @@ export interface ObjetVise {
   lieu: 'tenu' | 'surLui' | 'sac' | 'auSol' | 'decor';
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
-
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ? DSLF 079 l.25 */
-export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean =>
-  !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.238 ; VDM 05 l.326, l.409 */

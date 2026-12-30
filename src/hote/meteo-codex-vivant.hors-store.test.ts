@@ -13,7 +13,7 @@ import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { tableStepDef } from '../noyau/cascade';
 // La FAMILLE des tables de météo s'enregistre au chargement du module de voyage : on l'importe par ce
 // qu'on en LIT (le gabarit des rangées d'une saison), jamais par un import d'effet de bord.
-import { stageWeatherRows } from '../noyau/travelFlow';
+import { stageWeatherRows } from '../noyau/etapesDuJour';
 import { bibliothequeDeLHote, composerLeJeu } from './catalogue';
 import { confirmerLaTransaction } from './compendium';
 import { remettreLaDonnee } from './catalogue.testkit';

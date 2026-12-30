@@ -25,7 +25,7 @@ import { miscastRowAt } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { tableStepDef, tableStepIds } from './cascade';
-import { stageWeatherRows } from './travelFlow';
+import { stageWeatherRows } from './etapesDuJour';
 // La FAMILLE des Tableaux de Corruption s'enregistre au chargement de son module : on l'importe par
 // ce qu'on en LIT (l'id de table d'une nature + un alignement), jamais par un import d'effet de bord.
 import { mutationTableIdFor } from '../engine/corruption';
@@ -119,7 +119,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   });
 
   it('une saison RETIRÉE de `weather` quitte le REGISTRE des tables d’étape, pour tout lecteur', () => {
-    // Le registre des tables tirables est VIVANT : la famille de `travelFlow` rend ses ids et ses defs à
+    // Le registre des tables tirables est VIVANT : la famille de `etapesDuJour` rend ses ids et ses defs à
     // CHAQUE lecture. Avec l'enregistrement posé par effet de bord d'un mémo, la table survivait à la
     // suppression de sa saison, et n'existait pour un lecteur (cascade reprise d'une sauvegarde,
     // fenêtre de pose) qu'après le passage du site qui ouvrait l'étape.
