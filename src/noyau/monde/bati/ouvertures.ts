@@ -7,7 +7,19 @@ import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, prismeVert
 import { friseDuDedans } from './pierreNaine';
 import { LAMBRIS, PAREMENTS, plancherPerce, revetementsDuPlancher, SOUS_FACE_M } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
-import { atelierDeBati, BRIS, enPierre, estUneVitre, FENTE, JOUR_DE_GALERIE, PERCEE, PLAIE, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
+import {
+  atelierDeBati,
+  BRIS,
+  enPierre,
+  estUneVitre,
+  FENTE,
+  JOUR_DE_GALERIE,
+  PERCEE,
+  PLAIE,
+  type AtelierDeBati,
+  type PieceDeBati,
+  type PointDeBati,
+} from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
 import { escalierEnBois, moitiesDeLaTremie, tremie } from './escalierEnBois';
 import { coteDuPalier, type EscalierDeTour, type EscalierDuBati } from './escaliersDuBati';

@@ -428,7 +428,7 @@ async function principal() {
           console.log(g.ligne);
         } catch (e) {
           if (!o.continuer) throw e;
-          if (panne) throw new Error(`la page est en panne, le lot s'arrête à « ${g.ligne} » : ${panne}`);
+          if (panne) throw new Error(`la page est en panne, le lot s'arrête à « ${g.ligne} » : ${panne}`, { cause: e });
           manque = g.geste === 'prendre';
           refuses.push(e.message.replace(/\nCall log:[\s\S]*/, ''));
           console.log(`refusé : ${g.ligne} : ${refuses.at(-1).split('\n')[0]}`);

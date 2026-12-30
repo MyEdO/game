@@ -569,7 +569,7 @@ export {
 } from './monde/bati/escaliersDuBati';
 export { arretsDeLAscenseur, equipageDeLAscenseur } from './monde/batiment/ascenseur';
 export { pleinDe } from './monde/batiment/espaceLibre';
-export type { PlanDuBatiment } from './monde/batiment/plan';
+export { convexesDe, estUneFosse, type PlanDuBatiment } from './monde/batiment/plan';
 export { carreDeLaDistanceAuSegment, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { angleDuDecor } from '../data/schemas/props.types';

@@ -8,11 +8,13 @@ import {
   altitudeDeLaScene,
   aretesDeLaScene,
   contourAuNiveau,
+  convexesDe,
   currentSeason,
   dansLeContour,
   decorsDuBati,
   deposerLeBati,
   empreinteDuBati,
+  estUneFosse,
   lireLeReleve,
   mobilierDOffice,
   morceauxDuBati,
@@ -34,7 +36,6 @@ import type { Abri } from '../lumiere';
 import type { EauDuReleve } from '../eau';
 import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
-import { convexesDe, estUneFosse } from '../../../src/noyau/monde/batiment/plan';
 
 /** Le fichier `adresse` du relevé, s'il est servi. */
 async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Promise<T | undefined> {

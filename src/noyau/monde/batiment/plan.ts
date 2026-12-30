@@ -63,8 +63,7 @@ export interface PlancherDuPlan {
 /** L'ascenseur qui dessert de la rue un passage de façade : le `seuil` de ce passage au nu du mur, la cote `haut` de son plancher, et `dehors`, le sens (unitaire) de la rue. */
 export interface AscenseurDuPlan { passage: string; seuil: Point; dehors: Point; haut: number; largeur: number }
 /** Le plan d'un bâtiment ; `matiere`, celle de ses cloisons, habille aussi le dedans de ses façades et, de pierre, ses sols ; le torchis
- *  laisse voir l'ossature d'une façade. `dallage` : son rez-de-chaussée est de pierre. */
-/** Le plan d'un bâtiment ; `sansMur`, les pièces de chaque limite ouverte ou en arcade. */
+ *  laisse voir l'ossature d'une façade. `dallage` : son rez-de-chaussée est de pierre. `sansMur`, les pièces de chaque limite ouverte ou en arcade. */
 export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; dallage: boolean; sansMur: readonly (readonly string[])[]; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[]; ascenseurs: AscenseurDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
 export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'creve' | 'aCiel' | 'tourelles'> & { emprise: string };
