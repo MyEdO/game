@@ -226,10 +226,6 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .plan-de-la-carte > .sol-de-la-carte { pointer-events: none; }
 /* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
 .carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
-.ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
-.appel-de-la-carte { position: absolute; display: flex; }
-.appel-de-la-carte .plaque { width: 100%; }
-.appel-de-la-carte .plaque[data-touche]::after { content: attr(data-touche); position: absolute; right: 8px; top: 4px; font: 700 12px "Alegreya Sans", sans-serif; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .lueur { animation: none; } }
 
 /* Le tour sans main des pas animés (`.attente-du-tour`) cède sa place à la décision du joueur. */

@@ -1,0 +1,56 @@
+/* La route en scène (`routeDeScene.ts`, MyEdO/game#7801) : le pays en plein écran, ce que l'en-tête en dit au-dessus de la fenêtre. */
+.gs-route { position: absolute; inset: 0; overflow: hidden; isolation: isolate; color: var(--gs-os); display: flex; flex-direction: column; }
+.gs-route > .gs-gravure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .8), rgba(var(--gs-fond), .22) 24%, transparent 40%, transparent 64%, rgba(var(--gs-fond), .5)); }
+.gs-route > .gs-devant { position: static; flex: 1; min-height: 0; padding-top: 0; }
+.gs-route > .gs-devant.gs-fenetre > .gs-refus { flex: none; }
+.gs-en-route { --u: clamp(.66px, min(100vw / 1540, 100vh / 1080), 1.35px); }
+.gs-chrome.gs-en-route { position: static; flex: none; padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(18 * var(--u)); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
+.gs-en-route button { appearance: none; border: 0; background: none; color: inherit; font: inherit; }
+.gs-en-route > header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: calc(16 * var(--u)) calc(48 * var(--u)); }
+.gs-vers > h1 { font-size: calc(52 * var(--u)); }
+.gs-vers > p { margin-top: calc(6 * var(--u)); font: max(16px, calc(20 * var(--u)))/1.3 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+/* la frise : la part faite, les nuits passées, où le groupe en est */
+.gs-frise { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(10 * var(--u)) calc(18 * var(--u)); padding-top: calc(22 * var(--u)); font: 700 max(16px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; }
+.gs-frise > i { grid-column: 1 / -1; position: relative; height: calc(6 * var(--u)); border-radius: 3px; background: linear-gradient(90deg, var(--gs-or) var(--part), rgba(var(--gs-relief), .3) var(--part)); box-shadow: 0 0 0 1px rgba(var(--gs-contour), .55); }
+.gs-frise > i::after { content: ""; position: absolute; left: var(--part); top: 50%; width: calc(20 * var(--u)); height: calc(20 * var(--u)); background: var(--gs-or-vif); border: 2px solid rgb(var(--gs-fond)); transform: translate(-50%, -50%) rotate(45deg); }
+.gs-frise u { position: absolute; top: 50%; width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; background: var(--gs-lune); border: 2px solid rgb(var(--gs-fond)); transform: translate(-50%, -50%); }
+.gs-frise > b { font-weight: 700; }
+.gs-frise > span { text-align: center; color: var(--gs-or); }
+.gs-frise.danger > b:first-of-type { color: var(--gs-perte); }
+.gs-du-trajet { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: calc(12 * var(--u)); grid-column: 3; }
+.gs-du-trajet .gs-outils { justify-content: flex-end; }
+.gs-navire { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: calc(8 * var(--u)) calc(22 * var(--u)); font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; }
+.gs-navire > b { font: 500 calc(32 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
+.gs-navire > .gs-mesure { width: calc(150 * var(--u)); min-width: 104px; }
+/* ce qui vient d'arriver */
+.gs-evenement { grid-column: 1 / -1; justify-self: center; max-width: calc(980 * var(--u)); padding: calc(18 * var(--u)) calc(32 * var(--u)); background: rgba(var(--gs-fond), .86); text-align: center; }
+.gs-evenement > h2 { font-size: calc(38 * var(--u)); color: var(--gs-or); }
+.gs-evenement > p { margin-top: calc(8 * var(--u)); font: max(16px, calc(24 * var(--u)))/1.36 Alegreya, serif; }
+/* deux panneaux que le pays sépare : qui, et quoi */
+.gs-route > .gs-a-deux { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(24 * var(--u)) calc(120 * var(--u)); align-items: end; padding: 0 calc(48 * var(--u)) calc(42 * var(--u)); }
+.gs-a-deux > .gs-panneau { max-height: 100%; }
+.gs-a-deux .gs-corps > section > :is(h3, p) { margin: calc(16 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); }
+.gs-a-deux .gs-corps .gs-outils { margin: calc(8 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-a-deux .gs-corps > section > p { margin-top: 0; font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
+.gs-chrome .gs-dormeurs { list-style: none; margin: 0; padding: 0; }
+.gs-dormeurs > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; padding: calc(6 * var(--u)) 0; border-top: 1px solid var(--gs-rond); }
+.gs-dormeurs .gs-puces { margin: calc(4 * var(--u)) calc(32 * var(--u)); }
+.gs-note { padding: calc(10 * var(--u)) calc(32 * var(--u)); font: 500 max(16px, calc(26 * var(--u)))/1.2 "Grenze Gotisch", serif; color: var(--gs-or); }
+.gs-note.manque { color: var(--gs-perte); }
+/* la bataille : les deux armées en tête, et face à face quand elles se heurtent */
+.gs-armees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(32 * var(--u)); padding-top: calc(12 * var(--u)); }
+.gs-face-a-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 899px) and (orientation: portrait) {
+  .gs-chrome.gs-en-route { padding: calc(26 * var(--u)) calc(28 * var(--u)) calc(14 * var(--u)); }
+  .gs-en-route > header { grid-template-columns: minmax(0, 1fr); gap: calc(14 * var(--u)); }
+  .gs-frise { padding-top: calc(8 * var(--u)); }
+  .gs-route > .gs-a-deux { grid-template-columns: minmax(0, 1fr); align-content: safe end; overflow: auto; padding: 0 0 env(safe-area-inset-bottom); gap: calc(14 * var(--u)); }
+  .gs-a-deux > .gs-panneau { max-height: none; }
+  .gs-dormeurs > li { grid-template-columns: minmax(0, 1fr); }
+  .gs-armees { gap: calc(16 * var(--u)); }
+  .gs-du-trajet { grid-column: 1; }
+  :is(.gs-du-trajet, .gs-du-trajet .gs-outils, .gs-navire) { justify-content: flex-start; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .gs-chrome.gs-en-route { padding-block: 10px 6px; }
+}

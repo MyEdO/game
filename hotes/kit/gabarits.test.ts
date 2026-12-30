@@ -297,39 +297,3 @@ describe('le gabarit du carnet (#4411, #7160)', () => {
     expect(monterLeGabarit('carnet', { ...CARNET, 'carnet.titre': [], 'carnet.affaires': [] }, DESSINS)).toBe('');
   });
 });
-
-describe('le gabarit du chapitre (#717, #7160)', () => {
-  const SANS_FENETRE = { 'fenetre.titre': [], 'fenetre.corps': [], 'fenetre.gestes': [], 'groupe.heros': [] };
-  const monter = (zones: Parameters<typeof monterLeGabarit<'chapitre'>>[1]): HTMLElement => {
-    document.body.innerHTML = monterLeGabarit('chapitre', zones, DESSINS);
-    return document.body;
-  };
-
-  it('le chapitre qui s’ouvre : son numéro sur la toile, son texte en paragraphes, la compagnie au bandeau', () => {
-    const page = monter({
-      ...SANS_FENETRE,
-      'fenetre.corps': [ligne('chapitre/numero', 'III'), ligne('chapitre/titre', 'La traversée'), ligne('chapitre/recit', 'Une barque.\n\nUne rive.')],
-      'fenetre.gestes': [bouton('fenetreValider/ouverture', 'Commencer', { type: 'fenetreValider', args: ['ouverture'] })],
-    });
-    expect(page.querySelector('.toile')!.textContent).toBe('III');
-    expect([...page.querySelectorAll('#carton p')].map((p) => p.textContent)).toEqual(['Une barque.', 'Une rive.']);
-  });
-
-  it('celui qui se clôt : ses PX signés, chaque liste ou son vide, la compagnie au bandeau', () => {
-    const page = monter({
-      ...SANS_FENETRE, 'groupe.heros': [entite('h1', 'Björn', [])], 'fenetre.titre': [ligne('titre', 'Fin de chapitre')],
-      'fenetre.corps': [
-        ligne('chapitre/titre', 'À quai'), { ...ligne('chapitre/px', '12 PX'), gain: '+12' }, ligne('chapitre/chronique', 'Chronique'), ligne('chapitre/objectif/0', 'Passe franchie'),
-        ligne('chapitre/tombes', 'Tombés'), ligne('chapitre/sansPerte', 'Aucune perte'), ligne('chapitre/lieux', 'Lieux'), ligne('chapitre/lieu/0', 'Altdorf'),
-      ],
-    });
-    expect(page.querySelector('.px b')!.textContent).toBe('+12');
-    expect(page.querySelector('.solde')!.textContent).toContain('Passe franchie');
-    expect([...page.querySelectorAll('.deux p')].map((p) => p.textContent)).toEqual(['Altdorf', 'Aucune perte']);
-    expect([...page.querySelectorAll<HTMLElement>('.case-du-heros .qui')].map((c) => c.dataset.bulle)).toEqual(['Björn']);
-  });
-
-  it('une autre fenêtre ne pose rien', () => {
-    expect(monter({ ...SANS_FENETRE, 'fenetre.corps': [ligne('butin', 'Une bourse')] }).innerHTML).toBe('');
-  });
-});

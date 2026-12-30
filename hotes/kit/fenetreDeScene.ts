@@ -20,8 +20,8 @@ const VALIDER_LE_JET: typeof NOM_DE_VERBE.jetValider = 'jetValider', LANCER_LE_J
 /** Les valeurs du choix que pose une étape, par leur id. */
 const CHOIX_DE_L_ETAPE = 'jetRegler@cascade#choix/';
 type Zones = Partial<Pick<ZonesDeLEcran, 'groupe.heros' | 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>>;
-/** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`) ; `sansAttendre` : celui d'un dé que rien ne décide l'est de même, et son issue le temps de la lire (`.lue`) ; `enBandeau` : elle laisse la main au terrain, au pied de l'écran. */
-export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; gravure?: string | null; refus: string | null; passe?: boolean; sansAttendre?: boolean; enBandeau?: boolean }
+/** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`) ; `sansAttendre` : celui d'un dé que rien ne décide l'est de même, et son issue le temps de la lire (`.lue`) ; `enBandeau` : elle laisse la main au terrain, au pied de l'écran ; `decor` : celui de l'écran où elle s'ouvre (HTML), qui tient lieu de gravure. */
+export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; gravure?: string | null; refus: string | null; passe?: boolean; sansAttendre?: boolean; enBandeau?: boolean; decor?: string }
 
 /** Le gabarit de la fenêtre. */
 export const FENETRE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
@@ -91,7 +91,7 @@ const enFace = ({ combien, siens, bandes }: RencontreEnScene, d: DessinsDeLHote)
     bandes.map((b) => camp(b.neutre ? 'neutre' : 'hostile', b.nom, b.signes, b.membres, parRang, d)).join('')}</div>`;
 };
 
-export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau }: VueDeLaFenetre, d: DessinsDeLHote): string {
+export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE_DE_LA_RENCONTRE, refus, passe, sansAttendre, enBandeau, decor = '' }: VueDeLaFenetre, d: DessinsDeLHote): string {
   const [titres, etape, corps, reglages, gestes] = [z['fenetre.titre'] ?? [], z['fenetre.etape'] ?? [], z['fenetre.corps'] ?? [], z['fenetre.reglages'] ?? [], z['fenetre.gestes'] ?? []];
   const intitule = titres.map((l) => l.texte).join(' '), question = estUneQuestion(titres);
   const heros = z['groupe.heros'] ?? [];
@@ -124,7 +124,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
     && joues.every((b) => !deLaRangee(b, bande) || b.refus !== null || appelDe(b)?.type === type);
   const duSeulDe = auGeste(LANCER_LE_JET), lue = auGeste(VALIDER_LE_JET);
   const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !auxRangees.length && !reste.length && !demande && !autres.length;
-  return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
+  return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure || decor ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : decor}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
     titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), dit: titres.map((l) => l.detail ?? '').join(' ').trim(), sousTitre: rencontre?.lieu, pied,
     corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + paragraphes(dits.filter((x) => question || x !== intitule)) + aLaSuite(reste, d),
   }, d)}</div>`;

@@ -1,10 +1,8 @@
 /** Ce que l'écran du lieu dit du carnet et du tableau d'annonces. */
 import type { Entite } from '../../../src/hote/elements';
 import { annoncesDuService, offresDe } from '../../kit/carnet';
-import type { DessinsDeLHote } from '../../kit/elements';
-import { esc, plaque } from '../../kit/kit';
-import { sceau } from '../../kit/marques';
-import { etiquette, nom } from '../../kit/textes';
+import { esc } from '../../kit/kit';
+import type { NouvelleDuLieu } from '../../kit/lieuDeScene';
 import type { ZonesDuPanneau } from './vue';
 
 /** Le tableau d'annonces du service `service` aux zones `z`, aux zones du carnet (`annoncesDuService`), le lieu nommé par
@@ -13,10 +11,6 @@ export function annoncesDe(z: ZonesDuPanneau, service: string) {
   const svc = z['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === service && offresDe(e).length > 0);
   return svc && annoncesDuService(svc, z['fenetre.titre']?.[0]?.texte ?? '');
 }
-
-/** Une nouvelle de l'écran du lieu, à son sceau : ce qui arrive (`arrive`), ce que c'est (`corps`), et le geste qui la suit. */
-export const noteDuLieu = (d: DessinsDeLHote, arrive: string, corps: string, geste = ''): string =>
-  `<div class="avis pris" role="status">${sceau(d.icone('interface/fait'))}<div>${etiquette({ texte: arrive, teinte: 'or' })}${corps}</div>${geste}</div>`;
 
 /** Une nouvelle du carnet, à sa clé : ce qui arrive, son nom et l'entrée `page` où elle se lit. */
 export interface NouvelleDuCarnet { cle: string; arrive: string; nom: string; page: string }
@@ -34,5 +28,6 @@ export const nouvellesDuCarnet = (entrees: readonly Entite[]): NouvelleDuCarnet[
   ];
 });
 
-export const noteDuCarnet = (nouvelles: readonly NouvelleDuCarnet[], d: DessinsDeLHote) =>
-  nouvelles.map((n) => noteDuLieu(d, n.arrive, nom({ texte: esc(n.nom), taille: 'petit' }), plaque('Lire', `data-a="carnet" data-id="${esc(n.page)}"`, { taille: 'petite' }))).join('');
+/** Les `nouvelles` du carnet telles que le lieu les dit. */
+export const nouvellesAuLieu = (nouvelles: readonly NouvelleDuCarnet[]): NouvelleDuLieu[] =>
+  nouvelles.map((n) => ({ arrive: n.arrive, dit: n.nom, geste: { nom: 'Lire', attrs: `data-a="carnet" data-id="${esc(n.page)}"` } }));

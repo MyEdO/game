@@ -231,9 +231,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
 
   it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { gestes: '<button data-page>Sortir</button>' } });
-    expect(racine.querySelector('.lieu-ouvert')!.textContent).toContain('Tenir la côte · Envoyez vos colons.');
-    expect(racine.querySelector('.lieu-ouvert [data-page]')).not.toBeNull();
+    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { sortie: { nom: 'Sortir', attrs: 'data-page' }, nouvelles: [] } });
+    expect(racine.querySelector('.gs-au-lieu')!.textContent).toContain('Tenir la côteEnvoyez vos colons.');
+    expect(racine.querySelector('.gs-au-lieu [data-page]')).not.toBeNull();
   });
 
   it('le carnet s’ouvre par sa pastille au gabarit du kit, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme par sa croix (#4411, #7160)', () => {

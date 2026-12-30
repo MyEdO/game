@@ -79,8 +79,8 @@ const enRangs = (as: readonly Bouton[], d: DessinsDeLHote) =>
   as.map((b) => `<button type="button" class="activite" ${aMener(b)}>${activite(d, b.dessin ?? SANS_LIEU.icone, b.libelle, b.apercu?.faits, undefined)}</button>`).join('');
 
 /** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. `sortie`, ce
- *  qui quitte la partie, au coin de l'écran ; `jet`, la fenêtre qui tient la main, prend le bas de la scène. */
-export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie, jet = '' }: { avis?: string; sortie?: GesteEnRond; jet?: string } = {}): string {
+ *  qui quitte la partie, au coin de l'écran. */
+export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie }: { avis?: string; sortie?: GesteEnRond } = {}): string {
   const [gauche, plan, droite, note] = LIEU.cadres;
   const elements = (es: readonly Element[]) => dessinerLesElements([...es], d);
   const corps = z[droite.zones[0]] ?? [];
@@ -205,7 +205,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
     + suite
     + (nouvelles ? `<div id="avis" class="nouvelles" data-piece="${note.role}" ${place(CADRES[note.role])}>${nouvelles}</div>` : '')
     + ville + (ouverte ? panneau(ouverte) : '')
-    + ((journal || sortie) && !jet ? coins((journal ? rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }) : '') + (sortie ? gesteEnRond(sortie) : ''), place(CADRES.coins)) : '')
-    + (jet || (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`);
+    + (journal || sortie ? coins((journal ? rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }) : '') + (sortie ? gesteEnRond(sortie) : ''), place(CADRES.coins)) : '')
+    + (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`;
   return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres })}</div>`;
 }

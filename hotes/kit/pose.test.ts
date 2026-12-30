@@ -223,10 +223,10 @@ describe('la pose d’un écran', () => {
 
   it('rend le décor de l’écran posé à celui qui le remplace', () => {
     expect(decorPose(racine)).toBeUndefined();
-    poserLEcran(racine, annonce('Kurt'));
+    poserLEcran(racine, monterLeGabarit('lieuDeScene', { zones: {}, nouvelles: [], volet: 'surPlace', surface: '<i class="soir"></i>', refus: null }, DESSINS));
     const decor = decorPose(racine)!;
     racine.replaceChildren();
-    expect(decor()).toContain('<i class="soir"></i>');
+    expect(decor).toContain('<i class="soir"></i>');
   });
 
   it('n’accepte qu’un écran monté par un gabarit', () => {

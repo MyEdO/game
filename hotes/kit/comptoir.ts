@@ -155,5 +155,5 @@ export function etapeDuComptoir(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   const heros = z['groupe.heros'] ?? [], epreuve = epreuveDuGroupe(z, d) || (disposition.startsWith('cascade') ? fenetreHorsDuCombat(z, d) : '');
   const compagnie = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
     carteDeLEntite(h, d)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
-  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${epreuve ? `<div class="epreuve-du-groupe">${epreuve}</div>` : ''}${panneaux({ ...z, ...(epreuve ? SANS_FENETRE : {}), 'groupe.heros': [] }, d, { disposition })}</div></div>${compagnie}`;
+  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${epreuve ? `<div class="epreuve-du-groupe">${epreuve}</div>` : ''}${panneaux({ ...z, ...(epreuve ? SANS_FENETRE : {}), 'groupe.heros': [] }, d)}</div></div>${compagnie}`;
 }

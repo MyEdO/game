@@ -25,7 +25,7 @@ function tenirLesNouvelles(g: Gestion, v: Vue): void {
 function tenirLEscale(g: Gestion, escale: Panneau | undefined): void {
   const disposition = escale?.disposition;
   g.escale = escale;
-  if (disposition !== 'voyage') g.bord = { ...g.bord, postes: false, station: false };
+  if (disposition !== 'voyage') g.bord = { ...g.bord, postes: false };
   if (disposition !== 'jeuxDeTaverne') g.tableDeJeu = {};
   if (disposition !== 'batailleDeMasse') g.scene = '';
   // La carte reste ouverte sous la fenêtre d'un départ qui attend l'aube.
@@ -42,7 +42,6 @@ function tenirLaVue(g: Gestion, v: Vue): void {
   if (!panneau || (panneau.disposition ?? 'ecranDuLieu') !== 'ecranDuLieu') g.volet = 'surPlace';
   if (g.tableau && !(panneau && annoncesDe(panneau.zones, g.tableau.service))) g.tableau = undefined;
   tenirLEscale(g, panneau);
-  if (!panneau || panneau.surLaCarte || alEcranDuLieu(panneau, panneau.disposition ?? '')) g.repit = undefined;
 }
 
 /** Met le menu de la partie de la vue `v`, qui se referme avec elle. */
@@ -53,9 +52,8 @@ function tenirLeMenu(g: Gestion, v: Vue): void {
 }
 
 function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cadre): void {
-  g.repit = { zones: v.zones, selection: { ...g.selection, colonie: v.colonie } };
   const avis = (v.avis ?? '') + c.avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '');
-  c.poser(monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, g.dessins, { selection: g.repit.selection, sortie: v.sortie, avis }));
+  c.poser(monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, g.dessins, { selection: { ...g.selection, colonie: v.colonie }, sortie: v.sortie, avis }));
 }
 
 function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: Cadre): void {
@@ -66,7 +64,7 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
     case 'salon': return c.poser(monterLeGabarit('salonDeScene', v, dessins), undefined, seul);
     case 'table': return c.poser(monterLeGabarit('tableDeScene', v, dessins), undefined, seul);
     case 'faction': return c.poser(monterLeGabarit('factionDeScene', v, dessins), undefined, seul);
-    case 'recit': return c.poser(monterLeGabarit('recit', v.zones, dessins, { dessus, decor: v.surLaCarte ? '' : g.decorDuLieu?.() || dessins.paysage(PAYSAGE_DU_SOIR) }));
+    case 'recit': return c.poser(monterLeGabarit('recit', v.zones, dessins, { dessus, decor: v.surLaCarte ? '' : dessins.paysage(PAYSAGE_DU_SOIR) }));
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
     case 'lieu': return dessinerLaColonie(g, v, c);
     case 'panneau': return dessinerLePanneau(g, v, c);

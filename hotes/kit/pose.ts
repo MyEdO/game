@@ -281,10 +281,10 @@ function avecLesRonds(ecran: string, coin: string): string {
   return modele.innerHTML;
 }
 
-/** Le décor de l'écran posé sous `racine`, à reprendre sous l'écran qui le remplace ; `undefined` s'il n'en a pas. */
-export function decorPose(racine: ParentNode): (() => string) | undefined {
-  const el = racine.querySelector('.decor-d-ecran, .surface-de-l-ecran');
-  return el ? () => el.innerHTML : undefined;
+/** Le fond de l'écran en scène posé sous `racine`, à reprendre sous la fenêtre qui le remplace ; `undefined` s'il n'en a pas. */
+export function decorPose(racine: ParentNode): string | undefined {
+  const el = racine.querySelector('.gs-route > :is(.gs-gravure, .gs-surface)');
+  return el?.outerHTML;
 }
 
 /** L'écran `ecran` en son squelette et ses zones. */

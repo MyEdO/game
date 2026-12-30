@@ -113,9 +113,6 @@
 .gs-moment > .gs-panneau > .gs-corps > p { margin-inline: 0; }
 .gs-moment > .gs-panneau.gs-panneau > footer { grid-area: 1 / 3 / -1; align-self: center; min-width: calc(400 * var(--u)); margin: 0; padding: 0; }
 .gs-moment .gs-trouvaille { margin: calc(10 * var(--u)) 0 0; }
-.gs-moment .gs-symboles { grid-template-columns: max-content minmax(0, 1fr); }
-.gs-moment .gs-symboles ul { display: flex; flex-wrap: wrap; }
-.gs-moment .gs-symboles li:has(> :is(svg, .ecu)) { min-width: calc(1.2 * var(--case)); }
 @media (min-width: 900px), (orientation: landscape) {
   .gs-moment .gs-trouvaille { flex-wrap: nowrap; gap: calc(36 * var(--u)); }
   .gs-moment .gs-trouvaille > div > .gs-rond { width: calc(84 * var(--u)); }
@@ -227,7 +224,6 @@
 @media (max-width: 899px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-devant :is(small, em, p, dt, dd, .gs-corps > h3, footer h3, .gs-autres-jets > li, .gs-sous-titre, .gs-etat, .gs-gains span, .gs-autres-jets > li > span:not(.gs-rond), .gs-puces > *) { font-size: calc(28 * var(--u)); }
   .gs-fenetre:is(.affiche, .gs-moment) > .gs-panneau.gs-panneau > h2 { font-size: calc(48 * var(--u)); }
-  .gs-moment .gs-symboles { width: fit-content; margin-inline: auto; text-align: left; }
   .gs-chrome.gs-devant .gs-appel { min-height: calc(80 * var(--u)); }
 }
 @media (max-height: 500px) and (orientation: landscape) {

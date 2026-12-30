@@ -51,7 +51,7 @@
   [data-theme-du-kit] .laiton { background: var(--ligne-vive); }
   [data-theme-du-kit] .cadre { border-radius: 6px; background: var(--papier); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] .cadre > .fond:is(.bois, .parchemin, :not(.parchemin)) { background: none; box-shadow: none; }
-  [data-theme-du-kit] :is(.cadre > .fond.parchemin:has(> svg, > .feuille-de-la-carte), .carte-d-edition.parchemin) { background: var(--fond-de-carte); }
+  [data-theme-du-kit] :is(.cadre > .fond.parchemin:has(> svg), .carte-d-edition.parchemin) { background: var(--fond-de-carte); }
   [data-theme-du-kit] :is(.ferrure, .clou:not(.etape > .clou)) { display: none; }
   [data-theme-du-kit] .menu-de-gestes > .cadre { box-shadow: inset 0 0 0 1px var(--trait-flottant), 0 8px 24px rgba(36, 33, 29, .18); }
   [data-theme-du-kit] :is(#toast, .liste-a-choisir > .deroulant, .bulle-refus, .apercu) { border-radius: 6px; box-shadow: 0 0 0 1px var(--trait-flottant), 0 8px 24px rgba(36, 33, 29, .18); }
@@ -177,7 +177,7 @@
   /* ce qui est choisi ou tenu : l'accent plein sur une touche, son filet sur une case */
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button { border-radius: 4px; background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); color: var(--encre-vive); }
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button:hover:enabled { filter: none; box-shadow: inset 0 0 0 1px var(--encre-pale); }
-  [data-theme-du-kit] :is(.palette-d-edition > button, .inspecteur-d-edition .terrains > button, .prix-de-la-maison.prise):is([aria-pressed="true"], .prise) { background: var(--accent); box-shadow: none; color: var(--sur-accent); }
+  [data-theme-du-kit] :is(.palette-d-edition > button, .inspecteur-d-edition .terrains > button):is([aria-pressed="true"], .prise) { background: var(--accent); box-shadow: none; color: var(--sur-accent); }
   [data-theme-du-kit] .case-du-heros.choisi { background: var(--feuille); box-shadow: inset 0 3px 0 var(--accent-ecrit); }
   [data-theme-du-kit] .interlude .activite { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] .interlude button.activite:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--encre-pale); }
@@ -186,7 +186,7 @@
   [data-theme-du-kit] .interlude .habitant .pas > i { background: var(--accent); box-shadow: none; }
   [data-theme-du-kit] .interlude .habitant .pas > i.vide { background: none; box-shadow: 0 0 0 1px var(--ligne-vive); }
   [data-theme-du-kit] .enseigne { box-shadow: 0 0 0 1px var(--ligne-vive), 0 3px 8px rgba(36, 33, 29, .25); }
-  [data-theme-du-kit] .enseigne:is(:hover, .ouverte, [aria-pressed="true"]), [data-theme-du-kit] .lieu-de-la-carte:is(:hover, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--accent-ecrit); }
+  [data-theme-du-kit] .enseigne:is(:hover, .ouverte, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--accent-ecrit); }
   [data-theme-du-kit] #scene-du-commerce .hote.choisie { box-shadow: inset 0 0 0 1px var(--accent-ecrit), 0 0 0 1px var(--accent-ecrit); }
   /* les services, les épreuves et la route d'une aventure : des feuilles blanches */
   [data-theme-du-kit] .enseigne :is(.nom, .sous) { font-family: var(--police-unie); letter-spacing: normal; text-shadow: none; color: var(--encre-vive); }

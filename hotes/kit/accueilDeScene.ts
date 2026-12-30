@@ -17,9 +17,11 @@ export const HORS_DE_LA_PARTIE = { cadres: [], socle: [] } as const;
 /** Le paysage du soir, derrière un écran qui n'en nomme aucun. */
 const SOIR: Paysage['paysage'] = ['accueil-couchant'];
 
+/** Une page en scène devant le décor `fond` (HTML), que l'hôte pose sans la scène d'une partie. */
+export interface VueDUnePageHorsScene { page: string; fond: string }
+export const pageHorsScene = ({ page, fond }: VueDUnePageHorsScene): string => `<div class="grande-scene gs-hors-partie">${fond}${page}</div>`;
 /** Le `corps` d'un écran hors de la partie, devant la gravure des couches `decor`. */
-export const horsDeLaPartie = (corps: string, d: DessinsDeLHote, decor: readonly string[] = SOIR): string =>
-  `<div class="grande-scene gs-hors-partie">${gravureDeScene(decor, d)}${corps}</div>`;
+export const horsDeLaPartie = (corps: string, d: DessinsDeLHote, decor: readonly string[] = SOIR): string => pageHorsScene({ page: corps, fond: gravureDeScene(decor, d) });
 
 /** Les zones du titre et de ses entrées, celles que la page y ajoute (`raccourcis`), et ce qui vient d’être refusé. */
 export interface VueDeLAccueil {
