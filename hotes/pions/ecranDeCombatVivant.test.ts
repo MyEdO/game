@@ -232,7 +232,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       vi.runAllTimers();
       presser('.combat-tete [data-geste="menu"]');
       expect(entree()!.textContent).toContain(t('ecran.combat.quitter'));
-      for (const refermer of [echap, () => presser('.dialogues .plaque[data-geste="rester"]')]) {
+      for (const refermer of [echap, () => presser('.dialogues .pied [data-geste="rester"]')]) {
         cliquer(entree()!);
         expect(demande()!.textContent).toContain(t('ecran.combat.quitter.titre'));
         refermer();
