@@ -1634,9 +1634,9 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
 }
 
 /** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
- *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins), un Test que chaque
- *  héros fait (`chacun`, N héros), ou un Test opposé, que jette le porteur du Flow (`opposed`). #4834 ; EDOC 08 l.227 */
-export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown; opposed?: unknown }, C, D>(
+ *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
+ *  héros fait (`chacun`, N héros). #4834 ; EDOC 08 l.227 */
+export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown }, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   chemin: CheminDeFlow = [],
   sousSonTest = false,
@@ -1652,7 +1652,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'repeter': return dans(flow.faire, 'faire');
     case 'quantite': return dans(flow.puis, 'puis');
     case 'test': {
-      const unique = flow.test.crewTestType === undefined && !flow.test.chacun && !flow.test.opposed;
+      const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
     }
     case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'participants' ? [chemin] : [];

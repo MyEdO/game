@@ -758,7 +758,7 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
   return porteurDeTestFixe(noeudDeTest(testFixeSchema, branche, options), 'difficulty');
 }
 
-export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage, un Test que chaque héros fait ni un Test opposé).';
+export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
 
 /** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
 export function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {

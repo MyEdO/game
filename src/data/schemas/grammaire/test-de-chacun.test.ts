@@ -46,9 +46,9 @@ describe('Test `chacun` : aucune feuille ne vise « les participants » dans ses
     expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('echec.effet.on');
   });
 
-  it('refusée de même sous un Test opposé, que jette le porteur du Flow', () => {
-    const oppose = (on: string) => { const t = test(false, feuille(on)); return { ...t, test: { ...t.test, opposed: { attacker: 'force', adversaire: { id: CAT['creatures.json'][0].id } } } }; };
-    expect(['heros', 'participants'].map((on) => parse(consequenceDeRencontre, oppose(on)).success)).toEqual([true, false]);
+  it('hors de tout Test, une feuille `on:participants` est refusée à son chemin', () => {
+    const r = parse(consequenceDeRencontre, { kind: 'sequence', etapes: [feuille('heros'), feuille('participants')] });
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['etapes.1.effet.on']);
   });
 
   it('sous un Test à testeur unique imbriqué dans la branche, elle vise ses participants', () => {
