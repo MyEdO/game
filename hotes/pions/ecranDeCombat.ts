@@ -137,7 +137,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
-  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
+  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.monture, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
   const dessin = parLeMonde ? source : figurine(c, c.camp);
   const svg = el.querySelector(':scope > svg.figurine');
