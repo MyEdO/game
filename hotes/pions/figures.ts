@@ -137,7 +137,7 @@ const TAILLE_DE_LA_TETE = 0.94;
 /** Les proportions d'un corps vu en grand, campé de face : sa tête plus petite, ses jambes plus longues ; le corps entier des petits peuples, plus grand. */
 const ELANCE = { tete: 0.8, jambes: 1.16, petitsPeuples: 1.18 };
 /** La taille de la tête des petits peuples, grosse sur des jambes courtes (`legs`), en scène comme en pion. */
-const TETE_DES_PETITS_PEUPLES: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.38], ['gnome', 1.1]]);
+const TETE_DES_PETITS_PEUPLES: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.28], ['gnome', 1.1]]);
 
 /** Le trait `nom` du porteur `id` parmi `choix`, toujours le même ; le premier sans porteur. */
 const traitDe = <T>(id: string | undefined, nom: string, choix: readonly T[]): T => choix[id === undefined ? 0 : hash32(nom, id) % choix.length];
@@ -573,7 +573,7 @@ function aLaCeinture(g: Gabarit): string {
   return g.rangees.filter(({ point }) => A_LA_CEINTURE.has(point)).map((a, rang) => {
     const cote = a.point === 'ceinture_g' || a.point === 'cuisse_g' ? -1 : 1, x = cote * (8 + rang * 4);
     const k = n(Math.min(ECHELLE_A_LA_CEINTURE, (-1 - CARRURES[g.corps].hanche) / Math.max(1, longueurDe(a.arme))));
-    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.arme === 'fronde' ? k : -k})">${dessinDe(g, a, true)}</g>`);
+    return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.arme === 'fronde' ? k : -k})" data-rigide="">${dessinDe(g, a, true)}</g>`);
   }).join('');
 }
 
@@ -633,23 +633,23 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       return `<g transform="translate(${n(x)},${n(y)}) scale(${n(-cote * k)},${n(k)})">${g.griffes ? griffes(ongles) : ''}${formes.map((d) => p(d, gant, contour)).join('')}${trait(plis, pli, 0.42)}</g>`;
     }
     const osseuse = g.corps === 'os' && gant === g.peau && !g.griffes;
-    /** Sur un bras nu, la peau efface le trait du poignet, de `a` à `b` au repère de la main. */
-    const peauDuPoignet = (a: readonly [number, number], b: readonly [number, number]) => (poignetNu ? `<path d="M${n(a[0] + 0.14 * (b[0] - a[0]))},${n(a[1] + 0.14 * (b[1] - a[1]))}L${n(b[0] - 0.14 * (b[0] - a[0]))},${n(b[1] - 0.14 * (b[1] - a[1]))}" stroke="${gant}" stroke-width="${n(1.5 / k)}" stroke-linecap="round"/>` : '');
+    /** Une main, le tracé `d` fermé à son poignet : au bout d'un bras nu, nul trait ne l'en sépare. */
+    const paumeDe = (d: string) => (poignetNu ? p(d, gant, '') + p(d.replace(/Z$/, ''), 'none', contour) : p(d, gant, contour));
     if (pente === undefined && osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${cerne(MAIN_D_OS.vide, gant, 0.8)}</g>`;
     if (pente === undefined) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(axe)}) scale(${n(k)},${n(-cote * k)})">${g.griffes ? GRIFFES_TENDUES : ''}${
-      p(MAIN_VIDE.paume, gant, contour) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour) + peauDuPoignet(...MAIN_VIDE.poignet)}</g>`;
+      paumeDe(MAIN_VIDE.paume) + p(MAIN_VIDE.ombre, creux, 'opacity=".5"') + trait(MAIN_VIDE.plis, pli, 0.42) + p(MAIN_VIDE.pouce, gant, contour)}</g>`;
     /** Une arme pointée vers le bas par un bras qui croise le corps se tient le pouce au pommeau. */
     const auPouce = Math.cos((pente * Math.PI) / 180) < 0 && (x - cx) * cote < 0 ? pente + 180 : pente;
     const r = (auPouce * Math.PI) / 180, long = Math.hypot(cx - x, cy - y) || 1, enTravers = ((cx - x) * Math.cos(r) + (cy - y) * Math.sin(r)) / long;
     /** D'où vient l'avant-bras, au repère de la main : à sa gauche, plus ou moins vers le bas ou le haut de l'arme. */
     const [vx, vy] = [-Math.abs(enTravers), ((cy - y) * Math.cos(r) - (cx - x) * Math.sin(r)) / long];
-    const auPoignet = (bord: Cote) => [4.6 * vx + 1.9 * bord * vy, 4.6 * vy - 1.9 * bord * vx] as const, poignet = (bord: Cote) => auPoignet(bord).map(n).join(',');
+    const poignet = (bord: Cote) => `${n(4.6 * vx + 1.9 * bord * vy)},${n(4.6 * vy - 1.9 * bord * vx)}`;
     if (osseuse) return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${
       cerne(MAIN_D_OS.phalanges.map(([a, b, c]) => `M${n(4.6 * vx)},${n(4.6 * vy)}L${a},${b}H${c}`).join('') + MAIN_D_OS.pouce, gant, 0.8)}</g>`;
     const { dos, paume } = POING, devant = g.griffes ? GRIFFES_REPLIEES : '';
     return `<g transform="translate(${n(x)},${n(y)}) rotate(${n(auPouce)}) scale(${n((enTravers > 0 ? -1 : 1) * k)},${n(k)})">${enTravers * cote < 0
-      ? p(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`, gant, contour) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
-      : p(dos.pouce, gant, contour) + p(`M${poignet(-1)}${dos.doigts}${poignet(1)}Z`, gant, contour) + p(dos.ombre, creux, 'opacity=".55"') + trait(dos.joints, pli, 0.5) + devant}${peauDuPoignet(auPoignet(-1), auPoignet(1))}</g>`;
+      ? paumeDe(`M${poignet(-1)}Q-2.6,-3.4 .6,-3.6V3.6Q-2.4,3.4 ${poignet(1)}Z`) + p(paume.doigts, gant, contour) + trait(paume.joints, pli, 0.5) + p(paume.pouce, gant, contour) + trait(paume.plis, pli, 0.4) + devant
+      : p(dos.pouce, gant, contour) + paumeDe(`M${poignet(-1)}${dos.doigts}${poignet(1)}Z`) + p(dos.ombre, creux, 'opacity=".55"') + trait(dos.joints, pli, 0.5) + devant}</g>`;
   };
   const echelleDesArmes = n(Math.max(1, e * 0.82));
   /** L'arme `a` au poing (`x`, `y`), penchée de `pente` : une fronde toujours pendante, le pied d'une hampe dressée posé au

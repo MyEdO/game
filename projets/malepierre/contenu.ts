@@ -64,7 +64,7 @@ const AUGURE: Recrue = {
 /** Le Capitaine d'une bande, de la carrière `carriere` sous le plan `plan`, à sa tête, et le prix `gold` de son armure
  *  (`trappings.json`). Valeurs d'adaptation MyEdO/game#5215 */
 const capitaine = (carriere: 'soldat' | 'repurgateur', plan: 'capitaine-mercenaire' | 'capitaine-repurgateur', gold: number): Recrue =>
-  ({ carriere, plan, chef: true, budget: { px: 0, argent: { gold, silver: 0, brass: 0 } } });
+  ({ carriere, plan, chef: true, budget: { px: 0, argent: { gold, silver: 0, brass: 0 } }, apparence: { tenue: `habit-de-${plan}` } });
 
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */

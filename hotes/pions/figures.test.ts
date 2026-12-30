@@ -168,7 +168,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
       const coiffures = gardeRobe.filter((e) => e.kind === 'coiffure' && e.svg !== undefined);
-      const taille = (id: string) => ({ nain: 1.1, halfling: 1.38, gnome: 1.1 })[id] ?? 0.94;
+      const taille = (id: string) => ({ nain: 1.1, halfling: 1.28, gnome: 1.1 })[id] ?? 0.94;
       for (const { id } of gardeRobe.filter((e) => e.kind === 'tete')) {
         for (const c of [undefined, ...coiffures]) {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
@@ -356,7 +356,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       'l’allure %s porte au côté l’arme %s la poignée à la hanche, le bout en bas, au-dessus du sol (MyEdO/game#5215)', (allure, id) => {
         for (const point of ['ceinture_g', 'ceinture_d']) {
           const svg = pion(race(allure), [{ cle: { champ: 'apparence', id }, label: 'Arme', point }]);
-          const [, dy = '0', y, pente, k] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) rotate\((-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)">/.exec(svg)!;
+          const [, dy = '0', y, pente, k] = /(?:<g transform="translate\(-?[\d.]+,(-?[\d.]+)\)">)?<g transform="translate\(-?[\d.]+,(-?[\d.]+)\) rotate\((-?[\d.]+)\) scale\(-?[\d.]+,-([\d.]+)\)" data-rigide="">/.exec(svg)!;
           const poignee = +dy + +y!, bout = poignee + +k! * longueurDe(ARMES_AU_COTE[id]) * Math.cos((+pente! * Math.PI) / 180);
           const { hanche } = SQUELETTE[allure];
           expect(Math.abs(poignee - hanche), 'la poignée à la hanche').toBeLessThan(5);
