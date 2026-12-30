@@ -126,16 +126,15 @@ const ECART_DES_YEUX = 2.5;
 /** La largeur de la bouche d'un visage humain. */
 const LARGEUR_DE_LA_BOUCHE = 3.8;
 
-/** Le dessin `svg` d'une tête ou d'une barbe à l'humeur `humeur` : une tête sans yeux marqués garde ses traits, une barbe y ouvre sa bouche. */
-export function aLHumeur(svg: string, humeur: Humeur): string {
+/** Le dessin `svg` d'une tête ou d'une barbe à l'humeur `humeur` : une tête sans yeux marqués garde ses traits, une barbe y ouvre sa bouche ;
+ *  celle d'une femme (`femme`) a les sourcils fins, de longs cils et la peau lisse. */
+export function aLHumeur(svg: string, humeur: Humeur, femme = false): string {
   const marques = traitsMarques(svg), { oeil, sourcils, bouche, rides } = HUMEURS[humeur];
   const du = (...noms: Trait[]) => marques.filter(({ nom }) => noms.includes(nom)).map(({ de, a }) => svg.slice(de, a)).join('');
   const regard = du('oeil', 'pupille'), pupilles = [...regard.matchAll(/<(?:circle|ellipse)[^>]* cx="(-?[\d.]+)" cy="(-?[\d.]+)"/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
   const droite = Math.max(...pupilles.map(([x]) => x)), gauche = Math.min(...pupilles.map(([x]) => x)), yeux = pupilles.length > 1 && gauche < droite;
   const cx = yeux ? (gauche + droite) / 2 : 0, ey = yeux ? milieu(pupilles.map(([, y]) => y)) : 0, k = yeux ? (droite - gauche) / 2 / ECART_DES_YEUX : 1;
   const iris = / fill="(var\(--yeux[^"]*)"/.exec(regard)?.[1] ?? / fill="(#[\da-f]+)"/i.exec(du('pupille') || regard.slice(regard.indexOf('"pupille"')))?.[1] ?? 'var(--yeux, #5c6a72)';
-  /** Les lèvres pleines d'un visage de femme : ses sourcils restent fins, ses cils s'allongent, sa peau reste lisse. */
-  const femme = / fill="#[6-9a-f][\da-f]{5}"/i.test(du('bouche')) && yeux;
   const encre = femme ? 0.62 : Math.max(0.7, ...[...du('sourcil').matchAll(/ stroke-width="([\d.]+)"/g)].map(([, e]) => Number(e)));
   const [bx, by, large] = milieuDuTrace(du('bouche'));
   /** Une bouche étroite s'ouvre moins qu'une large. */

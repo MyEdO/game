@@ -24,6 +24,13 @@ describe('l’humeur d’un visage', () => {
     }
   });
 
+  it('allonge les cils d’une femme et garde ses rides à un homme', () => {
+    const traits = (svg: string) => [...svg.matchAll(/<path/g)].length;
+    for (const [nom, svg] of TETES) expect(traits(aLHumeur(svg, 'sourit', true)), nom).toBe(traits(aLHumeur(svg, 'sourit')) + 2);
+    expect(dessinDeLaTete({ id: 'nain' }, cat, 'M').feminin).toBeUndefined();
+    expect(dessinDeLaTete({ id: 'nain' }, cat, 'F').feminin).toBe(true);
+  });
+
   it('ouvre la bouche d’une barbe et garde le reste de son dessin', () => {
     const { svg } = dessinDeLaCoiffure({ id: 'barbe-courte' }, cat), criee = aLHumeur(svg!, 'crie');
     const sansBouche = (s: string) => s.replace(/<g data-visage="bouche">.*?<\/g>/, '');

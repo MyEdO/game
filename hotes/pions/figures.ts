@@ -318,7 +318,7 @@ const dessinDroit = (svg: string) => svg.replace(/<\/?svg[^>]*>/g, '');
  *  sous une coiffure qui les rase. */
 function teteDessinee({ tete, id, deFace: campe }: Gabarit): [string, string] {
   if (!tete) return ['', ''];
-  const { humeur } = tete, vers = campe ? dessinDroit : deTroisQuarts, tournee = (svg: string) => vers(humeur ? aLHumeur(svg, humeur) : svg), dessin = tournee(traitDe(id, 'visage', (campe && tete.visagesDeFace) || [tete.svg, ...(tete.visages ?? [])]));
+  const { humeur, feminin } = tete, vers = campe ? dessinDroit : deTroisQuarts, tournee = (svg: string) => vers(humeur ? aLHumeur(svg, humeur, feminin) : svg), dessin = tournee(traitDe(id, 'visage', (campe && tete.visagesDeFace) || [tete.svg, ...(tete.visages ?? [])]));
   return [
     tete.coiffures.some(({ rase }) => rase) ? `<g style="--cheveux:initial;--cheveux-ombre:initial;--cheveux-contour:initial">${dessin}</g>` : dessin,
     tete.coiffures.flatMap(({ svg }) => (svg ? [tournee(svg)] : [])).join(''),
