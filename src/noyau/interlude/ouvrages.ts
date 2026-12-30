@@ -11,7 +11,7 @@ import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { engagerLUsage } from '../usagesDeSeanceDuJet';
-import { aggregateBatchRolls } from '../cascade';
+import { aggregateBatchRolls } from '../agregatDeBande';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import {

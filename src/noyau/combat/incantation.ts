@@ -1,17 +1,16 @@
 import { drainPendingLog } from '../effets/journal';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
-import type { OptionsDuGroupe } from '../../engine/skills';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { IncantationEnCours, DeclarationDeContreSort, RituelEnCours, IncantationDue } from '../pendings/incantation';
+import type { IncantationEnCours, RituelEnCours, IncantationDue } from '../pendings/incantation';
 import type { CascadeStep } from '../pendings/cascade';
 import type { GesteRetenu } from '../pendings/cloture';
 import type { ToucheDeProjectile, LancerDuSort, SortJoue, SupportDuSort } from '../pendings/coup';
 import type { JetDuGroupe } from '../pendings/test';
 import type { PendingZoneADeplacer } from '../pendings/attaque';
 import type { Combatant, Difficulty, LigneDeSource } from '../../engine/types';
-import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from '../../engine/types';
+import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { hitLocationByShape } from '../../engine/localisationDuCoup';
 import { entiteDAction } from '../combatLog';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -21,7 +20,6 @@ import { nomDeSource } from '../../engine/faits';
 import { secteurDe } from '../../geometry/dir8';
 import { navireVise, refusDuNavireVise } from '../navireOps';
 import type { ModLine } from '../../engine/combat';
-import { advantageModLine } from '../../engine/combat';
 import { voieDEmpoignade } from '../../engine/grapple';
 import { refusDAttaquer, refusActionDepensee, refusPriereImposee } from '../refusDuTour';
 import { aMemeAltitude, distanceDeContact } from '../monde/footprint';
@@ -46,13 +44,10 @@ import {
   castPenaltyLine,
   sujetDIncantation,
   knowsCastingSkill,
-  DIFFICULTE_DU_CONTRE_SORT,
-  isDispellableSpell,
   soutenuPartners,
   castTestOf,
   cibleDuLancement,
   lignesDuTestDeMagie,
-  counterspellOutcomeFrom,
   formeDeLaZdE,
   porteeDeLaVisee,
   composantLie,
@@ -111,7 +106,6 @@ import {
   talentSuspenduDuSort,
   domainesDuLancement,
 } from '../../engine/grimoire';
-import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import {
   frappeDe,
   lectureDe,
@@ -139,7 +133,7 @@ import { adverseAuGroupe, campOf, estUnHeros, effectivelyHostile } from '../../e
 import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
 import { porteUneFlamme } from '../monde/vision';
-import { isOutOfAction, hasCondition, cannotDefend, COND, inattaquable } from '../../engine/conditions';
+import { isOutOfAction, hasCondition, COND, inattaquable } from '../../engine/conditions';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { entreeDeDeplacement, casesDeLaZdE, casesCouvrent, zonesEnJeu, milieuDeLaZone, surLaCarte } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone, PartDeZone, VortexDeZone } from '../monde/zones';
@@ -202,9 +196,6 @@ import {
   idDansLaSequence,
   openSequence,
   tableStep,
-  testeurDOffice,
-  testeurPrevu,
-  type CampSansSiege,
   candidatsDuTest,
   composerLeJet,
   avecLaLigneDe,
@@ -212,7 +203,6 @@ import {
   ouvrirLEtape,
   incantationStep,
 } from '../rollSeam';
-import type { LigneDuGroupe } from '../rollSeam';
 import { acteursPlaces, libelleDuDecor } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneEnPose, zoneNonPosee } from '../targetingHolder';
@@ -220,7 +210,6 @@ import type { ZoneEnPose } from '../targetingHolder';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { suspensionDe, tempsSuspendu } from '../../engine/suspension';
-import { chancesDuJet } from '../soldeDuJet';
 import { detruireLesHordes } from './vortex';
 import { resolveSpell, banRangedActive, refusDuDetourne, refusDuLargage, activeCombatant } from './arme';
 import { ouvertureDEmpoignade, etapeDEmpoignade, sortSansVoirSaCible, castTargetSightBlocked, castSightBlocked } from './deplacement';
@@ -685,103 +674,8 @@ export function castSpell(
   if (etape?.actorId === caster.id && !etape.meta?.incantation?.result) get().jetLancer('cascade', etape.id);
 }
 
-/**
- * Le Sort FIGÉ de `pc` est-il encore dissipable ? GARDE UNIQUE du Contre-sort (`LDB 46 l.156`), lue
- * par l'aiguilleur ET par le jet inline — plus deux gardes divergentes.
- *  - `isDispellableSpell` : `LDB 46 l.156` (« Si un Sort vous cible ») ;
- *  - effet d'Incantation Critique EFFECTIVEMENT CHOISI (`pc.critChoice` ÉCRIT — aucun défaut lu ici,
- *    `LDB 46 l.28` : sans choix, l'effet retenu est le lancer sur les Imparfaites Mineures, pas un des
- *    trois) = Force inéluctable → indissipable, sur un DR suffisant (`LDB 46 l.32`, `pc.result.cast`) ou au
- *    choix seul (`VDM 02 l.56` ; `CRB 070 l.17`).
- *    « Puissance totale » (`LDB 46 l.31`, `VDM 02 l.55`) reste dissipable, et l'ABOUTISSEMENT du Sort
- *    n'est PAS une condition : `l.156` fait de l'incantation l'objet du Test opposé et rend sa
- *    réussite POSTÉRIEURE.
- */
-export function isDispellableCast(pc: IncantationEnCours, spell: SpellLike, cat: Catalogue): boolean {
-  // Un refus d'incanter n'a pas de Test d'Incantation à opposer. LDB 46 l.156
-  if (!pc.result || pc.result.dispelled || (pc.result.target <= 0 && !pc.result.sansTest)) return false;
-  if (!isDispellableSpell(spell)) return false;
-  const ineluctable = pc.critChoice === 'ineluctable'
-    && (!politiqueDIncantation('forceIneluctableExigeLeNi', cat) || pc.result.cast);
-  return !ineluctable;
-}
-
-/** Ce que la valeur du Contre-sort de `c` fond hors du Test (`castingValue`) : ses contrecoups à Langue (Magick) et son
- *  Avantage. LDB 46 l.125 */
-const lignesDuContreSort = (cat: Catalogue, voie: VoieDeDissipation) => (c: Combatant): ModLine[] =>
-  [voie(c).skill ? castPenaltyLine(c, 'langue', undefined, cat) : null, advantageModLine(c, cat)].filter((l): l is ModLine => l !== null);
-
-/** Ce que le Sort contré ajoute à la ligne des jeteurs : son Domaine et leurs lignes au DR. */
-export type LigneDuContreSort = Pick<LigneDuGroupe, 'domaine' | 'surLeDR'>;
-
 /** Ce que chaque contre-lanceur teste (`voieDuContreSort`, ou `RESISTANCE_A_LA_MAGIE` seule). */
 export type VoieDeDissipation = (c: Combatant) => SujetContextualise;
-
-/** Le Test que jette qui contre seul : sa voie, ce que sa valeur fond et qui le peut. LDB 46 l.125, l.156 */
-function testDuContreSort(cat: Catalogue): [OptionsDuGroupe, VoieDeDissipation] {
-  const voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat);
-  const lignes = lignesDuContreSort(cat, voie);
-  return [{ extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0), tenter: (c) => peutDissiper(c, cat) }, voie];
-}
-
-/** Celui des `membres` qui contrerait seul, tel que l'IA l'attend. LDB 12 l.189 */
-export function contreLanceurPrevu(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
-  const [options, voie] = testDuContreSort(cat);
-  const prevu = testeurPrevu({ membres, ...options }, voie, cat);
-  return membres.find((c) => c.id === prevu?.id);
-}
-
-/** Celui du camp sans siège `membres` qui contre seul. LDB 12 l.189 */
-export function contreLanceurDOffice(membres: CampSansSiege, cat: Catalogue): Combatant | undefined {
-  const [options, voie] = testDuContreSort(cat);
-  return testeurDOffice({ membres, ...options }, voie, cat);
-}
-
-/** La chance que `contreur`, contre seul, laisse aboutir une incantation réussie de `spell` (`CastTestModsContext.passeLeContreSort`),
- *  `chances` gardant celles de ses Tests pour la décision. LDB 46 l.156 ; CRB 070 l.149 */
-export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, spell: SpellData, env: MagieDuTest, chances: Map<string, number>): (incante: CastResult) => number {
-  const cat = catalogueDu(s);
-  const jet = contreSortUni([contreur], [contreur.id], cat, [], { surLeDR: (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell }, cat) });
-  if ('refus' in jet) return () => 1;
-  const teste = garanti(jet.teste, contreur.id, 'ce que teste le Contre-sort');
-  const drNet = politiqueDIncantation('drApresContreSort', cat) !== 'incantation';
-  const parDR = new Map<number, number>();
-  return (incante) => {
-    const connue = parDR.get(incante.sl);
-    if (connue !== undefined) return connue;
-    const fige = castTestOf(incante, cat);
-    const egalitePerdue = counterspellOutcomeFrom(contreur, fige, fige, cat, teste).dispelled;
-    const ni = drNet ? incante.niRequired ?? 0 : 0;
-    const drQuiContre = Math.max(0, ni > 0 ? incante.sl - ni + 1 : incante.sl + (egalitePerdue ? 0 : 1));
-    const cle = `${contreur.id}|${sommeDesModificateursDR(jet.modsDR ?? [])}|${drQuiContre}`;
-    const contre = chances.get(cle) ?? chancesDuJet(s, { porteur: contreur.id, teste, contexte: 'dissipation' }, cibleDe(jet), drQuiContre);
-    chances.set(cle, contre);
-    parDR.set(incante.sl, 1 - contre);
-    return 1 - contre;
-  };
-}
-
-/** Le jet du Contre-sort uni que composent les `participants` parmi `membres` et `aides`, qui ne jettent pas
- *  (`composerLeJet`), ou son refus : aidants du même Domaine non hostiles (`soutenuPartners`) ou qui assistent le jeteur
- *  (`assiste`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042 ;
- *  un membre que ses statuts empêchent de se défendre par sa `voie` (`cannotDefend`) ne le jette pas ; une Résistance à la
- *  Magie n'a pas de Domaine et ne s'unit à aucune. `surLeDR` : les lignes au DR de chaque jeteur ; aucune n'entre dans un
- *  refus. LDB 12 l.187-198 ; LDB 46 l.162 ; LDB 16 l.125 ; ADE3 71 l.11 */
-export function contreSortUni(
-  membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = [], ligne: LigneDuContreSort = {},
-  voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat),
-): JetDuGroupe | { refus: RaisonDuRefus } {
-  const tous = [...membres, ...aides];
-  const porte = candidatsDuTest({
-    membres,
-    soutiens: () => tous,
-    eligible: (aidant, jeteur, sujet) => assiste(jeteur, aidant, sujet) || (!!voie(aidant).skill && !!voie(jeteur).skill && soutenuPartners(jeteur, [aidant], cat).length > 0),
-    tenter: (c) => peutDissiper(c, cat) && !cannotDefend(c, cat, voie(c).skill),
-    dansLaValeur: lignesDuContreSort(cat, voie),
-  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', ...ligne }, cat);
-  if (!porte) return { refus: { motif: 'sansJeteur' } };
-  return composerLeJet(porte.candidats, participants, (id) => tous.find((c) => c.id === id));
-}
 
 /** Ceux d'`aides` que le jet des `participants` admet, chacun après les précédents (`composerLeJet`). LDB 12 l.198 */
 export const aidesAdmises = (participants: readonly string[], aides: readonly string[], composer: (ids: readonly string[]) => JetDuGroupe | { refus: RaisonDuRefus }): string[] =>
@@ -791,25 +685,6 @@ export const aidesAdmises = (participants: readonly string[], aides: readonly st
  *  ADE3 71 l.11 ; LDB 13 l.23 */
 export const assistantsLibres = (s: Jeu, meneur: Combatant, sujet: SujetDuJet): Combatant[] =>
   soutiensPossibles(s, meneur, sujet, []).filter((c) => assiste(meneur, c, sujet) && (!s.battle || aUneActionADonner(s.battle, c)));
-
-/** Combattants des candidats au Contre-sort `candidats` (ids → acteurs vivants de l'état). PUR. */
-export function counterspellActors(s: Jeu, candidats: readonly { id: string }[]): Combatant[] {
-  return candidats.map((p) => porteurParId(s, p.id)).filter((c): c is Combatant => !!c);
-}
-
-/** Pourquoi le candidat `id` ne peut pas S'UNIR au Test Soutenu, `null` s'il le peut : aucun autre des `candidats` ne
- *  partage son Domaine sans lui être hostile (`soutenuPartners`, LDB 46 l.162), ou les candidats déjà unis et lui ne
- *  composent pas le jet (`composerLeJet`, LDB 12 l.189, l.195-198). Lu par l'étape de déclaration du Contre-sort
- *  (`pousserLaSuiteDuContreSort`), dont l'option `soutenu` porte ce refus. */
-export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: readonly DeclarationDeContreSort[], id: string): RaisonDuRefus | null {
-  const cat = catalogueDu(s);
-  const actors = counterspellActors(s, candidats);
-  const me = actors.find((c) => c.id === id);
-  if (me && !soutenuPartners(me, actors, cat).length) return { motif: 'sansPartenaire' };
-  const unis = new Set([...candidats.filter((p) => p.choix === 'soutenu').map((p) => p.id), id]);
-  const jet = contreSortUni(actors.filter((c) => unis.has(c.id)), [...unis], cat);
-  return 'refus' in jet ? jet.refus : null;
-}
 
 /** Les cibles d'une incantation figée, la principale en tête : `pc.targetId` puis les supplémentaires (LDB 47 l.28-31), ou les
  *  seules désignées d'un Sort tourné vers autrui (`viseAutrui`), tenues dans leur capacité par leurs poseurs

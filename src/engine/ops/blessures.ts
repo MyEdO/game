@@ -47,7 +47,8 @@ import {
 import { loseWounds, releaseConditionLocks } from '../conditions';
 import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, releverDesMorts } from '../fortune';
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
-import { leverLesPertesLocalisees, regagnerLesCaracteristiques } from '../disease';
+import { leverLesPertesLocalisees } from '../disease';
+import { regagnerLesCaracteristiques } from '../pertesDeCaracteristique';
 import { regenererLesCritiques } from '../regeneration';
 import { recomputeLoadout } from '../items/armesDuPorteur';
 import { SOURCE_DE_CHUTE, applyFall } from '../movement';

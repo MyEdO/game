@@ -2,7 +2,7 @@ import { positionDuGroupe } from '../compagnies';
 import { villeDuLieu } from '../worldMap';
 import { demasqueLeFaux } from '../../engine/fauxEtMorts';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { lierLesTirages } from '../../engine/flowCore';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { valeurAuxDes } from '../../engine/formule';
 import { totalDuDe } from '../../engine/dice';
 import type { Prix } from '../../data/schemas/grammaire/mecanique/valeursDOp';

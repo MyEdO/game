@@ -33,7 +33,7 @@ export const blocageDeLivraison = nommerChamps(z.strictObject({ ticket: z.string
  * déclare par son propre `enumNomme`. Le refus posé ci-dessous n'est PAS un verrou par construction :
  * il ne couvre que l'usage DIRECT de l'instance, un clone (`.describe(…)`, `.meta(…)`, `.optional()`)
  * rendant un nœud neuf qui reprend les méthodes de zod. Le verrou est la garde STRUCTURELLE de
- * `valeurs-de-champ.test.ts` : aucun `.extract(`/`.exclude(` sur un enum nommé dans `src/**`.
+ * `enums-nommes-grammaire.test.ts` : aucun `.extract(`/`.exclude(` sur un enum nommé dans `src/**`.
  */
 export function enumNomme<const V extends Readonly<Record<string, string>>>(
   valeurs: V,

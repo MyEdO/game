@@ -47,7 +47,6 @@ import {
   removeActiveEffects,
   combatTestPenalty,
   COND,
-  type FaitsDeLaPose,
   applyZeroWounds,
   isOutOfAction,
   stacks,
@@ -119,7 +118,6 @@ import {
   executerFlow,
   flowHasFreeAttack,
   issuesDuFlow,
-  lierLesTirages,
   flowHasImpureOp,
   flowPorteUneOp,
   flowHasOpADe,
@@ -128,15 +126,14 @@ import {
   walkFlow,
   repartitionHorsDuLancer,
   EMPTY_FLOW,
-  tiragesDuFlow,
   type ActeReconnu,
   avecLeContexteDEtat,
   contreLIncantation,
-  passagesDuFlow,
   spellEffectOps,
   spellOps,
   type NoeudDeRepartition,
 } from '../../engine/flowCore';
+import { lierLesTirages, tiragesDuFlow, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { elanDuTestDeCombat, issuesSelonLaTaille, type ModLine } from '../../engine/combat';
 import { mountOf } from '../mount';
 import { TEST_DE_PRIERE } from '../../engine/magic';
@@ -165,7 +162,6 @@ import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effe
 import { brancheDeLEtape, offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
 import { jouerSurLeNavire } from '../effets/feuille';
 import { MAIN_RENDUE } from '../effets/marche';
-import { perdreLesSoins } from '../effets/soins';
 import { openWaterExposure } from '../effets/exposition';
 import { placeCombatant, terrainSousLeCorps } from '../monde/spawn';
 import { apaiserUnTourbillon } from './tourbillon';
@@ -278,8 +274,7 @@ import { applyBladeTrap } from './piege';
 import { autourDe } from './imparfaite';
 import { confierLaSuiteDeLEtape } from './attaque';
 import { coupEnCours } from './defense';
-import { adversaireAuContact, resolveFreeAttacks, poursuivreLesFrappes } from './gratuites';
-import { interrompreParUnEtat } from './focalisation';
+import { poursuivreLesFrappes } from './gratuites';
 import { taireLesDons } from './deplacement';
 import { isVehicle } from '../../engine/coque';
 import { ouvrirLesCritiques, tetesDeLOp } from '../critiqueDeNavire';
@@ -287,8 +282,7 @@ import { ralentirLaCharge } from './chargeDeChoc';
 import { confierALaPerte } from './effetsDuCoup';
 import { endShanty } from '../finDuChant';
 import { prendreLePied } from './etrier';
-import { desarconner, prendreLaSelle, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
-import { lacherPrise } from './paroi';
+import { desarconner, prendreLaSelle, quitterLaRencontre, sAccrocher } from './desarconnement';
 import {
   campDuJet,
   entreeDeConsequencePerdue,
@@ -1888,41 +1882,6 @@ export function eprouverUneFois(id: string): boolean {
   if (eprouves?.has(id)) return false;
   eprouves?.add(id);
   return true;
-}
-
-const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
-
-/** ÉMETTEUR UNIQUE du trigger `onEtatPsychologique` : l'état psychologique `type` vient d'emporter `c`, tel que l'état le tient (jamais
- *  une copie de prévision). HEPG 49 l.45 */
-export function jouerLEtatPsychologique(get: Get, set: SetFn, c: Combatant, type: string): void {
-  const s = get();
-  if (porteurParId(s, c.id) !== c) return;
-  const lines: EntreeDuJournal[] = [];
-  emitCombatEvent('onEtatPsychologique', { get, set, battle: inBattleId(s.battle, c.id) ? s.battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { etatPsychologique: type } });
-  enfilerAuJournal(get, set, lines, c.id);
-}
-
-export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
-  const s = get();
-  if (porteurParId(s, c.id) !== c) return;
-  const enCours = etatsEnNotification.get(c) ?? new Set<string>();
-  if (enCours.has(name)) return;
-  enCours.add(name);
-  etatsEnNotification.set(c, enCours);
-  try {
-    const lines: EntreeDuJournal[] = [];
-    const battle = inBattleId(s.battle, c.id) ? s.battle : null;
-    emitCombatEvent('onGainCondition', { get, set, battle, self: c, etat: name, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu } });
-    enfilerAuJournal(get, set, lines, c.id);
-    if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
-    if (battle) interrompreParUnEtat(get, set, c, name);
-    perdreLesSoins(get, set); // LDB 43 l.97
-    subirEnSelle(get, set, c, name, faits.source);
-    lacherPrise(get, set, c, name);
-  } finally {
-    enCours.delete(name);
-    if (!enCours.size) etatsEnNotification.delete(c);
-  }
 }
 
 /** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures de ces Types de Dégâts, et rend leurs lignes :

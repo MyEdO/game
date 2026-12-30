@@ -64,10 +64,9 @@ import { relanceAuDe } from './fluxDeJet/depenses';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import {
-  handleConditionGained,
-  jouerLEtatPsychologique,
   handleWoundsLost,
 } from './combat/triggeredTest';
+import { handleConditionGained, jouerLEtatPsychologique } from './combat/etatGagne';
 import { interrompreParUnePerte } from './combat/focalisation';
 import { rateSurDouble } from '../engine/magic';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';

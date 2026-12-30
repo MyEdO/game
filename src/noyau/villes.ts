@@ -26,6 +26,7 @@ import {
 } from '../engine/gouvernement';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
 import { compagnieParId, placeDuHeros } from './compagnies';
 import { constructionsOffertes, laRegie } from './constructionsDuLieu';
 import { ecrireAuLieu } from './etatsDesLieux';
@@ -163,3 +164,12 @@ export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, c
   const issues = [{ id: ELIRE, label: t('ville.election.elire', { heros: nom ? nomDe(nom.heros) : '' }) }, { id: ECARTER, label: t('ville.election.ecarter') }];
   return { ...lue(issues), label: t('ville.election.titre', { siege: g.sieges.find((x) => x.id === siege)?.label ?? siege }), sinon: ECARTER, candidat: candidat.id };
 }
+
+/** Les villes de la carte qu'administre un gouvernement. MyEdO/game#7769 */
+export const lesVilles = (s: VilleEnJeu) => (s.worldMap?.places ?? []).flatMap((place) => {
+  const g = gouvernementEnPlace(s, place);
+  return g ? [{ lieu: place.id, g }] : [];
+});
+
+/** Les délibérations ouvertes de ces villes (`lesVilles`), chacune à sa clé. MyEdO/game#7769 */
+export const lesDeliberations = (s: VilleEnJeu) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));

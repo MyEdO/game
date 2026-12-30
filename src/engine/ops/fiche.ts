@@ -17,7 +17,7 @@ import { acquerirTalent, refKey } from '../careerSlots';
 import { entreeSansObjet, passifPose, talentDuContrecoup } from './sansObjet';
 import { suspendSource } from '../suspension';
 import { jouerLOpDeJauge } from '../faitsDeJauge';
-import { perdreDeLaCaracteristique } from '../disease';
+import { perdreDeLaCaracteristique } from '../pertesDeCaracteristique';
 import { acquisAPerdre, acquisDesigne, acquisTires, choixDesAcquis, designation, oterLAcquis, recevoirLAcquis } from '../acquisPerdus';
 import { garanti } from '../../lib/garanti';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
