@@ -79,6 +79,8 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
     if (!target) set({ pendingInteract: null });
     else if (memeCase(pt, pi.at)) {
       set({ pendingInteract: null });
+      // Ce que l'arrivée a ouvert (`checkTriggers`) tient la main : l'interaction armée tombe.
+      if (!marcheOuverte(get())) return true;
       // L'offre VISÉE au clic si le décor n'en portait qu'une ; sinon l'arbitrage de proximité
       // (relevage, unique offre recalculée à l'arrivée) — à N offres, la pastille les sert.
       if (pi.actionId) get().jouerAction(pi.id, pi.actionId);

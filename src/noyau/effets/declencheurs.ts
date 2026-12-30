@@ -37,8 +37,8 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
 
 /** Joue les déclencheurs de zone (`triggersEnJeu` : authorés + dérivés des portes secrètes) où le groupe
  *  vient d'ENTRER, son dernier pas marché parti de `de` (`entreDansLaZone`), hors ceux d'un camp adverse. Seul appelant : la
- *  pose du groupe en exploration (`poserLeGroupe`) — l'entrée de scène
- *  (`quitterLaScene`/`lancerLaScene`) n'en joue aucun sans premier pas. */
+ *  pose du groupe en exploration (`poserLeGroupe`), dont celle du départ de la partie et de l'arrivée dans un lieu
+ *  (`ecranDuLieu`) — le passage d'une scène à l'autre (`quitterLaScene`/`lancerLaScene`) n'en joue aucun sans premier pas. */
 export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
   const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;

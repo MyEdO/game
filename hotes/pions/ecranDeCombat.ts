@@ -31,8 +31,9 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
-import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
+import type { PageDeLaFiche } from './mainDuJoueur';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -388,6 +389,8 @@ interface Vivant extends SourceVivante {
   retenue: string | null;
   tenu: string | null;
   barre: { actif: string | null; onglet: string | null; liste: string | null; garnie: string | null };
+  /** Où la fiche ouverte (`panneau`) se lit. */
+  page: PageDeLaFiche;
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -686,10 +689,13 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (enCours?.scene === ecran) cliquer(ev);
   });
   ecran.addEventListener('contextmenu', (ev) => {
+    if (enCours?.scene !== ecran || enCours.pause !== null) return;
     const rapide = (ev.target as Element).closest<HTMLElement>('.main [data-menu]')?.dataset.menu;
-    if (!rapide || enCours?.scene !== ecran || enCours.pause !== null) return;
+    const porteur = porteurDuClicDroit(ev.target as Element), v = enCours.vivant;
+    if (rapide) garnir(rapide);
+    else if (porteur && v && !v.enTrain && enScene()) jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: { porteur } }, v.panneau, v.releve.relever));
+    else return;
     ev.preventDefault();
-    garnir(rapide);
   });
   addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
@@ -784,7 +790,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
+  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, page: FICHE_NEUVE, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   tenirLeCombat(ecran);
   poserLeRondDuMenu();
@@ -854,6 +860,7 @@ function jouerDansLaPartie(coup: () => CoupEnTrain | CoupJoue) {
   try {
     const c = coup();
     if ('panneau' in c) {
+      if (c.panneau !== v.panneau) v.page = { ...v.page, deroule: '' };
       v.panneau = c.panneau;
       v.close = v.clore(v.partie.partie.etat());
     } else v.enTrain = avant ? aLaSuite(v, avant, c) : c;
@@ -1124,7 +1131,7 @@ function rattraper() {
     const actif = r.pas[r.i]?.actif ?? null;
     if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
     if (!$('.main').querySelector('[data-jeu]')) r.mainPosee = performance.now();
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie, v.page);
     v.aRetenir = aRetenir;
     offrirLesPortes($('.pions'), plateau!, v.partie.partie.etat());
     offrirLesAretes($('.pions'), plateau!, v.partie.partie.etat(), v.dessins);
@@ -1640,10 +1647,10 @@ function poserLeChrome() {
 /** Le combat ouvert se joue-t-il à la section d'une grande scène (`.en-scene`) ? */
 const enScene = (): boolean => !!scene!.closest('.en-scene');
 
-/** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
-const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit')));
+/** Une page tient-elle l'écran de combat ouvert : le récit de sa fin (`GABARITS.recit`), ou la fiche d'un combattant ? */
+const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit, .gs-fiche')));
 
-/** Dit sur l'écran de combat ouvert si le récit de la fin du combat y est posé, par la classe `recit-pose` de
+/** Dit sur l'écran de combat ouvert si une page le tient (`recitPose`), par la classe `recit-pose` de
  *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
  *  alors à l'écran la scène du récit (`ajusterLaScene`). */
 function ajusterLeRecit() {
@@ -1748,6 +1755,11 @@ function cliquer(ev: MouseEvent) {
     menerLaVue();
     amenerEnVue([piedDe(sien)], !enOrdre.dataset.jeu);
   }
+  const page = r.vivant && pageAuClic(cible, r.vivant.page);
+  if (page) {
+    r.vivant!.page = page;
+    return rattraper();
+  }
   const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
   if (pris) {
     r.vivant!.tenu = pris;
@@ -1776,6 +1788,7 @@ function echapper() {
   const r = enCours!, v = r.vivant;
   if ($('.dialogues').firstChild) return demanderDeQuitter(false);
   if (r.pause !== null) return tenirLaPause(null);
+  if (v && !v.enTrain && v.panneau) return jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: null }, v.panneau, v.releve.relever));
   if (v && (v.barre.liste !== null || v.barre.garnie !== null)) return garnir(null);
   if (v && !v.enTrain && gesteArme(v)) return jouerDansLaPartie(() => suivreLeResultat(v, jouerLAppel(v.partie.partie, { type: 'desarmerLeMode', args: [] })));
   return r.fige && recitPose() ? fermerLeCombat() : tenirLaPause('menu');

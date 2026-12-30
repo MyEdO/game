@@ -62,6 +62,8 @@ import { groupAdvantage, mirrorPools } from '../../engine/advantagePool';
 import { releaseSeatsOfCombatants } from './finDeCombat';
 import { resetFields } from '../stateFields';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../../engine/persistence';
+import { applyOps } from '../../engine/ops';
+import { marqueDeRencontre } from '../monde/usable';
 import { poserLeScenario } from '../objetsDuScenario';
 import { EVT, bus } from '../bus';
 import { vehiculeEnRencontre } from '../attelage';
@@ -211,6 +213,8 @@ interface OuvertureDuCombat {
 }
 /** Ce qu'il faut d'une ouverture pour enrôler et poser des corps. */
 type Enrolement = Pick<OuvertureDuCombat, 'get' | 'scene' | 'cat' | 'resolveTrapping' | 'sortie'>;
+/** Une rencontre et ceux de ses membres qui entrent. */
+type RencontreAEnroler = Pick<EncounterDef, 'id' | 'members'>;
 /** Un membre de la rencontre et l'entité de la scène qu'il référence. */
 interface MembreEnrole { m: NonNullable<EncounterDef['members']>[number]; ent: SceneEntity }
 
@@ -252,7 +256,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   perdreLesSoins(get, set, () => true); // LDB 43 l.20, l.97
   // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs (`compteursDeRencontreRemis`).
   // #5347 ; MyEdO/game#5204
-  set({ ...resetFields('combatStart'), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+  set({ ...resetFields('combatStart'), flags: ouverteUneFois(get().flags, enc), ...(opts?.convoi ? { cargoRaid: true } : {}), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
   if (opts?.scenario) poserLeScenario(get, set, opts.scenario, reserveDuScenario(ouverture));
   get().orienterLesCombattants();
   const entree = surprise ? { surprise } : {};
@@ -271,7 +275,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
   const { onVictory, auRound = [], camps: declares } = structuredClone(garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')); // #2097
   if (declares) battle.camps = campsALEntree(declares, battle);
   const o: Enrolement = { get, scene, cat, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat), sortie: [] };
-  const { corps } = enrolerLesMembres(o, membresAttendus(scene, battle, encounterId));
+  const { corps } = enrolerLesMembres(o, { id: encounterId, members: membresAttendus(scene, battle, encounterId) });
   projeterLesBlocs(battle, corps);
   const tous = [...battle.combatants, ...corps];
   autoFormCrews(corps, scene, capALaPose(o, tous), cat);
@@ -282,6 +286,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
   const loges = corps.flatMap((v) => logerLEquipageEnVol(battle, scene, v, { idNeuf: get().forgerUnId, catalogue: cat }));
   const ids = corps.map((c) => c.id);
   set({
+    flags: ouverteUneFois(get().flags, garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')),
     battle: {
       ...battle, auRound: [...battle.auRound ?? [], ...auRound],
       ...(onVictory ? { onVictory: battle.onVictory ? { kind: 'sequence', etapes: [battle.onVictory, onVictory] } : onVictory } : {}),
@@ -300,7 +305,7 @@ function enrolerLesCombattants(avant: OuvertureDuCombat): Pick<BattleState, 'com
   const { get, cat, enc, opts, sortie } = avant;
   const { heros, adverses, batteries } = formerLesCamps(avant);
   const machines = machinesEnBatterie(avant, batteries);
-  const { corps: membres, ids } = enrolerLesMembres(avant, enc.members ?? []);
+  const { corps: membres, ids } = enrolerLesMembres(avant, enc);
   const rencontre = [...membres, ...invocationsDeLaScene(avant, ids)];
   distinguerLesHomonymes(heros, [...adverses, ...rencontre]);
   const poses = [...heros, ...adverses, ...rencontre];
@@ -383,12 +388,16 @@ function machinesEnBatterie({ get, cat, resolveTrapping }: OuvertureDuCombat, ba
   });
 }
 
-/** Les membres `membres` d'une rencontre, chacun sous l'id de son entité (`Combatant.id === SceneEntity.id`), que `finalizeBattle` réconcilie.
+/** `flags`, la rencontre `rencontre` marquée ouverte (`marqueDeRencontre`) si un de ses membres subit son ouverture. */
+const ouverteUneFois = (flags: Record<string, boolean>, rencontre: RencontreAEnroler): Record<string, boolean> =>
+  (rencontre.members?.some((m) => m.ops) ? { ...flags, [marqueDeRencontre(rencontre.id)]: true } : flags);
+
+/** Les membres de la rencontre `rencontre`, chacun sous l'id de son entité (`Combatant.id === SceneEntity.id`), que `finalizeBattle` réconcilie.
  *  #2333 ; MSRC 07 l.48-58 ; MDG 13 l.569-580 */
-function enrolerLesMembres(o: Enrolement, membres: NonNullable<EncounterDef['members']>): { corps: Combatant[]; ids: ReadonlySet<string> } {
+function enrolerLesMembres(o: Enrolement, rencontre: RencontreAEnroler): { corps: Combatant[]; ids: ReadonlySet<string> } {
   const { get, scene, sortie, cat } = o;
   const parId = new Map(scene.entities.map((e) => [e.id, e]));
-  const roster = membres.flatMap((m): MembreEnrole[] => {
+  const roster = (rencontre.members ?? []).flatMap((m): MembreEnrole[] => {
     const ent = parId.get(m.entityId.id);
     return ent ? [{ m, ent }] : [];
   });
@@ -403,6 +412,11 @@ function enrolerLesMembres(o: Enrolement, membres: NonNullable<EncounterDef['mem
   });
   donnerSaCoqueAuGroupe(o, roster, corps);
   mettreEnSelle(roster, corps, cat);
+  if (!get().flags[marqueDeRencontre(rencontre.id)]) {
+    // Ce qu'ils ont subi AVANT la rencontre : le journal du combat ne le dit pas comme un coup reçu.
+    const ctx = { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, now: get().gameTime };
+    roster.forEach(({ m }, i) => { if (m.ops) applyOps(corps[i], m.ops, ctx); });
+  }
   return { corps, ids: new Set(roster.map(({ ent }) => ent.id)) };
 }
 

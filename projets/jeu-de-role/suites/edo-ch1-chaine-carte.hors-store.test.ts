@@ -26,6 +26,9 @@ let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
 beforeEach(() => { banc = ouvrirLeBanc({ etat: { party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) } }); });
 
+/** La voiture attelée (EDO 01 l.251), le groupe attend Hultz et part (EDO 01 l.303). */
+const attendreEtPartir = (): void => { for (const id of ['attendre', 'partir']) banc.getState().fenetreChoisir('dialogue', 'reponse', id); };
+const atteler = (): void => banc.setState((s) => ({ dialogue: null, flags: { ...s.flags, 'edo-ch1-attele': true } }));
 /** Désigne le sosie (EDO 02 l.91) puis ferme chaque document remis (EDO 02 l.93-95), comme le joueur : la suite du
  *  geste se joue après. */
 const lireLesDocuments = (): void => {
@@ -37,10 +40,12 @@ const paquet = paquetDuJeu(diligenceCampaign);
 const map = paquet.worldMap!;
 const DEPART = 'edo-ch1-depart';
 const CORPS = 'edo-ch1-corps-kastor-fouille';
+const CONVOI = 'edo-ch2-convoi';
 const CLOS = 'edo-ch1-clos';
 /** Ordre AVAL de la chaîne : `EDO 01 l.340`, `EDO 02 l.13`, `EDO 02 l.180`. */
-const AVAL = ['la-diligence', 'route-principale', 'auberge-des-sept-rayons', 'altdorf'];
-const T1 = 'route-la-diligence-route-principale';
+const AVAL = ['la-diligence', 'croisee-des-chemins', 'route-principale', 'auberge-des-sept-rayons', 'altdorf'];
+const T1 = 'route-la-diligence-croisee';
+const T1B = 'route-croisee-route-principale';
 const T2 = 'route-route-principale-sept-rayons';
 const T3 = 'route-sept-rayons-altdorf';
 const PORTE_DU_LOUP = 'altdorf-porte-du-loup';
@@ -50,12 +55,12 @@ const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
 const etat = (placeId: string, c?: ConditionCtx) => routesEtat(map, lieuDeTest(placeId), c).map((e) => [e.route.id, e.ouverte]);
 const refus = (placeId: string, c: ConditionCtx) => routesEtat(map, lieuDeTest(placeId), c).map((e) => e.route.refus?.texte);
 const REFUS_T1 = 'La diligence attend dans la remise : montez à bord pour prendre la route.';
-const REFUS_T2 = 'Un corps gît encore sous un buisson, à l’écart de la diligence renversée : examinez-le avant de reprendre la route.';
+const REFUS_T2 = 'La diligence renversée barre la route. Rien ne passera avant qu’elle soit remise sur ses roues.';
 
 describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeaux', () => {
   // EDO 01 l.13
-  it('aucun drapeau : le relais et la route principale existent, le tronçon 1 est OFFERT fermé, avec sa raison', () => {
-    expect(ids(visiblePlaces(map, ctx()))).toEqual(['la-diligence', 'route-principale']);
+  it('aucun drapeau : le relais, la croisée et la route principale existent, le tronçon 1 est OFFERT fermé, avec sa raison', () => {
+    expect(ids(visiblePlaces(map, ctx()))).toEqual(['la-diligence', 'croisee-des-chemins', 'route-principale']);
     expect(ids(routesFrom(map, lieuDeTest('la-diligence'), ctx()))).toEqual([]);
     expect(etat('la-diligence', ctx())).toEqual([[T1, false]]);
     expect(refus('la-diligence', ctx())).toEqual([REFUS_T1]);
@@ -70,14 +75,14 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
     expect(ids(routesFrom(map, lieuDeTest('altdorf'), c))).toEqual([]);
   });
 
-  it(`\`${DEPART}\` sans \`${CORPS}\` : le tronçon 2 est OFFERT fermé avec sa raison, pas caché en silence`, () => {
+  it(`\`${DEPART}\` sans \`${CONVOI}\` : le tronçon 2 est OFFERT fermé avec sa raison, pas caché en silence`, () => {
     const c = ctx(DEPART);
     expect(etat('route-principale', c)).toEqual([[T2, false]]);
     expect(refus('route-principale', c)).toEqual([REFUS_T2]);
   });
 
-  it(`\`${DEPART}\` + \`${CORPS}\` : le tronçon 2 s'ouvre`, () => {
-    const c = ctx(DEPART, CORPS);
+  it(`\`${DEPART}\` + \`${CONVOI}\` : le tronçon 2 s'ouvre`, () => {
+    const c = ctx(DEPART, CONVOI);
     expect(ids(visiblePlaces(map, c))).toEqual(AVAL);
     expect(ids(routesFrom(map, lieuDeTest('la-diligence'), c))).toEqual([T1]);
     expect(ids(routesFrom(map, lieuDeTest('route-principale'), c))).toEqual([T2]);
@@ -89,11 +94,12 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
 describe('carte du ch.1 — sens unique : aucune route ne remonte vers l’amont', () => {
   it('chaque route part de son amont (`from`) vers le lieu SUIVANT de la chaîne', () => {
     expect(map.routes.map((r) => [r.id, r.from?.id, AVAL.indexOf(r.b.id) - AVAL.indexOf(r.a.id)]))
-      .toEqual([[T1, 'la-diligence', 1], [T2, 'route-principale', 1], [T3, 'auberge-des-sept-rayons', 1]]);
+      .toEqual([[T1, 'la-diligence', 1], [T1B, 'croisee-des-chemins', 1], [T2, 'route-principale', 1], [T3, 'auberge-des-sept-rayons', 1]]);
   });
 
   it('depuis chaque lieu aval, la vue n’offre (même fermée) que la route vers l’aval', () => {
     // `ctx` absent : AUCUN gating, toutes les routes reliées et initiables sont rendues — seul le sens filtre.
+    expect(etat('croisee-des-chemins')).toEqual([[T1B, true]]);
     expect(etat('route-principale')).toEqual([[T2, true]]);
     expect(etat('auberge-des-sept-rayons')).toEqual([[T3, true]]);
     expect(etat('altdorf')).toEqual([]);
@@ -116,10 +122,12 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     poserLeGroupe(banc.getState, banc.setState, { x: 25, y: 9 });
     expect(objectifs()).toEqual(['edo-ch1-place-a-bord']);
 
-    poserLeGroupe(banc.getState, banc.setState, { x: 24, y: 28 });
+    atteler();
+    poserLeGroupe(banc.getState, banc.setState, { x: 23, y: 30 });
     expect(get().flags[DEPART], 'marcher près de la diligence ne fait pas monter à bord').toBeFalsy();
 
     banc.getState().jouerAction('diligence-cour-diligence', 'monter-a-bord');
+    attendreEtPartir();
     expect(get().flags[DEPART]).toBe(true);
     expect(get().worldMapOpen).toBe(true);
     expect(objectifs()).toEqual(['edo-ch1-route']);
@@ -128,12 +136,15 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     const drapeauxAvantVirage = { ...get().flags };
     banc.getState().quitterLaScene('route-principale-virage');
     poserLeGroupe(banc.getState, banc.setState, { x: 36, y: 3 });
-    expect(objectifs()).toEqual(['edo-ch1-route', 'edo-ch1-embuscade']);
     expect(get().flags, 'l’arrivée au virage ne pose que sa marque `once`')
-      .toEqual({ ...drapeauxAvantVirage, '__trigger_edo-ch1-arrivee-virage': true });
+      .toEqual({ ...drapeauxAvantVirage, '__trigger_edo-ch2-sang-sur-la-route': true });
+    expect(get().dialogue?.dialogue.id).toBe('edo-ch2-sang');
+    banc.setState({ dialogue: null });
     banc.getState().jouerAction('cadavre-kastor-lieberung', 'fouiller');
     lireLesDocuments();
     expect(get().flags[CORPS]).toBe(true);
+    expect(get().dialogue?.dialogue.id).toBe('edo-ch2-visage');
+    banc.setState({ dialogue: null });
     expect(objectifs()).toEqual(['edo-ch1-route']);
 
     banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('auberge-des-sept-rayons') }));
@@ -152,20 +163,18 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     expect(positionDuGroupe(get())?.lieu).toBe('altdorf');
     if (get().travelRecap) get().fenetreFermer('recitDeVoyage');
     expect(get().lieuOuvert).toBe(true);
-    get().fenetreFermer('ecranDuLieu');
-    expect(get().scene).toMatchObject({ id: PORTE_DU_LOUP, label: 'Altdorf — la porte du Loup' });
     expect(get().flags[CLOS]).toBeFalsy();
-    expect(get().pendingChapterRecap).toBeNull();
 
-    // Le pas est un verbe de la partie : la clôture se relit à sa fin (`relireLesConditionsDEtat`).
+    // Entrer dans le lieu est un verbe de la partie : la clôture se relit à sa fin (`relireLesConditionsDEtat`).
     const partie = creerPartie(get(), ENTREES_DU_BANC);
     try {
-      partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 7, y: 9 }] });
+      partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       const s = partie.etat();
+      expect(s.scene).toMatchObject({ id: PORTE_DU_LOUP, label: 'Altdorf — la porte du Loup' });
       expect(s.flags[CLOS]).toBe(true);
       expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.clotures[0].titre);
       expect(s.pendingChapterRecap?.objectifs)
-        .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.'].map((texte) => ({ texte })));
+        .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Rejoindre Altdorf par la grand-route.'].map((texte) => ({ texte })));
     } finally {
       partie.fermer();
     }
@@ -191,8 +200,8 @@ describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur d
   };
 
   const GESTES = [
-    { scene: 'la-diligence', entite: 'diligence-cour-diligence', action: 'monter-a-bord', flag: DEPART },
-    { scene: 'route-principale-virage', entite: 'cadavre-kastor-lieberung', action: 'fouiller', flag: CORPS },
+    { scene: 'la-diligence', entite: 'diligence-cour-diligence', action: 'monter-a-bord', flag: DEPART, avant: atteler, suite: attendreEtPartir },
+    { scene: 'route-principale-virage', entite: 'cadavre-kastor-lieberung', action: 'fouiller', flag: CORPS, avant: () => banc.setState({ dialogue: null }), suite: lireLesDocuments },
   ];
 
   for (const p of GESTES)
@@ -214,8 +223,9 @@ describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur d
       const [x, y] = abords[0];
       poserLeGroupe(banc.getState, banc.setState, { x, y });
       expect(get().flags[p.flag], 'le pas seul ne pose rien').toBeFalsy();
+      p.avant();
       banc.getState().jouerAction(p.entite, p.action);
-      lireLesDocuments();
+      p.suite();
       expect(get().flags[p.flag]).toBe(true);
     });
 

@@ -231,7 +231,7 @@ export interface SceneEntity {
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
     /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
     barre?: import('../../engine/types').DispositionConsole;
-    /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
+    /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand `moveEntity` la déplace. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
   };

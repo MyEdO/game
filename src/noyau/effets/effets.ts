@@ -135,7 +135,7 @@ import { t } from '../../i18n';
 import { ouiOuNon } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { poserLeGroupe } from '../marcheDuGroupe';
-import { deplacerLEntite } from '../monde/decorVise';
+import { deplacerLEntite, montrerLEntite } from '../monde/decorVise';
 import { nomDe } from '../../engine/nom';
 import { nouvellesDuMonde } from '../nouvelles';
 import { compagnieParId, membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow, positionDuGroupe } from '../compagnies';
@@ -754,7 +754,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // qui ne tient plus sur elle (une autre couche) retombe au sol.
       if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
       else if (e.to) {
-        env.set({ scene: deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue) });
+        env.set({ scene: montrerLEntite(deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue), e.id.id) });
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
