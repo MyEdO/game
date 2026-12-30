@@ -17,17 +17,21 @@ const AU_MOUVEMENT = livre({ sautAuMouvement: { parDR: { every: 1, amount: 1, ap
 
 describe('le saut au tiers du Mouvement (LDB 15 l.76)', () => {
   it.each([
-    ['M 4 à 2 m par case : 1,33 m libres, 3,33 m tentés', 4, 2, 0, 1],
-    ['M 6 à 2 m par case : 2 m libres, 4 m tentés', 6, 2, 1, 2],
-    ['M 12 à 2 m par case : 4 m libres, 6 m tentés', 12, 2, 2, 3],
-    ['M 0 à 2 m par case', 0, 2, 0, 1],
-    ['M 12 à 10 m par case : aucune case', 12, 10, 0, 0],
-  ])('%s', (_nom, m, mpt, libre, tente) => {
-    expect(porteesDuSaut(m, mpt, AU_TIERS)).toEqual({ libre, reussi: tente, max: tente });
+    ['M 4 à 2 m par case : 1,33 m libres, 3,33 m tentés', 4, 2, 0, 0, 1],
+    ['M 6 à 2 m par case : 2 m libres, 4 m tentés', 6, 2, 1, 1, 2],
+    ['M 12 à 2 m par case : 4 m libres, 6 m tentés', 12, 2, 2, 2, 3],
+    ['M 0 à 2 m par case', 0, 2, 0, 0, 1],
+    ['M 4 à 1,4 m par case : la réussite couvre 1,48 m', 4, 1.4, 0, 1, 2],
+    ['M 12 à 10 m par case : aucune case', 12, 10, 0, 0, 0],
+  ])('%s', (_nom, m, mpt, libre, reussi, max) => {
+    expect(porteesDuSaut(m, mpt, AU_TIERS)).toEqual({ libre, reussi, max });
   });
 
-  it('la réussite suffit à toute distance tentée, à la Difficulté de la fiche', () => {
-    expect(drDuSaut(4, 3, AU_TIERS)).toBe(0);
+  it.each([[4, 1.48, 0], [6, 2.15, 0], [6, 2.16, 1], [6, 2.3, 1], [6, 2.6, 2], [6, 2.61, 3], [4, 2, 3], [6, 4, 7]])('M %i, %f m : 15 cm à DR 0, 30 cm par DR, DR %i exigé', (m, metres, dr) => {
+    expect(drDuSaut(m, metres, AU_TIERS)).toBe(dr);
+  });
+
+  it('la Difficulté est celle de la fiche', () => {
     expect(difficulteDuSaut('intermediaire', 2, AU_TIERS)).toBe('intermediaire');
   });
 

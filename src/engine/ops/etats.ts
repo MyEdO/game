@@ -147,8 +147,8 @@ export const OPS_DES_ETATS = {
       emettre(target, { genre: 'etat', ...sur(target), id, valeur: 0, duree: { parRound: v } });
     } else if (clockMin != null) {
       // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
-      // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
+      // résolue depuis `ctx.now`, à défaut depuis la prochaine avance d'horloge (`daterLesDurees`), purgée par purgeClockEffects (patron castPenalty.minutes).
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now, minutes: clockMin } }));
     } else if (rounds != null) {
       absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { roundsLeft: rounds } }));
     } else {
@@ -176,7 +176,7 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs', ctx));
+    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },

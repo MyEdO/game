@@ -72,6 +72,7 @@ import { traverseeCommandee } from '../voyageCadence';
 import type { VoyageCadence } from '../voyageCadence';
 import { estCompetenceDePropulsion, UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import { boireLEauDuBord } from '../../engine/provisions';
+import { aUneDuree } from '../../engine/dureeDesEtats';
 import { conditionCtxDe } from '../bourseFlow';
 import { obeitALaBarre } from '../../engine/shipCritical';
 import { jouerFlowEntier, MAIN_RENDUE } from '../effets/marche';
@@ -151,7 +152,7 @@ import { refermer } from '../stateFields';
 function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   const { vehicle } = get().travelPlan!;
-  if (vehicle?.conditions.some(({ id, roundsLeft, untilTime }) => roundsLeft !== undefined || untilTime !== undefined || entreeDe('etats', id, get().catalogue)?.recover)) {
+  if (vehicle?.conditions.some((etat) => aUneDuree(etat) || entreeDe('etats', etat.id, get().catalogue)?.recover)) {
     steps.push(coutureStep({ id: 'mer-equipage-d-urgence', kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: vehicle.id, urgence: true } }));
   }
   // Périls d'AUTEUR de la route (MÊME source que le terrestre) : une étape de MONDE par péril, EN TÊTE
