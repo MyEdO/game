@@ -117,6 +117,8 @@ export interface Portee {
 /** Ce que porte un corps, et ce corps : son sexe, sa corpulence (absente, le corps neutre), sa palette et les formes de
  *  sa tête. */
 export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> {
+  /** Sa taille rapportée à celle de son peuple ; absente, l'hôte la varie. */
+  stature?: number;
   /** La couleur `#rrggbb` de chaque emplacement que colorent ses couleurs (`paletteDesCouleurs`) ; absente sans couleur. */
   palette?: Palette;
   /** Par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids ; absente, 0. */

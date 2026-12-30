@@ -907,6 +907,14 @@
     }
   },
   {
+    "id": "baton_aux_plumes",
+    "type": "apparences",
+    "label": "Bâton aux plumes",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
     "id": "baton_aux_bois",
     "type": "apparences",
     "label": "Bâton aux bois de cerf",

@@ -70,15 +70,19 @@ export function dessinDuCorps({ id }: { id: CorpsId }, cat: Catalogue = catalogu
   return { svg, pointDeTete, sommet };
 }
 
+/** L'humeur que la tenue `id` donne au visage de qui la porte. MyEdO/game#6425 */
+export const humeurDeLaTenue = (id: string, cat: Catalogue = catalogueDuProcessus()) => ligneDeGardeRobe('tenue', id, cat)?.humeur;
+export type Humeur = NonNullable<ReturnType<typeof humeurDeLaTenue>>;
+
 /** Le dessin d'une tête : son document SVG, au repère de la tête, ses dessins de face s'il en a
- *  d'autres, et le haut de son dessin. */
-export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'visages' | 'visagesDeFace' | 'sommet'>;
+ *  d'autres, le haut de son dessin, et si c'est celui d'une femme. */
+export type DessinDeLaTete = Pick<LigneDeGardeRobe<'tete'>, 'svg' | 'visages' | 'visagesDeFace' | 'sommet'> & { feminin?: true };
 
 /** Le dessin de la tête `tete` de la garde-robe, sur une femme ou un homme (`sex`). MyEdO/game#6432 */
 export function dessinDeLaTete({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus(), sex: 'M' | 'F' = 'M'): DessinDeLaTete {
   const { svg, visages, svgFeminin, visagesFeminins, visagesDeFace, sommet } = garanti(ligneDeGardeRobe('tete', id, cat), id, 'tête de la garde-robe');
   const femme = sex === 'F' && svgFeminin !== undefined, autres = femme ? visagesFeminins : visages;
-  return { svg: femme ? svgFeminin : svg, ...(autres === undefined ? {} : { visages: autres }), ...(visagesDeFace === undefined ? {} : { visagesDeFace }), sommet };
+  return { svg: femme ? svgFeminin : svg, ...(autres === undefined ? {} : { visages: autres }), ...(visagesDeFace === undefined ? {} : { visagesDeFace }), sommet, ...(femme && { feminin: true }) };
 }
 
 /** Le dessin d'une coiffure : son document SVG au repère de la coiffure et le haut de son dessin, absents pour une

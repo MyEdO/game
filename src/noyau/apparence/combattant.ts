@@ -259,7 +259,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const { portees: apportees, rapport } = porteesDesObjets(objets, variantes, cat);
   const portees = sansLesPiecesMasquees(apportees, tenue);
   const sex = c.appearance?.sex ?? c.appearanceOverride?.sex ?? entreeDe('creatures', c.creatureId, cat)?.appearance?.sex ?? 'M'; // #3253
-  const { build } = apparenceDAuteur(c, cat);
+  const { build, stature } = apparenceDAuteur(c, cat);
   const teteOccupee = portees.some((p) => occupeLaTete(p, cat));
   const offreUnCimier = portees.some(({ cle }) => cle.champ === 'piece' && dessinDeLaPiece(cle, cat).points?.cimier !== undefined);
   const embleme = emblemeDe(c, cat) ?? emblemeDuPorteur(tenue?.embleme, cat);
@@ -273,6 +273,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
     rapport,
     ...(embleme ? { embleme } : {}),
     ...(build === undefined ? {} : { build }),
+    ...(stature === undefined ? {} : { stature }),
     ...paletteDuCombattant(c, race, tenue, cat),
     ...formesDeTeteDuCombattant(c, cat),
     facteurs: facteursDeComposition(undefined, race, undefined, cat),
