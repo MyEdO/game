@@ -271,7 +271,7 @@ export interface ActorView {
   voiles?: boolean;
   /** L'acteur est-il une structure de siège (`isStructure`) ? Lu par la Condition `structure`. */
   structure?: boolean;
-  /** L'acteur est-il un héros (`estUnHeros`) ? Lu par la Condition `personnageJoueur`. */
+  /** L'acteur est-il un héros (`estUnHeros`), hors d'un figurant (`Combatant.important`) ? Lu par la Condition `personnageJoueur`. */
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;

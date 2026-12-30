@@ -421,8 +421,8 @@ export type EtapeDuSort =
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
 /** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7420 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'sevir', 'detrousser', 'replier'] as const;
+ *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7420, MyEdO/game#6335 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'sevir', 'detrousser', 'patrouiller', 'replier'] as const;
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
@@ -447,7 +447,7 @@ export type Nouvelle = Extract<FaitDuTour, { genre: 'prise' | 'issue' | 'accord'
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
- *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
+ *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982), à sa minute (`minute`, minute de jeu, MyEdO/game#6316), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance ; `cause` : celle de sa mort,
  *  `CauseDuDeces`, absente d'une mort qui n'en dit aucune, MyEdO/game#7129), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
@@ -470,7 +470,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; camp?: true; travail?: true; approche?: { verbe: 'reperer' | 'infiltrer'; lieu: Designe }; assaut?: true; guet?: Designe | readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
-  | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string; minute: number })))
+  | ({ genre: 'rencontre'; minute: number; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string })))
   | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; engages?: readonly Designe[]; fouilles?: readonly Designe[]; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe; ancien?: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }

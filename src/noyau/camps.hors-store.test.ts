@@ -193,6 +193,8 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
 
   it('elle suit une bande où elle sort, même hors de sa portée, et rentre', () => {
     const g = groupe();
+    // La première graine, mesurée de 1 à 16, où le groupe gagne : vaincu, il peut être anéanti.
+    jeuBranche()!.set((s) => ({ tourDeCampagne: { ...s.tourDeCampagne!, graine: 2 } }));
     const x = poserSous(ouverte!, 'Proie', ['p1', 'p2'], B, GUILDE, 'conquerants');
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: GUILDE } } } }));
     expect(vers('sortir')).toEqual([B]);

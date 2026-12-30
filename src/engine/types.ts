@@ -2522,7 +2522,8 @@ export interface Combatant {
   corpsPerdu?: { jusqua?: number };
   /** Son âme est partie (op `consacrerLeCorps` d'`ame`) : rien ne le reconstitue. HEPG 42 l.201 */
   ameBannie?: true;
-  /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
+  /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
+   *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.207 */
   nemesis?: true;

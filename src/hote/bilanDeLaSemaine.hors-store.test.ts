@@ -148,7 +148,7 @@ describe('les moments de la semaine', () => {
   it('la bataille livrée est la sienne, et son issue celle de sa propre rencontre, quand d’autres se battent la même semaine', () => {
     const nousLisons = (vainqueurs: 'nous' | 'eux') => semaine((s, vecue) => {
       const nous = { id: s.compagnieDuGroupe, nom: 'Le groupe' }, tiers = { id: 'les-forcats', nom: 'Les forçats' };
-      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, lieu: TOUR, camps: camps.map((c) => [c]) } });
+      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, minute: 0, lieu: TOUR, camps: camps.map((c) => [c]) } });
       const issue = (origine: number, lieu: object, vainqueur: object) => ({ sorte: 'tour', fait: { genre: 'issue', numero: 1, lieu, vainqueurs: [vainqueur], origine } }) as unknown as EntreeDuJournal;
       const etat = { ...s, faitsDuTour: [rencontre(3, nous, ADVERSE), rencontre(4, ADVERSE, tiers)] } as unknown as typeof s;
       return batailleLivree(etat, { ...vecue, entrees: [issue(3, TOUR, vainqueurs === 'nous' ? nous : ADVERSE), issue(4, PONT, tiers)] });

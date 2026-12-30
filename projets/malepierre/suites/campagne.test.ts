@@ -223,8 +223,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 180_000);
 
   it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
-    // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
-    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
+    // La première graine, mesurée de 1 à 8, où la bande bat la Bête, qui en réchappe.
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 4 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
     const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));

@@ -163,7 +163,7 @@ describe('prendre la tête', () => {
       return { ...c, franche, ...patch({ ...c, franche }, s) };
     }) }), TOURS) };
   };
-  const sansCapitaine = (c: Compagnie): Partial<Compagnie> => ({ reserve: c.reserve.map((m) => (m.heros.id === 'c0' ? { ...m, heros: { ...m.heros, dead: true } } : m)) });
+  const sansCapitaine = (c: Compagnie): Partial<Compagnie> => ({ reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, ...(m.heros.id === 'c0' ? { dead: true } : { important: false }) } })) });
 
   it('le capitaine mort, un Test de Commandement donne la compagnie au groupe : ses hommes, son nom et son contrat', () => {
     const { o, id } = enService(1, sansCapitaine);
@@ -174,6 +174,7 @@ describe('prendre la tête', () => {
       const s = etat(o);
       const moi = compagnieParId(s, groupeDe(o))!;
       expect([compagnieParId(s, id), moi.label, nombreDHommes(moi.effectif), moi.reserve.map((m) => m.heros.id).sort(), s.party.map((h) => h.id), employeurDuGroupe(s)]).toEqual([undefined, 'Chiens', 10, ['c1', 'c2'], ['meneur'], undefined]);
+      expect(moi.reserve.filter((m) => m.heros.important === false), 'les hommes du joueur ne sont pas des figurants (MyEdO/game#5979)').toEqual([]);
       expect(accordEntre(s, deLaCompagnie(groupeDe(o)), deLaFaction(GUILDE as never))?.nature.id).toBe('contrat');
     });
   });
