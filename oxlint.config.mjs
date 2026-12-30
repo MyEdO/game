@@ -3,6 +3,7 @@ import globals from 'globals';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COUTURE_DES_LIBELLES } from './scripts/guards/lib/facesDAffichage.mjs';
 import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs';
 import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
 import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
@@ -275,8 +276,8 @@ const ECHAP_ALIAS = [
 const DEFINITION_ECHAP = 'Program > ExportNamedDeclaration > VariableDeclaration[kind="const"] > VariableDeclarator[id.name="CODE_ECHAP"]';
 const ECHAP_GABARIT = { selector: 'TemplateElement[value.cooked="Escape"]', message: MSG_ECHAP };
 /** Les fichiers que cette config LIT au chargement, hors imports : ils entrent dans sa fermeture (`fermetureDeConfig`). */
-export const LECTURES_DE_CONFIG = Object.freeze(['src/data/index.ts']);
-const RESOLVEURS_PAR_LIBELLE = [...collectLabelEntityResolvers(readFileSync(join(RACINE, LECTURES_DE_CONFIG[0]), 'utf8'))];
+export const LECTURES_DE_CONFIG = Object.freeze([...COUTURE_DES_LIBELLES]);
+const RESOLVEURS_PAR_LIBELLE = LECTURES_DE_CONFIG.flatMap((rel) => [...collectLabelEntityResolvers(readFileSync(join(RACINE, rel), 'utf8'))]);
 const MSG_RESOLVEUR_PAR_LIBELLE = `Libellé en logique (#1463, #2995) : ${RESOLVEURS_PAR_LIBELLE.map((n) => `\`${n}\``).join(', ')} retrouvent une entrée ou son id par son LIBELLÉ, couture de SAISIE de \`src/data/index.ts\`. Un test ou un script nomme l’entrée par son id (\`findSpellById\`, \`findTalentById\`, \`find((x) => x.id === …)\`) ; une saisie « format livre » s’éprouve par son parseur (\`refFormatLivre\`, \`parseQualityInstance\`).`;
 const NOMS_RESOLVEURS_PAR_LIBELLE = `/^(${RESOLVEURS_PAR_LIBELLE.join('|')})$/`;
 const VERROU_RESOLVEUR_PAR_LIBELLE = [

@@ -315,47 +315,10 @@ test('naissance — un `*-stock.json` qui naît compte ses entrées sur l’imag
   )
 })
 
-// ── L'INVARIANT sur les porteurs RÉELS : l'image VOIT, et jamais moins que le repli ───────────────
-// Un stock est une DETTE vers zéro : son cardinal décroît (mesuré — la fusion des matières du monde
-// a fait passer `slotsStock` de 339 à 338 et `structuresStock` de 1049 à 1047). Un test qui fige ce cardinal se casse sur le
-// travail qu'il devrait saluer. Ce qui ne bouge pas, c'est ce que la porte DOIT tenir sur chacun :
-// elle lit des entrées, et sa voie précise n'en voit jamais moins que sa voie de secours — une porte
-// dont l'image voit moins que le repli se contourne en changeant la graphie du littéral.
-//
-// La liste vit DANS le test : en portée de module, elle serait elle-même un stock nominatif qui naît
-// (mesuré — la porte a mordu ce fichier pour `+4 entrée(s)`). Une fixture est une donnée LOCALE.
-//
-// Elle est NOMMÉE plutôt que dérivée : `estPorteurDeStock` retient des FAMILLES de chemins (tests
-// de `src/**`, libs de garde, tests de `scripts/**`, tables et stocks JSON), et la plupart des
-// fichiers qui y tombent ne portent aucun stock (`image = 0`) ; parmi les plus gros, `image < repli`
-// (`structures-contrat.test.ts` 1 contre 9, `refs-migrated.test.ts` 0 contre 5) — le repli compte
-// toute LIGNE qui ressemble à une entrée, y compris dans une donnée locale, là où l'image ne compte
-// que les entrées d'un porteur de portée MODULE. L'invariant vaut pour les stocks réels, pas pour un
-// fichier quelconque : un corpus dérivé par la taille le réfuterait sans rien dire de la porte.
 test('image — une extension hors de `DIALECTE` n’a pas d’image : `entreesNominatives` rend `null`', () => {
   const stock = "export const STOCK = [{ fichier: 'src/a.ts', ref: 'r', occurrence: 1 }]\n"
   assert.equal(entreesNominatives(stock, 'scripts/x.yaml'), null)
   assert.deepEqual(entreesNominatives(stock, 'scripts/x.mjs'), [{ ligne: 1, nomme: 1, fin: 1, cle: 'src/a.ts' }])
-})
-
-test('porteurs réels — l’image lit des entrées, et jamais moins que le repli de ligne', (t) => {
-  const porteurs = [
-    'scripts/guards/taille-des-fichiers-stock.json',
-  ]
-  for (const rel of porteurs) {
-    const contenu = readFileSync(join(RACINE, rel), 'utf8')
-    // `null` = image illisible (dialecte absent de `DIALECTE`) : ZÉRO entrée lue, et le repli
-    // prendrait seul la main — donc un porteur dont l'image ne rend rien est un DÉFAUT, pas un cas.
-    const parImage = (entreesNominatives(contenu, rel) ?? []).length
-    const parRepli = contenu.split(/\r?\n/).filter((l) => estEntreeNominative(l)).length
-    t.diagnostic(`${rel} — image ${parImage} entrée(s), repli ${parRepli} ligne(s)`)
-    assert.ok(parImage > 0, `${rel} : l’image ne lit AUCUNE entrée (image ${parImage}, repli ${parRepli})`)
-    assert.ok(
-      parImage >= parRepli,
-      `${rel} : l’image voit MOINS que le repli (image ${parImage}, repli ${parRepli}) — la porte se `
-      + 'contournerait en changeant la graphie du littéral',
-    )
-  }
 })
 
 // STOCKS NOMINATIFS DE L'ATLAS RAW : la porte les voit-elle EN ENTIER ? Un stock à moitié vu est

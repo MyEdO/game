@@ -240,6 +240,7 @@ const NEUTRALISEURS_TERRAIN: readonly {
   ...neutraliseursDeChamp({
     key: 'clé de récap / d’IU',
     kind: 'type de sélection d’un éditeur',
+    sel: 'clé de sélection d’un document éditable',
     de: 'd’où se prend un objet',
   }),
   { nom: 'liste `quoi` (décor que vise un Sort)', applique: (code) => code.replace(/\bquoi\.includes\((['"`])[^'"`]*\1\)/g, '_') },

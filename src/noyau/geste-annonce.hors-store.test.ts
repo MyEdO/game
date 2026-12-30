@@ -209,8 +209,8 @@ describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.2
   });
 });
 
-describe('la Détermination contre la Psychologie : le seul fait de sa dépense (C22 ; LDB 17 l.59)', () => {
-  it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, rien d’autre', () => {
+describe('la Détermination contre la Psychologie : sa dépense et l’immunité qu’elle donne (C22 ; LDB 17 l.59)', () => {
+  it('sur un Test ouvert grevé d’un malus psychologique, le journal dit la dépense sourcée par son action, puis l’immunité et sa durée, rien d’autre', () => {
     const h = combattant({ id: 'h1', label: 'Hans', resolve: 2 });
     banc.setState({ battle: null, party: [h], pendingCascade: cascadeDuTest({
       actorId: 'h1', sujet: { skill: { id: 'charme' } }, base: 45, mods: [LIGNE_D_ANIMOSITE], target: 25,
@@ -219,6 +219,7 @@ describe('la Détermination contre la Psychologie : le seul fait de sa dépense 
     g().depenserLaDetermination('h1', 'immuniserALaPsychologie');
     expect(journal).toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: 'h1', camp: 'groupe', champ: 'resolve', valeur: -1, total: 1 }, nom: 'Hans', source: { entite: act(IMMUNITE) } },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'h1', camp: 'groupe', valeur: 1, effetActif: { libelle: 'Détermination (immunité psy)' }, duree: { rounds: 2 } }, nom: 'Hans' },
     ]);
   });
 });

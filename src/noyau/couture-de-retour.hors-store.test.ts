@@ -282,11 +282,11 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     return g.appels.filter((a) => nomsMoteur.includes(a.nom) && !couvert(a, [])).map((a) => `${rel}:${a.ligne}`);
   }
 
-  /** Les exports des gestes du groupe qui passent par la couture d'écriture de PX. */
-  const derivees = (): string[] => [PROGRESSION, 'src/noyau/partyFlow.ts'].flatMap((rel) => {
+  /** Les exports des gestes du groupe qui passent par la couture d'écriture de PX, d'un module à celui qui l'importe. */
+  const derivees = (): string[] => [PROGRESSION, 'src/noyau/partyFlow.ts'].reduce<string[]>((atteints, rel) => {
     const { appels, fonctions } = graphe({ rel, text: readFileSync(join(__dirname, posix.basename(rel)), 'utf-8') });
-    return [...appelantsTransitifs(appels, ['depenserPx'])].filter((nom) => nom !== 'depenserPx' && fonctions.get(nom)?.exportee);
-  });
+    return [...atteints, ...[...appelantsTransitifs(appels, atteints)].filter((nom) => !atteints.includes(nom) && fonctions.get(nom)?.exportee)];
+  }, ['depenserPx']).filter((nom) => nom !== 'depenserPx');
 
   const FAMILIER = 'pos-familier';
   /** La bête du héros `ownerId`, née en Personnage, à 5 000 PX. */

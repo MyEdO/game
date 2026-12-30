@@ -105,7 +105,7 @@ const auLieu = (o) => (o.skill && groupeDe(o.skill.id, o.skill.spec) ? Object.fr
 const duTrajetAuLieu = (o) => (o.skill && o.duTrajet ? remplacer(o, 'duTrajet', { duLieu: true }) : o);
 
 const skills = lire('src/data/skills.json');
-if (!skills.find((s) => s.id === 'savoir').specs.some((s) => s.id === 'region')) {
+if (!skills.find((s) => s.id === 'savoir')?.specs.some((s) => s.id === 'region')) {
   console.log('Rien à migrer.');
   process.exit(0);
 }
