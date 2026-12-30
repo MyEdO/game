@@ -62,7 +62,7 @@ describe('catalogue d’Activités livré', () => {
 
   it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes, hors celles de la pleine nature ; une Activité sans Test, aucun ; EDOC 08 l.133 ; Lustria 83 l.66, l.76', () => {
     const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
-    const horsDesRoutes = new Set<string>(profilsDeVoyage.flatMap((p) => p.enPleineNature?.activites?.route ?? []));
+    const horsDesRoutes = new Set<string>(profilsDeVoyage.flatMap((p) => [...(p.enPleineNature?.activites?.route ?? []), ...(p.enPleineNature?.activites?.camp ?? [])]));
     for (const a of activitiesFor('voyage').filter(({ id }) => !horsDesRoutes.has(id))) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
       if (!hasTest) expect(a.failExtenue, a.id).toBeUndefined();

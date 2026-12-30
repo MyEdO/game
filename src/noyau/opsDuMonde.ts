@@ -683,7 +683,7 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   if (o.target) for (const e of jouerLaRangee(get, set, rangee, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], 'chaqueHeros')) get().ecrireAuJournal(e);
   else {
     jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'porteurs', heroId, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
-    jouerLaRangee(get, set, { ...rangee, ops: [] }, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], { referent: heroId });
+    jouerLaRangee(get, set, { ...rangee, ops: [] }, [garanti(membreParId(get(), heroId), heroId, 'héros visé')], { referent: heroId, issue: ctx.issue });
   }
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, tableId, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, tableId, 'libellé de rangée')) })];
 }

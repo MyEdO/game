@@ -53,11 +53,12 @@ export const paNonMetalliquesSchema = variante('Points non métalliques', nommer
 export type ArmourBypass = z.infer<typeof armourBypassSchema> | z.infer<typeof paNonMetalliquesSchema>;
 
 /** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 08 l.141-180 ;
- *  Lustria 83 l.72 ; DSLF 118 l.11, l.23 */
+ *  Lustria 83 l.72 ; DSLF 118 l.11, l.23 ; DSLF 119 l.33, l.39 */
 export const stageOutcomeSchema = enumNomme({
   suppressExposure: 'le groupe dispensé d’Exposition', gatherInfo: 'une rumeur recueillie', noSurprise: 'le groupe aux aguets', mapMade: 'une carte établie',
   reverseToken: 'une Compétence pratiquée', countsAsRest: 'une Étape de repos', campCare: 'un camp monté', abri: 'un abri trouvé',
   rencontreInversee: 'la Rencontre au dé inversé', routeTrouvee: 'la route trouvée', pasDouble: 'le pas doublé par tous',
+  campMonte: 'le camp de la nuit', reposAuCamp: 'un jour de repos au camp',
 });
 
 /** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.245 */

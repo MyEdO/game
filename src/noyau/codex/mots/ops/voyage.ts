@@ -69,7 +69,9 @@ export const MOTS_DU_VOYAGE = {
   meteoDuProchainJet: (o, cat) => t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) }),
   evenementDu: () => t('codex.op.evenementDu'),
   etapes: (o) => t('codex.op.etapes', { n: avecSigne(o.n), s: plural(o.n, '', 's') }),
-  vivresGates: () => t('codex.op.vivresGates'),
+  vivresGates: (o, cat) => o.toutLeCru ? t('codex.op.vivresGates.tout')
+    : o.count === undefined && !o.parDR ? t('codex.op.vivresGates')
+      : t('codex.op.vivresGates.rations', { rations: [...(o.count === undefined ? [] : [humanizeFormula(o.count, cat)]), ...(o.parDR ? [humanizePerSL(o.parDR)] : [])].join(', ') }),
   activiteDeVoyageSupplementaire: () => t('codex.op.activiteDeVoyageSupplementaire'),
   poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
   perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),

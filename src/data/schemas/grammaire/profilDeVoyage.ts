@@ -46,15 +46,17 @@ const EN_PLEINE_NATURE = { raison: 'le voyage hors des routes, que seul le profi
 
 /** Le voyage hors des routes : le dé (`cadence`) des rencontres d'un jour et leurs tables, dans l'ordre où le terrain y trouve la
  *  sienne (`lieu`), la sans-lieu valant partout ; les jours de marche d'une Étape et les Activités qu'elle offre, à la place de
- *  celles du profil, et celle d'avant le départ ; l'effet qui prévient d'une rencontre défavorable et le détour qui l'évite. DSLF 108 l.5 ;
- *  DSLF 113 l.5, l.13-57 ; DSLF 115 l.17 ; DSLF 118 */
+ *  celles du profil, en marche (`route`) puis au camp (`camp`), et celle d'avant le départ ; l'effet qui prévient d'une rencontre défavorable et le détour qui l'évite. DSLF 108 l.5 ;
+ *  DSLF 113 l.5, l.13-57 ; DSLF 115 l.17 ; DSLF 116 l.5 ; DSLF 118 ; DSLF 119 */
 export const enPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
   joursParEtape: z.number().int().min(1).optional(),
-  activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }), depart: ref('activity').optional() }), { route: { label: 'en route' }, depart: { label: 'avant le départ' } }), EN_PLEINE_NATURE).optional(),
+  activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }), camp: refs('activity', { min: 1 }).optional(), depart: ref('activity').optional() }), { route: { label: 'en route' }, camp: { label: 'au camp', hint: 'Celles qu’offre la fin de la marche ; absentes, pas de camp' }, depart: { label: 'avant le départ' } }), EN_PLEINE_NATURE).optional(),
+  /** DSLF 117 l.13 */
+  maladieDuCru: ref('maladie').optional(),
   cadence: cadenceDeRencontreSchema,
   tables: refs('table', { min: 1 }),
   eclaireur: structureDuDomaine(nommerChamps(z.strictObject({ effet: effetDurableSchema, detour: z.number().int().min(1) }), { effet: { label: 'effet qui prévient les voyageurs' }, detour: { label: 'Étapes de plus' } }), EN_PLEINE_NATURE).optional(),
-}), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' }, eclaireur: { label: 'Éclaireur', hint: 'Ce qui prévient d’une rencontre défavorable, et les Étapes de plus de qui l’évite ; absent, nul ne l’évite' } }), EN_PLEINE_NATURE);
+}).refine((v) => !v.maladieDuCru || !!v.activites?.camp, { path: ['maladieDuCru'], message: 'le cru ne rend malade que là où le camp offre de le cuire.' }), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, maladieDuCru: { label: 'maladie du cru', hint: 'Celle à laquelle s’expose qui mange cru ce qu’il a cueilli ou chassé' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' }, eclaireur: { label: 'Éclaireur', hint: 'Ce qui prévient d’une rencontre défavorable, et les Étapes de plus de qui l’évite ; absent, nul ne l’évite' } }), EN_PLEINE_NATURE);
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */

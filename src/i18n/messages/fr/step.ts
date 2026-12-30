@@ -256,6 +256,12 @@ export const step = {
   'step.stageAgg': 'Bilan de l’Étape',
   'step.stageAggSupplement': 'Bilan de l’Activité supplémentaire',
   'step.stageFin': 'Fin de l’Étape',
+  'step.campDuSoir': 'Camp du soir',
+  'step.campPrix': 'Double journée',
+  'step.campEveil': 'Rester éveillé',
+  'step.campPostes': 'Activités du camp',
+  'step.campBilan': 'Bilan du camp',
+  'step.jourDeRepos': 'Jour de repos au camp',
   'step.traversee': 'Traversée',
   // Voyage fluvial
   'step.navigation': 'Navigation',

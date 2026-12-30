@@ -71,6 +71,7 @@ import { applyFractureEnd } from '../engine/trauma';
 import { type CouvertDuJour, caleDuGroupe, reservistesAuCamp } from './entretien/journee';
 import { type DeferredUpkeepTest, differe, testDeLaBeteNegligee, testDeLInfection } from './entretien/tests';
 import { runDailyUpkeep } from './upkeep';
+import { aCampeParActivite } from './campDuTrajet';
 import {
   exposureTestCount,
   fixerLEcheanceDExposition,
@@ -632,8 +633,9 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
 
 /** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
  *  que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
- *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
-export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, s: Parameters<typeof milieuxDuTest>[0], cat: Catalogue): BuiltCascadeStep[] {
+ *  (`aCourtDeVivres`) est déjà pourvu, valeur maison ; aucun là où une Activité a joué ce camp (`aCampeParActivite`). DSLF 119 l.33 ; LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
+export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, s: Parameters<typeof milieuxDuTest>[0] & Parameters<typeof aCampeParActivite>[0], cat: Catalogue): BuiltCascadeStep[] {
+  if (aCampeParActivite(s, campeurs[0].id)) return [];
   const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
   const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
   const st = etapeDuCamp(demunis, { ...camp, milieux: [...milieuxDuTest(s, campeurs[0].id, SURVIE)], campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);

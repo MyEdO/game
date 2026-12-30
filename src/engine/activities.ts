@@ -44,6 +44,7 @@ import {
   type EchecSansJet,
   type JetPose,
   DIFFICULTY_LADDER,
+  isDoubleRoll,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { estDansLaBande } from './tables';
@@ -137,7 +138,8 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
  *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11. */
+ *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11,
+ *  `campMonte` DSLF 119 l.33, `reposAuCamp` DSLF 119 l.39. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
@@ -216,7 +218,7 @@ export type BattleCond =
   | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
 
 /** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 12 l.15. Une bande sans `on`
+ *  déclare, sinon celles de l'échec. ACE 12 l.15. Une réussite sur un double ouvre aussi les bandes `on:'critique'`. LDB 12 l.127. Une bande sans `on`
  *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
  *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
 export function matchOutcomes(
@@ -228,7 +230,8 @@ export function matchOutcomes(
     if (fb.length) return fb;
   }
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => estDansLaBande(b, issue)
+  const critique = issue.reussi && roll !== null && isDoubleRoll(roll);
+  return bands.filter((b) => (b.on === 'critique' ? critique && estDansLaBande({ ...b, on: 'reussite' }, issue) : estDansLaBande(b, issue))
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
@@ -508,7 +511,7 @@ interface OptionsDActivite {
  *  (LDB 09 l.30 ; LDB 16 l.113). Vide : une Activité à compétence LIBRE sans
  *  compétence choisie n'est PAS TENUE, ni Test, ni issue, ni Exténué (EDOC 8 l.133). PUR. LDB 12 l.195 */
 export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: OptionsDActivite = {}, cat: Catalogue = catalogueDuProcessus()): TravelActivitySpec[] {
-  const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
+  const drTarget = def.extended && opts.stages != null ? (def.extended.parTrajet ? 1 : (def.extended.drPerStage ?? 1) * opts.stages) : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
@@ -550,6 +553,10 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | 
   const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
   return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
 }
+
+/** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
+export const voiesSousUneTente = ({ tests = [], difficulteSousUneTente: difficulty }: Pick<ActivityDef, 'tests' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+  (difficulty && sousTente ? tests.map((o: TestDOption) => ({ test: designeDe(o), difficulty })) : undefined);
 
 /** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 8 l.172) ? PUR. */
 function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
@@ -622,11 +629,11 @@ export function applyTravelActivityResult(
 // ── Postes d'une Étape : héros → 1 Activité, ou deux jumelles (`StagePosting.jumeau`) ; un poste a 0..N titulaires ──
 
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
- *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
+ *  - `gate` : un SEUL succès suffit à tout le groupe (Plein air, Aux aguets, Trouver un abri, Récupérer au camp) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185) ;
  *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80) ;
- *  - `meilleur` : la meilleure issue de l'Étape vaut seule, réussie ou non (Naviguer, DSLF 118 l.23) ;
+ *  - `meilleur` : la meilleure issue de l'Étape vaut seule, réussie ou non (Naviguer, DSLF 118 l.23 ; Camper, DSLF 119 l.33) ;
  *  - `unanime` : elle ne vaut que si tous les voyageurs la tiennent, réussie ou non (Hâte, DSLF 118 l.11). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers' | 'meilleur' | 'unanime';
 
@@ -641,6 +648,8 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   rencontreInversee: 'revers',
   routeTrouvee: 'meilleur',
   pasDouble: 'unanime',
+  campMonte: 'meilleur',
+  reposAuCamp: 'gate',
   countsAsRest: null,
   reverseToken: null,
   gatherInfo: null,
@@ -666,8 +675,8 @@ export const seJumellent = (a: Pick<ActivityDef, 'id' | 'jumelage'>, b: Pick<Act
   a.id !== b.id && a.jumelage !== undefined && a.jumelage === b.jumelage;
 
 /** Le fourrage de l'Activité `def` : sa méthode et son rendement. PUR. */
-export const fourrageDe = ({ id, fourrage, rendement }: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'>): Fourrage =>
-  ({ fourrage: garanti(fourrage, id, 'méthode de fourrage'), rendement });
+export const fourrageDe = ({ id, fourrage, rendement, facteurAuCritique }: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement' | 'facteurAuCritique'>): Fourrage =>
+  ({ fourrage: garanti(fourrage, id, 'méthode de fourrage'), rendement, facteurAuCritique });
 
 /** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
 export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
@@ -830,7 +839,7 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
 
 /** Ceux de `heros` qui tiennent d'office une Activité dont la meilleure issue vaut pour tous (`issueDuBilan`), hors de celles que
  *  `tenues` nomme : chacune à qui la réussit le mieux (`cibleAtteinte`), une par héros. PUR. DSLF 118 l.23 */
-function guidesInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], tenues: ReadonlySet<string>, cat: Catalogue): Map<string, string> {
+export function guidesInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], tenues: ReadonlySet<string>, cat: Catalogue): Map<string, string> {
   const guides = new Map<string, string>();
   for (const def of activites) {
     if (issueDuBilan(def) !== 'meilleur' || tenues.has(def.id)) continue;

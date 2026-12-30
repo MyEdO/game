@@ -6371,6 +6371,57 @@
     }
   },
   {
+    "id": "etape-activites-en-pleine-nature",
+    "type": "stakes",
+    "label": "Activités de l’Étape",
+    "cascade": "voyage",
+    "template": "Chaque Activité dit ce que valent sa réussite et son échec.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125,
+      "note": "DSLF 118 l.3 ; DSLF 119 l.29"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-double-journee",
+    "type": "stakes",
+    "label": "Une Activité en route et une au camp",
+    "cascade": "voyage",
+    "template": "Réussi : la double journée ne coûte rien. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 122,
+      "note": "DSLF 116 l.7"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "etape-guet-extenue",
+    "type": "stakes",
+    "label": "Rester éveillé",
+    "cascade": "voyage",
+    "template": "Réussi : le guetteur reste éveillé. Échec : il s’endort, et le guet est raté.",
+    "form": "descripteur",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 127,
+      "note": "DSLF 119 l.55"
+    },
+    "rule": {
+      "id": "activites-de-voyage",
+      "type": "regle"
+    }
+  },
+  {
     "id": "pleine-nature-peripetie",
     "type": "stakes",
     "label": "Rencontre en pleine nature — le dé",
@@ -6844,6 +6895,23 @@
       "book": "deft-steps-light-fingers",
       "page": 121,
       "note": "DSLF 114 l.75"
+    }
+  },
+  {
+    "id": "etape-rencontre-cuisine-infect",
+    "type": "stakes",
+    "label": "Repas infect — l’avaler",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage mange. Échec : il gaspille une ration.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 126,
+      "note": "DSLF 119 l.16"
     }
   }
 ]

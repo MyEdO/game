@@ -6,6 +6,7 @@
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { rouverte } from '../bancDeLExpedition.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setCadence } from '../engine/cadence';
 import { campaignStart } from '../engine/clock';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -47,7 +48,8 @@ interface Vu { fenetres: string[][]; libelles: string[]; relues: boolean[]; joue
 const aucunVu = (): Vu => ({ fenetres: [], libelles: [], relues: [], jouees: [], planifications: 0 });
 
 const estPlanification = (e: Pick<CascadeStep, 'kind'> & { meta?: unknown }) => JSON.stringify(e.meta ?? {}).includes('planification-du-voyage') && e.kind === 'testDeChacun';
-const jouees = (journal: readonly EntreeDuJournal[]) => journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'effectTableRows' && e.detail?.nature === 'rangeeCommune' ? [String(e.cible.id)] : []));
+const RENCONTRES = new Set(collectionDuCatalogue('effectTables', catalogueAvec({})).filter((x) => x.id.startsWith('rencontres-en-')).flatMap((x) => x.entries.map((e) => e.id)));
+const jouees = (journal: readonly EntreeDuJournal[]) => journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'effectTableRows' && e.detail?.nature === 'rangeeCommune' && RENCONTRES.has(String(e.cible.id)) ? [String(e.cible.id)] : []));
 
 /** Les pilotes d'un jour `j`, qui tiennent `vu` : le ciel et le dé du terrain, une rencontre s'il a des `tirages`, posés ; tout autre Test réussi. */
 function pilotes(j: Jour, vu: Vu, etat: () => Jeu & CatalogueDeLaPartie): { poser: PoseDe; choisir: ChoisitCle } {

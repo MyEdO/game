@@ -2360,9 +2360,9 @@ export interface Combatant {
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
   /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
-   *  `au` son dernier jour, absent tant qu'elle dure (`journeesDeRepos`). EDOC 08 l.176 */
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeesDeRepos`). EDOC 08 l.176 ; DSLF 119 l.39-41 */
   etapeDeRepos?: { du: number; au?: number };
-  /** Ce qu'un remède change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
+  /** Ce qu'un remède ou un camp change à la guérison de la journée `jour` (op `guerisonDuJour`) : la Difficulté du Test de récupération,
    *  et une journée de repos de plus (`journeesDeRepos`). MSRC 04 l.279, l.303 */
   guerisonDuJour?: { jour: number; difficulty?: Difficulty; repos?: true };
   /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */

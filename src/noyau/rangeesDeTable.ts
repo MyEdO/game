@@ -7,6 +7,7 @@
  */
 import type { Applique } from '../engine/faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
@@ -23,8 +24,8 @@ type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; op
 
 /** Qui porte la conséquence d'une rangée : `chaqueHeros`, chaque héros visé la joue pour lui (un événement de la période,
  *  LDB 22 l.5) ; `referent`, elle se joue une fois pour tous, portée par lui pour sa compagnie
- *  (`PorteurDuFlow.pourSaCompagnie` ; une scène du voyage, EDOC 08 l.182-233 ; Lustria 83 l.108). */
-export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
+ *  (`PorteurDuFlow.pourSaCompagnie`), sous l'`issue` du Test qui a tiré la table s'il y en a un (une scène du voyage, EDOC 08 l.182-233 ; Lustria 83 l.108). */
+export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string; issue?: IssueDeTest };
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`
  *  (`ContexteDuMonde.bete`), le reste sur la bête liée (`applyLeafOps`) ou, sans elle, par la feuille de scène `ops` sur
@@ -48,6 +49,6 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
     if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
   }
-  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
+  if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }, porteur.issue));
   return sortie;
 }

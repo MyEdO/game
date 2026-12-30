@@ -545,12 +545,12 @@ export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: 
   return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s, porteurId) : null;
 }
 
-/** Joue `flow` sous le héros `referent`, pour toute sa compagnie, dans la séquence en cours, `plus` : l'Activité qui le joue ; le refus d'ouvrir s'écrit à
+/** Joue `flow` sous le héros `referent`, pour toute sa compagnie, dans la séquence en cours, `plus` : l'Activité qui le joue et l'issue du Test dont il est la suite ; le refus d'ouvrir s'écrit à
  *  l'étape. Sans `referent`, rien ne se joue. EDOC 08 l.27, l.86 ; ADE II 08 l.315-316 */
-export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combatant | undefined, flow: Flow, label: string, plus: Pick<PorteurDuFlow, 'activite' | 'activiteDuTest'> = {}): { applique: Applique } {
+export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combatant | undefined, flow: Flow, label: string, { issue, ...plus }: Pick<PorteurDuFlow, 'activite' | 'activiteDuTest'> & { issue?: IssueDeTest } = {}): { applique: Applique } {
   if (!referent) return { applique: [] };
   const refus = refusDOuvrirLeFlow(get(), flow, referent.id);
-  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, { heroId: referent.id, pourSaCompagnie: true, ...plus }));
+  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, { heroId: referent.id, pourSaCompagnie: true, ...plus }, issue));
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 

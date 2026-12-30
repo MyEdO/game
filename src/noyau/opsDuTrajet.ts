@@ -52,6 +52,7 @@ import {
   type TrajetDEtape,
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
+import { perdreDesRations } from './campDuTrajet';
 import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
@@ -162,7 +163,11 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   },
   vivresGates: {
     refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId)?.stage ? null : { motif: 'horsDEtape' }),
-    jouer: (get, set, o, ctx) => gaterLesVivres(get, set, voyageursDuHeros(get(), voyageurVise(ctx, o)), sourceDuLot(ctx.label ? { label: ctx.label } : {})),
+    jouer: (get, set, o, ctx) => {
+      const voyageurs = voyageursDuHeros(get(), voyageurVise(ctx, o)), source = sourceDuLot(ctx.label ? { label: ctx.label } : {});
+      if (o.count === undefined && !o.parDR && !o.toutLeCru) return gaterLesVivres(get, set, voyageurs, source);
+      return [...perdreDesRations(get, set, voyageurs, { n: o.toutLeCru ? Infinity : (o.count ?? 0) + slBonus(ctx, o.parDR), toutLeCru: !!o.toutLeCru }, source)];
+    },
   },
   activiteDeVoyageSupplementaire: {
     refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
