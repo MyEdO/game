@@ -339,7 +339,7 @@ Autres défauts : *goodssold* (DSLF 052 l.17), *prodical* et *ona* (DSLF 052 l.1
 
 **Contradiction de la table** : deux résultats, *Lying Low* et *Complacency*, portent la même tranche 34 – 39 (DSLF 053 l.15-16) ; les tranches voisines (01 – 33, 40 – 44) ne laissent aucun rang libre, et la source ne départage pas.
 
-Renvois : *moderate source of corruption* (DSLF 053 l.21), [Exposition Modérée](corruption.md#exposition-modérée-02-pc-selon-dr) ; *Itching Pox* (DSLF 053 l.20), que son nom rapproche de la Vérole Urticante (LDB 20 l.115-128), [Maladies](maladies.md) ; *critical injury* (DSLF 053 l.29), [Blessures Critiques](traumatisme.md#2-blessures-critiques--déclenchement-et-overflow) ; *in gaol* (DSLF 053 l.25), [Condamnés](justice.md#condamnés--protecteurs-et-temps-de-peine-convicted-characters).
+Renvois : *moderate source of corruption* (DSLF 053 l.21), [Exposition Modérée](corruption.md#exposition-modérée-02-pc-selon-dr) ; *Itching Pox* (DSLF 053 l.20), que son nom rapproche de la Vérole Urticante (LDB 20 l.112-123), [Maladies](maladies.md) ; *critical injury* (DSLF 053 l.29), [Blessures Critiques](traumatisme.md#2-blessures-critiques--déclenchement-et-overflow) ; *in gaol* (DSLF 053 l.25), [Condamnés](justice.md#condamnés--protecteurs-et-temps-de-peine-convicted-characters).
 
 *Out of Sight…* ne joue que si le Personnage n'a pas vu son Contact depuis la dernière consultation (DSLF 053 l.24). La table déplace les deux colonnes de qualité : service -1 (*Complacency*, DSLF 053 l.16), service +1 (*On a Learning Curve*, DSLF 053 l.26), relation -1 (DSLF 053 l.24).
 

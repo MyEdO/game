@@ -1,5 +1,5 @@
 /**
- * ATTÉNUATION d'un symptôme — LDB 20 l.159, verbatim : « certaines herbes rares et autres mélanges
+ * ATTÉNUATION d'un symptôme — LDB 20 l.153, verbatim : « certaines herbes rares et autres mélanges
  * alchimiques permettent d'atténuer les symptômes pendant une journée, transformant Grave en Modéré
  * et Modéré en convulsions normales. »
  *
@@ -28,7 +28,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Un fiévreux (Grave) : la Fièvre lui porte l'État Inconscient (LDB 20 l.170). */
+/** Un fiévreux (Grave) : la Fièvre lui porte l'État Inconscient (LDB 20 l.164). */
 const fievreux = (): Combatant => {
   const c = blessuresSurLeProfil({
     id: 'h', label: 'Fiévreux', camp: 'groupe', resolve: 2,
@@ -45,7 +45,7 @@ const fievreux = (): Combatant => {
 
 const fievre = (c: Combatant) => c.diseases![0].symptoms.find((s) => s.symptom === 'fievre')!;
 
-describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 l.159)', () => {
+describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 l.153)', () => {
   beforeEach(() => {
     banc.setState({ mode: 'menu', gameTime: 0 } as never);
   });
@@ -88,7 +88,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
   });
 
   it('le CYCLE QUOTIDIEN lit la sévérité EFFECTIVE, pas celle que l’instance porte', () => {
-    // Toxine (Grave) : cycle Accessible (LDB 20 l.215). Atténuée → le cycle du palier Modéré (Facile).
+    // Toxine (Grave) : cycle Accessible (LDB 20 l.209). Atténuée → le cycle du palier Modéré (Facile).
     const h = fievreux();
     const dz = h.diseases![0];
     dz.symptoms = [...dz.symptoms, { symptom: 'toxine', gravite: 'grave' as const }];
@@ -102,7 +102,7 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     expect(attenueDiff).not.toBe(graveDiff);
   });
 
-  it('des convulsions Modérées reviennent au palier normal pendant une journée (LDB 20 l.157-159)', () => {
+  it('des convulsions Modérées reviennent au palier normal pendant une journée (LDB 20 l.151-153)', () => {
     const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
     const h = fievreux();
     projeterLesEtats(h, []);

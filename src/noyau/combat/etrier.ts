@@ -1,6 +1,6 @@
 /**
  * Le pied pris dans l'étrier (fiche `traine-au-sol`) : ce qui suit toute chute de selle due à un Échec Stupéfiant, au plateau, en
- * route et en poursuite, et ce que subit le cavalier que sa monture traîne. EDOC 07 l.176-182
+ * route et en poursuite, et ce que subit le cavalier que sa monture traîne. EDOC 043 l.41-47
  */
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -30,14 +30,14 @@ const FICHE = 'traine-au-sol';
 const SOURCE: EffectSource = { kind: 'regle', id: FICHE };
 const traineDe = (cat: Catalogue) => garanti(entreeDe('regles', FICHE, cat)?.traine, FICHE, 'cavalier traîné');
 
-/** L'État du pied pris, si `c` le porte. EDOC 07 l.180 */
+/** L'État du pied pris, si `c` le porte. EDOC 043 l.45 */
 const piedPris = (c: Combatant, cat: Catalogue): string | undefined => {
   const pied = entreeDe('regles', FICHE, cat)?.traine?.pied.id;
   return c.conditions.find(({ id }) => id === pied)?.id;
 };
 
 /** `cavalier` vient de tomber de `monture`, son dé de chute ouvert, par le Test d'issue `issue` : un Échec Stupéfiant lui
- *  demande de sortir son pied de l'étrier, `auPas` si la monture hors du plateau n'allait pas plus vite. EDOC 07 l.180 */
+ *  demande de sortir son pied de l'étrier, `auPas` si la monture hors du plateau n'allait pas plus vite. EDOC 043 l.45 */
 export function risquerLEtrier(get: Get, set: Set, cavalier: Combatant, monture: Combatant, issue: Pick<IssueDeTest, 'reussi' | 'sl'> | undefined, auPas = false): void {
   const cat = get().catalogue;
   if (!issue || cavalier.dead || !isAstoundingFailure(issue.reussi, issue.sl, getTestPolicy(cat).paliers)) return;
@@ -46,7 +46,7 @@ export function risquerLEtrier(get: Get, set: Set, cavalier: Combatant, monture:
 }
 
 /** Le pied de `cavalier` reste pris à `monture`. Hors du plateau, elle le traîne un Round puis s'arrête ; en route, il s'en
- *  dégage alors (`maison`). EDOC 07 l.180-182 */
+ *  dégage alors (`maison`). EDOC 043 l.45-47 */
 export function prendreLePied(get: Get, set: Set, cavalier: Combatant, monture: Combatant, auPas: boolean): void {
   const { battle, catalogue: cat } = get();
   const { pied } = traineDe(cat);
@@ -59,7 +59,7 @@ export function prendreLePied(get: Get, set: Set, cavalier: Combatant, monture: 
   if (!courseEnPointsOf(get())) enfilerAuJournal(get, set, retirerLEtat(cavalier, pied.id, 'tous', cat), cavalier.id);
 }
 
-/** Un Round de `cavalier` traîné par `monture` : ses États, `pris` d'abord, et ses Dégâts. EDOC 07 l.182 */
+/** Un Round de `cavalier` traîné par `monture` : ses États, `pris` d'abord, et ses Dégâts. EDOC 043 l.47 */
 function trainer(get: Get, set: Set, cavalier: Combatant, monture: Combatant, auPas: boolean, pris: readonly string[] = []): void {
   const cat = get().catalogue;
   const { enMouvement, degatsAuPas, degatsPlusVite } = traineDe(cat);
@@ -71,7 +71,7 @@ function trainer(get: Get, set: Set, cavalier: Combatant, monture: Combatant, au
   }]));
 }
 
-/** La monture de `cavalier` n'avance plus : il n'est plus traîné, son pied toujours pris. EDOC 07 l.180 */
+/** La monture de `cavalier` n'avance plus : il n'est plus traîné, son pied toujours pris. EDOC 043 l.45 */
 function sArreter(get: Get, set: Set, cavalier: Combatant): void {
   const cat = get().catalogue;
   for (const id of traineDe(cat).enMouvement) if (entreeDe('etats', id, cat)?.retireAvec) enfilerAuJournal(get, set, retirerLEtat(cavalier, id, 'tous', cat), cavalier.id);
@@ -86,7 +86,7 @@ export const trainesPar = (battle: Pick<BattleState, 'combatants'>, monture: Com
   });
 
 /** `c` et son couple viennent de suivre `chemin` : l'allure de sa monture (`noterLAllure`), et ceux qu'elle traîne à sa suite.
- *  EDOC 07 l.182 */
+ *  EDOC 043 l.47 */
 export function apresLaMarche(get: Get, c: Combatant, chemin: readonly Pt[]): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
@@ -101,7 +101,7 @@ export function apresLaMarche(get: Get, c: Combatant, chemin: readonly Pt[]): vo
 }
 
 /** Le Tour de `c` s'achève : sa monture, ou lui-même, a avancé, et traîne ceux dont le pied est pris ; sinon elle est à l'arrêt.
- *  EDOC 07 l.180-182 */
+ *  EDOC 043 l.45-47 */
 export function finirLaMarche(get: Get, set: Set, c: Combatant): void {
   const { battle, catalogue: cat } = get();
   const corps = battle && (mountOf(battle, c) ?? c);
@@ -115,7 +115,7 @@ export function finirLaMarche(get: Get, set: Set, c: Combatant): void {
 }
 
 /** Ceux que leur monture morte ou hors de combat ne traîne plus, et ceux qu'une monture sortie de la rencontre laisse libres.
- *  EDOC 07 l.180 */
+ *  EDOC 043 l.45 */
 export function lacherLesTraines(get: Get, set: Set): void {
   const { battle, catalogue: cat } = get();
   if (!battle) return;

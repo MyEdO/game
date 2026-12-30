@@ -31,7 +31,7 @@ export type RefusAuLieu = { genre: 'horsDuLieu' } | { genre: 'etal'; refus: Rais
 
 /** Une étape du plan : son genre, la Caractéristique ou la référence qu'elle achète, son nom, combien de fois, les points
  *  qu'elle ajoute (Augmentations), son coût en PX, et ce qui refuse le passage de niveau une fois le niveau courant
- *  complet et ses PX en main (`refusDuChangementDeCarriere`, `null` : rien). MSRC 17 l.303 ; CRB 048 l.72 */
+ *  complet et ses PX en main (`refusDuChangementDeCarriere`, `null` : rien). MSRC 61 l.177 ; CRB 048 l.72 */
 export type EtapeEnVue = Exclude<EtapeDuPlan, { genre: 'objet' }> extends infer E ? E extends unknown ? Omit<E, 'geste'> & { refus: RaisonDuRefus | null } : never : never;
 
 /** Un objet du plan qui manque au héros : sa référence, son nom, et ce qui le refuse au lieu (`null` : il s'y achète). */

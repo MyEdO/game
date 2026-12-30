@@ -323,8 +323,8 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       });
     });
 
-    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, et le Critique d’un double (LDB 17 l.68 ; LDB 46 l.136)', () => {
-      // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.130).
+    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, et le Critique d’un double (LDB 17 l.68 ; LDB 46 l.139)', () => {
+      // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.133).
       banc.setState({ battle: null, party: [hero({ skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }], spells: [sort.id] })] } as never);
       banc.getState().focaliserLeSort('A', sort.id);
       const etape = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
@@ -332,7 +332,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       banc.getState().jetForcerLaReussite('cascade', id);
       expect(etape()).toMatchObject({ forcee: true, result: { success: true, target: 40, sl: drDuDe(etape()!.result!.roll as number, 40) } });
       expect(FLOWS.cascade.fermetures(banc.getState, id).imposerLeResultat).toBeNull();
-      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi (LDB 46 l.136)
+      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi (LDB 46 l.139)
       expect(etape()?.result).toMatchObject({ roll: 22, sl: drDuDe(22, 40), success: true });
       banc.getState().jetValider('cascade');
       expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));

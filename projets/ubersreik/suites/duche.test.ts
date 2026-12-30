@@ -2,7 +2,7 @@
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
  *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
- *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+ *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 40 l.124-128 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { garanti } from '../../../src/lib/garanti';

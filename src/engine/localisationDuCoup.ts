@@ -8,7 +8,7 @@ import { MAINS, type BodyShape, type Combatant } from './types';
 const tablesDuCorps = (cat: Catalogue) => garanti(cat['localisation.json'], 'localisation', 'table de localisation');
 
 /** La forme dont un corps de forme `shape` lit la table : la sienne si elle en a une, ouverte par sa règle optionnelle, sinon celle
- *  de l'humanoïde. LDB 76 l.15-29 ; AA 09 l.92-106 */
+ *  de l'humanoïde. LDB 76 l.15-29 ; AA 68 l.29-43 */
 export function formeDeLocalisation(shape: BodyShape, cat: Catalogue): BodyShape {
   const { shapes, formesOptionnelles } = tablesDuCorps(cat);
   const regle = formesOptionnelles?.[shape];

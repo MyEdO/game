@@ -4,7 +4,7 @@
  * le +1 DR et la relance de la Chance, « Je ne faillirai pas ! » et sa réserve, agir en premier, la Détermination sans
  * État, « Je te renie ! », la fenêtre du retrait d'un État porté. Chaque contrat a son témoin au cœur 4e, et une dépense
  * ajoutée à la liste 5e de la fixture y redevient offerte. #6166 ; #1816 ; LDB 12 l.40 ; LDB 17 l.23-25, l.59-61, l.67-68 ;
- * LDB 20 l.170, l.188 ; CRB 025 l.7-11, l.30-32 ; CRB 042 l.137
+ * LDB 20 l.164, l.182 ; CRB 025 l.7-11, l.30-32 ; CRB 042 l.137
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';

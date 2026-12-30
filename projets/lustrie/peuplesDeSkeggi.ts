@@ -27,7 +27,7 @@ const NORSE = { id: 'langue', spec: 'norse' } as const;
 
 export const PEUPLES_DE_SKEGGI = [
   {
-    ...humain, id: 'humains-bjornling-norse', label: 'Humains (Bjornling Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 07 l.224
+    ...humain, id: 'humains-bjornling-norse', label: 'Humains (Bjornling Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 34 l.30
     langues: [NORSE],
     skills: [
       { id: 'corps-a-corps', spec: 'base' }, REIKSPIEL, { id: 'langue', spec: 'wastelander' }, { id: 'marchandage' }, { id: 'metier', choix: true },
@@ -36,7 +36,7 @@ export const PEUPLES_DE_SKEGGI = [
     talents: [lUnDe({ id: 'guerrier-ne' }, { id: 'pied-marin' }), lUnDe({ id: 'pecheur' }, { id: 'seigneur-de-guerre' }), { id: 'resistance', spec: 'chaos' }, auHasard(2)],
   },
   {
-    ...humain, id: 'humains-sarl-norse', label: 'Humains (Sarl Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 07 l.224
+    ...humain, id: 'humains-sarl-norse', label: 'Humains (Sarl Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 34 l.30
     langues: [NORSE],
     skills: [
       { id: 'chevaucher', spec: 'cheval' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'langue', spec: 'gospodarin' }, REIKSPIEL, { id: 'metier', choix: true },
@@ -45,7 +45,7 @@ export const PEUPLES_DE_SKEGGI = [
     talents: [lUnDe({ id: 'cavalier-emerite' }, { id: 'pied-marin' }), lUnDe({ id: 'claquer-le-fouet' }, { id: 'loup-de-mer' }), { id: 'resistance', spec: 'corruption' }, auHasard(2)],
   },
   {
-    ...humain, id: 'humains-skaeling-norse', label: 'Humains (Skaeling Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 07 l.224
+    ...humain, id: 'humains-skaeling-norse', label: 'Humains (Skaeling Norse)', source: { book: 'mer-des-griffes', page: 56, note: 'Chapitre 07, ligne 224' }, // MDG 34 l.30
     langues: [NORSE],
     skills: [
       { id: 'calme' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'corps-a-corps', spec: 'deux-mains' }, { id: 'divertissement', spec: 'narration' }, { id: 'savoir', spec: 'khorne' },
@@ -54,7 +54,7 @@ export const PEUPLES_DE_SKEGGI = [
     talents: [lUnDe({ id: 'charge-berserk' }, { id: 'fuite' }), lUnDe({ id: 'determine' }, { id: 'insignifiant' }), { id: 'resistance', spec: 'chaos' }, auHasard(2)],
   },
   {
-    ...humain, id: 'humains-tileens', label: 'Humains (Tiléens)', source: { book: 'aux-armes', page: 55, note: 'Chapitre 05, lignes 122 à 124' }, // AA 05 l.122-124
+    ...humain, id: 'humains-tileens', label: 'Humains (Tiléens)', source: { book: 'aux-armes', page: 55, note: 'Chapitre 05, lignes 122 à 124' }, // AA 24 l.11-13
     langues: [{ id: 'langue', spec: 'tileen' }],
     skills: [
       { id: 'calme' }, { id: 'charme' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'evaluation' }, { id: 'langue', spec: 'arabien' }, { id: 'langue', spec: 'estalien' },
@@ -104,7 +104,7 @@ export const PEUPLES_DE_SKEGGI = [
     ],
   },
   {
-    ...nain, id: 'nains-norse', label: 'Nains (Norse)', source: { book: 'mer-des-griffes', page: 41, note: 'Chapitre 06, ligne 50' }, // MDG 06 l.50
+    ...nain, id: 'nains-norse', label: 'Nains (Norse)', source: { book: 'mer-des-griffes', page: 41, note: 'Chapitre 06, ligne 50' }, // MDG 27 l.19
     langues: [{ id: 'langue', spec: 'khazalid' }, NORSE],
     skills: [
       { id: 'calme' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'divertissement', spec: 'narration' }, { id: 'escalade' }, { id: 'metier', choix: true }, { id: 'resistance' },

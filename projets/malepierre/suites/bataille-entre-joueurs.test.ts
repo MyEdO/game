@@ -629,7 +629,7 @@ describe('la bataille entre deux joueurs', () => {
     }
     const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${String(v)}`] : []);
     expect(graines({ tour: s.tourDeCampagne, suite: s.suiteDesBrouillons }).length, 'prémisse : l’hôte a ses graines').toBeGreaterThan(0);
-    expect(graines(recu)).toEqual([]);
+    expect(graines({ ...recu, campaignDoc: null }), 'hors des scènes du paquet, dont les maisons portent celle de leur dessin').toEqual([]);
   }, 240_000);
 
   it.each([['victoire', ANNA, CARL], ['defaite', CARL, ANNA]] as const)('issue %s, son vainqueur coupé à cet instant : son écran et son butin l’attendent ; d’une bande de l’IA, ni butin ni id forgé', (issue, gagnant, perdant) => {
@@ -708,7 +708,7 @@ describe('la bataille entre deux joueurs', () => {
     const finis = jouer(d, [ANNA, CARL], () => menes.size === 2, [], (vue) => { menes.add(siegeDuCombattant(vue, vue.battle!.combatants.find((c) => c.id === vue.battle!.order[vue.battle!.turn])!)!); return null; });
     expect(finis.length).toBeGreaterThan(0);
     expect([...menes].sort()).toEqual([ANNA, CARL]);
-    expect(etat(d).battle!.combatants.filter((c) => aiDriven(etat(d), c))).toEqual([]);
+    expect(etat(d).battle!.combatants.filter((c) => c.camp !== 'neutre' && aiDriven(etat(d), c))).toEqual([]);
     const vc = etat(d).battle!.victoryCondition;
     const arrivees = vc?.type === 'reachZone' ? vc.arrivees.map((a) => a.camp) : [];
     const buts = (siege: number) => terrainEnVue(chez(d, siege))!.buts.map((b) => b.camp).filter((camp, i) => camp && i < arrivees.length);

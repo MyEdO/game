@@ -5,7 +5,7 @@ import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
 
 /** La Chanson de marin de `singer` prend fin : son effet quitte chaque combattant, par identité d'`effectId`. Rend, par porteur, la
- *  fin de l'effet puis ses États portés. MDG 09 l.38 */
+ *  fin de l'effet puis ses États portés. MDG 39 l.38 */
 export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
   const song = singer.singingShanty;
   if (!song) return [];

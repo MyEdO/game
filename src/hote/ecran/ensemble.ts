@@ -158,7 +158,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const { proprietaire, etape: etapeDuJeu } = tenue ?? {};
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
-  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurParId(etat, parElement.get(e.id)?.rangee ?? proprietaire ?? ''), cat));
+  const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
+  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat));
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
   const aBord = semaine || embarque ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];

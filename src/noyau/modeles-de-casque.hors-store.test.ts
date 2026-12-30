@@ -129,7 +129,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
     expect(absorbe(touche(EPEE, 'N')) - absorbe(touche(EPEE, 'S'))).toBe(0);
   });
 
-  it('le marin d’un Critique de coque à l’Équipage perd une Blessure de moins de face que de dos (MDG 13 l.582)', () => {
+  it('le marin d’un Critique de coque à l’Équipage perd une Blessure de moins de face que de dos (MDG 68 l.20)', () => {
     const perdues = (cap: Dir8) => {
       const f = bataille([porte('bassinet')], { cap });
       const { battle } = f.s();
@@ -221,7 +221,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     expect([fait.issue, copie.items![0].usure, f.s().pendingCascade]).toEqual(['menacee', undefined, null]);
   });
 
-  it('un armet magique sous une pierre de l’aube : la pierre se brise, puis le premier Dégât du jour s’ignore, puis le dé menace (ADE II 04 l.349, l.480)', () => {
+  it('un armet magique sous une pierre de l’aube : la pierre se brise, puis le premier Dégât du jour s’ignore, puis le dé menace (ADE II 21 l.347, l.478)', () => {
     const { qualities } = objet('armet');
     const h = combattantDeTest({ id: 'h', camp: 'groupe', items: [porte('armet', { qualities: [...qualities, { id: 'armure-magique' }] }), porte('pierre-de-l-aube')] });
     recomputeLoadout(h, ADE3);
@@ -318,7 +318,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
       return { ...f, frapper, des, etat, eviter };
     };
 
-    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.773)', (id) => {
+    it.each(['heaume', 'armet'])('l’Avantage des deux armes se défait avec le coup, sous le %s (LDB 10 l.769)', (id) => {
       const f = heros(porte(id), 2);
       f.frapper(EPEE, true, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, deferAttackerAdvantage: true, secondeFrappe: true } } as ApplicationDuCoup);
       const deE = () => elanDe(porteurParId(f.s(), f.e.id)!);

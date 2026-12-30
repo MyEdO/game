@@ -21,7 +21,7 @@ import type { TestDesigne } from './skills';
 
 /** Une coque qui fait un trajet. */
 export type CombatantEnVoie = Combatant & {
-  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 07 l.48-58, l.72-94 ; MDG 13 l.569-580, l.654-662. */
+  /** La voie du trajet qu'elle fait (`voies-de-deplacement.json`). MSRC 29 l.7-17, l.29-51 ; MDG 68 l.7-18, MDG 70 l.5-13. */
   voie?: string;
 };
 
@@ -38,7 +38,7 @@ export function vehicleCombatant(
     hull: { e: v.hull.char.endurance, woundsB: v.hull.char.B },
     traits: structuredClone(v.hull.traits),
     footprint: v.hull.footprint,
-    size: v.hull.size, // DPG 28 l.23 ; EW 19 l.118 ; EDOC 07 l.332
+    size: v.hull.size, // DPG 28 l.23 ; EW 19 l.118 ; EDOC 047 l.23
   }, cat);
   return voie ? { ...coque, voie } : coque;
 }
@@ -47,22 +47,22 @@ export function vehicleCombatant(
 export const postesDeSerie = (v: Pick<VehicleData, 'postes'>): PieceMontee[] | undefined =>
   v.postes?.flatMap(({ count: nombre, ...poste }) => Array.from({ length: nombre }, () => poste));
 
-/** Les postes d'une coque : ceux que sa scène pose, sinon ceux de sa fiche `v`. MDG 12 l.412-426 */
+/** Les postes d'une coque : ceux que sa scène pose, sinon ceux de sa fiche `v`. MDG 57 l.45-59 */
 export const postesDeLaCoque = (poses: readonly AuthoredShipPoste[] | undefined, v: Pick<VehicleData, 'postes'> | undefined): readonly AuthoredShipPoste[] | undefined =>
   poses ?? (v && postesDeSerie(v));
 
-/** La ligne du Test de Conduite d'attelage d'un kilomètre au pas de course ; `null` au premier. EDOC 07 l.229 */
+/** La ligne du Test de Conduite d'attelage d'un kilomètre au pas de course ; `null` au premier. EDOC 044 l.48 */
 export function ligneAllureForcee(kmDejaCourus: number | undefined = 0, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
   return kmDejaCourus === 0 ? null : ligneDeRegle('allure-forcee-attelage', 'par-km', { ajuste: (parKm) => parKm * kmDejaCourus }, cat);
 }
 
-/** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 07 l.229 */
+/** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 044 l.48 */
 export const RESISTANCE_DE_LA_BETE: TestDesigne = { skill: { id: 'resistance' } };
 
-/** EDOC 07 l.229 */
+/** EDOC 044 l.48 */
 export const DIFFICULTE_DE_LA_BETE: Difficulty = 'intermediaire';
 
-/** Ce que coûte à une bête son jet de Résistance : ses États, et si elle est blessée. EDOC 07 l.229, l.253 */
+/** Ce que coûte à une bête son jet de Résistance : ses États, et si elle est blessée. EDOC 044 l.48, l.72 */
 export function epreuveDeLaBete(jet: Pick<TestResult, 'success' | 'sl'>, cat: Catalogue = catalogueDuProcessus()): { etats: number; blesse: boolean } {
   const { paliers } = getTestPolicy(cat);
   return {
@@ -71,8 +71,8 @@ export function epreuveDeLaBete(jet: Pick<TestResult, 'success' | 'sl'>, cat: Ca
   };
 }
 
-/** Les Blessures que perd la bête d'Endurance `endurance`, son dé tombé à `de`. EDOC 07 l.253 */
+/** Les Blessures que perd la bête d'Endurance `endurance`, son dé tombé à `de`. EDOC 044 l.72 */
 export const blessuresDeLaBete = (de: number, endurance: number): number => Math.max(1, de - bonus(endurance));
 
-/** La Difficulté du Test de Conduite d'attelage d'un kilomètre au pas de course. EDOC 07 l.229 */
+/** La Difficulté du Test de Conduite d'attelage d'un kilomètre au pas de course. EDOC 044 l.48 */
 export const DIFFICULTE_DE_L_ALLURE_FORCEE: Difficulty = 'intermediaire';

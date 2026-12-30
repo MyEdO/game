@@ -15,7 +15,7 @@ describe('uniteDeLaColere (LDB 40 l.36)', () => {
     expect([uniteDeLaColere(30, 1), uniteDeLaColere(100, 1)]).toEqual([0, 0]);
   });
 
-  it('à 0 Péché, la règle ne mord pas (le risque naît d\'avoir péché — section l.44)', () => {
+  it('à 0 Péché, la règle ne mord pas (le risque naît d\'avoir péché — section LDB 40 l.46)', () => {
     expect([uniteDeLaColere(30, 0), uniteDeLaColere(1, 0)]).toEqual([null, null]);
   });
 });

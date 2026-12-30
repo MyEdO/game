@@ -12,8 +12,8 @@ import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeCont
 export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
 
-/** CRB 038 l.96-98 ; AA 07 l.65-67. Les variantes décrivent le réglage sans changer sa valeur stockée. */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'ref', 'source', 'hint', 'libelles'] as const;
+/** CRB 038 l.96-98 ; AA 45 l.43-45. Les variantes décrivent le réglage sans changer sa valeur stockée. */
+export const VARIANT_RESOLVED_FIELDS = ['label', 'citation', 'source', 'hint', 'libelles'] as const;
 
 /** La forme que déclare l'entrée brute `entry`, ce qui lui manque pour en déclarer une (un `mode` propose au moins
  *  deux valeurs, un `param` déclare ses bornes), ou `undefined` sans `kind` connu. */
@@ -60,7 +60,7 @@ const doc = document(
   'reglesOptionnelles',
   famille,
   {
-    ref: z.string().min(1),
+    citation: z.string().min(1),
     group: z.string().min(1),
     kind: enumNomme({ flag: 'Interrupteur', param: 'Nombre', mode: 'Choix' }),
     default: ruleValueSchema,
@@ -72,8 +72,9 @@ const doc = document(
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
     offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
-    /** Joués sur chaque personnage joueur tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
+    /** Joués sur chaque personnage joueur, ou sur tout combattant (`chezTous`), tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
     effects: z.array(triggeredEffectSchema).optional(),
+    chezTous: z.literal(true).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -89,7 +90,7 @@ const doc = document(
       .optional(),
   },
   {
-    ref: { label: 'Référence RAW (citation)', hint: 'Localisation la plus précise dont on dispose dans le livre cité' },
+    citation: { label: 'Référence RAW', hint: 'Localisation la plus précise dont on dispose dans le livre cité' },
     group: { label: 'Groupe d’affichage', hint: 'Regroupement à l’écran des Règles optionnelles' },
     kind: {
       label: 'Forme du contrôle',
@@ -107,6 +108,7 @@ const doc = document(
     offreBlessures: { label: 'Disponibilité selon les règles de blessures' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
     effects: { label: 'Effets déclenchés', hint: 'Sur chaque personnage joueur, tant que la règle est active' },
+    chezTous: { label: 'Sur tout combattant', hint: 'Les effets déclenchés valent aussi pour qui n’est pas un personnage joueur' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
   {

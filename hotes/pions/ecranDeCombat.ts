@@ -27,7 +27,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
 import { defilerAuPied } from '../kit/listes';
 import { mettreEnForme } from '../kit/survols';
-import { tenirLeCombat } from './combatALEcran';
+import { combatOuvert, tenirLeCombat } from './combatALEcran';
 import type { HabitDuCombat } from './habitDuCombat';
 import {
   FICHE_NEUVE,
@@ -46,7 +46,9 @@ import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { garanti } from '../../src/lib/garanti';
 import { poserLeCamp } from './campDuPion';
+import { objetPeint } from './objetsPeints';
 import { dessinDeLaCorde } from './cordeDuGrappin';
 import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
@@ -249,6 +251,16 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
   el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
 }
 
+/** Pose sur le pion `el` l'enseigne `insigne` de son combattant : son objet peint, le compte dès deux, au camp de qui la mène ; aucune à `null`. */
+function poserLInsigne(el: HTMLElement, insigne: CombattantProjete['insigne']) {
+  const avant = el.querySelector<HTMLElement>(':scope > .insigne');
+  if (!insigne) return void avant?.remove();
+  const { icone, nombre, meneur } = insigne, cle = [icone, nombre, meneur].join('·');
+  if (avant?.dataset.cle === cle) return;
+  avant?.remove();
+  el.insertAdjacentHTML('beforeend', `<span class="insigne${meneur ? ` mene-par-${meneur}` : ''}" data-cle="${esc(cle)}">${garanti(objetPeint(icone), icone, 'objet peint de l’enseigne')}${nombre > 1 ? `<b>${nombre}</b>` : ''}</span>`);
+}
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé (`SolDuCombat.reprendre`), puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
@@ -286,7 +298,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     poserAuPlan(plateau, el);
     const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
     el.style.setProperty('--s', String(echelle));
-    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
+    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur), c.id === pas.actif);
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     el.querySelector(':scope > svg.corde')?.remove();
@@ -300,6 +312,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.banniere ? `${c.nom} · ${c.banniere.nom}` : c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
+    poserLInsigne(el, c.insigne);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
@@ -591,8 +604,35 @@ function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }
 /** L'échelle du plateau à l'écran. */
 const echelleDuCadre = () => Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
 
-/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`). */
+/** Ce qu'une flèche vers un but laisse libre : aux bords du champ, et sous l'ordre du tour. */
+const BORDS_DES_FLECHES = { bord: 40, haut: 112 };
+
+/** Au bord du champ, une flèche vers chaque but au sol (`TerrainEnVue.buts`) dont le champ ne montre aucune case ; la toucher y mène la vue. MyEdO/game#5215 */
+function flecherLesButs() {
+  const champ = $('.champ-de-bataille'), couche = $('.fleches-des-buts'), sol = plateau!;
+  const { x, y } = sol.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
+  const [gauche, droite] = [gaucheCouverte(champ) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ) - BORDS_DES_FLECHES.bord];
+  const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ) - BORDS_DES_FLECHES.bord];
+  couche.replaceChildren(...sol.terrain.buts.flatMap(({ cases, camp, banniere, nom }) => {
+    const pieds = cases.map(([cx, cy, cz]): Point => { const { px, py } = placeDuPion(sol, cx, cy, 1, cz); return [px, py]; });
+    const vus = pieds.map(([px, py]): Point => [cadre.offsetLeft + (px - x) * k - champ.scrollLeft, cadre.offsetTop + (py - y) * k - champ.scrollTop]);
+    if (!vus.length || droite <= gauche || vus.some(([vx, vy]) => vx >= 0 && vx <= champ.clientWidth && vy >= 0 && vy <= basDegage(champ))) return [];
+    const [vx, vy] = [0, 1].map((axe) => vus.reduce((somme, v) => somme + v[axe], 0) / vus.length);
+    const [ax, ay] = [Math.min(droite, Math.max(gauche, vx)), Math.min(bas, Math.max(haut, vy))];
+    const fleche = Object.assign(document.createElement('button'), { type: 'button', className: `fleche-du-but${banniere ? ` du-${banniere.camp}` : ''}`, innerHTML: '<i></i>' });
+    fleche.dataset.camp = camp ?? 'aucun';
+    fleche.dataset.bulle = nom ?? 'But de la bataille';
+    fleche.setAttribute('aria-label', `Voir : ${nom ?? 'but de la bataille'}`);
+    fleche.style.transform = `translate(${ax}px, ${champ.offsetTop + ay}px) translate(-50%, -50%)`;
+    fleche.style.setProperty('--vers', `${Math.atan2(vy - ay, vx - ax)}rad`);
+    fleche.onclick = () => { menerLaVue(); amenerEnVue([pieds[Math.floor(pieds.length / 2)]], true); };
+    return [fleche];
+  }));
+}
+
+/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`), et au joueur où sont les buts qu'il ne voit pas. */
 function montrerLeChamp() {
+  flecherLesButs();
   const [champ, cadre, k] = [$('.champ-de-bataille'), $('.plateau-cadre'), echelleDuCadre()];
   const { x, y } = plateau!.cadrage;
   plateau!.montrer?.({ x: x + (champ.scrollLeft - cadre.offsetLeft) / k, y: y + (champ.scrollTop - cadre.offsetTop) / k, largeur: champ.clientWidth / k, hauteur: champ.clientHeight / k });
@@ -682,7 +722,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     else return;
     ev.preventDefault();
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran && combatOuvert()) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('quitter' in jeu) return demanderDeQuitter(true);
@@ -730,6 +770,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <header class="combat-tete"></header>
     <div class="annonce-du-coup" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    <div class="fleches-des-buts"></div>
     ${habit?.zoom.dessin ?? ''}
     <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
@@ -1505,6 +1546,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
   if (bouge) r.regarde = false;
   if (actif && bouge && !(joue && p.effets.some((e) => impactDe(e)))) garderLActifEnVue(anime);
+  flecherLesButs();
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);

@@ -8,7 +8,7 @@ import {
 } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie } from '../../../data/schemas/catalogue/catalogue';
 import type { PlayerText } from '../../../i18n/playerText';
-import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
+import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { accorder, deElide, enTete, pluriel, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
@@ -31,7 +31,7 @@ import { donneDuTalentSchema } from '../../../data/schemas/defs/personnages/tale
 import { testDeFouleSchema } from '../../../data/schemas/grammaire/sort';
 
 /** Libellé du coût d'un nœud `choix`, commun à la fenêtre du choix, à la phrase joueur et au détail technique ; `sorte`
- *  celui de l'élan. AA 08 l.87 */
+ *  celui de l'élan. AA 49 l.11 */
 export function libelleDuCout(cout: CoutDuChoix, sorte: 'cout' | 'coutEnToutesLettres', cat: Catalogue): PlayerText {
   const points = cout.points === INDICE_TEMPLATE ? 'X' : cout.points;
   if (cout.en === 'determination') return t('determination.cout', { cout: points });
@@ -73,7 +73,7 @@ export function humanizeInversionPassive(o: PassifDInversion, cat: Catalogue): s
 export function humanizeScopeDeMagie(scope: PhenomenonScope | CastingNumberScope | undefined, cat: Catalogue): string | undefined {
   if (!scope) return undefined;
   const parts: (string | undefined)[] = [
-    scope.domains?.length ? scope.domains.map((d) => (d === ARG_TEMPLATE ? t('codex.fiche.domaineDeLObjet') : refLabel('domains', { id: d }, undefined, cat))).join(', ') : undefined,
+    scope.domains?.length ? scope.domains.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') : undefined,
     scope.domainsExcept?.length ? t('codex.fiche.hors', { v: scope.domainsExcept.map((d) => refLabel('domains', { id: d }, undefined, cat)).join(', ') }) : undefined,
     scope.chaosMagic ? t('codex.fiche.magieDuChaos') : undefined,
     'dominantWinds' in scope && scope.dominantWinds ? t('codex.fiche.ventSPredominantS') : undefined,
@@ -122,7 +122,7 @@ export function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest,
 }
 
 /** Ce qu'un nœud `test` ajoute au nom de son Test : sa Difficulté (`difficulteDuJet`), l'auteur qui le jette (`jeteur`) et la valeur
- *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), ceux du bord qui le font (`parLeBord`), la valeur de son adversaire et ce que porte son opposition, le DR
+ *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), ceux du bord qui le font (`parLeBord`), la valeur de son adversaire, qui s'oppose (`face`) et ce que porte son opposition, le DR
  *  exigé (`requireSL`), l'Incantation à battre (`contre`), le dé qu'il vaut sans jet (`deImpose`) et l'État dont
  *  chaque pion le refait (`parPion`). #7491 ; TOS 28 l.107 */
 export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou' | 'jeteur' | 'parLaMonture' | 'parLeBord' | 'value' | 'opposed' | 'drRequis' | 'contre' | 'deImpose' | 'parPion'>, etats: readonly EtatDeclare[], cat: Catalogue): string => {
@@ -134,6 +134,7 @@ export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyB
     parLeBord ? t('codex.flow.jetDuBord') : '',
     valeur ? t('codex.flow.jetDeValeur', { n: valeur }) : '',
     opposed?.value ? t('codex.flow.jetContreValeur', { n: opposed.value }) : '',
+    opposed?.face ? t(`codex.flow.jetFace.${opposed.face}`) : '',
     requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : '',
     contre ? t('codex.flow.contreLIncantation') : '',
     opposed?.drDeLAttaquant !== undefined ? t('codex.flow.drDeLAttaquant', { n: humanizeFormula(opposed.drDeLAttaquant, cat) }) : '',

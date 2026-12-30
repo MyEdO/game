@@ -5,7 +5,7 @@ import { modificateurDeDifficulte } from './types';
 import { makeRNG } from './dice';
 
 /**
- * Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165, « MAIS C'EST IMPOSSIBLE ! ») :
+ * Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO 81 l.55-64, « MAIS C'EST IMPOSSIBLE ! ») :
  * Presque Impossible (−40) et Impossible (−50), au-delà de Très Difficile (−30) du Livre de base.
  */
 describe('Difficultés extrêmes EDO — Presque Impossible (−40) / Impossible (−50)', () => {
@@ -27,7 +27,7 @@ describe('Difficultés extrêmes EDO — Presque Impossible (−40) / Impossible
     expect(rollTest(JET_DE_TEST, 50, 'impossible', rng).target).toBe(1);
   });
 
-  it('difficulteDeLArg désigne chacun des deux paliers par son id (EDO App.2 l.156-165)', () => {
+  it('difficulteDeLArg désigne chacun des deux paliers par son id (EDO 81 l.55-64)', () => {
     expect(difficulteDeLArg('presqueImpossible')).toBe('presqueImpossible');
     expect(difficulteDeLArg('impossible')).toBe('impossible');
   });

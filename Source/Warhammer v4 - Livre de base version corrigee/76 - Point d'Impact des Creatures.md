@@ -1,6 +1,6 @@
-*Pages PDF 312*
+*Pages PDF 311-312*
 
-# • BESTIAIRE •
+# <span id="page-310-0" data-folio="309"></span>• BESTIAIRE •
 
 <span id="page-311-0" data-folio="310"></span>*« L'adversité face au monstre fait l'homme. La prospérité de l'homme fait le monstre. »*
 

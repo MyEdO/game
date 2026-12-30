@@ -3,7 +3,7 @@
  *
  * GESTE : `perRound` d'une op `zone` passe d'une liste d'ops à un Flow joué sur l'occupant ; six Sorts et l'attribut du
  * Domaine des Cieux prennent la forme de `APRES`.
- * VDM 10 l.278, l.494, l.518 ; VDM 11 l.262-280 ; VDM 15 l.315 ; LDB 48 l.106, l.286 ; PDTC 27 l.255.
+ * VDM 63 l.31, l.245, l.269 ; VDM 69 l.25-42 ; VDM 97 l.80 ; LDB 48 l.106, l.284 ; PDTC 27 l.255.
  *
  * ENTRÉES : `src/data/spells.json`, `src/data/domains.json`.
  *
@@ -44,7 +44,7 @@ const mur = (degatsDuMur) => suite(ops('caster', {
 /** La forme d'après de chaque Sort, lue de son entrée. */
 const APRES = {
   'blizzard-ardent-d-ygethmor': () => ({
-    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.480 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
+    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 63 l.230 ; VDM 97 l.124). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
     effects: suite(
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
         ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),

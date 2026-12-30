@@ -55,7 +55,8 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 
 /** Le lecteur de ce que le groupe connaît de la scène de `etat` : chaque case vue, explorée ou inconnue
  *  (`visibilityOf`), retenu sur l'identité de l'ensemble vu et de la liste explorée de la scène. Une case de la grille
- *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint.
+ *  hors de la zone jouable (`dansLaZoneJouable`), comme toute case d'un champ où deux bandes s'affrontent
+ *  (`Rencontre.adversaire`), est un paysage connu : au moins explorée, vue quand la vue l'atteint.
  *  Une case sous un décor opaque a l'état du pied de ce décor (`etatDuPied`). Au déplacement libre, tout lieu est connu : seuls les corps se cachent. */
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
@@ -65,12 +66,12 @@ export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissanc
   const explorees = etat.explored[scene.id];
   const cat = etat.catalogue ?? catalogueDuProcessus();
   return connaissanceDeLaScene(scene, [vu, explorees, cat], () => {
-    const memoire = new Set(explorees);
+    const memoire = new Set(explorees), champDeBataille = scene.encounters.some((e) => e.adversaire);
     const parLaVue: Connaissance = (cle) => {
       const v = visibilityOf(cle, vu, memoire);
       if (v !== 'unknown') return v;
       const [x, y] = cle.split(',').map(Number);
-      return caseDansGrille(scene.dimensions, x, y) && !dansLaZoneJouable(scene, x, y) ? 'explored' : v;
+      return caseDansGrille(scene.dimensions, x, y) && (champDeBataille || !dansLaZoneJouable(scene, x, y)) ? 'explored' : v;
     };
     return (cle) => {
       const v = parLaVue(cle);
@@ -108,12 +109,17 @@ function apercuDuGroupe(etat: EntreesDeLaConnaissance, c: Combatant, comme: Para
   return (yeux.length ? yeux : etat.battle.combatants.filter((x) => duCampDuGroupe(etat, x))).some((x) => apercoit(x, c, cat, comme));
 }
 
+/** Les formes de l'op `inapercu` sous lesquelles un corps se tient à la carte. */
+const FORMES_VUES = ['invisible', 'tapi', 'leurre'] as const;
+export type FormeInapercue = (typeof FORMES_VUES)[number];
+const estUneFormeVue = (forme: string): forme is FormeInapercue => (FORMES_VUES as readonly string[]).includes(forme);
+
 /** Ce que le groupe sait de ce qui cache `c` (op `inapercu`) : sa forme, `null` s'il n'est pas caché ou que nul du groupe ne
  *  l'a percé. */
-export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): 'invisible' | 'leurre' | null {
+export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): FormeInapercue | null {
   const passifs = [...passifsAvecLesTraits(c, etat.catalogue ?? catalogueDuProcessus()), ...(c.passifsProjetes ?? [])].map(({ op }) => op);
   if (passifs.some((o) => o.op === 'revele') || !(duCampDuGroupe(etat, c) || apercuDuGroupe(etat, c, 'adversaire'))) return null;
-  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && (o.forme === 'invisible' || o.forme === 'leurre') ? [o.forme] : []))[0] ?? null;
+  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && estUneFormeVue(o.forme) ? [o.forme] : []))[0] ?? null;
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
@@ -148,7 +154,7 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
 export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.combat?.hiddenUntilCombat;
 
 /** Le décor `e`, ou l'objet au sol qu'il montre, est-il fondu dans l'ombre par un effet d'un acteur en jeu (`objetsInapercus`) : nul ne le voit, ne le
- *  touche ni ne le ramasse. VDM 08 l.530-534 */
+ *  touche ni ne le ramasse. VDM 51 l.292-296 */
 export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
   e.kind === 'prop' && (s.battle?.combatants ?? s.party ?? []).some((c) => objetsInapercus(c).has(e.id));
 

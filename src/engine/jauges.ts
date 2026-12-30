@@ -22,19 +22,19 @@ export interface EtatDeJauge {
   score: number;
   /** L'effet obtenu de chaque facteur déjà compté, par id, d'une jauge `once`. */
   appliques?: Record<string, number>;
-  /** Les facteurs (ids) que le prochain recalcul d'une jauge à `cadence` tirera. MDG 14 l.143 */
+  /** Les facteurs (ids) que le prochain recalcul d'une jauge à `cadence` tirera. MDG 74 l.13 */
   notes?: string[];
   /** Minute de `gameTime` du dernier recalcul d'une jauge à `cadence`, ou de sa naissance ; absente d'une jauge née sans
    *  horloge, dont `reglerLesJauges` ouvre la première période. */
   depuis?: number;
-  /** Le score auquel un Sort la tient, jusqu'à cette minute de `gameTime` ; `score` varie dessous. MDG 11 l.168 */
+  /** Le score auquel un Sort la tient, jusqu'à cette minute de `gameTime` ; `score` varie dessous. MDG 53 l.25 */
   tenue?: { score: number; jusqua: number };
 }
 
-/** Le score que se lit de `etat` : celui auquel il est tenu, sinon le sien. MDG 11 l.168 */
+/** Le score que se lit de `etat` : celui auquel il est tenu, sinon le sien. MDG 53 l.25 */
 export const scoreLu = ({ score, tenue }: EtatDeJauge): number => tenue?.score ?? score;
 
-/** Les jauges `portees`, celles dont la tenue est échue à `now` rendues à leur score ; les mêmes sans aucune. MDG 11 l.168 */
+/** Les jauges `portees`, celles dont la tenue est échue à `now` rendues à leur score ; les mêmes sans aucune. MDG 53 l.25 */
 export function relacherLesTenues(portees: JaugesPortees, now: number): JaugesPortees {
   const echue = ({ tenue }: EtatDeJauge) => tenue !== undefined && tenue.jusqua <= now;
   return Object.values(portees).some(echue)
@@ -94,7 +94,7 @@ export function jaugesNeuves(porteur: Jauge['porteur'], now: number, cat: Catalo
   return Object.fromEntries(jaugesDuPorteur(porteur, cat).filter((j) => j.cadence).map((j) => [j.id, etatNeuf(j, now)]));
 }
 
-/** Le palier de `jauge` au `score`, s'il en a. MDG 14 l.187-202 */
+/** Le palier de `jauge` au `score`, s'il en a. MDG 74 l.56-71 */
 export const palierDeLaJauge = (jauge: Jauge, score: number): PalierDeJauge | undefined => (jauge.paliers ? findTableEntry(tableOuverte(jauge.paliers), score) : undefined);
 
 /** Les effets passifs que `palier` donne à un porteur d'âge `age`, ceux de la première tranche sans âge. HEPG 16 l.56-74 */
@@ -111,12 +111,12 @@ export function palierAtteint(jauge: Jauge, avant: number, apres: number): Palie
 const paliersTenus = (porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): PalierDeJauge[] =>
   jaugesDuPorteur(porteur, cat).flatMap((j) => palierDeLaJauge(j, scoreLu(etatDeLaJauge(portees, j))) ?? []);
 
-/** Les effets passifs des paliers que tient un `porteur`. MDG 14 l.187-202 */
+/** Les effets passifs des paliers que tient un `porteur`. MDG 74 l.56-71 */
 export const passifsDesJauges = (porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): OpPassive[] =>
   paliersTenus(porteur, portees, cat).flatMap((p) => passifsDuPalier(p));
 
 /** Les effets passifs que les paliers tenus par un `porteur` donnent aux titulaires de rôles, par id de rôle, au nom du
- *  palier et de sa jauge. MDG 14 l.187-202 */
+ *  palier et de sa jauge. MDG 74 l.56-71 */
 export function passifsDesRoles(porteur: Jauge['porteur'], portees: JaugesPortees | undefined, cat: Catalogue): Map<string, PassiveMod[]> {
   const parRole = new Map<string, PassiveMod[]>();
   for (const jauge of jaugesDuPorteur(porteur, cat)) {
@@ -167,7 +167,7 @@ export function varier(etat: EtatDeJauge, jauge: Jauge, delta: number): { etat: 
   return { etat: { ...etat, score }, delta: score - etat.score };
 }
 
-/** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 14 l.143 ; MDG 15 l.85 */
+/** Les dés que le compte de `facteur` demande sur `etat`, s'il en lance un (`compterLeFacteur`). MDG 74 l.13 ; MDG 79 l.7 */
 export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): DiceSpec | undefined =>
   (jauge.cadence || !facteur.effet.dice.n || dejaCompte(etat, jauge, facteur.id) ? undefined : facteur.effet.dice);
 
@@ -175,13 +175,13 @@ export const deDuFacteur = (etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJ
  *  sans objet. */
 export type CompteDuFacteur = { etat: EtatDeJauge } & ({ delta: number } | { note: true } | { sansObjet: 'dejaCompte' | 'depasse' });
 
-/** `etat` sans ses facteurs notés parmi `ids`. MDG 14 l.156, l.166 */
+/** `etat` sans ses facteurs notés parmi `ids`. MDG 74 l.26, l.36 */
 export function oublierLesFacteurs({ notes = [], ...etat }: EtatDeJauge, ids: readonly string[]): EtatDeJauge {
   const reste = notes.filter((id) => !ids.includes(id));
   return reste.length ? { ...etat, notes: reste } : etat;
 }
 
-/** Note `facteur` au prochain recalcul de `jauge`, à la place de celui de son `groupe`. MDG 14 l.143 */
+/** Note `facteur` au prochain recalcul de `jauge`, à la place de celui de son `groupe`. MDG 74 l.13 */
 export function noterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): EtatDeJauge {
   const { groupe } = facteur;
   const autres = (etat.notes ?? []).filter((id) => id !== facteur.id && (groupe === undefined || jauge.facteurs.find((f) => f.id === id)?.groupe !== groupe));
@@ -193,7 +193,7 @@ export const dejaCompte = (etat: EtatDeJauge, jauge: Jauge, id: string): boolean
   (jauge.cadence ? !!etat.notes?.includes(id) : !!jauge.once && etat.appliques?.[id] !== undefined);
 
 /** Compte le facteur `facteur` de `jauge` sur `etat` : noté au prochain recalcul d'une jauge à `cadence`, sinon son effet
- *  aux dés que rend `lancer`. MDG 14 l.143 ; MDG 15 l.85 */
+ *  aux dés que rend `lancer`. MDG 74 l.13 ; MDG 79 l.7 */
 export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge, lancer: (de: DiceSpec) => number): CompteDuFacteur {
   if (dejaCompte(etat, jauge, facteur.id)) return { etat, sansObjet: 'dejaCompte' };
   if (jauge.cadence) return { etat: noterLeFacteur(etat, jauge, facteur), note: true };
@@ -206,7 +206,7 @@ export function compterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: Facte
   return duGroupe.length && !apres.delta ? { etat: apres.etat, sansObjet: 'depasse' } : apres;
 }
 
-/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `once`, qui peut de nouveau compter. SWC 03 l.418 ; HEPG 46 l.83 */
+/** Retire de `etat` l'effet obtenu du `facteur` compté d'une jauge `once`, qui peut de nouveau compter. SWC 03 l.410 ; HEPG 46 l.83 */
 export function decompterLeFacteur(etat: EtatDeJauge, jauge: Jauge, facteur: FacteurDeJauge): { etat: EtatDeJauge; delta: number } {
   const { [facteur.id]: obtenu = 0, ...reste } = etat.appliques ?? {};
   return varier({ ...etat, appliques: reste }, jauge, -obtenu);
@@ -222,7 +222,7 @@ export interface Recalcul {
 }
 
 /** Ouvre le recalcul de `jauge` à l'échéance `quand` : les facteurs `suscites` (ids), puis ceux qui sont notés, chacun une
- *  fois, un id hors de la jauge ignoré ; leur somme déplace le score une fois, au dernier dé s'il en est dû. MDG 14 l.143 */
+ *  fois, un id hors de la jauge ignoré ; leur somme déplace le score une fois, au dernier dé s'il en est dû. MDG 74 l.13 */
 export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly string[], quand: number): Recalcul {
   const { notes = [], ...reste } = etat;
   const facteurs = [...new Set([...suscites, ...notes])].flatMap((id) => jauge.facteurs.find((f) => f.id === id) ?? []);
@@ -237,7 +237,7 @@ export function recalculer(etat: EtatDeJauge, jauge: Jauge, suscites: readonly s
 }
 
 /** Un dé tombe au recalcul ouvert de `jauge` : le score qu'atteint `somme`, les effets comptés jusqu'à lui, et l'état
- *  d'après, que seul le `dernier` déplace. MDG 14 l.143 */
+ *  d'après, que seul le `dernier` déplace. MDG 74 l.13 */
 export function tomberAuRecalcul(etat: EtatDeJauge, jauge: Jauge, somme: number, dernier: boolean): { etat: EtatDeJauge; score: number } {
   const score = deplacer(jauge, etat.score, somme);
   return { etat: dernier ? { ...etat, score } : etat, score };

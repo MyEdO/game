@@ -34,7 +34,7 @@ export function levelSum(c: Combatant, pred: (d: CombatFeature) => boolean, cat:
   return featuresOf(c, cat).reduce((s, { def, ctx }) => s + (pred(def) ? ctx.level : 0), 0);
 }
 
-/** Ce que les Talents de `c` ajoutent par la formule de `champ`, par niveau, lue de `ref` (`c` par défaut). LDB 10 l.271 ;
+/** Ce que les Talents de `c` ajoutent par la formule de `champ`, par niveau, lue de `ref` (`c` par défaut). LDB 10 l.269 ;
  *  LDB 19 l.80 ; CRB 021 l.494, l.644, l.660 */
 export function talentFormule(
   c: Combatant, champ: 'corruptionThreshold' | 'encumbranceBonus', cat: Catalogue = catalogueDuProcessus(), ref: Parameters<typeof valeurSansTirage>[1] = c,

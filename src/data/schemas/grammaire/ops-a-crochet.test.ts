@@ -217,7 +217,7 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
   });
 });
 
-describe('EDOC 13 l.443 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
+describe('EDOC 104 l.52 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
   const enLigne = (o: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] });
   const TIRENT = TOUS.filter((c) => CONTENEURS[c](enLigne(JOUEE)));
 

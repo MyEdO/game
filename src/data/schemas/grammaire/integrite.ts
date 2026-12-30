@@ -13,21 +13,20 @@ import { ref, refs } from './ref';
 import { acteDeRisqueSchema, cibleEtendueSchema, palierSchema } from './valeurs/plages';
 import { enumNomme } from './valeurs/enums';
 import { sizeCategorySchema } from './valeurs/profil';
-import { structureDuDomaine } from './interne/domaine';
-
-const TICKET = 7490;
 
 /** Ce que le jet fait du lieu, du plus bénin au pire. LSS 38 l.96-102 */
 export const issueDuRisqueSchema = enumNomme({ aucune: 'Aucun effet', degradation: 'Intégrité dégradée', eboulement: 'Éboulement', effondrement: 'Effondrement' });
 export type IssueDuRisque = z.output<typeof issueDuRisqueSchema>;
 
-const palierDIntegriteSchema = structureDuDomaine(nommerChamps(z.strictObject({ id: z.string(), label: z.string().min(1), ...palierSchema.shape }), {
+/** Un palier d’Intégrité. */
+const palierDIntegriteSchema = nommerChamps(z.strictObject({ id: z.string(), label: z.string().min(1), ...palierSchema.shape }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   seuil: { label: 'Score', hint: 'Le score d’instabilité à partir duquel le lieu est à ce palier' },
-}), { raison: 'un palier d’Intégrité, que la seule règle d’un lieu fragile nomme', ticket: TICKET });
+});
 
-const risqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Une ligne de la table des actes qui mettent un lieu en péril. */
+const risqueSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string().min(1),
   actes: z.array(acteDeRisqueSchema).min(1),
@@ -41,24 +40,28 @@ const risqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   qualities: { label: 'Atouts et Défauts de l’arme', hint: 'L’attaque n’en relève que si son arme porte l’un d’eux ; absent : toute arme' },
   sizes: { label: 'Tailles', hint: 'Les Tailles de l’auteur de l’acte ; absent : toutes' },
   issues: { label: 'Issues', hint: 'Une par colonne de la table' },
-}), { raison: 'une ligne de la table des actes qui mettent un lieu en péril', ticket: TICKET });
+});
 
-const eboulementSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: z.number().positive(), flow: flowSchema }), {
+/** La chute de pierres d’un lieu fragile. */
+const eboulementSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), flow: flowSchema }), {
   radiusM: { label: 'Rayon (m)', hint: 'Autour de l’auteur de l’acte, lui compris' },
   flow: { label: 'Effet', hint: 'Joué sur chaque créature du rayon' },
-}), { raison: 'la chute de pierres d’un lieu fragile', ticket: TICKET });
+});
 
-const degagementSchema = structureDuDomaine(nommerChamps(z.strictObject({ voies: z.array(testFixeSchema).min(1), ...cibleEtendueSchema.shape }), {
+/** L’unique Test commun qui dégage les ensevelis. */
+const degagementSchema = nommerChamps(z.strictObject({ voies: z.array(testFixeSchema).min(1), ...cibleEtendueSchema.shape }), {
   voies: { label: 'Tests au choix', hint: 'Chacun fait le sien, sur sa meilleure voie' },
   drCible: { label: 'DR à atteindre', hint: 'La somme des DR de tous' },
-}), { raison: 'l’unique Test commun qui dégage les ensevelis', ticket: TICKET });
+});
 
-const effondrementSchema = structureDuDomaine(nommerChamps(z.strictObject({ flow: flowSchema, degagement: degagementSchema }), {
+/** L’effondrement d’un lieu fragile. */
+const effondrementSchema = nommerChamps(z.strictObject({ flow: flowSchema, degagement: degagementSchema }), {
   flow: { label: 'Effet', hint: 'Joué sur chaque créature du lieu' },
   degagement: { label: 'Dégagement', hint: 'Manqué, les ensevelis suffoquent' },
-}), { raison: 'l’effondrement d’un lieu fragile', ticket: TICKET });
+});
 
-export const integriteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** L’Intégrité d’un lieu. */
+export const integriteSchema = nommerChamps(z.strictObject({
   paliers: listeCle(palierDIntegriteSchema, 'id', { min: { taille: 1, message: 'une Intégrité a au moins un palier' } }),
   colonnes: z.array(z.number().int()).min(1),
   risques: listeCle(risqueSchema, 'id'),
@@ -75,7 +78,7 @@ export const integriteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   risques: { label: 'Actes risqués', hint: 'La première ligne dont l’acte relève se lit seule' },
   eboulement: { label: 'Éboulement' },
   effondrement: { label: 'Effondrement' },
-}), { raison: 'l’Intégrité d’un lieu, que seule la règle qui la décrit compose', ticket: TICKET });
+});
 export type Integrite = z.output<typeof integriteSchema>;
 export type RisqueDIntegrite = Integrite['risques'][number];
 

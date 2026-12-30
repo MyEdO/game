@@ -18,6 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { declarationsDeVille } from './declarationsDeVille.mjs';
 import { complements } from './complements.mjs';
+import { maisonsServies } from './maisons-servies.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from '../../hotes/godot/listage.mjs';
@@ -321,7 +322,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   const [{ output }] = await build({
     ...optionsDeVite(racine),
     base: './',
-    plugins: [proseSource(), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), maisonsServies(racine), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
     // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
     worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {

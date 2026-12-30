@@ -140,7 +140,7 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
  *  jetons (`mouvementEnJetons`), puis son Avantage, son Action, la réserve du véhicule qu'il est ou qui le porte, les coups coincés dans ses pièces, ceux qui leur restent et chacun de ses États en puces ; les armes qu'il tient
  *  (`armesDuCombattant`), chacune à sa main et à son dessin, ses réserves sur un Test (`reservesDuPorteur`), et le
  *  rechargement de l'arme que son tour recharge (`rechargeDuTour`) : le cumul de son porteur sur le seuil que le flux
- *  vise (`seuilDeRecharge`). LDB 62 l.335 ; CRB 086 l.296 */
+ *  vise (`seuilDeRecharge`). LDB 62 l.333 ; CRB 086 l.296 */
 export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: NonNullable<Combat['actif']>, avecRapides: boolean): Entite {
   const cat = catalogueDu(etat);
   const b = garanti(etat.battle, actif.id, 'combat de l’actif');

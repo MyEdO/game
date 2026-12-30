@@ -230,7 +230,7 @@ describe('#340 — nuit forcée (privation de sommeil, maison, défaut ON [arbit
   });
 });
 
-describe('#340 — voguer de nuit (÷2 mer, MDG 15 l.76) câblé sur une règle maison', () => {
+describe('#340 — voguer de nuit (÷2 mer, MDG 78 l.75) câblé sur une règle maison', () => {
   it('la capacité de navigation nocturne est portée par `mer-voguer-de-nuit` (défaut ON)', () => {
     expect(regle('mer-voguer-de-nuit', get().catalogue)).toBe(true); // navire équipé pour la nuit → distance pleine
     reglerLaPartie('mer-voguer-de-nuit', false);

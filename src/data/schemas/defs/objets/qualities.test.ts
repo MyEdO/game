@@ -1,7 +1,7 @@
 /**
  * #6816 — une Qualité d'un livre du cœur 4e dit sa forme au cœur 5e par sa variante (CRB 086-087, CRB 084) ; le schéma
  * refuse au chargement celle qui ne la dit pas. Clément, #1816, 2026-09-18.
- * #738 — `artefacts` et `confere` d'une capacité magique ; l'argument d'une Qualité et sa source. ADE II 04 l.25-36, l.118-133, l.216
+ * #738 — `artefacts` et `confere` d'une capacité magique ; l'argument d'une Qualité et sa source. ADE II 21 l.25-36, l.118-133, l.214
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './qualities';
@@ -36,7 +36,7 @@ describe('qualities.json — forme au cœur 5e d’une Qualité du cœur 4e (#68
   });
 });
 
-describe('qualities.json — genres d’artefact et Qualités conférées (ADE II 04 l.25-36, l.216, #738)', () => {
+describe('qualities.json — genres d’artefact et Qualités conférées (ADE II 21 l.25-36, l.214, #738)', () => {
   const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
@@ -106,7 +106,7 @@ describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () =
   ])('%s', (_, champs, attendu) => expect(refus(champs)).toEqual(attendu));
 });
 
-describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () => {
+describe('l’argument d’une Qualité (ADE II 21 l.118-133, l.167, #738)', () => {
   const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
   const tableau = (...groupes: string[]) => ({
     id: 'creature-aleatoire', type: 'tables', kind: 'tiree', label: 'Tableau', die: { n: 1, sides: groupes.length }, source: { book: SUPPLEMENT.id, page: 1 },
@@ -136,7 +136,7 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
     expect(juge(schema, [q('de-vue-738', { magieSi: { kind: 'not', of: { kind: 'foeInLoS' } } })])).not.toEqual([]);
     expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'objetIdentifie' }, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
   });
-  it('le Test fait avec l’objet lit qui est présent, que nulle autre phase ne lit (ADE II 04 l.168)', () => {
+  it('le Test fait avec l’objet lit qui est présent, que nulle autre phase ne lit (ADE II 21 l.168)', () => {
     const passif = (champs: object) => juge(schema, [q('solitaire-738', { passive: [{ op: 'weaponRollMod', phase: 'toutTest', drMod: 1, ...champs }] })]);
     const presence = { seul: true, hors: ['nain'] };
     expect([passif({ presence }), passif({ presence: { ...presence, seul: false } })]).toEqual([[], []]);

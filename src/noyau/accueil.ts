@@ -28,7 +28,7 @@ import { etablissementDeLaScene, regionsDe, type PlaceService } from './worldMap
 
 /** L'accueil du groupe dans l'établissement de la scène lue : chaque héros vivant qu'on n'y connaît pas
  *  (`PlaceService.habitue`, jugée sur lui seul). `null` quand la scène n'est pas celle du groupe, ou d'un établissement à
- *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.570 */
+ *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.568 */
 export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
   const lieu = etablissementDeLaScene(s.worldMap, s.scene?.id);
   if (!lieu?.echelon) return null;

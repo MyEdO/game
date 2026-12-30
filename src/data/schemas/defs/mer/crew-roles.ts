@@ -1,4 +1,4 @@
-/** MDG 14. */
+/** MDG 71-77. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { ref, refOuSpec } from '../../grammaire/ref';
@@ -11,9 +11,9 @@ const doc = document(
   famille,
   {
     skills: z.array(refOuSpec('skill')),
-    /** MDG 14 l.305-380. */
+    /** MDG 77 l.22-97. */
     profil: ref('creature'),
-    /** Rôle tenu par défaut par tout membre que le Test d'équipage n'emploie pas (MDG 14 l.15). */
+    /** Rôle tenu par défaut par tout membre que le Test d'équipage n'emploie pas (MDG 72 l.11). */
     parDefaut: z.literal(true).optional(),
   },
   {

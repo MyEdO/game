@@ -205,7 +205,7 @@ export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cot
 
 /** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, chaque bourse débitée au journal sous `source`, ou rend
  *  son refus sans rien débiter : la solde d'un équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un
- *  héros passent par `payerLesGagesDuHeros`. MDG 14 l.143 ; MyEdO/game#7875 */
+ *  héros passent par `payerLesGagesDuHeros`. MDG 74 l.13 ; MyEdO/game#7875 */
 export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant, cotisation);
   const debits = refus ? null : payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
@@ -341,8 +341,8 @@ const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagn
  *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
  *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), ses jauges de campagne (`jaugesDeLaCompagnie`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
- *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
- *  LDB 23 l.54-56 */
+ *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 050 l.9, EDOC 052 l.5, EDOC 053 l.37 ;
+ *  LDB 23 l.52-54 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = membresDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
@@ -401,7 +401,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   } } : {}) };
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.156 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 79 l.77 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }

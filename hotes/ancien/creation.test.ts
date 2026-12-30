@@ -295,7 +295,7 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual([['utilisation/9/0', { type: 'utilisation/9/0', args: [] }], ['utilisation/9/1', { type: 'utilisation/9/1', args: [] }]]);
   });
 
-  it('l’échange d’un Talent tiré s’ouvre à son détail, sous son utilisation quand il en a une : rubrique, options et gestes ; la place des tirés n’en porte que l’état (VDM 03 l.598)', () => {
+  it('l’échange d’un Talent tiré s’ouvre à son détail, sous son utilisation quand il en a une : rubrique, options et gestes ; la place des tirés n’en porte que l’état (VDM 20 l.18)', () => {
     const tire = (i: number, nom: string, etat: string | null = null): Puce => ({ ...puce(`tire/${i}`, nom, etat), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15')]) });
     const echange = (i: number, pris: boolean) => ({ ...choix(`echange/${i}`, [bouton(`echange/${i}/0`, 'Le garder', { presse: !pris }), bouton(`echange/${i}/1`, 'Don (+5)', { presse: pris })]), libelle: 'Abandonner ce Talent' });
     const utilisation = { ...choix('utilisation/1', [bouton('utilisation/1/0', 'Peinture')]), libelle: 'Utilisation de Artiste' };

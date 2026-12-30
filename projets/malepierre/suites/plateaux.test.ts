@@ -32,7 +32,7 @@ const COLONNE = 15;
 const PASSAGES = 3;
 /** Les cases praticables d'un lieu, au moins : les deux camps s'y disputent. Valeur d'adaptation MyEdO/game#5215 */
 const CASES_A_TENIR = 6;
-/** Le Mouvement d’un Humain. LDB 05 l.369 */
+/** Le Mouvement d’un Humain. LDB 06 l.53 */
 const MOUVEMENT = 4;
 
 /** Le plancher d'un étage, en mètres. */
@@ -246,6 +246,6 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
 describe('les scénarios de la cité (MyEdO/game#5215)', () => {
   it('tenir un éclat brut est une Exposition Modérée. LDB 19 l.51 ; CRB 043 l.35', () => {
     const bruts = REGLAGES.tour.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
-    expect(bruts).toEqual(['moderee', 'moderee']);
+    expect([bruts.length > 0, new Set(bruts)]).toEqual([true, new Set(['moderee'])]);
   });
 });

@@ -74,7 +74,7 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const cibles = casesDesCiblesDe(etat, projection.combat);
   const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c]));
   const presences = new Map(projection.presences.map((p) => [cleDeLaCase(p.pos.x, p.pos.y, p.pos.z ?? 0), p.nom]));
-  const buts = new Map(butsEnVue(etat).flatMap((b) => (b.icone === null || b.nom === null ? [] : b.cases.map(([x, y, z]) => [cleDeLaCase(x, y, z), b.nom!] as const))));
+  const buts = new Map(butsEnVue(etat).flatMap((b) => (!b.objets.length || b.nom === null ? [] : b.cases.map(([x, y, z]) => [cleDeLaCase(x, y, z), b.nom!] as const))));
   for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
     const presence = presences.get(el.dataset.cle!);

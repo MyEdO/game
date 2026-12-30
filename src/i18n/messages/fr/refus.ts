@@ -397,7 +397,7 @@ export const refus = {
   'refus.noShantySinger': 'aucun chanteur libre à bord',
   'refus.nothingToReload': 'aucune arme à recharger',
   'refus.noTrample': 'aucun Piétinement disponible',
-  // ADE II 8 l.233 (`noyau/siegePush.pushCrewOk`)
+  // ADE II 29 l.124 (`noyau/siegePush.pushCrewOk`)
   'refus.pushUndercrew': 'équipe trop réduite pour pousser l’engin',
   'refus.shantyQuartSung': 'ce quart a déjà eu sa chanson',
   'refus.singleLoadout': 'un seul set d’armes',
@@ -845,7 +845,7 @@ export const refus = {
   'refus.bankTierKo': '{qui} : investir en banque exige le Statut Argent ou Or.',
   'refus.sansMaisonDeBanque': 'Aucune maison de banque n’opère au Nouveau Monde : ni placement, ni retrait de placement.',
   'refus.mecenatHorsLieu': 'Le Mécénat ne se pratique pas ici.',
-  // ACE 12 l.49
+  // ACE 93 l.49
   'refus.mecenatMin': 'Mécénat : mise minimale {min}.',
   'refus.mecenatDepotKo': '{qui} n’a pas de dépôt de Mécénat à retirer.',
   'refus.bankIndiceHorsPlacement': 'Seul un placement en banque porte un Indice d’intérêts.',
@@ -950,6 +950,7 @@ export const refus = {
   'refus.competenceDEspeceDouble': 'Une Compétence d’espèce ne peut pas être à la fois +5 et +3.',
   'refus.utilisationDuTalent': 'Choisissez l’utilisation du Talent « {talent} ».',
   'refus.utilisationDuTalentTire': 'Choisissez l’utilisation du Talent tiré « {talent} ».',
+  'refus.talentCarriereInconnu': 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.',
   'refus.talentCarriereAbsent': '« {talent} » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.',
   'refus.talentCarriereSansSpec': 'Choisissez la spécialisation de votre Talent de carrière « {talent} ».',
   'refus.talentCarriereNonCouvert': '« {talent} » n’est proposé par aucun Talent de votre premier niveau de carrière : choisissez-en un autre.',

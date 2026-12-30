@@ -1,4 +1,4 @@
-/** MDG 16 l.19 ; #497 */
+/** MDG 82 l.19 ; #497 */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -43,7 +43,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
 
 const aspergerDEau = (targetId?: string): void => banc.getState().aspergerDEau(targetId);
 
-describe('aspergerDEau — « Asperger d’eau » (MDG 16 l.19, #497)', () => {
+describe('aspergerDEau — « Asperger d’eau » (MDG 82 l.19, #497)', () => {
   it('gate : sans contenant d’eau, aucun effet (Action non consommée)', () => {
     const aspergeur = hero({ id: 'a', pos: { x: 1, y: 1 } });
     const cible = marine({ id: 'm', pos: { x: 2, y: 1 } });

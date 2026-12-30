@@ -1,6 +1,6 @@
 /**
  * L'attaque re-dérivée (relance, forçage, inversion) reste l'échange visé, dont se lit qui elle frappe ; la lire ne tire
- * aucun dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.106, l.116 ; LDB 23 l.209 ; #4883, #7853
+ * aucun dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.104, l.114 ; LDB 23 l.207 ; #4883, #7853
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -331,7 +331,7 @@ describe('la victime d’un tir', () => {
   });
 });
 
-/** Le tir de `A` contre `B`, dont le siège joue la défense. LDB 14 l.40, l.116 ; CRB 036 l.187, l.203 ; #7853 */
+/** Le tir de `A` contre `B`, dont le siège joue la défense. LDB 14 l.40, l.114 ; CRB 036 l.187, l.203 ; #7853 */
 describe.each([['du siège', false], ['de la machine', true]] as const)('un tir %s contre une défense jouée à sa fenêtre', (_nom, machine) => {
   afterEach(() => { vi.restoreAllMocks(); });
   /** Le tir au dé `de` jusqu'à la fenêtre de défense de `B` ; `clore`, sa clôture et les Blessures perdues de chacun. */
@@ -445,7 +445,7 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     expect(elan(60, 29, undefined, { weapons: [{ ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] }] }, 6), 'cœur 4e, dévié').toEqual([true, 0, 0]);
   });
 
-  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 13 l.84)', () => {
+  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 86 l.79)', () => {
     const bouclier: Weapon = { ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] };
     const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ talentId: 'porte-bouclier', times: 1 }] }, undefined, 6);
     reglerLaPartie('combat-aa-avantage-groupe', true);
@@ -473,7 +473,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     return banc;
   };
 
-  it('dans le tas, manqué : l’issue est dite, aucune fenêtre ne s’ouvre (LDB 14 l.106)', () => {
+  it('dans le tas, manqué : l’issue est dite, aucune fenêtre ne s’ouvre (LDB 14 l.104)', () => {
     const g = jeter(100, { dansLeTas: true }).getState;
     expect(attaqueEnCours(g())!.result!.hit, 'prémisse').toBe(false);
     expect(fenetreDAttaque(g())!.defenseAttendue).toBe(false);
@@ -481,7 +481,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     expect(defenseEnCours(g())).toBeNull();
   });
 
-  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 10 l.169)', () => {
+  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 78 l.35)', () => {
     expect(frappe(jeter(80, { siege: true }))).toMatchObject({ victimes: ['C'], touche: { hit: true } });
   });
 });
@@ -570,7 +570,7 @@ describe('le tir dévié d’un échange défendu d’office', () => {
     expect(auJournal(banc, '"nature":"maladresse"')).toBe(1);
   });
 
-  it('la volée du tir jette son nombre une seule fois (ADE II 04 l.287)', () => {
+  it('la volée du tir jette son nombre une seule fois (ADE II 21 l.285)', () => {
     const { banc } = tirer(19, 25, {}, CAT_5E, { weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }] });
     expect(frappe(banc).victimes, 'prémisse').toEqual(['C']);
     banc.getState().jetValider('cascade');
@@ -601,7 +601,7 @@ describe('le tir dévié d’un échange défendu d’office', () => {
   });
 });
 
-describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () => {
+describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.104)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
   it.each([['par la différence des dizaines', false], ['au DR rapide', true]] as const)('%s ; la Chance ajoute le sien', (_n, rapide) => {
     const banc = attaqueOuverte(ARC, 6, {}, { aTrois: true, dansLeTas: true });
@@ -620,7 +620,7 @@ describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () =>
   });
 });
 
-describe('la défense d’un coup se joue une fois, jamais au coup suivant qui dévie (LDB 14 l.116 ; CRB 036 l.72)', () => {
+describe('la défense d’un coup se joue une fois, jamais au coup suivant qui dévie (LDB 14 l.114 ; CRB 036 l.72)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
   const mk = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>) =>
     combattantDeTest({ id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, characteristics: ENDURANT, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
@@ -692,7 +692,7 @@ describe('le siège du défenseur, repris entre le jet et la validation, ne chan
   });
 });
 
-describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l.19, l.116 ; CRB 036 l.72, l.78)', () => {
+describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l.19, l.114 ; CRB 036 l.72, l.78)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it.each([['sans défense', 66, 6, []], ['contre une défense', 88, 2, [20]]] as const)('manqué par la seule pénalité, %s : l’engagé est touché sans Critique, le tireur fait sa Maladresse', (_n, de, cases, defense) => {
@@ -719,7 +719,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     ['manqué par la seule pénalité : un Test raté', 60, 6, undefined, 'echec:autre'],
     ['réussi, paré par la seule pénalité : un Test réussi, au DR du Test joué', 70, 2, undefined, 'reussite:nul'],
     ['dans le tas, réussi par le seul bonus : un Test réussi, à 0 DR', 88, 6, { aTrois: true, dansLeTas: true }, 'reussite:nul'],
-  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.106, l.116 ; MSRC 16 l.146)', (_n, de, cases, geste, attendue) => {
+  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.104, l.114 ; MSRC 56 l.9)', (_n, de, cases, geste, attendue) => {
     const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ talentId: ISSUES, times: 1 }] } as Partial<Combatant> });
     imposerLesD100(de, 20);
     lancerLAttaque(banc.getState());
@@ -781,7 +781,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual([]);
   });
 
-  it('au 5e, aucun double ne dévie ; le 9 du Test joué fait la Maladresse d’une arme Dangereuse (LDB 62 l.315)', () => {
+  it('au 5e, aucun double ne dévie ; le 9 du Test joué fait la Maladresse d’une arme Dangereuse (LDB 62 l.313)', () => {
     const tirer = (de: number, cases: number, qualities: Weapon['qualities'] = []) => {
       const banc = attaqueOuverte({ ...ARC, qualities }, cases, {}, { catalogue: CAT_5E });
       imposerLesD100(de, 50);

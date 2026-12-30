@@ -48,11 +48,11 @@ const entraver = (escapeStrength: number | '$indice' | { charOf: 'force' }) =>
 const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'combat-frappe-mortelle', type: 'reglesOptionnelles', label: 'Frappe Mortelle', ref: 'LDB 14 l.9',
+    { id: 'combat-frappe-mortelle', type: 'reglesOptionnelles', label: 'Frappe Mortelle', citation: 'LDB 14 l.9',
       group: 'Combat', kind: 'flag', default: false },
-    { id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197',
+    { id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195',
       group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'combat-plafond-avantage', type: 'reglesOptionnelles', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198',
+    { id: 'combat-plafond-avantage', type: 'reglesOptionnelles', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196',
       group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
   ],
   'skills.json': [
@@ -308,7 +308,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(porteur.advantage, 'un Avantage a été dépensé sans que personne n’ait choisi.').toBe(5);
   });
 
-  it('ATOUT Empaleuse : Critique à DISTANCE pose 1 munition logée (marqueur, LDB 62 l.250, #473) ; PAS en mêlée', () => {
+  it('ATOUT Empaleuse : Critique à DISTANCE pose 1 munition logée (marqueur, LDB 62 l.248, #473) ; PAS en mêlée', () => {
     const archer = mk({ id: 'ar' });
     const foe = mk({ id: 'fo' });
     const logee = (c: Combatant) => c.conditions.find((x) => x.id === 'munition-logee');
@@ -323,7 +323,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(logee(melee)).toBeUndefined(); // « Si l'empalement vient d'une arme à DISTANCE » — mêlée = rien
   });
 
-  // EDOC 07 l.334 ; #4202.
+  // EDOC 047 l.25 ; #4202.
   it('Coup Critique sans Blessure critique : seul l’effet `coupCritique` s’exerce', () => {
     const archer = mk({ id: 'ar' });
     const arc: Weapon = { label: 'Arc de Taillade', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [{ id: 'empaleuse' }, { id: 'taillade' }] } as Weapon;
@@ -539,7 +539,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
   });
 });
 
-// ── Trigger `onOwnTestFailed` (MSRC 16 — Crampes abdominales) + symptômes comme SOURCE du dispatcher ──
+// ── Trigger `onOwnTestFailed` (MSRC 53-56 — Crampes abdominales) + symptômes comme SOURCE du dispatcher ──
 
 const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
   id: 'cr', camp: 'groupe',
@@ -552,7 +552,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 const testRate = (get: Banc['getState'], c: Combatant, { sl, ...o }: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'set'> & { sl: number }) =>
   jouerLIssueDuTest(get, c, { issue: issueDeMarge(sl), de: null, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
-describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.146-152)', () => {
+describe('onOwnTestFailed — Crampes abdominales (MSRC 56 l.9-15)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
     const c = withCrampes();
     const src = effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'symptom:crampes-abdominales');
@@ -675,7 +675,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
-describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
+describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 53-56)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
   const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 98, success: verdictFixe(false), sl: drFixe(sl), difficulty: 'intermediaire' as const });
 
@@ -714,7 +714,7 @@ describe('Test déclenché INLINE : la pénalité d’État lit la Compétence t
   });
 });
 
-/** ZI 03 l.75, l.77 ; LDB 16 l.70 ; MDG 16 l.226 */
+/** ZI 15 l.19 ; LDB 16 l.70 ; MDG 88 l.56 */
 describe('Traits conférés par une attaque, Difficulté portée par l’État', () => {
   const cles = (c: Combatant, w?: Weapon) => effectSourcesOf(c, objetDuTest, w, cat).map((s) => s.key);
   it('un Trait conféré est une source de la touche de l’attaque qui le confère, et d’elle seule', () => {

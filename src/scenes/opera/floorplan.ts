@@ -51,7 +51,7 @@ export const OPERA_BASE: Terrain = 'vide';
 
 /** Légende des ARÊTES de l'ASCII (`MapSpec.wallLegend`) : le char `w` vaut mur ET porte une APPARENCE de
  *  rendu, sans structure ni PV — les refends entre loges voisines des deux flancs de l'étage sont en bois
- *  (NADJ 08 folio 39 — plan (image) : aucun matériau n'y figure ; le bois est un choix d'authoring MAISON,
+ *  (NADJ 29 folio 39 — plan (image) : aucun matériau n'y figure ; le bois est un choix d'authoring MAISON,
  *  comme les frontières `clip` de `ZONES_ETAGE`). UNE table pour TOUS les lecteurs de ces deux
  *  grilles, y compris `puitsRim`, dont le flood ne la lit pas : aucun lecteur sans table — cf.
  *  `zonesFromSeeds`, `noyau/monde/asciiMap.ts`. */
@@ -163,7 +163,7 @@ function seedsOf(pieces: Record<string, Piece>): ZoneSeed[] {
 }
 
 /** LÉGENDE du plan officiel, char du calque → pièce. `label` VERBATIM de l'encart « LÉGENDE » du plan
- *  (NADJ 08 folio 39 — légende du plan (image)), le NUMÉRO de l'entrée en commentaire ; `id` kebab STABLE
+ *  (NADJ 29 folio 39 — légende du plan (image)), le NUMÉRO de l'entrée en commentaire ; `id` kebab STABLE
  *  dérivé du libellé (la logique ne lit que lui, cf. doctrine ids stables). `interior` : ce sont des
  *  pièces INTÉRIEURES — leur nom se cuit au centre et se révèle en cutaway. */
 export const ZONES_REZ: Record<string, Piece> = {

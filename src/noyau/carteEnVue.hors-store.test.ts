@@ -92,7 +92,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
     expect(trajet(carte, 'r-grandroute', 'p-village').distance).toEqual({ valeur: route.km, unite: 'km' });
   });
 
-  it('en mer, en milles (MDG 13/15 l.57-78)', () => {
+  it('en mer, en milles (MDG 59-70/78-81 MDG 78 l.56-77)', () => {
     const carte = maritime.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.id === 'route-marienburg')!;
     expect(trajet(carte, 'route-marienburg', 'p-salzenmund').distance).toEqual({ valeur: route.km, unite: 'milles' });
@@ -271,7 +271,7 @@ describe('l’emblème d’un lieu et de la faction d’une compagnie sur le pla
   });
 });
 
-describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 13 l.44-50)', () => {
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 40 l.43-49)', () => {
   it('chaque Taille donne son symbole', () => {
     expect([1, 2, 3, 4].map((taille) => motifDuLieu({}, taille))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
   });

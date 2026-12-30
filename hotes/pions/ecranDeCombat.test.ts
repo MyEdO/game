@@ -25,6 +25,7 @@ import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
+import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { OPTIONAL_RULES } from '../../src/noyau/index';
 import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMaison';
@@ -132,6 +133,19 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(nouveauSvg.outerHTML).not.toBe(svg.outerHTML);
     poserLePas(racine, arc);
     expect(pion().querySelector('svg.figurine')).toBe(nouveauSvg);
+  });
+
+  it('le pion porte l’enseigne du scénario, son compte dès deux, la perd avec lui (MyEdO/game#5215)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0], [{ id }] = pionsDu(pas);
+    const lire = (insigne: CombattantProjete['insigne']) => {
+      poserLePas(racine, { ...pas, plateau: pas.plateau.map((q) => (q.id === id ? { ...q, insigne } : q)) });
+      const el = racine.querySelector(`.pion[data-id="${CSS.escape(id)}"] > .insigne`);
+      return el && [el.className, !!el.querySelector('svg'), el.querySelector('b')?.textContent ?? null];
+    };
+    expect(lire({ icone: 'objet/cristal', nombre: 2, meneur: null })).toEqual(['insigne', true, '2']);
+    expect(lire({ icone: 'objet/couronne', nombre: 1, meneur: 'groupe' })).toEqual(['insigne mene-par-groupe', true, null]);
+    expect(lire(null)).toBeNull();
   });
 
   it('un pion sorti de la rencontre est dessiné sorti et debout, un pion tombé est dessiné gisant (MyEdO/game#5203)', () => {
@@ -264,13 +278,32 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(k()).toBeCloseTo(1);
   });
 
+  it('une flèche au bord du champ montre chaque but au sol qu’il ne montre pas, à la teinte de qui le tient, et y mène la vue (MyEdO/game#5215)', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    const vers = vi.spyOn(Element.prototype, 'scrollTo').mockImplementation(() => {});
+    const but = (cases: [number, number, number][], nom: string, camp: 'groupe' | null = null) => ({ cases, camp, banniere: null, nom, objets: [] });
+    const terrain = { ...base.terrain, buts: [but([[...b.pos!]], 'Ici'), but([[b.pos![0] < base.terrain.w / 2 ? base.terrain.w - 1 : 0, b.pos![1], 0]], 'Le coffre', 'groupe')] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
+    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-but')];
+    const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
+    expect(fleches().filter((f) => f.dataset.bulle === 'Le coffre').map((f) => f.dataset.camp)).toEqual(['groupe']);
+    fleches().find((f) => f.dataset.bulle === 'Le coffre')!.click();
+    const [arrivee] = vers.mock.lastCall as unknown as [{ left: number; top: number }];
+    [champ.scrollLeft, champ.scrollTop] = [arrivee.left, arrivee.top];
+    champ.dispatchEvent(new Event('scroll'));
+    expect(fleches().map((f) => f.dataset.bulle)).toEqual(['Ici']);
+  });
+
   it('à chaque cran, le calque des effets et celui des marques se repeignent à la finesse de l’échelle neuve (#6549)', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     onTestFinished(() => void vi.stubGlobal('matchMedia', () => ({ matches: true })));
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toileEnregistree().ctx as never);
     const visuel = Object.keys(MARQUES)[0] as NomDeMarque;
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel, famille: null, son: null, couche: false };
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-6549' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'attaque' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...pasAvec([geste]), marques: { ...base.marques, [b.id]: [marque] } }, pasAvec([])] }, suite: '', fin: () => {}, gloser: () => {} });
@@ -419,7 +452,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     const toile = toileEnregistree();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(toile.ctx as never);
     const fureur = vi.spyOn(VISUELS, 'fureur');
-    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-de-la-fixture-5876' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
+    const geste: Effet = { quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'charge' }, couleur: '#c0392b', rendu: { visuel: 'fureur', son: null } };
     ouvrir([geste]);
     vi.advanceTimersByTime(400);
     const plateau = poserLePas(document.createElement('div'), base);
@@ -519,13 +552,14 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), combatOuvert()]).toEqual([0, false]);
   });
 
-  it('un combat dont l’écran a quitté le document ne tient plus la main : la page qui le remplace la reprend', () => {
+  it('un combat dont l’écran a quitté le document ne tient plus ni la main ni le clavier : la page qui le remplace les reprend', () => {
     vi.useFakeTimers();
     const ecran = document.body.appendChild(document.createElement('div'));
     ouvrirLeCombat(ecran, projet);
-    const tenu = combatOuvert();
+    const tenu = combatOuvert(), echap = () => { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return !ecran.querySelector<HTMLElement>('.pause')!.hidden; };
+    expect([echap(), echap()], 'Échap ouvre la pause, puis la referme').toEqual([true, false]);
     ecran.remove();
-    expect([tenu, combatOuvert()]).toEqual([true, false]);
+    expect([tenu, combatOuvert(), echap()]).toEqual([true, false, false]);
   });
 });
 
@@ -578,7 +612,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   it.each<[string, () => Effet, string[]]>([
     ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
-    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'action-5792' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
+    ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart') }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
   ])('%s joue le son de chacune de ses phases', (_nom, effet, attendus) => {
     ouvrir([pasAvec([effet()]), pasAvec([]), pasAvec([])]);
@@ -601,7 +635,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it('le son d’une marque joue en boucle tant qu’elle dure, et s’arrête quand son porteur la perd', () => {
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     ouvrir([pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([], { ...sansMarque, [b.id]: [marque] }), pasAvec([]), pasAvec([])]);
     expect([audio.lus.map((l) => l.loop), lus()]).toEqual([[true], [['crepitement.ogg', true]]]);
     vi.advanceTimersToNextTimer();
@@ -611,7 +645,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it('« Passer » coupe ce qui joue et ne joue plus rien ; la fermeture coupe la boucle d’une marque de l’issue', () => {
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([{ quoi: 'son', son: son('pas'), fois: 3, ecartS: 0.2 }], enFeu), pasAvec([], enFeu), pasAvec([], enFeu)]);
     vi.advanceTimersByTime(1);
@@ -628,7 +662,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
   it('le volume d’un canal réglé dans les options du son (#6000) règle sa préférence, le gain des sons joués ensuite et de la boucle qui joue, et survit au rechargement depuis le stockage', () => {
     const stockage = stockageEnMemoire();
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([{ quoi: 'son', son: son('pas'), fois: 1, ecartS: 0 }], enFeu), pasAvec([], enFeu)], stockage);
     const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] output')!.textContent;
@@ -660,7 +694,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
 
   it('la coupure de l’écran de combat (#6000) rend le gain nul, tait la boucle qui joue et persiste ; rétablie, la boucle reprend son gain', () => {
     const stockage = stockageEnMemoire();
-    const marque = { id: { kind: 'etat' as const, id: 'en-feu' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
+    const marque = { id: { kind: 'etat' as const, id: 'en-flammes' }, valeur: 1, perte: null, couleur: '#ff6a2a', visuel: null, famille: null, son: son('crepitement'), couche: false };
     const enFeu = { ...sansMarque, [b.id]: [marque] };
     ouvrir([pasAvec([], enFeu), pasAvec([], enFeu)], stockage);
     expect(audio.lus.map((l) => [l.volume, l.joue])).toEqual([[0.5, true]]);

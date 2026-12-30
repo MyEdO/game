@@ -2,7 +2,7 @@
  * Les ops qui se jugent sur leur seule cible (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre,
  * Compétence de la divinité) sont `opSansObjet` : l'IA ne les valorise pas sur une cible où elles n'ont rien à viser,
  * et un consommable dont l'effet n'aurait rien à changer au buveur est refusé, l'objet gardé (#6720, #4832).
- * LDB 72 l.24 ; LDB 42 l.145 ; LDB 47 l.238
+ * LDB 72 l.24 ; LDB 42 l.145 ; LDB 47 l.236
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';

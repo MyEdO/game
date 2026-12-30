@@ -201,7 +201,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: parserSousCatalogue(schema.shape.groupe, hors, catalogueDuProcessus()).error?.issues[0].message } });
   });
 
-  it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1014-1020)', () => {
+  it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1010-1016)', () => {
     const choix = (type: TypeEntite, id: string) => choixDeLaSpec({ type, id }).map((e) => ({ valeur: e.id, libelle: e.label }));
     expect(choix('talent', 'resistance').length, 'la Menace a un catalogue').toBeGreaterThan(0);
     expect(choixDuNoeud(menaceSchema.optional()), 'la Menace, `specFermeeDe`').toEqual(choix('talent', 'resistance'));
@@ -575,19 +575,19 @@ describe('une union sans discriminant se lit à la forme de ses branches : la r�
   it('la référence d’une possession offre « Créature ou véhicule », elle-même union discriminée, et « profil personnalisé » ; la courante est celle dont la valeur a la forme', () => {
     const effet = newEffect('givePossession') as Extract<ReturnType<typeof newEffect>, { type: 'givePossession' }>;
     const statbloc = { custom: statblockDeLaCreature(findCreatureById(creatureSemee())!, 'possession', sourceDeLaGraine) };
-    const parStatbloc = { ...effet, ref: statbloc };
+    const parStatbloc = { ...effet, possession: statbloc };
     const d = (e: unknown) => ({ ...declencheur(), flow: { kind: 'effet', effet: e } } as Declencheur);
-    const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'ref').noeud;
+    const noeud = (e: unknown) => champ(formulaireDe('declencheur', d(e), CADRE_VIDE), d(e), 'flow', 'effet', 'possession').noeud;
     const u = unionDuNoeud(noeud(effet))!;
     expect(u.variantes.map((v) => [v.cle, v.libelle])).toEqual([['0', 'Créature ou véhicule'], ['1', 'profil personnalisé']]);
     expect(unionDuNoeud(u.variantes[0].noeud)?.discriminant, 'la référence se choisit encore par son type').toBe('type');
-    expect([effet.ref, statbloc].map((r) => varianteCourante(u, r)?.cle)).toEqual(['0', '1']);
+    expect([effet.possession, statbloc].map((r) => varianteCourante(u, r)?.cle)).toEqual(['0', '1']);
     expect(parserSousCatalogue(givePossessionSchema, parStatbloc, catalogueDuProcessus()).success, 'le statbloc réel parse').toBe(true);
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
-      const choisie = variantesAChoisir(noeud(actuelle), actuelle.ref)!.find((v) => v.cle === vers)!;
-      const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['ref'], choisie.valeur, () => undefined, CAT);
+      const choisie = variantesAChoisir(noeud(actuelle), actuelle.possession)!.find((v) => v.cle === vers)!;
+      const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['possession'], choisie.valeur, () => undefined, CAT);
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
-      expect([varianteCourante(u, ecrite.valeur.ref)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
+      expect([varianteCourante(u, ecrite.valeur.possession)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });
 
@@ -755,6 +755,7 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
       ['surviveRounds', 'Survivre N Rounds', { type: 'surviveRounds', rounds: 1 }],
       ['reachZone', 'Atteindre une zone', { type: 'reachZone', arrivees: [] }],
       ['tenirLesZones', 'Tenir des zones', { type: 'tenirLesZones', zones: [], auRound: 1, egalite: 'groupe' }],
+      ['tenirLesObjets', 'Tenir les objets du scénario', { type: 'tenirLesObjets', auRound: 1, egalite: 'groupe' }],
       ['woundsThreshold', 'Sortie à seuil de dommage', { type: 'woundsThreshold', atOrBelowPercent: 0 }],
       ['firstBlood', 'Duel judiciaire — premier sang', { type: 'firstBlood' }],
     ]);

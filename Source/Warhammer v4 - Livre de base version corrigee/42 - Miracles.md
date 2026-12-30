@@ -142,9 +142,7 @@ Vos Prières exaltantes inspirent la discipline et la coordination à l'intérie
 
 **Durée :** (Bonus de Sociabilité) Rounds
 
-Si vous portez une lance, elle gagne l'Atout *Percutante*, et est
-
-considérée comme Magique.
+Si vous portez une lance, elle gagne l'Atout *Percutante*, et est considérée comme Magique.
 
 ### **Œil de l'aigle**
 

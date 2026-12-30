@@ -1,4 +1,7 @@
-/** Le registre des lieux, des colonies et des entreprises en scène : la liste où chercher, et la fiche d'un lieu ou d'un établissement. MyEdO/game#5236, #5993, #6503, #7875 */
+/**
+ * LE REGISTRE EN SCÈNE (MyEdO/game#5236, MyEdO/game#7875) : les lieux, les colonies et les entreprises, la liste où chercher, puis la
+ * fiche d'un lieu ou d'un établissement.
+ */
 import type { DomaineEnVue } from '../../src/hote/domaines';
 import { esc } from './kit';
 import { appelDeScene, faitsDeScene, ligneDeScene, outilsDeScene, rechercheDeScene, type GesteDeScene } from './piecesDeScene';

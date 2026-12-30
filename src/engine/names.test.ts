@@ -36,7 +36,7 @@ describe('generateName — banques de noms', () => {
     }
   });
 
-  it('Nain : le nom complet ajoute un nom de clan au nom d’usage, que le PNJ de scène dit seul (LDB 05 l.641-645)', () => {
+  it('Nain : le nom complet ajoute un nom de clan au nom d’usage, que le PNJ de scène dit seul (LDB 06 l.325-329)', () => {
     const { reservoirs, nomAuxRangs } = banqueDeNoms('nain', 'M', cat)!;
     const { maleFirstNames: [prenom], femaleFirstNames, lastNameSuffixes, clanNames } = banque('nain');
     const parents = [...banque('nain').maleFirstNames, ...femaleFirstNames].filter((p) => !p.includes(' '));
@@ -62,7 +62,7 @@ describe('generateName — banques de noms', () => {
     expect(endsWithOne(es, banque('elfe-sylvain').lastNames), es).toBe(true);
   });
 
-  it('Gnome : prénom du sexe et clan ou pseudonyme de sa banque (NADJ 15 l.55-72)', () => {
+  it('Gnome : prénom du sexe et clan ou pseudonyme de sa banque (NADJ 51 l.55-72)', () => {
     for (const sex of sexeSchema.options) {
       const gnome = banque('gnome');
       const nom = tirer('gnome', sex, 42)!;

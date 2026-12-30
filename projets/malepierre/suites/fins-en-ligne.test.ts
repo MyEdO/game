@@ -98,7 +98,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     const elle = joueur(autreSoir, 'Anna', 0, anna.solo), lui = joueur(autreSoir, 'Marc', 1, marc.solo);
     await elle.repondre('reprendre');
     await elle.heberger();
-    expect(elle.sieges()[0]).toEqual(['Anna', '', t('ecran.table.fini')]);
+    expect(elle.sieges()[0]).toEqual(['Anna', t('ecran.table.sansBande'), t('ecran.table.fini')]);
     expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 2 }));
     await lui.repondre('salon');
     await lui.rejoindre();

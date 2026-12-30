@@ -61,7 +61,7 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
     expect(encounter.onVictory).toEqual(onV);
   });
 
-  it('maneuverability/threat/terrain (Avantage initial, AA 11 l.53-65) passent sur la rencontre — parité avec surprise', () => {
+  it('maneuverability/threat/terrain (Avantage initial, AA 84 l.51-63) passent sur la rencontre — parité avec surprise', () => {
     const { encounter } = buildEncounter({
       id: 'e',
       maneuverability: 'groupe',

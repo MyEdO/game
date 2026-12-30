@@ -135,7 +135,7 @@ export function quitterLesEtapes(set: SetFn, etapes: readonly { id: string }[], 
 }
 
 /** Le porteur d'une Ambition de la sorte `sorte` pour le héros `heroId` : lui, ou, pour celle d'un groupe, celui de son Flow
- *  (`porteurDuFlow`). LDB 05 l.816 ; MyEdO/game#7020 */
+ *  (`porteurDuFlow`). LDB 06 l.498 ; MyEdO/game#7020 */
 export const porteurDeLaSorte = (s: Jeu, sorte: EntreeDuDataset<'sortesDAmbition'>, heroId: string | undefined): PorteurDObjectif | undefined =>
   (heroId !== undefined && sorte.portee === 'heros' ? { heros: heroId } : porteurDuFlow(s, heroId));
 

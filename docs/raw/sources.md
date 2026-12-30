@@ -80,9 +80,56 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 > Les tomes/suppléments sont des **sources de règles** (leur donnée mécanique = RAW) ; seule leur prose
 > d'intrigue n'est pas une *règle*. Mine-les aussi sérieusement que le LDB.
 
+## Chapitres de cadre et de scénario
+
+La donnée et le code prennent dans ces chapitres un fait, un profil ou une phrase de règle isolée qu'aucune fiche ne
+développe. Chaque ligne nomme le passage et ce qu'il fonde.
+
+### Règles et profils pris au passage
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `EDOC 093 l.9`, `EDOC 094 l.7`, `EDOC 095 l.13`, `MSRC 60 l.29` | chances de mutation d'un cultiste (25 %), d'un acolyte (50 %), d'un Magus (50 % à chaque niveau de Carrière) et d'un sorcier du culte ; les tables sont dans [corruption](4e/corruption.md) |
+| `EDOC 097 l.3`, `MSRC 60 l.19` | Carrière Magus du Culte de Tzeentch, cultistes supérieurs de la Couronne Rouge |
+| `EDOC 104 l.3-187` | sorts du Domaine de Tzeentch et Trait Marque de Tzeentch (l.131-133) ; le lancer du *Dhar* est dans [magie](4e/magie.md) |
+| `EDOC 078 l.31` | Trait à cible nommée : Animosité et Effrayé envers une personne |
+| `EDOC 086 l.3` | nature de Tzeentch |
+| `VDM 84 l.7-11` | un lieu se sature en magie ; les niveaux sont dans [magie](4e/magie.md) |
+| `MDG 15 l.9` | quarts et repos à bord |
+| `MDG 59 l.9-11` | choix entre navigation des Personnages, navigation d'équipage et longs voyages |
+| `MDG 12 l.29-39` | corsaires elfes noirs et arches noires |
+| `MSRC 47 l.5`, `MSRC 49 l.5`, `MSRC 50 l.5` | milieu et taille de l'anguille du Reik, de la naïade et du brochet du Stir |
+| `EDO 51 l.106` | porte secrète verrouillée et barrée de l'autre côté |
+| `EDO 77 l.58`, `MCLB 20 l.107-111`, `MCLB 25 l.124`, `MSR 66 l.67`, `NADJ 47 l.205` | profils qui prouvent une spécialité de Compétence, un Trait ou un Talent |
+
+### Lieux, routes et factions
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `EDOC 011 l.13`, `EDOC 012 l.7`, `EDOC 013 l.5`, `EDOC 014 l.5` | rangs d'une région : Province Électrice, Province, Domaine, fief |
+| `EDOC 032 l.11`, `EDOC 033 l.5`, `EDOC 034 l.5` | route impériale, route principale, route secondaire |
+| `EDOC 035 l.9-19`, `EDOC 036 l.5`, `EDOC 037 l.5`, `EDOC 038 l.5` | compagnies de diligences et leurs lignes |
+| `EDOC 056 l.9`, `EDOC 057 l.5-9` | patrouilleurs routiers et leur ronde |
+| `EDOC 090 l.3-5`, `EDOC 092 l.3` | la Main Pourpre et son symbole |
+| `MSRC 57 l.9`, `MSRC 59 l.5` | la Couronne Rouge |
+| `EDO 75 l.297-409`, `EDO 76 l.38` | Bögenhafen et le duché de Saponatheim |
+| `ACE 13 l.7`, `ACE 14 l.3-11`, `ACE 15 l.3-7`, `ACE 16 l.9-11`, `ACE 38 l.179`, `ACE 42 l.35` | gangs des quais d'Altdorf, armoiries, Grand Temple, cloître des Sœurs de Sigmar |
+| `BIU 04 l.5-27`, `BIU 09 l.11`, `BIU 12 l.16-135`, `BIU 13 l.65-68`, `BIU 14 l.20-63`, `BIU 17 l.16-65`, `BIU 21 l.24-74` | Ubersreik : ses factions, ses quartiers, son duché et ses fiefs ; la Boîte d'initiation ne donne que le cadre |
+| `ADE I 14 l.11` | où vivent les halflings du Reikland |
+| `MCLB 19 l.85` | grain d'achillée le lutin |
+| `MDG 08 l.41` | Grand Phare de L'Anguille |
+| `MSRC 12 l.5-9`, `MSRC 13 l.3` | le Plénipotentiaire à Kemperbad |
+| `MSR 55 l.123`, `MSR 57 l.94`, `MSR 58 l.13`, `MSR 64 l.30`, `MSR 69 l.7` | hors-la-loi et château von Wittgenstein |
+| `NADJ 46 l.31` | la gravin Maria-Ulrike et ses rivaux |
+
+### Chapitres 1 et 2 de L'Ennemi dans l'Ombre
+
+`EDO 06 l.5-7`, `EDO 07 l.7`, `EDO 08 l.3-57`, `EDO 14 l.5-45`, `EDO 16 l.15-68` et `EDO 17 l.5-9` : l'auberge, la route,
+le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » (dossiers du projet du jeu de rôle).
+
 ## EXCLU des règles
 
-**Boîte d'Initiation WFRP 4e** (`Boite d'Initiation WFRP 4e Edition VF/`, `WH4_FR_BI_Livre_Aventure/`,
-`WH4_FR_BI_Livre_Ubersreik/`, `Warhammer v4 - Boite d'Initiation Personnages/` — fiche « À lire en premier » et
-six personnages prétirés, abrév. **BI**) — **Starter Set à ruleset simplifié divergent** du LDB.
+**Boîte d'Initiation WFRP 4e** (`Warhammer v4 - Boite d'Initiation Personnages/`, fiche « À lire en premier » et six personnages
+prétirés, abrév. **BI** ; `Warhammer v4 - Boite d'Initiation Livre d'Aventures/`, **BIA** ; `Warhammer v4 - Boite
+d'Initiation Guide d'Ubersreik/`, **BIU**) — **Starter Set à ruleset simplifié divergent** du LDB.
 **JAMAIS** une source de règles ni de stats.

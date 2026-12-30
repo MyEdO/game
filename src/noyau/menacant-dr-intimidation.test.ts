@@ -1,5 +1,5 @@
 /**
- * Menaçant — LDB 10 l.787. Le +DR par niveau passe par la règle UNIVERSELLE `niveauxAuDR`
+ * Menaçant — LDB 10 l.783. Le +DR par niveau passe par la règle UNIVERSELLE `niveauxAuDR`
  * (`TalentData.test.matches`, `src/engine/magic.ts`), consommée par la porte des
  * jets (`drDuPorteur`, `apportsDeLaFiche.ts`) et l'incantation (`castTestTalentDR`).
  *
@@ -19,7 +19,7 @@ const caledair = findCreatureById('caledair-la-faux-de-feu');
 const withTalents = (talents: ReturnType<typeof talentsFromBook>): Combatant =>
   ({ id: 't', label: 'test', skills: [], talents, traits: [] } as unknown as Combatant);
 
-describe('Menaçant : +Niveaux de DR aux Tests d’Intimidation (LDB 10 l.787)', () => {
+describe('Menaçant : +Niveaux de DR aux Tests d’Intimidation (LDB 10 l.783)', () => {
   it('donnée RÉELLE — Caledair porte Menaçant ×3 et gagne +3 DR d’Intimidation', () => {
     expect(caledair).toBeTruthy();
     const talents = talentsFromBook(caledair!.talents);

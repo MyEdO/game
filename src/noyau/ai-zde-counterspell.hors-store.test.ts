@@ -1,5 +1,5 @@
 /**
- * LOT 6 — point A : PARITÉ Contre-sort sur une ZdE ENNEMIE (LDB 46 l.154-162).
+ * LOT 6 — point A : PARITÉ Contre-sort sur une ZdE ENNEMIE (LDB 46 l.157-165).
  *
  * Une ZdE d'un lanceur IA (`case 'castArea'`) cède la main au Contre-sort comme le missile, au « Valider » de son
  * hôte (`contreSortAttendu`). La RÉSOLUTION passe par l'hôte qui reprend, commun à l'IA et à la zone (`jetValider('incantation')`) :

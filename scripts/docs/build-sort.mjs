@@ -103,8 +103,8 @@ function rendu() {
 
   // ── Les trois unions structurées (portée / cible / durée) + les rubriques de Rituel ───────────────
 
-  /** Membres d'un `z.discriminatedUnion('kind', [ … ])` dont chaque membre est un `z.strictObject`
-   *  INLINE (le socle `readZodUnionMembers` ne lit que les membres NOMMÉS par un identifiant).
+  /** Membres d'un `z.discriminatedUnion('kind', [ … ])`, chacun un `z.strictObject` écrit sur place ou une constante des
+   *  fichiers lus (le socle `readZodUnionMembers` ne lit que les membres NOMMÉS par un identifiant).
    *  Rend la même forme `{ rows: [{ name, fieldGroups }] }` — `renderFields` s'y applique tel quel. */
   function formesZod(nom) {
     const entree = SCHEMAS.get(nom)
@@ -112,23 +112,24 @@ function rendu() {
     if (!appel || !ts.isCallExpression(appel) || !/discriminatedUnion$/.test(appel.expression.getText(entree.sf)) || !ts.isArrayLiteralExpression(appel.arguments[1])) {
       abandon(`\`${nom}\` n'est plus un \`z.discriminatedUnion('kind', [ … ])\` dans ${VALEURS} ni ${DUREES}`)
     }
-    const rows = appel.arguments[1].elements.map((m) => {
-      m = noyauZod(m, entree)
+    const rows = appel.arguments[1].elements.map((element) => {
+      const porteur = (ts.isIdentifier(element) && SCHEMAS.get(element.text)) || entree
+      const m = noyauZod(porteur === entree ? element : porteur.decl.initializer, porteur)
       if (!ts.isCallExpression(m) || !ts.isObjectLiteralExpression(m.arguments[0])) {
-        abandon(`membre de \`${nom}\` illisible (attendu \`z.strictObject({ … })\` inline)`)
+        abandon(`membre de \`${nom}\` illisible (attendu un \`z.strictObject({ … })\`, sur place ou nommé dans ${VALEURS} ou ${DUREES})`)
       }
       let name = null
       const fields = []
       for (const p of m.arguments[0].properties) {
         if (!ts.isPropertyAssignment(p)) continue
-        const cle = p.name.getText(entree.sf).replace(/^['"]|['"]$/g, '')
-        const src = p.initializer.getText(entree.sf)
+        const cle = p.name.getText(porteur.sf).replace(/^['"]|['"]$/g, '')
+        const src = p.initializer.getText(porteur.sf)
         const litt = src.match(/^z\.literal\(\s*'([^']*)'\s*\)$/)
         if (cle === 'kind' && litt) {
           name = litt[1]
           continue
         }
-        fields.push(cle + (estOptionnel(p.initializer, entree) ? '?' : ''))
+        fields.push(cle + (estOptionnel(p.initializer, porteur) ? '?' : ''))
       }
       if (!name) abandon(`membre de \`${nom}\` sans \`kind: z.literal('…')\``)
       return { name, fieldGroups: [fields] }

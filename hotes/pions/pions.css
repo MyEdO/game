@@ -17,8 +17,9 @@
 .corde .cerne { stroke: #15100c; stroke-width: 4.4; }
 .corde .toron { stroke: #8d6f42; stroke-width: 1; stroke-dasharray: 2 3; stroke-linecap: butt; }
 .pion .figurine { width: 100%; height: 100%; overflow: visible; }
-/* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui à demi : il se devine derrière */
-.pions > .devant { position: absolute; pointer-events: none; opacity: .5; filter: blur(1.2px); }
+/* ce qui se dresse devant un pion (`poserCeQuiCache`), repassé sur lui : à demi à ses pieds, à peine sur son buste */
+.pions > .devant { position: absolute; pointer-events: none; mask: linear-gradient(#0001 55%, #0008 84% 93%, #0000), linear-gradient(90deg, #0000, #000 25% 75%, #0000); mask-composite: intersect; }
+.pions > .devant.de-l-actif { opacity: .4; }
 :has(> .combat-ecran) { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #0b0a0e; }
 .combat-ecran {
   font-family: "Spectral", serif;
@@ -48,7 +49,7 @@
 .pion.camp-ennemis .halo { fill: rgba(255,84,50,.42); }
 .pion .corps { filter: drop-shadow(0 0 1.5px rgba(150,205,250,.95)); }
 .pion.camp-ennemis .pv-fig i { background: #d9482f; }
-.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1.5px rgba(255,96,64,.95)); }
+.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1px #ff6040) drop-shadow(0 0 4px rgba(255,84,50,.9)); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
 .pion.camp-ennemis.actif .halo { fill: var(--halo-ennemi); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
@@ -64,6 +65,24 @@
 .pion.gisant .socle { opacity: .5; }
 :is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
+.pion.camp-neutre .halo { fill: rgba(233,220,192,.4); }
+.pion.camp-neutre .corps { filter: drop-shadow(0 0 1.5px rgba(255,244,214,.95)); }
+/* ce que le scénario met en jeu en un combattant (`poserLInsigne`), au bout de sa jauge */
+.pion .insigne { position: absolute; left: 71px; top: calc(130px - var(--haut) - 10px); width: 24px; height: 24px; border-radius: 50%; background: rgba(13,8,6,.82); box-shadow: 0 0 0 1.4px var(--or-eclat); }
+.pion .insigne svg { display: block; width: 20px; height: 20px; margin: 2px; }
+.pion .insigne b { position: absolute; right: -6px; bottom: -4px; min-width: 12px; border-radius: 6px; background: #0d0806; color: #fff6dc; font-size: 11px; line-height: 12px; text-align: center; box-shadow: 0 0 0 .8px var(--or-eclat); }
+.pion .insigne.mene-par-groupe { box-shadow: 0 0 0 2px #6eb4f0; }
+.pion .insigne.mene-par-ennemis { box-shadow: 0 0 0 2px #ff5432; }
+.pion:is(.gisant, .sorti) .insigne { opacity: 0; }
+.pion.camp-neutre .insigne { left: 34px; top: calc(130px - var(--haut) - 54px); width: 32px; height: 32px; }
+.pion.camp-neutre .insigne svg { width: 28px; height: 28px; }
+/* un but au sol hors de la vue : une flèche au bord du champ, à la teinte du camp qui le tient */
+.fleches-des-buts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fleche-du-but { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir, 14, 8, 4), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
+.fleche-du-but[data-camp="groupe"] { --teinte: var(--but-groupe); }
+.fleche-du-but[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
+.fleche-du-but:hover { background: var(--teinte); color: rgb(var(--gs-noir, 14, 8, 4)); }
+.fleche-du-but > i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; transform: rotate(var(--vers)); }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }

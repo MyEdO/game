@@ -629,7 +629,7 @@ export function puceDElan(id: string, unite: UniteDElan, valeur: string, ton: To
 export const puceDeStatut = (id: string, statut: Status, libelle = t('codex.fiche.statut'), ton: Ton = 'neutre'): Puce =>
   ({ ...puce(id, libelle, libelleDuStatut(statut), null, ton), apercu: { nom: libelle, texte: t('ecran.statut.aide') } });
 
-/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
+/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.26-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
 /** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */

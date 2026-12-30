@@ -47,7 +47,7 @@ const lePlusProche = (ia: Marche, cibles: readonly Combatant[], parLesPortes?: t
  *  (lumière/Ligne de Vue) mais que des adversaires EXISTENT, l'ennemi avance d'un cran vers le plus
  *  proche NON perçu — il ne tire/lance PAS dessus (pas de vue), il se RAPPROCHE seulement (mouvement
  *  seul), au lieu de passer son tour planté. Au contact, il le frappe à l'aveugle (LDB 14 l.79 ; CRB 024 l.31).
- *  EXCEPTION (AA 10 l.138) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
+ *  EXCEPTION (AA 78 l.5) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
  *  derrière le parapet) — elle a alors un vrai coup jouable (brécher la porte, ou recharger pour la brécher),
  *  on ne la fait pas errer.
  *  Celui qui prie pèse sa prière contre le reste (`proposerSaPriere`).
@@ -85,7 +85,7 @@ export function fuiteImposee(ia: Moyens): DecisionDeLIA | null {
 }
 /** Le repli d'un blessé libre de tout engagement : le Bestial sous la moitié de ses Blessures (LDB 85 l.59), sauf Territorial,
  *  puis celui de la doctrine (`retreatBelow`, latitude de moteur, aucune règle ne la porte), qu'un Bestial et le bouclier d'un
- *  binôme (ZI 13 l.193) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
+ *  binôme (ZI 44 l.55) n'ont pas. L'État qu'une Action retire passe avant la fuite. LDB 16 l.66, l.84 */
 export function repliDuBlesse(ia: Moyens): DecisionDeLIA | null {
   const { enemy, cat } = ia;
   if (ia.frenzied || engage(ia)) return null;
@@ -98,7 +98,7 @@ export function repliDuBlesse(ia: Moyens): DecisionDeLIA | null {
 /** Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) tant que son
  *  Action n'est pas dépensée (`sansAction` d'un porteur en état d'agir) ; une prise que tient l'un de ses Tentacules se
  *  résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action. La mêlée interdite ferme le Test
- *  (`refusDuPrixDeLEmpoignade`). LDB 14 l.161 ; LDB 85 l.405 */
+ *  (`refusDuPrixDeLEmpoignade`). LDB 14 l.159 ; LDB 85 l.405 */
 export function resoudreLaPrise(ia: Moyens): DecisionDeLIA | null {
   const { input, enemy, cat } = ia;
   const foe = ia.heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');

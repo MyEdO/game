@@ -1,5 +1,5 @@
 /**
- * PROGRESSION & MANŒUVRE d'un navire — couche PURE de MDG 13 « Navigation maritime ». BOOK-AGNOSTIC :
+ * PROGRESSION & MANŒUVRE d'un navire — couche PURE de MDG 59 « Navigation maritime ». BOOK-AGNOSTIC :
  * le « Personnage à la barre » et le Test de Navigation (Voile / Ramer) sont PARTAGÉS avec le Compagnon de
  * Mort sur le Reik ch.5 (fluvial) — on ne modélise donc rien de spécifiquement maritime ici, juste la
  * traduction RAW d'un DR de Test en déplacement. Les modificateurs propres à un
@@ -13,11 +13,11 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** La table de Progression du catalogue (`navalProgression`) telle que `findTableEntry` la lit (`tableOuverte`) :
- *  « 4 ou plus » et « –5 ou moins » (MDG 13 l.71, l.75) sont ouvertes. */
+ *  « 4 ou plus » et « –5 ou moins » (MDG 61 l.35, l.39) sont ouvertes. */
 const progression = memoParIdentite((cat: Catalogue) => tableOuverte(collectionDuCatalogue('navalProgression', cat)));
 
 /** Déplacement effectif d'un navire de Mouvement `baseM` selon le DR du Test de Navigation
- *  (MDG 13 l.68-75). PUR. */
+ *  (MDG 61 l.32-39). PUR. */
 export function progressionMovement(baseM: number, dr: number, cat: Catalogue = catalogueDuProcessus()): number {
   switch (findTableEntry(progression(cat), dr).mode) {
     case 'plus2': return baseM + 2;
@@ -34,14 +34,14 @@ export interface ShipManeuverOutcome {
   dr: number;
   /** Déplacement effectif (cases) via la table de Progression. */
   movement: number;
-  /** Libellé de progression verbatim (MDG 13). */
+  /** Libellé de progression verbatim (MDG 61). */
   label: string;
 }
 
 /**
- * Test de Manœuvre (MDG 13 l.119 ; MDG 12 l.52) : DR du Test de Navigation déjà résolu (`navTestDR`, RNG en
+ * Test de Manœuvre (MDG 62 l.9 ; MDG 54 l.51) : DR du Test de Navigation déjà résolu (`navTestDR`, RNG en
  * amont) + Man du bateau + `extraDR` (Salissures, météo, Détroit…) ; le déplacement suit la table de
- * Progression (MDG 13 l.68-75). PUR.
+ * Progression (MDG 61 l.32-39). PUR.
  */
 export function resolveShipManeuver(
   navTestDR: number, baseM: number, manoeuvre: number, extraDR: number | undefined = 0, cat: Catalogue = catalogueDuProcessus(),

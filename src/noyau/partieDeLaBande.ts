@@ -126,12 +126,13 @@ function horsDeVue(vue: Jeu, c: Combatant): Combatant {
   return { ...nu, wounds: blessuresPosees(nu, 1) };
 }
 
-/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de la
- *  réserve, la sienne. PUR. MyEdO/game#6358 */
-function scenarioEnVue({ label, annonce, objets, exposition, exposes, cache, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
+/** Le scénario `scenario` pour qui tient les compagnies `siennes` : de ce qu'il cache, les lieux qui restent à fouiller ; de sa
+ *  personne, tout sauf où elle va ; de la réserve, la sienne. PUR. MyEdO/game#6358 */
+function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFuite, cache, fond, personne, encercle, reserve }: ScenarioEnBataille, siennes: ReadonlySet<IdDeCompagnie>): ScenarioEnBataille {
   const sienne = reserve?.compagnies.filter((c) => siennes.has(c.compagnie)) ?? [];
   return {
     label, annonce, objets, exposes, ...(exposition ? { exposition } : {}), ...(cache ? { cache: { lots: [], aFouiller: cache.aFouiller } } : {}),
+    ...(lachesEnFuite ? { lachesEnFuite } : {}), ...(fond ? { fond } : {}), ...(personne ? { personne: { ...personne, itineraire: [] } } : {}), ...(encercle ? { encercle } : {}),
     ...(reserve && sienne.length ? { reserve: { ...reserve, compagnies: sienne } } : {}),
   };
 }

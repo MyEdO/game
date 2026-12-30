@@ -103,7 +103,7 @@ describe('modificateurs de Test (LDB 10)', () => {
 describe('initiative / économie d’action (LDB 10)', () => {
   it('Combat instinctif +10×niveau ; Tir rapide pré-empte avec une arme chargée', () => {
     expect(talentInitiativeBonus(mk([{ name: 'Combat instinctif', times: 2 }]))).toBe(20);
-    // L'état de charge vit sur l'ARME : c'est ELLE qui est chargée ou non (LDB 62 l.335).
+    // L'état de charge vit sur l'ARME : c'est ELLE qui est chargée ou non (LDB 62 l.333).
     const tir = (loaded: boolean) => mk([{ name: 'Tir rapide', times: 1 }], { weapons: [w({ type: 'distance', reload: 1, loaded })] });
     expect(canPreemptRanged(tir(true))).toBe(true);
     expect(canPreemptRanged(tir(false))).toBe(false);
@@ -117,7 +117,7 @@ describe('initiative / économie d’action (LDB 10)', () => {
     expect(runMovementBonus(mk([{ name: 'Sprinter', times: 1 }]))).toBe(1);
     expect(fleeMovementBonus(mk([{ name: 'Fuite !', times: 1 }]))).toBe(1);
     expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'defense')).toBe(2);
-    expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'attaque'), 'au 4e, seulement dépassé (LDB 10 l.765)').toBe(0);
+    expect(outnumberCountBonus(mk([{ name: 'Maîtrise du combat', times: 2 }]), 'attaque'), 'au 4e, seulement dépassé (LDB 10 l.761)').toBe(0);
   });
 });
 
@@ -139,7 +139,7 @@ describe('défense / récupération (LDB 10)', () => {
   //  data-driven — couvert par les tests de la brique `noyau/combat/triggeredTest`.)
   it('Cœur vaillant / Résistance à la Magie (talent) / Effrayant', () => {
     expect(hasBraveheart(mk([{ name: 'Cœur vaillant', times: 1 }]))).toBe(true);
-    expect(talentSpellDRMod(mk([{ name: 'Résistance à la Magie', times: 2 }]))).toBe(-4); // −2 par point (LDB 10 l.1026)
+    expect(talentSpellDRMod(mk([{ name: 'Résistance à la Magie', times: 2 }]))).toBe(-4); // −2 par point (LDB 10 l.1022)
     expect(talentFearIndice(mk([{ name: 'Effrayant', times: 2 }]))).toBe(2);
   });
 });
@@ -150,7 +150,7 @@ describe('tests hors combat (LDB 10)', () => {
     expect(talentTestSLBonus(c, { skill: { id: 'intimidation' } })).toBe(2);
     expect(talentTestSLBonus(c, { skill: { id: 'charme' } })).toBe(0);
   });
-  it('talents d’inversion : Sociable (Ragot), Pansement de fortune (Guérison avec des Bandages, plafond +1 DR — LDB 10 l.899)', () => {
+  it('talents d’inversion : Sociable (Ragot), Pansement de fortune (Guérison avec des Bandages, plafond +1 DR — LDB 10 l.895)', () => {
     const c = mk([{ name: 'Sociable', times: 1 }, { name: 'Pansement de fortune', times: 1 }]);
     expect(talentReverseFailed(c, { skill: { id: 'ragot' } })).toEqual({ capDR: undefined });
     expect(talentReverseFailed(c, { skill: { id: 'guerison' }, contexte: 'bandages' })).toEqual({ capDR: 1 });

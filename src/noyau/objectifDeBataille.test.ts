@@ -62,7 +62,7 @@ describe('firstBlood', () => {
   const [h, allie, e] = [mk('h', 'groupe', 4, 5), mk('allie', 'groupe', 5, 5), mk('e', 'ennemis', 6, 5)];
   const duel = (...c: Combatant[]) => issue(bataille(c, 1, { type: 'firstBlood' }));
 
-  it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 06 l.175-177', () => {
+  it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 21 l.125-127', () => {
     expect([duel(h, e), duel(h, saigne(e)), duel(saigne(h), e), duel(saigne(h), allie, e), duel(saigne(h), saigne(e))]).toEqual([null, 'victoire', 'defaite', 'defaite', 'victoire']);
   });
 });
@@ -105,6 +105,39 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
     const b = (x: number) => ({ ...bataille([porteur('p', 'ennemis', x), mk('q', 'ennemis', 18, 5), mk('h', 'groupe', 4, 5)], 2, vc), scenario: scenario() } as BattleState);
     expect(qui(b(9))).toEqual({ p: 18, q: null, h: null });
     expect([issue(b(9)), issue(b(18))]).toEqual([null, 'defaite']);
+  });
+
+  it('au fond de l’eau, deux de chaque camp, à une case où nul autre n’est à côté', () => {
+    const b = { ...bataille([mk('a', 'ennemis', 4, 8), mk('b', 'ennemis', 4, 9), mk('c', 'ennemis', 4, 10), mk('h', 'groupe', 3, 4)], 2), victoryCondition: undefined, scenario: scenario({ fond: { lieu: 'puits', lots: [[], [], []] } }) } as BattleState;
+    const [a, bb, c] = b.combatants.map((x) => butDeLIA(S, b, scene, x, cat)?.cases);
+    expect([a, bb, c], 'c’est à deux cases de h, qui se tient en (3, 4)').toEqual([[{ x: 5, y: 5 }, { x: 4, y: 6 }, { x: 5, y: 6 }], [{ x: 5, y: 5 }, { x: 4, y: 6 }, { x: 5, y: 6 }], undefined]);
+  });
+
+  const RAMENER: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 1, avecLaPersonne: true }] };
+  const avec = (personne: object, combatants: Combatant[], round = 2) => ({ ...bataille([...combatants, mk('elle', 'neutre' as never, 10, 5)], round, RAMENER), scenario: scenario({ objets: [], personne: { id: 'elle', itineraire: [], prime: [], ...personne } }) } as BattleState);
+  const AUTEL = { camp: 'ennemis', autel: { x: 10, y: 4 }, auRound: 6, tient: true };
+
+  it('qui mène la personne la conduit à son bord, l’attend quand elle est loin ; un seul va à celle qui erre, deux à celle qu’un autre tient', () => {
+    const [h1, h2, e1, e2, e3] = [mk('h1', 'groupe', 9, 5), mk('h2', 'groupe', 7, 5), mk('e1', 'ennemis', 14, 5), mk('e2', 'ennemis', 15, 5), mk('e3', 'ennemis', 19, 5)];
+    expect(qui(avec({}, [h1, h2, e1, e2, e3]))).toEqual({ h1: 9, h2: null, e1: 9, e2: null, e3: null, elle: null });
+    expect(qui(avec({ escorte: 'h1' }, [h1, h2, e1, e2, e3]))).toEqual({ h1: 0, h2: null, e1: 9, e2: 9, e3: null, elle: null });
+    expect(qui(avec({ escorte: 'h1' }, [mk('h1', 'groupe', 5, 5)]))).toEqual({ h1: 9, elle: null });
+    expect(qui(avec({ lien: AUTEL }, [h1, h2, e1, e2, e3]))).toEqual({ h1: 9, h2: 9, e1: 9, e2: 9, e3: null, elle: null });
+    expect(butDeLIA(S, avec({ escorte: 'e1', lien: { ...AUTEL, tient: false } }, [h1, e1]), scene, e1, cat)?.cases[4], 'le gardien la remmène à l’autel').toEqual(AUTEL.autel);
+  });
+
+  it('la ramener gagne, elle à côté de son escorte ; attachée, elle meurt au bout du dernier Round et son gardien gagne', () => {
+    const b = (x: number, personne: object, round?: number) => { const s = avec(personne, [mk('h1', 'groupe', 1, 5), mk('e1', 'ennemis', 14, 5)], round); s.combatants[2].pos = { x, y: 5 }; return s; };
+    expect([issue(b(2, { escorte: 'h1' })), issue(b(4, { escorte: 'h1' })), issue(b(2, {}))]).toEqual(['victoire', null, null]);
+    expect([issue(b(10, { lien: AUTEL }, 6)), issue(b(10, { lien: AUTEL }, 7)), issue(b(10, { lien: { ...AUTEL, tient: false } }, 7))]).toEqual([null, 'defaite', null]);
+  });
+
+  it('au dernier Round, le camp dont les combattants debout portent le plus d’objets ; à égalité, celui qu’il désigne', () => {
+    const vc = (egalite: 'groupe' | 'ennemis'): VictoryCondition => ({ type: 'tenirLesObjets', auRound: 8, egalite });
+    const charge = (id: string, camp: 'groupe' | 'ennemis', uids: string[], o: Partial<Combatant> = {}) => mk(id, camp, 5, 5, { items: uids.map((uid) => ({ uid })), ...o } as never);
+    const b = (h: string[], e: string[], round = 9, o: Partial<Combatant> = {}, egalite: 'groupe' | 'ennemis' = 'ennemis') => ({ ...bataille([charge('h', 'groupe', h), charge('e', 'ennemis', e, o), mk('e2', 'ennemis', 9, 9)], round, vc(egalite)), scenario: scenario({ objets: ['u1', 'u2', 'u3'] }) } as BattleState);
+    expect([issue(b(['u1', 'u2'], ['u3'], 8)), issue(b(['u1', 'u2'], ['u3'])), issue(b(['u1'], ['u2', 'u3'])), issue(b(['u1'], ['u2', 'u3'], 9, { dead: true }))]).toEqual([null, 'victoire', 'defaite', 'victoire']);
+    expect([issue(b(['u1'], ['u2'])), issue(b(['u1'], ['u2'], 9, {}, 'groupe'))]).toEqual(['defaite', 'victoire']);
   });
 
   it('sans but au sol, aucun', () => {

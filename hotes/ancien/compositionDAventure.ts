@@ -25,7 +25,7 @@ type Options<F extends (...args: never[]) => unknown> = Parameters<F>[0];
 type Places<T, K extends keyof T> = { [P in keyof T]: P extends K ? Piece : T[P] };
 
 /** Les séquelles d'un porteur par nature (`label`) : leur nombre, leur issue (« repos N j », les jours de convalescence
- *  les plus longs ; « chirurgie », sinon « permanente », LDB 18 l.208, l.239) et le texte du livre de la première. */
+ *  les plus longs ; « chirurgie », sinon « permanente », LDB 18 l.206, l.237) et le texte du livre de la première. */
 interface SequelleEnVue { label: string; n: number; issue: string; desc?: string }
 export function sequellesDe(c: Parameters<typeof apparenceDuCombattant>[0]): SequelleEnVue[] {
   const groupes = new Map<string, { n: number; jours?: number; chirurgie: boolean; desc?: string }>();

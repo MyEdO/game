@@ -41,9 +41,7 @@ Pour convaincre Jarmund, il faut réussir un Test de **Charme Très Difficile (-
 
 **Traits :** Arme (Dague) +5
 
-**Possessions :** documents du culte, dague, robes froissées
-
-du culte, vêtements de juriste
+**Possessions :** documents du culte, dague, robes froissées du culte, vêtements de juriste
 
 **Corruption :** Terrible inquiétude (reflétée dans le profil)
 
@@ -51,9 +49,9 @@ du culte, vêtements de juriste
 
 **Mineurs :** Alerte, Choc, Fléchette, Pas léger, Putréfaction, Sommeil
 
-**Arcane :** Bouclier anti-flèches, Bouclier magique, Effrayant **Domaine de Démonologie :** Manifestation de démon
+**Arcane :** Bouclier anti-flèches, Bouclier magique, Effrayant **Domaine de Démonologie :** Manifestation de démon mineur, Octogramme
 
-mineur, Octogramme **Domaine de Tzeentch :** Trahison de Tzeentch
+**Domaine de Tzeentch :** Trahison de Tzeentch
 
 ### <span id="page-51-0" data-folio="48"></span>**Entretien avec Jarmund**
 

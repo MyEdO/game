@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { nomEtId, tableauMarkdown } from '../../scripts/docs/lib/tableauMarkdown.mjs';
 import { composerLeJeu } from '../../src/hote/catalogue';
-import { entreeDe, paquetDuJeu, rangeeDeSite } from '../../src/noyau';
+import { entreeDe, libelleDe, paquetDuJeu, rangeeDeSite } from '../../src/noyau';
 import { COLONNES, METIERS, POSTES, RELAIS } from './colons';
 import { COTE } from './cote';
 import { rencontreDuSite } from './maitre';
@@ -16,7 +16,7 @@ export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', impor
 /** Le contenu de `CATALOGUE.md`. */
 export function catalogue(): string {
   const cat = composerLeJeu(JEU.composition);
-  const objet = (id: string): string => nomEtId(entreeDe('trappings', id, cat)?.label ?? id, id);
+  const objet = (id: string): string => nomEtId(libelleDe('trappings', id, cat), id);
   const carrieres = tableauMarkdown(
     ['Poste', 'Carrière', 'Humain', 'Nordique', 'Nain', 'Halfling', 'Haut Elfe', 'Elfe Sylvain', 'Complément de départ'],
     POSTES.flatMap((poste) => RELAIS[poste].map(({ id, poids, complement }) => {

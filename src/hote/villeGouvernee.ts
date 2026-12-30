@@ -122,7 +122,7 @@ function lesVoix(etat: Partie, v: Ville, geste: Geste): ServiceDuDomaine {
   } };
 }
 
-/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 04 l.327 */
+/** Les sièges du conseil, et le héros qui se présente à l'un d'eux. MSR 22 l.21 */
 function lesCharges(etat: Partie, c: NonNullable<Ville['charges']>, geste: Geste): ServiceDuDomaine {
   const { vu, briguer, statutExige } = c;
   const pourvu = (x: typeof vu) => t(`ecran.gouverner.pourvu.${x.pourvu ?? 'fonction'}`);
@@ -144,7 +144,7 @@ function lesCharges(etat: Partie, c: NonNullable<Ville['charges']>, geste: Geste
 
 /** Ceux qui tiennent les rues d'une ville. */
 const OUVRIERS = ['artisan', 'villageois'] as const;
-/** Ce que la ville a, ses règles, et ce que le groupe propose d'y changer. EDOC 05 l.238-240 */
+/** Ce que la ville a, ses règles, et ce que le groupe propose d'y changer. EDOC 027 l.5-7 */
 function laVille({ ville: x }: Ville, geste: Geste): ServiceDuDomaine {
   const regle = x.vue?.regle;
   const changements = x.vue?.issues.filter((i) => !i.sinon) ?? [], proposee = changements.find((i) => i === x.vue?.choisie) ?? changements[0];

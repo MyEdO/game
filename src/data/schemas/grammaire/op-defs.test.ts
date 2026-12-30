@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
 import { gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique/opsRecursives';
-import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
+import { OPS_A_CHEMIN_RESTREINT, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
@@ -20,6 +20,7 @@ import {
   estNomDOpDifferee,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
   estNomDeMeteo,
 } from '../../../engine/famillesDOps';
 import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
@@ -249,7 +250,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     ]);
   });
 
-  // VDM 12 l.918.
+  // VDM 78 l.133.
   it('`rollTable` à `table` ne porte pas de `die`, au type comme au schéma', () => {
     // @ts-expect-error -- `die?: never` sur la variante `table`.
     const op: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, table: { id: 'vdm-maladie-coups-de-poing-maudits' } };
@@ -364,7 +365,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   it.each([
     { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
     { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (estNomDOpDuWalkerDeCombat(op) && !OPS_A_CHEMIN_RESTREINT.opsDeConduite.estNom(op)) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);
@@ -384,7 +385,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 });
 
-describe('Une instance d’une def à Indice porte sa valeur, ou le défaut de la def (MDG 16 l.9-13 ; MyEdO/game#6968)', () => {
+describe('Une instance d’une def à Indice porte sa valeur, ou le défaut de la def (MDG 82 l.9-13 ; MyEdO/game#6968)', () => {
   const QUALITE = 'qualite-a-indice-de-fixture';
   const TRAIT = 'trait-a-indice-de-fixture';
   const TRAIT_A_DEFAUT = 'trait-a-indice-par-defaut-de-fixture';

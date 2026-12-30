@@ -219,7 +219,7 @@ describe('Momentum au cœur 5e, au combat', () => {
   });
 });
 
-describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () => {
+describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 65 l.9)', () => {
   /** Le Momentum du héros, à 1 avant la manche, après une manche perdue jouée avec l'option `option` : chaque option
    *  tranchée, chaque jet de la bande lancé, le camp adverse à 05 et le sien à 95. */
   function apresUneManchePerdue(option: number): number {

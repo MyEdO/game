@@ -81,12 +81,12 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(premiere).toEqual(seule);
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', {}), tirerLaFourchette, [{ id: 'trait-fixture' }])).toEqual([seconde]);
   });
-  it('un Indice formulé se lit sur le profil du porteur (Middenheim 04 l.40)', () => {
+  it('un Indice formulé se lit sur le profil du porteur (Middenheim 39 l.18)', () => {
     const pose = { id: 'trait-fixture', value: { sum: [{ bonusOf: 'force' as const }, 4] } };
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 35 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 7 }]);
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 52 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 9 }]);
   });
-  it('les Traits conférés se résolvent pour le porteur du Trait qui les confère (ZI 03 l.75, l.77)', () => {
+  it('les Traits conférés se résolvent pour le porteur du Trait qui les confère (ZI 15 l.19)', () => {
     const pose = { id: 'trait-fixture', value: 3, confere: [{ id: 'autre-fixture', value: { bonusOf: 'force' as const }, ...provenance }] };
     expect(traitsDuPorteur([pose], porteurDuProfil('porteur-fixture', { force: 40 }), tirerLaFourchette)).toEqual([{ id: 'trait-fixture', value: 3, confere: [{ id: 'autre-fixture', value: 4 }] }]);
   });
@@ -112,7 +112,7 @@ describe('traitsDuPorteur / resoudreTrait — d’un Trait posé à l’instance
     expect(statblockToCombatant(sb, 'fixture', sourceDeLaGraine, { x: 0, y: 0 }).traits).toEqual(c.traits);
     expect(LOCALISATIONS_DE_COUP.map((loc) => armourPhysiqueAt(c, loc))).toEqual(Array(6).fill(tiree));
   });
-  it('Sirène (ZI 13 l.31) : l’Armure 1-3 facultative choisie se tire au spawn, PA comprises', () => {
+  it('Sirène (ZI 41 l.31) : l’Armure 1-3 facultative choisie se tire au spawn, PA comprises', () => {
     const sirene = findCreatureById('sirene')!;
     const armure = sirene.optionals!.find((o) => !isOptionalNote(o) && o.id === 'armure')!;
     const c = creatureToCombatant(sirene, 'sirene-fixture', sourceDeLaGraine, { x: 0, y: 0 }, { optionals: [armure] });

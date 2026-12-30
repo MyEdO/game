@@ -79,7 +79,7 @@ it('ouvre la cale, déplace une partie du lot et relit les traits, les améliora
     ] }),
   ]) }));
   actions.deplacerLaCargaison('laine', charrette, 20);
-  // MDG 12 l.21-37 : la cale (20), la charrette qui suit son propriétaire à bord (10 + 20) et les 4 héros Moyens en surnombre (24).
+  // MDG 54 l.21-37 : la cale (20), la charrette qui suit son propriétaire à bord (10 + 20) et les 4 héros Moyens en surnombre (24).
   expect(panneau(navire, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 74 }));
   expect(panneau('bien/' + charrette, 'identite')).toContainEqual(expect.objectContaining({ id: 'charge', courant: 20, max: 25 }));
   expect(dossier('bien/' + charrette, timoniere.id)).toBeUndefined();
@@ -216,8 +216,8 @@ it('le dossier dit ce que le kit dessine : compteurs nommés, mesures, titre et 
     const bienNeuf = `bien/${actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId })}`;
     return [part(bienNeuf, 'identite').compteurs!, part(bienNeuf, 'profil').elements].map((els) => els[els.length - 1]).map((e) => e.type === 'puce' && [e.libelle, e.valeur, e.detail]);
   };
-  expect(attelage('charrette'), 'EDOC 07 l.233').toEqual([['Bête de trait', '1', null], ['Att', '1', 'Attelage : 1 bête']]);
-  expect(attelage('chaise'), 'EDOC 07 l.234').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
+  expect(attelage('charrette'), 'EDOC 044 l.52').toEqual([['Bête de trait', '1', null], ['Att', '1', 'Attelage : 1 bête']]);
+  expect(attelage('chaise'), 'EDOC 044 l.54').toEqual([['Porteurs', '2', null], ['Por', '2', 'Porteurs : 2']]);
 });
 
 it('le dossier écrit pour le kit ce qu’il montre (MyEdO/game#7200)', () => {
@@ -267,7 +267,7 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
 it.each([
   { cas: 'quatre héros Moyens, leur cheval Grand et 11 inscrits', petits: 0, cheval: true, attendu: '18 sur 15' },
   { cas: 'un héros Petit, trois Moyens et 11 inscrits, l’espace entamé compté entier', petits: 1, cheval: false, attendu: '15 sur 15' },
-])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 12 l.21-37)', ({ petits, cheval, attendu }) => {
+])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 54 l.21-37)', ({ petits, cheval, attendu }) => {
   const { getState, setState, actions } = ouvrirLeBanc();
   lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
   const [capitaine] = getState().party;

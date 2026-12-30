@@ -22,6 +22,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { livrerLeButin } from './effets/butin';
+import { unitIdsOfKind } from '../engine/articles';
+import { garanti } from '../lib/garanti';
 import { payerLePrix, type PrixResolu } from './bourseFlow';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
@@ -44,6 +46,9 @@ const CAT = catalogueAvec({
   ],
   'spells.json': [{ ...sortDeTest(SORT_SANS_DOMAINE), id: SORT, label: 'Sort de la fixture', cn: 6 }],
 } as never);
+
+/** La première bête que le commerce vend. */
+const BETE_VENDUE = garanti(unitIdsOfKind('bete', CAT)[0], 'bete', 'bête à vendre');
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -175,7 +180,7 @@ describe('l’unité du compteur (P1)', () => {
 describe('l’achat d’unités (P1)', () => {
   it('deux bêtes achetées par un héros disent deux faits +1, chacun à l’uid de sa Possession au registre', () => {
     set({ party: [heros('a', 'Anna', [], 10000)] });
-    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }] }) });
+    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: BETE_VENDUE } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: BETE_VENDUE } }] }) });
     const entrees = ajoutees(() => get().fenetreValider('marchand'));
     const uids = get().possessions.filter((p) => p.ownerId === 'a').map((p) => p.uid);
     expect(uids).toHaveLength(2);
@@ -203,12 +208,12 @@ describe('les entrées dites par un fait (P2)', () => {
   it('l’Effet `givePossession` dit +1 de la Possession, à son uid au registre', () => {
     set({ party: [heros('a', 'Anna')] });
     const bete = { type: 'statblock', label: 'Bête de la fixture', char: { force: 30, endurance: 30 }, traits: [] };
-    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'givePossession', nature: 'bete', ref: { custom: bete }, heroId: 'a' } as Effect]));
+    const entrees = ajoutees(() => applyEffects(get, set, [{ type: 'givePossession', nature: 'bete', possession: { custom: bete }, heroId: 'a' } as Effect]));
     const [mule] = get().possessions;
     expect(possessions(entrees)).toEqual([{ cible: 'a', valeur: 1, objet: { possession: { id: mule.uid, nom: 'Bête de la fixture' } } }]);
   });
 
-  it('la commande livrée à l’ouverture de l’intermède dit +1 de l’objet commandé, sous « Passer commande » (LDB 23 l.182)', () => {
+  it('la commande livrée à l’ouverture de l’intermède dit +1 de l’objet commandé, sous « Passer commande » (LDB 23 l.180)', () => {
     enScene([heros('a', 'Anna')]);
     set({ pendingOrders: [{ heroId: 'a', articleId: OBJET }] } as never);
     const entrees = ajoutees(() => get().ouvrirLInterlude(1));
@@ -216,7 +221,7 @@ describe('les entrées dites par un fait (P2)', () => {
     expect(entrees.find((e) => e.sorte === 'fait')).toMatchObject({ source: { entite: { kind: 'activite', id: 'passer-commande' } } });
   });
 
-  it('l’achat d’un composant dit EXACTEMENT l’argent payé et le composant reçu, sous le Sort (LDB 46 l.113)', () => {
+  it('l’achat d’un composant dit EXACTEMENT l’argent payé et le composant reçu, sous le Sort (LDB 46 l.116)', () => {
     set({ party: [{ ...heros('m', 'Mage', [], 10000), spells: [SORT] }] });
     const entrees = ajoutees(() => get().acheterLaComposante('m', SORT));
     expect(entrees.map((e) => (e.sorte === 'fait' ? [e.fait.genre, Number(e.fait.valeur) > 0] : e.sorte))).toEqual([['argent', false], ['possession', true]]);

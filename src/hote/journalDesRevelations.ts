@@ -41,9 +41,9 @@ export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevele
   return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);
 }
 
-/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.826 ; VDM 09 l.464 */
+/** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 13 l.73 ; VDM 57 l.228 */
 const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
-  espece && libelleDeLaCible(espece), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
+  espece, cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
 
 /** Les noms des entrées `ids` de la catégorie `category`. */
@@ -55,7 +55,7 @@ const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${r
   ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
 ].join(' ; ')})`;
 
-/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+/** Un lieu révélé : ce qu'il est, et d'où il est proche. LDB 48 l.698 ; VDM 39 l.263 ; DSLF 018 l.33 */
 function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevele): string {
   const nom = milieu !== undefined ? refLabel('milieux', { id: milieu }) : phenomene !== undefined ? refLabel('arcanePhenomena', { id: phenomene }) : etablissement;
   return nom !== undefined && pres !== undefined ? t('journal.revelation.lieu.pres', { nom, pres }) : nom ?? pres ?? '';

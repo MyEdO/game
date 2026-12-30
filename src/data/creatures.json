@@ -440,7 +440,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 311,
-      "note": "LDB 77 l.31"
+      "note": "LDB 77 l.29"
     },
     "appearance": {
       "species": "halfling",
@@ -639,7 +639,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 311,
-      "note": "LDB 77 l.41"
+      "note": "LDB 77 l.39"
     },
     "appearance": {
       "species": "haut-elfe",
@@ -861,7 +861,7 @@
       "source": {
         "book": "livre-de-base",
         "page": 312,
-        "note": "LDB 77 l.60"
+        "note": "LDB 77 l.58"
       }
     },
     "variants": [
@@ -1339,7 +1339,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "09",
+      "ch": "36",
       "parts": [
         {
           "kind": "blocs",
@@ -1511,7 +1511,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.358)."
+      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 46 l.101)."
     },
     "variants": [
       {
@@ -2212,11 +2212,11 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 01 l.224)."
+      "maison": "Le LDB ne place pas le loup ; les loups vivent cachés dans les bois (ZI 08 l.7)."
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.331)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -2456,7 +2456,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 13 l.371)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -2670,7 +2670,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -2785,7 +2785,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -3022,7 +3022,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.331)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     },
     "variants": [
       {
@@ -3262,7 +3262,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -3381,11 +3381,11 @@
         "page": 317,
         "note": "LDB 79 l.11"
       },
-      "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 05 l.262)."
+      "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 27 l.7)."
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.383)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     }
   },
   {
@@ -3504,7 +3504,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -3709,7 +3709,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.348)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "pitance": {
       "parSemaine": {
@@ -3720,7 +3720,7 @@
       "source": {
         "book": "aux-armes",
         "page": 109,
-        "note": "AA 09 l.167"
+        "note": "AA 70 l.29"
       }
     },
     "variants": [
@@ -3976,11 +3976,11 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le dragon ; les derniers dragons dorment dans les cavernes des montagnes (ZI 03 l.9)."
+      "maison": "Le LDB ne place pas le dragon ; les derniers dragons dorment dans les cavernes des montagnes (ZI 14 l.9)."
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -4082,7 +4082,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -4651,12 +4651,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 321,
-        "note": "LDB 79 l.109"
+        "note": "LDB 79 l.107"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.348)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     }
   },
   {
@@ -4765,11 +4765,11 @@
       "marais"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 05 l.226)."
+      "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 26 l.5)."
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.383)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     },
     "variants": [
       {
@@ -5020,12 +5020,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 322,
-        "note": "LDB 79 l.139"
+        "note": "LDB 79 l.137"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.332)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -5149,7 +5149,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.348)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -5348,12 +5348,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.171"
+        "note": "LDB 79 l.169"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.348)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -5527,12 +5527,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.187"
+        "note": "LDB 79 l.185"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des marais, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Monstre des marais, comme le Ver des marais (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -5734,12 +5734,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 323,
-        "note": "LDB 79 l.201"
+        "note": "LDB 79 l.199"
       }
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.376)."
+      "maison": "Squig, à la cote du livre (ZI 46 l.114)."
     },
     "variants": [
       {
@@ -5965,12 +5965,12 @@
       "source": {
         "book": "livre-de-base",
         "page": 324,
-        "note": "LDB 79 l.241-243"
+        "note": "LDB 79 l.237-239"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Troll, comme le Troll des rivières (ZI 13 l.379)."
+      "maison": "Troll, comme le Troll des rivières (ZI 46 l.117)."
     },
     "variants": [
       {
@@ -6568,7 +6568,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas le gobelin ; gobelins des forêts (ZI 01 l.162) et de la nuit, des tunnels et grottes des montagnes (TT 03 l.122)."
+      "maison": "Le LDB ne place pas le gobelin ; gobelins des forêts (ZI 07 l.55) et de la nuit, des tunnels et grottes des montagnes (TT 03 l.122)."
     },
     "variants": [
       {
@@ -7457,7 +7457,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -7866,7 +7866,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8071,7 +8071,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8508,7 +8508,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -8749,7 +8749,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -9042,7 +9042,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -10758,11 +10758,11 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 216,
-      "note": "ACE 11 l.78-96"
+      "note": "ACE 88 l.13-31"
     },
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "11",
+      "ch": "88",
       "parts": [
         {
           "kind": "blocs",
@@ -11464,7 +11464,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "105",
       "parts": [
         {
           "kind": "blocs",
@@ -11491,7 +11491,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 84,
-        "note": "EDOC 13 l.583"
+        "note": "EDOC 105 l.5"
       }
     }
   },
@@ -11581,7 +11581,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "106",
       "parts": [
         {
           "kind": "blocs",
@@ -11696,7 +11696,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "106",
       "parts": [
         {
           "kind": "blocs",
@@ -12636,7 +12636,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 7,
-          "note": "LRC 008 l.5, l.35-49"
+          "note": "LRC 008 l.5, l.35-45"
         }
       },
       {
@@ -12851,7 +12851,7 @@
     "spells": [],
     "descRef": {
       "book": "aux-armes",
-      "ch": "03",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -12991,7 +12991,7 @@
     "spells": [],
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "70",
       "parts": [
         {
           "kind": "blocs",
@@ -13106,7 +13106,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -13156,7 +13156,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 10,
-        "note": "ZI 01 l.60"
+        "note": "ZI 06 l.9"
       }
     }
   },
@@ -13245,7 +13245,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -13354,7 +13354,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -13406,7 +13406,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.110"
+        "note": "ZI 07 l.5"
       }
     }
   },
@@ -13505,7 +13505,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -13552,7 +13552,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.116"
+        "note": "ZI 07 l.11"
       }
     }
   },
@@ -13624,7 +13624,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -13661,7 +13661,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 14,
-        "note": "ZI 01 l.162"
+        "note": "ZI 07 l.55"
       }
     },
     "grantGroups": [
@@ -13742,7 +13742,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
@@ -13779,7 +13779,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 14,
-        "note": "ZI 01 l.162"
+        "note": "ZI 07 l.55"
       }
     }
   },
@@ -13856,7 +13856,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -13904,7 +13904,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 16,
-        "note": "ZI 01 l.228"
+        "note": "ZI 08 l.11"
       }
     }
   },
@@ -13974,7 +13974,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -14095,7 +14095,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "09",
       "parts": [
         {
           "kind": "blocs",
@@ -14130,7 +14130,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 18,
-        "note": "ZI 01 l.288"
+        "note": "ZI 09 l.15"
       }
     }
   },
@@ -14208,7 +14208,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "01",
+      "ch": "09",
       "parts": [
         {
           "kind": "blocs",
@@ -14348,7 +14348,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "11",
       "parts": [
         {
           "kind": "blocs",
@@ -14386,7 +14386,7 @@
       "monstres"
     ],
     "provenanceDesMilieux": {
-      "maison": "Né des désolations des Terres Sombres (ZI 02 l.39), qu’aucun milieu du catalogue ne décrit : jamais rencontrée au hasard."
+      "maison": "Né des désolations des Terres Sombres (ZI 11 l.5), qu’aucun milieu du catalogue ne décrit : jamais rencontrée au hasard."
     }
   },
   {
@@ -14458,7 +14458,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -14506,7 +14506,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 24,
-        "note": "ZI 02 l.80"
+        "note": "ZI 12 l.5"
       }
     }
   },
@@ -14588,7 +14588,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -14674,7 +14674,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -14708,7 +14708,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 26,
-        "note": "ZI 02 l.129"
+        "note": "ZI 13 l.7"
       }
     }
   },
@@ -14794,7 +14794,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -14840,7 +14840,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 28,
-        "note": "ZI 02 l.147"
+        "note": "ZI 13 l.23"
       }
     },
     "grantGroups": [
@@ -14951,7 +14951,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "03",
+      "ch": "14",
       "parts": [
         {
           "kind": "blocs",
@@ -14998,7 +14998,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 30,
-        "note": "ZI 03 l.9"
+        "note": "ZI 14 l.9"
       }
     }
   },
@@ -15117,7 +15117,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "03",
+      "ch": "14",
       "parts": [
         {
           "kind": "blocs",
@@ -15313,7 +15313,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "16",
       "parts": [
         {
           "kind": "blocs",
@@ -15328,7 +15328,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 34,
-      "note": "ZI 04 l.15"
+      "note": "ZI 16 l.15"
     },
     "alsoIn": [
       {
@@ -15418,7 +15418,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "17",
       "parts": [
         {
           "kind": "blocs",
@@ -15462,7 +15462,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 36,
-        "note": "ZI 04 l.65"
+        "note": "ZI 17 l.15"
       }
     }
   },
@@ -15554,7 +15554,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "50",
       "parts": [
         {
           "kind": "blocs",
@@ -15584,7 +15584,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 88,
-        "note": "MSRC 15 l.104"
+        "note": "MSRC 50 l.5"
       }
     }
   },
@@ -15695,7 +15695,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "18",
       "parts": [
         {
           "kind": "blocs",
@@ -15742,7 +15742,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 37,
-        "note": "ZI 04 l.96"
+        "note": "ZI 18 l.11"
       }
     }
   },
@@ -15813,22 +15813,22 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
           "kind": "blocs",
           "sec": "chef-de-meute-du-clan-moulder",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 5,
+          "b0": 4,
+          "b1": 4,
           "sum": "a132717aab7f4b5f"
         }
       ]
@@ -15947,7 +15947,7 @@
         }
       }
     ],
-    "maison": "Corps à corps (Entraves) 50 (LRCC 18 l.81) ne se joue pas : les Entraves sont un Groupe d’armes à distance (LDB 62 l.178), dont le fouet du profil emploie la Compétence."
+    "maison": "Corps à corps (Entraves) 50 (LRCC 18 l.81) ne se joue pas : les Entraves sont un Groupe d’armes à distance (LDB 62 l.176), dont le fouet du profil emploie la Compétence."
   },
   {
     "id": "rat-ogre-briseur-d-os",
@@ -16031,14 +16031,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
@@ -16280,14 +16280,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 10,
-          "b1": 10,
+          "b0": 9,
+          "b1": 9,
           "sum": "45830db910938dfc"
         },
         {
@@ -16549,14 +16549,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "04",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 6,
+          "b0": 5,
+          "b1": 5,
           "sum": "844d705bc7df8c7c"
         },
         {
@@ -16660,7 +16660,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -16700,7 +16700,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 44,
-        "note": "ZI 05 l.7"
+        "note": "ZI 21 l.7"
       }
     }
   },
@@ -16824,7 +16824,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -16944,7 +16944,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "22",
       "parts": [
         {
           "kind": "blocs",
@@ -16986,7 +16986,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 46,
-        "note": "ZI 05 l.65"
+        "note": "ZI 22 l.7"
       }
     }
   },
@@ -17089,7 +17089,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "23",
       "parts": [
         {
           "kind": "blocs",
@@ -17129,7 +17129,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 48,
-        "note": "ZI 05 l.105"
+        "note": "ZI 23 l.17"
       }
     }
   },
@@ -17243,7 +17243,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "23",
       "parts": [
         {
           "kind": "blocs",
@@ -17290,7 +17290,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 48,
-        "note": "ZI 05 l.107"
+        "note": "ZI 23 l.19"
       }
     }
   },
@@ -17354,7 +17354,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "24",
       "parts": [
         {
           "kind": "blocs",
@@ -17401,7 +17401,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 50,
-        "note": "ZI 05 l.153"
+        "note": "ZI 24 l.7"
       }
     }
   },
@@ -17490,7 +17490,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "26",
       "parts": [
         {
           "kind": "blocs",
@@ -17611,7 +17611,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -17652,7 +17652,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 05 l.270) lue en montagne."
+      "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 27 l.15) lue en montagne."
     },
     "variants": [
       {
@@ -17814,7 +17814,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -17858,7 +17858,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 59,
-        "note": "ZI 05 l.300"
+        "note": "ZI 28 l.11"
       }
     }
   },
@@ -17943,7 +17943,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -17986,7 +17986,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 60,
-        "note": "ZI 05 l.323"
+        "note": "ZI 29 l.7"
       }
     }
   },
@@ -18082,7 +18082,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -18124,7 +18124,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.358"
+        "note": "ZI 30 l.11"
       }
     },
     "variants": [
@@ -18263,7 +18263,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -18298,7 +18298,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.358"
+        "note": "ZI 30 l.11"
       }
     }
   },
@@ -18390,7 +18390,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -18424,7 +18424,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.388"
+        "note": "ZI 30 l.41"
       }
     }
   },
@@ -18521,7 +18521,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "06",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -18564,7 +18564,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 64,
-        "note": "ZI 06 l.13"
+        "note": "ZI 31 l.13"
       }
     }
   },
@@ -18685,7 +18685,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "07",
+      "ch": "32",
       "parts": [
         {
           "kind": "blocs",
@@ -18847,7 +18847,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "07",
+      "ch": "32",
       "parts": [
         {
           "kind": "blocs",
@@ -19026,14 +19026,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "07",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
           "secOcc": 1,
-          "b0": 15,
-          "b1": 15,
+          "b0": 13,
+          "b1": 13,
           "sum": "aed2c41015370b97"
         },
         {
@@ -19153,14 +19153,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "07",
+      "ch": "33",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
           "secOcc": 1,
-          "b0": 14,
-          "b1": 18,
+          "b0": 12,
+          "b1": 16,
           "sum": "1d98ae663405754d"
         },
         {
@@ -19198,9 +19198,9 @@
       "source": {
         "book": "zoo-imperial",
         "page": 68,
-        "note": "ZI 07 l.81-84"
+        "note": "ZI 33 l.15-17"
       },
-      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 07 l.99)."
+      "maison": "Le Vorbergland, plaines et collines (LDB 52 l.26) ; le village : maudit sous une apparence humaine (ZI 33 l.31)."
     }
   },
   {
@@ -19289,7 +19289,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "08",
+      "ch": "35",
       "parts": [
         {
           "kind": "blocs",
@@ -19327,7 +19327,7 @@
       "feu"
     ],
     "provenanceDesMilieux": {
-      "maison": "Jamais rencontré ailleurs que dans les Terres Sombres (ZI 08 l.13), qu’aucun milieu du catalogue ne décrit : jamais rencontré au hasard."
+      "maison": "Jamais rencontré ailleurs que dans les Terres Sombres (ZI 35 l.13), qu’aucun milieu du catalogue ne décrit : jamais rencontré au hasard."
     }
   },
   {
@@ -19400,7 +19400,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "09",
+      "ch": "36",
       "parts": [
         {
           "kind": "blocs",
@@ -19442,7 +19442,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 76,
-        "note": "ZI 09 l.12"
+        "note": "ZI 36 l.12"
       }
     }
   },
@@ -19512,7 +19512,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -19555,7 +19555,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 77,
-        "note": "ZI 10 l.6"
+        "note": "ZI 37 l.6"
       }
     }
   },
@@ -19643,7 +19643,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "05",
+      "ch": "25",
       "parts": [
         {
           "kind": "blocs",
@@ -19693,7 +19693,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 52,
-        "note": "ZI 05 l.193"
+        "note": "ZI 25 l.7"
       }
     }
   },
@@ -19793,7 +19793,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "10",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
@@ -19833,7 +19833,7 @@
       "jungle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.44), lue en jungle."
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 38 l.16), lue en jungle."
     }
   },
   {
@@ -19921,7 +19921,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "10",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
@@ -20058,7 +20058,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "10",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
@@ -20111,7 +20111,7 @@
       "jungle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.44), lue en jungle."
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 38 l.16), lue en jungle."
     }
   },
   {
@@ -20200,7 +20200,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "11",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -20244,7 +20244,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 82,
-        "note": "ZI 11 l.13"
+        "note": "ZI 39 l.13"
       }
     }
   },
@@ -20358,7 +20358,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "11",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -20399,7 +20399,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le Zoo impérial ne place pas le lion de Chrace ; rangé avec le chat sauvage (ZI 11 l.13)."
+      "maison": "Le Zoo impérial ne place pas le lion de Chrace ; rangé avec le chat sauvage (ZI 39 l.13)."
     },
     "variants": [
       {
@@ -20635,7 +20635,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -20687,7 +20687,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 20,
-        "note": "ZI 02 l.13"
+        "note": "ZI 10 l.13"
       }
     }
   },
@@ -20813,7 +20813,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "03",
+      "ch": "15",
       "parts": [
         {
           "kind": "blocs",
@@ -20827,16 +20827,16 @@
           "kind": "blocs",
           "sec": "vouivre",
           "secOcc": 2,
-          "b0": 4,
-          "b1": 4,
+          "b0": 3,
+          "b1": 3,
           "sum": "efa0f01e7380fc1d"
         },
         {
           "kind": "blocs",
           "sec": "vouivre",
           "secOcc": 2,
-          "b0": 7,
-          "b1": 10,
+          "b0": 6,
+          "b1": 9,
           "sum": "13807d95661a8138"
         }
       ]
@@ -20862,7 +20862,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 32,
-        "note": "ZI 03 l.63"
+        "note": "ZI 15 l.7"
       }
     }
   },
@@ -20932,7 +20932,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "12",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -20975,7 +20975,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 84,
-        "note": "ZI 12 l.11"
+        "note": "ZI 40 l.11"
       }
     }
   },
@@ -21052,7 +21052,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "12",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -21158,7 +21158,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -21209,7 +21209,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 86,
-        "note": "ZI 13 l.7"
+        "note": "ZI 41 l.7"
       }
     }
   },
@@ -21307,7 +21307,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "42",
       "parts": [
         {
           "kind": "blocs",
@@ -21359,7 +21359,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 88,
-        "note": "ZI 13 l.49"
+        "note": "ZI 42 l.15"
       }
     }
   },
@@ -21446,7 +21446,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "43",
       "parts": [
         {
           "kind": "blocs",
@@ -21493,7 +21493,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 90,
-        "note": "ZI 13 l.75"
+        "note": "ZI 43 l.9"
       }
     }
   },
@@ -21597,7 +21597,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "43",
       "parts": [
         {
           "kind": "blocs",
@@ -21731,14 +21731,14 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
           "sec": "le-dernier-incident-moindres-maux",
           "secOcc": 1,
-          "b0": 9,
-          "b1": 9,
+          "b0": 8,
+          "b1": 8,
           "sum": "2c5ee75eb2ce38c7"
         },
         {
@@ -21775,7 +21775,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 93,
-        "note": "ZI 13 l.180"
+        "note": "ZI 44 l.43"
       },
       "maison": "La tombe lue en cimetière."
     }
@@ -21846,7 +21846,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -21975,7 +21975,7 @@
     "spells": [],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -22079,7 +22079,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
@@ -22108,12 +22108,12 @@
       "source": {
         "book": "middenheim",
         "page": 115,
-        "note": "MCLB 04 l.7"
+        "note": "MCLB 38 l.7"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.336)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -22224,7 +22224,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -22255,7 +22255,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.31"
+        "note": "MCLB 39 l.9"
       }
     }
   },
@@ -22291,7 +22291,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -22323,7 +22323,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.31"
+        "note": "MCLB 39 l.9"
       }
     }
   },
@@ -22375,7 +22375,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -22488,7 +22488,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -22515,7 +22515,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Middenheim ne place pas le loup blanc ; il suit le loup, des bois (ZI 01 l.224)."
+      "maison": "Middenheim ne place pas le loup blanc ; il suit le loup, des bois (ZI 08 l.7)."
     }
   },
   {
@@ -22685,14 +22685,14 @@
     "spells": [],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "01",
+      "ch": "05",
       "parts": [
         {
           "kind": "blocs",
           "sec": "capitaine-hrothyogg",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
+          "b0": 2,
+          "b1": 2,
           "sum": "6d956fca6485b677"
         }
       ]
@@ -22893,7 +22893,7 @@
     "spells": [],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "01",
+      "ch": "05",
       "parts": [
         {
           "kind": "blocs",
@@ -23051,7 +23051,7 @@
     "spells": [],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -23228,7 +23228,7 @@
     "spells": [],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -23372,7 +23372,7 @@
     ],
     "descRef": {
       "book": "middenheim",
-      "ch": "10",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -23546,7 +23546,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -23682,7 +23682,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -23825,7 +23825,7 @@
     ],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -23851,7 +23851,7 @@
       "skaven",
       "nurgle"
     ],
-    "maison": "Quatre composants pour les « composants pour des sorts » (Middenheim 02 l.2568) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
+    "maison": "Quatre composants pour les « composants pour des sorts » (Middenheim 31 l.141) : un par Sort d'Arcane ou de Domaine connu. Valeur d'adaptation du ticket #4132 (https://github.com/MyEdO/game/issues/4132)."
   },
   {
     "id": "maitre-moulder-skree",
@@ -23982,7 +23982,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -24137,7 +24137,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -24295,7 +24295,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -24528,7 +24528,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -24674,7 +24674,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -24831,7 +24831,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -24924,7 +24924,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -25049,7 +25049,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "22",
       "parts": [
         {
           "kind": "blocs",
@@ -25183,7 +25183,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "24",
       "parts": [
         {
           "kind": "blocs",
@@ -25330,7 +25330,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "25",
       "parts": [
         {
           "kind": "blocs",
@@ -25429,7 +25429,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "25",
       "parts": [
         {
           "kind": "blocs",
@@ -25579,7 +25579,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -25699,7 +25699,7 @@
     ],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "22",
       "parts": [
         {
           "kind": "blocs",
@@ -25817,7 +25817,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -26054,7 +26054,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -26069,7 +26069,7 @@
     "source": {
       "book": "middenheim",
       "page": 106,
-      "note": "MCLB 02 l.2419"
+      "note": "MCLB 30 l.154"
     },
     "appearance": {
       "species": "humain",
@@ -26322,7 +26322,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "07",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -26337,7 +26337,7 @@
     "source": {
       "book": "middenheim",
       "page": 141,
-      "note": "MCLB 07 l.230"
+      "note": "MCLB 51 l.72"
     },
     "appearance": {
       "species": "halfling",
@@ -26483,7 +26483,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -26717,7 +26717,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -26871,7 +26871,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -26988,7 +26988,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -27154,7 +27154,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "02",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -27289,7 +27289,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "03",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -27411,7 +27411,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "03",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -27583,7 +27583,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "07",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -27737,7 +27737,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "07",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -27752,7 +27752,7 @@
     "source": {
       "book": "middenheim",
       "page": 142,
-      "note": "MCLB 07 l.273"
+      "note": "MCLB 51 l.113"
     },
     "appearance": {
       "species": "humain",
@@ -27872,7 +27872,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "07",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -27887,7 +27887,7 @@
     "source": {
       "book": "middenheim",
       "page": 142,
-      "note": "MCLB 07 l.290"
+      "note": "MCLB 51 l.130"
     },
     "appearance": {
       "species": "humain",
@@ -27948,7 +27948,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "08",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -27977,7 +27977,7 @@
       "ville"
     ],
     "provenanceDesMilieux": {
-      "maison": "Joueur de Middenball, sport des villes (MCLB 08 l.95)."
+      "maison": "Joueur de Middenball, sport des villes (MCLB 52 l.95)."
     }
   },
   {
@@ -28030,7 +28030,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "08",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -28059,7 +28059,7 @@
       "ville"
     ],
     "provenanceDesMilieux": {
-      "maison": "Joueur de Middenball, sport des villes (MCLB 08 l.95)."
+      "maison": "Joueur de Middenball, sport des villes (MCLB 52 l.95)."
     }
   },
   {
@@ -28197,7 +28197,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -28347,7 +28347,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -28503,7 +28503,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -28654,7 +28654,7 @@
     "spells": [],
     "descRef": {
       "book": "middenheim",
-      "ch": "09",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -28758,7 +28758,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -28788,12 +28788,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 140,
-        "note": "MDG 16 l.23"
+        "note": "MDG 83 l.5"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.374)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -28866,7 +28866,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -28896,12 +28896,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 141,
-        "note": "MDG 16 l.41"
+        "note": "MDG 84 l.5"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.374)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -28970,7 +28970,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -29008,12 +29008,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 141,
-        "note": "MDG 16 l.63"
+        "note": "MDG 84 l.27"
       }
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.374)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -29081,7 +29081,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "84",
       "parts": [
         {
           "kind": "blocs",
@@ -29118,12 +29118,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 141,
-        "note": "MDG 16 l.75"
+        "note": "MDG 84 l.39"
       }
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.327)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -29202,7 +29202,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -29215,9 +29215,9 @@
         {
           "kind": "blocs",
           "sec": "elementaire-de-mer",
-          "secOcc": 1,
-          "b0": 7,
-          "b1": 9,
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 5,
           "sum": "fb81832830ace6bf"
         }
       ]
@@ -29236,7 +29236,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 142,
-        "note": "MDG 16 l.97"
+        "note": "MDG 85 l.9"
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
@@ -29310,7 +29310,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "86",
       "parts": [
         {
           "kind": "blocs",
@@ -29344,7 +29344,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.341)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -29438,31 +29438,15 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "87",
       "parts": [
         {
           "kind": "blocs",
           "sec": "kharibde",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
-          "sum": "70ab64d3dbe79b04"
-        },
-        {
-          "kind": "blocs",
-          "sec": "kharibde",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
-          "sum": "4fba70a12e788250"
-        },
-        {
-          "kind": "blocs",
-          "sec": "kharibde",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 2,
-          "sum": "052a4367e7ed195c"
+          "b1": 3,
+          "sum": "b415b95fc99750e6"
         }
       ]
     },
@@ -29485,12 +29469,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 144,
-        "note": "MDG 16 l.156"
+        "note": "MDG 87 l.11"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     },
     "variants": [
       {
@@ -29674,7 +29658,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "88",
       "parts": [
         {
           "kind": "blocs",
@@ -29708,7 +29692,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 145,
-        "note": "MDG 16 l.197"
+        "note": "MDG 88 l.28"
       }
     },
     "grantGroups": [
@@ -29798,7 +29782,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "88",
       "parts": [
         {
           "kind": "blocs",
@@ -29828,12 +29812,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 146,
-        "note": "MDG 16 l.217"
+        "note": "MDG 88 l.47"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -29916,7 +29900,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "89",
       "parts": [
         {
           "kind": "blocs",
@@ -29946,12 +29930,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 146,
-        "note": "MDG 16 l.230"
+        "note": "MDG 89 l.5"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -30016,7 +30000,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "90",
       "parts": [
         {
           "kind": "blocs",
@@ -30055,12 +30039,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 147,
-        "note": "MDG 16 l.250"
+        "note": "MDG 90 l.7"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -30130,7 +30114,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "90",
       "parts": [
         {
           "kind": "blocs",
@@ -30169,12 +30153,12 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 147,
-        "note": "MDG 16 l.252"
+        "note": "MDG 90 l.9"
       }
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -30441,7 +30425,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "91",
       "parts": [
         {
           "kind": "blocs",
@@ -30466,7 +30450,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 148,
-      "note": "MDG 16 l.283"
+      "note": "MDG 91 l.5"
     },
     "alsoIn": [
       {
@@ -30485,7 +30469,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.341)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -30782,7 +30766,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "92",
       "parts": [
         {
           "kind": "blocs",
@@ -31128,7 +31112,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
@@ -31140,10 +31124,10 @@
         },
         {
           "kind": "blocs",
-          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
-          "secOcc": 1,
-          "b0": 4,
-          "b1": 5,
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 2,
+          "b0": 5,
+          "b1": 6,
           "sum": "019542142e77910d"
         }
       ]
@@ -31465,7 +31449,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "94",
       "parts": [
         {
           "kind": "blocs",
@@ -31477,10 +31461,10 @@
         },
         {
           "kind": "blocs",
-          "sec": "kotfotr-nom-du-navire-equipage-voile-m-e-avirons-m-e-man-taille-e-b-contenance-traits-et-ameliorations-kotfotr-45-6-5-8-35-1-25-55-80-1-000-belier",
+          "sec": "kotfotr",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 7,
+          "b0": 6,
+          "b1": 8,
           "sum": "8befa084bd377e9b"
         }
       ]
@@ -31488,7 +31472,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 154,
-      "note": "MDG 16 l.438"
+      "note": "MDG 94 l.5"
     },
     "alsoIn": [
       {
@@ -31851,7 +31835,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "95",
       "parts": [
         {
           "kind": "blocs",
@@ -31867,7 +31851,7 @@
           "secOcc": 1,
           "b0": 11,
           "b1": 16,
-          "sum": "420555394fdf7aa0"
+          "sum": "6a2a8b8d0dc34c46"
         }
       ]
     },
@@ -32104,7 +32088,7 @@
     "spells": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -32287,7 +32271,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.316-324"
+      "note": "MDG 77 l.33-41"
     },
     "embauche": {
       "daily": {
@@ -32303,7 +32287,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.298"
+        "note": "MDG 77 l.16"
       }
     },
     "appearance": {
@@ -32319,7 +32303,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -32443,7 +32427,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.305-314"
+      "note": "MDG 77 l.22-31"
     },
     "embauche": {
       "daily": {
@@ -32459,7 +32443,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.297"
+        "note": "MDG 77 l.15"
       }
     },
     "appearance": {
@@ -32475,7 +32459,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -32676,7 +32660,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.329-340"
+      "note": "MDG 77 l.46-57"
     },
     "embauche": {
       "daily": {
@@ -32692,7 +32676,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.301"
+        "note": "MDG 77 l.19"
       }
     },
     "appearance": {
@@ -32709,7 +32693,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -32871,7 +32855,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.342-353"
+      "note": "MDG 77 l.59-70"
     },
     "embauche": {
       "daily": {
@@ -32887,7 +32871,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.300"
+        "note": "MDG 77 l.18"
       }
     },
     "appearance": {
@@ -32903,7 +32887,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -33056,7 +33040,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.355-366"
+      "note": "MDG 77 l.72-83"
     },
     "embauche": {
       "daily": {
@@ -33072,7 +33056,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.299"
+        "note": "MDG 77 l.17"
       }
     },
     "appearance": {
@@ -33089,7 +33073,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -33256,7 +33240,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 127,
-      "note": "MDG 14 l.368-379"
+      "note": "MDG 77 l.85-96"
     },
     "embauche": {
       "daily": {
@@ -33272,7 +33256,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
-        "note": "MDG 14 l.302"
+        "note": "MDG 77 l.20"
       }
     },
     "appearance": {
@@ -33288,7 +33272,7 @@
       "mer"
     ],
     "provenanceDesMilieux": {
-      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 14), rencontré en mer."
+      "maison": "Membre d’équipage d’un navire de la Mer des Griffes (MDG 71-77), rencontré en mer."
     }
   },
   {
@@ -33360,7 +33344,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -33389,12 +33373,12 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.26"
+        "note": "MSRC 47 l.5"
       }
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 13 l.327)."
+      "maison": "Poisson des rivières, comme le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -33489,7 +33473,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -33520,12 +33504,12 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.41"
+        "note": "MSRC 48 l.5"
       }
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 13 l.372)."
+      "maison": "Sangsue géante, comme la Sangsue caméléon (ZI 46 l.111)."
     }
   },
   {
@@ -33623,7 +33607,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -33652,7 +33636,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 86,
-        "note": "MSRC 15 l.60"
+        "note": "MSRC 48 l.24"
       }
     }
   },
@@ -33712,7 +33696,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -33750,7 +33734,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 88,
-        "note": "MSRC 15 l.80"
+        "note": "MSRC 49 l.5"
       }
     },
     "sansRecolte": "Esprit de la rivière, dont il ne reste aucun corps."
@@ -33801,7 +33785,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "041",
       "parts": [
         {
           "kind": "blocs",
@@ -33842,7 +33826,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     }
@@ -33902,7 +33886,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.105"
+      "note": "EDOC 041 l.101"
     },
     "purchase": {
       "price": {
@@ -33929,7 +33913,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34016,7 +34000,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.106"
+      "note": "EDOC 041 l.102"
     },
     "purchase": {
       "price": {
@@ -34043,7 +34027,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     }
@@ -34099,7 +34083,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.107"
+      "note": "EDOC 041 l.103"
     },
     "purchase": {
       "price": {
@@ -34124,7 +34108,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34182,7 +34166,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.108"
+      "note": "EDOC 041 l.104"
     },
     "purchase": {
       "price": {
@@ -34209,7 +34193,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34389,7 +34373,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.109"
+      "note": "EDOC 041 l.105"
     },
     "purchase": {
       "price": {
@@ -34485,7 +34469,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.104"
+      "note": "EDOC 041 l.100"
     },
     "purchase": {
       "price": {
@@ -34511,7 +34495,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34590,7 +34574,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.104"
+      "note": "EDOC 041 l.100"
     },
     "purchase": {
       "price": {
@@ -34615,7 +34599,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34669,7 +34653,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.103"
+      "note": "EDOC 041 l.99"
     },
     "purchase": {
       "price": {
@@ -34696,7 +34680,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 22,
-        "note": "EDOC 07 l.9"
+        "note": "EDOC 041 l.5"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
     },
@@ -34796,7 +34780,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Profil chiffré et Traits d’espèce du blaireau familier (ADE3 67 l.11-16), porté à la Taille (Moyenne) du blaireau du Moot monté par les Halflings, sans statbloc propre (ADE3 68 l.37) ; Dressé (Monture) remplace Dressé (Dompté, Magie) du familier. Prix et Disponibilité : animal doué mature (ADE3 69 l.13), appliqués au blaireau apprivoisé de la dotation (ADE I 07 l.48).",
+    "maison": "Profil chiffré et Traits d’espèce du blaireau familier (ADE3 67 l.11-16), porté à la Taille (Moyenne) du blaireau du Moot monté par les Halflings, sans statbloc propre (ADE3 68 l.37) ; Dressé (Monture) remplace Dressé (Dompté, Magie) du familier. Prix et Disponibilité : animal doué mature (ADE3 69 l.13), appliqués au blaireau apprivoisé de la dotation (ADE I 40 l.46).",
     "appearance": {
       "species": "blaireau"
     },
@@ -34831,7 +34815,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.100"
+      "note": "EDOC 041 l.96"
     },
     "purchase": {
       "price": {
@@ -34872,7 +34856,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24,
-      "note": "EDOC 07 l.101"
+      "note": "EDOC 041 l.97"
     },
     "purchase": {
       "price": {
@@ -35101,7 +35085,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -35135,7 +35119,7 @@
       "source": {
         "book": "vents-de-la-magie",
         "page": 173,
-        "note": "VDM 13 l.13"
+        "note": "VDM 80 l.5"
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
@@ -35211,7 +35195,7 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -35242,7 +35226,7 @@
       "source": {
         "book": "vents-de-la-magie",
         "page": 173,
-        "note": "VDM 13 l.13"
+        "note": "VDM 80 l.5"
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
@@ -35363,14 +35347,14 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
           "sec": "creer-un-fabrique",
           "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
+          "b0": 6,
+          "b1": 6,
           "sum": "84f0879246b87b97"
         }
       ]
@@ -35519,7 +35503,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -35542,7 +35526,7 @@
       "source": {
         "book": "vents-de-la-magie",
         "page": 180,
-        "note": "VDM 13 l.189"
+        "note": "VDM 82 l.9"
       }
     },
     "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
@@ -35659,7 +35643,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -35682,7 +35666,7 @@
       "source": {
         "book": "vents-de-la-magie",
         "page": 180,
-        "note": "VDM 13 l.189"
+        "note": "VDM 82 l.9"
       }
     },
     "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
@@ -35799,7 +35783,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -35822,7 +35806,7 @@
       "source": {
         "book": "vents-de-la-magie",
         "page": 180,
-        "note": "VDM 13 l.189"
+        "note": "VDM 82 l.9"
       }
     },
     "sansRecolte": "Familier lié à un sorcier : aucun acheteur n’en cherche les pièces."
@@ -35914,7 +35898,7 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "96",
       "parts": [
         {
           "kind": "blocs",
@@ -36011,7 +35995,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 213,
-      "note": "VDM 15 l.159"
+      "note": "VDM 96 l.44"
     },
     "appearance": {
       "species": "xirat-p",
@@ -57852,7 +57836,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 08 l.7)."
     }
   },
   {
@@ -57999,7 +57983,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 08 l.7)."
     }
   },
   {
@@ -58165,7 +58149,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 08 l.7)."
     }
   },
   {
@@ -58355,7 +58339,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le loup du LDB, des bois (ZI 01 l.224)."
+      "maison": "Il suit le loup du LDB, des bois (ZI 08 l.7)."
     }
   },
   {
@@ -67679,7 +67663,7 @@
     "source": {
       "book": "guide-frenchy",
       "page": 299,
-      "note": "Trait Maladie : LRCC 65 l.62-65"
+      "note": "Trait Maladie : LRCC 65 l.63-65"
     },
     "appearance": {
       "species": "nurglings"
@@ -67788,7 +67772,7 @@
     "source": {
       "book": "guide-frenchy",
       "page": 300,
-      "note": "Trait Maladie : LRCC 65 l.62-65"
+      "note": "Trait Maladie : LRCC 65 l.63-65"
     },
     "appearance": {
       "species": "nurglings"
@@ -67916,7 +67900,7 @@
     "source": {
       "book": "guide-frenchy",
       "page": 301,
-      "note": "Trait Maladie : LRCC 65 l.62-65"
+      "note": "Trait Maladie : LRCC 65 l.63-65"
     },
     "appearance": {
       "species": "porte-peste-de-nurgle"
@@ -71507,7 +71491,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 7,
-          "note": "LRC 008 l.5, l.77-87"
+          "note": "LRC 008 l.5, l.73-83"
         }
       }
     ]
@@ -72844,7 +72828,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 7,
-          "note": "LRC 008 l.5, l.89-99"
+          "note": "LRC 008 l.5, l.85-95"
         }
       }
     ]
@@ -82438,7 +82422,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -82621,7 +82605,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -82838,7 +82822,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -83070,7 +83054,7 @@
       "riviere"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le troll du LDB (LDB 79 l.241-243)."
+      "maison": "Il suit le troll du LDB (LDB 79 l.237-239)."
     }
   },
   {
@@ -83300,7 +83284,7 @@
       "marais"
     ],
     "provenanceDesMilieux": {
-      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 23 l.19)."
     }
   },
   {
@@ -83556,7 +83540,7 @@
       "marais"
     ],
     "provenanceDesMilieux": {
-      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 23 l.19)."
     }
   },
   {
@@ -83842,7 +83826,7 @@
       "marais"
     ],
     "provenanceDesMilieux": {
-      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 05 l.107)."
+      "maison": "Elle suit la sorcière troll des rivières, des marais (ZI 23 l.19)."
     }
   },
   {
@@ -83959,7 +83943,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -84024,7 +84008,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -84161,7 +84145,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -84320,7 +84304,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -84500,7 +84484,7 @@
       "souterrain"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.201)."
+      "maison": "Il suit le squig des cavernes du LDB (LDB 79 l.199)."
     }
   },
   {
@@ -88041,7 +88025,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -88355,7 +88339,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     },
     "variants": [
       {
@@ -88505,7 +88489,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -89864,7 +89848,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.322)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -89964,7 +89948,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -90054,7 +90038,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -90133,7 +90117,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -90226,7 +90210,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -90330,7 +90314,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.378)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -90495,7 +90479,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.378)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -90600,7 +90584,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -91028,7 +91012,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -91780,7 +91764,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -91864,7 +91848,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -91959,7 +91943,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 13 l.321)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
     }
   },
   {
@@ -92066,7 +92050,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.327)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -92256,7 +92240,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 13 l.355)."
+      "maison": "Changeur de forme que l’on démasque rarement, comme le Peau-de-loup (ZI 46 l.99)."
     }
   },
   {
@@ -92339,7 +92323,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -92405,7 +92389,7 @@
       "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
-      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
@@ -92472,7 +92456,7 @@
       "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
-      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
@@ -92539,7 +92523,7 @@
       "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
-      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
@@ -92606,7 +92590,7 @@
       "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
-      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
@@ -92672,7 +92656,7 @@
       "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
-      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
+      "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 80 l.5) : jamais rencontré au hasard."
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
   },
@@ -92753,7 +92737,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -92845,7 +92829,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -92925,7 +92909,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.348)."
+      "maison": "Bête ailée des montagnes, comme le Griffon (ZI 46 l.93)."
     },
     "variants": [
       {
@@ -93082,7 +93066,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 13 l.371)."
+      "maison": "Grande bête sauvage que le chasseur rencontre peu, comme le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -93143,7 +93127,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 13 l.321)."
+      "maison": "Horreur rampante des sous-bois, comme l’Amibe (ZI 46 l.70)."
     }
   },
   {
@@ -93314,7 +93298,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -93395,7 +93379,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -93477,11 +93461,11 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le heomreth, des bois (ZI 05 l.388)."
+      "maison": "Il suit le heomreth, des bois (ZI 30 l.41)."
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Rapace géant de nos contrées, comme le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -93550,7 +93534,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 13 l.374)."
+      "maison": "Bête marine que peu de marins ramènent, comme la Sirène (ZI 46 l.112)."
     }
   },
   {
@@ -93637,11 +93621,11 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.358)."
+      "maison": "Il suit le grand aigle, des montagnes (ZI 30 l.11)."
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -93696,7 +93680,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 224,
-      "note": "LDB 42 l.157"
+      "note": "LDB 42 l.155"
     },
     "appearance": {
       "species": "grand-aigle"
@@ -93708,7 +93692,7 @@
     "provenanceDesMilieux": {
       "maison": "Aigle né d’un Miracle : jamais rencontré au hasard."
     },
-    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.157).",
+    "sansRecolte": "Un aigle spectral est fait de magie : il ne laisse aucun reste (LDB 42 l.155).",
     "variants": [
       {
         "when": {
@@ -93833,7 +93817,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 13 l.331)."
+      "maison": "Bête commune des forêts, comme le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -93908,7 +93892,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Bête des haies et des mares, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -93990,11 +93974,11 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.358)."
+      "maison": "Il suit le faucon des Montagnes Grises (ZI 30 l.11)."
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -94069,7 +94053,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -94148,7 +94132,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -94229,7 +94213,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Oiseau commun des campagnes, loin du Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -94319,7 +94303,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -94402,7 +94386,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Petit gibier que chacun piège, plus répandu encore que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -94514,7 +94498,7 @@
     },
     "harvest": {
       "rarity": "commune",
-      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 13 l.331)."
+      "maison": "Vermine de toutes les caves, aussi répandue que le Chat sauvage (ZI 46 l.79)."
     }
   },
   {
@@ -94606,7 +94590,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.334)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -94686,7 +94670,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 13 l.364)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
     }
   },
   {
@@ -94815,7 +94799,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 13 l.364)."
+      "maison": "Créature des forêts enchantées, comme le Preyton (ZI 46 l.105)."
     }
   },
   {
@@ -97184,7 +97168,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -97289,7 +97273,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.378)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -97381,7 +97365,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -97455,7 +97439,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.332)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -97541,7 +97525,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -97782,7 +97766,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 13 l.378)."
+      "maison": "Fauve des contrées lointaines, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -97866,7 +97850,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.334)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -97952,7 +97936,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -98044,7 +98028,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -98139,7 +98123,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -98228,7 +98212,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -98316,7 +98300,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -98393,7 +98377,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -98480,7 +98464,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 13 l.379)."
+      "maison": "Vermine géante des lieux reculés, comme le Ver des marais (ZI 46 l.117)."
     }
   },
   {
@@ -98571,7 +98555,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 13 l.324)."
+      "maison": "Petite bête devenue géante, comme l’Arachnarok parmi les araignées (ZI 46 l.72)."
     }
   },
   {
@@ -98683,7 +98667,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.336)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -98782,7 +98766,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre des profondeurs, comme le Trégara (ZI 13 l.378)."
+      "maison": "Monstre des profondeurs, comme le Trégara (ZI 46 l.116)."
     }
   },
   {
@@ -98872,7 +98856,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -98973,7 +98957,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 13 l.336)."
+      "maison": "Monstre que peu ont vu et ramené, comme le Cornu (ZI 46 l.83)."
     }
   },
   {
@@ -99144,7 +99128,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     }
   },
   {
@@ -99248,7 +99232,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 13 l.327)."
+      "maison": "Prise que les pêcheurs ramènent parfois, plus rare que le Brochet du Stir (ZI 46 l.75)."
     }
   },
   {
@@ -99336,7 +99320,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.334)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -99521,7 +99505,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 13 l.334)."
+      "maison": "Esprit des bois fait d’écorce, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -99605,7 +99589,7 @@
     },
     "harvest": {
       "rarity": "limitee",
-      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 13 l.343)."
+      "maison": "Rapace de nos contrées, moins rare que le Faucon des Montagnes Grises (ZI 46 l.88)."
     }
   },
   {
@@ -99722,7 +99706,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     }
   },
   {
@@ -99804,7 +99788,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -99901,7 +99885,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100009,7 +99993,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100112,7 +100096,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Plante carnivore de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100209,7 +100193,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100307,7 +100291,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100412,7 +100396,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100511,7 +100495,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100607,7 +100591,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100708,7 +100692,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100820,7 +100804,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -100928,7 +100912,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 13 l.377)."
+      "maison": "Vermine de Lustrie, qu’il faut rapporter d’outre-mer comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -101034,7 +101018,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -101133,7 +101117,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -101239,7 +101223,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -101352,7 +101336,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -101456,7 +101440,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -101563,7 +101547,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -101684,7 +101668,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.322)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -101790,7 +101774,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.322)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -101901,7 +101885,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.322)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -102006,7 +101990,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -102137,7 +102121,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102248,7 +102232,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102367,7 +102351,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102488,7 +102472,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102619,7 +102603,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102756,7 +102740,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -102894,7 +102878,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 13 l.377)."
+      "maison": "Reptile de Lustrie, comme le Stégadon (ZI 46 l.115)."
     }
   },
   {
@@ -110346,7 +110330,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 13 l.322)."
+      "maison": "Serpent de Lustrie, comme l’Amphisbaena (ZI 46 l.71)."
     }
   },
   {
@@ -110582,7 +110566,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     },
     "variants": [
       {
@@ -110639,7 +110623,7 @@
         "source": {
           "book": "sea-wardens-of-cothique",
           "page": 47,
-          "note": "SWC 03 l.849"
+          "note": "SWC 03 l.841"
         }
       }
     ]
@@ -112696,7 +112680,7 @@
     ],
     "harvest": {
       "rarity": "unique",
-      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 13 l.341)."
+      "maison": "Monstre nommé, seul de son espèce, comme le Fantasma (ZI 46 l.87)."
     }
   },
   {
@@ -113165,7 +113149,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 13 l.371)."
+      "maison": "Bête de guerre des ogres, plus rare que le Rhinox (ZI 46 l.110)."
     }
   },
   {
@@ -113283,7 +113267,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 82,
-      "note": "MSRC 14 l.112"
+      "note": "MSRC 43 l.21"
     },
     "appearance": {
       "species": "humain",
@@ -113446,7 +113430,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 83,
-      "note": "MSRC 14 l.131"
+      "note": "MSRC 43 l.40"
     },
     "appearance": {
       "species": "humain",
@@ -113643,7 +113627,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 13 l.334)."
+      "maison": "Horreur des étendues glacées, ni vivante ni morte, comme les Choses du Bois mort (ZI 46 l.81)."
     }
   },
   {
@@ -113748,7 +113732,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Géant à deux têtes, comme le Géant (ZI 13 l.344)."
+      "maison": "Géant à deux têtes, comme le Géant (ZI 46 l.89)."
     }
   },
   {
@@ -113904,7 +113888,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -114064,7 +114048,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 13 l.370)."
+      "maison": "Mort-vivant puissant dont il reste peu de pièces, plus rare que le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -114976,7 +114960,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 13 l.332)."
+      "maison": "Monstre du Chaos que peu ont vu vivant, comme la Chimère (ZI 46 l.80)."
     }
   },
   {
@@ -115699,7 +115683,8 @@
             "id": "couteau"
           },
           {
-            "texte": "éclat de roche tranchant"
+            "id": "arme-improvisee",
+            "spec": "éclat de roche tranchant"
           }
         ]
       }
@@ -116346,7 +116331,8 @@
         "nature": "bete"
       },
       {
-        "texte": "armure de plates et de mailles"
+        "id": "armure-lourde",
+        "decritLeTraitArmure": true
       },
       {
         "id": "lance-de-cavalerie"
@@ -117043,7 +117029,8 @@
         "id": "uniforme"
       },
       {
-        "texte": "surcot gris"
+        "id": "vetements",
+        "spec": "surcot gris"
       },
       {
         "id": "cape"
@@ -117387,7 +117374,8 @@
     ],
     "trappings": [
       {
-        "texte": "armure de plates et mailles"
+        "id": "armure-lourde",
+        "decritLeTraitArmure": true
       },
       {
         "id": "hallebarde"
@@ -117807,7 +117795,8 @@
         "id": "uniforme"
       },
       {
-        "texte": "surcot gris"
+        "id": "vetements",
+        "spec": "surcot gris"
       },
       {
         "id": "cape"
@@ -120589,7 +120578,16 @@
         "id": "chapeau"
       },
       {
-        "texte": "Mule et charrette de marchandises"
+        "type": "creature",
+        "id": "mule"
+      },
+      {
+        "type": "vehicle",
+        "id": "charrette"
+      },
+      {
+        "id": "marchandises",
+        "spec": "biens"
       },
       {
         "id": "bourse"
@@ -122023,7 +122021,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.380"
+        "note": "SWC 03 l.372"
       }
     },
     "char": {
@@ -122043,7 +122041,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.380"
+      "note": "SWC 03 l.372"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -122263,7 +122261,7 @@
       "source": {
         "book": "sea-wardens-of-cothique",
         "page": 30,
-        "note": "SWC 03 l.380"
+        "note": "SWC 03 l.372"
       }
     },
     "char": {
@@ -122283,7 +122281,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 30,
-      "note": "SWC 03 l.380"
+      "note": "SWC 03 l.372"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -122382,7 +122380,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.329)."
+      "maison": "Bête d’Ulthuan, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 46 l.77)."
     }
   },
   {
@@ -122470,7 +122468,7 @@
     },
     "harvest": {
       "rarity": "exotique",
-      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 46 l.96)."
     },
     "appearance": {
       "species": "kraken"
@@ -122922,7 +122920,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.383)."
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 46 l.120)."
     },
     "appearance": {
       "species": "sang-froid"
@@ -123042,7 +123040,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     },
     "appearance": {
       "species": "drake-infernal"
@@ -123257,7 +123255,7 @@
     ],
     "harvest": {
       "rarity": "exotique",
-      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 46 l.86)."
     },
     "appearance": {
       "species": "dragon-des-mers"
@@ -124070,7 +124068,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     },
     "appearance": {
       "species": "charrette-a-cadavres"
@@ -124263,7 +124261,7 @@
       "regions-cotieres"
     ],
     "provenanceDesMilieux": {
-      "maison": "Leurs corsaires pillent les mers et les côtes (CCF 05 l.5 ; MDG 02 l.291-301)."
+      "maison": "Leurs corsaires pillent les mers et les côtes (CCF 05 l.5 ; MDG 12 l.29-39)."
     },
     "variants": [
       {
@@ -125199,10 +125197,15 @@
         "id": "masque"
       },
       {
-        "texte": "peinture de visage noire"
+        "id": "peinture-de-visage",
+        "spec": "noire"
       },
       {
-        "texte": "trousseau de huit clés"
+        "id": "clef",
+        "spec": "d’Ammenvale",
+        "count": {
+          "fixed": 8
+        }
       }
     ],
     "spells": [],
@@ -125400,10 +125403,15 @@
         "id": "masque"
       },
       {
-        "texte": "peinture de visage noire"
+        "id": "peinture-de-visage",
+        "spec": "noire"
       },
       {
-        "texte": "trousseau de huit clés"
+        "id": "clef",
+        "spec": "d’Ammenvale",
+        "count": {
+          "fixed": 8
+        }
       }
     ],
     "spells": [],
@@ -126248,7 +126256,7 @@
         "id": "clou"
       },
       {
-        "texte": "pièces de rechange"
+        "id": "pieces-de-rechange"
       }
     ],
     "spells": [],
@@ -126351,7 +126359,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -126463,7 +126471,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -126590,7 +126598,7 @@
     ],
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -127070,7 +127078,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -128072,7 +128080,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -128413,7 +128421,7 @@
     },
     "harvest": {
       "rarity": "rare",
-      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 46 l.109)."
     }
   },
   {
@@ -128448,7 +128456,7 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -128463,7 +128471,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 04 l.483"
+      "note": "VDM 27 l.230"
     },
     "appearance": {
       "species": "mains-de-karkora"
@@ -128505,14 +128513,14 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "06",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
           "sec": "transformation-en-arbre",
           "secOcc": 1,
           "b0": 4,
-          "b1": 5,
+          "b1": 4,
           "sum": "bd0f6ad76a0fff30"
         }
       ]
@@ -128520,7 +128528,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 89,
-      "note": "VDM 06 l.484"
+      "note": "VDM 39 l.243"
     },
     "appearance": {
       "species": "chene"
@@ -128565,7 +128573,7 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "07",
+      "ch": "45",
       "parts": [
         {
           "kind": "blocs",
@@ -128580,7 +128588,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 101,
-      "note": "VDM 07 l.453"
+      "note": "VDM 45 l.218"
     },
     "appearance": {
       "species": "esprit-astral"
@@ -128675,7 +128683,7 @@
     "spells": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -128690,7 +128698,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 112,
-      "note": "VDM 08 l.447"
+      "note": "VDM 51 l.209"
     },
     "appearance": {
       "species": "ombre-errante"
@@ -128751,7 +128759,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.433"
+      "note": "VDM 57 l.197"
     },
     "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -128763,7 +128771,7 @@
     "provenanceDesMilieux": {
       "maison": "Chien né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Une ombre, sans chair ni os (VDM 09 l.433)."
+    "sansRecolte": "Une ombre, sans chair ni os (VDM 57 l.197)."
   },
   {
     "id": "elementaire-de-l-atre",
@@ -128817,7 +128825,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 10 l.313"
+      "note": "VDM 63 l.65"
     },
     "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -128826,7 +128834,7 @@
     "provenanceDesMilieux": {
       "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 10 l.313)."
+    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 63 l.65)."
   },
   {
     "id": "epee-sanguine",
@@ -128877,7 +128885,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.399"
+      "note": "VDM 63 l.151"
     },
     "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
     "appearance": {
@@ -128886,7 +128894,7 @@
     "provenanceDesMilieux": {
       "maison": "Objet né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 10 l.399)."
+    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 63 l.151)."
   },
   {
     "id": "ver-d-ambre",
@@ -128928,7 +128936,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 149,
-      "note": "VDM 11 l.504-509"
+      "note": "VDM 69 l.266-271"
     },
     "maison": "Force du livre ; Mouvement, Initiative et Agilité du Ver des marais (`ver-des-marais`), le reste posé. Valeurs maison révisables (#6255).",
     "appearance": {
@@ -128940,7 +128948,7 @@
     "provenanceDesMilieux": {
       "maison": "Ver né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "De la magie : le ver ne laisse aucun reste (VDM 11 l.509)."
+    "sansRecolte": "De la magie : le ver ne laisse aucun reste (VDM 69 l.271)."
   },
   {
     "id": "albatros-de-manann",
@@ -128991,7 +128999,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 87,
-      "note": "MDG 10 l.250"
+      "note": "MDG 50 l.21"
     },
     "appearance": {
       "species": "albatros"
@@ -128999,13 +129007,13 @@
     "grantGroups": [
       "bete"
     ],
-    "sansRecolte": "Oiseau sacré de Manann, qu’un Miracle envoie (MDG 10 l.250).",
+    "sansRecolte": "Oiseau sacré de Manann, qu’un Miracle envoie (MDG 50 l.21).",
     "milieux": [
       "mer",
       "regions-cotieres"
     ],
     "provenanceDesMilieux": {
-      "maison": "Oiseau de haute mer (MDG 10 l.250)."
+      "maison": "Oiseau de haute mer (MDG 50 l.21)."
     }
   },
   {
@@ -129236,7 +129244,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129251,7 +129259,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 51,
-      "note": "MSRC 10 l.28"
+      "note": "MSRC 37 l.27"
     },
     "appearance": {
       "species": "humain"
@@ -129348,7 +129356,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129363,7 +129371,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 51,
-      "note": "MSRC 10 l.50"
+      "note": "MSRC 37 l.49"
     },
     "appearance": {
       "species": "humain"
@@ -129472,7 +129480,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129487,7 +129495,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 52,
-      "note": "MSRC 10 l.79"
+      "note": "MSRC 37 l.77"
     },
     "appearance": {
       "species": "humain"
@@ -129584,7 +129592,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129599,7 +129607,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 53,
-      "note": "MSRC 10 l.104"
+      "note": "MSRC 37 l.105"
     },
     "appearance": {
       "species": "humain"
@@ -129713,7 +129721,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129728,7 +129736,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 54,
-      "note": "MSRC 10 l.129"
+      "note": "MSRC 37 l.127"
     },
     "appearance": {
       "species": "humain"
@@ -129831,7 +129839,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129846,7 +129854,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 55,
-      "note": "MSRC 10 l.168"
+      "note": "MSRC 37 l.165"
     },
     "appearance": {
       "species": "humain"
@@ -129941,7 +129949,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -129956,7 +129964,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 56,
-      "note": "MSRC 10 l.195"
+      "note": "MSRC 37 l.187"
     },
     "appearance": {
       "species": "humain"
@@ -130095,7 +130103,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -130110,7 +130118,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 57,
-      "note": "MSRC 10 l.226"
+      "note": "MSRC 37 l.217"
     },
     "appearance": {
       "species": "nain"
@@ -130214,7 +130222,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -130229,7 +130237,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 58,
-      "note": "MSRC 10 l.265"
+      "note": "MSRC 37 l.255"
     },
     "appearance": {
       "species": "halfling"
@@ -130328,7 +130336,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -130343,7 +130351,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 59,
-      "note": "MSRC 10 l.294"
+      "note": "MSRC 37 l.281"
     },
     "appearance": {
       "species": "humain"
@@ -130441,7 +130449,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "10",
+      "ch": "37",
       "parts": [
         {
           "kind": "blocs",
@@ -130456,7 +130464,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 60,
-      "note": "MSRC 10 l.323"
+      "note": "MSRC 37 l.309"
     },
     "appearance": {
       "species": "nain"
@@ -130621,7 +130629,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "05",
+      "ch": "17",
       "parts": [
         {
           "kind": "blocs",
@@ -130636,7 +130644,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 20,
-      "note": "MSRC 05 l.116"
+      "note": "MSRC 17 l.11"
     },
     "appearance": {
       "species": "humain"
@@ -130762,7 +130770,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "05",
+      "ch": "17",
       "parts": [
         {
           "kind": "blocs",
@@ -130777,7 +130785,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 21,
-      "note": "MSRC 05 l.135"
+      "note": "MSRC 17 l.29"
     },
     "appearance": {
       "species": "humain"
@@ -130893,7 +130901,7 @@
     "spells": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "05",
+      "ch": "17",
       "parts": [
         {
           "kind": "blocs",
@@ -130908,7 +130916,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 21,
-      "note": "MSRC 05 l.161"
+      "note": "MSRC 17 l.53"
     },
     "appearance": {
       "species": "vampire"
@@ -131072,7 +131080,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "11",
+      "ch": "064",
       "parts": [
         {
           "kind": "blocs",
@@ -131086,8 +131094,7 @@
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 46,
-      "note": "EDOC 11 l.117"
+      "page": 46
     },
     "appearance": {
       "species": "humain"
@@ -131216,7 +131223,7 @@
     "spells": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "11",
+      "ch": "069",
       "parts": [
         {
           "kind": "blocs",
@@ -131230,8 +131237,7 @@
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 53,
-      "note": "EDOC 11 l.313"
+      "page": 53
     },
     "appearance": {
       "species": "humain"
@@ -131668,7 +131674,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 7,
-      "note": "LRC 008 l.89"
+      "note": "LRC 008 l.85"
     },
     "appearance": {
       "species": "skaven"

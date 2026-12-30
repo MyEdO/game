@@ -1,8 +1,7 @@
 /** Les nœuds d'une localisation tirée au d100 : la zone d'un corps, l'emplacement d'une coque, la hauteur d'une chute à bord.
- *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 13 l.569-582, l.676-686 ; MSRC 07 l.48-70 ; EER 014 l.49-58 */
+ *  LDB 13 l.137-145 ; LDB 76 l.15-29 ; MDG 68 l.7-20, MDG 70 l.27-37 ; MSRC 29 l.7-27 ; EER 014 l.49-58 */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { jetSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
@@ -16,17 +15,15 @@ import { shipSizeSchema } from './valeurs/plan';
 import { tirageSchema } from './valeurs/des';
 
 /** Une rangée de la table de Localisation d'une forme de corps. LDB 13 l.137-145 ; LDB 76 l.15-29 */
-export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, localisation: hitLocationSchema }), {
+export const rangeeDeCorpsSchema = nommerChamps(z.strictObject({ ...plageSchema.shape, localisation: hitLocationSchema }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   localisation: { label: 'localisation' },
-}), { raison: 'la zone d’un corps que désigne une rangée de la table de Localisation', ticket: 7491 });
+});
 
-const ADMISSION_DU_TIRAGE = { raison: 'le tirage de localisation d’une table de coque', ticket: 7491 };
-
-/** MDG 13 l.571-580 ; MSRC 07 l.48-58 */
-const tirageParPropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** MDG 68 l.9-18 ; MSRC 29 l.7-17 */
+const tirageParPropulsionSchema = nommerChamps(z.strictObject({
   selon: z.literal('propulsion'),
-  entries: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  entries: z.array(nommerChamps(z.strictObject({
     ...plageSchema.shape,
     avirons: ref('localisationDeCoque'),
     voile: ref('localisationDeCoque'),
@@ -36,16 +33,16 @@ const tirageParPropulsionSchema = structureDuDomaine(nommerChamps(z.strictObject
     avirons: { label: 'aux avirons' },
     voile: { label: 'à la voile' },
     mixte: { label: 'aux deux' },
-  }), ADMISSION_DU_TIRAGE)).min(1),
-}), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
+  })).min(1),
+}), { selon: { label: 'selon' }, entries: { label: 'rangées' } });
 
 /** Le côté d'une coque d'où vient l'attaque. EER 014 l.49-58 */
 export const coteDeCoqueSchema = enumNomme({ avant: 'Avant', cote: 'Côté', arriere: 'Arrière' });
 
 /** EER 014 l.53-58 */
-const tirageParCoteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const tirageParCoteSchema = nommerChamps(z.strictObject({
   selon: z.literal('cote'),
-  entries: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  entries: z.array(nommerChamps(z.strictObject({
     ...plageSchema.shape,
     avant: ref('localisationDeCoque'),
     cote: ref('localisationDeCoque'),
@@ -55,26 +52,24 @@ const tirageParCoteSchema = structureDuDomaine(nommerChamps(z.strictObject({
     avant: { label: 'de l’avant' },
     cote: { label: 'de côté' },
     arriere: { label: 'de l’arrière' },
-  }), ADMISSION_DU_TIRAGE)).min(1),
-}), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
+  })).min(1),
+}), { selon: { label: 'selon' }, entries: { label: 'rangées' } });
 
-const tirageCommunSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const tirageCommunSchema = nommerChamps(z.strictObject({
   selon: z.literal('aucun'),
-  entries: z.array(structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, localisation: ref('localisationDeCoque') }), {
+  entries: z.array(nommerChamps(z.strictObject({ ...plageSchema.shape, localisation: ref('localisationDeCoque') }), {
     ...metaDesChamps(plageSchema, { exigees: true }),
     localisation: { label: 'localisation' },
-  }), ADMISSION_DU_TIRAGE)).min(1),
-}), { selon: { label: 'selon' }, entries: { label: 'rangées' } }), ADMISSION_DU_TIRAGE);
+  })).min(1),
+}), { selon: { label: 'selon' }, entries: { label: 'rangées' } });
 
 /** Où porte un coup sur une coque, selon sa propulsion, selon le côté de l'attaque ou en une seule colonne.
- *  MDG 13 l.571-580 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
+ *  MDG 68 l.9-18 ; MSRC 29 l.7-17 ; EER 014 l.49-58 */
 export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
   nommerNoeud(tirageParPropulsionSchema, { label: 'Selon la propulsion' }),
   nommerNoeud(tirageParCoteSchema, { label: 'Selon le côté de l’attaque' }),
   nommerNoeud(tirageCommunSchema, { label: 'Une seule colonne' }),
 ]);
-
-const ADMISSION_DU_FEU = { raison: 'le feu d’une table de coque', ticket: 7421 };
 
 /** Ce qu'il faut à une partie de la coque pour prendre feu sous un coup. EER 014 l.68, l.105 */
 export const departDuFeuSchema = enumNomme({ cargaison: 'La cale porte ce qui y brûle', critique: 'La partie a déjà un Critique' });
@@ -87,26 +82,26 @@ export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape
 });
 
 /** Un Test contre un foyer. EER 014 l.105 ; LDB 16 l.84 */
-const testContreLeFeuSchema = structureDuDomaine(nommerChamps(z.strictObject(jetSchema.shape), metaDesChamps(jetSchema, { exigees: true })), ADMISSION_DU_FEU);
+const testContreLeFeuSchema = nommerChamps(z.strictObject(jetSchema.shape), metaDesChamps(jetSchema, { exigees: true }));
 
-/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.588-599 ;
+/** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 68 l.26-37 ;
  *  EER 014 l.68-79, l.95, l.99, l.103, l.105 */
-export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const feuDeCoqueSchema = nommerChamps(z.strictObject({
   ignifuges: z.array(ref('localisationDeCoque')).min(1),
   intensiteDuCoup: z.literal(true).optional(),
   aMainsNues: testContreLeFeuSchema.optional(),
-  foyers: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  foyers: z.array(nommerChamps(z.strictObject({
     localisation: ref('localisationDeCoque'),
     prendSi: departDuFeuSchema.optional(),
     acces: testContreLeFeuSchema.optional(),
     auDe: z.number().int().optional(),
-    gagne: structureDuDomaine(nommerChamps(z.strictObject({ localisation: ref('localisationDeCoque'), pions: z.number().int().positive().optional() }), {
+    gagne: nommerChamps(z.strictObject({ localisation: ref('localisationDeCoque'), pions: z.number().int().positive().optional() }), {
       localisation: { label: 'partie gagnée' },
       pions: { label: 'États ajoutés', hint: 'S’ajoutent à un feu déjà pris. Vide : le dé de la table, sur une partie qui ne brûle pas encore' },
-    }), ADMISSION_DU_FEU).optional(),
-    gate: structureDuDomaine(nommerChamps(z.strictObject({ parPion: z.union([z.number().int().positive(), tirageSchema]) }), {
+    }).optional(),
+    gate: nommerChamps(z.strictObject({ parPion: z.union([z.number().int().positive(), tirageSchema]) }), {
       parPion: { label: 'Encombrement perdu par État et par Round' },
-    }), ADMISSION_DU_FEU).optional(),
+    }).optional(),
   }), {
     localisation: { label: 'localisation' },
     prendSi: { label: 'prend feu si', hint: 'Sous un coup qui enflamme. Vide : toujours' },
@@ -114,38 +109,36 @@ export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
     auDe: { label: 'modificateur au dé', hint: 'S’ajoute au dé de l’intensité du feu' },
     gagne: { label: 'où le feu se répand', hint: 'Vide : un tirage de localisation' },
     gate: { label: 'cargaison perdue', hint: 'Les marchandises qui ne résistent pas au feu' },
-  }), ADMISSION_DU_FEU)).optional(),
+  })).optional(),
 }), {
   ignifuges: { label: 'ne brûlent pas' },
   intensiteDuCoup: { label: 'intensité du coup', hint: 'Le feu prend avec autant d’États que le coup inflige de Blessures. Vide : ceux que pose l’arme' },
   aMainsNues: { label: 'éteindre sans matériel', hint: 'Réussi : un État retiré, et un de plus par DR. Vide : il faut du matériel de bord' },
   foyers: { label: 'foyers' },
-}), ADMISSION_DU_FEU);
-
-const ADMISSION_DU_SOUFFLE = { raison: 'le souffle d’une Explosion sur une table de coque', ticket: 7421 };
+});
 
 /** L'Explosion qui touche la coque : où elle prend l'équipage, la station exposée, et le Test qui l'évite selon son Indice.
  *  EER 014 l.85-93 */
-export const souffleDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const souffleDeCoqueSchema = nommerChamps(z.strictObject({
   localisation: ref('localisationDeCoque'),
   station: ref('station'),
   test: sujetDuJetSchema,
-  bandes: z.array(structureDuDomaine(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, difficulty: difficultySchema }), {
+  bandes: z.array(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, difficulty: difficultySchema }), {
     ...metaDesChamps(plageOuverteSchema, { exigees: true }),
     difficulty: { label: 'Difficulté' },
-  }), ADMISSION_DU_SOUFFLE)).min(1),
+  })).min(1),
 }), {
   localisation: { label: 'localisation', hint: 'Un coup porté ailleurs ne prend personne dans son souffle' },
   station: { label: 'station exposée' },
   test: { label: 'pour l’éviter' },
   bandes: { label: 'Difficulté selon l’Indice' },
-}), ADMISSION_DU_SOUFFLE);
+});
 
 const MINUTES_DE_REPARATION = { label: 'minutes', hint: 'Le temps d’un essai, réussi ou non' };
 const BLESSURES_RENDUES = { label: 'Blessures rendues', hint: 'Plus les DR' };
 
 /** Ce qu'on répare sur une coque : en route, un Critique avec le matériel de bord, et de fortune un Critique ou des Blessures
- *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+ *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export const reparationsDeCoqueSchema = nommerChamps(z.strictObject({
   critique: nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), materiel: ref('trapping') }), {
     ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, materiel: { label: 'matériel usé', hint: 'Une pièce du matériel de bord par réussite' },
@@ -171,14 +164,14 @@ export const reparationsDeCoqueSchema = nommerChamps(z.strictObject({
   remorquage: { label: 'remorquage', hint: 'Ce qui tire la coque qui a son État à 0 Blessure ; vide : elle reste où elle est' },
 });
 
-/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.676-686 */
-const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 70 l.27-37 */
+const tableDeChuteSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
-  bandes: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  bandes: z.array(nommerChamps(z.strictObject({
     sizes: z.array(shipSizeSchema).min(1),
     hauteurs: recordDIds('station', formulaSchema),
-  }), { sizes: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } }), { raison: 'les hauteurs de chute d’une Taille de bateau', ticket: 7491 })).min(1),
-}), { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, bandes: { label: 'Bandes' } }), { raison: 'une table de hauteur de chute d’une table de coque', ticket: 7491 });
+  }), { sizes: { label: 'Tailles' }, hauteurs: { label: 'Hauteurs' } })).min(1),
+}), { id: { label: 'Identifiant' }, label: { label: 'Libellé' }, bandes: { label: 'Bandes' } });
 
 export const tablesDeChuteSchema = listeCle(tableDeChuteSchema, 'id', { espace: {} });

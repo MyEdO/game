@@ -1,5 +1,5 @@
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
-/** LDB 05 l.484 */
+/** LDB 06 l.168 */
 import { z } from 'zod';
 import { combatFeatureSchema } from '../../grammaire/valeurs/combat';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -34,7 +34,7 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 ; MDG 09 l.54 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.792 ; MDG 39 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
@@ -46,7 +46,7 @@ export const donneDuTalentSchema = enumNomme({
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
 const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
-/** LDB 10 l.28, l.76, l.166, l.222, l.479, l.905 ; LDB 11 l.99 ; AA 13 l.33 */
+/** LDB 10 l.28, l.76, l.164, l.220, l.477, l.901 ; LDB 11 l.99 ; AA 86 l.33 */
 const circonstanceDuTestSchema = enumNomme({
   defense: 'en défense',
   charge: 'en charge',
@@ -71,7 +71,7 @@ function testesPar(noeud: unknown): string[] {
   return [...(teste ? [teste] : []), ...Object.values(noeud).flatMap(testesPar)];
 }
 
-/** LDB 10 l.637-645 */
+/** LDB 10 l.635-643 */
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
@@ -79,22 +79,22 @@ const testMatchSchema = nommerChamps(z.strictObject({
   /** Le contexte du Test est narratif, ou aucun Test du jeu ne le joue. */
   manual: z.boolean().optional(),
   circonstance: circonstanceDuTestSchema.optional(),
-  /** LDB 10 l.479 ; DPG 21 l.63 ; LRCC 21 l.39 */
+  /** LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
   arme: armeDuTestSchema.optional(),
-  /** LDB 10 l.1049 ; LDB 11 l.182 ; CRB 021 l.366 */
+  /** LDB 10 l.1045 ; LDB 11 l.182 ; CRB 021 l.366 */
   contre: ref('skill').optional(),
-  /** LDB 10 l.198 ; LDB 10 l.677 */
+  /** LDB 10 l.196 ; LDB 10 l.675 */
   etat: ref('etat').optional(),
-  /** LDB 10 l.1049, l.1069 */
+  /** LDB 10 l.1045, l.1065 */
   groupeDeLInstance: z.literal(true).optional(),
-  /** LDB 10 l.1091 */
+  /** LDB 10 l.1087 */
   sensDeLInstance: z.literal(true).optional(),
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),
   apresLUsage: z.literal(true).optional(),
   /** CRB 021 l.688 */
   siAugmentee: z.literal(true).optional(),
-  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 09 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 39 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
@@ -165,17 +165,17 @@ const doc = document(
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
     specsSource: specsSourceSchema.optional(),
-    /** EDOC 12 l.170-192 ; #3045 */
+    /** EDOC 084 l.119-141 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     grantSpecGroups: z.literal(true).optional(),
-    /** LDB 46 l.177 ; VDM 02 l.190-192 */
+    /** LDB 46 l.180 ; VDM 10 l.190-192 */
     grantsArcaneDomain: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 10 l.80, l.311 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.229 */
+    /** LDB 10 l.80, l.309 ; HEPG 29 l.9-11 ; LDB 43 l.129 ; LDB 48 l.227 */
     sansSpecialisation: z.literal(true).optional(),
-    /** LDB 10 l.506, l.548 */
+    /** LDB 10 l.504, l.546 */
     confereTrait: ref('trait').optional(),
-    /** LDB 10 l.570 ; CRB 021 l.574-576 */
+    /** LDB 10 l.568 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
     /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
     rachat: z.number().int().min(1).optional(),
@@ -194,7 +194,7 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
-    /** LDB 10 l.315 ; CRB 021 l.203 */
+    /** LDB 10 l.313 ; CRB 021 l.203 */
     destinee: destineeDuTalentSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
     /** CRB 021 l.81, l.350, l.394 */
@@ -262,10 +262,16 @@ const doc = document(
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen', 'sansSpecialisation', 'destinee'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       refuserLAccesMuet(v, ctx, 'un Talent');
+      type ASpecs = { specs?: unknown[]; test?: { matches?: { skill?: { id: string }; specFromInstance?: boolean }[] } | null };
+      const { specs, test } = v as ASpecs;
+      const jouee = test?.matches?.find((m) => m.specFromInstance)?.skill;
+      if (specs?.length && jouee) {
+        ctx.addIssue({ code: 'custom', path: ['specs'], message: `Sa spécialisation est celle de « ${jouee.id} » : « specsSource » en lit la liste, « specs » la recopierait.` });
+      }
       type ALanceur = { combat?: { castingKind?: string; apprentissage?: unknown } };
       for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
         if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.apprentissage) {
-          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.681-687, l.715).' });
+          ctx.addIssue({ code: 'custom', path: ['combat', 'apprentissage'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.679-685, l.711).' });
         }
       }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);

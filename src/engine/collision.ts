@@ -1,5 +1,5 @@
 /**
- * COLLISIONS & ÉPERONNAGE d'un navire — couche PURE de MDG 13 « Navigation maritime » (l.423-465).
+ * COLLISIONS & ÉPERONNAGE d'un navire — couche PURE de MDG 59 « Navigation maritime » (l.423-465).
  *
  * Indice de Collision (l.444) = Bonus d'Endurance + Bonus de Blessures restantes (chiffre des dizaines).
  * Quand un vaisseau en percute un autre, CHACUN des deux reçoit l'IC de L'AUTRE + le M du navire qui a
@@ -12,7 +12,7 @@ import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Indice de Collision (MDG 13 l.442) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
+/** Indice de Collision (MDG 66 l.23) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
 export function collisionIndex(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return bonus(effectiveChar(hull, 'endurance', cat)) + bonus(hull.wounds.current);
 }
@@ -23,13 +23,13 @@ export interface CollisionShip {
   ic: number;
   /** Mouvement du navire. */
   m: number;
-  /** Localisation du coup sur CE navire : milieu → Dégâts ×2 ; poupe → +2 PA (l.457/l.456). */
+  /** Localisation du coup sur CE navire : milieu → Dégâts ×2 ; poupe → +2 PA (MDG 66 l.38/MDG 66 l.37). */
   struck?: 'milieu' | 'poupe';
-  /** CE navire s'éloigne directement du causeur → ses Dégâts reçus sont réduits de son M, min 0 (l.455). */
+  /** CE navire s'éloigne directement du causeur → ses Dégâts reçus sont réduits de son M, min 0 (MDG 66 l.34). */
   movingAway?: boolean;
-  /** DR de Manœuvre de CE navire, SIGNÉ : + aggrave, − limite l'IC des DEUX navires (l.458-461). */
+  /** DR de Manœuvre de CE navire, SIGNÉ : + aggrave, − limite l'IC des DEUX navires (MDG 66 l.39-42). */
   maneuverDR?: number;
-  /** CE navire porte un **Bélier** (Trait/Amélioration, MDG 12 l.223) : `ic` ajouté à son Indice de Collision
+  /** CE navire porte un **Bélier** (Trait/Amélioration, MDG 56 l.29) : `ic` ajouté à son Indice de Collision
    *  quand il éperonne de sa proue, `ap` = PA frontaux. VALEURS lues en DONNÉE (catalogue `naval-traits.json`)
    *  via `belierRam(traits)` (`navalTraits.ts`) — rien de codé ici. Absent = pas de Bélier. */
   belier?: { ic: number; ap: number };
@@ -38,7 +38,7 @@ export interface CollisionShip {
 export interface CollisionDamage {
   /** Dégâts BRUTS (avant Bonus d'Endurance + PA de la coque, appliqués ensuite par applyOps sur la Coque). */
   damage: number;
-  /** Bonus de PA pour ce coup : poupe → +2 (l.456). Appliqué à la résolution des Dégâts, pas avant. */
+  /** Bonus de PA pour ce coup : poupe → +2 (MDG 66 l.35). Appliqué à la résolution des Dégâts, pas avant. */
   armorBonus: number;
 }
 
@@ -52,14 +52,14 @@ export interface CollisionResolved {
  *  `extraAP` = PA additionnels du coup (ex. les 5 PA frontaux d'un Bélier), cumulés à la poupe (+2). */
 function partyDamage(taker: CollisionShip, otherEffIC: number, mTerm: number, extraAP = 0): CollisionDamage {
   let damage = otherEffIC + mTerm;
-  if (taker.struck === 'milieu') damage *= 2;        // milieu de coque (l.457)
-  if (taker.movingAway) damage -= taker.m;           // s'éloigne directement (l.455)
+  if (taker.struck === 'milieu') damage *= 2;        // milieu de coque (MDG 66 l.36)
+  if (taker.movingAway) damage -= taker.m;           // s'éloigne directement (MDG 66 l.34)
   return { damage: Math.max(0, damage), armorBonus: (taker.struck === 'poupe' ? 2 : 0) + extraAP };
 }
 
 /**
- * Résout une collision/éperonnage (MDG 13 l.444-462) entre le `causer` (qui percute) et la `victim`.
- * La manœuvre des DEUX (DR signé) ajuste l'IC des deux avant le calcul. **Bélier** (MDG 12 l.223, valeurs en
+ * Résout une collision/éperonnage (MDG 66 l.25-43) entre le `causer` (qui percute) et la `victim`.
+ * La manœuvre des DEUX (DR signé) ajuste l'IC des deux avant le calcul. **Bélier** (MDG 56 l.29, valeurs en
  * DONNÉE) : si le causeur frappe de sa PROUE (`ramProue`, ou collision `frontal`), son Bélier ajoute `ic` à son
  * Indice de Collision (la victime encaisse d'autant) et lui octroie `ap` PA frontaux contre le choc qu'il porte ;
  * une collision frontale frappe aussi la proue de la victime → son éventuel Bélier la protège également. PUR —

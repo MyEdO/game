@@ -1,5 +1,5 @@
 /**
- * Au contact, étape de la cascade. LDB 62 l.176 ; LDB 12 l.160 ; LDB 14 l.208, l.215, l.219 ; règle `combat-longueur-arme`
+ * Au contact, étape de la cascade. LDB 62 l.174 ; LDB 12 l.160 ; LDB 14 l.206, l.213, l.217 ; règle `combat-longueur-arme`
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -61,7 +61,7 @@ function jeter(adverse: number, meneur: number): void {
   avanceEtapeCascade(banc.getState, (e) => (e.kind === 'auContact' ? meneur : undefined));
 }
 
-describe('Au contact : l’option (LDB 62 l.176)', () => {
+describe('Au contact : l’option (LDB 62 l.174)', () => {
   it('règle ON, adversaire Engagé, une arme plus longue que Courte : l’option est offerte', () => {
     duel();
     expect(availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, CAT).some((o) => o.id === 'aucontact' && o.targeting === 'aucontact')).toBe(true);
@@ -74,7 +74,7 @@ describe('Au contact : l’option (LDB 62 l.176)', () => {
   });
 });
 
-describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () => {
+describe('Au contact, étape de la cascade (LDB 62 l.174 ; LDB 12 l.160)', () => {
   it('l’étape : Test de Corps à corps du héros, Avantage compris, opposé au jet figé de l’adversaire, annulable avant le dé', () => {
     duel({ advantage: elanFixe(2) });
     imposerLesD100(37);
@@ -128,7 +128,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     expect(gestes(), 'le vainqueur garde le combat à distance d’arme').toEqual([auContact('e', 'h', 'normal', true)]);
   });
 
-  it('l’adversaire sans arme de mêlée (Mains nues, Personnelle) l’emporte face à une arme Moyenne : au contact (LDB 62 l.28, l.156)', () => {
+  it('l’adversaire sans arme de mêlée (Mains nues, Personnelle) l’emporte face à une arme Moyenne : au contact (LDB 62 l.28, l.154)', () => {
     duel({ weapons: [MOYENNE] }, { weapons: [] });
     jeter(10, 90);
     expect(areInContact(vif('h'), vif('e'))).toBe(true);
@@ -141,7 +141,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     expect(gestes()).toEqual([auContact('h', 'e', null, true)]);
   });
 
-  it('le vainqueur gagne +1 Avantage, le vaincu perd les siens (LDB 14 l.208, l.219)', () => {
+  it('le vainqueur gagne +1 Avantage, le vaincu perd les siens (LDB 14 l.206, l.217)', () => {
     duel({}, { advantage: elanFixe(2) });
     jeter(99, 1);
     expect([elanDe(vif('h')), elanDe(vif('e'))]).toEqual([1, 0]);
@@ -163,7 +163,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
 
 });
 
-describe('Au contact : l’arme plus longue que Courte devient improvisée (LDB 62 l.176)', () => {
+describe('Au contact : l’arme plus longue que Courte devient improvisée (LDB 62 l.174)', () => {
   it('deux combattants au contact : `firedWeapon` d’une arme Longue tombe au profil improvisé', () => {
     duel();
     const resoudre = (id: string) => entreeDe('trappings', id, CAT);

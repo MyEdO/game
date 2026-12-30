@@ -106,7 +106,7 @@ describe('progression 4e : pas de +5', () => {
 });
 
 describe('progression : plan conseillé', () => {
-  it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.124 ; LDB 10 l.891', () => {
+  it('en 4e le plan apprend le Talent du niveau et paie les achats annoncés. LDB 07 l.124 ; LDB 10 l.887', () => {
     const { e, h } = soldat4e(20_000);
     h.c.talents = [{ talentId: 'oreille-absolue', times: 1 }];
     h.c.skills.push({ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 5 });
@@ -122,7 +122,7 @@ describe('progression : plan conseillé', () => {
     expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
   });
 
-  it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 05 l.84', () => {
+  it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 30 l.36', () => {
     const { c } = alchimiste4eAvecMetiers(9, createHero);
     const optionDuMetier = (r: { id: string; spec?: string }) => r.id === 'metier' && (r.spec === 'forgeron' || r.spec === 'orfevre');
     const metiers = (hero: Combatant) => progression(hero, JEU_4E).competences
@@ -147,7 +147,7 @@ describe('progression : plan conseillé', () => {
     expect(competencesTenues({ ...joue, careerLevel: 2 })).toBe(8);
   });
 
-  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1354', (cc) => {
+  it.each([5, 4])('signale le refus de passage quand Musicien est au seuil sans désignation (CC +%i). LDB 08 l.1386', (cc) => {
     const { e, h } = soldat4e(20_000);
     const c = h.c;
     c.careerSlotChoices = {};
@@ -355,7 +355,7 @@ describe('progression : Compétences montrées', () => {
 });
 
 describe('progression 5e : le même code, au barème du héros', () => {
-  it('le prix d’un Sort se lit au catalogue de la partie : le premier offert au cœur 5e, payé au cœur 4e (CRB 021 l.33 ; LDB 10 l.625)', () => {
+  it('le prix d’un Sort se lit au catalogue de la partie : le premier offert au cœur 5e, payé au cœur 4e (CRB 021 l.33 ; LDB 10 l.623)', () => {
     const { e, h } = recrue5e(5000);
     const c: Combatant = { ...h.c, spells: [], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
     const prix = [e.etat.catalogue, JEU_4E].map((cat) => prixDuSort(c, sortsDeLaVoie('magie-des-arcanes', 'feu', cat)[0], cat));

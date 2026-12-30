@@ -1,7 +1,7 @@
 /**
  * QUITTER LE CONTACT EN COMBAT : la voie que prend l'Engagé (l'Avantage, l'Esquive, la Fuite), son Test opposé, le coup dans
  * le dos qu'il subit en fuyant et le Test qu'il en doit, chacun une étape de la cascade.
- * LDB 15 l.43-68 ; CRB 035 l.45-57 ; AA 10 l.434 ; AA 06 l.507
+ * LDB 15 l.43-68 ; CRB 035 l.45-57 ; AA 83 l.123 ; AA 40 l.45
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { LaissezPasser } from '../engine/actesReconnus';
@@ -211,7 +211,7 @@ function fuir(get: Get, set: Set, mover: Combatant, foe: Combatant): void {
 }
 
 /** Offre au siège de `foe` de frapper `mover` qui le fuit, de le laisser filer, ou de le poursuivre de plus près
- *  (`peutQuitterLePlateau`) ; `false` sans siège, ou sans rien à choisir. LDB 15 l.63 ; AA 10 l.434 */
+ *  (`peutQuitterLePlateau`) ; `false` sans siège, ou sans rien à choisir. LDB 15 l.63 ; AA 83 l.123 */
 function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boolean {
   const s = get();
   const { catalogue: cat } = s;
@@ -241,14 +241,14 @@ function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boo
 }
 
 /** `mover` part devant `foe` qui ne le frappe pas : le journal le dit, puis la Fuite s'accomplit, l'avance moindre si `moindre`.
- *  AA 10 l.434 ; AA 06 l.507 */
+ *  AA 83 l.123 ; AA 40 l.45 */
 function partirSansCoup(get: Get, set: Set, mover: Combatant, foe: Combatant, moindre: boolean): void {
   journaliser(get, set, [], 'fuite', { extra: [evDeRupture(mover, foe, { voie: 'fuite' })] });
   completeFlee(get, set, mover.id, foe.id, 0, moindre);
 }
 
 /** Joue la Fuite de `moverId` devant `foeId` selon ce que celui-ci fait de son coup : porté dans le dos
- *  (`frapperDansLeDos`), sa Conscience franchie, ou non, l'avance moindre s'il poursuit. LDB 15 l.63 ; LDB 41 l.76 ; AA 10 l.434 */
+ *  (`frapperDansLeDos`), sa Conscience franchie, ou non, l'avance moindre s'il poursuit. LDB 15 l.63 ; LDB 41 l.76 ; AA 83 l.123 */
 function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Cloture, { verbe: 'jouerLaFuite' }>): void {
   const { gameTime, catalogue: cat } = get();
   const { mover, foe } = lesDeux(get, moverId, foeId, 'jouerLaFuite');

@@ -116,7 +116,7 @@ describe('un seul écran de progression', () => {
     expect(bouton).not.toContain('data-apercu');
   });
 
-  it('ferme le Talent Métal si l’Alchimiste humain possède déjà le Domaine du Feu. LDB 46 l.177', () => {
+  it('ferme le Talent Métal si l’Alchimiste humain possède déjà le Domaine du Feu. LDB 46 l.180', () => {
     const { e, h } = salle4e('alchimiste', 2, 900);
     h.c.careerLevel = 2;
     h.c.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
@@ -196,7 +196,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
     expect(html).toContain('<span>Un Talent de ce niveau</span>');
   });
 
-  it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
+  it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 30 l.36', () => {
     const e = J.nouvellePartie(3);
     poserLeNiveau(e, 'salle', 2);
     e.etat.fixerLeGroupe([...e.etat.party, alchimiste4eAvecMetiers(10, createHero).c]);

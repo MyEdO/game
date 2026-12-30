@@ -1,6 +1,6 @@
 /**
- * LE COMMERCE DE CARGAISON (#3371, #3612) : les choix des deux marchés de cargaison, le port (MDG 15, `portFlow.ts`) et
- * la halle (MSRC 13, `landMarketFlow.ts`), chacun sa fenêtre (`port`, `marcheDeTerre`, `SURFACES_HORS_PENDING` de
+ * LE COMMERCE DE CARGAISON (#3371, #3612) : les choix des deux marchés de cargaison, le port (MDG 81, `portFlow.ts`) et
+ * la halle (MSRC 40, `landMarketFlow.ts`), chacun sa fenêtre (`port`, `marcheDeTerre`, `SURFACES_HORS_PENDING` de
  * `modalArbiter.ts`) et sa formule. Un achat se compose en brouillon tenu par le marché (`BrouillonDAchat`) : l'offre,
  * le porteur qui la charge, l'Enc, puis se conclut ; un lot se vend ou se brade par son `uid` (`CargoLot`). La formule
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
@@ -42,13 +42,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 13 l.131), la remise de
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.128), la remise de
  *  l'offre, le Marchandage déjà consigné. */
 export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
 
 /** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
- *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.72-77), le refus, les DR que le vendeur ajoute à son
- *  Marchandage (MDG 15 l.334-340). */
+ *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 54 l.71-76), le refus, les DR que le vendeur ajoute à son
+ *  Marchandage (MDG 81 l.29-35). */
 export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
@@ -92,7 +92,7 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
   return (achat ? { ...reste, achat } : reste) as E;
 };
 
-/** MDG 15 l.318, l.324 */
+/** MDG 81 l.13, l.19 */
 const PORT: FormuleDeMarche = {
   offres: (s) => (s.port?.offers ?? []).map((o) => ({ ...o, id: o.cargoId })),
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),

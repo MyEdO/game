@@ -2,7 +2,7 @@
  * LE LIEN d'une bête possédée à son maître — l'op `lierLaBete` : les choix de sa naissance, posés à son maître, puis sa
  * naissance en Personnage (`naitreEnPersonnage`) et le Trait du lien ; l'op `naitreLeFamilier` : la Possession du familier
  * créé, les Points que lui cède son maître, puis la même naissance ; l'op `desapprendreLeTrait` : un Trait appris perdu.
- * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 02 l.507-533 ; VDM 13 l.384-424 ; #7465
+ * ADE3 68 l.5-41 ; ADE3 70 l.11-23 ; VDM 12 l.147-173 ; VDM 83 l.25-65 ; #7465
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -113,7 +113,7 @@ function poserLeChoix(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 const nommer = (categorie: 'skills' | 'talents', refs: readonly RefDesignee[], cat: Catalogue): string =>
   refs.map((r) => refLabel(categorie, r, undefined, cat)).join(', ');
 
-/** Le premier choix : garder ce que propose `choixProposes`, ou choisir. ADE3 68 l.41 ; VDM 13 l.424, l.497 */
+/** Le premier choix : garder ce que propose `choixProposes`, ou choisir. ADE3 68 l.41 ; VDM 83 l.65, l.138 */
 function proposerLaNaissance(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours): void {
   const cat = get().catalogue;
   const { plus5, plus3, talents, armes } = choixProposes(bete, cat, naissance.creation);
@@ -132,7 +132,7 @@ function proposerLaNaissance(get: Get, set: Set, bete: Bete, naissance: Naissanc
   });
 }
 
-/** L'option d'arme `cle` : son nom, puis son Groupe et ses Dégâts. VDM 13 l.497 */
+/** L'option d'arme `cle` : son nom, puis son Groupe et ses Dégâts. VDM 83 l.138 */
 function optionDArme(cle: string, cat: Catalogue): ChoiceSpec['options'][number] {
   if (cle === AUCUNE_ARME) return { key: cle, label: t('opt.naissance.aucuneArme') };
   const arme = garanti(entreeDe('trappings', cle, cat), cle, 'arme offerte');
@@ -158,11 +158,11 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   return [];
 }
 
-/** Les dons d'un Point : la réserve du maître qui le perd, celle du familier qui le reçoit. VDM 13 l.420 */
+/** Les dons d'un Point : la réserve du maître qui le perd, celle du familier qui le reçoit. VDM 83 l.61 */
 const DONS = RESERVES_CEDEES.flatMap((de) => RESERVES_CEDEES.map((vers) => ({ cle: `${de}-${vers}`, de, vers })));
 
 /** Le maître de `bete` lui cède un Point de plus, tant qu'il lui en reste, ou s'arrête là. Après la création : un Rituel
- *  manqué n'en coûte aucun (maison). VDM 13 l.420 */
+ *  manqué n'en coûte aucun (maison). VDM 83 l.61 */
 function proposerUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours): void {
   const maitre = maitreDe(get(), bete);
   poserLeChoix(get, set, bete, naissance, {
@@ -178,7 +178,7 @@ function proposerUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
 }
 
 /** Le maître de `bete` perd pour toujours le Point du don `cle`, que `naissance` retient pour elle, ou ne cède plus rien
- *  (`rien`). VDM 13 l.420 */
+ *  (`rien`). VDM 83 l.61 */
 function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours, cle: string | undefined): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const don = DONS.find((d) => d.cle === cle);
@@ -196,7 +196,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
 }
 
 /** Crée le familier de `maitre`, avec lui, sans objet offert ; sa Taille du Rituel prime sur celle de sa fiche, ses autres
- *  Traits lui sont acquis. VDM 02 l.507-533 ; VDM 13 l.420-424 */
+ *  Traits lui sont acquis. VDM 12 l.147-173 ; VDM 83 l.61-65 */
 function creer(get: Get, set: Set, maitre: Combatant, { creation }: Extract<GameOp, { op: 'naitreLeFamilier' }>): EntreeDuJournal[] {
   const { creature, domain: domaine, traits } = garanti(creation, maitre.id, 'création du familier');
   const taille = sizeFromTraits(traits);

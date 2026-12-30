@@ -1,5 +1,5 @@
 /**
- * Migration #7286 — chaque Critique de navire écrit sa ligne « Réparation » (`reparation`, MDG 13 l.692-766 ; MSRC 07 l.80-86), où se
+ * Migration #7286 — chaque Critique de navire écrit sa ligne « Réparation » (`reparation`, MDG 70 l.43-112 ; MSRC 29 l.37-43), où se
  * fond `reparationDeVoile`, et l'effet que sa rangée décrit : cargaison perdue, rupture de la barre, chute à la montée, États du mât
  * fissuré et du cabestan.
  *
@@ -36,7 +36,7 @@ const CHUTE_DU_GREEMENT = {
   },
 };
 
-/** Ce que chaque rangée gagne. MDG 13 l.698-766 ; MSRC 07 l.80-86 */
+/** Ce que chaque rangée gagne. MDG 70 l.49-112 ; MSRC 29 l.37-43 */
 const RANGEES = {
   'ballots-a-la-mer': { ops: [perte(1)], sansAvarie: true },
   'cargaison-endommagee': { ops: [perte(1)], sansAvarie: true },
@@ -79,7 +79,7 @@ const ops = (...liste) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', 
 const PAR_JOUR = 'MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286';
 const mdg = (page) => ({ book: 'mer-des-griffes', page });
 
-/** Les États que ces rangées posent. MDG 13 l.716, l.727, l.762 */
+/** Les États que ces rangées posent. MDG 70 l.66, l.76, l.110 */
 const ETATS = [
   {
     id: 'mat-fissure', type: 'etats', label: 'Mât fissuré', source: mdg(118),
@@ -113,12 +113,12 @@ const ETATS = [
   },
 ];
 
-const VOIE_D_EAU = 'MDG 13 l.740-744 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286';
-const NAVIRE = ' Un inscrit qu’aucune fiche ne joue écope avec les siens : un seul Test de Force les représente tous (MDG 14 l.39), et chacun d’eux vide ce que ce Test vide. Un Test de réparation d’équipage qui remplace un Métier perd 2 DR (MDG 14 l.120). #7286';
+const VOIE_D_EAU = 'MDG 70 l.89-93 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286';
+const NAVIRE = ' Un inscrit qu’aucune fiche ne joue écope avec les siens : un seul Test de Force les représente tous (MDG 72 l.34), et chacun d’eux vide ce que ce Test vide. Un Test de réparation d’équipage qui remplace un Métier perd 2 DR (MDG 73 l.65). #7286';
 
 const enjeu = (id, label, template) => ({
   id, type: 'stakes', label, cascade: 'voyage', template, form: 'descripteur',
-  rule: { id: 'metier', type: 'skill' }, source: { ...mdg(117), note: 'MDG 13 l.692' },
+  rule: { id: 'metier', type: 'skill' }, source: { ...mdg(117), note: 'MDG 70 l.43' },
 });
 const ENJEUX = [
   enjeu('reperage-de-critique', 'Repérer les dégâts', 'Réussite : les dégâts sont trouvés, la réparation peut commencer. Échec : ils restent à chercher.'),

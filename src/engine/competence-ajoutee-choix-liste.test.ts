@@ -1,6 +1,6 @@
 /**
  * `competenceEnCarriere` lit un ajout de Compétence à `choix` comme `talentsAjoutesALaCarriere` lit un
- * ajout de Talent : l'ajout se DÉPLIE sur son pool. LDB 10 l.745 ; EDOC 13 l.524.
+ * ajout de Talent : l'ajout se DÉPLIE sur son pool. LDB 10 l.741 ; EDOC 104 l.133.
  * Aucune donnée réelle ne porte un `grantCareerSkill` à `choix` en liste : l'op d'Artiste est remplacée
  * au seam (`setDataset`) le temps du test, instantané restitué en `afterEach`.
  */

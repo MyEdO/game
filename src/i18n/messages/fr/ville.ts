@@ -56,7 +56,7 @@ export const ville = {
   'interlude.depot.investir': '{heros} : {montant} investis, {rendu} au retrait (Indice {indice})',
   'interlude.depot.planque': '{heros} : {montant} en planque',
   'interlude.depot.mecenat': '{heros} : {montant} en mécénat',
-  // Système de Faveurs (LDB 23 l.139-151, #509).
+  // Système de Faveurs (LDB 23 l.137-149, #509).
   'favor.contractee': '{name} contracte une Faveur {level} envers {owedTo}.',
   'favor.mecene.owedTo': 'Mécène de {lieu}',
   'favor.notable.owedTo': 'Notable de {lieu}',
@@ -73,7 +73,7 @@ export const ville = {
   'favor.rompue': '{name} rompt sa Faveur {level} envers {owedTo}.',
   'favor.rompue.statut': '{name} rompt sa Faveur {level} envers {owedTo} — nul ne se fie à un parjure : Statut réduit à {status}.',
   'favor.parjure': 'Parjure',
-  // Les rumeurs qui voyagent (`noyau/rumeursFlow.ts`). EDOC 08 l.149-153 ; MyEdO/game#7128.
+  // Les rumeurs qui voyagent (`noyau/rumeursFlow.ts`). EDOC 053 l.23-27 ; MyEdO/game#7128.
   'rumeur.de': 'Ce que vaut la rumeur',
   'rumeur.achat': 'Prix d’une rumeur',
   'favor.rumeur.desc': 'Une rumeur apprise de {compagnie}.',
@@ -118,7 +118,7 @@ export const ville = {
   'tavern.campMien': 'Votre équipe',
   // En-tête d'une manche ORDINAIRE, position `SequenceRound.title` : le jeu, puis les deux camps.
   'tavern.contre': '{who} contre {adversaire}',
-  // Al-zahr — jeu de mise (NADJ 16 l.17).
+  // Al-zahr — jeu de mise (NADJ 55 l.7).
   'tavern.potTable': 'Autour de la table',
   'tavern.potHabitue': 'Un habitué {rang}',
   'tavern.potMancheTitre': '{jeu} — manche {n}',
@@ -143,9 +143,9 @@ export const ville = {
   'tavern.volleyViseOption': '{cible} — {points} points, {difficulte}',
   'tavern.volleyGainChoix': '{who} — combien marquez-vous ?',
   'tavern.volleyPoints': '{n}',
-  // Unité du compteur de la SAISIE de gain libre (NADJ 16 l.97) — ce qui se compte, au pluriel.
+  // Unité du compteur de la SAISIE de gain libre (NADJ 62 l.7) — ce qui se compte, au pluriel.
   'tavern.volleyUnitePoints': 'points',
-  // RÉGIME RAPIDE actif (NADJ 16 l.9-11) : la règle affichée sous ce texte est le verbatim de la
+  // RÉGIME RAPIDE actif (NADJ 54 l.9-11) : la règle affichée sous ce texte est le verbatim de la
   // source, et elle décrit ce que le régime rapide ne joue pas. La fenêtre le DIT.
   'tavern.volleyFinal': '{mien} {unite} contre {sien} en {manches} manche{sm}.',
   'tavern.sideTitre': '{jeu} — quel camp ?',
@@ -285,7 +285,7 @@ export const ville = {
   'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
   'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
   'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
-  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.287-291). Le nom
+  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 80 l.25-29). Le nom
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et
   // « Marchandage » étaient écrits au call-site, jumeaux de la donnée (classe #1341).
   'sact.weekTitle': 'Activités de la semaine',
@@ -304,7 +304,7 @@ export const ville = {
   'compagnie.duGroupe': 'Le groupe',
   'rencontre.membreDeLaBande': 'Membre de la bande',
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.72-77 / MDG 15 l.318-398, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
+  // MDG 54 l.71-76 / MDG 81 l.13-92, MDG 77 l.11-20). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
   'lieu.prendre': 'Prendre',
   'lieu.but.conquerir': 'Conquiert des places',
@@ -369,7 +369,7 @@ export const ville = {
   'porteParole.rendre.prisonniers': 'Se rendre prisonniers',
   'porteParole.rendre.pillage': 'Tout leur laisser',
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
-  // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
+  // NADJ 54 l.11, NADJ 57 l.7). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
   'tavern.issueWon': 'gagné',
   'tavern.issueLost': 'perdu',
   'tavern.issueTie': 'égalité',

@@ -60,7 +60,7 @@ export const SEQUENCE_PURPOSE = 'sequence' as const;
 export interface SequenceParams {
   /** Cumul vers cible (Test opposé étendu, LDB 12 l.170-179) — ex. Bras de fer : 10 DR. */
   target?: number;
-  /** Plafond de DR d'une manche (Boules NADJ 16 l.57 : 6 DR). */
+  /** Plafond de DR d'une manche (Boules NADJ 59 l.7 : 6 DR). */
   drCap?: number;
   /** Id du départage d'égalité DÉCLARÉ (table `departages`). Absent = l'égalité reste une égalité. */
   tieBreak?: DepartageDeSequence;
@@ -72,29 +72,29 @@ export interface SequenceParams {
   score?: Record<string, ScoreDeSequence>;
   /** (2) Table de score par plage de DR. */
   table?: readonly SequenceTableRow[];
-  /** (3bis) Bonus de Caractéristique AJOUTÉ au DR de chaque manche (Bras de fer NADJ 16 l.34,
-   *  Alvatafl l.25, Bête l.42) — la Caractéristique est nommée, le Bonus est son chiffre des
+  /** (3bis) Bonus de Caractéristique AJOUTÉ au DR de chaque manche (Bras de fer NADJ 57 l.7,
+   *  Alvatafl NADJ 56 l.7, Bête NADJ 58 l.9) — la Caractéristique est nommée, le Bonus est son chiffre des
    *  dizaines (`engine/characteristics.bonus`). */
   drBonus?: CharKey;
   /** (4) Effets par manche. */
   rounds?: SequenceRoundOps;
   /** L'entité dont la séquence joue les effets par manche (`rounds`), leur source. */
   source?: EffectSource;
-  /** La séquence admet l'Avantage (LDB 14 l.219) — `sequenceRoundOps`. */
+  /** La séquence admet l'Avantage (LDB 14 l.217) — `sequenceRoundOps`. */
   avantage?: boolean;
   /** (6) Phases (mi-temps). */
   phases?: SequencePhases;
-  /** Seuil de score d'un ACQUIS de manche (Middenball NADJ 16 l.119 : but à 25 DR d'équipe). */
+  /** Seuil de score d'un ACQUIS de manche (Middenball NADJ 65 l.9 : but à 25 DR d'équipe). */
   scoreThreshold?: number;
-  /** (5) Mise, pot, abandon, élimination (Al-zahr NADJ 16 l.17). */
+  /** (5) Mise, pot, abandon, élimination (Al-zahr NADJ 55 l.7). */
   pot?: SequencePotRules;
-  /** (7) Volée de lancers (Bête NADJ 16 l.42, Arène l.70, Fléchettes l.97, Boules l.57). */
+  /** (7) Volée de lancers (Bête NADJ 58 l.9, Arène NADJ 60 l.7, Fléchettes NADJ 62 l.7, Boules NADJ 59 l.7). */
   volley?: SequenceVolleyRules;
-  /** (8) Camps asymétriques (Alvatafl NADJ 16 l.25-28). */
+  /** (8) Camps asymétriques (Alvatafl NADJ 56 l.7-10). */
   sides?: readonly SequenceSide[];
-  /** (9) Test combiné à conséquences distinctes (Cerevis NADJ 16 l.90). */
+  /** (9) Test combiné à conséquences distinctes (Cerevis NADJ 61 l.9). */
   combined?: SequenceCombinedRules;
-  /** (10) Sanction du lanceur qui MANQUE (Torchon NADJ 16 l.111). */
+  /** (10) Sanction du lanceur qui MANQUE (Torchon NADJ 64 l.7). */
   throwerPenalty?: SequenceThrowerPenalty;
 }
 
@@ -112,7 +112,7 @@ export interface SequenceState<P = unknown> {
   chargeUtile: P;
   /** ABANDON DEMANDÉ (`abandonSequence`) : l'ISSUE que `closeSequenceRound` joue à la clôture de la
    *  manche, après ses étapes dues — une manche sans jet posé se ferme sans être jouée. LDB 12 l.176,
-   *  NADJ 16 l.111. */
+   *  NADJ 64 l.7. */
   abandon?: string;
 }
 

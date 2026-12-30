@@ -24,7 +24,7 @@ import { nomDe } from '../../engine/nom';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
 
-/** La Qualité Piège-lame de la fixture, au Test opposé de Force. LDB 62 l.280 */
+/** La Qualité Piège-lame de la fixture, au Test opposé de Force. LDB 62 l.278 */
 const PIEGE = 'piege-lame-de-fixture';
 const CAT = catalogueAvec({ 'qualities.json': [qualiteDeFixture(PIEGE, { piegeALame: 'opposeDeForce' })] as never });
 
@@ -32,7 +32,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 // Piège-lame en Test opposé cadencé : le héros défenseur peut influencer le Test (l'étape `testDeclenche`), la conséquence
-// suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.278, l.280
+// suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.276, l.278
 
 /** Les issues des faits d'objet de l'issue du Piège-lame. */
 const issues = (outcome: readonly RecapLine[]) =>
@@ -118,7 +118,7 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     const a = banc.getState().battle!.combatants.find((x) => x.id === A.id)!;
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // désarmé dans tous les cas de victoire
     expect(a.weapons.map(isUnarmed), 'arrachée ou brisée, la lame a quitté les mains : les Mains nues la remplacent').toEqual([true]);
-    // Bris SSI Succès Stupéfiant (marge nette ≥ 6) — preuve que la conséquence lit la marge nette (LDB 62 l.280).
+    // Bris SSI Succès Stupéfiant (marge nette ≥ 6) — preuve que la conséquence lit la marge nette (LDB 62 l.278).
     // La conséquence est EMPILÉE comme étape d'affichage propre (paradigme cascade : « l'un sous l'autre »).
     expect(issues(outcome)).toEqual(o.netSL >= 6 ? ['brisee', 'lachee'] : ['lachee']);
   });
@@ -145,7 +145,7 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     expect(issues(outcome), 'brisée, puis tombée des mains').toEqual(['brisee', 'lachee']);
   });
 
-  // `force` des deux camps ; `sien` et `autre` : les dés du piégeur et de l'attaquant. LDB 12 l.164 ; LDB 62 l.280
+  // `force` des deux camps ; `sien` et `autre` : les dés du piégeur et de l'attaquant. LDB 12 l.164 ; LDB 62 l.278
   describe.each([['à la fenêtre', 'manuel'], ['sans fenêtre', 'auto']] as const)('la brisure se lit au DR net seul, %s', (_voie, cadence) => {
     it.each<[string, number, number, number, number, string[]]>([
       ['net 5 : arrachée', 60, 30, 50, 3, ['lachee']],
@@ -189,8 +189,8 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
    * ÉGALITÉ PARFAITE (même DR ET même valeur NUE) — `LDB 12 l.160` : « Dans le cas improbable où il y ait
    * une égalité, le MJ choisit l'une de ces deux solutions : 1) statu quo, rien ne se passe ; 2) les deux
    * groupes refont le Test ». Le jeu retient la première (arbitrage `opposedBranchSuccess`). Ici « vous »
-   * (LDB 62 l.280 « Si vous l'emportez ») est le PIÉGEUR, qui JETTE ce Test : une égalité n'est pas une
-   * victoire — la lame n'est PAS arrachée. Elle n'est pas « libérée » non plus (l.280 attache cela à
+   * (LDB 62 l.278 « Si vous l'emportez ») est le PIÉGEUR, qui JETTE ce Test : une égalité n'est pas une
+   * victoire — la lame n'est PAS arrachée. Elle n'est pas « libérée » non plus (l.278 attache cela à
    * l'ÉCHEC) : rien ne se passe, l'état courant persiste, et aucune conséquence n'est empilée.
    */
   it('ÉGALITÉ parfaite : STATU QUO — la lame n’est NI arrachée NI brisée, et le Test n’est pas un échec', () => {

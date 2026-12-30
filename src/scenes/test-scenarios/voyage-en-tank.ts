@@ -45,7 +45,7 @@ const arsenal = (cat: Catalogue): Scene => buildScene({
     nodes: [{
       id: 'accueil', desc: 'Il est sous pression. Menez-le au bourg, et ramenez-le entier si vous pouvez.',
       choix: [
-        { id: 'recevoir', label: 'Prendre le tank.', flow: flowFromEffects([{ type: 'givePossession', nature: 'vehicule', ref: { id: TANK, type: 'vehicle' } }]) },
+        { id: 'recevoir', label: 'Prendre le tank.', flow: flowFromEffects([{ type: 'givePossession', nature: 'vehicule', possession: { id: TANK, type: 'vehicle' } }]) },
         { id: 'partir', label: 'Pas encore. (Partir)' },
       ],
     }],

@@ -35,7 +35,7 @@ function drDuCamp(c: CampDuJet, dr: number): string {
   return c.sansDe ? t('casc.drDOffice', { dr: palier }) : palier;
 }
 
-/** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 08 l.120). */
+/** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 29 l.11). */
 const nomDuTeste = (teste: Extract<SujetDuCamp, { teste: unknown }>['teste']): PlayerText => ('puissance' in teste ? t('ecran.bataille.puissance') : testSkillLabel(teste));
 
 /** Ce que nomme un sujet : son Test (`nomDuTeste`), ou le libellé de sa donnée. */

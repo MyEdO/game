@@ -467,7 +467,7 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['piste', 'debusque', 'pris']);
   });
 
-  // VDM 06 l.518
+  // VDM 39 l.275
   it('qui ne laisse aucune trace ne se piste pas, tant que l’effet dure', () => {
     const { banc, larrons, issues } = traqueCachee();
     const porter = (effectId?: 'sans-trace') => banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, activeEffects: effectId ? [{ label: fixtureText('Sort'), bonus: 0, duration: { scale: 'permanent' }, effectId }] : [] })));
@@ -490,7 +490,7 @@ describe('le recherché caché', () => {
     expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['sansTrace'], true]);
   });
 
-  // ISS 11 l.61 ; MDG 11 l.177
+  // ISS 11 l.61 ; MDG 53 l.34
   it('la piste d’un blessé se suit au contexte qui l’aide, et finit le Sort de qui débusque sa proie', () => {
     const debusquer = (blessures: number, de: number) => {
       const { banc, limiers, issues } = traqueCachee();

@@ -1,4 +1,4 @@
-/** Les Types de Dégâts (`damage-types.json`) d'un coup, lus de la donnée. LDB 85 l.174 ; ADE II 04 l.366 ; HEPG 09 l.80-85 */
+/** Les Types de Dégâts (`damage-types.json`) d'un coup, lus de la donnée. LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.80-85 */
 import type { SourceDeDegats } from './mitigation';
 import type { Combatant, HitLocation, Weapon } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -12,7 +12,7 @@ import { estMagique, resolveQualities } from './qualities/dispatch';
 export const typesDesFlux = (flux: readonly (Flow<EffectOp> | undefined)[], cat: Catalogue): string[] =>
   flux.flatMap((flow) => spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? entreeDe('etats', o.id.id, cat)?.typeDeDegats?.id ?? [] : o.op === 'wounds' ? o.typeDeDegats?.id ?? [] : [])));
 
-/** Les Types des Dégâts de l'arme `arme` : les siens, et ceux des États qu'elle pose à la touche. VDM 06 l.315, l.484 */
+/** Les Types des Dégâts de l'arme `arme` : les siens, et ceux des États qu'elle pose à la touche. VDM 39 l.74, l.243 */
 export function typesDeLArme(arme: Weapon, cat: Catalogue = catalogueDuProcessus()): string[] {
   const deSesQualites = resolveQualities(arme, cat).flatMap((q) => q.effects.filter((e) => e.trigger === 'onHit').map((e) => e.flow));
   return [...(arme.typesDeDegats ?? []), ...typesDesFlux([...(arme.onHitEffects ?? []).map((e) => e.flow), ...deSesQualites], cat)];
@@ -38,7 +38,7 @@ export const typeAttenueA = (c: Combatant, loc: HitLocation, types: readonly str
   types.length > 0 && capacitesDeLArmureA(c, loc, cat).some(({ attenue }) => attenue?.some((type) => types.includes(type)));
 
 /** Les Dégâts `degats` de ces Types à `loc`, divisés par 2 par l'armure qui les atténue, arrondis au supérieur (`maison`,
- *  `tables.json`). ADE II 04 l.366 */
+ *  `tables.json`). ADE II 21 l.364 */
 export const degatsAttenues = (c: Combatant, loc: HitLocation, types: readonly string[], degats: number, cat: Catalogue = catalogueDuProcessus()): number =>
   (typeAttenueA(c, loc, types, cat) ? Math.ceil(degats / 2) : degats);
 

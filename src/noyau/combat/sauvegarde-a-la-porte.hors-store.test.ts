@@ -3,7 +3,7 @@
  *
  * `LDB 85 l.98` (Démoniaque) : « Lancez 1d10 après chaque coup reçu, si la créature obtient le nombre de
  * l'*Indice* ou plus, le coup est ignoré, même s'il s'agit d'un critique. » ; `LDB 85 l.278` (Protection) ;
- * `LDB 47 l.410` (le Dôme OCTROIE Protection (6+) contre les attaques magiques ou à distance du dehors).
+ * `LDB 47 l.408` (le Dôme OCTROIE Protection (6+) contre les attaques magiques ou à distance du dehors).
  *
  * Ce que ces contrats tiennent :
  *  - le dé NAÎT NON RÉSOLU en étape de cascade, AVANT toute mutation de la cible (le coup est SUSPENDU) ;
@@ -14,7 +14,7 @@
  *  - AUCUNE scission par kind de porteur : un démon touché par un héros reçoit la MÊME étape ;
  *  - le Projectile magique suspend PAR CIBLE, sans rien rouler en silence ;
  *  - un dé déclaré ARRÊTE la chaîne des modifiers : aucun modifier d'ordre supérieur (Martyr
- *    LDB 43 l.107, Perturbante LDB 62 l.272-274) ne mute quoi que ce soit avant le dé, ni deux fois ;
+ *    LDB 43 l.107, Perturbante LDB 62 l.270-272) ne mute quoi que ce soit avant le dé, ni deux fois ;
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
@@ -251,7 +251,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
     expect(empetre(frappe(5))).toBeDefined();
   });
 
-  // LDB 85 l.75 ; LDB 85 l.134 ; LDB 14 l.159
+  // LDB 85 l.75 ; LDB 85 l.134 ; LDB 14 l.157
   it.each(['ethere'] as const)('Constricteur sur une touche SANS PRISE (%s), non ignorée : Empêtré', (sansPrise) => {
     const serpent = mk('ennemis', 'serpent', { pos: { x: 0, y: 0 }, traits: [{ id: 'constricteur' }] as never });
     const cible = mk('groupe', 'cible', { pos: { x: 1, y: 0 } });
@@ -262,7 +262,7 @@ describe('un coup IGNORÉ ne porte aucun effet de touche (onHit des Traits de l�
   });
 });
 
-// LDB 62 l.307 ; LDB 85 l.98
+// LDB 62 l.305 ; LDB 85 l.98
 describe('Atout Taille : un coup IGNORÉ n’entame pas l’armure', () => {
   const frappe = (de: number): Combatant => {
     const heros = mk('groupe', 'h', { pos: { x: 0, y: 0 } });
@@ -456,7 +456,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     // `res` FORGÉ passé DIRECTEMENT à `applyAttackResult` — ce qui court-circuite `maybeOpenDefense`.
     // S'y ajoute la Protection (6+) du porteur : la SAUVEGARDE s'ouvre d'abord, la DÉVIATION ensuite, sur
     // le MÊME coup. La suite sous contrat est l'Avantage DIFFÉRÉ du Maniement de deux armes
-    // (LDB 10 l.767-773) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`SuiteDeCoup.deferAttackerAdvantage`).
+    // (LDB 10 l.763-769) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`SuiteDeCoup.deferAttackerAdvantage`).
     const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
     const brute = mk('ennemis', 'brute', { pos: { x: 1, y: 0 }, weapons: [gourdin] });
     const porteur = mk('groupe', 'porteur', {
@@ -488,7 +488,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     const apres = etapesDeviation()[0];
     expect(apres.deviation?.mode === 'melee' ? apres.deviation.suite : undefined, 'le PLI post-dé reconduit la suite dans la `PendingDeviation`').toEqual({ passe: PASSE, deferAttackerAdvantage: true });
     resolveDeviation(banc.getState, banc.setState, apres.id, apres.deviation!, true);
-    expect(brute.advantage, 'Avantage DIFFÉRÉ (LDB 10 l.767-773) : la reprise d’après-Déviation ne le crédite pas').toBe(0);
+    expect(brute.advantage, 'Avantage DIFFÉRÉ (LDB 10 l.763-769) : la reprise d’après-Déviation ne le crédite pas').toBe(0);
     expect(etapesDeviation(), 'une seule fenêtre de Critique pour ce coup').toHaveLength(1);
   });
 
@@ -598,17 +598,17 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     expect(ds!.offWeaponUid, 'la main secondaire est celle du héros').toBe('o');
     const crit = [...(banc.getState().pendingCascade?.participants ?? [])].reverse().find((s) => s.kind === 'critique');
     expect(crit, 'le Critique a bien appendu SON étape à la reprise').toBeDefined();
-    expect(ds!.jet, "'ldb' : le d100 nu du Coup Critique est le dé de la table (LDB 10 l.773 ; LDB 18 l.53)").toBe(crit!.reveal?.dice);
+    expect(ds!.jet, "'ldb' : le d100 nu du Coup Critique est le dé de la table (LDB 10 l.769 ; LDB 18 l.53)").toBe(crit!.reveal?.dice);
     expect(banc.getState().pendingCascade, 'la cascade reste OUVERTE : la 2ᵉ frappe s’y rendra').not.toBeNull();
   });
 
   /** Joue les étapes de la 1ʳᵉ frappe jusqu'à l'ouverture de la 2ᵉ. */
   const draineJusquALaSecondeMain = () => { for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) draineEtapes(banc.getState, 1); };
 
-  it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.767-773 ; #1595 C7)', () => {
+  it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.763-769 ; #1595 C7)', () => {
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemis', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
-    const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773 : un adversaire reste disponible
+    const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769 : un adversaire reste disponible
     setBattle([heros, demon, voisin]);
     mettreLeMJ(banc);
     const critique = { ...touche(), critical: true, critLocation: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 3 }, ...PARADE_MANQUEE } as AttackResult;
@@ -629,13 +629,13 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   function secondeMainEnAA(critique: boolean, current: number, cibleOver: Partial<Combatant> = {}) {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const heros = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
-    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 07 l.67 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
-    const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
+    const cible = mk('ennemis', 'cible', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), talents: [{ talentId: 'chanceux', times: 1 }] /* AA 45 l.45 : hors Mort subite */, wounds: blessuresDeBase(30, current), ...cibleOver }) as never);
+    const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
     setBattle([heros, cible, voisin]);
     const premiere = {
       ...touche(), critical: critique, attackerDetail: { roll: 30, target: 50, success: true, sl: 3 },
       ...(cannotDefend(cible, banc.getState().catalogue) ? {} : PARADE_MANQUEE), // LDB 16 l.135
-      ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 07 l.25
+      ...(critique || current === 0 ? { critLocation: 'corps' } : {}), // LDB 18 l.53, l.55 ; AA 45 l.5
     } as AttackResult;
     banc.setState({ ...attaquePosee({ attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never) });
     banc.getState().jetValider('cascade');
@@ -644,16 +644,16 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
   }
 
-  it("(iii ter) 'aa', Coup Critique qui fait aussi passer à 0 : la 2ᵉ frappe lit le d100 NU, pas le jet décalé (LDB 10 l.773 ; AA 07 l.36, l.42)", () => {
+  it("(iii ter) 'aa', Coup Critique qui fait aussi passer à 0 : la 2ᵉ frappe lit le d100 NU, pas le jet décalé (LDB 10 l.769 ; AA 45 l.15, l.21)", () => {
     const { crits, jet } = secondeMainEnAA(true, 2);
-    expect(crits.map((s) => s.reveal?.origine), 'une seule Blessure critique (AA 07 l.42)').toEqual(['coup-critique']);
+    expect(crits.map((s) => s.reveal?.origine), 'une seule Blessure critique (AA 45 l.21)').toEqual(['coup-critique']);
     const dice = crits[0].reveal!.dice!;
     expect(jet).toBeDefined();
     expect(dice - jet!, 'le +10 par Blessure au-delà de 0 est hors de la valeur').toBeGreaterThan(0);
     expect((dice - jet!) % 10).toBe(0);
   });
 
-  it("(iii ter bis) 'aa', Coup Critique sur un dormeur réveillé : la 2ᵉ frappe lit le d100 du Critique appliqué (LDB 10 l.773 ; LDB 47 l.277)", () => {
+  it("(iii ter bis) 'aa', Coup Critique sur un dormeur réveillé : la 2ᵉ frappe lit le d100 du Critique appliqué (LDB 10 l.769 ; LDB 47 l.275)", () => {
     const dormeur = { conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }] } as unknown as Partial<Combatant>;
     const { crits, jet } = secondeMainEnAA(true, 30, dormeur);
     expect(crits.map((s) => s.reveal?.origine)).toEqual(['coup-critique']);
@@ -661,7 +661,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT, à la validation
   });
 
   for (const [branche, current] of [['cible déjà à 0', 0], ['passage à 0', 2]] as const) {
-    it(`(iii quater) 'aa', ${branche}, sans double : aucun Critique au jet, la 2ᵉ frappe vaut le jet inversé (LDB 10 l.773 ; LDB 13 l.183 ; #1595 c.6229354257)`, () => {
+    it(`(iii quater) 'aa', ${branche}, sans double : aucun Critique au jet, la 2ᵉ frappe vaut le jet inversé (LDB 10 l.769 ; LDB 13 l.183 ; #1595 c.6229354257)`, () => {
       const { crits, jet } = secondeMainEnAA(false, current);
       expect(crits.map((s) => s.reveal?.origine)).toEqual(['coup-critique']);
       expect(jet, '30 inversé').toBe(3);

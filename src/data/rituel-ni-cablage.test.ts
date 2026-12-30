@@ -1,11 +1,11 @@
 /**
- * CÂBLAGE de la nature RITUEL (`VDM 02 l.363` / `l.377-393`) jusqu'aux modificateurs de NI.
+ * CÂBLAGE de la nature RITUEL (`VDM 12 l.5` / `l.19-35`) jusqu'aux modificateurs de NI.
  *
  * Un Rituel est un Sort ; il ne s'en distingue que par un TAG (`SpellData.isRitual`), lu pour
  * composer le `CastingNumberSubject.kind` que les portées `kinds:['sort'|'rituel']` départagent.
  * Deux modificateurs curés en dépendent :
- *  - grimoire — `niDuGrimoire` de la règle `incantation`, `VDM 12 l.644-645` ;
- *  - complexe Cairnapan — `arcane-phenomena.json`, `VDM 14 l.489`.
+ *  - grimoire — `niDuGrimoire` de la règle `incantation`, `VDM 76 l.22-23` ;
+ *  - complexe Cairnapan — `arcane-phenomena.json`, `VDM 93 l.27`.
  *
  * Le piège que ce test ferme : le tag vivait dans l'interface TS SANS exister au `strictObject` du
  * schéma, donc aucune donnée ne pouvait le porter et les deux portées `rituel` étaient MORTES. La
@@ -47,14 +47,14 @@ describe('schéma — `isRitual` est un champ ADMIS de `spells.json`', () => {
 describe('NI — une portée `kinds:[\'rituel\']` MORD sur une entrée taguée', () => {
   const sort = () => ({ ...asRituel(), isRitual: false });
 
-  it('grimoire (`VDM 12 l.644-645`) : ×2 pour un Sort, ×4 pour un Rituel', () => {
+  it('grimoire (`VDM 76 l.22-23`) : ×2 pour un Sort, ×4 pour un Rituel', () => {
     const base = asRituel().cn as number;
     const auGrimoire = politiqueDIncantation('niDuGrimoire', catalogueDuProcessus());
     expect(castingNumberOf(sort(), {}, auGrimoire)).toBe(base * 2);
     expect(castingNumberOf(asRituel(), {}, auGrimoire)).toBe(base * 4);
   });
 
-  it('complexe Cairnapan (`VDM 14 l.489`) : le NI des Rituels de Ghyran est divisé, celui des Sorts NON', () => {
+  it('complexe Cairnapan (`VDM 93 l.27`) : le NI des Rituels de Ghyran est divisé, celui des Sorts NON', () => {
     const site = arcanePhenomena.find((p) => p.id === 'complexe-cairnapan')!;
     const mods = site.niMods as CastingNumberMod[];
     expect(mods.some((m) => m.scope?.kinds?.includes('rituel'))).toBe(true);

@@ -239,7 +239,7 @@ export function leverLesEquipes(get: Get, set: Set): void {
 
 /** Les soldats sans maître du tour (`TourDeCampagne.disperses`) se font brigands : ceux d'un lieu rejoignent la plus proche par les routes des bandes de la faction
  *  du réglage (`ReglageDuTour.deserteurs`) dans leur région ; sans elle, ils en forment une à ce lieu, ses membres pris parmi eux ; trop peu pour son profil, ils
- *  quittent le jeu ; fait `deserteurs` au journal. Valeur maison. AA 02 l.103 ; MyEdO/game#7713 */
+ *  quittent le jeu ; fait `deserteurs` au journal. Valeur maison. AA 09 l.11 ; MyEdO/game#7713 */
 export function formerLesBandes(get: Get, set: Set): void {
   const { disperses } = get().tourDeCampagne!;
   if (!disperses) return;

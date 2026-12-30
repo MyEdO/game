@@ -50,9 +50,7 @@ Ce soir, ces cultistes prennent beaucoup de plaisir à jouer le rôle de voyous.
 
 **Traits :** Arme (Épée) +7, Armure 1
 
-**Possessions :** justaucorps de cuir, arme simple (épée),
-
-amulette du Sceptre de Jade, accent snob
+**Possessions :** justaucorps de cuir, arme simple (épée), amulette du Sceptre de Jade, accent snob
 
 # **Qui détient Gotthard ?**
 

@@ -29,12 +29,12 @@ const SUP_PUCE = /<sup>0<\/sup> ?/g
  * d'armes p.301 et 303) = appels de note, déballer ;
  * (d) `<sup>1</sup>`…`<sup>10</sup>` devant `**Marque de …**` (VDM, ~50) = numéro de rangée d'une
  * table 1d10 aplatie en prose, déballer ;
- * (e) `<sup>h</sup>` (86 : Aux Armes 4 fichiers, Mer des Griffes 2, VDM 10 ; CRB 5e : 36 sur
+ * (e) `<sup>h</sup>` (86 : Aux Armes 4 fichiers, Mer des Griffes 2, Vents de Magie 10 ; CRB 5e : 36 sur
  * 80 pages) TOUJOURS en tête de ligne devant un titre de carrière en gras
  * (`#### <sup>h</sup> **Hanté – Bronze 1**`, `- <sup>h</sup> **Recruit Brass 5**`) = icône de rang
  * (glyphe de police symbole), SUPPRIMER avec son contenu et l'espace qui suit, uniquement à cette
  * position (début de ligne, ou après `#+ ` ou `- `, suivi de ` **`) ;
- * (f) `<sup>0</sup>` (30 occurrences sur 25 lignes : ZI 14 = 20 lignes, EDOC 16 = 5 ;
+ * (f) `<sup>0</sup>` (30 occurrences sur 25 lignes : 20 au Zoo impérial, 5 à L'Ennemi dans l'Ombre Compagnon ;
  * `grep -rl '<sup>0</sup>' Source` ne rend que ces deux fichiers) = PUCE d'item. Mesure au PDF
  * (pypdf, `scripts/raw/lib/pdf-extract.py`, 2026-09-14) : le flux texte porte un `0` ISOLÉ dans
  * une police symbole, servant de MARQUEUR d'item — ZI, page PDF 125 (index pypdf) : `SECRETS … Vous
@@ -46,8 +46,7 @@ const SUP_PUCE = /<sup>0<\/sup> ?/g
  * l'espace qui suit, à TOUTE position (aucun vrai exposant zéro dans le corpus, cf. mesure
  * ci-dessus) : `…sans jamais attaquer. <sup>0</sup> Vous appartenez…` laisse UN seul espace,
  * `- <sup>0</sup> **Grand secret :**` donne `- **Grand secret :**` ;
- * (g) `<sup>~</sup>` (1 site, `Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md:7` :
- * `<sup>~</sup> UN RAPPORT ~ DU SCRIBE`) = CONTENU, déballer : au PDF (ZI, page 7) le flux texte lit
+ * (g) `<sup>~</sup>` (1 site, au Zoo impérial : `<sup>~</sup> UN RAPPORT ~ DU SCRIBE`) = CONTENU, déballer : au PDF (ZI, page 7) le flux texte lit
  * `– EN QUÊTE DE –` puis `~ UN RAPPORT ~DU SCRIBE`, le tilde est un CARACTÈRE du texte (ornement
  * typographique, dont le second `~` est sorti nu chez Marker).
  *

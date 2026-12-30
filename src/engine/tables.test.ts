@@ -50,19 +50,19 @@ describe('findTierEntry — lookup d’une table à paliers (source unique)', ()
 });
 
 describe('fourchette — graphie d’une bande de table', () => {
-  it('bande ouverte (« 96 ou plus », AA 10 l.127) : « 96+ » ; bande fermée : « 01–35 »', () => {
+  it('bande ouverte (« 96 ou plus », AA 77 l.35) : « 96+ » ; bande fermée : « 01–35 »', () => {
     const t = tableOuverte([{ min: 1, max: 35 }, { min: 96, max: null }]);
     expect(fourchette(t[t.length - 1].min, t[t.length - 1].max, 100)).toBe('96+');
     expect(fourchette(t[0].min, t[0].max, 100)).toBe('01–35');
   });
 
-  it('bande finale sans plafond en donnée (`max: null`, MDG 12 l.131 « 81+ »), borne unique, sans dé', () => {
+  it('bande finale sans plafond en donnée (`max: null`, MDG 55 l.24 « 81+ »), borne unique, sans dé', () => {
     expect(fourchette(81, null)).toBe('81+');
     expect(fourchette(7, 7, 10)).toBe('7');
     expect(fourchette(1, 10)).toBe('1–10');
   });
 
-  it('d100 : la face 100 s’écrit « 00 », seule ou en borne (LDB 04 l.101 ; LDB 46 l.55)', () => {
+  it('d100 : la face 100 s’écrit « 00 », seule ou en borne (LDB 04 l.101 ; LDB 46 l.57)', () => {
     expect(fourchette(100, 100, 100)).toBe('00');
     expect(fourchette(96, 100, 100)).toBe('96–00');
     expect(fourchette(1, 90, 100)).toBe('01–90');
@@ -70,13 +70,13 @@ describe('fourchette — graphie d’une bande de table', () => {
     expect(fourchette(100, 100, 1000)).toBe('100');
   });
 
-  it('bande initiale sans plancher (`min: null`, MDG 14 l.199 « 50 ou moins ») : « ≤50 », en donnée comme ouverte', () => {
+  it('bande initiale sans plancher (`min: null`, MDG 74 l.68 « 50 ou moins ») : « ≤50 », en donnée comme ouverte', () => {
     expect(fourchette(null, 50)).toBe('≤50');
     expect(fourchette(Number.NEGATIVE_INFINITY, 50)).toBe('≤50');
     expect(fourchette(null, -5)).toBe('≤−5');
   });
 
-  it('borne négative (MDG 13 l.73-74) : signe moins « − » et séparateur « à »', () => {
+  it('borne négative (MDG 61 l.37-38) : signe moins « − » et séparateur « à »', () => {
     expect(fourchette(-4, -3)).toBe('−4 à −3');
     expect(fourchette(-2, 0)).toBe('−2 à 0');
     expect(fourchette(-5, -5)).toBe('−5');

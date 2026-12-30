@@ -148,7 +148,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
 
 /** La défense de la cible visée du tir `q`, porté sur un autre, `visee` son échange (`suiteSurLaVictime`) : ce que son Test
  *  produit, l'Avantage qu'elle lui vaut, puis les temps de défense de l'après-coup ; ceux du coup, à partir de `volee`, les
- *  suivent. LDB 14 l.19, l.116 ; CRB 036 l.72 ; CRB 021 l.616 ; AA 13 l.84 */
+ *  suivent. LDB 14 l.19, l.114 ; CRB 036 l.72 ; CRB 021 l.616 ; AA 86 l.79 */
 function jouerLaDefenseVisee(get: Get, set: SetFn, attacker: Combatant, q: QueueDuCoup, visee: QueueDuCoup): boolean {
   const { enchainement, ...deLaDefense } = visee.suite;
   const { enchainement: _range, ...suite } = q.suite;
@@ -180,7 +180,7 @@ function jouerLaDefenseVisee(get: Get, set: SetFn, attacker: Combatant, q: Queue
  * premier ; chacun des suivants est un coup entier, dont l'enchaînement rejoue ce temps. Le tireur tenu par un siège
  * humain désigne la cible de chacun quand il a le choix ; à défaut la principale, sinon la plus proche d'elle, celles que
  * son dieu protège (`enfreint`) après les autres. La machine n'en détourne aucun sur une cible protégée.
- * `undefined` quand il n'y a rien à jouer ; sinon, comme `jouerLApresCoup`. ADE II 04 l.287 ; LDB 40 l.25-31
+ * `undefined` quand il n'y a rien à jouer ; sinon, comme `jouerLApresCoup`. ADE II 21 l.285 ; LDB 40 l.25-31
  */
 function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean | undefined {
   const cat = get().catalogue;
@@ -214,7 +214,7 @@ function jouerLaVolee(get: Get, set: SetFn, attacker: Combatant, target: Combata
 }
 
 /** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir, sauf s'il attend un choix ou un Test
- *  (`franchirLaPorte`) ; les autres le suivent. ADE II 04 l.287 ; LDB 40 l.29-31 */
+ *  (`franchirLaPorte`) ; les autres le suivent. ADE II 21 l.285 ; LDB 40 l.29-31 */
 export function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, q: QueueDuCoup): boolean {
   const coup: CoupRetenu = { mode: 'volee', cibleId: cible.id, queue: q };
   const passe = franchirLaPorte(get, set, attacker, atteintsDuCoup(get, attacker, cible, q.weapon).map(agressionDe), coup, { enchaine: true });
@@ -227,7 +227,7 @@ export function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible:
 
 /** Ce que joue l'après-coup pour la conséquence que le mode de touche a déclarée (`AttackResult.suiteDuMode`) : `true`
  *  quand une étape attend, à qui la suite `suivant` est confiée. CRB 021 l.592 ; CRB 021 l.191, l.195 ; CRB 021 l.63 ;
- *  LDB 62 l.272-274 */
+ *  LDB 62 l.270-272 */
 const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attacker: Combatant, target: Combatant, q: QueueDuCoup, suivant: QueueDuCoup) => boolean>> = {
   repousseAuBouclier: (get, set, attacker, target, _q, suivant) => {
     if (applyShieldReaction(get, set, attacker, target, 'repousser', bouclierPorte(attacker, get().catalogue), true) !== MAIN_RENDUE) return false;
@@ -265,8 +265,8 @@ function infligerLeCoupBas(get: Get, set: SetFn, attacker: Combatant, target: Co
 
 /** LA FRAPPE PASSIVE d'un défenseur, portée par son Test de défense gagné — appliquée comme toute touche
  *  (`applyAttackResult`), puis rend la main à l'après-coup du coup qui l'a provoquée (`suivant`). Rend
- *  `true` quand une fenêtre tient la main. LDB 10 l.1037 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
- *  LDB 14 l.208-209 ; #1595 c.6234104573. */
+ *  `true` quand une fenêtre tient la main. LDB 10 l.1033 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
+ *  LDB 14 l.206-207 ; #1595 c.6234104573. */
 function jouerLaFrappePassive(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, incident: IncidentDuCoup): boolean {
   const tenue = q.res.parryWeapon ?? armeDeMainPrincipale(defenseur, get().catalogue);
   const arme = effectiveWeapon(tenue, { ...ceQueLePorteurChange(defenseur, tenue, attacker, get().catalogue), cible: attacker }, get().catalogue);

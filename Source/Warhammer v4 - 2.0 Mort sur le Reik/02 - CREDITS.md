@@ -1,0 +1,7 @@
+*Pages PDF 2*
+
+# <span id="page-1-0" data-folio="2"></span>CRÉDITS
+
+**Conception et écriture originelles :** Jim Bambra, Graeme Davis, Phil Gallagher, James Wallis **Director's Cut:** Graeme Davis **Conception et écriture originelles :** Graeme Davis **Textes additionnels :** Andy Leask **Illustrations :** Ruxandra Andreea, Daniel Earls, Pasi Juhola, Josef Kucera, Victor Leza, Rachael Macken, Sam Manley, Clara-Marie Morin, JG O'Donoghue, Scott Purdy, Erin Rea, Ruslan Skifonich, Matteo Spirito, Giacomo Tappainer, Tom Ventre **Cartographie :** Andy Law, Dániel Kovács, Patsy McDowell, Fabio Porfidia **Couverture :** Ralph Horsley **Charte graphique :** Michael Fitzpatrick **Maquette :** Rachael Macken **Cartes et Plans :** Jérôme Huguenin, Dániel Kovács, Andy Law **Corrections :** Tim Gray **Productions :** Dave Allen, Anthony Burke, Emmet Byrne, Walt Ciechanowski, Elaine Connolly, Zak Dale-Cutterbuck, Donna King, Dániel Kovacs, Tim Korklewski, Andy Law, T.S. Luikart, Rachael Macken, Sam Manley, Rory McCormack, Dominic McDowell, Pádraig Murphy, Kieran Murphy, Eileen Murphy, Céire O'Donoghue, Jonathan O'Donoghue, Síne Quinn, Jacob Rodgers, Ben Scerri, Christopher Walz **Assistants productions :** Zak Dale-Clutterbuck, Ben Scerri **Éditeur :** Dominic McDowall
+
+**Traduction VF :** Jessica Boivin, Louise Buret, Eva Debaecker, Maude Gillet **Relecture :** Thomas Coquery, Nicolas Cuvelier, Florent 'Loye' Lacour, Etienne Mayeur, Aline et Denis Méric, Yanick Porchet, Jérôme Regad, T. Nym Robillard et André-Pierre Tayot **Maquette :** Florrent

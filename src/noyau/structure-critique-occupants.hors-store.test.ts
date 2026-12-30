@@ -61,7 +61,7 @@ function critique(S: Combatant, de: number, assaillant: string, suite: number): 
 const couvertDe = (id: string, assaillant: string) =>
   couvertDArete(garanti(banc.getState().scene, id, 'scène'), en(assaillant) as never, en(id) as never, (mur) => mur, banc.getState().catalogue);
 
-describe('Critique de Structure : ce qu’il fait à qui s’y tient ou s’y abrite (AA 10 l.118-127)', () => {
+describe('Critique de Structure : ce qu’il fait à qui s’y tient ou s’y abrite (AA 77 l.26-35)', () => {
   it('Ébréchée : un seul des deux, au hasard, reçoit le Bonus d’Endurance de la Structure en Dégâts', () => {
     const atteints = Array.from({ length: 8 }, (_, graine) => {
       const s = siege();

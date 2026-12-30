@@ -23,7 +23,7 @@ import { decalage } from './translationDeLaScene';
 import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
 import { nomDe } from '../engine/nom';
 
-/** ADE II 08 l.233, l.258 ; LDB 13 l.79, l.106. */
+/** ADE II 29 l.124, l.149 ; LDB 13 l.79, l.106. */
 export function preparerPoussee(battle: BattleState, scene: Scene, active: Combatant, cat: Catalogue) {
   const origin = active.pos;
   const poste = active.mannedPoste;

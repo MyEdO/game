@@ -4,6 +4,7 @@
  * séance (`usagesDeSeance`), puis en Points de Chance quand le Talent en demande. LDB 10 ; CRB 021 l.740
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -73,7 +74,7 @@ export function refusDeLObjetPrevu(hero: Combatant, trappingId: string, cat: Cat
   const refus = refusDeLaPrevoyance(hero, p, cat);
   if (refus || !p) return refus;
   const t = findTrappingEnVente(trappingId, cat);
-  if (!t || !tientDansLesPoches(hero, t, p, cat)) return { motif: 'objetPrevuHorsDesPoches', qui: nomDe(hero), objet: dataLabel(t?.label ?? trappingId) };
+  if (!t || !tientDansLesPoches(hero, t, p, cat)) return { motif: 'objetPrevuHorsDesPoches', qui: nomDe(hero), objet: refLabel('trappings', { id: trappingId }, undefined, cat) };
   return refusDeBourse(hero, garanti(prixDeLObjetPrevu(hero, t, cat), t.id, 'prix de l’objet prévu'), (qui, cout) => ({ motif: 'bourseDuHerosInsuffisante', qui, cout }));
 }
 
