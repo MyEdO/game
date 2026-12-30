@@ -62,6 +62,7 @@ export default defineConfig({
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
     sequence: { sequencer: LourdsDAbord },
     testTimeout: DELAI_DE_TEST_MS,
+    hookTimeout: DELAI_DE_TEST_MS,
     // Les tests `concurrent` d'un banc de lint partent ensemble, en une passe (`creerBancLint`).
     maxConcurrency: 200,
     setupFiles: [

@@ -81,7 +81,7 @@ import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuil
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter } from '../engine/skills';
+import { peutTenter, type SujetContextualise } from '../engine/skills';
 import { augmenterLaCompetence } from '../engine/character';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -115,7 +115,7 @@ import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumis
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
-import { capEnCombat } from './planDeNavire';
+import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -123,15 +123,12 @@ import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { faireEntrerLaReserve } from './entreeDesHeros';
-import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
 import { expositionSansObjet } from '../engine/expositionDeMaladie';
-import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
-import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   entreeDeFait,
@@ -142,7 +139,7 @@ import {
   entreeEnPresence,
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { sourceDeLaGraine, sourceSansDe } from './rollSeam';
+import { sourceDeLaGraine, sourceSansDe, type BandPorteur } from './rollSeam';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
