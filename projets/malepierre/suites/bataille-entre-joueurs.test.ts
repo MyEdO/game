@@ -389,7 +389,7 @@ describe('la bataille entre deux joueurs', () => {
       const { battle } = etat(d);
       const etape = JSON.stringify([battle!.round, battle!.turn, battle!.log.length]);
       jouerLesGestesAttendus(d, [d.partie.relever()], {}, (e) => (e.battle?.round !== battle!.round ? true : null));
-      return JSON.stringify([etat(d).battle!.round, etat(d).battle!.turn, etat(d).battle!.log.length]) !== etape;
+      return JSON.stringify([etat(d).battle?.round, etat(d).battle?.turn, etat(d).battle?.log.length]) !== etape;
     };
     const menant = siegeDuCombattant(etat(d), actif(d))!;
     const autre = menant === ANNA ? CARL : ANNA;
