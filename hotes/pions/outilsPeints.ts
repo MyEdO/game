@@ -20,6 +20,8 @@ const heure = (nuit: boolean) => r(0, 0, 27, nuit ? NUIT.moyen : '#7fc3e8') + (n
   : tourne(8, a('M-3.4,-13L0,-22L3.4,-13Z', OR.moyen, 1.6)) + r(0, 0, 11, OR.clair, 2) + rond(-3, -3, 4, '#fff8dc'));
 const caisse = () => a('M-23,-8H23V22H-23Z', BOIS.moyen) + nu('M-21.6,-6.6H21.6V2H-21.6Z', BOIS.clair) + trait('M-22,7H22', BOIS.sombre, 2) + trait('M-15,-7V21M15,-7V21', ENCRE, 6) + trait('M-15,-7V21M15,-7V21', FER.moyen, 2.8);
 const feuille = () => a('M-19,-26H9L20,-15V26H-19Z', LIN.clair) + a('M9,-26V-15H20Z', LIN.sombre, 2) + trait('M-12,-15H3M-12,-7H13M-12,1H13M-12,9H4', '#8b7a57', 2.2) + r(11, 17, 6.4, SANG.moyen, 2) + rond(9.6, 15.4, 2, SANG.clair);
+const coffre = () => a('M-24,-3C-24,-22 24,-22 24,-3Z', BOIS.clair) + a('M-24,-3H24V22H-24Z', BOIS.moyen) + nu('M-22,-1.6H22V4H-22Z', BOIS.sombre) + c('M-14,-14V21M14,-14V21', OR.moyen, 2.6) + a('M-6,-7H6V8H-6Z', OR.moyen) + rond(0, -1, 2.4, ENCRE) + trait('M0,0V4', ENCRE, 2.4);
+const marteau = () => en(dessinDArme('marteau', {}), -14, 17, 40, 1.12);
 const fut = (canon: Matiere) => a('M-27,1L9,-19C16,-22 21,-11 15,-7L-17,13C-27,17 -33,6 -27,1Z', canon.moyen) + nu('M-24,1L10,-17C13,-17 14.6,-15 14.6,-13L-21,5Z', canon.clair) + r(-5, 14, 12, BOIS.moyen) + en(trait('M-10,0H10M0,-10V10M-7,-7L7,7M-7,7L7,-7', BOIS.sombre, 2.4), -5, 14) + r(-5, 14, 3.4, FER.moyen, 2);
 
 /** Les objets, chacun à l'id de l'icône qu'il remplace. */
@@ -34,6 +36,10 @@ export const OUTILS: readonly { id: string; dessin: string }[] = [
   { id: 'navigation/en-ligne', dessin: a('M-28,2C-28,-11 28,-11 28,2C28,14 -28,14 -28,2Z', BOIS.moyen) + `<ellipse cy="1" rx="25" ry="8" fill="${BOIS.clair}"/>` + a('M-6,12H6L9,26H-9Z', BOIS.sombre) + [[-19, -11, SANG], [0, -16, EAU], [19, -11, HERBE]].map(([x, y, m]) => en(a('M-7,9C-8,-2 8,-2 7,9Z', (m as Matiere).moyen, 2) + r(0, -5, 5, PEAU.moyen, 2), x as number, y as number)).join('') + rond(-9, 2, 2.6, '#ffffff') + rond(9, 3, 2.6, OR.clair) },
   { id: 'navigation/carnet', dessin: livre(CUIR) + trait('M12,-24V-8', ENCRE, 6) + trait('M12,-25V-9', SANG.moyen, 3.4) },
   { id: 'navigation/compendium', dessin: livre({ clair: '#8b6bc9', moyen: '#5b3578', sombre: '#351d4a' }) },
+  { id: 'navigation/charger', dessin: feuille() },
+  { id: 'navigation/scenarios-de-test', dessin: r(0, 0, 27, SANG.moyen) + rond(0, 0, 19, LIN.clair) + rond(0, 0, 12, SANG.moyen) + rond(0, 0, 5, OR.clair) + c('M3,-3L25,-25', BOIS.clair, 3) + a('M22,-30L31,-31L30,-22L24,-19L19,-24Z', EAU.moyen, 2) },
+  { id: 'navigation/editeur', dessin: a('M-24,26C-20,2 0,-24 27,-28C27,-10 12,10 -12,14Z', LIN.clair) + nu('M-14,12C8,8 24,-8 25.6,-25C14,-10 0,2 -14,12Z', LIN.sombre) + trait('M-24,27C-14,8 4,-8 22,-24', ENCRE, 2.2) },
+  { id: 'expedition/cartographie', dessin: a('M-27,-18L-9,-24L9,-18L27,-24V18L9,24L-9,18L-27,24Z', LIN.clair) + nu('M-9,-22.6L9,-16.6V22.4L-9,16.4Z', LIN.moyen) + `<path d="M-20,14C-14,-4 -2,14 5,1" fill="none" stroke="${SANG.moyen}" stroke-width="3" stroke-dasharray="5 3.4"/>` + trait('M10,-10L20,0M20,-10L10,0', SANG.moyen, 4) },
   { id: 'voyage/boussole', dessin: r(0, 0, 27, OR.moyen) + rond(0, 0, 21, LIN.clair, `stroke="${OR.sombre}" stroke-width="2"`) + trait('M0,-19V-15M0,19V15M-19,0H-15M19,0H15', ENCRE, 2.4)
     + en(a('M0,-16L5,0H-5Z', SANG.moyen, 1.8) + a('M0,16L5,0H-5Z', EAU.sombre, 1.8), 0, 0, 34) + r(0, 0, 2.8, OR.clair, 1.6) },
   { id: 'outil-de-carte/personnage', dessin: en(a('M-9,17C-10,2 10,2 9,17Z', EAU.moyen) + r(0, -4, 6.6, PEAU.moyen), -14, 1) + en(a('M-9,17C-10,2 10,2 9,17Z', HERBE.moyen) + r(0, -4, 6.6, PEAU.moyen), 14, 1) + en(a('M-12,18C-13,0 13,0 12,18Z', SANG.moyen) + nu('M-10,16.6C-10,5 -5,4 -2,4L-4,16.6Z', SANG.clair) + r(0, -8, 8.4, PEAU.moyen) + a('M-8.6,-9C-9,-21 9,-21 8.6,-9C4,-13 -4,-13 -8.6,-9Z', CUIR.moyen, 2), 0, 6) },
@@ -43,7 +49,8 @@ export const OUTILS: readonly { id: string; dessin: string }[] = [
   { id: 'repos/chez-soi', dessin: en(maison(TUILE), 0, 3) },
   { id: 'scenario/village', dessin: en(maison({ clair: '#8fb4d8', moyen: '#4f789e', sombre: '#2d4866' }), 12, -5, 0, 0.68) + en(maison(TUILE), -9, 6, 0, 0.8) },
   { id: 'scenario/siege', dessin: a('M-24,26V-14H-24V-24H-14V-17H-6V-24H6V-17H14V-24H24V26Z', PIERRE.moyen) + nu('M-22,24.6V-22H-16V24.6Z', PIERRE.clair) + trait('M-12,-6H-3M4,-6H15M-16,4H-10M10,4H20M-14,14H-9M12,14H18', PIERRE.sombre, 2) + a('M-8,26V11C-8,1 8,1 8,11V26Z', BOIS.sombre) + trait('M-3,6V25M3,6V25', FER.moyen, 2) },
-  { id: 'scenario/tresor', dessin: a('M-24,-3C-24,-22 24,-22 24,-3Z', BOIS.clair) + a('M-24,-3H24V22H-24Z', BOIS.moyen) + nu('M-22,-1.6H22V4H-22Z', BOIS.sombre) + c('M-14,-14V21M14,-14V21', OR.moyen, 2.6) + a('M-6,-7H6V8H-6Z', OR.moyen) + rond(0, -1, 2.4, ENCRE) + trait('M0,0V4', ENCRE, 2.4) },
+  { id: 'scenario/tresor', dessin: coffre() },
+  { id: 'fichier/enregistrer', dessin: coffre() },
   { id: 'scenario/embuscade', dessin: a('M-29,20C-31,4 -20,1 -17,-5C-12,-17 0,-17 4,-9C12,-16 22,-9 22,0C31,4 30,16 28,20Z', HERBE.moyen) + nu('M-26,17C-27,6 -18,4 -15,-2C-11,-12 -3,-13 1,-8C-9,-4 -13,8 -13,17Z', HERBE.clair, 'opacity=".7"') + a('M-10,2H12V12H-10Z', '#14220f', 0) + rond(-4, 7, 3.4, '#ffffff') + rond(6, 7, 3.4, '#ffffff') + rond(-3, 7.4, 1.6, ENCRE) + rond(7, 7.4, 1.6, ENCRE) + a('M-30,19H30V25H-30Z', HERBE.sombre) },
   { id: 'ressource/bourse', dessin: bourse() },
   { id: 'ressource/experience', dessin: a('M0,-28L8.4,-10L28,-8L13.4,5.6L17.4,25L0,15L-17.4,25L-13.4,5.6L-28,-8L-8.4,-10Z', OR.moyen) + nu('M0,-24L0,12L-14.6,20.6L-11.2,5L-23,-6L-7.2,-7.8Z', OR.clair) },
@@ -57,7 +64,8 @@ export const OUTILS: readonly { id: string; dessin: string }[] = [
   { id: 'objet/bouclier', dessin: a('M-21,-22C-9,-25 9,-25 21,-22C23,3 14,20 0,28C-14,20 -23,3 -21,-22Z', FER.moyen) + a('M-16,-17.6C-7,-20 7,-20 16,-17.6C17,2 10,14 0,21C-10,14 -17,2 -16,-17.6Z', SANG.moyen, 1.8) + nu('M-14.6,-16.4C-9,-18 -4,-18.4 0,-18.4V19C-9,12.6 -15.4,1 -14.6,-16.4Z', LIN.moyen) + r(0, -1, 5.4, OR.moyen, 2) },
   { id: 'objet/dague', dessin: en(dessinDArme('dague', {}), -12, 14, 42, 2.4) },
   { id: 'objet/hache', dessin: en(dessinDArme('hache', {}), -15, 18, 40, 1.45) },
-  { id: 'objet/marteau', dessin: en(dessinDArme('marteau', {}), -14, 17, 40, 1.12) },
+  { id: 'objet/marteau', dessin: marteau() },
+  { id: 'navigation/atelier', dessin: marteau() },
   { id: 'objet/lance', dessin: en(dessinDArme('lance', {}), -8, 10, 41, 0.76) },
   { id: 'objet/fleau', dessin: en(dessinDArme('fleau', {}), -15, 16, 40, 1.75) },
   { id: 'objet/baton', dessin: en(dessinDArme('baton', {}), -5, 7, 41, 0.78) },
@@ -70,6 +78,6 @@ export const OUTILS: readonly { id: string; dessin: string }[] = [
   { id: 'voyage/fer-a-cheval', dessin: `<path d="M-13,23C-29,2 -19,-24 0,-24C19,-24 29,2 13,23" fill="none" stroke="${ENCRE}" stroke-width="14.4"/><path d="M-13,23C-29,2 -19,-24 0,-24C19,-24 29,2 13,23" fill="none" stroke="${FER.moyen}" stroke-width="9.6"/>` + [[-20, 3], [-15, -13], [15, -13], [20, 3]].map(([x, y]) => rond(x, y, 2.2, ENCRE)).join('') + trait('M-9,-22C-15,-19 -18,-14 -19.6,-9', FER.clair, 2.4) },
   { id: 'voyage/diligence', dessin: a('M-25,-18H21C25,-18 26,-15 25,-11L20,11H-19L-26,-9C-27,-14 -27,-18 -25,-18Z', SANG.moyen) + nu('M-23,-16H20L19,-11H-24Z', SANG.clair) + a('M-13,-10H-1V0H-11Z', EAU.clair, 2) + a('M5,-10H17L14,0H5Z', EAU.clair, 2) + [[-15, 15, 9], [14, 14, 11]].map(([x, y, t]) => r(x, y, t, BOIS.clair) + en(trait(`M${-t + 2},0H${t - 2}M0,${-t + 2}V${t - 2}`, BOIS.sombre, 2), x, y) + r(x, y, 2.4, BRONZE, 1.6)).join('') },
   { id: 'voyage/navire-a-voile', dessin: a('M-28,2H28C25,18 16,23 0,23C-16,23 -25,18 -28,2Z', BOIS.moyen) + nu('M-26,4H26L24.6,9H-24.6Z', BOIS.clair) + c('M0,1V-26', BOIS.sombre, 2.4) + a('M3,-25C16,-21 22,-10 21,-2H3Z', LIN.clair) + a('M-3,-21C-12,-17 -18,-9 -18,-2H-3Z', LIN.sombre) + trait('M-28,27C-20,22 -14,30 -6,26C2,22 8,30 16,26C21,24 25,26 28,28', EAU.moyen, 3) },
-  { id: 'voyage/en-selle', dessin: a('M-27,-15C-23,-24 -15,-19 -12,-13C-3,-7 8,-9 13,-17C19,-25 28,-20 26,-11C23,1 16,6 13,15C8,24 -9,24 -13,15C-16,4 -28,-4 -27,-15Z', CUIR.moyen) + nu('M-24,-14C-21,-19 -17,-16 -14,-11C-7,-5 4,-4 12,-9C6,2 -8,3 -15,-1C-20,-5 -24,-9 -24,-14Z', CUIR.clair) + trait('M8,13V20', ENCRE, 6) + trait('M8,12V20', CUIR.sombre, 3) + `<path d="M1,30V25C1,18 15,18 15,25V30Z" fill="none" stroke="${ENCRE}" stroke-width="6"/><path d="M1,30V25C1,18 15,18 15,25V30Z" fill="none" stroke="${FER.moyen}" stroke-width="2.8"/>` },
+  { id: 'voyage/en-selle', dessin: en(a('M-27,-15C-23,-24 -15,-19 -12,-13C-3,-7 8,-9 13,-17C19,-25 28,-20 26,-11C23,1 16,6 13,15C8,24 -9,24 -13,15C-16,4 -28,-4 -27,-15Z', CUIR.moyen) + nu('M-24,-14C-21,-19 -17,-16 -14,-11C-7,-5 4,-4 12,-9C6,2 -8,3 -15,-1C-20,-5 -24,-9 -24,-14Z', CUIR.clair) + trait('M8,13V20', ENCRE, 6) + trait('M8,12V20', CUIR.sombre, 3) + `<path d="M1,30V25C1,18 15,18 15,25V30Z" fill="none" stroke="${ENCRE}" stroke-width="6"/><path d="M1,30V25C1,18 15,18 15,25V30Z" fill="none" stroke="${FER.moyen}" stroke-width="2.8"/>`, 0, -3, 0, 0.94) },
   { id: 'medical/jambe', dessin: a('M-9,-28H10L7,0L10,14C15,17 23,17 23,24H-8C-10,12 -10,-10 -9,-28Z', BOIS.clair) + nu('M-7,-26H-1C-3,-8 -3,8 -2,22H-6.6C-8,8 -8.4,-8 -7,-26Z', '#dcb583') + c('M-9,-16H9M-8,-5H7', CUIR.moyen, 3) },
 ];

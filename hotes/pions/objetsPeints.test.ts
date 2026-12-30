@@ -6,6 +6,7 @@ import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogu
 import type { Combatant } from '../../src/engine/types';
 import { dessinDuSort } from '../../src/noyau/dessinDuSort';
 import { COMMANDES } from '../kit/commandes';
+import { ICONES_DE_L_ACCUEIL } from '../../src/hote/accueil';
 import { objetPeint } from './objetsPeints';
 
 const CAT = catalogueDuProcessus();
@@ -18,10 +19,10 @@ describe('les objets peints', () => {
     expect([...new Set(ACTIONS.map((a) => a.icon))].filter((id) => !objetPeint(id))).toEqual([]);
   });
 
-  it('chaque commande du jeu et chaque bien a le sien', () => {
+  it('chaque commande du jeu, chaque entrée de l’écran titre et chaque bien a le sien', () => {
     const icones = Object.values(COMMANDES).flatMap((c) => ('icone' in c ? c.icone : []));
     const biens = collectionDuCatalogue('trappings', CAT).map((x) => iconeDeLObjet({ trappingId: x.id }, CAT));
-    expect([...new Set([...icones, ...biens])].filter((id) => !objetPeint(id))).toEqual([]);
+    expect([...new Set([...icones, ...Object.values(ICONES_DE_L_ACCUEIL), ...biens])].filter((id) => !objetPeint(id))).toEqual([]);
   });
 
   it('chaque sort a le sien, à la couleur de sa magie', () => {

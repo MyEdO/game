@@ -29,10 +29,12 @@ const barre = () => tourne(8, c('M0,-8V-25', BOIS.clair, 3) + r(0, -26, 3, BOIS.
 const main = (m: Matiere) => a('M-13,25L-14,8L-24,-3C-26,-7 -21,-10 -18,-7L-12,-1L-14,-19C-14,-24 -8,-24.6 -7,-20L-5,-8L-4,-24C-3.4,-29 3,-29 3,-24L3.4,-8L7,-22C8.4,-26.6 14,-25 13,-20L10.6,-5L15,-13C17.6,-17 22.6,-14 20.6,-10L13,8L11,25Z', m.moyen) + nu('M-11.6,23.6L-12.6,8L-21,-2C-22,-6 -20,-6.6 -18.4,-5L-10.6,3L-8,23.6Z', m.clair) + trait('M-5,-7L-4,-1M3.6,-7L3.4,0M10,-4L8,2', m.sombre, 1.8);
 
 const badaud = (m: Matiere) => a('M-10,13C-11,0 11,0 10,13Z', m.moyen) + r(0, -5, 6.4, PEAU.moyen);
+const epees = () => en(epee(), -20, 20, 45) + en(epee(), 20, 20, -45);
 
 /** Les objets, chacun à l'id de l'icône qu'il remplace. */
 const OBJETS: readonly { id: string; dessin: string }[] = [
-  { id: 'action/attaquer', dessin: en(epee(), -20, 20, 45) + en(epee(), 20, 20, -45) },
+  { id: 'action/attaquer', dessin: epees() },
+  { id: 'navigation/nouvelle-partie', dessin: epees() },
   { id: 'action/attaque-gratuite', dessin: en(epee(), -20, 20, 45) + fleche('M15,4V24M5,14H25', '') },
   { id: 'objet/arme', dessin: en(epee(), -19, 20, 42) + en(dessinDArme('hache', {}), 17, 20, -38, 1.35) },
   { id: 'action/tirer', dessin: en(en(dessinDArme('arc', {}), 0, 0, 0, 0.95) + trait('M-14,0H22', ENCRE, 4.4) + trait('M-14,0H22', BOIS.clair, 2) + a('M20,-5L31,0L20,5Z', FER.clair, 2) + a('M-18,-4L-10,0L-18,4Z', SANG.moyen, 1.6), 0, 1, -38) },
