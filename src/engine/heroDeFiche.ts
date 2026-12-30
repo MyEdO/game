@@ -36,6 +36,8 @@ import { cleDeProgression, especeDuModele } from './modeleDeProgression';
 
 /** Une fiche de héros imprimée, en ids. */
 export interface FicheDeHeros {
+  /** Le modèle de progression du héros (`Combatant.progression`), sous lequel la fiche se lit. #6129 */
+  progression?: Combatant['progression'];
   speciesId: string;
   /** Chaque carrière au Niveau atteint, dans l'ordre du parcours : la dernière est la carrière actuelle. */
   parcours: Pick<ParcoursDeCarriere, 'carrieres'>;
@@ -104,9 +106,8 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
   ];
 }
 
-/** L'espèce de la fiche `fiche` sous le modèle d'un héros sans progression (`cleDeProgression`), que `heroDeFiche`
- *  assemble : la fiche ne porte pas le sien. #6003 */
-export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
+/** L'espèce de la fiche `fiche` sous son modèle de progression (`cleDeProgression`). #6003 ; #6129 */
+export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId' | 'progression'>, cat: Catalogue) => especeDuModele(cleDeProgression(fiche), fiche.speciesId, cat);
 
 const FAUTE_DE_LA_PRISE = {
   interditALEspece: 'ficheTalentInterditALEspece',
@@ -116,7 +117,7 @@ const FAUTE_DE_LA_PRISE = {
 
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`), son parcours
  *  (`refusDuParcours`) et ses options offertes (`priseDeLOption`), puis ses Talents, chacun jugé par `refusDeLaPrise`. */
-type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante' | 'options'>;
+type FicheJugee = Pick<FicheDeHeros, 'progression' | 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante' | 'options'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
 function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: Characteristics; talents: TalentInstance[]; prises: PriseDOption[] } | { refus: FauteDeDonnee } {
@@ -177,6 +178,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
 
   const hero = assemblerLeHeros({
     espece: structuredClone(espece), // #2097
+    progression: fiche.progression,
     career: actuelle.id,
     careerLevel: actuelle.niveau,
     careerHistory: { ...fiche.parcours.carrieres },

@@ -44,6 +44,7 @@ import {
   desDuTrait,
   seLanceUnAUn,
   TRAITS_CHIFFRES,
+  type TraitChiffre,
   traitsDuPhysique,
   valeurDuJet,
   rangeeDuSigneAuJet,
@@ -137,7 +138,7 @@ import {
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
+import { documentDeRace, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
 import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
@@ -1420,13 +1421,36 @@ export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): Creat
   return { ...d, ...patch };
 }
 
-/** LDB 05 l.703, l.716, l.742-754 */
+/** Ce que l'espèce du brouillon `d` propose au joueur qui choisit l'âge et l'apparence (`ProcedureDeCreation.physique`) :
+ *  les bornes de son âge (celles de l'option prise, s'il en est une) et de sa taille, ses couleurs ; sans fiche 5e, celles de sa race.
+ *  `undefined` sans espèce, ou quand le physique se tire. CRB 006 l.21 ; CRB 008 l.45-51 */
+export function physiquePropose(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): (Record<TraitChiffre, { min: number; max: number }> & Record<TableauDeCouleur, ReferenceDeCouleur[]>) | undefined {
+  const sp = draftSpecies(d, cat);
+  if (!sp || procedureDe(d).physique === 'tire') return undefined;
+  const race = documentDeRace(sp.refChar.id, cat);
+  const bornes = (de: DiceSpec) => {
+    const { min, max } = plageNaturelle(de);
+    return { min: Math.round(totalDuDe(de, min)), max: Math.round(totalDuDe(de, max)) };
+  };
+  const couleurs = (tableau: TableauDeCouleur): ReferenceDeCouleur[] => (sp.physique
+    ? sp.physique[tableau].map(({ id }) => ({ id, colonne: sp.id }))
+    : race[tableau].entries.filter((r) => !r.choixLibre).map(({ id }) => ({ id, colonne: race.id })));
+  return {
+    age: ageDesOptions(prisesDuBrouillon(d, cat)) ?? bornes((sp.physique ?? race).age.dice),
+    height: bornes((sp.physique ?? race).taille.dice),
+    yeux: couleurs('yeux'), cheveux: couleurs('cheveux'),
+  };
+}
+
+/** LDB 05 l.703, l.716, l.742-754 ; CRB 006 l.21 */
 export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
   couleurs: ReferenceDeCouleur[];
   premierePourUnePaire: ReferenceDeCouleur | undefined;
 } {
   const colonne = draftSpecies(d, cat)?.refChar.id;
   if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
+  const proposees = physiquePropose(d, cat);
+  if (proposees) return { couleurs: proposees.yeux, premierePourUnePaire: undefined };
   const yeux = documentDeRace(colonne, cat).yeux;
   const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
   const actuelle = d.yeux?.[0];
@@ -1447,6 +1471,13 @@ export function withCouleurDesYeux(d: CreatorDraft, rang: 0 | 1, id: string | nu
   }
   if (!premierePourUnePaire || (id !== null && !couleur)) return d;
   return withEtatCivil(d, { yeux: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
+}
+
+/** La couleur des cheveux `id` parmi celles que l'espèce propose (`physiquePropose`) ; hors d'elles, le brouillon est INCHANGÉ.
+ *  CRB 006 l.21 */
+export function withCouleurDesCheveux(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
+  const cheveux = physiquePropose(d, cat)?.cheveux.find((c) => c.id === id);
+  return cheveux ? withEtatCivil(d, { cheveux }) : d;
 }
 
 /** Les sexes offerts au brouillon `d` : ceux que la faction qu'il rejoint admet (`admetLeSexe`). MyEdO/game#5215 */
@@ -1515,10 +1546,18 @@ export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique
   const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
   return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: tombe } }, { [trait]: age ? ageAuJet(age, jet) : valeurDuJet(trait, race, tombe, cat) });
 }
-/** L'âge `age` saisi dans la plage de l'option prise qui en exige un ; hors d'elle, ou sans option, le brouillon est INCHANGÉ. Son
- *  jet s'efface. HEPG 20 l.21-26 ; DPG 19 l.99 */
+/** Les âges que le joueur saisit : ceux de l'option prise, ou tous au physique choisi ; `undefined` quand l'âge se tire.
+ *  HEPG 20 l.21-26 ; DPG 19 l.99 ; CRB 006 l.21 */
+export const plageDeLAge = (d: CreatorDraft, cat: Catalogue): { min: number; max: number } | undefined =>
+  ageDesOptions(prisesDuBrouillon(d, cat)) ?? (procedureDe(d).physique === 'choisi' && d.speciesId ? { min: 1, max: Infinity } : undefined);
+/** La taille `height`, en cm, que choisit le joueur ; nulle ou au physique tiré, le brouillon est INCHANGÉ. CRB 006 l.21 */
+export const withTaille = (d: CreatorDraft, height: number): CreatorDraft =>
+  (procedureDe(d).physique === 'choisi' && d.speciesId && height > 0 ? withEtatCivil(d, { height }) : d);
+/** L'âge `age` saisi dans la plage de l'option prise qui en exige un, ou au gré du joueur qui le choisit
+ *  (`ProcedureDeCreation.physique`) ; hors d'elle, ou sans l'un ni l'autre, le brouillon est INCHANGÉ. Son jet s'efface. HEPG 20 l.21-26 ;
+ *  DPG 19 l.99 ; CRB 006 l.21 */
 export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
+  const plage = plageDeLAge(d, cat);
   if (!plage || age === d.age || age < plage.min || age > plage.max) return d;
   const { age: _jet, ...jets } = d.jetsDuPhysique ?? {};
   return withEtatCivil({ ...d, ...(d.jetsDuPhysique && { jetsDuPhysique: jets }) }, { age });

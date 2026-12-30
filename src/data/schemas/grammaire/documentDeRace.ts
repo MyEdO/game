@@ -88,6 +88,25 @@ export const tableauDesYeuxSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), DU_DOCUMENT_DE_RACE);
 export type TableauDeCouleurDeRace = z.output<typeof tableauDeCouleurSchema>;
 
+/** Une couleur que la fiche d'une espèce propose. CRB 008 l.49-51 */
+const couleurProposeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string(), label: z.string().min(1), couleur: ref('material', undefined, 'couleur'),
+}), {
+  id: { label: 'identifiant' }, label: { label: 'couleur' },
+  couleur: { label: 'Couleur du nuancier', hint: 'La couleur que porte la figurine de qui la choisit' },
+}), { raison: 'une couleur de `physiqueProposeSchema`', ticket: 5953 });
+
+/** Ce que la fiche d'une espèce propose au joueur qui choisit l'âge et l'apparence de son personnage. CRB 006 l.21 ;
+ *  CRB 008 l.45-51 */
+export const physiqueProposeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  age: tirageSchema,
+  taille: tirageSchema,
+  yeux: listeCle(couleurProposeeSchema, 'id'),
+  cheveux: listeCle(couleurProposeeSchema, 'id'),
+}), {
+  age: { label: 'Âge' }, taille: { label: 'Taille', hint: 'En cm' }, yeux: { label: 'Couleur des yeux' }, cheveux: { label: 'Couleur des cheveux' },
+}), { raison: 'la fiche d’une espèce du livre de base 5e : seul `especesCrb` la compose', ticket: 5953 });
+
 /** Suffixes patronymiques sexués d'une race. LDB 05 l.627-633 */
 export const suffixesPatronymiquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   M: z.array(z.string()),

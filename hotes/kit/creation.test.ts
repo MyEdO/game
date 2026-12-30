@@ -518,6 +518,13 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(['rangee-1', 'rangee-3'].map((nom) => !!place(page, nom)!.querySelector('.de-en-main'))).toEqual([false, true]);
   });
 
+  it('le physique dit « un seul tirage » quand un dé le tire, rien quand le joueur le choisit (CRB 006 l.21)', () => {
+    const age = (page?: Puce['page']) => ({ ...puce('age', 'Âge', '23'), ...(page && { page }) });
+    const rub = (els: Parameters<typeof zones>[1]) => place(poser({ ...zones('details', els), 'creation.titre': [{ ...ligne('page', 'titre'), etapes: [bouton('details', 'Identité', { presse: true })] }] }), 'rangee-3')!.querySelector('.rub')!.textContent;
+    expect([rub([bouton('physique', 'Tirer le physique')]), rub([age(entite('age', 'Âge', [puce('de', '1d10', '8')]))]), rub([age()])])
+      .toEqual(['Physique un seul tirage', 'Physique un seul tirage', 'Physique']);
+  });
+
   it('la compagnie en bande : chaque héros au rang, son portrait et ce qu’il est, sans ses mesures ; sans personne, ce qu’elle en dit ; aucun socle', () => {
     const bjorn = entite('bjorn', 'Bjorn', [{ type: 'portrait', id: 'portrait', combattant: 'bjorn' }, ligne('carriere', 'Chasseur'), jauge('blessures', 'Blessures', 16, 16)]);
     const page = poser({ ...zones('chars', [METHODE]), 'groupe.heros': [bjorn] });

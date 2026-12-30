@@ -54,11 +54,13 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const possessions = possessionsDesBetesTouchees(state);
   const betes = possessions !== state.possessions ? { possessions } : {};
-  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...betes };
+  const file = state.battle ? { battle: { ...state.battle, combatants: [...state.battle.combatants] } } : {};
+  if (state.battle && !apresLeReport(state)) return { ...file, ...betes };
   const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
   const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.flatMap((d) => (!qui || qui.includes(d.heros.id) ? [d.heros.id] : []))];
-  if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.vehicle ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
+  const places = { ...ecrireActeur(state, horsDuGroupe, (h) => h), party: [...state.party], ...file };
+  if (state.battle) return { ...places, ...betes };
+  return { ...places, ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.vehicle ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }
 
 /**
