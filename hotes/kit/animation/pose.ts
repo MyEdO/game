@@ -35,8 +35,8 @@ export type Doigts = 'ouverts' | 'offerts' | 'serres' | 'saisis';
  *  la verticale ; la gauche prend aussi la `hampe` de ce que tient la droite, et l'arc, sa seule arme (`corps.arme.corde`), dont la
  *  droite tire la `corde`, une flèche dessus ; `derriere` : l'objet passe derrière le corps ; `devant` : la gauche passe devant ce que tient la droite ;
  *  `plusBas` : de combien elle le tient plus bas que sa prise, sans dépasser le pied de son arme ; `parti` : le carreau de son arbalète ne l'est plus ;
- *  `lache`, de 0 à 1 : la corde de celle-ci est revenue à ses branches. */
-export interface Main { ou: Point; tient?: Objet | 'arme' | 'paume' | 'hampe' | 'corde'; angle?: number; derriere?: boolean; devant?: boolean; plusBas?: number; doigts?: Doigts; parti?: boolean; lache?: number }
+ *  `lache`, de 0 à 1 : la corde de celle-ci est revenue à ses branches ; `court` : la part de sa longueur que montre une arme vue en raccourci. */
+export interface Main { ou: Point; tient?: Objet | 'arme' | 'paume' | 'hampe' | 'corde'; angle?: number; derriere?: boolean; devant?: boolean; plusBas?: number; doigts?: Doigts; parti?: boolean; lache?: number; court?: number }
 
 /** Un pied posé : son avancée depuis l'aplomb du corps, ce dont il se lève, et l'angle de sa semelle, talon levé. */
 export interface Appui { x: number; leve?: number; angle?: number }
@@ -64,8 +64,11 @@ export interface Allure {
   bassin?: Point;
   /** De profil, son épaule droite qui recule, à -1, ou avance, à 1, et la gauche à l'opposé. */
   torse?: number;
-  /** De combien sa cape et son dos traînent derrière son élan, de -1 à 1. */
+  /** De combien sa cape et son dos traînent derrière son élan, de -1 à 1 ; l'ourlet de son manteau, qui le suit plus tard. */
   traine?: number;
+  ourlet?: number;
+  /** De combien ce qui pend à sa taille se soulève quand il retombe, de 0 à 1. */
+  souleve?: number;
   /** Sa respiration, de 0 à 1. */
   souffle?: number;
   /** Ses mains, à gauche puis à droite du dessin ; sans elles, celles du modèle, arme au poing. */
@@ -122,7 +125,7 @@ export function angleDegage(corps: Corps, [x, y]: Point, angle: number): number 
 /** L'angle dont une arme tenue en `ou` se couche pour poser sur l'épaule de `corps`, qui a la carrure qu'il a. */
 export function angleSurLEpaule(corps: Corps, [x, y]: Point): number {
   const [ex, ey] = epauleDeProfil(corps, 1);
-  return Math.atan2(ex - 3.5 - x, y - ey + 3);
+  return Math.atan2(ex - 1.5 - x, y - ey + 5.5);
 }
 /** L'épaule du bras `i` d'un corps vu de profil, le buste tourné de `torse`. */
 export function epauleDeProfil(corps: Corps, i: 0 | 1, torse = 0): Point {
@@ -212,7 +215,7 @@ const ELAN_DU_PIED = 0.035;
 function foulee(corps: Corps, { marche, plie = 0, bassin = [0, 0] }: Allure): { appuis: [Appui, Appui]; bassin: Point } {
   const H = -corps.hanche, m = marche?.ampleur ?? 0, r = course(corps, marche), p = phaseDe(corps, marche), sol = entre(AU_SOL[0], AU_SOL[1], r), avance = sol * pasDe(corps, r) * m;
   /** Vers 1 quand un pied porte à l'aplomb du corps. */
-  const porte = Math.cos(2 * (p - Math.PI / 2 - Math.PI * sol)), bas = 1 - Math.sqrt(1 - Math.min(0.5, avance / H) ** 2), descend = bassin[1] + H * (m * entre(bas * (0.54 - 0.4 * porte), 0.115 + 0.065 * porte, r) + 0.3 * plie);
+  const porte = Math.cos(2 * (p - Math.PI / 2 - Math.PI * sol)), bas = 1 - Math.sqrt(1 - Math.min(0.5, avance / H) ** 2), descend = bassin[1] + H * (m * entre(bas * (0.54 - 0.4 * porte), 0.105 + 0.095 * porte, r) + 0.3 * plie);
   const pied = (i: 0 | 1): Appui => {
     const u = tours(p + (i ? 0 : Math.PI) - Math.PI / 2), x0 = piedDebout(corps, i), leve = talonLeve(corps, i), pousse = entre(0.5, 0.85, r) * m;
     /** Où le sol emporte un pied, à `w` de son appui : à la course, il se pose presque sous le corps et le quitte loin derrière. */
@@ -260,8 +263,8 @@ const droiture = (corps: Corps): number => Math.min(0, ...([0, 1] as const).map(
 export function bassinPose(donne: Corps, allure: Allure): Point {
   const corps = vuA(donne, allure), { appuis, bassin = [0, 0] } = tenue(corps, allure);
   if (!appuis || !corps.jambes) return bassin;
-  /** Le pied qu'une course a quitté du sol ne retient plus le bassin. */
-  const libre = 8 * course(corps, allure.marche) / -corps.hanche, jambes = [0, 1].map((i) => sousLaHanche(corps, i, appuis[i], 1 + libre * (appuis[i].leve ?? 0)));
+  /** Le pied qu'une course a quitté du sol, ou qui frappe en l'air, ne retient plus le bassin. */
+  const libre = 8 * course(corps, allure.marche) / -corps.hanche, frappe = (leve: number) => (allure.marche ? 0 : 3 * adoucie(borne((leve / -corps.hanche - 0.3) / 0.25))), jambes = [0, 1].map((i) => sousLaHanche(corps, i, appuis[i], 1 + libre * (appuis[i].leve ?? 0) + frappe(appuis[i].leve ?? 0)));
   const [devant, derriere] = [Math.max(...jambes.map((j) => j.x - ECART_DE_JAMBE * j.long)), Math.min(...jambes.map((j) => j.x + ECART_DE_JAMBE * j.long))];
   const x = devant > derriere ? (devant + derriere) / 2 : Math.max(devant, Math.min(derriere, bassin[0]));
   /** Au plus bas, une jambe se replie sur elle-même : son tibia plus court que sa cuisse l'arrête avant. */

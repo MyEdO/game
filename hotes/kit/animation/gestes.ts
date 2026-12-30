@@ -13,17 +13,19 @@ const GESTES = {
   lanterne: { devant: 0.4, bas: 0.84, angle: 0, balance: 0.05, roule: 0.09 },
   /** La même, levée pour voir. */
   eclaire: { devant: 0.9, bas: 0.32, angle: 0, balance: 0.03, roule: 0.07 },
-  torche: { devant: 0.86, bas: 0.3, angle: 0.3, balance: 0.03, roule: 0.03 },
+  torche: { devant: 0.95, bas: 0.24, angle: 0.42, balance: 0.04, roule: 0.06 },
   /** Une arme en garde. */
   garde: { devant: 0.44, bas: 0.62, angle: 0.24, balance: 0.05, roule: 0.04 },
   /** Une arme brandie, à la charge. */
   brandit: { devant: 0.26, bas: -0.84, angle: 0.2, balance: 0.03, roule: 0.06 },
   /** Une arme levée en arrière, prête à s'abattre au bout de la course. */
-  charge: { devant: -0.6, bas: -0.74, angle: -1.35, balance: 0.05, roule: 0.05 },
+  charge: { devant: -0.66, bas: -0.62, angle: -1.5, balance: 0.16, roule: 0.16 },
   /** Une arme au repos, la hampe ou le dos de la lame sur l'épaule. */
-  epaule: { devant: 0.36, bas: 0.59, angle: -0.6, balance: 0.02, roule: 0.02 },
+  epaule: { devant: 0.44, bas: 0.42, angle: -0.7, balance: 0.03, roule: 0.05 },
   /** Un bâton planté devant soi. */
   baton: { devant: 0.56, bas: 0.5, angle: 0.05, balance: 0.06, roule: 0.03 },
+  /** Une main sur la tête, de qui fuit. */
+  couvre: { devant: 0.3, bas: -0.62, angle: 0, balance: 0.05, roule: 0 },
   /** Un objet offert ou montré, paume en l'air. */
   tend: { devant: 0.86, bas: 0.36, angle: 0.5, balance: 0, roule: 0 },
 } satisfies Record<string, Geste>;
@@ -65,7 +67,7 @@ export function porter(corps: Corps, allure: Allure, occupations: readonly [Occu
  *  hanches et tout son poids retombe à chaque foulée, d'autant plus qu'il est lourd. */
 export function enMarche(corps: Corps, marche: NonNullable<Allure['marche']>, versLaGauche: boolean): Allure {
   const r = course(corps, marche) * marche.ampleur, p = phaseDe(corps, marche), lourd = trapu(vuA(corps, { vue: 'profil' })) ? 1 : corps.robe ? 0.8 : 0.5, foule = Math.cos(2 * p) * lourd;
-  return { vue: 'profil', marche, versLaGauche, penche: 0.03 * marche.ampleur + r * (0.2 + 0.24 * lourd + 0.08 * foule), hoche: -r * (0.05 + 0.2 * lourd + 0.1 * foule), torse: 0.7 * balancier(corps, { vue: 'profil' }, p, 1) * marche.ampleur * (0.4 + 0.6 * r), traine: 0.5 * r };
+  return { vue: 'profil', marche, versLaGauche, penche: 0.03 * marche.ampleur + r * (0.3 + 0.18 * lourd + 0.08 * foule), hoche: -r * (0.05 + 0.2 * lourd + 0.1 * foule), torse: 0.7 * balancier(corps, { vue: 'profil' }, p, 1) * marche.ampleur * (0.4 + 0.6 * r), traine: 0.5 * r };
 }
 
 /** La main gauche qui rejoint la `droite` de `corps` sur la hampe de ce qu'elle tient. */

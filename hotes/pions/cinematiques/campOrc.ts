@@ -2,7 +2,7 @@
  * Le décor du « Sauvetage du roi nain » (`sauvetageDuRoi.ts`) : un col des Montagnes du Bord du Monde, un camp orc une nuit,
  * et la même place à l'aube. Tout s'y peint d'une graine, au trait et à l'aplat du kit. MyEdO/game#7981
  */
-import { brisee, ENCRE, flamme, hasard, melange, polygone, tache } from '../../kit/peinture';
+import { brasier, brisee, ENCRE, hasard, melange, polygone, tache } from '../../kit/peinture';
 import { chaine } from '../../kit/animation/objets';
 import type { Objet } from '../../kit/animation/pose';
 import type { Point } from '../../kit/animation/trace';
@@ -114,7 +114,7 @@ export function peindreLeFeu(ctx: Toile, feu: number, ms: number, aube: number):
   for (const [dx, dy, a] of [[-40, 4, 0], [-22, 12, 0.4], [18, 13, 1], [40, 5, 2]] as const) tache(ctx, x + dx, y + dy, 13, [1, 0.86, 1.05, 0.9, 1, 0.84], sousLaNuit('#7d7670', aube), ENCRE, a, 0.7);
   for (const [a, b] of [[[-34, 6], [24, -10]], [[34, 6], [-22, -12]], [[-10, 10], [6, -18]]] as const) bois(ctx, [x + a[0], y + a[1]], [x + b[0], y + b[1]], 11, '#3a2418');
   if (feu > 0.05) {
-    for (const [dx, h, l, p] of [[-20, 62, 17, 0], [19, 70, 18, 2], [0, 104, 27, 4], [-9, 48, 14, 5], [11, 44, 13, 1]] as const) flamme(ctx, x + dx, y + 4, h * vif * (0.85 + 0.15 * Math.sin(ms / 90 + p)), l * feu, 9 * Math.sin(ms / 170 + p), FLAMME);
+    brasier(ctx, ([[-20, 62, 17, 0], [19, 70, 18, 2], [0, 104, 27, 4], [-9, 48, 14, 5], [11, 44, 13, 1]] as const).map(([dx, h, l, p]) => ({ x: x + dx, y: y + 4, h: h * vif * (0.85 + 0.15 * Math.sin(ms / 90 + p)), l: l * feu, penche: 9 * Math.sin(ms / 170 + p) })), FLAMME);
     lueur(ctx, x, y - 50, 240, FLAMME, 0.13 * vif);
     for (let i = 0; i < 9; i++) { const u = ((ms / 1700 + i / 9) % 1), X = x + Math.sin(i * 9 + u * 4) * 30, Y = y - 40 - u * 190; ctx.fillStyle = `rgba(255,190,90,${(1 - u) * feu})`; ctx.fillRect(X, Y, 3.4, 3.4); }
   }

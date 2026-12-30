@@ -1,7 +1,7 @@
 /**
  * LES OBJETS QU'UNE MAIN TIENT dans une scène, la prise à l'origine et la flamme toujours debout. MyEdO/game#7981
  */
-import { flamme, melange, polygone } from '../peinture';
+import { brasier, melange, polygone } from '../peinture';
 import type { Objet } from './pose';
 import type { Point } from './trace';
 
@@ -16,7 +16,7 @@ function dresse(ctx: CanvasRenderingContext2D, x: number, y: number, f: () => vo
 }
 const vacille = (ms: number) => 0.92 + 0.08 * Math.sin(ms / 53) * Math.sin(ms / 31);
 /** Une flamme en (`x`, `y`), haute de `h`, à l'instant `ms`. */
-const feu = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, ms: number) => dresse(ctx, x, y, () => flamme(ctx, 0, 0, h * vacille(ms), h * 0.42, h * 0.12 * Math.sin(ms / 140), FEU));
+const feu = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, ms: number) => dresse(ctx, x, y, () => brasier(ctx, [{ x: 0, y: 0, h: h * vacille(ms), l: h * 0.36, penche: h * 0.12 * Math.sin(ms / 140) }], FEU));
 /** La lueur de cette flamme, de rayon `r`. */
 const lueurDe = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, r: number, ms: number) => dresse(ctx, x, y, () => {
   const lueur = ctx.createRadialGradient(0, -h / 3, 0, 0, -h / 3, r);

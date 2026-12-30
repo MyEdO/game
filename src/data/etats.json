@@ -681,7 +681,7 @@
     "icon": "etat/brise",
     "gravite": 70,
     "marqueCouleur": "#c060c0",
-    "marqueVisuel": "effroi",
+    "marqueVisuel": "deroute",
     "variants": [
       {
         "when": {

@@ -5,8 +5,8 @@
  * est périodique : `dureeMs` est sa période, `peindre(ctx, ms)` peint la même image à `ms` et à `ms + dureeMs`. Les noms
  * de `MARQUES` sont ceux des visuels de marque du noyau (`src/data/schemas/grammaire/marque.ts`, `marqueVisuel`).
  */
-import { calqueDEffets, type CalqueDEffets, type Dessin, type Encre, type Point } from './effets';
-import { bosses, cloche, ENCRE, etoile, fenetre, flamme, hachures, hasard, LUMIERE, melange, pinceau, polygone, sortie, tache, volute } from './peinture';
+import { calqueDEffets, ecuFendu, type CalqueDEffets, type Dessin, type Encre, type Point } from './effets';
+import { bosses, brasier, cloche, ENCRE, etoile, fenetre, hachures, hasard, LUMIERE, melange, nuee, pinceau, polygone, sortie, tache } from './peinture';
 
 /** La hauteur, au-dessus de la tête, du bas de la pile des noms, à l'échelle 1. */
 const NOMS = 28;
@@ -79,24 +79,18 @@ type FaiseurDeMarque = (pied: Point, tete: Point, e: Required<Encre>) => Dessin;
 export const MARQUES = {
   /** Des flammes qui lèchent le corps, et leur fumée au-dessus de la tête. */
   feu: (pied, [tx, ty], { couleur, echelle: k, graine }) => {
-    const [x, cy] = entre(pied, [tx, ty], 0.4);
+    const [x, sol] = pied;
     const r = hasard(graine);
-    const langues = Array.from({ length: 8 }, (_, i) => ({ dx: (r() - 0.5) * 30, dy: 2 + r() * 46, h: 18 + r() * 16, o: r(), n: 1 + (i % 2), b: r() }))
-      .sort((a, b) => b.dy - a.dy);
+    /** Les plus hautes sur ses côtés, basses devant lui : on le voit brûler. */
+    const langues = [[-19, 0, 40], [-11, 4, 22], [-2, 6, 17], [8, 5, 21], [17, 1, 36], [-15, -36, 17], [12, -38, 15]].map(([dx, dy, h]) => ({ dx: dx + (r() - 0.5) * 3, dy, h: h * (0.9 + r() * 0.2), o: r() }));
     const fumees = Array.from({ length: 4 }, (_, i) => ({ o: i / 4 + r() * 0.15, dx: (r() - 0.5) * 16, b: bosses(r, 7, 0.5), t: 6 + r() * 4 }));
     return {
       dureeMs: 1200,
       peindre(ctx, ms) {
         const p = phase(ms, 1200);
-        for (const f of fumees) {
-          const u = frac(p + f.o);
-          volute(ctx, tx + (f.dx + onde(u, 1, f.o) * 5 + u * 6) * k, ty - (2 + u * 24) * k, f.t * k * (0.5 + u), f.b, '#3a342c', cloche(u) * 0.9);
-        }
-        for (const l of langues) {
-          const u = frac(p * l.n + l.o);
-          const s = cloche(u);
-          flamme(ctx, x + l.dx * k, cy + (25 - l.dy - u * 12) * k, l.h * k * s, l.h * 0.4 * k * s, onde(p, 3, l.b) * 4 * k, couleur);
-        }
+        nuee(ctx, fumees.map((f) => { const u = frac(p + f.o); return { x: tx + (f.dx + onde(u, 1, f.o) * 5 + u * 6) * k, y: ty - (2 + u * 24) * k, rayon: f.t * k * 1.5 * cloche(u), b: f.b }; }), '#4a443c', 0.85);
+        const feux = langues.map((l) => { const h = l.h * k * (1 + 0.16 * onde(p, 3, l.o) + 0.1 * onde(p, 5, l.o * 2)); return { x: x + l.dx * k, y: sol + l.dy * k, h, l: h * 0.32, penche: (onde(p, 2, l.o) * 4 - l.dx * 0.12) * k }; });
+        brasier(ctx, feux.slice(5), couleur); brasier(ctx, feux.slice(0, 5), couleur);
       },
     };
   },
@@ -116,7 +110,7 @@ export const MARQUES = {
           const py = cy + (44 - f.h - onde(p, 2, f.o) * 6) * k + Math.sin(a) * 7 * k;
           const vif = (1 + 0.25 * onde(p, 6, f.o)) * (0.75 + 0.25 * Math.sin(a));
           tache(ctx, px, py - f.t * 0.4 * k, f.t * 0.9 * k * vif, f.b, melange(couleur, LUMIERE, 0.3, 0.15));
-          flamme(ctx, px, py, f.t * k * vif, f.t * 0.45 * k * vif, -Math.cos(a) * 3 * k + onde(p, 4, f.o) * 1.5 * k, couleur);
+          brasier(ctx, [{ x: px, y: py, h: f.t * 1.25 * k * vif, l: f.t * 0.42 * k * vif, penche: -Math.cos(a) * 3 * k + onde(p, 4, f.o) * 1.5 * k }], couleur);
         }
       },
     };
@@ -183,13 +177,7 @@ export const MARQUES = {
       dureeMs: 3600,
       peindre(ctx, ms) {
         const p = phase(ms, 3600);
-        for (const v of volutes) {
-          const u = frac(p + v.o);
-          const alpha = cloche(u) * 0.9;
-          const [vx, vy, rayon] = [x + (3 + onde(u, 1, v.o) * 5 + u * 6) * k, tete - (4 + u * 20) * k, v.t * k * (0.6 + u)];
-          tache(ctx, vx, vy, rayon, v.b, melange(couleur, ENCRE, 0.45, 0.6 * alpha), melange(ENCRE, ENCRE, 0, 0.6 * alpha));
-          hachures(ctx, vx, vy, rayon * 0.85, 3.5, 0.3 * alpha);
-        }
+        nuee(ctx, volutes.map((v) => { const u = frac(p + v.o); return { x: x + (3 + onde(u, 1, v.o) * 5 + u * 6) * k, y: tete - (4 + u * 20) * k, rayon: v.t * k * 1.5 * cloche(u), b: v.b }; }), melange(couleur, ENCRE, 0.2), 0.8);
         for (const l of z) {
           const u = frac(p + l.o);
           const alpha = fenetre(u, 0, 0.15) * (1 - fenetre(u, 0.6, 1));
@@ -200,6 +188,17 @@ export const MARQUES = {
           const pts = ([[-s, -s], [s, -s * 0.9], [-s * 0.9, s], [s, s]] as const).map(([a, b]): Point => [zx + a * c - b * sn, zy + a * sn + b * c]);
           trace(ctx, pts, 2.6 * k, melange(couleur, LUMIERE, 0.35), alpha);
         }
+      },
+    };
+  },
+  /** Le courage brisé : les deux moitiés d'un écu fendu, au-dessus de la tête, qui jouent l'une contre l'autre sans se rejoindre. */
+  deroute: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
+    const r = hasard(graine), fente = [0, 1, 2, 3, 4].map((i) => (i % 2 ? 1 : -1) * (1.6 + r() * 1.8));
+    return {
+      dureeMs: 1600,
+      peindre(ctx, ms) {
+        const p = phase(ms, 1600);
+        ecuFendu(ctx, x, tete - (9 + onde(p, 1, 0)) * k, 0.58 * k, couleur, fente, 0.42 + 0.1 * onde(p, 2, 0.1) + 0.05 * onde(p, 7, 0), 0);
       },
     };
   },
@@ -254,44 +253,17 @@ export const MARQUES = {
       },
     };
   },
-  /** Un bandeau de brume sombre qui ondule devant les yeux. */
+  /** Un œil barré, dont l'iris erre sans rien trouver. */
   voile: (_pied, [x, cy], { couleur, echelle: k, graine }) => {
-    const r = hasard(graine);
-    const o = r();
-    const brumes = Array.from({ length: 3 }, (_, i) => ({ o: i / 3 + r() * 0.1, b: bosses(r, 7, 0.4), t: 3 + r() * 2 }));
-    const fond = melange(couleur, ENCRE, 0.55, 0.92);
+    const o = hasard(graine)();
     return {
       dureeMs: 2400,
       peindre(ctx, ms) {
-        const p = phase(ms, 2400);
-        for (const b of brumes) {
-          const u = frac(p + b.o);
-          volute(ctx, x - (16 + u * 20) * k, cy + (onde(u, 1, b.o) * 3 - u * 6) * k, b.t * k * (0.7 + u), b.b, couleur, cloche(u) * 0.8);
-        }
-        for (const s of [-1, 1]) {
-          const pan = Array.from({ length: 6 }, (_, i): Point => [x - (13 + i * 3.4) * k, cy + (s * 2.2 + onde(p, 1, o + i * 0.12 + s * 0.1) * (0.6 + i * 0.5)) * k]);
-          filet(ctx, pan, 3.4 * k, melange(couleur, ENCRE, 0.45), 0.92, false);
-        }
-        const n = 11;
-        const haut: Point[] = [];
-        const bas: Point[] = [];
-        for (let i = 0; i < n; i++) {
-          const s = i / (n - 1);
-          const px = x + (-15 + s * 31) * k;
-          const demi = (2.6 + 2.4 * Math.sin(Math.PI * (0.15 + s * 0.7))) * k;
-          const vague = onde(p, 1, o + s * 0.7) * 1.4 * k;
-          haut.push([px, cy - demi + vague]);
-          bas.push([px, cy + demi + vague * 0.6 + onde(p, 2, o + s * 0.5) * 0.6 * k]);
-        }
-        polygone(ctx, [...haut, ...[...bas].reverse()]);
-        ctx.fillStyle = fond;
-        ctx.fill();
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 1.4 * k;
-        ctx.strokeStyle = ENCRE;
-        ctx.stroke();
-        hachures(ctx, x, cy, 4.5 * k, 3, 0.35);
-        pinceau(ctx, haut.map(([a, b]): Point => [a, b + 1.6 * k]).slice(2, 9), 1.4 * k, melange(couleur, LUMIERE, 0.3, 0.7));
+        const p = phase(ms, 2400), y = cy - 3 * k, [l, h] = [15 * k, 13 * k];
+        ctx.beginPath(); ctx.moveTo(x - l, y); ctx.quadraticCurveTo(x, y - h * 1.35, x + l, y); ctx.quadraticCurveTo(x, y + h * 1.35, x - l, y); ctx.closePath();
+        ctx.fillStyle = LUMIERE; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2 * k; ctx.strokeStyle = ENCRE; ctx.stroke();
+        tache(ctx, x + onde(p, 1, o) * 4.5 * k, y + onde(p, 2, o) * k, 5.2 * k, [1, 1, 1, 1, 1, 1, 1, 1], melange(couleur, LUMIERE, 0.25), ENCRE);
+        trace(ctx, [[x - 13 * k, y + 11 * k], [x + 13 * k, y - 11 * k]], 3.4 * k, '#d0453a');
       },
     };
   },
@@ -375,16 +347,7 @@ export const MARQUES = {
       peindre(ctx, ms) {
         const p = phase(ms, 1700);
         const t = frac(p * 2 + 0.3);
-        for (const f of bouffees[Math.floor(p * 2 + 0.3) % 2]) {
-          const v = fenetre(t, f.d, f.d + 0.8);
-          if (v <= 0 || v >= 1) continue;
-          const alpha = Math.min(1, v * 6) * (1 - v) ** 0.8;
-          const pas = sortie(v);
-          const [px, py] = [bx + (pas * 20 + f.d * 20) * k, by + (f.dy - pas * 5) * k];
-          const rayon = (2.5 + pas * 7) * k * f.t;
-          tache(ctx, px, py, rayon, f.b, melange(couleur, LUMIERE, 0.55, 0.85 * alpha), melange(ENCRE, ENCRE, 0, 0.6 * alpha * alpha));
-          hachures(ctx, px, py, rayon * 0.8, 3, 0.15 * alpha);
-        }
+        nuee(ctx, bouffees[Math.floor(p * 2 + 0.3) % 2].map((f) => { const v = fenetre(t, f.d, f.d + 0.8), pas = sortie(v); return { x: bx + (pas * 20 + f.d * 20) * k, y: by + (f.dy - pas * 5) * k, rayon: (2.5 + pas * 7) * k * f.t * Math.min(1, v * 6) * (1 - v) ** 0.5, b: f.b }; }), melange(couleur, LUMIERE, 0.45), 0.9);
       },
     };
   },

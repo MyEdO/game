@@ -21,7 +21,7 @@ export const ASSAUTS = {
   },
   /** Un coup qui remonte et ouvre la garde. */
   remontant: {
-    porte: [[-600, 0, 'garde'], [-260, 0, 'basse'], [0, 8, 'remonte', 'sec'], [150, 8, 'remonte'], [700, 0, 'garde']],
+    porte: [[-600, 0, 'garde'], [-260, 0, 'basse'], [0, 8, 'remonte', 'sec'], [210, 8, 'remonte'], [420, 6, 'garde', 'jete', { fond: [0.6], bassin: [0.12, 0.1], arme: [96, 0.8, 44] }], [800, 0, 'garde']],
     recoit: [[-200, 0, 'garde'], [-20, 0, 'pare', 'jete'], [150, -8, 'ouvert', 'jete'], [340, -9, 'ouvert'], [780, 0, 'garde']],
   },
   /** Un coup à qui se tient derrière lui, plus loin que lui de qui regarde ; à qui se tient devant. */
@@ -51,24 +51,32 @@ export const ASSAUTS = {
 } as const satisfies Record<string, Assaut>;
 export type NomDAssaut = keyof typeof ASSAUTS;
 
-/** Une arme ramenée contre celui qui la tient, dressée. */
-const CONTRE_LUI = { arme: [136, 0.55, -38] } as const;
+/** Une arme qui tombe au bout du bras, l'autre main au ventre. */
+const LE_SOUFFLE_COUPE = { arme: [166, 0.86, 112], libre: [146, 0.46] } as const;
 /** Ce que joue qui reçoit un coup, selon ce qu'il en advient, quel que soit l'assaut. */
 export const RECEPTIONS = {
   /** Il plie dessous, recule courbé, son arme ramenée contre lui, et revient en garde. */
-  touche: [[-200, 0, 'garde'], [90, -4, 'plie', 'jete', CONTRE_LUI], [420, -12, 'plie', 'doux', CONTRE_LUI], [720, -12, 'garde'], [1180, 0, 'garde']],
+  touche: [[-200, 0, 'garde'], [0, 0, 'garde'], [80, -5, 'plie', 'jete', { ...LE_SOUFFLE_COUPE, penche: 42 }], [330, -15, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, penche: 24, hoche: 12, pres: [-0.6, 0, 10] }], [480, -15, 'plie', 'doux', { ...LE_SOUFFLE_COUPE, penche: 28, hoche: 16 }], [820, -15, 'garde'], [1260, 0, 'garde']],
   /** Il décolle, retombe sur le dos, y glisse, se relève et revient. */
-  critique: [[-160, 0, 'garde'], [0, 0, 'garde'], [70, -4, 'recule', 'jete'], [200, -12, 'projete', 'vole'], [450, -26, 'surLeDos', 'vole'], [640, -30, 'surLeDos', 'jete'], [960, -30, 'assis'], [1260, -28, 'accroupi'], [1600, -22, 'garde'], [2150, 0, 'garde']],
-  pare: [[-220, 0, 'garde'], [-20, 0, 'pare', 'jete'], [160, 0, 'pare'], [640, 0, 'garde']],
+  critique: [[-160, 0, 'garde'], [0, 0, 'garde'], [70, -4, 'recule', 'jete'], [200, -12, 'projete', 'vole'], [420, -25, 'surLeDos', 'vole'], [510, -28, 'surLeDos', 'jete', { bassin: [-0.2, 0.74], penche: -80 }], [600, -31, 'surLeDos', 'tombe'], [760, -33, 'surLeDos', 'jete'], [1080, -33, 'assis'], [1360, -31, 'accroupi'], [1700, -24, 'garde'], [2200, 0, 'garde']],
+  pare: [[-220, 0, 'garde'], [-40, 0, 'pare', 'jete'], [0, 0, 'pare'], [90, -7, 'pare', 'jete', { arme: [70, 0.6, -40], penche: -20, bassin: [-0.28, 0.32], hoche: 14, pres: [-0.62, 0, 6] }], [280, -8, 'pare', 'doux', { arme: [66, 0.72, -22] }], [760, 0, 'garde']],
   /** Il s'écarte du coup. */
-  manque: [[-300, 0, 'garde'], [-60, -14, 'recule', 'jete'], [260, -14, 'garde'], [760, 0, 'garde']],
+  manque: [[-300, 0, 'garde'], [-50, -16, 'recule', 'jete'], [170, -18, 'recule', 'doux', { fond: [0.4, 0.02, -8], penche: -20, hoche: 16 }], [460, -16, 'garde'], [900, 0, 'garde']],
 } as const satisfies Record<string, readonly Pas[]>;
 /** Il prend son souffle, courbé, puis rugit deux fois ; la bouche ouverte pendant `RUGIT_MS`. */
 export const RAGE = [[0, 0, 'garde'], [260, 0, 'baisse', 'doux', { bassin: [-0.04, 0.24], penche: 30, pres: [-0.46, 0, 24] }], [420, 0, 'rugit', 'jete'], [760, 1, 'rugit'], [860, 2, 'rugit', 'jete'], [1080, 0, 'rugit'], [1450, 0, 'garde']] as const satisfies readonly Temps[];
 export const RUGIT_MS = [330, 1150] as const;
+/** La peur le prend : il sursaute, recule tout le corps, puis se tient tremblant derrière son arme. Son courage se brise : frappé de stupeur,
+ *  les bras ouverts, il tombe sur ses talons, se couvre la tête et y reste. */
+export const EMOIS = {
+  effroi: [[0, 0, 'garde'], [140, -4, 'recule', 'jete', { penche: -24, arme: [96, 0.9, 40], libre: [58, 1] }], [330, -6, 'recule', 'doux', { penche: -26, arme: [96, 0.8, 30], libre: [62, 0.9] }], [760, 0, 'effraye']],
+  deroute: [[0, 0, 'garde'], [170, -3, 'ouvert', 'jete'], [430, -4, 'ouvert'], [700, -2, 'prostre', 'tombe'], [1300, 0, 'prostre']],
+} as const satisfies Record<string, readonly Pas[]>;
+/** Ce que devient sa garde tant que dure cet émoi. */
+export const GARDE_DE: Record<keyof typeof EMOIS, NomDePosture> = { effroi: 'effraye', deroute: 'prostre' };
 /** Il tombe sur le dos, depuis l'instant où ses jambes lâchent ; il se relève. */
-export const CHUTE = [[0, 0, 'garde'], [280, -4, 'cede', 'tombe'], [640, -10, 'surLeDos', 'vole']] as const satisfies readonly Pas[];
-export const RELEVE = [[0, -10, 'surLeDos'], [420, -10, 'assis'], [800, -8, 'accroupi'], [1200, 0, 'garde']] as const satisfies readonly Pas[];
+export const CHUTE = [[0, 0, 'garde'], [150, -3, 'recule', 'jete'], [370, -8, 'cede', 'tombe'], [560, -12, 'surLeDos', 'tombe'], [640, -13, 'surLeDos', 'jete', { bassin: [-0.2, 0.78], penche: -82 }]] as const satisfies readonly Pas[];
+export const RELEVE = [[0, -13, 'surLeDos'], [420, -12, 'assis'], [800, -9, 'accroupi'], [1200, 0, 'garde']] as const satisfies readonly Pas[];
 
 /** Le jeu de qui se tient à `x`, tourné vers `sens`, et porte ou reçoit l'assaut `nom` qui touche à `choc`. `elan` : la vitesse
  *  dont il arrive en courant, en unités de la scène par milliseconde ; son premier temps est alors à prendre à sa course. */

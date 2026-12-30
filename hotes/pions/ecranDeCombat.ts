@@ -55,7 +55,7 @@ import {
   type Trajet,
 } from './tempsDesEffets';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
-import { avantLeTir, confier, courir, estJoue, FIN_DE_LA_CHUTE_MS, frapper, immobiliser, recevoir, rugir, sElance, tirer } from './figurants';
+import { avantLeTir, confier, courir, eprouver, estJoue, FIN_DE_LA_CHUTE_MS, frapper, immobiliser, recevoir, rugir, sElance, tirer } from './figurants';
 import { animer, coucher, devant, dire, fendre, flottantsSur, flotterSur, gisant, poserLEtat, seCouche } from './gestesDesPions';
 import { RUGIT_MS } from '../kit/animation/assauts';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -1272,8 +1272,8 @@ const sonner = (son: Son | null | undefined, ms: number) => {
 };
 
 /** Le visuel `nom` du rendu, peint au pied `p`, teint de `couleur`, à l'échelle `k`, dans `ms`. */
-const visuel = (nom: VisuelDuRendu, [x, y]: Point, couleur: string, k: number, ms: number, graine: number, sens = 1) =>
-  peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine, sens }), ms);
+const visuel = (nom: VisuelDuRendu | 'deroute', [x, y]: Point, couleur: string, k: number, ms: number, graine: number, sens = 1) =>
+  peindre(VISUELS[nom](x, y, { couleur, echelle: k, graine, sens }), ms, nom === 'effroi' ? AU_SOL : DESSUS);
 
 /** Les flottants d'un effet sur la figure ou la case `sur`, l'un après l'autre, dans `ms` ; elle se dit hors de combat une fois, quand elle vient de tomber sans pouvoir agir (`gisant`). */
 function flottants(sur: HTMLElement | CaseDEffet | null, fs: Extract<Effet, { flottants: unknown }>['flottants'], ms: number) {
@@ -1528,8 +1528,12 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 /** Pose sur chacun des `poses`, des pions `pions` du pas `p`, ses marques durables, chacune nommée (`texteDeLaMarque`), à leur finesse
  *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va, voilés quand le champ les coupe
  *  (`voilerLesNomsCoupes`). */
-function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[], poses = pions) {
-  for (const q of poses) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), jauge: q.couche ? undefined : PIED_DU_PION[1] - hauteurDeLaFigurine(q) - JAUGE_AU_DESSUS, echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
+function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[], poses = pions, joue = false) {
+  for (const q of poses) {
+    const el = figureDe(q.id)!, marques = p.marques[q.id], pris = eprouver(el, marques, joue, vitesseDuCombat());
+    if (pris?.visuel === 'deroute') visuel('deroute', piedDe(el), pris.couleur, aLaMesure(echelleDe(el)), 0, grainePar(q.id));
+    poserLesMarques(el, marques.map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), jauge: q.couche ? undefined : PIED_DU_PION[1] - hauteurDeLaFigurine(q) - JAUGE_AU_DESSUS, echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
+  }
   ecarterLesNoms(pions.map((q) => {
     const hote = figureDe(q.id)!;
     const echelle = Number(hote.style.getPropertyValue('--s'));
@@ -1554,7 +1558,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   else if (plateau.cadrage !== fenetre) suivreLaFenetre(fenetre!);
   const joue = anime && !r.attente;
   if (plateau.libre) dessinerParACoups('sol', plateau.libre.peindre($('.plateau')));
-  poserLesMarquesDuPas(p, pions, pions.filter((q) => !retenus.has(q.id)));
+  poserLesMarquesDuPas(p, pions, pions.filter((q) => !retenus.has(q.id)), joue);
   const actif = pions.find((q) => q.id === p.actif);
   lacherLaVue();
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
@@ -1583,7 +1587,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
 function poserLesRetenus(p: Pas, ms: number) {
   const { retenus } = enCours!, pions = pionsDuPlateau(p), touches = pions.filter((q) => retenus.get(q.id) === ms);
   for (const q of touches) { retenus.delete(q.id); poserLEtat(figureDe(q.id)!, p.plateau.find((c) => c.id === q.id)!, p, vitesseDuCombat()); }
-  poserLesMarquesDuPas(p, pions, touches);
+  poserLesMarquesDuPas(p, pions, touches, true);
   if (![...retenus.values()].some((t) => t > ms)) poserLeChrome();
 }
 

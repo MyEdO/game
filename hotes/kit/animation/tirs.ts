@@ -18,7 +18,7 @@ const EPAULE = [[-800, 0, 'garde'], [-400, 0, 'epaule'], [0, 0, 'epaule'], [80, 
 const CORDE_LACHE = 9.6, CORDE_BANDEE = 4.4, CARREAU = 14.5;
 const TIRS = {
   /** Une flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue. */
-  arc: [[-800, 0, 'garde'], [-640, 0, 'puise'], [-480, 0, 'degaine'], [-350, 0, 'encoche'], [-90, 0, 'bande'], [0, 0, 'bande'], [70, 0, 'lache', 'jete'], [330, 0, 'lache'], [560, 0, 'lache', 'doux', { arme: [100, 0.92, 8], libre: [82, 0.42] }], [860, 0, 'garde']],
+  arc: [[-800, 0, 'garde'], [-650, 0, 'puise'], [-520, 0, 'degaine'], [-400, 0, 'encoche'], [-200, 0, 'bande'], [0, 0, 'bande'], [70, 0, 'lache', 'jete'], [330, 0, 'lache'], [560, 0, 'lache', 'doux', { arme: [100, 0.92, 8], libre: [190, 0.6] }], [860, 0, 'garde']],
   /** Un fusil. */
   epaule: EPAULE,
   /** Une arbalète, qu'il bande de nouveau, puis recharge : sa main libre tire la corde, prend un carreau à la ceinture et le glisse sur le fût. */
@@ -61,7 +61,7 @@ export function viser(corps: Corps, allure: Allure, nom: NomDeTir, ms: number, p
 /** Ce que tiennent ses mains à `ms` du départ du tir `nom`, l'arme au poing s'il en a une : la `corde` de son arc, le carreau qu'il recharge, et l'arme
  *  qu'il lance, partie avec le coup. */
 export function enMainAuTir(nom: NomDeTir, ms: number): { objet?: Main['tient']; corde?: Main['tient']; enLibre?: Main['tient']; parti?: boolean; lache?: number } {
-  if (nom === 'arc') return { objet: 'arme', corde: ms < -640 || ms >= 0 ? undefined : ms < -350 ? flecheTiree(4 + 18 * adoucie(fenetre(ms, -620, -480)) + 14 * fenetre(ms, -480, -440)) : 'corde' };
+  if (nom === 'arc') return { objet: 'arme', corde: ms < -650 || ms >= 0 ? undefined : ms < -400 ? flecheTiree(4 + 18 * adoucie(fenetre(ms, -640, -520)) + 14 * fenetre(ms, -520, -480)) : 'corde' };
   if (nom === 'arbalete') return { objet: 'arme', parti: ms >= 0 && ms < CARREAU_POSE, lache: ms < 0 ? 0 : 1 - adoucie(fenetre(ms, ...BANDE)), ...(ms >= CARREAU_PRIS && ms < CARREAU_POSE ? { enLibre: carreauPris(fenetre(ms, CARREAU_PRIS, CARREAU_PRIS + 130)) } : ms > 360 && ms < 2400 ? { enLibre: laCordeSeule } : {}) };
   return nom === 'jet' && ms >= 0 && ms < 620 ? {} : { objet: 'arme' };
 }

@@ -3,7 +3,7 @@
  * une plage, la jungle, la Citadelle du Crépuscule sous ses brumes, le Château Noir, la cité-temple de Tlaxtlan et ses salles, la
  * nuit. L'horizon est à 0, le sol va jusqu'au bas de l'image. Tout s'y peint d'une graine. MyEdO/game#7981
  */
-import { adoucie, borne, ENCRE, flamme, hasard, melange, polygone } from '../../kit/peinture';
+import { adoucie, borne, brasier, ENCRE, hasard, melange, polygone } from '../../kit/peinture';
 import type { Vue } from '../../kit/animation/scene';
 import type { Point } from '../../kit/animation/trace';
 import { lueur } from './campOrc';
@@ -120,7 +120,7 @@ export function peindreLIdole(ctx: Toile, x: number, y: number, ms: number): voi
     courbe(ctx, 'M-7,0L-5,-84H5L7,0Z', '#4b3219');
     place(ctx, 0, -100, () => { for (let i = 0; i < 8; i++) place(ctx, 0, 0, () => courbe(ctx, 'M-2,0V-20L-6,-19L0,-31L6,-19L2,-20V0Z', '#8e2a20', 1.4), (i * Math.PI) / 4); disque(ctx, 0, 0, 7, '#8e2a20', 1.8); disque(ctx, 0, 0, 3, '#1b120a'); });
     for (const [dx, dy] of [[0, -56], [-1, -36]]) { courbe(ctx, `M${dx - 7},${dy - 6}Q${dx},${dy - 16} ${dx + 7},${dy - 6}L${dx + 5},${dy + 1}H${dx + 3}V${dy + 6}H${dx - 3}V${dy + 1}H${dx - 5}Z`, '#e6dcc0', 1.4); disque(ctx, dx - 3, dy - 4, 1.7, '#1b120a'); disque(ctx, dx + 3, dy - 4, 1.7, '#1b120a'); }
-    for (const s of [-1, 1]) { courbe(ctx, `M${s * 26},4L${s * 23},-14H${s * 33}L${s * 30},4Z`, '#5b4a3a', 1.6); flamme(ctx, s * 28, -14, 17, 8, 0.08 * Math.sin(ms / 160 + s), '#ff8a3a'); }
+    for (const s of [-1, 1]) { courbe(ctx, `M${s * 26},4L${s * 23},-14H${s * 33}L${s * 30},4Z`, '#5b4a3a', 1.6); brasier(ctx, [{ x: s * 28, y: -14, h: 17, l: 8, penche: 0.08 * Math.sin(ms / 160 + s) }], '#ff8a3a'); }
   });
 }
 
@@ -323,7 +323,7 @@ export function peindreLaTable(ctx: Toile, ms: number, allume: number): void {
   for (const x of [58, 104, 160, 212, 262, 300]) courbe(ctx, `M${x},150Q${x - 6},230 ${x + 4},330`, null, 1.4, '#a99c84');
   place(ctx, 258, 152, () => {
     courbe(ctx, 'M-4,0L-3,-40H3L4,0ZM-26,-40Q-26,-22 0,-22Q26,-22 26,-40L21,-40Q20,-29 0,-29Q-20,-29 -21,-40Z', '#c39a45', 1.8);
-    for (const x of [-23, 0, 23]) { courbe(ctx, `M${x - 3.4},-40V${x ? -58 : -64}H${x + 3.4}V-40Z`, '#f2ead6', 1.4); if (allume > 0.05) { const h = 17 * allume; lueur(ctx, x, -70, 70 * allume, '#ffb45a', 0.4); flamme(ctx, x, x ? -58 : -64, h, h * 0.42, 0.08 * Math.sin(ms / 130 + x), '#ffb347'); } }
+    for (const x of [-23, 0, 23]) { courbe(ctx, `M${x - 3.4},-40V${x ? -58 : -64}H${x + 3.4}V-40Z`, '#f2ead6', 1.4); if (allume > 0.05) { const h = 17 * allume; lueur(ctx, x, -70, 70 * allume, '#ffb45a', 0.4); brasier(ctx, [{ x: x, y: x ? -58 : -64, h: h, l: h * 0.42, penche: 0.08 * Math.sin(ms / 130 + x) }], '#ffb347'); } }
   });
   place(ctx, 60, 156, () => { courbe(ctx, 'M-22,0Q0,-7 22,0Q18,12 0,13Q-18,12 -22,0Z', '#b9b2a5', 1.8); courbe(ctx, 'M-13,-2Q-12,-18 2,-18Q16,-16 14,-2Q0,4 -13,-2Z', '#8e4a26', 1.6); });
 }
@@ -351,7 +351,7 @@ export function peindreTlaxtlan(ctx: Toile, vue: Vue, ms: number, soir: number):
   for (let i = 1; i < 34; i++) { const u = i / 34, l = 46 - 24 * u; ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(70,46,24,.6)'; ctx.beginPath(); ctx.moveTo(118 - l, 44 - 316 * u); ctx.lineTo(118 + l, 44 - 316 * u); ctx.stroke(); }
   sol(ctx, vue, 40, T('#d3bd88', '#7d4d48'), T('#a68b58', '#3e2430'));
   ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(70,46,24,.4)'; for (let i = 0; i < 6; i++) { const y = 52 + i * i * 9; ctx.beginPath(); ctx.moveTo(-760, y); ctx.lineTo(760, y); ctx.stroke(); }
-  for (const x of [-6, 242]) place(ctx, x, 66, () => { courbe(ctx, 'M-10,0L-7,-52H7L10,0ZM-15,-52H15L11,-64H-11Z', ombre, 2); lueur(ctx, 0, -76, 90, '#ff9a3a', 0.25 + 0.5 * soir); flamme(ctx, 0, -62, 38, 17, 0.08 * Math.sin(ms / 170 + x), '#ff9a3a'); });
+  for (const x of [-6, 242]) place(ctx, x, 66, () => { courbe(ctx, 'M-10,0L-7,-52H7L10,0ZM-15,-52H15L11,-64H-11Z', ombre, 2); lueur(ctx, 0, -76, 90, '#ff9a3a', 0.25 + 0.5 * soir); brasier(ctx, [{ x: 0, y: -62, h: 38, l: 17, penche: 0.08 * Math.sin(ms / 170 + x) }], '#ff9a3a'); });
 }
 
 // La nuit et la salle ---------------------------------------------------------------------------------------------------------

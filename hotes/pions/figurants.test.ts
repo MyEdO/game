@@ -35,14 +35,17 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     tenir(el, false, 1);
     return el;
   };
-  /** Met l'horloge du pion à `ms` et joue son image ; rend de combien il a quitté sa place. */
-  const a = (el: HTMLElement, ms: number): [number, number] => {
-    const h = horloges[horloges.length - 1];
+  /** Met l'horloge du pion à `ms` et joue son image ; rend de combien sa figure s'écarte du milieu de sa case. */
+  const a = (_: HTMLElement, ms: number): [number, number] => {
+    const h = horloges[horloges.length - 1], n = appels.length;
     h.currentTime = ms;
     if (ms >= h.duree) h.playState = 'finished';
     images.splice(0).forEach((f) => f());
-    return (el.style.translate.match(/-?[\d.]+(?:e-?\d+)?/g) ?? ['0', '0']).map(Number) as [number, number];
+    const [x, y] = appels.slice(n).find((q) => q.startsWith('translate'))!.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
+    return [x - 50, y - 130];
   };
+  /** La demi-case, aux unités de la figurine : ses pieds y restent. */
+  const DEMI_CASE = 23;
 
   it('ne prend que les figurines qui se tournent de trois quarts', () => {
     expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
@@ -60,16 +63,29 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect([horloges.length, images.length]).toEqual([0, 0]);
   });
 
-  it('s’approche pour frapper, à portée au choc, puis revient à sa place', () => {
-    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
-    frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1);
-    expect(horloges[0].duree).toBeGreaterThan(AVANT_LE_CHOC_MS);
-    const [x, y] = a(el, AVANT_LE_CHOC_MS);
-    expect(x).toBeLessThan(-60);
-    expect(x).toBeGreaterThan(-150);
-    expect(y).toBeGreaterThan(0);
-    expect(Math.hypot(...a(el, horloges[0].duree)) < 1).toBe(true);
-    expect(images).toEqual([]);
+  it('frappe, pare, esquive et encaisse sans quitter sa case, son pion immobile, et reprend sa garde au milieu', () => {
+    const vers = poser(ORC, 1);
+    const joues: ((el: HTMLElement) => void)[] = [
+      (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1),
+      ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1)),
+    ];
+    for (const joue of joues) {
+      const el = poser(ORC, -1);
+      images.length = 0;
+      joue(el);
+      const { duree } = horloges[horloges.length - 1];
+      const ecarts = Array.from({ length: 40 }, (_, i) => Math.hypot(...a(el, (duree * i) / 40)));
+      expect(Math.max(...ecarts)).toBeGreaterThan(0);
+      expect(Math.max(...ecarts)).toBeLessThan(DEMI_CASE);
+      expect(el.style.translate).toBe('');
+      expect(Math.hypot(...a(el, duree))).toBeLessThan(1);
+    }
+  });
+
+  it('un coup à qui est loin touche où va son arme, jamais plus loin que lui', () => {
+    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)], [x] = frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1)!;
+    expect(x).toBeLessThan(-40);
+    expect(x).toBeGreaterThan(-110);
   });
 
   it('se prépare les pieds plantés, s’avance vers sa cible quand part son tir, et reprend sa garde', () => {

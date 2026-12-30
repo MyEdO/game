@@ -14,14 +14,14 @@ import {
   anneau,
   borne,
   bosses,
+  bouleDeFeu,
+  brasier,
   brisee,
   cloche,
   ENCRE,
   etoile,
   fenetre,
-  flamme,
   gerbe,
-  hachures,
   hasard,
   LUMIERE,
   melange,
@@ -31,7 +31,7 @@ import {
   sortie,
   tache,
   trace,
-  volute,
+  nuee,
 } from './peinture';
 
 /** Un point du repère de ce que le calque couvre. */
@@ -68,6 +68,8 @@ const VERT_MALADIF = '#9fd040';
 const IVOIRE = '#eee2c4';
 /** Le sable du sablier du Temps. */
 const SABLE = '#c9b48a';
+/** Les rangs d'une coque de pierre, et sa demi-largeur à chacun, des pieds aux épaules. */
+const RANGS = 5, CARRURE = [15, 13, 13, 14, 15.5, 9] as const;
 /** Le bord d'une lueur couchée au sol. */
 const ROND = Array.from({ length: 12 }, () => 1);
 
@@ -82,18 +84,33 @@ function foudroyer(ctx: CanvasRenderingContext2D, pts: readonly Point[], largeur
 /** Une étincelle de foudre : un éclat brisé de trois coudes, né de `r`, de `de` vers l'angle `a` sur `long`. */
 const crepitement = (r: () => number, de: Point, a: number, long: number): Point[] => brisee(r, de, [de[0] + Math.cos(a) * long, de[1] + Math.sin(a) * long], 3, long * 0.3);
 
-/** Une bouffée de poussière en (`x`, `y`), de rayon `rayon`, aux bords `b`, teinte de `couleur`, d'opacité `vie` : des lavis
- *  posés l'un sur l'autre, sans contour, plus denses en leur cœur. */
-function bouffee(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], couleur: string, vie: number) {
-  if (vie <= 0.01) return;
-  for (const [part, monte] of [[1, 0], [0.74, 0.08], [0.46, 0.16]]) tache(ctx, x, y - rayon * monte, rayon * part, b, melange(couleur, LUMIERE, 0.12, 0.24 * vie), '', 0, 0.72);
-}
 /** Le temps d'un éclair au point d'un contact : un trait de lumière franc dans l'axe `axe`, un plus court en travers. */
 function contact(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, axe: number, vie: number) {
   if (vie <= 0) return;
   for (const [a, l, e] of [[axe, 1, 0.2], [axe + Math.PI / 2, 0.5, 0.16]]) {
     const [dx, dy] = [Math.cos(a) * rayon * l, Math.sin(a) * rayon * l], pts: Point[] = [-1, -0.5, 0, 0.5, 1].map((t) => [x + dx * t, y + dy * t]);
     pinceau(ctx, pts, rayon * e * vie, melange(LUMIERE, LUMIERE, 0, 0.95 * vie));
+  }
+}
+
+/** Un écu de `couleur` centré en (`x`, `y`), haut d'une trentaine d'unités à l'échelle `k`, fendu le long de `fente` : ses moitiés s'écartent
+ *  de `ouvre`, de 0 à 1, en versant chacune de son côté, et tombent de `chute`. */
+export function ecuFendu(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, couleur: string, fente: readonly number[], ouvre: number, chute: number, vie = 1) {
+  if (vie <= 0.01) return;
+  const n = fente.length, ligne = fente.map((dx, i): Point => [i === 0 || i === n - 1 ? 0 : dx, -15 + (32 * i) / (n - 1)]);
+  for (const cote of [-1, 1]) {
+    ctx.save();
+    ctx.globalAlpha *= vie;
+    ctx.translate(x + cote * 10 * ouvre * k, y + chute); ctx.rotate(cote * 0.45 * ouvre); ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(...ligne[0]);
+    ctx.quadraticCurveTo(cote * 7, -12.5, cote * 13, -14.5); ctx.bezierCurveTo(cote * 14, 0, cote * 10, 11, 0, 17);
+    for (let i = n - 2; i > 0; i--) ctx.lineTo(...ligne[i]);
+    ctx.closePath();
+    ctx.fillStyle = melange(couleur, cote < 0 ? LUMIERE : ENCRE, cote < 0 ? 0.12 : 0.22); ctx.fill();
+    ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = ENCRE; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cote * 10.4, -11.6); ctx.bezierCurveTo(cote * 11, 0, cote * 8, 8.6, cote * 2.6, 12.6);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = melange(couleur, LUMIERE, 0.55); ctx.stroke();
+    ctx.restore();
   }
 }
 
@@ -114,11 +131,8 @@ export const VISUELS = {
     return {
       dureeMs: 650,
       peindre(ctx, ms) {
-        for (const f of fumee) {
-          const u = fenetre(ms, 80, 650);
-          const [px, py] = placeDeLEclat(f, x, y, u * 0.6, -40);
-          volute(ctx, px, py, f.t * k * (0.6 + u), f.b, '#7a746a', 1 - u);
-        }
+        const u = fenetre(ms, 80, 650);
+        nuee(ctx, fumee.map((f) => { const [px, py] = placeDeLEclat(f, x, y, u * 0.6, -40); return { x: px, y: py, rayon: f.t * k * (0.6 + u), b: f.b }; }), '#7a746a', 1 - u);
         const flash = 1 - fenetre(ms, 0, 170);
         etoile(ctx, x, y, 22 * k * flash, branches, couleur, graine);
       },
@@ -196,10 +210,7 @@ export const VISUELS = {
       dureeMs: 800,
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 800);
-        for (const n of nuees) {
-          const [px, py] = placeDeLEclat(n, x, y, u * 0.8, -8);
-          volute(ctx, px, py, n.t * k * (0.7 + sortie(u) * 1.6), n.b, TERRE, 1 - u);
-        }
+        nuee(ctx, nuees.map((n) => { const [px, py] = placeDeLEclat(n, x, y, u * 0.8, -8); return { x: px, y: py, rayon: n.t * k * (0.7 + sortie(u) * 1.2), b: n.b }; }), TERRE, 1 - u);
         for (const c of cailloux) {
           const [px, py] = placeDeLEclat(c, x, y, u * 0.6, 320);
           if (py <= y + 4) tache(ctx, px, py, c.t * k, c.b, ENCRE);
@@ -212,30 +223,17 @@ export const VISUELS = {
     const y = pied - CORPS * k * 0.4;
     const r = hasard(graine);
     const branches = bosses(r, 9, 0.8);
-    const feu = gerbe(r, 7, { v: [8, 26], t: [14, 22] });
+    const feu = gerbe(r, 9, { v: [6, 27], t: [15, 23] });
     const fumee = gerbe(r, 7, { v: [20, 55], t: [9, 16] });
     const debris = gerbe(r, 12, { v: [110, 240], t: [1.5, 3.2] });
     return {
       dureeMs: 1100,
       peindre(ctx, ms) {
         const s = ms / 1000;
-        for (const f of fumee) {
-          const u = fenetre(ms, 180, 1100);
-          if (u <= 0) continue;
-          const [px, py] = placeDeLEclat(f, x, y - 10 * k, u * 0.9, -60);
-          volute(ctx, px, py, f.t * k * (0.5 + u), f.b, '#4a443c', 1 - u);
-        }
-        const boule = fenetre(ms, 30, 700);
-        if (boule < 1) {
-          const vie = 1 - boule;
-          for (const [rang, fond] of [[1, melange(couleur, '#5a0c04', 0.35 + boule * 0.4)], [0.66, melange(couleur, LUMIERE, 0.35 * vie)], [0.34, LUMIERE]] as const) {
-            for (const f of feu) {
-              const d = f.v * k * sortie(boule * 1.4);
-              const rayon = f.t * k * rang * Math.min(1, boule * 6) * (1 - boule * 0.55);
-              tache(ctx, x + Math.cos(f.a) * d, y - 10 * k + Math.sin(f.a) * d * 0.6 - boule * 14 * k, rayon, f.b, fond, rang === 1 ? ENCRE : '', f.a);
-            }
-          }
-        }
+        const monte = fenetre(ms, 180, 1100);
+        if (monte > 0) nuee(ctx, fumee.map((f) => { const [px, py] = placeDeLEclat(f, x, y - 10 * k, monte * 0.9, -60); return { x: px, y: py, rayon: f.t * k * (0.6 + monte), b: f.b }; }), '#4a443c', 1 - monte);
+        const enfle = sortie(fenetre(ms, 20, 230)), eteint = fenetre(ms, 330, 720);
+        bouleDeFeu(ctx, feu.map((f) => { const d = f.v * k * (0.4 + 0.6 * enfle + 0.5 * eteint); return { x: x + Math.cos(f.a) * d, y: y - 12 * k + Math.sin(f.a) * d * 0.7 - eteint * 26 * k, rayon: f.t * k * enfle * (1 - eteint ** 1.5), b: f.b }; }), melange(couleur, '#5a0c04', 0.5 * eteint));
         for (const d of debris) {
           if (s > 0.9) break;
           const [px, py] = placeDeLEclat(d, x, y, s, 420);
@@ -304,7 +302,7 @@ export const VISUELS = {
         const u = fenetre(ms, 0, 1100);
         const vie = Math.min(1, 0.6 + ms / 90) * (1 - fenetre(ms, 750, 1100));
         const cy = y - CORPS * k * 0.8;
-        tache(ctx, x, cy, 34 * k * sortie(fenetre(ms, -60, 260)), aura, melange(couleur, LUMIERE, 0.3, 0.55 * vie), melange(couleur, ENCRE, 0.6, 0.5 * vie));
+        for (const part of [1, 0.78, 0.54]) tache(ctx, x, cy, 38 * k * part * sortie(fenetre(ms, -60, 260)), aura, melange(couleur, LUMIERE, 0.3, 0.2 * vie), '', 0, 1.25);
         rais.forEach((ra, i) => {
           const dx = (i - 3) * 7 * k;
           const h = 90 * k * sortie(fenetre(ms, -60, 300));
@@ -328,21 +326,14 @@ export const VISUELS = {
   /** Des langues de feu qui jaillissent et retombent en braises. */
   'gerbe-de-flammes': (x, y, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
-    const langues = gerbe(r, 8, { v: [0, 22], t: [26, 46], d: [0, 160] });
+    const langues = [-1, -0.62, -0.28, 0.02, 0.36, 0.68, 1].map((dx, i) => ({ dx: dx * 22 + (r() - 0.5) * 4, dy: (r() - 0.35) * 7, h: 58 - Math.abs(dx) * 30 + r() * 10, d: Math.abs(dx) * 90 + r() * 40, o: r() * 6, i })).sort((a, b) => a.dy - b.dy);
     const branches = bosses(r, 7, 0.8);
     const braises = gerbe(r, 10, { v: [40, 90], t: [1.2, 2.2], ouverture: Math.PI, axe: -Math.PI / 2 });
     return {
       dureeMs: 950,
       peindre(ctx, ms) {
-        for (const l of [...langues].sort((a, b) => Math.sin(a.a) - Math.sin(b.a))) {
-          const v = fenetre(ms, l.d, l.d + 640);
-          if (v <= 0 || v >= 1) continue;
-          const bx = x + Math.cos(l.a) * l.v * k;
-          const by = y + Math.sin(l.a) * l.v * k * 0.5;
-          const ondule = Math.sin(ms / 60 + l.a * 3) * 4 * k;
-          const taille = Math.min(1, v * 5) * cloche(0.5 + v / 2);
-          flamme(ctx, bx, by - v * 12 * k, l.t * k * taille, l.t * k * 0.32 * taille, ondule, couleur);
-        }
+        const tombe = 1 - fenetre(ms, 420, 930) ** 2;
+        brasier(ctx, langues.map((l) => { const h = l.h * k * sortie(fenetre(ms, l.d, l.d + 170)) * tombe * (0.88 + 0.12 * Math.sin(ms / 38 + l.o)); return { x: x + l.dx * k, y: y + l.dy * k, h, l: Math.min(11 * k, h * 0.34), penche: (Math.sin(ms / 85 + l.o) * 5 - l.dx * 0.22) * k }; }), couleur);
         etoile(ctx, x, y - 10 * k, 20 * k * (1 - fenetre(ms, 0, 130)), branches, couleur, graine);
         for (const b of braises) {
           const [px, py] = placeDeLEclat(b, x, y - 20 * k, ms / 1000, -20);
@@ -360,12 +351,7 @@ export const VISUELS = {
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 1500);
         const alpha = Math.min(1, 0.4 + u * 6) * (1 - fenetre(ms, 800, 1500));
-        for (const n of nuees) {
-          const d = n.v * k * sortie(u * 1.3);
-          const [px, py] = [x + Math.cos(n.a) * d, y - 10 * k + Math.sin(n.a) * d * 0.55 - u * 10 * k];
-          tache(ctx, px, py, n.t * k * (0.6 + sortie(u) * 0.8), n.b, melange(couleur, '#d8d0c0', 0.3, 0.3 * alpha), melange(couleur, ENCRE, 0.55, 0.6 * alpha));
-          hachures(ctx, px, py, n.t * k * 0.7, 4.5, 0.28 * alpha);
-        }
+        nuee(ctx, nuees.map((n) => { const d = n.v * k * sortie(u * 1.3); return { x: x + Math.cos(n.a) * d, y: y - 10 * k + Math.sin(n.a) * d * 0.55 - u * 10 * k, rayon: n.t * k * (0.6 + sortie(u) * 0.8), b: n.b }; }), couleur, 0.85 * alpha);
       },
     };
   },
@@ -380,12 +366,8 @@ export const VISUELS = {
         tache(ctx, x, y, 22 * k * (1 - fenetre(ms, 0, 140)), [1, 1.1, 0.9, 1, 1.1, 0.9], LUMIERE, ENCRE, 0, 0.5);
         if (front < 1) {
           const rx = (12 + sortie(front) * 70) * k;
-          for (const n of nuees) {
-            const v = sortie(front);
-            const px = x + Math.cos(n.a) * rx * (0.9 + n.t / 40);
-            const py = y + Math.sin(n.a) * rx * 0.5 - v * n.t * 1.6 * k;
-            volute(ctx, px, py, n.t * k * (0.5 + v), n.b, TERRE, 1 - front);
-          }
+          const v = sortie(front);
+          nuee(ctx, nuees.map((n) => ({ x: x + Math.cos(n.a) * rx * (0.9 + n.t / 40), y: y + Math.sin(n.a) * rx * 0.5 - v * n.t * 0.6 * k, rayon: n.t * k * (0.4 + 0.7 * v), b: n.b })), TERRE, 0.8 * (1 - front));
         }
         for (let i = 0; i < 3; i++) {
           const v = fenetre(ms, i * 150, 700 + i * 150);
@@ -411,20 +393,15 @@ export const VISUELS = {
   /** Une nappe de flammes qui brûle sur une case : le sol roussi, des langues qui naissent et meurent. */
   'nappe-de-flammes': (x, y, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
-    const langues = gerbe(r, 9, { v: [0, 26], t: [16, 30], d: [0, 900] });
+    const langues = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, loin = 25 * Math.sqrt((i + 0.4) / 11); return { dx: Math.cos(a) * loin, dy: Math.sin(a) * loin * 0.5, h: 17 + r() * 13, d: loin * 10, o: r() * 6 }; }).sort((a, b) => a.dy - b.dy);
     const roussi = bosses(r, 10, 0.4);
     return {
       dureeMs: 1500,
       peindre(ctx, ms) {
         const u = fenetre(ms, 0, 1500);
         tache(ctx, x, y, 30 * k * sortie(u * 3), roussi, melange('#2a160a', '#2a160a', 0, 0.45 * (1 - fenetre(ms, 1100, 1500))), '', 0, 0.5);
-        for (const l of [...langues].sort((a, b) => Math.sin(a.a) - Math.sin(b.a))) {
-          const v = fenetre(ms, l.d, l.d + 560);
-          if (v <= 0 || v >= 1) continue;
-          const bx = x + Math.cos(l.a) * l.v * k;
-          const by = y + Math.sin(l.a) * l.v * k * 0.5;
-          flamme(ctx, bx, by, l.t * k * cloche(v), l.t * k * 0.36 * cloche(v), Math.sin(ms / 70 + l.a * 5) * 3 * k, couleur);
-        }
+        const tombe = 1 - fenetre(ms, 1050, 1480) ** 2;
+        brasier(ctx, langues.map((l) => { const h = l.h * k * sortie(fenetre(ms, l.d, l.d + 240)) * tombe * (0.78 + 0.22 * Math.sin(ms / 62 + l.o)); return { x: x + l.dx * k, y: y + l.dy * k, h, l: Math.min(7.5 * k, h * 0.36), penche: Math.sin(ms / 110 + l.o) * 4 * k }; }), couleur);
       },
     };
   },
@@ -442,7 +419,7 @@ export const VISUELS = {
           if (p[1] >= g.sol) tache(ctx, p[0], g.sol, g.t * 1.5 * k, g.b, melange(SANG, ENCRE, 0.3, 0.7 * seche), '', 0, 0.45);
           else pinceau(ctx, [q, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], p], g.t * 1.7 * k, melange(SANG, ENCRE, 0.12), true);
         }
-        contact(ctx, x, y, 21 * k, 0.75 * sens, 1 - fenetre(ms, 30, 140));
+        contact(ctx, x, y, 30 * k, 0.75 * sens, 1 - fenetre(ms, 40, 170));
       },
     };
   },
@@ -482,7 +459,7 @@ export const VISUELS = {
   choc: (x, pied, { echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
-    const eclats = gerbe(r, 8, { v: [80, 190], t: [0.8, 1.7], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 + sens * 0.7 });
+    const eclats = gerbe(r, 8, { v: [80, 190], t: [1, 2.2], ouverture: Math.PI * 0.9, axe: -Math.PI / 2 + sens * 0.7 }), coin = bosses(r, 6, 0.6);
     return {
       dureeMs: 620,
       peindre(ctx, ms) {
@@ -492,7 +469,7 @@ export const VISUELS = {
           const [px, py] = placeDeLEclat({ ...e, v: e.v * k }, x, y, ms / 1000, 460 * k);
           if (py < pied + 4 * k) tache(ctx, px, py, e.t * k * (1 - fenetre(ms, 360, 620)), e.b, melange(TERRE, ENCRE, 0.45));
         }
-        contact(ctx, x, y, 19 * k, 0.4 * sens, 1 - fenetre(ms, 30, 150));
+        etoile(ctx, x, y, 21 * k * (1 - 0.8 * fenetre(ms, 60, 150)) * (ms < 150 ? 1 : 0), coin, TERRE, 0.4 * sens);
       },
     };
   },
@@ -722,7 +699,7 @@ export const VISUELS = {
   /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.501 */
   suaires: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
-    const lambeaux = Array.from({ length: 4 }, (_, i) => ({ x0: (i - 1.5) * 26 + (r() - 0.5) * 12, y0: 24 + r() * 56, l: 34 + r() * 18, w: 9 + r() * 4, d: i * 90 + r() * 120, ph: r() * 6, dx: (r() - 0.5) * 30, penche: (r() - 0.5) * 0.6, bord: bosses(r, 8, 0.8) }));
+    const lambeaux = [-1, 1, -0.35, 0.55].map((cote, i) => ({ cote, haut: [96, 84, 116, 66][i] + r() * 8, long: 44 + r() * 14, w: 11 + r() * 3, d: i * 110, ph: r() * 6 }));
     const sable = Array.from({ length: 30 }, () => ({ dx: (r() - 0.5) * 56, d: r() * 1200, v: 140 + r() * 60, t: 0.8 + r() * 0.8 }));
     return {
       dureeMs: 1700,
@@ -739,26 +716,17 @@ export const VISUELS = {
           pinceau(ctx, pts, g.t * k * 2.4 * fin, melange(ENCRE, ENCRE, 0, 0.6 * fin), true);
           pinceau(ctx, pts, g.t * k * 1.4 * fin, melange(SABLE, couleur, 0.2, fin), true);
         }
+        /** Chaque lambeau descend en tournant autour d'elle, plissé, le bas en dents. */
         for (const l of lambeaux) {
-          const f = fenetre(ms, l.d, l.d + 1400);
-          const vie = Math.min(1, f * 4) * (1 - fenetre(f, 0.6, 1));
+          const f = fenetre(ms, l.d, l.d + 1350), vie = Math.min(1, f * 5) * (1 - fenetre(f, 0.72, 1));
           if (vie <= 0) continue;
-          const [cx, cy] = [x + (l.x0 + l.dx * f) * k, pied - (l.y0 + f * 30) * k];
-          const n = 9;
-          const ligne = (cote: number) => Array.from({ length: n }, (_, i): Point => {
-            const s = i / (n - 1) - 0.5;
-            const large = l.w * k * (0.35 + 0.65 * Math.sin(Math.PI * (s + 0.5)) ** 0.5) * (cote > 0 ? 1 : l.bord[i % 8] * 0.8 + 0.2);
-            const [px, py] = [s * l.l * k, Math.sin(s * 4 + ms / 300 + l.ph) * 6 * k + (cote * large) / 2];
-            return [cx + px * Math.cos(l.penche) - py * Math.sin(l.penche), cy + px * Math.sin(l.penche) + py * Math.cos(l.penche)];
-          });
-          const haut = ligne(-1);
-          polygone(ctx, [...haut, ...ligne(1).reverse()]);
-          ctx.fillStyle = melange(couleur, '#3a1a50', 0.25, 0.85 * vie);
-          ctx.fill();
-          ctx.lineWidth = 1.4 * k;
-          ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.85 * vie);
-          ctx.stroke();
-          pinceau(ctx, haut.map(([px, py]): Point => [px, py + 2.6 * k]), l.w * k * 0.3, melange(couleur, LUMIERE, 0.4, vie));
+          const cx = x + (l.cote * 26 + Math.sin(f * 4 + l.ph) * 7) * k, haut = pied - (l.haut - f * 34) * k, n = 8, traine = Math.sin(f * 4 + l.ph + 1) * 10;
+          const au = (s: number, u: number): Point => [cx + (u * l.w * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(0.8, 0.15 + s * 0.65))) + Math.sin(s * 4.2 - ms / 210 + l.ph) * 4 * s - traine * s * s) * k, haut + s * l.long * k];
+          const bord = (u: number) => Array.from({ length: n + 1 }, (_, i) => au(i / n, u)), dents = [0.6, 0.25, -0.1, -0.5].flatMap((u, i): Point[] => [au(i % 2 ? 1.02 : 1.14, u), au(0.94, u - 0.2)]);
+          polygone(ctx, [...bord(-1).reverse(), au(-0.05, 0), ...bord(1), ...dents]);
+          ctx.lineJoin = 'round'; ctx.fillStyle = melange(couleur, LUMIERE, 0.16, 0.94 * vie); ctx.fill();
+          ctx.lineWidth = 1.7 * k; ctx.strokeStyle = melange(ENCRE, ENCRE, 0, 0.9 * vie); ctx.stroke();
+          for (const [u, large, teinte] of [[-0.62, 0.42, melange(couleur, LUMIERE, 0.5, vie)], [0.5, 0.5, melange(couleur, ENCRE, 0.42, vie)], [-0.05, 0.16, melange(couleur, ENCRE, 0.42, vie)]] as const) pinceau(ctx, bord(u).slice(1, -1), l.w * k * large, teinte);
         }
       },
     };
@@ -913,48 +881,74 @@ export const VISUELS = {
       peindre(ctx, ms) {
         const vie = sortie(fenetre(ms, 0, 160)) * (1 - fenetre(ms, 700, 1100));
         for (const part of [1, 0.72, 0.46]) tache(ctx, x, pied, 27 * k * part * (1 + 0.05 * Math.sin(ms / 60)), ROND, melange(couleur, couleur, 0, 0.17 * vie), '', 0, 0.5);
-        for (const g of souffles) {
-          const v = fenetre(ms, g.d, g.d + 560);
-          if (v > 0 && v < 1) bouffee(ctx, x + g.x * k + Math.cos(g.a) * g.v * k * v, pied - CORPS * k * 0.6 - g.v * k * sortie(v), g.t * k * (0.7 + v), g.b, couleur, 0.9 * cloche(v));
-        }
+        nuee(ctx, souffles.map((g) => { const v = fenetre(ms, g.d, g.d + 560); return { x: x + g.x * k * 1.3 + Math.cos(g.a) * g.v * k * v, y: tete - g.v * k * sortie(v), rayon: g.t * k * 2 * cloche(v), b: g.b }; }), couleur, 0.7);
         for (const depart of [90, 420]) {
           const v = fenetre(ms, depart, depart + 260);
           if (v <= 0 || v >= 1) continue;
           for (const a of cris) {
-            const [d0, d1] = [(15 + 13 * sortie(v)) * k, (15 + 22 * sortie(Math.min(1, v * 1.5))) * k], en = (l: number): Point => [x + Math.cos(a) * l, tete + Math.sin(a) * l];
-            pinceau(ctx, [en(d0), en((d0 + d1) / 2), en(d1)], 2.1 * k * (1 - v), melange(couleur, LUMIERE, 0.35));
+            const [d0, d1] = [(24 + 22 * sortie(v)) * k, (30 + 42 * sortie(Math.min(1, v * 1.4))) * k], flanc = 5 * k * (1 - v * v), en = (l: number, dt: number): Point => [x + Math.cos(a) * l - Math.sin(a) * dt, tete + Math.sin(a) * l + Math.cos(a) * dt];
+            polygone(ctx, [en(d0, 0), en(d0 + (d1 - d0) * 0.35, flanc), en(d1, 0), en(d0 + (d1 - d0) * 0.35, -flanc)]);
+            ctx.lineJoin = 'round'; ctx.lineWidth = 1.8 * k; ctx.strokeStyle = ENCRE; ctx.stroke(); ctx.fillStyle = melange(couleur, LUMIERE, 0.2); ctx.fill();
           }
         }
       },
     };
   },
-  /** L'effroi qui glace une figure : un frisson d'encre bleue qui tremble autour d'elle, ses gouttes froides qui
-   *  coulent, et le lavis pâle qui la recouvre. */
-  effroi: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k;
-    const r = hasard(graine);
-    const gouttes = gerbe(r, 7, { v: [14, 26], t: [2.4, 4], d: [80, 480] });
-    const voile = bosses(r, 10, 0.3);
-    const bord = melange(couleur, ENCRE, 0.6);
+  /** La peur qui prend une figure : son ombre se lève du sol dans son dos, s'élargit au-dessus d'elle en une forme voûtée qui
+   *  ouvre deux yeux pâles, referme ses griffes de part et d'autre de sa tête, puis se ravale. */
+  effroi: (x, pied, { couleur, echelle: k, graine, sens }) => {
+    const r = hasard(graine), nuit = melange(couleur, '#0b0714', 0.84), bordure = melange(couleur, LUMIERE, 0.1), lambeaux = Array.from({ length: 4 }, () => 0.75 + r() * 0.5);
     return {
-      dureeMs: 1200,
+      dureeMs: 1500,
       peindre(ctx, ms) {
-        const vie = 1 - fenetre(ms, 800, 1200);
-        tache(ctx, x, y, 32 * k * sortie(fenetre(ms, 0, 200)), voile, melange(couleur, LUMIERE, 0.4, 0.3 * vie), melange(bord, bord, 0, 0.45 * vie));
-        for (let i = 0; i < 3; i++) {
-          const tremble = Math.sin(ms / 22 + i * 2) * 2.4 * k * vie;
-          const h = (36 + i * 10) * k;
-          const pts: Point[] = Array.from({ length: 7 }, (_, j) => [x - h * 0.5 + (h * j) / 6 + tremble, y - (20 + i * 9) * k + (j % 2 ? 3 : -3) * k]);
-          pinceau(ctx, pts, 3.4 * k * vie + 1.6, melange(ENCRE, ENCRE, 0, 0.7 * vie));
-          pinceau(ctx, pts, 2.2 * k * vie, melange(couleur, LUMIERE, 0.3, vie));
+        const tombe = fenetre(ms, 1120, 1500), v = sortie(fenetre(ms, 0, 340)) * (1 - tombe * tombe);
+        if (v <= 0.02) return;
+        const h = 118 * k * v, l = 30 * k * (0.55 + 0.45 * v), ferme = sortie(fenetre(ms, 260, 640)) * (1 - tombe), penche = sens * 9 * k * ferme, houle = (haut: number) => Math.sin(ms / 95 + haut * 5) * 1.6 * k * haut;
+        const en = (dx: number, haut: number): Point => [x - sens * 3 * k + dx * l + penche * haut * haut + houle(haut), pied + 3 * k - haut * h];
+        const corps = () => {
+          ctx.beginPath();
+          ctx.moveTo(...en(-0.5, 0));
+          ctx.bezierCurveTo(...en(-0.35, 0.24), ...en(-1.2, 0.4), ...en(-1.12, 0.7));
+          ctx.bezierCurveTo(...en(-1.05, 0.86), ...en(-0.62, 0.84), ...en(-0.4, 0.9));
+          ctx.bezierCurveTo(...en(-0.3, 1.02), ...en(0.3, 1.02), ...en(0.4, 0.9));
+          ctx.bezierCurveTo(...en(0.62, 0.84), ...en(1.05, 0.86), ...en(1.12, 0.7));
+          ctx.bezierCurveTo(...en(1.2, 0.4), ...en(0.35, 0.24), ...en(0.5, 0));
+          lambeaux.forEach((f, i) => ctx.quadraticCurveTo(...en(0.4 - i * 0.25, -0.02), ...en(0.25 - i * 0.25, i % 2 ? 0 : 0.03 * f)));
+          ctx.closePath();
+        };
+        /** Un bras se lève de l'épaule, plie au-dessus d'elle et retombe en griffes. */
+        const membres = [-1, 1].flatMap((cote) => {
+          const [epaule, coude, main] = [en(cote * 0.98, 0.7), en(cote * (1.1 + 0.75 * ferme), 0.7 + 0.24 * ferme), en(cote * (1.05 + 0.6 * ferme), 0.6 - 0.05 * ferme)];
+          const bras = Array.from({ length: 9 }, (_, i): Point => { const t = i / 8, u = 1 - t; return [u * u * epaule[0] + 2 * u * t * coude[0] + t * t * main[0], u * u * epaule[1] + 2 * u * t * coude[1] + t * t * main[1]]; });
+          const griffe = (i: number): Point[] => { const a = Math.PI / 2 + cote * (i * 0.5 - 0.35), long = (15 - 2.5 * Math.abs(i - 1)) * k * ferme; return [main, [main[0] + Math.cos(a) * long * 0.6 + cote * 2.5 * k * ferme, main[1] + Math.sin(a) * long * 0.55], [main[0] + Math.cos(a) * long - cote * 2 * k * ferme, main[1] + Math.sin(a) * long]]; };
+          return [[bras, 11], ...[0, 1, 2].map((i) => [griffe(i), 5] as const)] as (readonly [Point[], number])[];
+        });
+        for (const [bord, teinte] of [[1.7 * k, bordure], [0, nuit]] as const) {
+          for (const [ligne, large] of membres) ligne.slice(1).forEach((p, i) => trace(ctx, [ligne[i], p], Math.max(0.5, large * k * ferme * (1 - 0.72 * (i / (ligne.length - 1)))) + 2 * bord, teinte));
+          corps();
+          ctx.lineJoin = 'round';
+          if (bord) { ctx.lineWidth = 2 * bord; ctx.strokeStyle = teinte; ctx.stroke(); } else { ctx.fillStyle = teinte; ctx.fill(); }
         }
-        for (const g of gouttes) {
-          const v = fenetre(ms, g.d, g.d + 520);
-          if (v <= 0 || v >= 1) continue;
-          const gx = x + Math.cos(g.a) * g.v * k;
-          const gy = y + Math.sin(g.a) * g.v * k * 0.6 + sortie(v) * 26 * k;
-          tache(ctx, gx, gy, g.t * k * (1 - v * 0.4), [1, 1, 1.5, 1], melange(couleur, LUMIERE, 0.2, 1 - v), melange(ENCRE, ENCRE, 0, 0.7 * (1 - v)), -Math.PI / 2);
+        const ouvre = sortie(fenetre(ms, 240, 420)) * (1 - fenetre(ms, 1060, 1200));
+        for (const cote of [-1, 1]) {
+          const [ex, ey] = en(cote * 0.17 + sens * 0.07, 0.9);
+          ctx.beginPath(); ctx.moveTo(ex - cote * 2.4 * k, ey + 1.8 * k); ctx.lineTo(ex + cote * 4.8 * k, ey - 3.2 * k * ouvre); ctx.quadraticCurveTo(ex + cote * 3.8 * k, ey + 3.2 * k * ouvre, ex - cote * 2.4 * k, ey + 1.8 * k);
+          ctx.fillStyle = melange(couleur, LUMIERE, 0.85, ouvre); ctx.fill();
         }
+      },
+    };
+  },
+  /** Le courage qui se brise : un écu paraît au-dessus de la figure, se fend d'un coup, et ses deux moitiés tombent de part et d'autre. */
+  deroute: (x, pied, { couleur, echelle: k, graine }) => {
+    const r = hasard(graine), fente = [0, 1, 2, 3, 4].map((i) => (i % 2 ? 1 : -1) * (1.6 + r() * 1.8)), eclats = gerbe(r, 9, { v: [60, 150], t: [1.1, 2.4], ouverture: Math.PI * 1.3, axe: -Math.PI / 2 });
+    const coin = bosses(r, 7, 0.7), CASSE = 330;
+    return {
+      dureeMs: 1400,
+      peindre(ctx, ms) {
+        const y = pied - 112 * k, pose = sortie(fenetre(ms, 0, 170)), s = k * (0.6 + 0.4 * pose), chute = Math.max(0, ms - CASSE) / 1000, vie = 1 - fenetre(ms, 1120, 1400), tremble = ms < CASSE ? Math.sin(ms / 14) * 1.3 * k * fenetre(ms, 150, CASSE) : 0;
+        ecuFendu(ctx, x + tremble, y, s, couleur, fente, ms < CASSE ? 0 : Math.min(1, chute * 2.2), 92 * k * chute * chute, vie * Math.min(1, ms / 70));
+        if (ms >= CASSE) for (const e of eclats) { const [px, py] = placeDeLEclat(e, x, y, chute, 320); tache(ctx, px, py, e.t * k * vie, e.b, melange(couleur, LUMIERE, 0.4), ENCRE); }
+        if (ms >= CASSE && ms < CASSE + 110) etoile(ctx, x, y, 27 * k * (1 - 0.5 * fenetre(ms, CASSE, CASSE + 110)), coin, couleur, graine);
       },
     };
   },
@@ -1057,10 +1051,7 @@ export const VISUELS = {
         const queue = sortie(fenetre(ms, 160, 640)) * tete * 0.8;
         const vie = 1 - fenetre(ms, 420, 700);
         const u = fenetre(ms, 150, 700);
-        for (const n of nuees) {
-          const [px, py] = placeDeLEclat(n, x, pied, u * 0.8, -10);
-          if (u > 0) volute(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 1 - u);
-        }
+        if (u > 0) nuee(ctx, nuees.map((n) => { const [px, py] = placeDeLEclat(n, x, pied, u * 0.8, -10); return { x: px, y: py, rayon: n.t * k * (0.6 + sortie(u)), b: n.b }; }), TERRE, 1 - u);
         if (tete - queue > 0.02) {
           const pts = arc(queue, tete);
           pinceau(ctx, pts, 16 * k * vie + 2.6, melange(ENCRE, ENCRE, 0, 0.85 * vie), true);
@@ -1194,39 +1185,32 @@ export const VISUELS = {
       },
     };
   },
-  /** Le givre qui serre la cible : des cristaux qui se referment sur elle en couronne, son lavis glacé, puis s'émiettent. */
+  /** Le givre qui serre la cible : la glace gagne le sol, des lames en jaillissent autour d'elle, puis volent en miettes. */
   givre: (x, pied, { couleur, echelle: k, graine }) => {
-    const y = pied - CORPS * k;
     const r = hasard(graine);
-    const cristaux = Array.from({ length: 9 }, (_, i) => ({ a: (i / 9) * Math.PI * 2 + (r() - 0.5) * 0.4, t: 7 + r() * 6, d: r() * 120, tour: r() * Math.PI }));
-    const miettes = gerbe(r, 12, { v: [30, 80], t: [1, 2.2], d: [380, 560] });
-    const lavis = bosses(r, 10, 0.35);
+    const lames = Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2 + (r() - 0.5) * 0.3; return { a, h: 26 + r() * 26, l: 4.5 + r() * 2.5, d: r() * 150, penche: Math.cos(a) * (7 + r() * 5) }; }).sort((a, b) => Math.sin(a.a) - Math.sin(b.a));
+    const miettes = gerbe(r, 14, { v: [40, 110], t: [1.2, 2.6], ouverture: Math.PI * 1.2, axe: -Math.PI / 2, d: [560, 640] });
+    const nappe = bosses(r, 12, 0.4);
     return {
-      dureeMs: 900,
+      dureeMs: 1000,
       peindre(ctx, ms) {
-        const serre = sortie(fenetre(ms, 0, 320));
-        const vie = 1 - fenetre(ms, 560, 900);
-        tache(ctx, x, y, 26 * k * (0.4 + 0.6 * serre) * vie, lavis, melange(couleur, LUMIERE, 0.3, 0.3 * vie), melange(couleur, ENCRE, 0.4, 0.4 * vie), graine, 1.25);
-        for (const c of cristaux) {
-          const v = sortie(fenetre(ms, c.d, c.d + 260));
-          if (v <= 0) continue;
-          const d = (62 - 40 * v) * k;
-          const [cx, cy] = [x + Math.cos(c.a) * d, y + Math.sin(c.a) * d * 1.1];
-          const t = c.t * k * vie * (0.4 + 0.6 * v);
-          for (let b = 0; b < 3; b++) {
-            const a = c.tour + (b / 3) * Math.PI;
-            const pts: Point[] = [[cx - Math.cos(a) * t, cy - Math.sin(a) * t], [cx + Math.cos(a) * t, cy + Math.sin(a) * t]];
-            pinceau(ctx, pts, 3.4 * k * vie + 1.6, melange(ENCRE, ENCRE, 0, vie));
-            pinceau(ctx, pts, 3.4 * k * vie, melange(couleur, LUMIERE, 0.25, vie));
-          }
+        const casse = fenetre(ms, 590, 680), vie = 1 - fenetre(ms, 760, 1000);
+        tache(ctx, x, pied, 31 * k * sortie(fenetre(ms, 0, 240)), nappe, melange(couleur, ENCRE, 0.25, 0.6 * vie), '', 0, 0.42);
+        tache(ctx, x, pied - 1.5 * k, 27 * k * sortie(fenetre(ms, 0, 240)), nappe, melange(couleur, LUMIERE, 0.55, 0.75 * vie), '', 0, 0.42);
+        for (const { a, h, l, d, penche } of lames) {
+          const v = sortie(fenetre(ms, d, d + 130)) * (1 - casse);
+          if (v <= 0.03) continue;
+          const [bx, by] = [x + Math.cos(a) * 21 * k, pied + Math.sin(a) * 9 * k], bout: Point = [bx + penche * k * v, by - h * k * v], creux: Point = [bx + l * 0.15 * k, by + 1.6 * k];
+          polygone(ctx, [[bx - l * k, by], bout, [bx + l * k, by], creux]);
+          ctx.fillStyle = melange(couleur, LUMIERE, 0.55); ctx.fill(); ctx.lineWidth = 1.5 * k; ctx.lineJoin = 'round'; ctx.strokeStyle = melange(couleur, ENCRE, 0.75); ctx.stroke();
+          polygone(ctx, [bout, [bx + l * k, by], creux]);
+          ctx.fillStyle = melange(couleur, ENCRE, 0.22); ctx.fill();
         }
         for (const m of miettes) {
           if (ms < m.d) continue;
-          const [px, py] = placeDeLEclat(m, x, y, (ms - m.d) / 1000, 260);
-          tache(ctx, px, py, m.t * k * vie, m.b, melange(couleur, LUMIERE, 0.6), ENCRE);
+          const [px, py] = placeDeLEclat(m, x + Math.cos(m.a) * 16 * k, pied - 20 * k, (ms - m.d) / 1000, 300);
+          tache(ctx, px, py, m.t * k * vie, m.b, melange(couleur, LUMIERE, 0.6), melange(couleur, ENCRE, 0.7));
         }
-        const prise = fenetre(ms, 280, 360);
-        if (prise > 0 && prise < 1) etoile(ctx, x, y, 26 * k * (1 - prise), [1, 0.5, 1, 0.5, 1, 0.5], couleur, graine);
       },
     };
   },
@@ -1235,11 +1219,9 @@ export const VISUELS = {
     const y = pied - CORPS * k;
     const r = hasard(graine);
     const rayons = Array.from({ length: 10 }, (_, i) => ({ a: (i / 10) * Math.PI * 2 + (r() - 0.5) * 0.3, l: 50 + r() * 22 }));
-    const plaques = gerbe(r, 7, { v: [0, 0], t: [6, 11], d: [120, 420] }).map((p) => ({ ...p, dx: (r() - 0.5) * 30, dy: (r() - 0.5) * 60 }));
-    const felures = Array.from({ length: 4 }, () => {
-      const a = r() * Math.PI * 2;
-      return brisee(r, [x, y], [x + Math.cos(a) * 26 * k, y + Math.sin(a) * 34 * k], 4, 5 * k);
-    });
+    /** Une coque de pierre, taillée en blocs jointifs, des pieds aux épaules : `RANGS` rangs de trois. */
+    const coins = Array.from({ length: RANGS + 1 }, (_, v) => [-1, -0.34, 0.34, 1].map((u, i): Point => [u * CARRURE[v] + (i % 3 ? (r() - 0.5) * 5 : 0), 26 - (v * 66) / RANGS + (v && v < RANGS ? (r() - 0.5) * 7 : 0)]));
+    const blocs = Array.from({ length: RANGS * 3 }, (_, i) => { const v = Math.floor(i / 3), u = i % 3; return { v, u, coins: [coins[v][u], coins[v][u + 1], coins[v + 1][u + 1], coins[v + 1][u]], d: 90 + v * 85 + r() * 40, clair: [0.24, 0.06, -0.24][u] + (r() - 0.5) * 0.12, tombe: r() }; });
     return {
       dureeMs: 1000,
       peindre(ctx, ms) {
@@ -1253,16 +1235,16 @@ export const VISUELS = {
             pinceau(ctx, pts, 4 * k * (1 - v), melange(couleur, LUMIERE, 0.3));
           }
         }
-        for (const p of plaques) {
-          const g = sortie(fenetre(ms, p.d, p.d + 200));
+        /** Puis elle éclate : ses blocs s'écartent et tombent. */
+        const casse = fenetre(ms, 700, 1000);
+        for (const b of blocs) {
+          const g = sortie(fenetre(ms, b.d, b.d + 90));
           if (g <= 0) continue;
-          tache(ctx, x + p.dx * k, y + p.dy * k, p.t * k * g * vie, p.b, melange(couleur, ENCRE, 0.25, 0.85 * vie), melange(ENCRE, ENCRE, 0, vie));
-          hachures(ctx, x + p.dx * k, y + p.dy * k, p.t * k * g * vie, 3, 0.45 * vie);
-        }
-        const f = sortie(fenetre(ms, 380, 600));
-        for (const pts of felures) {
-          const n = Math.max(2, Math.ceil(pts.length * f));
-          if (f > 0) trace(ctx, pts.slice(0, n), 1.6 * k * vie, melange(ENCRE, ENCRE, 0, vie));
+          const [mx, my] = [0, 1].map((c) => b.coins.reduce((somme, p) => somme + p[c], 0) / 4), dx = (mx * 1.3 + (b.u - 1) * 14) * casse, dy = (-8 * casse + (40 + 26 * b.tombe) * casse * casse) * (b.v ? 1 : 0.2), taille = g * (1 - 0.35 * casse);
+          const au = (part: number): Point[] => b.coins.map(([px, py]) => [x + (mx + dx + (px - mx) * taille * part) * k, y + (my + dy + (py - my) * taille * part) * k]);
+          polygone(ctx, au(1)); ctx.lineJoin = 'round'; ctx.lineWidth = 2 * k; ctx.strokeStyle = melange(ENCRE, ENCRE, 0, vie); ctx.stroke();
+          ctx.fillStyle = melange(couleur, b.clair < 0 ? ENCRE : LUMIERE, Math.abs(b.clair) + 0.12 * (b.clair < 0 ? 1 : 0), vie); ctx.fill();
+          const [q0, q1, q2, q3] = au(0.8); pinceau(ctx, [q0, q3, q2], 1.5 * k * taille, melange(couleur, LUMIERE, 0.55, 0.8 * vie)); pinceau(ctx, [q2, q1, q0], 1.3 * k * taille, melange(couleur, ENCRE, 0.5, 0.6 * vie));
         }
         if (ms > 240 && ms < 320) etoile(ctx, x, y, 24 * k, [1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5], couleur, graine);
       },
@@ -1292,10 +1274,7 @@ export const VISUELS = {
           anneau(ctx, x, pied, (16 + sortie(v) * 60) * k, 0.42, [[5 * k * (1 - v) + 2.2, melange(ENCRE, ENCRE, 0, 0.8 * (1 - v))], [5 * k * (1 - v), melange(couleur, LUMIERE, 0.2, 1 - v)]]);
         }
         const u = fenetre(ms, 0, 820);
-        for (const n of nuees) {
-          const [px, py] = placeDeLEclat(n, x, pied, u * 0.8, -8);
-          volute(ctx, px, py, n.t * k * (0.6 + sortie(u)), n.b, TERRE, 0.8 * (1 - u));
-        }
+        nuee(ctx, nuees.map((n) => { const [px, py] = placeDeLEclat(n, x, pied, u * 0.8, -8); return { x: px, y: py, rayon: n.t * k * (0.6 + sortie(u)), b: n.b }; }), TERRE, 1 - u);
         for (const c of cailloux) {
           const [px, py] = placeDeLEclat(c, x, pied, u * 0.7, 360);
           if (py <= pied + 4) tache(ctx, px, py, c.t * k, c.b, melange(TERRE, ENCRE, 0.4), ENCRE);
@@ -1336,15 +1315,8 @@ export const VISUELS = {
           const vie = 1 - fenetre(ms, b.d, b.d + 500);
           tache(ctx, px, py, b.t * k * vie, b.b, melange(couleur, '#5a5048', fenetre(ms, b.d, b.d + 400)), melange(ENCRE, ENCRE, 0, 0.6 * vie));
         }
-        for (const f of fumees) {
-          const u = fenetre(ms, f.d, 1100);
-          if (u <= 0) continue;
-          const [px, py] = [x + Math.cos(f.a) * f.v * k * sortie(u), y - 6 * k + Math.sin(f.a) * f.v * k * sortie(u) - 22 * k * u];
-          const voile = cloche(u * 0.6 + 0.4) * sortie(fenetre(ms, f.d, f.d + 120));
-          const rayon = f.t * k * (0.5 + sortie(u) * 1.1);
-          tache(ctx, px, py, rayon, f.b, melange(couleur, '#d8d0c4', 0.55 + 0.3 * u, 0.6 * voile), melange(ENCRE, ENCRE, 0, 0.4 * voile));
-          hachures(ctx, px, py, rayon * 0.8, 5, 0.12 * voile);
-        }
+        const monte = fenetre(ms, 180, 1100);
+        nuee(ctx, fumees.flatMap((f) => { const u = fenetre(ms, f.d, 1100); return u > 0 ? [{ x: x + Math.cos(f.a) * f.v * k * sortie(u), y: y - 6 * k + Math.sin(f.a) * f.v * k * sortie(u) - 22 * k * u, rayon: f.t * k * (0.4 + sortie(u) * 0.9), b: f.b }] : []; }), melange(couleur, '#8a8480', 0.6 + 0.3 * monte), 1 - monte ** 2);
       },
     };
   },
@@ -1454,12 +1426,7 @@ const corps = (peindre: (ctx: CanvasRenderingContext2D, x: number, y: number, an
       dureeMs,
       peindre(ctx, ms) {
         const u = ms / dureeMs;
-        if (fumee) nuees.forEach((nb, i) => {
-          const v = u - (i + 1) * 0.07;
-          if (v < 0) return;
-          const [px, py] = enVol(de, vers, v, h);
-          volute(ctx, px, py - i * 1.5 * k, (3 + i * 1.3) * k, nb, '#6a645a', 1 - i / 6);
-        });
+        if (fumee) nuee(ctx, nuees.flatMap((b, i) => { const v = u - (i + 1) * 0.07; if (v < 0) return []; const [px, py] = enVol(de, vers, v, h); return [{ x: px, y: py - i * 1.5 * k, rayon: (4.4 - i * 0.5) * k, b }]; }), '#6a645a', 0.8);
         else pinceau(ctx, traine(de, vers, u, h, 0.16), 3 * k, melange(ENCRE, ENCRE, 0, 0.3), true);
         const [x, y] = enVol(de, vers, u, h);
         peindre(ctx, x, y, u * tours * Math.PI * 2, k, couleur, b);
@@ -1503,10 +1470,7 @@ export const PROJECTILES = {
       peindre(ctx, ms) {
         const u = ms / dureeMs;
         const v = fenetre(ms, 0, dureeMs);
-        for (const f of fumee) {
-          const [px, py] = placeDeLEclat(f, de[0], de[1], v * 0.8, -30);
-          volute(ctx, px, py, f.t * k * (0.6 + v), f.b, '#7a746a', 1 - v);
-        }
+        nuee(ctx, fumee.map((f) => { const [px, py] = placeDeLEclat(f, de[0], de[1], v * 0.8, -30); return { x: px, y: py, rayon: f.t * k * (0.6 + v), b: f.b }; }), '#7a746a', 1 - v);
         const q = traine(de, vers, u, h, 0.24);
         pinceau(ctx, q, 10 * k, melange(ENCRE, ENCRE, 0, 0.75), true);
         pinceau(ctx, q, 6 * k, melange(couleur, LUMIERE, 0.3), true);
@@ -1580,7 +1544,7 @@ export const PROJECTILES = {
       tache(ctx, bx, by, br + bord, b, fond, '', b[5]);
       if (langue) pinceau(ctx, langue, br * 1.6 + bord * 2, fond, true);
     };
-    if (passe === 0 && b[3] > 1) volute(ctx, x, y - taille * (1.6 - vie), taille * (1.4 - vie * 0.6), b, '#4a443c', Math.min(1, (1 - vie) * 2.2) * 0.8);
+    if (passe === 0 && b[3] > 1) nuee(ctx, [{ x, y: y - taille * (1.6 - vie), rayon: taille * (1.4 - vie * 0.6), b }], '#4a443c', Math.min(1, (1 - vie) * 2.2) * 0.8);
     else if (passe === 1) corps(1.8, ENCRE);
     else if (passe === 2) corps(0, melange(couleur, '#5a0c04', 0.3));
     else if (passe === 3) tache(ctx, x, cy - t * 0.1, t * 0.66, b, melange(couleur, LUMIERE, 0.45));
@@ -1632,9 +1596,9 @@ export const PROJECTILES = {
   'jet-de-souffle': jet((ctx, x, y, taille, vie, couleur, b, passe) => {
     const t = taille * 1.25;
     const fond = vie ** 0.5;
-    if (passe === 0) tache(ctx, x, y, t + 1.8, b, melange(ENCRE, ENCRE, 0, 0.75 * fond));
+    if (passe === 0) tache(ctx, x, y, t + 1.8, b, melange(couleur, ENCRE, 0.7, 0.75 * fond));
     else if (passe === 1) tache(ctx, x, y, t, b, melange(couleur, '#d8d0c0', 0.3 + 0.4 * (1 - vie), fond));
-    else hachures(ctx, x, y - t * 0.2, t * 0.7, 4, 0.3 * fond);
+    else tache(ctx, x - t * 0.15, y - t * 0.3, t * 0.5, b, melange(couleur, LUMIERE, 0.6, 0.6 * fond));
   }, 3, 30),
 } satisfies Record<string, FaiseurDeProjectile>;
 /** Le nom d'un projectile du kit. */
@@ -1681,10 +1645,7 @@ function sousLesPas(chemin: readonly Point[], dureeMs: number, k: number, r: () 
     for (const { ne, x, y, nuees, mottes } of foulees) {
       const v = fenetre(ms, ne, ne + VIE_D_UNE_FOULEE), s = (v * VIE_D_UNE_FOULEE) / 1000;
       if (v <= 0 || v >= 1) continue;
-      for (const g of nuees) {
-        const [px, py] = placeDeLEclat({ ...g, v: g.v * k * force }, x, y, s, -6 * k);
-        bouffee(ctx, px, py, g.t * k * force * (0.6 + sortie(v)), g.b, SABLE, 1 - v);
-      }
+      nuee(ctx, nuees.map((g) => { const [px, py] = placeDeLEclat({ ...g, v: g.v * k * force }, x, y, s, -6 * k); return { x: px, y: py, rayon: g.t * k * force * (0.6 + sortie(v)), b: g.b }; }), SABLE, 0.7 * (1 - v));
       for (const m of mottes) {
         const [px, py] = placeDeLEclat({ ...m, v: m.v * k * force }, x, y, s, 420 * k);
         if (py <= y + 3 * k) tache(ctx, px, py, m.t * k * force, m.b, melange(TERRE, ENCRE, 0.5));
@@ -1713,10 +1674,7 @@ export const TRAINEES = {
         pas(ctx, ms);
         const v = fenetre(ms, dureeMs - 40, dureeMs + VIE_D_UNE_FOULEE), s = (v * (VIE_D_UNE_FOULEE + 40)) / 1000;
         if (v <= 0 || v >= 1) return;
-        for (const g of nuees) {
-          const [px, py] = placeDeLEclat({ ...g, v: g.v * k }, x, y, s, -8 * k);
-          bouffee(ctx, px, py, g.t * k * (0.6 + sortie(v)), g.b, SABLE, 1 - v);
-        }
+        nuee(ctx, nuees.map((g) => { const [px, py] = placeDeLEclat({ ...g, v: g.v * k }, x, y, s, -8 * k); return { x: px, y: py, rayon: g.t * k * (0.6 + sortie(v)), b: g.b }; }), SABLE, 0.7 * (1 - v));
         for (const m of mottes) {
           const [px, py] = placeDeLEclat({ ...m, v: m.v * k }, x, y - 2 * k, s, 420 * k);
           if (py <= y + 5 * k) tache(ctx, px, py, m.t * k, m.b, melange(TERRE, ENCRE, 0.5));

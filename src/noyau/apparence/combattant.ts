@@ -26,6 +26,7 @@ import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { maniementDeLaForme } from '../animation';
+import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
@@ -207,15 +208,18 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
+/** Les maniements des formes qui tirent sans frapper. */
+const DE_TIR: ReadonlySet<Maniement> = new Set<Maniement>(['arc', 'arbalete', 'arme_feu', 'fronde']);
 /** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
  *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
- *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon. */
+ *  simple et cette forme de celles qui frappent, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon. */
 function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
   const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
-  if (!forme || !racine || !(simple || w.shape?.id === racine)) return w;
-  return { ...w, shape: { id: racine }, apparence: forme.id, ...(maniementDeLaForme(racine, cat) === 'lourde2m' ? { hands: 2 } : {}) };
+  const maniement = racine && maniementDeLaForme(racine, cat);
+  if (!forme || !racine || !(w.shape?.id === racine || simple && !(maniement && DE_TIR.has(maniement)))) return w;
+  return { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
 }
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,

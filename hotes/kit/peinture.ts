@@ -45,16 +45,13 @@ export const cloche = (t: number) => Math.sin(Math.PI * borne(t));
 /** Les bosses d'une tache : `n` rayons relatifs autour de 1. */
 export const bosses = (r: () => number, n: number, ampleur: number) => Array.from({ length: n }, () => 1 - ampleur / 2 + r() * ampleur);
 
-/** Une tache d'encre de rayon `rayon` en (`x`, `y`), aux bords bosselés (`b`), tournée de `angle`, aplatie de `ecrase`
- *  en hauteur ; remplie de `fond`, cernée de `contour` si donné. */
-export function tache(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], fond: string, contour = '', angle = 0, ecrase = 1) {
-  if (rayon <= 0.2) return;
+/** Le tour d'une tache, ajouté au chemin en cours. */
+function bord(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], angle: number, ecrase: number) {
   const n = b.length;
   const pt = (i: number): Point => {
     const a = angle + (i / n) * Math.PI * 2;
     return [x + Math.cos(a) * rayon * b[i % n], y + Math.sin(a) * rayon * b[i % n] * ecrase];
   };
-  ctx.beginPath();
   const [x0, y0] = pt(0);
   const [x1, y1] = pt(1);
   ctx.moveTo((x0 + x1) / 2, (y0 + y1) / 2);
@@ -64,6 +61,13 @@ export function tache(ctx: CanvasRenderingContext2D, x: number, y: number, rayon
     ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
   }
   ctx.closePath();
+}
+/** Une tache d'encre de rayon `rayon` en (`x`, `y`), aux bords bosselés (`b`), tournée de `angle`, aplatie de `ecrase`
+ *  en hauteur ; remplie de `fond`, cernée de `contour` si donné. */
+export function tache(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], fond: string, contour = '', angle = 0, ecrase = 1) {
+  if (rayon <= 0.2) return;
+  ctx.beginPath();
+  bord(ctx, x, y, rayon, b, angle, ecrase);
   ctx.fillStyle = fond;
   ctx.fill();
   if (contour) {
@@ -180,35 +184,50 @@ export function etoile(ctx: CanvasRenderingContext2D, x: number, y: number, rayo
   tache(ctx, x, y, rayon * 0.32, [1, 1, 1, 1, 1, 1], LUMIERE);
 }
 
-/** Une flamme : une langue posée en (`x`, `y`), haute de `h`, large de `l`, penchée de `penche`, teinte de `couleur`. */
-export function flamme(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, l: number, penche: number, couleur: string) {
-  if (h < 1) return;
-  const langue = (k: number, fond: string, contour: boolean) => {
-    const hh = h * k;
-    const ll = l * k;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.bezierCurveTo(x - ll, y - hh * 0.1, x - ll * 0.6 + penche * 0.4, y - hh * 0.7, x + penche, y - hh);
-    ctx.bezierCurveTo(x + ll * 0.6 + penche * 0.4, y - hh * 0.7, x + ll, y - hh * 0.1, x, y);
-    ctx.closePath();
-    ctx.fillStyle = fond;
-    ctx.fill();
-    if (contour) {
-      ctx.lineWidth = Math.max(0.9, l / 9);
-      ctx.strokeStyle = ENCRE;
-      ctx.stroke();
+/** Du feu d'un seul tenant : `tour` en trace le contour à la part `k` de sa taille ; cerné d'encre large de `encre`, son cœur clair. */
+function deFeu(ctx: CanvasRenderingContext2D, tour: (k: number) => void, encre: number, couleur: string) {
+  const sur = (k: number) => { ctx.beginPath(); tour(k); };
+  ctx.lineJoin = 'round';
+  sur(1); ctx.lineWidth = encre; ctx.strokeStyle = ENCRE; ctx.stroke();
+  for (const [k, fond] of [[1, melange(couleur, '#5a0c04', 0.28)], [0.78, couleur], [0.54, melange(couleur, '#ffd24a', 0.7)], [0.3, LUMIERE]] as const) { sur(k); ctx.fillStyle = fond; ctx.fill(); }
+}
+/** Une boule de feu : ses bouffées ne font qu'une masse, son cœur clair vers le haut. */
+export function bouleDeFeu(ctx: CanvasRenderingContext2D, bouffees: readonly Bouffee[], couleur: string) {
+  const vives = bouffees.filter(({ rayon }) => rayon > 0.5);
+  if (vives.length) deFeu(ctx, (k) => { for (const { x, y, rayon, b } of vives) bord(ctx, x, y - rayon * (1 - k) * 0.25, rayon * k, b, 0, 0.94); }, Math.max(1.4, vives[0].rayon / 6), couleur);
+}
+/** Une langue de feu : son pied, sa hauteur, sa largeur, ce dont sa pointe penche. */
+export interface Langue { x: number; y: number; h: number; l: number; penche: number }
+/** Un feu d'un seul tenant, teint de `couleur` : ses langues, larges du pied, se tordent jusqu'à leur pointe et ne font qu'une flamme, cernée
+ *  d'encre, son cœur clair au plus bas. */
+export function brasier(ctx: CanvasRenderingContext2D, langues: readonly Langue[], couleur: string) {
+  const vives = langues.filter(({ h }) => h >= 1);
+  if (!vives.length) return;
+  deFeu(ctx, (k) => {
+    for (const { x, y, h, l, penche: p } of vives) {
+      const [hh, ll, pp] = [h * k, l * (0.3 + 0.7 * k), p * k], bas = y - h * 0.05 * (1 - k);
+      ctx.moveTo(x, bas);
+      ctx.bezierCurveTo(x - ll * 0.75, bas, x - ll * 1.05, bas - hh * 0.3, x - ll * 0.62 - pp * 0.35, bas - hh * 0.5);
+      ctx.bezierCurveTo(x - ll * 0.35 - pp * 0.7, bas - hh * 0.68, x + pp * 0.1, bas - hh * 0.8, x + pp, bas - hh);
+      ctx.bezierCurveTo(x + pp * 0.75 + ll * 0.3, bas - hh * 0.82, x + ll * 0.2 + pp * 0.5, bas - hh * 0.7, x + ll * 0.58 + pp * 0.2, bas - hh * 0.52);
+      ctx.bezierCurveTo(x + ll * 1.1, bas - hh * 0.32, x + ll * 0.8, bas, x, bas);
+      ctx.closePath();
     }
-  };
-  langue(1, melange(couleur, '#5a0c04', 0.25), true);
-  langue(0.66, melange(couleur, LUMIERE, 0.45), false);
-  langue(0.34, LUMIERE, false);
+  }, Math.max(1.4, vives[0].l / 4), couleur);
 }
 
-/** Une volute de fumée ou de souffle : une tache lavée, hachurée, cernée d'encre pâle, d'opacité `alpha`. */
-export function volute(ctx: CanvasRenderingContext2D, x: number, y: number, rayon: number, b: readonly number[], couleur: string, alpha: number) {
-  if (alpha <= 0.01) return;
-  tache(ctx, x, y, rayon, b, melange(couleur, '#8a8070', 0.35, 0.5 * alpha), melange(ENCRE, ENCRE, 0, 0.55 * alpha));
-  hachures(ctx, x, y, rayon * 0.85, 4, 0.35 * alpha);
+/** Une bouffée d'une nuée : son centre, son rayon, ses bords. */
+export interface Bouffee { x: number; y: number; rayon: number; b: readonly number[] }
+/** De la fumée, de la poussière ou une vapeur d'un seul tenant, d'opacité `vie` : ses bouffées ne font qu'une masse, son ombre au bord, sa
+ *  `couleur`, puis le jour qui la prend d'en haut. */
+export function nuee(ctx: CanvasRenderingContext2D, bouffees: readonly Bouffee[], couleur: string, vie = 1) {
+  if (vie <= 0.01) return;
+  for (const [part, monte, teinte, fond] of [[1, 0, melange(couleur, ENCRE, 0.5), 0.36], [0.86, 0.08, couleur, 0.6], [0.5, 0.34, melange(couleur, LUMIERE, 0.5), 0.6]] as const) {
+    ctx.beginPath();
+    for (const { x, y, rayon, b } of bouffees) if (rayon * part > 0.2) bord(ctx, x - rayon * monte * 0.5, y - rayon * monte, rayon * part, b, 0, 0.82);
+    ctx.fillStyle = melange(teinte, teinte, 0, fond * vie);
+    ctx.fill();
+  }
 }
 
 /** Un jet de particules tirées une fois : `n` éclats, chacun son angle, sa vitesse, sa taille et sa graine. */

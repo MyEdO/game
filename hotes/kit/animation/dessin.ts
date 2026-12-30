@@ -5,8 +5,8 @@
  */
 import { boiteDe, IDENTITE, lignesDe, parLaMatrice, segmentsDe, transformes, type Boite, type Matrice, type Point, type Segment } from './trace';
 
-/** Les traits d'un visage qui jouent : l'œil et sa paupière, sa pupille, le sourcil, la bouche et les crocs du bas. */
-const TRAITS_DU_VISAGE = ['oeil', 'pupille', 'sourcil', 'bouche'] as const;
+/** Les traits d'une tête qui jouent : l'œil et sa paupière, sa pupille, le sourcil, la bouche et les crocs du bas, la plume d'un chapeau. */
+const TRAITS_DU_VISAGE = ['oeil', 'pupille', 'sourcil', 'bouche', 'plume'] as const;
 export type TraitDuVisage = (typeof TRAITS_DU_VISAGE)[number];
 
 export type Degrade = readonly (readonly [part: number, couleur: string])[];

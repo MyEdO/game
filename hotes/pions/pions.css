@@ -154,6 +154,11 @@
 .pion.en-retrait > :is(.figurant, .figurine) { opacity: .3; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 .combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
+/* pris de peur, il tremble ; brisé, il sanglote */
+.pion[data-emoi="effroi"] > :is(.figurine, .figurant) { animation: tremble .13s steps(2, jump-none) infinite alternate; }
+.pion[data-emoi="deroute"] > :is(.figurine, .figurant) { animation: sanglote .7s ease-in-out infinite alternate; }
+@keyframes tremble { from { transform: translateX(-.7px); } to { transform: translateX(.7px); } }
+@keyframes sanglote { 40% { transform: translateY(0); } 100% { transform: translateY(1.6px); } }
 .pion.tire :is(.figurine, .figurant) { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
@@ -171,7 +176,7 @@
 .flottant.etat { top: 34%; font: italic 16px "Spectral", serif; color: var(--or-eclat); }
 .flottant.au-sol { top: 50%; }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine { animation: none !important; } .flottant { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pion, .pion .pv-fig i, .plateau-sol [data-navire].glisse { transition: none; } .flottant, .pion.actif::before, .pion.tire .figurine, .pion.frappe .corps, .pion.esquive .figurine, .pion [data-emoi], [data-emoi] { animation: none !important; } .flottant { opacity: 1; } }
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .sol-de-la-carte .route[data-voie="air"] { stroke-dasharray: 10 8; }
