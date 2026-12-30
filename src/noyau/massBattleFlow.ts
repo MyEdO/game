@@ -41,22 +41,12 @@ import { isOutOfAction } from '../engine/conditions';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { meilleurTestDe, peutTenter, type TestDesigne } from '../engine/skills';
 import { isStructure } from '../engine/structures';
-import {
-  choiceStep,
-  coutureStep,
-  dieStep,
-  groupeDUnSeul,
-  idDansLaSequence,
-  libelleDuTeste,
-  monoStep,
-  openSequence,
-  ouvrirLEtape,
-  participantsDuJet,
-  rollStep,
-  stepDetail,
-  tableStep,
-  type GroupeDuTest,
-} from './rollSeam';
+import { choiceStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, ouvrirLEtape } from './rollSeam';
+import { coutureStep, dieStep } from './etapesSansTest';
+import { groupeDUnSeul, participantsDuJet, type GroupeDuTest } from './jetDeGroupe';
+import { rollStep } from './jetMonte';
+import { stepDetail } from './libellesDeJet';
+import { tableStep } from './etapesATable';
 import {
   oppositionDeLEtape,
   type TableStepDef,

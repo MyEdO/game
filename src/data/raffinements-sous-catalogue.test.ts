@@ -19,7 +19,7 @@ import { catalogStakeSchema } from './schemas/grammaire/mecanique/tests';
 import { gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique/opsRecursives';
 import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { refMorte } from './schemas/grammaire/ref';
+import { refMorte } from './schemas/grammaire/lectures-d-ids';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { mapRouteSchema, routePerilSchema } from './schemas/defs-scenes/worldmap';
 import { compositionSchema } from './schemas/defs/personnages/presets-de-personnage';

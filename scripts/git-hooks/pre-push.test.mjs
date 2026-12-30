@@ -16,7 +16,8 @@ import { REFUS_PUSH_VERS_MAIN, REF_PROTEGEE, jugerPush as jugerPushReel, refsAPo
 import { lancerGit, lancesDeGit, sousCommande } from '../test/gitDeBanc.mjs'
 import { PORTE_DE_PLAGE } from '../guards/lib/plageStock.mjs'
 import { fermetureSurDisque } from '../guards/lib/porteDEre.mjs'
-import { depotDe, shaDe } from '../guards/lib/gitPorte.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 
 const ZERO = '0'.repeat(40)
 const jugerPush = (options) => jugerPushReel({ lireRefs: () => new Map(), ...options })

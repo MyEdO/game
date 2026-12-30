@@ -19,7 +19,12 @@ import { issueDeTest } from '../../engine/issueDeTest';
 import { ELAN_NUL } from '../../engine/elan';
 import { estUnVerre, fireBoisson } from '../triggeredEffects';
 import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { monoStep, bandStep, choiceStep, rollStep, composeRollLabel, surfaceDuChoix, surfaceDuJet, surfaceRow, dieStep, asTest } from '../rollSeam';
+import { monoStep, choiceStep } from '../rollSeam';
+import { bandStep, asTest } from '../bandes';
+import { rollStep } from '../jetMonte';
+import { composeRollLabel } from '../libellesDeJet';
+import { surfaceDuChoix, surfaceDuJet, surfaceRow } from '../surfaceDesJets';
+import { dieStep } from '../etapesSansTest';
 import { type BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { BatchParticipant } from '../pendings/cascade';
@@ -32,7 +37,8 @@ import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
-import { stepDetail, idDansLaSequence } from '../rollSeam';
+import { stepDetail } from '../libellesDeJet';
+import { idDansLaSequence } from '../rollSeam';
 import { entreeDeCompte, type EntreeDuJournal } from '../../engine/journal';
 import {
   avantageSurLaCible,

@@ -44,7 +44,7 @@ import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as effets } from './effets/etapes';
 import { TABLES as corruptionFlow } from './corruptionFlow';
-import { TABLES as rollSeam } from './rollSeam';
+import { TABLES as rollSeam } from './etapesATable';
 import { TABLES as bordee } from './combat/bordee';
 import { TABLES as manoeuvreDuNavire } from './combat/manoeuvreDuNavire';
 import { TABLES as conduiteDeCoque } from './conduiteDeCoque';

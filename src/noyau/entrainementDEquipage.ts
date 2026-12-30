@@ -27,7 +27,8 @@ import { pushStep } from './cascade';
 import { inscritAuRole, type CascadeStep } from './pendings/cascade';
 import type { FormationDEquipage } from './pendings/etape';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { choiceStep, composeRollLabel, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
+import { composeRollLabel } from './libellesDeJet';
 import { augmentationsEn, inscritsParRole, membreDuBord } from './shipCrew';
 import { noteSeaLine } from './voyageEnMer/journal';
 

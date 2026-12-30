@@ -20,7 +20,7 @@ import { emettreLeDeplacement } from './combatPlacement';
 import type { BattleState, Jeu } from './etat';
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Scene } from './monde/scene';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 
 type Facteur = NonNullable<LivreDeTest['mass-battle.json']>['hazards']['entries'][number];
 type Effets = Pick<Facteur, 'occupants' | 'bande' | 'visibilite'>;

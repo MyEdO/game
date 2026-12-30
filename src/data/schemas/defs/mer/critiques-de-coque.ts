@@ -3,7 +3,8 @@
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
 import { shipCritEntrySchema as rangee } from '../../grammaire/mecanique/usages';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 
 export const file = 'critiques-de-coque.json';

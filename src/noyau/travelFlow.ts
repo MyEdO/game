@@ -132,21 +132,12 @@ import {
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
-import {
-  choiceStep,
-  monoStep,
-  coutureStep,
-  tableStep,
-  tableStepDone,
-  jouerLaSequence,
-  type TableSpec,
-  pousseSi,
-  sourceAuxFaces,
-  dieStep,
-  stepDetail,
-  idDansLaSequence,
-  type GroupeDuTest,
-} from './rollSeam';
+import { choiceStep, monoStep, jouerLaSequence, sourceAuxFaces, idDansLaSequence } from './rollSeam';
+import { coutureStep, dieStep } from './etapesSansTest';
+import { tableStep, tableStepDone, type TableSpec } from './etapesATable';
+import { pousseSi } from './bandes';
+import { stepDetail } from './libellesDeJet';
+import { type GroupeDuTest } from './jetDeGroupe';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

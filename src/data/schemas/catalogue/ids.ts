@@ -9,16 +9,8 @@ import { collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } fro
 import type { SpecEntry } from './libelles';
 import { groupeLuSous, supportRunique } from './objets';
 import { lecteurDe } from './references';
-import {
-  lecturesDesIds,
-  memeSpecialisation,
-  type Id,
-  type RefASpecialisation,
-  type RefusDeSpec,
-  type SousListe,
-  type TypeEntite,
-  refCouvre,
-} from '../grammaire/ref';
+import { lecturesDesIds, type RefusDeSpec, type SousListe } from '../grammaire/lectures-d-ids';
+import { type Id, memeSpecialisation, type RefASpecialisation, refCouvre, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { competenceDeLaSource, sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';

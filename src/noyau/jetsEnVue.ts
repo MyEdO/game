@@ -100,7 +100,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { incantationDeLEtape } from './etapeDIncantation';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
-import { opposedAttackerLabel } from './rollSeam';
+import { opposedAttackerLabel } from './libellesDeJet';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
 import { FLOWS } from './rollFlowSpecs';

@@ -26,7 +26,11 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import { codeEnfant } from '../guards/lib/codesDeSortie.mjs'
-import { GitIndisponible, TIMEOUT_DU_HOOK_MS, TRONC, ajouterWorktree, arbrePrincipal, depotDe, fetchOrigin, reussi, shaDe } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, reussi } from '../guards/lib/git/verdict.mjs'
+import { TIMEOUT_DU_HOOK_MS, ajouterWorktree, fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { natureDuChemin } from '../guards/lib/natureDuChemin.mjs'
 import { portDev, urlDev } from '../port-dev.mjs'
 import { brancheDe, cibleDe } from './nomsDeChantier.mjs'
@@ -193,7 +197,7 @@ export function resumeDeChantier({ cible, branche, base, port, url }) {
   ].join('\n')
 }
 
-/** Les GESTES au dépôt de l'ouverture — ses questions et deux écrivains —, ceux de l'hôte (`gitPorte.mjs`) : injectables (mesure). */
+/** Les GESTES au dépôt de l'ouverture — ses questions et deux écrivains —, ceux de l'hôte (`gitPorte.mjs` et `git/`) : injectables (mesure). */
 export const GESTES_DU_CHANTIER = Object.freeze({ arbrePrincipal, shaDe, fetchOrigin, ajouterWorktree })
 
 /**

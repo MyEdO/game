@@ -1,6 +1,7 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
-import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
+import { type LigneMontee, rollStep } from '../jetMonte';
+import { openSequence } from '../rollSeam';
 import type { Jeu } from '../etat';
 import type { Weather } from '../../engine/travelStages';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';

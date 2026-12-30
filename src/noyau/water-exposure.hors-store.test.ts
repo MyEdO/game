@@ -18,7 +18,7 @@ import { appliquerEnChaine } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { etapesDExpositionHydrique, type WaterExposureKind } from './effets/exposition';
-import { worldStep } from './rollSeam';
+import { worldStep } from './etapesSansTest';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const immersion = { mode: 'immersion', source: 'eau-du-banc' } as const;

@@ -49,7 +49,9 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
+import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import { couleursSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';

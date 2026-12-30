@@ -45,7 +45,9 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
 import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
-import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
+import { composeRollLabel } from './libellesDeJet';
+import { idDansLaSequence, monoStep, openRoll, ouvrirLEtape } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

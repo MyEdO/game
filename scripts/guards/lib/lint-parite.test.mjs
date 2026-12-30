@@ -502,7 +502,7 @@ test('murs/interne : la pose brute du clavier ne s’importe que sous src/ui/cla
   }
 })
 
-test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/rollSeam.ts et les tests', () => {
+test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/jetDeGroupe.ts et les tests', () => {
   const REGLE='murs/porte-du-groupe'
   const cas = [
     ['src/noyau/parite-porte.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
@@ -511,7 +511,7 @@ test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noy
     ['src/noyau/parite-porte-espace.ts',"import * as g from '../engine/testDeGroupe';\nexport const c=g.candidatsDuGroupe;",1],
     ['src/noyau/parite-porte-relai.ts',"export { candidatsDuGroupe } from '../engine/testDeGroupe';",1],
     ['hotes/texte/parite-porte.ts',"import { candidatsDuGroupe } from '../../src/engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
-    ['src/noyau/rollSeam.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
+    ['src/noyau/jetDeGroupe.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/engine/parite-porte.test.ts',"import { candidatsDuGroupe } from './testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/noyau/parite-porte-neutre.ts',"import { testValue } from '../engine/skills';\nexport const c=testValue;",0],
   ]

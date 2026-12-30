@@ -7,7 +7,9 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { RACINES_DE_LA_SUITE, estDeLaSuiteVitest } from './racinesDeLaSuite.mjs'
-import { TRAVAIL, depotDe, listerImage } from './gitPorte.mjs'
+import { TRAVAIL } from './git/reperes.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { listerImage } from './git/images.mjs'
 import { entreeDe } from './sourceCorpus.mjs'
 import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 

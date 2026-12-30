@@ -17,7 +17,7 @@ import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
 import { FLOWS } from './rollFlowSpecs';
 import { parryWeaponOf } from './combat/oppositionDuCoup';
 import { sansSesAcquis } from '../engine/suspension';
-import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
+import { composeRollLabel, stepPrecision, type RollLabelRef } from './libellesDeJet';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { porteurParId } from './monde/combatants';

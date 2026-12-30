@@ -21,7 +21,8 @@ import { jouerSurChacun, offrirLeDestin, payerLeDestin, peutPayerDuDestin, prese
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { footprintN, footprintsOverlap } from './monde/footprint';
 import { perdreLeNavireDeCampagne } from './possessionsFlow';
-import { buildBand, dieStep } from './rollSeam';
+import { buildBand } from './bandes';
+import { dieStep } from './etapesSansTest';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { conditionsTenues } from './soldeDuJet';
 import { evacuerLesVehicules } from './stationABord';

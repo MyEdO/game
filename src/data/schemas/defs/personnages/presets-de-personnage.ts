@@ -30,7 +30,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, recordDIds, ref, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
+import { recordDIds, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { apparencesDObjetsSchema, emblemeSchema, formesDeTeteSchema, mainSchema } from '../../grammaire/valeurs/objets';
 import { couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';

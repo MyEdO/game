@@ -18,7 +18,8 @@ import { positionDuGroupe } from './compagnies';
 import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetesDInterlude } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
 import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
-import { choiceStep, idDansLaSequence, monoStep, stepDetail } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 
 type IncidentDeBete = Extract<OpDeLaBete, { op: 'incidentDeBete' }>;
 type SequelleDeMonte = Extract<OpDeLaBete, { op: 'sequelleDeMonte' }>;

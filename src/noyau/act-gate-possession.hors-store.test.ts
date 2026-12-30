@@ -17,7 +17,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { resolveActGates } from './combat/turnHooks';
 import { applierDe } from './cascade';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal, humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';

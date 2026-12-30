@@ -9,53 +9,38 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { STATUS_DLL_INIT_FAILED } from './spawnResilient.mjs'
+import { ENV_GIT_FEINT, INDEX, OPTIONS_DE_L_HOTE, SUIVI, TRAVAIL } from './git/reperes.mjs'
+import { GitIndisponible, classer, raisonCourte, reussi } from './git/verdict.mjs'
 import {
-  ENV_GIT_FEINT,
-  GitIndisponible,
-  INDEX,
-  OPTIONS_DE_L_HOTE,
-  SUIVI,
-  TRAVAIL,
   arbrePrincipal,
-  attributDe,
   brancheDe,
-  branchesDe,
-  ceQueFaitLeCommit,
-  ceQuiChange,
   cheminGit,
-  classer,
-  combienDe,
-  appliquerCorrectif,
   depotDe,
-  divergenceDe,
   dossierDesHooks,
   dossierGitCommun,
-  eolsDe,
-  estIgnore,
   estSuperficiel,
-  etatDeLArbre,
-  enfantsDirects,
-  estAncetre,
-  fetchOrigin,
-  fichiersDuGrep,
-  journalDe,
-  lireEnLot,
-  listerImage,
   origineDe,
-  parentsDe,
-  pousser,
-  nonSuivisIgnoresDe,
-  politiqueExclusionsDe,
   racineDe,
-  raisonCourte,
-  reussi,
   refsDistantes,
-  objetsNommes,
-  shaDe,
   shasDistants,
   tetesDistantes,
   urlOrigineAcceptee,
 } from './gitPorte.mjs'
+import {
+  attributDe,
+  eolsDe,
+  estIgnore,
+  etatDeLArbre,
+  enfantsDirects,
+  fichiersDuGrep,
+  lireEnLot,
+  listerImage,
+  nonSuivisIgnoresDe,
+  politiqueExclusionsDe,
+} from './git/images.mjs'
+import { branchesDe, combienDe, divergenceDe, estAncetre, journalDe, parentsDe, objetsNommes, shaDe } from './git/histoire.mjs'
+import { ceQueFaitLeCommit, ceQuiChange } from './git/changements.mjs'
+import { appliquerCorrectif, fetchOrigin, pousser } from './git/ecriture.mjs'
 import { estRepertoire, natureDuChemin } from './natureDuChemin.mjs'
 import { envDeDepotForge, instanceDeDepot, sousGitFeint } from './depotGabarit.mjs'
 import { sourceGit } from './cssImages.mjs'

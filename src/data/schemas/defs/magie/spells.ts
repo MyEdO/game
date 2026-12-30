@@ -18,7 +18,8 @@ import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/
 import { triggeredEffectSchema, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { conditionAuxKinds, conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../../grammaire/projectile';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { clausesDOption } from '../../../../engine/overcast';
 import { cibleLue, opsRetenues, type Condition } from '../../../../engine/flowCore';
 import { ancreDeLaZdE, murDuSort } from '../../../../engine/spellRange';

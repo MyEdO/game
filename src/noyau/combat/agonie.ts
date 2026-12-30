@@ -17,7 +17,8 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../../i18n';
 import { touchActors } from '../combatOrParty';
-import { dieStep, idDansLaSequence } from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
+import { idDansLaSequence } from '../rollSeam';
 
 const AGONIE = 'agonie';
 

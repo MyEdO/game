@@ -14,7 +14,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { RACINE_D_APPARENCE } from '../../grammaire/sousListes';
 import { maniementSchema } from '../../grammaire/valeurs/enums';
 

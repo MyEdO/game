@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { metaDesChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { consequenceDeManiementSchema } from '../../grammaire/reference';
 import { availabilitySchema, familleDEnginSchema } from '../../grammaire/valeurs/enums';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';

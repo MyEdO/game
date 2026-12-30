@@ -36,8 +36,9 @@ import { facesDuDe } from '../../../../engine/tables';
 import { flowHasTest } from '../../../../engine/flowCore';
 import type { Flow } from '../../../../engine/flowCore';
 import { traitInstanceSchema } from '../reference';
-import { affinerAvecCatalogues, idDe, messageDeFormes, ref, refs, refOuSpec } from '../ref';
-import type { RegimeDePorteur } from '../ref';
+import { idDe, ref, refOuSpec, refs, type RegimeDePorteur } from '../ref';
+import { affinerAvecCatalogues } from '../raffinement';
+import { messageDeFormes } from '../formes';
 import {
   CHAMPS_D_ECHEANCE,
   ECHEANCE_UNIQUE,

@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { props, skills, domains, traits, refEstVolumique, type PropData, type SkillData, type DomainData, type TraitData } from './index';
 import { datasetObject, setDataset, setObjectDataset } from './overrides';
-import { idDe, lecturesDesIds, refOuSpec } from './schemas/grammaire/ref';
+import { idDe, refOuSpec } from './schemas/grammaire/ref';
+import { lecturesDesIds } from './schemas/grammaire/lectures-d-ids';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { idsDeLEspaceSous, refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';

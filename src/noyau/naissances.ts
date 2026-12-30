@@ -28,7 +28,9 @@ import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde
 import { ficheDeLaBete, naitreAuxTraits } from './monde/spawn';
 import { ficheDeLEngage } from './creation/engagement';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
+import { dieStep } from './etapesSansTest';
+import { sourceAuxFaces, sourceDeLaGraine } from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
 

@@ -4,7 +4,7 @@ import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeTable } from '../../grammaire/valeurs/plages';
 import { saisonSchema } from '../../grammaire/valeurs/meteo';
 import type { DiceSpec } from '../../../../engine/dice';
-import { raffinementDeCatalogue } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { voieSchema } from './cargoes';
 
 export const file = 'cargaisons-aleatoires.json';

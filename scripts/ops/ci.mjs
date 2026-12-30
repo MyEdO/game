@@ -10,7 +10,9 @@
 //
 // Usage : node scripts/ops/ci.mjs --attendre [<sha>] | --echecs <run>
 import { fileURLToPath } from 'node:url'
-import { GitIndisponible, brancheDe, depotDe, estShaComplet, shasDistants } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible } from '../guards/lib/git/verdict.mjs'
+import { brancheDe, depotDe, shasDistants } from '../guards/lib/gitPorte.mjs'
+import { estShaComplet } from '../guards/lib/git/reperes.mjs'
 import { coursesCi, derniereTentativeDe, echecsDuLog, jobsEnEchecDe, journalDe, phraseDesJobs, verdictDesRuns, verdictJuge } from '../guards/lib/coursesCi.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { PERIODE_SONDE_MS, refusDeBranche } from './etapesDuTrain.mjs'

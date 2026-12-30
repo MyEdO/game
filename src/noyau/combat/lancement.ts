@@ -81,7 +81,7 @@ import { autourDe, jouerLeSortLance } from './imparfaite';
 import { toucherLesCouverts } from './sortSurCible';
 import type { PendingMiscastStep } from '../pendings/incident';
 import { isInanimate } from '../../engine/structures';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';

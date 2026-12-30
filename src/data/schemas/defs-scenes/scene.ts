@@ -68,7 +68,8 @@ import { entityKindSchema, kindDEntite, lumiereDePoseSchema, META_DE_PLACE, META
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
 import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
 import { offreSchema } from '../grammaire/offre';
-import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { idDActeur, idDe, type PorteeLocale, recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
+import { affinerAvecCatalogues } from '../grammaire/raffinement';
 import { idDEtablissementSchema } from '../grammaire/lieu';
 import {
   empriseSchema,

@@ -68,7 +68,7 @@
 // ou le solde d'un ticket qu'il cite, qui nomment son sha.
 //
 // Lectures git par lot, comptées au processus (`lancesDeGit`, `scripts/test/gitDeBanc.mjs`) : #2294.
-// Version de git : `versionManquante`, `exigerMergeTree` (`scripts/guards/lib/gitPorte.mjs`).
+// Version de git : `versionManquante`, `exigerMergeTree` (`scripts/guards/lib/git/histoire.mjs`).
 // Hors de la porte : les formes qui n'appellent pas `commit-msg` (en-tête de
 // `scripts/git-hooks/commit-msg.mjs`) ; `--no-verify` de `commit`/`merge`/`pull` et `core.hooksPath`
 // (`scripts/hooks/hooks-git-contournes-guard.mjs`) ; `git push --no-verify` : #2184.
@@ -90,30 +90,12 @@ import { clotureDImports, estModule } from '../guards/lib/importGraph.mjs'
 import {
   estCheminDuBudget, importsDe, mesurerBudget, referenceDeFusion, refusDeBudget,
 } from '../guards/budget-contexte.mjs'
-import {
-  GitIndisponible,
-  INDEX,
-  INDEX_DU_DEPOT,
-  TRONC,
-  apportDeLaFusionEnCours,
-  baseCommune,
-  depotAuxPannes,
-  racineSurDisque,
-  ceQueFontLesCommits,
-  ceQuiChange,
-  depotDe,
-  enfantsDirects,
-  entreesDe,
-  fichiersDuGrep,
-  fusionnesEnCours,
-  histoireDeHead,
-  imageDeHead,
-  indexEmprunte,
-  listerImage,
-  patchsParChemin,
-  shaDe,
-  refusDeGit,
-} from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, refusDeGit } from '../guards/lib/git/verdict.mjs'
+import { INDEX, INDEX_DU_DEPOT, TRONC, racineSurDisque } from '../guards/lib/git/reperes.mjs'
+import { apportDeLaFusionEnCours, ceQueFontLesCommits, ceQuiChange, patchsParChemin } from '../guards/lib/git/changements.mjs'
+import { baseCommune, histoireDeHead, imageDeHead, shaDe } from '../guards/lib/git/histoire.mjs'
+import { depotAuxPannes, depotDe, fusionnesEnCours, indexEmprunte } from '../guards/lib/gitPorte.mjs'
+import { enfantsDirects, entreesDe, fichiersDuGrep, listerImage } from '../guards/lib/git/images.mjs'
 import { hunksDe } from '../guards/lib/hunks.mjs'
 import {
   SUBSTANTIVE_MIN_LINES,
@@ -783,7 +765,7 @@ export function evaluateBudgetContexte({ message, commentaire, mesure, reference
 }
 
 /**
- * Le listeur d'entrées DIRECTES d'une IMAGE git (`listerImage` puis `enfantsDirects`, `gitPorte.mjs`)
+ * Le listeur d'entrées DIRECTES d'une IMAGE git (`listerImage` puis `enfantsDirects`, `git/images.mjs`)
  * qu'attend `mesurerBudget` : `INDEX` pour ce que le commit emporte ; pour sa référence, sa BASE
  * (`diffDuCommit(…).base()`, `imageDeHead`), ou sous une fusion en cours ses parents et leur base commune
  * (`referenceDeFusion`).

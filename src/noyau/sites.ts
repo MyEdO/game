@@ -83,7 +83,10 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
+import { choiceStep, libelleDuTeste, monoStep, openSequence } from './rollSeam';
+import { composeRollLabel } from './libellesDeJet';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

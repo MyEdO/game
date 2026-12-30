@@ -8,7 +8,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import type { FormeDePersonnage } from '../../../../engine/types';
 

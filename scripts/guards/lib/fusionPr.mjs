@@ -1,4 +1,4 @@
-import { estShaComplet } from './gitPorte.mjs'
+import { estShaComplet } from './git/reperes.mjs'
 import { lireCoursesRest } from './coursesCi.mjs'
 
 const SIGNATURE_PR = 'Train de publication (`npm run ops:publier`), tête '

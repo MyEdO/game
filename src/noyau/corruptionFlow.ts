@@ -89,21 +89,11 @@ import { bandeDeFinDeCombat, bandesReunies, combatEndBands, combatEndRowMeta } f
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { inversionsPassives } from '../engine/reverseToken';
-import {
-  choiceStep,
-  gardeDeDeuxJets,
-  jouerLaSequence,
-  monoStep,
-  plusHaut,
-  surfaceDesEtapes,
-  surfaceRow,
-  tableStep,
-  stepDetail,
-  stepPrecision,
-  worldStep,
-  type DeuxJets,
-  type TableSpec,
-} from './rollSeam';
+import { choiceStep, jouerLaSequence, monoStep } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, type DeuxJets, type TableSpec } from './etapesATable';
+import { surfaceDesEtapes, surfaceRow } from './surfaceDesJets';
+import { stepDetail, stepPrecision } from './libellesDeJet';
+import { worldStep } from './etapesSansTest';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';

@@ -6,20 +6,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { after } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import {
-  INDEX,
-  ajouterOrigine,
-  ceQuiChange,
-  commitDe,
-  contenuDuBlob,
-  depotDe,
-  ecrireBlob,
-  entreesDe,
-  poserDansIndex,
-  reglerDepot,
-  reussi,
-  shaDe,
-} from '../guards/lib/gitPorte.mjs'
+import { INDEX } from '../guards/lib/git/reperes.mjs'
+import { ajouterOrigine, commitDe, ecrireBlob, poserDansIndex, reglerDepot } from '../guards/lib/git/ecriture.mjs'
+import { ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { contenuDuBlob, entreesDe } from '../guards/lib/git/images.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { reussi } from '../guards/lib/git/verdict.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { synchroniserPrincipal } from './synchroniser.mjs'
 import { verrouDuConsommateur } from './consommateurs-dus.mjs'

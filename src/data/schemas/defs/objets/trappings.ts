@@ -57,15 +57,9 @@ import {
   META_DE_L_ARME,
   META_DE_LA_FACTURE,
 } from '../../grammaire/reference';
-import {
-  affinerAvecCatalogues,
-  catalogueDeLaFenetre,
-  idDe,
-  ref,
-  refs,
-  dansLaSousListe,
-  type LecturesDuRaffinement,
-} from '../../grammaire/ref';
+import { idDe, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
+import { catalogueDeLaFenetre, dansLaSousListe } from '../../grammaire/lectures-d-ids';
 import {
   clienteleSchema,
   fabricationSchema,

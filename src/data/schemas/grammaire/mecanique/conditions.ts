@@ -18,8 +18,8 @@ import { relationSchema } from '../faction';
 import { refDeLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
-import type { RefDesignee, RegimeDePorteur } from '../ref';
+import { idDe, ref, type RefDesignee, refOuSpec, refs, type RegimeDePorteur } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {

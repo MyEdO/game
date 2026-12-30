@@ -9,13 +9,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import {
-  idDe,
-  ref,
-  refs,
-  specRef,
-  affinerAvecCatalogues,
-} from '../../grammaire/ref';
+import { idDe, ref, refs, specRef } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { levelsForCareer, premierNiveau } from '../../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../../grammaire/avancement';

@@ -19,18 +19,18 @@ const ATTENDU = {
   // finally ; l'arbre n'est jamais écrit.
   'mods:check': ['scripts/mods/verifier.mjs'],
   // #2328
-  'livraison:plage': ['scripts/guards/lib/protectionWorktree.mjs', ],
+  'livraison:plage': [],
   // #2705 : la porte des comptes pose chaque borne de la plage sous un `mkdtempSync`
   // d'os.tmpdir(), effacé en finally, y lie `node_modules` (`replay-head.mjs`) et y produit et certifie les cibles de code
   // (`genererCode` de `build-all.mjs`, cwd = l'image, et ses écrivains atteints) ; l'arbre n'est
   // jamais écrit. `comptes-plage.mts` ajoute l'inventaire de la dette au résumé du job
   // (`GITHUB_STEP_SUMMARY`), hors de l'arbre.
-  'comptes:plage': ['scripts/guards/comptes-plage.mts', 'scripts/guards/lib/protectionWorktree.mjs', 'scripts/guards/lib/corpusDesComptes.mts',
+  'comptes:plage': ['scripts/guards/comptes-plage.mts','scripts/guards/lib/corpusDesComptes.mts',
     'scripts/docs/build-all.mjs', 'scripts/docs/lib/ecriture-derives.mjs', 'scripts/docs/lib/fraicheur-docs.mjs',
     'scripts/git-hooks/journal.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs',
     'scripts/migrations/replay-head.mjs', 'scripts/test/verrou.mjs'],
   'deps:unused': [],
-  'test:recette': ['scripts/guards/lib/protectionWorktree.mjs',
+  'test:recette': [
     // +1 le 2026-10-08 (#2497) : `node-tests.mjs` écrit le rapport de durées de `dureesNodeTest.mjs` sous un
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/test/node-tests.mjs',
@@ -49,16 +49,11 @@ const ATTENDU = {
     'scripts/guards/lib/purgerPerimes.mjs',
     'scripts/test/run.mjs',
     'scripts/test/verrou.mjs',
-    // +1 le 2026-10-17 (#2586) : `protectionWorktree.mjs` est acquis par `gitPorte.mjs` (importé par
-    // `verrouGestesLourds.mjs`), dont les écrivains `retirerResiduelVide` et `relierFichierGit` ne sont appelés que depuis `retirerWorktree`,
-    // et `etatDuDemiRetire` n'écrit que sous un `mkdtempSync` d'os.tmpdir(), effacé par `rmSync` en finally. L'arbre n'est jamais écrit.
-    'scripts/guards/lib/protectionWorktree.mjs',
   ],
   'docs:build': [
     'scripts/docs/build-all.mjs',
     'scripts/docs/lib/ecriture-derives.mjs',
     'scripts/docs/lib/fraicheur-docs.mjs',
-    'scripts/guards/lib/protectionWorktree.mjs',
     'scripts/guards/lib/ecritureJsonAtomique.mjs',
     'scripts/guards/lib/renommageResilient.mjs',
     // +2 le 2026-10-13 (#2603) : `build-all.mjs` importe `etapeHeritee` de `journal.mjs`, qui n'écrit que sous
@@ -237,7 +232,7 @@ const ATTENDU = {
     'scripts/raw/reparer-typographie.mjs',
     'scripts/raw/reparer-typographie.test.mjs',
   ],
-  'raw:check-refs': ['scripts/guards/lib/protectionWorktree.mjs',
+  'raw:check-refs': [
     // #2801
     'scripts/docs/lib/ecriture-derives.mjs',
     'scripts/guards/lib/ecritureJsonAtomique.mjs',
@@ -249,14 +244,14 @@ const ATTENDU = {
   // des fiches de ce module passe par `ecrireDoc` derrière sa porte `import.meta.main` (`main` de build-implemente.mjs),
   // d'où l'écrivain unique des dérivés et ce qu'il acquiert (#2603).
   // Mesurée par `scripts/docs/lib/enregistreur-lectures.mjs` en `--import` sur le CLI : ZÉRO écriture.
-  'raw:check-code-refs': ['scripts/guards/lib/protectionWorktree.mjs',
+  'raw:check-code-refs': [
     'scripts/docs/lib/ecriture-derives.mjs',
     'scripts/guards/lib/ecritureJsonAtomique.mjs',
     'scripts/guards/lib/renommageResilient.mjs',
     'scripts/test/verrou.mjs',
   ],
   // #1824
-  'raw:check-ancres': ['scripts/guards/lib/protectionWorktree.mjs',
+  'raw:check-ancres': [
     // #2801
     'scripts/docs/build-all.mjs',
     'scripts/docs/lib/ecriture-derives.mjs',
@@ -266,11 +261,11 @@ const ATTENDU = {
     'scripts/guards/lib/renommageResilient.mjs',
     'scripts/test/verrou.mjs',
   ],
-  'raw:check-folio-continuity': ['scripts/guards/lib/protectionWorktree.mjs', ],
-  'raw:check-source-tables': ['scripts/guards/lib/protectionWorktree.mjs', ],
-  'raw:check-source-format': ['scripts/guards/lib/protectionWorktree.mjs', ],
-  'raw:check-source-puces': ['scripts/guards/lib/protectionWorktree.mjs', ],
-  'raw:check-renvois': ['scripts/guards/lib/protectionWorktree.mjs', ],
+  'raw:check-folio-continuity': [],
+  'raw:check-source-tables': [],
+  'raw:check-source-format': [],
+  'raw:check-source-puces': [],
+  'raw:check-renvois': [],
   'test:corpus': [
     // +1 le 2026-10-18 (#2586) : les sorties des rendus hôte et win32 sous un `mkdtempSync` d'os.tmpdir(), retiré
     // en finally ; l'arbre n'est jamais écrit.
@@ -330,43 +325,37 @@ const ATTENDU = {
   ],
   // #4929, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  // +1 le 2026-12-16 (#7000) : `protectionWorktree.mjs` est acquis par le greffon `proseSource` de `construire-une-page.mjs`
-  // → `porteDuSource.mjs` → `_lib.mjs` → `gitPorte.mjs`, même chaîne qu'à `atelier-pnj:construire` : ses écrivains ne
-  // sont appelés que depuis `retirerWorktree` ou sous un `mkdtempSync` d'os.tmpdir() ; l'arbre n'est écrit que sous `dist/`.
-  'roguelite:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'roguelite:construire': ['scripts/web/construire-une-page.mjs'],
   // #7006, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de Lustrie et ses
   // feuilles sous `dist/lustrie/` (`ecritFerme`), que git ignore ; `lot.mjs` écrit les captures sous
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.
-  'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'lustrie:construire': ['scripts/web/construire-une-page.mjs'],
   'lustrie:recette': ['projets/lustrie/recette/lot.mjs'],
   // #5584, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  'jeu-de-role:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'chroniques:construire': ['scripts/web/construire-une-page.mjs'],
+  'jeu-de-role:construire': ['scripts/web/construire-une-page.mjs'],
   // #5205, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
   // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`.
-  'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'malepierre:construire': ['scripts/web/construire-une-page.mjs'],
   // MyEdO/game#5215, #5325, #7804, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` écrit la page des états
   // (`etats-de-malepierre.ts`) sous `dist/recette-malepierre/`, et une recette rouge pose les signalements de ses pages sous
   // `dist/malepierre-recette/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit ;
   // `relayLocal.mjs` n'écrit que sous `os.tmpdir()` ; les deux autres comme ci-dessus.
-  'malepierre:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/recette/malepierre.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/web/construire-une-page.mjs'],
+  'malepierre:recette': ['scripts/recette/malepierre.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5705, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  // +2 le 2026-12-09 (#6549) : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`
-  // (`ecritFerme`) ; `protectionWorktree.mjs` est acquis par `projetLivre.mjs` → `porteDuSource.mjs` → `_lib.mjs` →
-  // `gitPorte.mjs`, dont les écrivains `retirerResiduelVide` et `relierFichierGit` ne sont appelés que depuis
-  // `retirerWorktree`, et `etatDuDemiRetire` n'écrit que sous un `mkdtempSync` d'os.tmpdir(), effacé par `rmSync` en
-  // finally. L'arbre n'est jamais écrit hors de `dist/atelier-pnj/`.
-  'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
+  // #6549 : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`
+  // (`ecritFerme`).
+  'atelier-pnj:construire': ['projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5994, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet ubersreik et
   // ses feuilles sous `dist/ubersreik/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit, et peut copier des
   // textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
-  'ubersreik:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'ubersreik:construire': ['scripts/web/construire-une-page.mjs'],
   // #7142, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des villes,
   // ses villes, ses textures et ses modèles sous `dist/atelier-des-villes/` (`ecritFerme`), que git ignore et qu'aucune
   // gate ne lit, et peut copier des textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
-  'atelier-des-villes:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'atelier-des-villes:construire': ['scripts/web/construire-une-page.mjs'],
   // #3145, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.
   'personnage-3d:tests': ['scripts/personnage-3d/environnement.mjs'],
@@ -377,7 +366,7 @@ const ATTENDU = {
   // `PREFIXE_JETON_VERROU`, et avec lui `ecritureJsonAtomique.mjs` et `renommageResilient.mjs`, jamais appelés ici ;
   // `controleEcritures.mjs` ne restitue de rapport que pour un lancement `node --test` sous précharge, que la garde ne
   // fait pas. L'arbre n'est jamais écrit.
-  'noyau:chargement': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/guards/chargement-en-premier.mjs',
+  'noyau:chargement': ['scripts/guards/chargement-en-premier.mjs',
     'scripts/guards/lib/controleEcritures.mjs',
     'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs',
     'scripts/guards/lib/superviserProcessus.mjs', 'scripts/test/verrou.mjs'],

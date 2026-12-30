@@ -29,7 +29,7 @@ import type {
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude/cibles';
 import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
-import { candidatsDuTest } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
 import { cleDuTeste, type TestDesigne } from '../engine/skills';
 import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interlude/etat';

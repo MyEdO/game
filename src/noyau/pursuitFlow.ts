@@ -54,7 +54,9 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuVivant } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory } from './rollSeam';
+import { bandStep, bandRowOfStep, makeBandFactory } from './bandes';
+import { choiceStep } from './rollSeam';
+import { dieStep } from './etapesSansTest';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome,
@@ -83,7 +85,8 @@ import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
+import { stepDetail, stepManche, stepPrecision } from './libellesDeJet';
+import { idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type Designe, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';

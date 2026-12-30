@@ -9,7 +9,8 @@ import { coucheDArmureSchema, essaiDArmureSchema, matiereDArmureSchema } from '.
 import { enumNomme, genreDArmeSchema } from '../../grammaire/valeurs/enums';
 import { palierSchema } from '../../grammaire/valeurs/plages';
 import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../../grammaire/reference';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { reparationParUnHerosSchema } from '../../grammaire/reparation';
 import { metiersSchema } from '../../grammaire/outillage';
 import { variantesPiecesSchema, varierSesPieces } from '../apparence/garde-robe';

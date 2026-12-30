@@ -13,7 +13,9 @@
 import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { EXTENSIONS_DE_SCRIPT } from '../../guards/lib/dialecte.mjs'
-import { depotDe, nonSuivisIgnoresDe, racineSurDisque } from '../../guards/lib/gitPorte.mjs'
+import { depotDe } from '../../guards/lib/gitPorte.mjs'
+import { nonSuivisIgnoresDe } from '../../guards/lib/git/images.mjs'
+import { racineSurDisque } from '../../guards/lib/git/reperes.mjs'
 import { listerArbre, listerEntrees } from '../../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 

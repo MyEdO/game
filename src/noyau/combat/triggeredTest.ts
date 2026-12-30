@@ -182,22 +182,12 @@ import {
   issueEntiere,
 } from '../cascade';
 import type { Jeu } from '../etat';
-import {
-  candidatsDuTest,
-  entreeDOppositionFigee,
-  rollStep,
-  surfaceDuJet,
-  surfaceDuChoix,
-  surfaceOf,
-  bandStep,
-  monoStep,
-  choiceStep,
-  quantityStep,
-  pushChoice,
-  pousseSi,
-  groupeDUnSeul,
-  type BandLigne,
-} from '../rollSeam';
+import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
+import { entreeDOppositionFigee } from '../libellesDeJet';
+import { rollStep, type BandLigne } from '../jetMonte';
+import { surfaceDuJet, surfaceDuChoix, surfaceOf } from '../surfaceDesJets';
+import { bandStep, pousseSi } from '../bandes';
+import { monoStep, choiceStep, quantityStep, pushChoice } from '../rollSeam';
 import { choixDeploye, choixDu, coutChiffre, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix } from '../noeudDeChoix';
 import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption, nombreDeDesignations } from '../monde/aiSpellValue';
 import { meilleurGroupe } from '../monde/vortex';

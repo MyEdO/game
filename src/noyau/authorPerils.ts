@@ -28,7 +28,7 @@ import type { MapRoute } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BuiltCascadeStep } from './stepBrand';
-import { worldStep } from './rollSeam';
+import { worldStep } from './etapesSansTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyEffects, applyEffectsLoot } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';

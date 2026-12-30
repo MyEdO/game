@@ -23,7 +23,8 @@ import {
   shasCitesDuSolde,
 } from './porte-du-commit.mjs'
 import { apportDeLaResolution, sectionDe } from '../guards/lib/livraison.mjs'
-import { ceQueFaitLeCommit, depotDe, patchsParChemin } from '../guards/lib/gitPorte.mjs'
+import { ceQueFaitLeCommit, patchsParChemin } from '../guards/lib/git/changements.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
 import { depotReel, envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { gitDe, gitDeLArbreReel, lancerGit, lancesDeGit, sousCommande } from '../test/gitDeBanc.mjs'
 import { ecranDe, parTicket, RACINE, refFile, REFUTATION_OK, solde, TODAY, VERIFIE_OK } from './porteDuCommit.testkit.mjs'

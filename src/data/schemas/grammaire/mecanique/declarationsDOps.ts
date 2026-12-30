@@ -62,7 +62,8 @@ import { SERVITEUR_DIVIN } from '../../../../engine/ops/contexte';
 import { SELF_REF } from '../../../../engine/flowCore';
 import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, traitInvoqueSchema } from '../reference';
 import type { TraitPose } from '../reference';
-import { affinerAvecCatalogues, idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
+import { idDe, marquerOpAtteinte, ref, refOuSpec, refs } from '../ref';
+import { affinerAvecCatalogues, raffinementDeCatalogue } from '../raffinement';
 import {
   CHAMPS_D_ECHEANCE,
   ECHEANCE_UNIQUE,

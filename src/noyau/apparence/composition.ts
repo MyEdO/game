@@ -22,7 +22,8 @@ import {
 import { defDe, enfantsDe, ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
-import { declarationDeFeuilleDId, dansLaSousListe, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { declarationDeFeuilleDId, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import type { CouleurNommee } from '../../data/schemas/materials.types';
 import type { TrappingData } from '../../data/schemas/trappings.types';

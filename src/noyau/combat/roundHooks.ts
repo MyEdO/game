@@ -6,17 +6,11 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf } from '../../engine/relations';
-import {
-  dieStep,
-  idDansLaSequence,
-  jouerLaSequence,
-  monoStep,
-  choiceStep,
-  pousseSi,
-  surfaceDuJet,
-  surfaceDuChoix,
-  tableStep,
-} from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
+import { idDansLaSequence, jouerLaSequence, monoStep, choiceStep } from '../rollSeam';
+import { pousseSi } from '../bandes';
+import { surfaceDuJet, surfaceDuChoix } from '../surfaceDesJets';
+import { tableStep } from '../etapesATable';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
@@ -94,7 +88,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
-import { stepProlonger } from '../rollSeam';
+import { stepProlonger } from '../libellesDeJet';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { attirerLesSuspendus } from '../combatPlacement';
 import { type EntreeDuJournal } from '../../engine/journal';

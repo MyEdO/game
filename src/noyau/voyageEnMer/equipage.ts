@@ -15,7 +15,9 @@ import { drDuCritiqueAuTestDEquipage, navigationSousSesEtats } from '../../engin
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { Difficulty, LigneDeDR, ContexteDeTest } from '../../engine/types';
 import type { Get } from '../flowTypes';
-import { displayStep, bandStep, idDansLaSequence } from '../rollSeam';
+import { displayStep } from '../etapesSansTest';
+import { bandStep } from '../bandes';
+import { idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { equipageApte } from '../monde/combatants';

@@ -37,7 +37,7 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garderLaCoque } from './monde/coqueDeCampagne';
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Cloture } from './pendings/cloture';
-import { tableStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { TravelPlan } from './travelFlow';
 

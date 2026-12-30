@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { trappings, trappingsInstanciables, findTrappingById, MERCHANT_ARCHETYPES, findMerchantArchetypeById } from '../data';
-import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { schema as merchantsSchema } from '../data/schemas/defs/commerce/merchants';
 import type { Combatant } from '../engine/types';

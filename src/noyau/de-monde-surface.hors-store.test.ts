@@ -1,6 +1,9 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { surfaceDeLEtape, surfaceDesEtapes, buildBand, surfaceOf, monoStep, worldStep } from './rollSeam';
+import { surfaceDeLEtape, surfaceDesEtapes, surfaceOf } from './surfaceDesJets';
+import { buildBand } from './bandes';
+import { monoStep } from './rollSeam';
+import { worldStep } from './etapesSansTest';
 import { t } from '../i18n';
 import { actorIn } from './monde/combatants';
 import { runCascadeImmediate, lireDeEtape, tableStepDef, naturalRollForTableRow, rollTableStep } from './cascade';

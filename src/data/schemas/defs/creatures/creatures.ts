@@ -22,7 +22,8 @@ import {
   talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
-import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
+import { ref, refOuSpec, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';

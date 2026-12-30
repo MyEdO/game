@@ -15,7 +15,7 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';

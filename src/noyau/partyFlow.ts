@@ -240,14 +240,9 @@ import { finishPlayerAction } from './combat/finDeCombat';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
 import { purposeDeLaCascadeEnCours, pushStep, type TableStepDef } from './cascade';
-import {
-  choiceStep,
-  dieStep,
-  idDansLaSequence,
-  openSequence,
-  ouvrirLEtape,
-  tableStep,
-} from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape } from './rollSeam';
+import { dieStep } from './etapesSansTest';
+import { tableStep } from './etapesATable';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { totalDuDe, type DiceSpec, type FacesDeNaissance } from '../engine/dice';
 import { estDotationDArgent } from '../data/schemas/catalogue/objets';

@@ -36,7 +36,8 @@ import { touchActors } from './combatOrParty';
 import { depenserLaChance } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import { porteurParId } from './monde/combatants';
-import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import { deEnSilence, dieStep } from './etapesSansTest';
+import { idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Re-dérive de `c` ce qu'il tient de `it`, sa pièce servie comprise. */

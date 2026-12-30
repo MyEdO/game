@@ -45,19 +45,10 @@ import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
-import {
-  type BandeAnnulable,
-  buildBand,
-  choiceStep,
-  dieStep,
-  groupeDUnSeul,
-  idDansLaSequence,
-  monoStep,
-  openSequence,
-  participantsDuJet,
-  sourceDeLaGraine,
-  testeurPrevu,
-} from './rollSeam';
+import { type BandeAnnulable, buildBand } from './bandes';
+import { choiceStep, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
+import { dieStep } from './etapesSansTest';
+import { groupeDUnSeul, participantsDuJet, testeurPrevu } from './jetDeGroupe';
 import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque, fixerLesCritiquesDuNavire, setVesselHull } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';

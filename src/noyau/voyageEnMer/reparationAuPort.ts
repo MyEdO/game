@@ -14,7 +14,7 @@ import { refuserGeste } from '../refusVisible';
 import { refusDeGesteAQuai } from '../portFlow';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
-import { dieStep } from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
 import { garanti } from '../../lib/garanti';
 import { appliquerAuNavire } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';

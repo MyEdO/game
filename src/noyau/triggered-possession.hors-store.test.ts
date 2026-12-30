@@ -28,7 +28,7 @@ import { applyTriggeredEffects } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { hasCondition, isOutOfAction, COND, poserLEtat } from '../engine/conditions';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
 import { humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';

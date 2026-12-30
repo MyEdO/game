@@ -9,7 +9,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spyApplier } from './cascade.testkit';
-import { openRoll, type RollRequest } from './rollSeam';
+import { openRoll } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { humanControlled } from './netOwnership';
 import { jetSurfaced } from './sieges';
 import type { Combatant } from '../engine/types';

@@ -5,7 +5,10 @@ import { posix } from 'node:path'
 import { types } from 'node:util'
 import { estObjet } from '../../src/lib/objet.mjs'
 import * as tableCourante from './lib/couches.mjs'
-import { TRONC, contenuDuBlob, depotDe, estAncetre, estShaComplet, shaDe } from './lib/gitPorte.mjs'
+import { TRONC, estShaComplet } from './lib/git/reperes.mjs'
+import { contenuDuBlob } from './lib/git/images.mjs'
+import { depotDe } from './lib/gitPorte.mjs'
+import { estAncetre, shaDe } from './lib/git/histoire.mjs'
 import { DEPOT, appelGhRunner, cheminTicket } from './lib/ticketsGh.mjs'
 
 export const GARDE_OUVERTURES_DES_PROJETS = {

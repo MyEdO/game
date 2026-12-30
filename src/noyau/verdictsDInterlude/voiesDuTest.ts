@@ -16,7 +16,7 @@ import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { laBeteHorsRencontre } from '../monde/spawn';
 import { maxBy } from '../../engine/pick';
 import { voiesDeLActivite } from '../activityIssue';
-import { groupeDUnSeul, type GroupeDuTest, type LigneDuGroupe } from '../rollSeam';
+import { groupeDUnSeul, type GroupeDuTest, type LigneDuGroupe } from '../jetDeGroupe';
 import { buildWeapon } from '../../engine/items/arme';
 import { reparationParUnHeros } from '../../engine/repair';
 import { drDesMatieres } from '../../engine/qualities/craftEconomy';

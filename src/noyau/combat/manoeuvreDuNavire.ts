@@ -31,7 +31,9 @@ import { inBattleId } from '../monde/combatants';
 import { estAuMonde, type CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
-import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
+import { buildBand } from '../bandes';
+import { displayStep } from '../etapesSansTest';
+import { idDansLaSequence, monoStep, openSequence } from '../rollSeam';
 import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
 import {
   applyShipManeuver,

@@ -47,7 +47,7 @@ import { localisationAuPalierEnAttente } from './combat/resolution';
 import { manoeuvreOfferte, tourbillonOffert } from './combat/arme';
 import { offreDeLEffort } from './combat/effort';
 import { distanceAChoisir, manoeuvreCourante } from './combat/manoeuvreDuNavire';
-import { candidatsDeLEtape, plusieursParticipants, rangeesAVoies } from './rollSeam';
+import { candidatsDeLEtape, plusieursParticipants, rangeesAVoies } from './jetDeGroupe';
 import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';

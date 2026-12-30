@@ -27,7 +27,7 @@ import { echoppesDuLieu } from './lieuFlow';
 import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, sellRefusal, type MerchantState } from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
 import { effectifDeLaCompagnie } from './compagnies';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
 import { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';

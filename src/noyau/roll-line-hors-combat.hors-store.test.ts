@@ -2,7 +2,7 @@ import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';

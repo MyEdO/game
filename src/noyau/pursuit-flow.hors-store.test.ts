@@ -23,7 +23,8 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/pour
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
-import { displayStep, libelleDuTeste, monoStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { libelleDuTeste, monoStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { effectiveMovement } from '../engine/encumbrance';
 import { skillBaseValue, testValue } from '../engine/skills';

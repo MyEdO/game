@@ -30,7 +30,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
-import { surfaceDesEtapes } from './rollSeam';
+import { surfaceDesEtapes } from './surfaceDesJets';
 import { etapesDuJour } from './travelFlow';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';

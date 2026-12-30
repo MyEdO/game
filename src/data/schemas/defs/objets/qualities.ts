@@ -31,7 +31,8 @@ import {
 import type { OpPassive } from '../../grammaire/mecanique/typesDesOps';
 import { runeSchema } from '../../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../../grammaire/boisson';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { visiereSchema } from '../../grammaire/casque';
 import { salveSchema } from '../../grammaire/salve';
 import { entreeDe } from '../../catalogue/catalogue';

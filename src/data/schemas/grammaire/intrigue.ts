@@ -10,7 +10,8 @@ import { rangeeDeMethodeSchema, sujetDuJetSchema } from './mecanique/valeursDOp'
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { metaDesChamps, nommerChamps, nommerNoeud, type MetaChamp } from './meta';
 import { META_PROSE, proseAdressable } from './prose';
-import { raffinementDeCatalogue, ref, refs, type PorteeLocale } from './ref';
+import { type PorteeLocale, ref, refs } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { listeSansCle } from './liste-sans-cle';
 import { entreeDe } from '../catalogue/catalogue';
 import { diceSpecSchema } from './valeurs/des';

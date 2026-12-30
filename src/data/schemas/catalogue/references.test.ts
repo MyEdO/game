@@ -2,18 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { parserSousCatalogue, porteurDeLaManoeuvre } from './references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
-import {
-  idDe,
-  recordDIds,
-  ref,
-  refOuSpec,
-  refs,
-  refMorte,
-  refMorteLocale,
-  reperesDuParse,
-  sousLeCatalogue,
-  type PorteeLocale,
-} from '../grammaire/ref';
+import { idDe, type PorteeLocale, recordDIds, ref, refOuSpec, refs, reperesDuParse } from '../grammaire/ref';
+import { refMorte, refMorteLocale, sousLeCatalogue } from '../grammaire/lectures-d-ids';
 import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeLEntree, refusDeSpec } from './ids';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';

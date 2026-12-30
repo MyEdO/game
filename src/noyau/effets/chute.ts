@@ -11,7 +11,7 @@ import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { traumaAvecConvalescence, poserLesSequelles } from '../../engine/trauma';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { pushStep, ouvrirAuSlotLibre } from '../cascade';
-import { buildBand } from '../rollSeam';
+import { buildBand } from '../bandes';
 import { ecrireActeur, estDebout } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { flowStakeRef } from '../../data';

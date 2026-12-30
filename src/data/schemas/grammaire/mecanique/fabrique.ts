@@ -39,7 +39,8 @@ import {
 } from '../valeurs/formules';
 import { periodeDHorlogeSchema } from '../valeurs/durees';
 import { perSLSchema } from '../valeurs/plages';
-import { idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, relireChargeSansReperes } from '../ref';
+import { idDe, marquerOpAtteinte, ref, refs, relireChargeSansReperes } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';
 import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeSceneAuteur } from './typesDesOps';

@@ -44,7 +44,7 @@ import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { jouerPourLIA, passerDevant } from '../cascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
-import { surfaceDuJet } from '../rollSeam';
+import { surfaceDuJet } from '../surfaceDesJets';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';

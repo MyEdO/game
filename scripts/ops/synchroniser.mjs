@@ -28,12 +28,24 @@ import {
   writeSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { GitIndisponible, refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { INDEX, TRONC } from '../guards/lib/git/reperes.mjs'
+import { TIMEOUT_DU_DISTANT_MS, arbrePrincipal, brancheDe, cheminGit, depotDe, fusionnesEnCours, rebaseEntame } from '../guards/lib/gitPorte.mjs'
 import {
-  GitIndisponible, INDEX, TIMEOUT_DU_DISTANT_MS, TIMEOUT_DU_HOOK_MS, TIMEOUT_READ_TREE_MS, TRONC, ajoutDe, arbrePrincipal, attributsDe, avancerArbre, brancheDe, ceQuiChange, ceriseDe,
-  cheminGit, cheminsIgnores, combienDe, contenuDuBlob, depotDe, ecrireBlob, entreesDe, estAncetre, etatDeLArbre, fetchOrigin,
-  fusionDiff3, fusionnesEnCours, lancerHook, poserDansIndex, poserRef, rafraichirIndex, rebaseEntame, refusDeGit,
-  reussi, shaDe, shasDuTravail, transactionDeRefs,
-} from '../guards/lib/gitPorte.mjs'
+  TIMEOUT_DU_HOOK_MS,
+  TIMEOUT_READ_TREE_MS,
+  avancerArbre,
+  ecrireBlob,
+  fetchOrigin,
+  lancerHook,
+  poserDansIndex,
+  poserRef,
+  rafraichirIndex,
+  transactionDeRefs,
+} from '../guards/lib/git/ecriture.mjs'
+import { ajoutDe, attributsDe, cheminsIgnores, contenuDuBlob, entreesDe, etatDeLArbre, fusionDiff3, shasDuTravail } from '../guards/lib/git/images.mjs'
+import { ceQuiChange } from '../guards/lib/git/changements.mjs'
+import { ceriseDe, combienDe, estAncetre, shaDe } from '../guards/lib/git/histoire.mjs'
 import { segmentsDeFusion, tailleDeMarqueur } from '../guards/lib/blocsDeFusion.mjs'
 import { renommerResilient } from '../guards/lib/renommageResilient.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'

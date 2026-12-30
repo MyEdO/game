@@ -13,7 +13,9 @@
 // Aucune garde ne DEMANDE (`ask`) : `user-doctrine-gardes-jamais-de-ask`.
 import { dirname, relative, resolve, sep } from 'node:path'
 import { ancetreExistant, canoniser } from '../../docs/lib/chemin-mesure.mjs'
-import { arbrePrincipal, depotAuxPannes, depotDe, estIgnore, racineSurDisque } from './gitPorte.mjs'
+import { arbrePrincipal, depotAuxPannes, depotDe } from './gitPorte.mjs'
+import { estIgnore } from './git/images.mjs'
+import { racineSurDisque } from './git/reperes.mjs'
 import { versCheminNatif } from './cibleDeCommande.mjs'
 import { estObjet } from '../../../src/lib/objet.mjs'
 
@@ -334,7 +336,7 @@ export function cheminDEcriture(toolInput, { base, platform = process.platform }
 }
 
 /** `true` si git PROUVE que `reel` est ignoré dans l'arbre `racine`. Git indisponible, ou dépôt que
- *  git ne reconnaît pas : aucune preuve, `false` — le hook garde (`gitPorte.mjs`, `estIgnore`). */
+ *  git ne reconnaît pas : aucune preuve, `false` — le hook garde (`git/images.mjs`, `estIgnore`). */
 const ignoreParGit = (reel, racine) => estIgnore(depotAuxPannes(racine, []), reel)
 
 /** L'écriture vise-t-elle une cellule de carnet (`NotebookEdit`, `notebook_path`) ? */

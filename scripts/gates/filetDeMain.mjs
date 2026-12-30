@@ -5,7 +5,8 @@
 // rougit. Ce script écrit `filet=true|false` : `false` quand aucune entrée du push n'avait de zone ni d'essai écarté, la file ayant alors
 // joué toute la suite. FERMÉ PAR DÉFAUT : une histoire illisible ou une erreur écrivent `filet=true`.
 import { env, stderr, stdout } from 'node:process'
-import { depotDe, grapheDe } from '../guards/lib/gitPorte.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { grapheDe } from '../guards/lib/git/histoire.mjs'
 import { classerPush, shaNul, zoneDuPush } from './classerPush.mjs'
 import { ECRIT_LU } from './ecrit-lu.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'

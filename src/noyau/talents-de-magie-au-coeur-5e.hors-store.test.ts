@@ -29,7 +29,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { buildAdvancementView } from './monde/advancement';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
-import { DEUX_JETS } from './rollSeam';
+import { DEUX_JETS } from './etapesATable';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';

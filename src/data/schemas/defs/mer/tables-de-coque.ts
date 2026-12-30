@@ -7,7 +7,8 @@ import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { refuserLesDes } from '../../grammaire/mecanique/valeursDOp';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../../grammaire/localisation';
 

@@ -7,7 +7,7 @@ import {
 import { combatConditionCtx } from './flowEval';
 import { inexplique } from '../cascade.testkit';
 import { EMPTY_FLOW } from '../../engine/flowCore';
-import { rollStep } from '../rollSeam';
+import { rollStep } from '../jetMonte';
 import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { clampTarget, evaluateTest, rollTest, cibleDuTest, DIFFICULTY_LADDER, poserLaLectureDuPorteur } from '../../engine/tests';

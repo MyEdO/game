@@ -7,7 +7,7 @@ import type { DiceSpec } from '../../engine/dice';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { applyMiscast } from './contrecoupDuSort';
 import { optionsDuContrecoup } from './imparfaite';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { PERTE_DE_FOCALISATION_KIND } from './focalisation';
 import { t as tr } from '../../i18n';
 import { enfilerAuJournal, revealPurpose } from '../effets/journal';

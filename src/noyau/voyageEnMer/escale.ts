@@ -12,7 +12,7 @@ import { runFlow } from '../effets/effets';
 import { cloturer } from '../effets/suites';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Get, Set } from '../flowTypes';
-import { tableStep } from '../rollSeam';
+import { tableStep } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';

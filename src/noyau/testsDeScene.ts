@@ -14,19 +14,9 @@ import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
-import {
-  bandeDuTestEtendu,
-  buildBand,
-  idDansLaSequence,
-  openSequence,
-  participantsDuJet,
-  rangeeDuRoundSuivant,
-  rangeeSurLaVoie,
-  rangeesAVoies,
-  libelleDuTeste,
-  rangeesDuTestEtendu,
-  type BandRowsSpec,
-} from './rollSeam';
+import { bandeDuTestEtendu, participantsDuJet, rangeeDuRoundSuivant, rangeesAVoies, rangeesDuTestEtendu } from './jetDeGroupe';
+import { buildBand, rangeeSurLaVoie, type BandRowsSpec } from './bandes';
+import { idDansLaSequence, openSequence, libelleDuTeste } from './rollSeam';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';

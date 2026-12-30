@@ -34,7 +34,7 @@ import { laBeteHorsRencontre } from './monde/spawn';
 import { mountOf } from './mount';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
-import { rangeeDuPorteur } from './rollSeam';
+import { rangeeDuPorteur } from './bandes';
 import type { SequenceDef } from './sequenceContract';
 import { jetSurfaced } from './sieges';
 

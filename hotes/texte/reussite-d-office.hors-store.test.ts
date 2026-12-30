@@ -20,7 +20,7 @@ import type { Jeu } from '../../src/noyau/etat';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from '../../src/noyau/ouvertureDuTour.testkit';
 import type { BatchParticipant, CascadeStep } from '../../src/noyau/pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from '../../src/noyau/persistance/save.testkit';
-import { entreeDOppositionFigee } from '../../src/noyau/rollSeam';
+import { entreeDOppositionFigee } from '../../src/noyau/libellesDeJet';
 import { tablesDuJeu } from '../../src/noyau/tablesDuJeu';
 import { fermeturesDuFlux } from '../../src/noyau/verbesOuverts';
 import { testScene } from '../../src/scenes/test-fixture';

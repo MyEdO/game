@@ -130,7 +130,7 @@ import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '.
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
-import type { BandPorteur } from './rollSeam';
+import type { BandPorteur } from './bandes';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   entreeDeFait,

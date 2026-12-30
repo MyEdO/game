@@ -50,7 +50,7 @@ import * as problemesDeVehicule from '../../../data/schemas/defs/voyage/probleme
 import { file as fichierEvenementsMaritimes } from '../../../data/schemas/defs/mer/sea-events';
 import { progressionModeSchema } from '../../../data/schemas/defs/mer/naval-progression';
 import { file as fichierNavigationMaritime } from '../../../data/schemas/defs/mer/sea-navigation';
-import { composeRollLabel } from '../../rollSeam';
+import { composeRollLabel } from '../../libellesDeJet';
 import { file as fichierPerilsMaritimes } from '../../../data/schemas/defs/mer/sea-perils';
 import { file as fichierMeteoMaritime } from '../../../data/schemas/defs/mer/sea-weather';
 import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';

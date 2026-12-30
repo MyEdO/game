@@ -18,7 +18,8 @@ import {
 import { derivationBornee, TAS_DERIVATION_MO } from './perimetre.mjs'
 import { BACKOFFS_MS, attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { encoderLecture, evaluerLotDuDepot } from '../guards/lib/racinesBalayees.mjs'
+import { encoderLecture } from '../guards/lib/racines/encodage.mjs'
+import { evaluerLotDuDepot } from '../guards/lib/racines/lot.mjs'
 import { analyserCorpus } from '../guards/lib/dialecte.mjs'
 import { LOT_D_ANALYSE, analyserEnLots } from '../guards/lib/importGraph.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
@@ -204,7 +205,7 @@ test('manifestes npm du shell : chaque portée suit ses candidats sans rattacher
     import { sousRacineNpm } from './guards/lib/racineNpm.mjs'
   `
   const textes = new Map([
-    ...['commandeShell.mjs', 'racineNpm.mjs', 'natureDuChemin.mjs', 'appelsRunners.mjs', 'invocation.mjs']
+    ...['commandeShell.mjs', 'jetonsDeCommande.mjs', 'enrobeursDeCommande.mjs', 'fonctionsPowerShell.mjs', 'invocation.mjs', 'racineNpm.mjs']
       .map((f) => [`scripts/guards/lib/${f}`, readFileSync(new URL(`../guards/lib/${f}`, import.meta.url), 'utf8')]),
     ['vitest.config.ts', "export default { test: { setupFiles: ['src/setup.ts'] } }"],
     ['src/setup.ts', `

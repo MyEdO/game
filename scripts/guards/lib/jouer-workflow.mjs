@@ -18,7 +18,9 @@
 import { readFileSync } from 'node:fs'
 import { basename, join, relative, resolve, sep } from 'node:path'
 import { estSuiteVitest } from './fichierVitest.mjs'
-import { TRAVAIL, depotDe, listerImage } from './gitPorte.mjs'
+import { TRAVAIL } from './git/reperes.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { listerImage } from './git/images.mjs'
 import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { defautsDeRacine, estDialecteDeWorkflow, lireWorkflow, PREFILTRE_DE_WORKFLOW } from './formeDeWorkflow.mjs'
 

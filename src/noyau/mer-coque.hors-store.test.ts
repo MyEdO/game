@@ -17,7 +17,7 @@ import { garanti } from '../lib/garanti';
 import { jetDeLaRangee } from './cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { displayStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import type { EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { entreeSansObjet } from '../engine/ops/sansObjet';

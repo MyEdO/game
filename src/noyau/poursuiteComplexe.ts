@@ -60,7 +60,12 @@ import {
   vehiculeAuPas,
   vehiculeHorsDUsage,
 } from './problemeDeVehicule';
-import { bandStep, choiceStep, dieStep, displayStep, groupeDUnSeul, idDansLaSequence, monoStep, sourceSansDe, stepPrecision, tableStep } from './rollSeam';
+import { bandStep } from './bandes';
+import { choiceStep, idDansLaSequence, monoStep, sourceSansDe } from './rollSeam';
+import { dieStep, displayStep } from './etapesSansTest';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { stepPrecision } from './libellesDeJet';
+import { tableStep } from './etapesATable';
 import {
   SEQUENCE_HARD_MAX_ROUNDS,
   type MancheClose,

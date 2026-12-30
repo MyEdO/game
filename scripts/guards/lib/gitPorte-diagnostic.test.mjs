@@ -8,36 +8,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { STATUS_DLL_INIT_FAILED } from './spawnResilient.mjs'
-import {
-  BorneAbsente,
-  ENV_GIT_FEINT,
-  GitIndisponible,
-  INDEX,
-  MARQUE_FEINTE,
-  OPTIONS_DE_L_HOTE,
-  ceQueFaitLaFusionEnCours,
-  ceQueFontLesCommits,
-  ceQuiChange,
-  cheminGit,
-  classer,
-  commitsNommes,
-  appliquerCorrectif,
-  depotDe,
-  estAncetre,
-  rangDuTronc,
-  fusionnesEnCours,
-  histoireDeHead,
-  journalDe,
-  lireEnLot,
-  origineDe,
-  racineDe,
-  raisonCourte,
-  reussi,
-  refusDeGit,
-  shaDe,
-  shaPrecedentDeHead,
-  tenter,
-} from './gitPorte.mjs'
+import { BorneAbsente, GitIndisponible, classer, raisonCourte, reussi, refusDeGit, tenter } from './git/verdict.mjs'
+import { ENV_GIT_FEINT, INDEX, MARQUE_FEINTE, OPTIONS_DE_L_HOTE } from './git/reperes.mjs'
+import { ceQueFaitLaFusionEnCours, ceQueFontLesCommits, ceQuiChange } from './git/changements.mjs'
+import { cheminGit, depotDe, fusionnesEnCours, origineDe, racineDe } from './gitPorte.mjs'
+import { commitsNommes, estAncetre, rangDuTronc, histoireDeHead, journalDe, shaDe, shaPrecedentDeHead } from './git/histoire.mjs'
+import { appliquerCorrectif } from './git/ecriture.mjs'
+import { lireEnLot } from './git/images.mjs'
 import { natureDuChemin } from './natureDuChemin.mjs'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
 import { gitDe, lancerGit } from '../../test/gitDeBanc.mjs'

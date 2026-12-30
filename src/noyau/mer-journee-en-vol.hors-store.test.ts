@@ -27,7 +27,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { runCascadeImmediate, startCascade } from './cascade';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes, type PoseDe, type ChoisitCle, jouerLInitiative } from './cascade.testkit';
-import { buildBand } from './rollSeam';
+import { buildBand } from './bandes';
 import { entreeDeJalon } from '../engine/journal';
 import { t } from '../i18n';
 import { checkBattleOver } from './combat/finDeCombat';

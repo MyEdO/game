@@ -28,7 +28,7 @@ import { enseigneDeLaGarde, factionDuTenant, gardeDuLieu, hommesEnNombre, postes
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { prendreAuLieu } from './prisonniers';
 import { PARTS_DU_MENSONGE, gardesSues, observatrice, seRenseigne } from './renseignement';
-import { effectiveTarget } from './rollSeam';
+import { effectiveTarget } from './libellesDeJet';
 import { avecLaRumeur } from './rumeurs';
 import { deSansFenetre, lEmporteEnSecret, tirerLeCombineEnSecret, type TestSecret } from './testSansFenetre';
 import { designeLeLieu, placeById } from './worldMap';

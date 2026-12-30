@@ -20,7 +20,7 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { messageDApparenceDObjet } from '../../data/schemas/catalogue/apparences';
 import type { EntityAppearance } from '../authoringAppearance';
 import { LOCALISATIONS_DE_COUP } from '../localisations';
-import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
 import { attackModesFor } from '../combatFeatures/dispatch';

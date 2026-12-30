@@ -20,7 +20,8 @@ import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { effectiveTarget, monoStep, openSequence } from './rollSeam';
+import { effectiveTarget } from './libellesDeJet';
+import { monoStep, openSequence } from './rollSeam';
 import { jetEnSecret, opposerEnSecret } from './testSansFenetre';
 import { montreSesMembres, regardDe } from './vueDesBandes';
 

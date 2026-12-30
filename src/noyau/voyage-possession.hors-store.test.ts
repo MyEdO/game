@@ -35,7 +35,7 @@ import { createHero, skillCharacteristicById } from '../engine/character';
 import { modalOwnerOf } from './modalArbiter';
 import { humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { buildScene } from './mapSpec';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { setCadence, resetCadence, cadenceAuto } from '../engine/cadence';

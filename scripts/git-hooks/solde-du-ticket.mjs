@@ -1,7 +1,8 @@
 /** Le solde d'un ticket : ses sections, ses restes, ses captures, sa nature. */
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { depotAuxPannes, cheminsIgnores } from '../guards/lib/gitPorte.mjs'
+import { depotAuxPannes } from '../guards/lib/gitPorte.mjs'
+import { cheminsIgnores } from '../guards/lib/git/images.mjs'
 import { sectionDe, sectionDeLivraison } from '../guards/lib/livraison.mjs'
 import { TITRE_DECISION, natureDuSolde, refusDeDecision } from '../guards/lib/nature.mjs'
 

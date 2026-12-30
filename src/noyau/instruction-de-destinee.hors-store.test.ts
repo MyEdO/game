@@ -20,7 +20,7 @@ import { etatInitialDuJeu, type BattleState, type EtatDeJeu, type Jeu } from './
 import { amorcerLaBataille } from './massBattleFlow';
 import { creerPartie } from './partie';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { displayStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import { fixtureText } from '../i18n/fixtureText';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';

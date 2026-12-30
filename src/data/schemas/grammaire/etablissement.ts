@@ -19,7 +19,8 @@ import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { refuserSansProvenance } from './document';
 import { chanceSurCentSchema } from './valeurs/plages';
-import { affinerAvecCatalogues, ref, refs, refTypee } from './ref';
+import { ref, refs, refTypee } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { graviteSchema } from './justice';
 

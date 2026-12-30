@@ -6,14 +6,8 @@ import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { coutEnReserveSchema, encParRoundSchema, lotDeCargaisonSchema, objetEnNombreSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import {
-  raffinementDeCatalogue,
-  recordDIds,
-  ref,
-  refOuSpec,
-  type PorteeLocale,
-  idDe,
-} from './ref';
+import { idDe, type PorteeLocale, recordDIds, ref, refOuSpec } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { consequenceDeManiementSchema } from './reference';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';

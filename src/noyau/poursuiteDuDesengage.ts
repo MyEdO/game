@@ -30,7 +30,8 @@ import { moveReachFor, porteeFiltree, tileFromKey, type Pt } from './monde/path'
 import { positionPosee } from './monde/spawn';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
-import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceDuChoix } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence } from './rollSeam';
+import { surfaceDuChoix } from './surfaceDesJets';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

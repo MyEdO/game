@@ -137,8 +137,10 @@ import { laisserTomberLesEtapes, pushStep, etapesDeLaFenetre, ouvrirAuSlotLibre 
 import { stepInteraction } from '../interactionDEtape';
 import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import { confierAuCoup, memeCoup, retenirLesEffets } from './effetsDuCoup';
-import { pushTable, pushChoice, pushMono, gardeDeDeuxJets, plusBas, choiceStep, tableStep, stepPrecision } from '../rollSeam';
-import type { TableSpec } from '../rollSeam';
+import { pushTable, pushChoice, pushMono, choiceStep } from '../rollSeam';
+import { gardeDeDeuxJets, plusBas, tableStep } from '../etapesATable';
+import { stepPrecision } from '../libellesDeJet';
+import type { TableSpec } from '../etapesATable';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { ouvrirLeCritique, cloreLeCritique } from '../../engine/suiviDesCritiques';
 import type { BuiltCascadeStep } from '../stepBrand';

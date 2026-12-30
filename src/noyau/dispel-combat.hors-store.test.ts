@@ -8,7 +8,7 @@ import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, soutienDe, retenirLesParticipants } from './cascade.testkit';
-import { participantsDuJet } from './rollSeam';
+import { participantsDuJet } from './jetDeGroupe';
 import { ACTION_CANDIDATES } from './actionRegistry';
 import type { DispellableSpell } from '../engine/dispel';
 import { garanti } from '../lib/garanti';

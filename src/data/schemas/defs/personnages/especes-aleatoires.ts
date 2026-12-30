@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, plageSchema } from '../../grammaire/valeurs/plages';
 import type { DiceSpec } from '../../../../engine/dice';
-import { raffinementDeCatalogue, ref, refMorte } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import type { DatasetDe } from '../../datasets';
 import { valeurConforme, type FormeDeControle } from '../../grammaire/formeDeControle';
 

@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
-import { affinerAvecCatalogues } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { rangeeDeSiteSchema } from '../../grammaire/sites';
 import { estLivreExtrait } from '../../source/livre-extrait';
 import { entreeDe } from '../../catalogue/catalogue';

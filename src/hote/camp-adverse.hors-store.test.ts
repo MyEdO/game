@@ -8,7 +8,7 @@
  */
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { refusDeLancerLeCombat } from '../noyau/effets/refus';
-import { stepPrecision } from '../noyau/rollSeam';
+import { stepPrecision } from '../noyau/libellesDeJet';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { describe, it, expect } from 'vitest';
 import { compagnieParId } from '../noyau/compagnies';

@@ -18,7 +18,7 @@ import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { cleDeFixture } from './noyau.testkit';
 import type { BatchParticipant, CascadeRoll, CascadeStep } from './pendings/cascade';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 
 const enCours = (kind: string) => ({ pendingCascade: p }: Pick<Jeu, 'pendingCascade'>): CascadeStep | undefined => {
   const etape = p?.participants[p.cursor];

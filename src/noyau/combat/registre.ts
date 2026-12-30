@@ -93,7 +93,11 @@ import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, ciblesGagnees, resolveDist
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep, denouerLaRangee, oppositionDeLEtape, accueilDuMonde } from '../cascade';
 import type { TableStepDef, CascadeApplier } from '../cascade';
-import { idDansLaSequence, plusBas, choiceStep, pushDie, tableStep, stepDetail, participantsDuJet } from '../rollSeam';
+import { idDansLaSequence, choiceStep } from '../rollSeam';
+import { plusBas, tableStep } from '../etapesATable';
+import { pushDie } from '../etapesSansTest';
+import { stepDetail } from '../libellesDeJet';
+import { participantsDuJet } from '../jetDeGroupe';
 import { avecLesDus } from '../maladiesALaPorte';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';

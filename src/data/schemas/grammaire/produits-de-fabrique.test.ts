@@ -13,7 +13,8 @@ import { readCorpus, type CorpusFile } from '../../../../scripts/guards/lib/sour
 import { z } from 'zod';
 import { empreinte } from './interne/produits';
 import { classeDeProduit } from './produits';
-import { ref, refOuSpec, refTypee, pick } from './ref';
+import { ref, refOuSpec, refTypee } from './ref';
+import { pick } from './formes';
 import { descRefSchemaDe } from './valeurs/prose';
 import { idDIconeSchema } from './valeurs/enums';
 import { parSaison } from './valeurs/meteo';

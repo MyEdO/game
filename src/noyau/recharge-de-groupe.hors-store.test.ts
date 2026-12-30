@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
-import { participantsDuJet } from './rollSeam';
+import { participantsDuJet } from './jetDeGroupe';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';

@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { rollStep, testeurPrevu } from './rollSeam';
+import { rollStep } from './jetMonte';
+import { testeurPrevu } from './jetDeGroupe';
 import { rollLine, withDifficulty, type RollLineSpec } from './ligneDeJet';
 import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';

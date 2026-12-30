@@ -11,7 +11,11 @@
 //                                    toutes les nouvelles lignes sont appariées) ;
 //   { ambigue: true, candidates }    tout autre cas — la décision revient au consommateur.
 import { readFileSync } from 'node:fs'
-import { SUIVI, ceQuiChange, depotDe, imageDeHead, lireEnLot } from '../../guards/lib/gitPorte.mjs'
+import { SUIVI } from '../../guards/lib/git/reperes.mjs'
+import { ceQuiChange } from '../../guards/lib/git/changements.mjs'
+import { depotDe } from '../../guards/lib/gitPorte.mjs'
+import { imageDeHead } from '../../guards/lib/git/histoire.mjs'
+import { lireEnLot } from '../../guards/lib/git/images.mjs'
 import { hunksDe } from '../../guards/lib/hunks.mjs'
 import { normalize } from '../_lib.mjs'
 import { cellulesDe, estSeparateur } from '../../../src/data/schemas/source/decoupe/table.ts'

@@ -31,7 +31,9 @@ import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpp
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { groupeDUnSeul, surfaceDuJet, monoStep, idDansLaSequence } from '../rollSeam';
+import { groupeDUnSeul } from '../jetDeGroupe';
+import { surfaceDuJet } from '../surfaceDesJets';
+import { monoStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';

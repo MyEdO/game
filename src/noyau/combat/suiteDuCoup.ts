@@ -5,7 +5,7 @@ import type { ChaineDeBalayage, EnchainementDuCoup, SuiteDeCoup, TirsDeBordee, T
 import { cleaveTargets, depenserLeTirDeBordee, drainerLesGratuites, maybeHeroCleave, ouvrirLeBalayageDuTour, placerSurLaCaseLiberee } from './attaque';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import { changerDePiece } from './pieces';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { DE_CENT } from '../../engine/dice';

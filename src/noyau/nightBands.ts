@@ -27,18 +27,11 @@ import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
 import { attendSonDestin } from './combat/hitModifiers';
 import { touchActors } from './combatOrParty';
-import {
-  bandStep,
-  bandRowOfStep,
-  bandCommonMeta,
-  makeBandFactory,
-  monoStep,
-  refusePorte,
-  stepPrecision,
-  surfaceOf,
-  surfaceRow,
-  type BandSpec,
-} from './rollSeam';
+import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, type BandSpec } from './bandes';
+import { monoStep } from './rollSeam';
+import { refusePorte } from './jetMonte';
+import { stepPrecision } from './libellesDeJet';
+import { surfaceOf, surfaceRow } from './surfaceDesJets';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } from '../engine/exposure';

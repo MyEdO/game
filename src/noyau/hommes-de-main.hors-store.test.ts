@@ -46,7 +46,7 @@ import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude/tirag
 import { COND, retirerLEtat } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
 import type { Combatant } from '../engine/types';
-import { participantsDuJet } from './rollSeam';
+import { participantsDuJet } from './jetDeGroupe';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 

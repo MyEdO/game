@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { inexplique } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';

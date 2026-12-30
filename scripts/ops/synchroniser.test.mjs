@@ -7,19 +7,10 @@ import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { describe, test } from 'node:test'
-import {
-  ajouterWorktree,
-  avancerArbre,
-  fetchOrigin,
-  brancheDe,
-  lancerHook,
-  poserRef,
-  rafraichirIndex,
-  refusDeGit,
-  reglerDepot,
-  reussi,
-  shaDe,
-} from '../guards/lib/gitPorte.mjs'
+import { ajouterWorktree, avancerArbre, fetchOrigin, lancerHook, poserRef, rafraichirIndex, reglerDepot } from '../guards/lib/git/ecriture.mjs'
+import { brancheDe } from '../guards/lib/gitPorte.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { consommerLaPlage, ligneDeLEtat, mesurerPrincipal, resoudreBaseVide, synchroniserPrincipal, texteDeSession } from './synchroniser.mjs'

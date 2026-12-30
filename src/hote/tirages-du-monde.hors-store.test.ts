@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { offresDuLot } from '../noyau/etalLotFlow';
 import { startCascade } from '../noyau/cascade';
-import { tableStep } from '../noyau/rollSeam';
+import { tableStep } from '../noyau/etapesATable';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildScene } from '../noyau/mapSpec';
 import { t } from '../i18n';

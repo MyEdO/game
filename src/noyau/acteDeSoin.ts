@@ -20,7 +20,7 @@ import { maxBy } from '../engine/pick';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
   acteDuBandage,

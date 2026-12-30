@@ -21,7 +21,8 @@ import { maisonSchema } from '../valeurs/source';
 import { moneySchema } from '../valeurs/monnaie';
 import { statutSchema } from '../valeurs/recolte';
 import { refuserLaFourchette, traitInstanceSchema } from '../reference';
-import { affinerAvecCatalogues, idDe, ref, refs, refOuSpec, specFermeeDe } from '../ref';
+import { idDe, ref, refOuSpec, refs, specFermeeDe } from '../ref';
+import { affinerAvecCatalogues } from '../raffinement';
 import { CHAMPS_D_ECHEANCE, META_D_ECHEANCE } from '../modsDuPorteur';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
 import {

@@ -15,11 +15,8 @@ import {
   modificateurDEtapesSchema,
   tableDuJourSchema,
 } from '../../grammaire/profilDeVoyage';
-import {
-  raffinementDeCatalogue,
-  refs,
-  ref,
-} from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { formuleSansActeurSchema } from '../../grammaire/valeurs/formules';
 import { idDeCoucheSchema } from '../../grammaire/valeurs/motifs';

@@ -116,7 +116,8 @@ import {
 import { actesDeFoiDe, aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
-import { pushDie, surfaceDuChoix, surfaceDuJet } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { surfaceDuChoix, surfaceDuJet } from './surfaceDesJets';
 import { ouiOuNon } from './noeudDeChoix';
 import { resolveInlineFlowTest } from './testSansFenetre';
 import { getTestPolicy } from '../engine/testPolicy';

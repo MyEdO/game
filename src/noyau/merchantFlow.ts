@@ -118,19 +118,10 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import { oppositionDeLEtape, startCascade } from './cascade';
-import {
-  choiceStep,
-  composeRollLabel,
-  dieStep,
-  idDansLaSequence,
-  monoStep,
-  openPartyTest,
-  ouvrirLEtape,
-  participantsDuJet,
-  stepDetail,
-  testeurPrevu,
-  worldStep,
-} from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openPartyTest, ouvrirLEtape } from './rollSeam';
+import { composeRollLabel, stepDetail } from './libellesDeJet';
+import { dieStep, worldStep } from './etapesSansTest';
+import { participantsDuJet, testeurPrevu } from './jetDeGroupe';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { designeGaranti } from './ligneDeJet';

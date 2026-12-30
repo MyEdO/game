@@ -14,17 +14,10 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { battleRng } from './battleRng';
 import type { Jeu } from './etat';
-import {
-  monoStep,
-  tableStep,
-  openSequence,
-  rollStep,
-  pushMono,
-  pushChoice,
-  pushBand,
-  type TableSpec,
-  incantationStep,
-} from './rollSeam';
+import { monoStep, openSequence, pushMono, pushChoice, pushBand } from './rollSeam';
+import { tableStep, type TableSpec } from './etapesATable';
+import { rollStep } from './jetMonte';
+import { incantationStep } from './etapesSansTest';
 import { type BuiltCascadeStep } from './stepBrand';
 import { pushStep } from './cascade';
 import { stepInteraction } from './interactionDEtape';

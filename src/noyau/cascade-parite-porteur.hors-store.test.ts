@@ -20,7 +20,10 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { monoStep, worldStep, surfaceDeLEtape, surfaceOf, tableStep, displayStep } from './rollSeam';
+import { monoStep } from './rollSeam';
+import { worldStep, displayStep } from './etapesSansTest';
+import { surfaceDeLEtape, surfaceOf } from './surfaceDesJets';
+import { tableStep } from './etapesATable';
 import { actorIn } from './monde/combatants';
 import { canFixDie, seatInfluences } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings/cascade';

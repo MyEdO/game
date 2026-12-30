@@ -10,8 +10,8 @@ import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/gramma
 import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
 import { collectionDe } from '../../data/schemas/grammaire/collection-cle';
+import { aLaFormeDe } from '../../data/schemas/grammaire/formes';
 import {
-  aLaFormeDe,
   declarationDeFeuilleDeSpec,
   declarationDeFeuilleDId,
   declarationDeRefASpecialisation,

@@ -15,7 +15,7 @@ import { avecLaPosition } from './compagnies';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emptyScene, type Scene } from './monde/scene';
 import { TABLES } from './rencontresDeVoyage';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { finishRecap } from './travelFlow';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';

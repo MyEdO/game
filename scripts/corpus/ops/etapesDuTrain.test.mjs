@@ -26,14 +26,16 @@ test('le module des ÉTAPES ne mentionne aucun accès qui ouvre un module intég
   assert.deepEqual({ mentions, ambiants }, { mentions: [], ambiants: [] })
 })
 
-const HOTE = fileURLToPath(new URL('../../guards/lib/gitPorte.mjs', import.meta.url))
-test('le point fixe voit les lanceurs de la clôture : questions et écrivains de l’hôte, `coursesCi`, `execFileResilient`, `appelGhRunner`', () => {
+const moduleGit = (rel) => posix(fileURLToPath(new URL(`../../guards/lib/${rel}`, import.meta.url)))
+test('le point fixe voit les lanceurs de la clôture : questions de l’hôte, `coursesCi`, `execFileResilient`, `appelGhRunner`', () => {
   const { exportsLanceurs, locaux } = LANCEURS
-  const hote = exportsLanceurs.get(posix(HOTE))
-  assert.ok(hote, 'la clôture lit bien l’hôte git : sinon ce test ne mesure rien')
-  for (const nom of ['lancer', 'interroger', 'lire', 'ecrire']) assert.ok(locaux.get(posix(HOTE)).has(nom), `${nom} atteint un lancement`)
-  for (const nom of ['commitDe', 'pousser', 'fusionner', 'shaDe', 'ceQuiChange', 'listerImage', 'journalDe'])
+  const hote = new Set(['gitPorte.mjs', ...['commande', 'histoire', 'images', 'reperes', 'verdict'].map((m) => `git/${m}.mjs`)]
+    .flatMap((rel) => [...exportsLanceurs.get(moduleGit(rel)) ?? []]))
+  assert.ok(hote.size, 'la clôture lit bien l’hôte git : sinon ce test ne mesure rien')
+  for (const nom of ['lancer', 'interroger', 'lire', 'ecrire']) assert.ok(locaux.get(moduleGit('git/commande.mjs')).has(nom), `${nom} atteint un lancement`)
+  for (const nom of ['shaDe', 'listerImage', 'journalDe'])
     assert.ok(hote.has(nom), `${nom} manque aux lanceurs de l’hôte : ${[...hote].join(', ')}`)
+  assert.equal(exportsLanceurs.has(moduleGit('git/ecriture.mjs')), false, 'aucun écrivain de l’hôte n’est dans la clôture des étapes')
   for (const nom of ['TRONC', 'reussi', 'raisonCourte', 'urlOrigineAcceptee']) assert.ok(!hote.has(nom), `${nom} est un pur`)
   const de = (rel) => exportsLanceurs.get(posix(resolve(rel))) ?? new Set()
   assert.ok(de('scripts/guards/lib/coursesCi.mjs').has('coursesCi'))

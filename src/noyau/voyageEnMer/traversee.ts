@@ -17,7 +17,7 @@ import { runFlow } from '../effets/effets';
 import { cloturer } from '../effets/suites';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { tableStep } from '../rollSeam';
+import { tableStep } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';

@@ -5,7 +5,8 @@
 // l'arbre révèle (`inventaireDeDette.mts`) et l'ajoute au résumé du job (`GITHUB_STEP_SUMMARY`) quand il est posé. Son
 // CONTENU ne change pas le code de sortie ; une mesure de l'inventaire qui lève fait échouer le job.
 import { appendFileSync, readFileSync } from 'node:fs';
-import { INDEX, TRONC, depotDe } from './lib/gitPorte.mjs';
+import { INDEX, TRONC } from './lib/git/reperes.mjs';
+import { depotDe } from './lib/gitPorte.mjs';
 import { porteDeTousLesProjets } from './lib/porteDesProjets.mjs';
 import { jugerLesComptes } from './lib/corpusDesComptes.mts';
 import { inventaireDeLaRacine, rendreInventaire } from './lib/inventaireDeDette.mts';

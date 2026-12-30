@@ -21,7 +21,8 @@ import type { CascadeStep } from './pendings/cascade';
 import type { SoinPret } from './pendings/soin';
 import { tenuParUnHumain } from './sieges';
 import { porteurDuJet } from './soldeDuJet';
-import { displayStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 
 export const SOIN_KIND = 'soin' as const;

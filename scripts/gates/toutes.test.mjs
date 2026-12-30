@@ -13,7 +13,8 @@ import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, statSync, writ
 import { tmpdir } from 'node:os'
 import { join, matchesGlob } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cheminsIgnores, depotDe } from '../guards/lib/gitPorte.mjs'
+import { cheminsIgnores } from '../guards/lib/git/images.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
 import { violationsDesDossiers } from '../source/porteDuSource.mjs'
 import {
   COEURS_SUITE_EN_LANES,

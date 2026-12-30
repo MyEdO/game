@@ -51,23 +51,12 @@
 // La lib CALCULE ; le VERDICT appartient à l'appelant (le pre-push refuse, la mesure a posteriori
 // échoue). Elle reste PURE dans son cœur (`refusDeLaPlage`, `reclassementsDeLaPlage`) : les lectures
 // git passent par les questions du dépôt de `cwd` (`depotDe`, `gitPorte.mjs`).
-import {
-  GitIndisponible,
-  TRONC,
-  arbreVide,
-  baseCommune,
-  basesCommunes,
-  ceQueFaitLeCommit,
-  ceQueFontLesCommits,
-  communeDesParents,
-  ceQuiChange,
-  depotDe,
-  grapheDe,
-  journalDe,
-  lireEnLot,
-  rangDuTronc,
-  refusDeGit,
-} from './gitPorte.mjs'
+import { GitIndisponible, refusDeGit } from './git/verdict.mjs'
+import { TRONC } from './git/reperes.mjs'
+import { arbreVide, baseCommune, basesCommunes, communeDesParents, grapheDe, journalDe, rangDuTronc } from './git/histoire.mjs'
+import { ceQueFaitLeCommit, ceQueFontLesCommits, ceQuiChange } from './git/changements.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { lireEnLot } from './git/images.mjs'
 import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { bilanDeFusion, bilanDesClesReelles, bilanDesStocks, croissanceDesCles } from './stocksNominatifs.mjs'
 import { estPorteurDeStock } from './sitesNominatifs.mjs'
@@ -241,7 +230,7 @@ const inverserLesRenommages = (renommages) => new Map([...renommages].map(([orig
  * modify/delete garde le côté modifié, et la résolution qui le reprend ne s'en écarte pas. `fusion.tronc` = le rang
  * du parent qui est `mesure` ou l'un de ses ancêtres (`rangDuTronc`) ; `fusion.renommages()` = les fichiers que ses parents
  * renomment depuis la base commune.
- * @param {import('./gitPorte.mjs').Depot} depot @param {import('./gitPorte.mjs').CommitDuGraphe} commit @param {string} mesure
+ * @param {import('./gitPorte.mjs').Depot} depot @param {import('./git/histoire.mjs').CommitDuGraphe} commit @param {string} mesure
  * @returns {{ fait: ReturnType<typeof ceQuiChange>, fusion: FusionLue | null }}
  * @throws {GitIndisponible} propagée de `ceQueFaitLeCommit` (fusion à plus de deux parents, git
  *   sans `merge-tree --write-tree --stdin`).

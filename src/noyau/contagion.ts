@@ -7,7 +7,10 @@ import { garanti } from '../lib/garanti';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
 import type { Get, Set } from './flowTypes';
 import { estMembreHorsGroupe } from './monde/combatants';
-import { buildBand, openSequence, stepPrecision, worldStep } from './rollSeam';
+import { buildBand } from './bandes';
+import { openSequence } from './rollSeam';
+import { stepPrecision } from './libellesDeJet';
+import { worldStep } from './etapesSansTest';
 import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 

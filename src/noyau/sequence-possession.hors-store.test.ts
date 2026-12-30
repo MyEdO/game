@@ -30,7 +30,7 @@ import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRoundStartPsych } from './combat/psychologie';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
 import { humanControlled, pilotedByHuman } from './netOwnership';
 import { seatOwns, jetSurfaced } from './sieges';

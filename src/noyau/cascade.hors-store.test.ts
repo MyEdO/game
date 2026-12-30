@@ -21,7 +21,9 @@ import {
 } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 
-import { monoStep, displayStep, buildBand } from './rollSeam';
+import { monoStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { buildBand } from './bandes';
 import { type BuiltCascadeStep } from './stepBrand';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';

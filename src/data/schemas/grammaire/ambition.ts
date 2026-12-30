@@ -12,7 +12,8 @@ import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { cibleDeRef, varianteAdmise, varianteDe, type CiblePsy } from '../../../engine/psych/ciblage';
 import type { Condition } from '../../../engine/flowCore';
 import { conditionCondCtxSchema, type exempleDAmbitionSchema } from './campagne';
-import { affinerAvecCatalogues, idDe, ref, refs } from './ref';
+import { idDe, ref, refs } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { lireLesCiblesPsy } from './reference';
 
 const opsDuHerosPaye = executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp);

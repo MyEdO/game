@@ -11,7 +11,9 @@ import { importerPersonnage as importerDuDepot } from './importer.ts';
 import { ecrireProduction, ProductionRefusee, type SourcesDeBase } from '../../../scripts/personnage-3d/base/production.ts';
 import { cheminsAbsolus } from './manifeste.ts';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { depotDe, INDEX, listerImage } from '../../../scripts/guards/lib/gitPorte.mjs';
+import { depotDe } from '../../../scripts/guards/lib/gitPorte.mjs';
+import { INDEX } from '../../../scripts/guards/lib/git/reperes.mjs';
+import { listerImage } from '../../../scripts/guards/lib/git/images.mjs';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import {
   baseDeTest,

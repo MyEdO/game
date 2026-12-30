@@ -28,7 +28,10 @@ import {
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStep } from './pendings/cascade';
-import { bandStep, choiceStep, groupeDUnSeul, idDansLaSequence, monoStep, tableStep } from './rollSeam';
+import { bandStep } from './bandes';
+import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { tableStep } from './etapesATable';
 import { startSequence } from './sequenceCore';
 import type { SequenceCloseCtx, SequenceRound, SequenceState, SequenceVerdict } from './sequenceContract';
 import type { BuiltCascadeStep } from './stepBrand';

@@ -30,7 +30,9 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { piloteIAAgit, tirageVisible } from './netOwnership';
-import { displayStep, idDansLaSequence, surfaceDuMonde } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { idDansLaSequence } from './rollSeam';
+import { surfaceDuMonde } from './surfaceDesJets';
 import { tablesPosees, type PartDeTable } from './tablesPosees';
 import { purposeDeLaCascadeEnCours, pushStep, startCascade, type CascadeApplier } from './cascade';
 

@@ -29,7 +29,7 @@ import { seedBattleRng } from './battleRng';
 import { stacks, hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { testValue } from '../engine/skills';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
 import { ownsLocal, humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';

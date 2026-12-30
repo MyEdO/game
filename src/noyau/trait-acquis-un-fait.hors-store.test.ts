@@ -22,7 +22,7 @@ import { emptyScene, type SceneEntity } from './monde/scene';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { applyEffects } from './effets/effets';
 import { runCombatFlow } from './combat/triggeredTest';
 import { nomDe } from '../engine/nom';

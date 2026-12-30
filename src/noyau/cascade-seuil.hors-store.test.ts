@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { runCascadeImmediate, stepReady, startCascade } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import { lectureDuTotal } from './jetsEnVue';
-import { dieStep } from './rollSeam';
+import { dieStep } from './etapesSansTest';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';

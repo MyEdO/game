@@ -27,13 +27,8 @@ import { testDePerteDeSang } from './combat/turnHooks';
 import { etapeDAgonie, finDuRoundDAgonie } from './combat/agonie';
 import { etapeDeLiberation } from './combat/recover';
 import { refusHorsDEtatDAgir } from './refusDuTour';
-import {
-  jouerLaSequence,
-  openSequence,
-  surfaceDuChoix,
-  surfaceOf,
-  idDansLaSequence,
-} from './rollSeam';
+import { jouerLaSequence, openSequence, idDansLaSequence } from './rollSeam';
+import { surfaceDuChoix, surfaceOf } from './surfaceDesJets';
 import { offrirLeSoinDuRound, soignerDOffice } from './medicFlow';
 import { attendSonDestin } from './combat/hitModifiers';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';

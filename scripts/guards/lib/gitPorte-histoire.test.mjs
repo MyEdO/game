@@ -5,18 +5,10 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  GitIndisponible,
-  ceQueFaitLeCommit,
-  ceQueFontLesCommits,
-  commitsNommes,
-  depotDe,
-  fusionnesEnCours,
-  grapheDe,
-  histoireDeHead,
-  patchsParChemin,
-  rebaseEntame,
-} from './gitPorte.mjs'
+import { GitIndisponible } from './git/verdict.mjs'
+import { ceQueFaitLeCommit, ceQueFontLesCommits, patchsParChemin } from './git/changements.mjs'
+import { commitsNommes, grapheDe, histoireDeHead } from './git/histoire.mjs'
+import { depotDe, fusionnesEnCours, rebaseEntame } from './gitPorte.mjs'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
 import { listerDossier, parUnitesDeCode } from './lister.mjs'
 import { gitDe, lancerGit, lancesDeGit, sousCommande } from '../../test/gitDeBanc.mjs'

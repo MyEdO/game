@@ -25,7 +25,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
-import { effectiveTarget } from './rollSeam';
+import { effectiveTarget } from './libellesDeJet';
 import { testValue } from '../engine/skills';
 import { poserLEtat } from '../engine/conditions';
 import { closeSequenceRound, sequenceAbandonEtatOf } from './sequenceCore';

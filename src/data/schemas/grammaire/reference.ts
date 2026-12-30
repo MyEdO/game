@@ -22,23 +22,10 @@ import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { tableTotale } from '../../../lib/tableTotale';
-import {
-  affinerAvecCatalogues,
-  idDe,
-  messageDeFormes,
-  parmi,
-  raffinementDeCatalogue,
-  recordDIds,
-  ref,
-  refs,
-  refOuSpec,
-  refTypee,
-  specDe,
-  specDesigneeSchema,
-  type LecturesDuRaffinement,
-  type RefusDeSpec,
-  type Parmi,
-} from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe, specDesigneeSchema } from './ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement, raffinementDeCatalogue } from './raffinement';
+import { messageDeFormes, parmi, type Parmi } from './formes';
+import { type RefusDeSpec } from './lectures-d-ids';
 import { entreeDe, libelleDe, type Catalogue } from '../catalogue/catalogue';
 import { runesDeDotation } from '../catalogue/ids';
 

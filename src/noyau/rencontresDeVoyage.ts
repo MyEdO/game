@@ -29,7 +29,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings/etape';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, tableStep } from './rollSeam';
+import { choiceStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {

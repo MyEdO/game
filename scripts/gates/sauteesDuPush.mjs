@@ -8,7 +8,7 @@
 // est celui du dépôt du `cwd` ; les gates, celles du `ci.yml` de ce dépôt-ci.
 import { env, exit, stderr, stdout } from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { GitIndisponible, refusDeGit } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, refusDeGit } from '../guards/lib/git/verdict.mjs'
 import { arbreDeLaTete, classerPush, gatesDeLaTete, gatesSautees, zoneDuPush } from './classerPush.mjs'
 import { gatesDeCi } from './gatesDeCi.mjs'
 import { ECRIT_LU } from './ecrit-lu.mjs'

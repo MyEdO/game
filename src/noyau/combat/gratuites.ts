@@ -94,7 +94,8 @@ import {
 } from '../combatManeuvers';
 import type { AttackOption } from '../combatManeuvers';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { surfaceDuChoix, pushChoice } from '../rollSeam';
+import { surfaceDuChoix } from '../surfaceDesJets';
+import { pushChoice } from '../rollSeam';
 import { atoutPayeDuCoup } from '../../engine/atoutsOptionnels';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';

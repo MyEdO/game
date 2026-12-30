@@ -10,7 +10,7 @@ import { expositionDue, diseaseDefs, maladieDeclaree, difficulteDeContraction } 
 import type { Difficulty } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel } from '../etat';
-import { buildBand, pousseSi } from '../rollSeam';
+import { buildBand, pousseSi } from '../bandes';
 import { ligneDeContraction } from '../contraction';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';

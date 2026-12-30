@@ -25,7 +25,8 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
 import { pushStep, purposeDeLaCascadeEnCours, type TableStepDef } from './cascade';
 import { nomDeLaCargaison } from '../engine/cargo';
-import { pushDie, tableStep } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { tableStep } from './etapesATable';
 import { rumeursDePrix } from './rumeurs';
 import { marcheEcrit, visiblePlaces } from './worldMap';
 

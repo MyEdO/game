@@ -72,12 +72,9 @@ import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat
 import { instantaneAvantLeCoup } from './combat/critique';
 import { perdreDesBlessures } from './combat/critiquesDuCoup';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import {
-  idDansLaSequence,
-  openChoice,
-  pushDie,
-  surfaceDuChoix,
-} from './rollSeam';
+import { idDansLaSequence, openChoice } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { surfaceDuChoix } from './surfaceDesJets';
 import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { lierLaSuite } from './effets/ops';

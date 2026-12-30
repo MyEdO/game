@@ -6,63 +6,64 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
+import { BorneAbsente, GitIndisponible, reussi } from './git/verdict.mjs'
+import { INDEX, OPTIONS_DE_L_HOTE, SUIVI, TRAVAIL } from './git/reperes.mjs'
 import {
-  BorneAbsente,
-  GitIndisponible,
-  INDEX,
-  OPTIONS_DE_L_HOTE,
-  SUIVI,
-  TRAVAIL,
   abandonnerFusion,
   ajouterOrigine,
   ajouterWorktree,
   approfondir,
-  arbreVide,
-  attributDe,
-  baseCommune,
-  brancheDe,
-  branchesDe,
-  ceQuEmporteLIndex,
-  ceQueFaitLeCommit,
-  ceQuiChange,
-  cheminGit,
-  cheminsEnConflit,
-  combienDe,
+  avancerArbre,
   commitDe,
   conclureFusionSansChemins,
-  depotDe,
-  divergenceDe,
-  dossierDesHooks,
   elaguerWorktrees,
-  eolsDe,
-  estIgnore,
-  estSuperficiel,
-  etatDeLArbre,
-  estAncetre,
   fetchOrigin,
-  fichiersDuGrep,
-  fusionDeTextes,
-  histoireDeHead,
+  fusionner,
   initialiserDepot,
-  journalDe,
-  lireEnLot,
-  listerImage,
-  origineDe,
-  parentsDe,
+  lancerHook,
+  poserDansIndex,
   poserRef,
   pousser,
-  fusionner,
-  racineDe,
+  rafraichirIndex,
   reglerDepot,
   retirerWorktree,
-  reussi,
-  shaDe,
   supprimerBranche,
-  worktreesDe,
-} from './gitPorte.mjs'
+  transactionDeRefs,
+} from './git/ecriture.mjs'
+import {
+  arbreVide,
+  baseCommune,
+  branchesDe,
+  ceriseDe,
+  combienDe,
+  divergenceDe,
+  estAncetre,
+  histoireDeHead,
+  journalDe,
+  parentsDe,
+  shaDe,
+} from './git/histoire.mjs'
+import {
+  ajoutDe,
+  attributDe,
+  attributsDe,
+  cheminsEnConflit,
+  contenuDuBlob,
+  entreesDe,
+  eolsDe,
+  estIgnore,
+  etatDeLArbre,
+  fichiersDuGrep,
+  fusionDeTextes,
+  fusionDiff3,
+  lireEnLot,
+  listerImage,
+  shasDuTravail,
+} from './git/images.mjs'
+import { brancheDe, cheminGit, depotDe, dossierDesHooks, estSuperficiel, origineDe, racineDe, worktreesDe } from './gitPorte.mjs'
+import { ceQuEmporteLIndex, ceQueFaitLeCommit, ceQuiChange } from './git/changements.mjs'
 import { envDeDepotForge, envDeLUtilisatrice, instanceDeDepot } from './depotGabarit.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
-import * as porte from './gitPorte.mjs'
 import { depot, depotDeFusions, depotFeint, forge, jeter } from './gitPorte.testkit.mjs'
 
 /** Les réglages de l'utilisateur qui changent ce que rend une PORCELAINE, mesurés au jugement du lot
@@ -532,13 +533,13 @@ test('#2187 entreesDe, ajoutDe, attributsDe, contenuDuBlob, shasDuTravail : sur 
   writeFileSync(join(racine, '.gitattributes'), '*.md merge=union\n')
   const d = forge(racine)
   const blobA = g('rev-parse', `${premier}:a.txt`).trim()
-  assert.deepEqual([...porte.entreesDe(d, premier, ['a.txt', 'neuf.txt'])], [['a.txt', { mode: '100644', sha: blobA }]])
-  assert.deepEqual(porte.entreesDe(d, INDEX, ['neuf.txt']).get('neuf.txt')?.sha, g('rev-parse', `${second}:neuf.txt`).trim())
-  assert.equal(porte.ajoutDe(d, premier, second, 'neuf.txt'), second)
-  assert.equal(porte.ajoutDe(d, premier, second, 'a.txt'), null)
-  assert.deepEqual([...porte.attributsDe(d, ['x.md', 'a.txt'], 'merge')], [['x.md', 'union'], ['a.txt', 'unspecified']])
-  assert.deepEqual([...porte.contenuDuBlob(d, blobA)], [...Buffer.from('a\n')])
-  assert.equal(porte.shasDuTravail(d, ['a.txt']).get('a.txt'), blobA)
+  assert.deepEqual([...entreesDe(d, premier, ['a.txt', 'neuf.txt'])], [['a.txt', { mode: '100644', sha: blobA }]])
+  assert.deepEqual(entreesDe(d, INDEX, ['neuf.txt']).get('neuf.txt')?.sha, g('rev-parse', `${second}:neuf.txt`).trim())
+  assert.equal(ajoutDe(d, premier, second, 'neuf.txt'), second)
+  assert.equal(ajoutDe(d, premier, second, 'a.txt'), null)
+  assert.deepEqual([...attributsDe(d, ['x.md', 'a.txt'], 'merge')], [['x.md', 'union'], ['a.txt', 'unspecified']])
+  assert.deepEqual([...contenuDuBlob(d, blobA)], [...Buffer.from('a\n')])
+  assert.equal(shasDuTravail(d, ['a.txt']).get('a.txt'), blobA)
 })
 
 test('#2187 ceriseDe : + sans équivalent, - patch déjà en amont', (t) => {
@@ -551,7 +552,7 @@ test('#2187 ceriseDe : + sans équivalent, - patch déjà en amont', (t) => {
   writeFileSync(join(racine, 'l.txt'), 'l\n')
   g('add', 'l.txt'); g('commit', '-q', '-m', 'unique')
   const [equivalent, unique] = g('rev-list', '--reverse', `${premier}..HEAD`).trim().split('\n')
-  assert.deepEqual(porte.ceriseDe(forge(racine), amont, 'HEAD'), [{ signe: '-', sha: equivalent }, { signe: '+', sha: unique }])
+  assert.deepEqual(ceriseDe(forge(racine), amont, 'HEAD'), [{ signe: '-', sha: equivalent }, { signe: '+', sha: unique }])
 })
 
 test('#2187 fusionDiff3 : base vide visible, binaire rendu au lieu de levé', (t) => {
@@ -561,9 +562,9 @@ test('#2187 fusionDiff3 : base vide visible, binaire rendu au lieu de levé', (t
   const f = (nom, contenu) => { writeFileSync(join(dossier, nom), contenu); return join(dossier, nom) }
   const labels = { ours: 'local', base: 'base', theirs: 'amont' }
   const fichiers = { ours: f('l', 'titre\nligne a\nligne b\najout local\n'), base: f('b', 'titre\nligne a\n'), theirs: f('a', 'titre\nligne a\nligne b\n') }
-  assert.deepEqual(porte.fusionDiff3(d, fichiers, labels, 7), { texte: 'titre\nligne a\n<<<<<<< local\nligne b\najout local\n||||||| base\n=======\nligne b\n>>>>>>> amont\n', conflit: true })
-  assert.deepEqual(porte.fusionDiff3(d, fichiers, labels, 8), { texte: 'titre\nligne a\n<<<<<<<< local\nligne b\najout local\n|||||||| base\n========\nligne b\n>>>>>>>> amont\n', conflit: true })
-  assert.deepEqual(porte.fusionDiff3(d, { ours: f('x', Buffer.from([0, 1])), base: f('y', Buffer.from([0, 2])), theirs: f('z', Buffer.from([0, 3])) }, labels, 7), { binaire: true })
+  assert.deepEqual(fusionDiff3(d, fichiers, labels, 7), { texte: 'titre\nligne a\n<<<<<<< local\nligne b\najout local\n||||||| base\n=======\nligne b\n>>>>>>> amont\n', conflit: true })
+  assert.deepEqual(fusionDiff3(d, fichiers, labels, 8), { texte: 'titre\nligne a\n<<<<<<<< local\nligne b\najout local\n|||||||| base\n========\nligne b\n>>>>>>>> amont\n', conflit: true })
+  assert.deepEqual(fusionDiff3(d, { ours: f('x', Buffer.from([0, 1])), base: f('y', Buffer.from([0, 2])), theirs: f('z', Buffer.from([0, 3])) }, labels, 7), { binaire: true })
 })
 
 test('#2187 poserDansIndex, rafraichirIndex, avancerArbre : sous un index de transport, .git/index intact', (t) => {
@@ -576,29 +577,29 @@ test('#2187 poserDansIndex, rafraichirIndex, avancerArbre : sous un index de tra
   const avant = readFileSync(join(racine, '.git', 'index'))
   const transport = join(racine, '.git', 'transport')
   writeFileSync(transport, avant)
-  assert.ok(reussi(porte.rafraichirIndex(d, { index: transport })))
-  assert.ok(reussi(porte.avancerArbre(d, { index: transport, de: premier, vers: second })))
+  assert.ok(reussi(rafraichirIndex(d, { index: transport })))
+  assert.ok(reussi(avancerArbre(d, { index: transport, de: premier, vers: second })))
   assert.equal(readFileSync(join(racine, 'neuf.txt'), 'utf8'), 'n\n')
   assert.deepEqual(readFileSync(join(racine, '.git', 'index')), avant)
-  assert.ok(reussi(porte.poserDansIndex(d, { index: transport, entrees: [{ chemin: 'neuf.txt', retirer: true }] })))
-  assert.equal(porte.entreesDe(d, INDEX, ['neuf.txt'], { index: transport }).has('neuf.txt'), false)
+  assert.ok(reussi(poserDansIndex(d, { index: transport, entrees: [{ chemin: 'neuf.txt', retirer: true }] })))
+  assert.equal(entreesDe(d, INDEX, ['neuf.txt'], { index: transport }).has('neuf.txt'), false)
 })
 
 test('#2187 transactionDeRefs : prepare refuse un ancien sha faux, commit avance HEAD ; lancerHook absent = 0', async (t) => {
   const { racine, premier, second } = depot()
   t.after(() => jeter(racine))
   const d = forge(racine)
-  const faux = porte.transactionDeRefs(d, { message: 'sonde' })
+  const faux = transactionDeRefs(d, { message: 'sonde' })
   assert.deepEqual(await faux.start(), { ok: true })
   await faux.update('HEAD', premier, premier)
   const refus = await faux.prepare()
   assert.equal(refus.ok, false)
   assert.match(/** @type {{ raison: string }} */ (refus).raison, /cannot lock ref|is at/)
   assert.deepEqual(await faux.abort(), refus)
-  const tx = porte.transactionDeRefs(d, { message: 'sonde' })
+  const tx = transactionDeRefs(d, { message: 'sonde' })
   for (const ordre of [() => tx.start(), () => tx.update('HEAD', premier, second), () => tx.prepare(), () => tx.commit()]) assert.deepEqual(await ordre(), { ok: true })
   assert.equal(shaDe(d, 'HEAD'), premier)
   assert.equal(brancheDe(d), 'main')
-  const hook = porte.lancerHook(d, 'post-merge', ['0'])
+  const hook = lancerHook(d, 'post-merge', ['0'])
   assert.ok(reussi(hook))
 })

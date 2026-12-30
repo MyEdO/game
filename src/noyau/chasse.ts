@@ -54,7 +54,8 @@ import { chassesDe, lieuDeLaTraque, recitDuMandat, type Chasse } from './mandats
 import { jouerLaRangee } from './rangeesDeTable';
 import { tenuParUnSiege } from './coureurs';
 import { ouvrirLaPoursuite } from './pursuitFlow';
-import { choiceStep, displayStep, monoStep, openSequence } from './rollSeam';
+import { choiceStep, monoStep, openSequence } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import { jetSurfaced } from './sieges';
 import { designeLeLieu } from './worldMap';
 

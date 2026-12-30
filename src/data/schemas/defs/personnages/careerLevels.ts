@@ -7,7 +7,8 @@ import { avancement, rangDeLEmplacement } from '../../grammaire/avancement';
 import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
 import { remplacerLesChamps } from '../../../../engine/variantes';
-import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../../grammaire/ref';
+import { ref, type RefASpecialisation, refOuSpec, refs } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';

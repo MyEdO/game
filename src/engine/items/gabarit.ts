@@ -7,7 +7,7 @@ import { avecLaQualite, qualityInstance } from '../../data/schemas/catalogue/obj
 import type { TrappingData, TrappingResolver } from '../../data/schemas/trappings.types';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
 import { localisationsDeLoc } from '../classementDeTrait';
-import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { sujetDeLObjet } from '../remedesDuCommerce';

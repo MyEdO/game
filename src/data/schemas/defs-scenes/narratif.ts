@@ -17,7 +17,8 @@ import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ou
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { refuserLesAmbitionsFautives } from '../grammaire/ambition';
-import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
+import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../grammaire/raffinement';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/objets/trappings';

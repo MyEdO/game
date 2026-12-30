@@ -94,7 +94,7 @@ import { perdreDeLaFocalisation } from './tirsPreventifs';
 import { jouerLesOpsDuDe, suitesDuTest, sujetsDuTirage } from './imparfaite';
 import { applyMiscast, subirLEnergieEtrangere } from './contrecoupDuSort';
 import { energiesManiees } from '../../engine/energieEtrangere';
-import { participantsDuJet } from '../rollSeam';
+import { participantsDuJet } from '../jetDeGroupe';
 import { bombesALarguer, meilleurLargage, menerLaCoque, prendreSaPosture, tenirUnePiecePrete } from './navireIA';
 import { pieceADesamorcer, posteDeLaBataille } from '../monde/shipPostes';
 import { casesDeLargage } from '../shipManeuver';

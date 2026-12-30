@@ -25,7 +25,8 @@ import {
   posteDeSerieSchema,
 } from '../../grammaire/deplacement';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { munitionsRefusees } from '../../../../engine/items/munitions';
 import { tractionSchema } from '../../grammaire/route';

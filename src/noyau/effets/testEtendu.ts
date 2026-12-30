@@ -14,7 +14,7 @@ import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '.
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { surLeDRDuJeteur } from '../combat/triggeredTest';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
-import { candidatsDuTest, groupeDUnSeul } from '../rollSeam';
+import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
 import { campOf } from '../../engine/relations';
 import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';

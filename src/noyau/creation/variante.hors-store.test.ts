@@ -11,7 +11,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { canFixDie, seatInfluences } from '../netOwnership';
-import { surfaceDeLEtape } from '../rollSeam';
+import { surfaceDeLEtape } from '../surfaceDesJets';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { fabriqueLocale } from '../../engine/fabriqueDId';

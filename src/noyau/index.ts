@@ -149,14 +149,9 @@ export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL, sizeGap } from '../engine/size';
 export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
-export {
-  libelleDuTeste,
-  opposedAttackerLabel,
-  stepDetail,
-  stepPrecision,
-  surfaceDesEtapes,
-  sourceDeLaGraine,
-} from './rollSeam';
+export { libelleDuTeste, sourceDeLaGraine } from './rollSeam';
+export { opposedAttackerLabel, stepDetail, stepPrecision } from './libellesDeJet';
+export { surfaceDesEtapes } from './surfaceDesJets';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
   aubeApresNuits,

@@ -15,7 +15,7 @@ import {
   tableStepNaturalRange,
 } from './cascade';
 import { stepInteraction } from './interactionDEtape';
-import { dieStep, pushDie } from './rollSeam';
+import { dieStep, pushDie } from './etapesSansTest';
 import { spyApplier } from './cascade.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { WORLD_STEP_OWNER } from './pendings/cascade';

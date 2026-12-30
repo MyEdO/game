@@ -71,7 +71,10 @@ import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, startCascade } from './cascade';
-import { bandStep, monoStep, rollStep, testeurPrevu } from './rollSeam';
+import { bandStep } from './bandes';
+import { monoStep } from './rollSeam';
+import { rollStep } from './jetMonte';
+import { testeurPrevu } from './jetDeGroupe';
 import {
   inexplique,
   soutienDe,

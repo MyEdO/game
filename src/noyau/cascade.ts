@@ -63,19 +63,11 @@ import type { StakeRef } from '../data';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { malusDeLaLigne } from './ligneDeJet';
-import {
-  avecLesRangeesDe,
-  avecLaLigneDe,
-  candidatsDeLEtape,
-  composerLeJet,
-  libelleDuTeste,
-  entreeDOppositionFigee,
-  participantsDuJet,
-  surfaceDesEtapes,
-  surfaceDeLEtapeA,
-  surfaceDuChoix,
-  deNuDOffice,
-} from './rollSeam';
+import { avecLesRangeesDe } from './bandes';
+import { avecLaLigneDe, candidatsDeLEtape, composerLeJet, participantsDuJet } from './jetDeGroupe';
+import { libelleDuTeste } from './rollSeam';
+import { entreeDOppositionFigee } from './libellesDeJet';
+import { surfaceDesEtapes, surfaceDeLEtapeA, surfaceDuChoix, deNuDOffice } from './surfaceDesJets';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from '../engine/testPolicy';

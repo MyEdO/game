@@ -1,6 +1,7 @@
 import { nommerChamps, metaDesChamps } from '../meta';
 import { z } from 'zod';
-import { raffinementDeCatalogue, idDe } from '../ref';
+import { idDe } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 
 /** `page` est absente si et seulement si le livre `book` porte `sansFolio` (`books.json`) : une réf

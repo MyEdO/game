@@ -2,12 +2,8 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
-import {
-  candidatsDuTest,
-  composerLeJet,
-  openPartyTest,
-  avecLaLigneDe,
-} from './rollSeam';
+import { candidatsDuTest, composerLeJet, avecLaLigneDe } from './jetDeGroupe';
+import { openPartyTest } from './rollSeam';
 import type { JetDuGroupe } from './pendings/test';
 import { cleDeFixture } from './noyau.testkit';
 import { openSkillTest } from './effets/testDuFlux';

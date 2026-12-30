@@ -1,4 +1,4 @@
-// GIT HORS DE L'HÔTE — la garde de l'invariant d'en-tête de `gitPorte.mjs` : « l'hôte UNIQUE de la
+// GIT HORS DE L'HÔTE (`gitPorte.mjs` et `git/`) — la garde de l'invariant d'en-tête de `gitPorte.mjs` : « l'hôte UNIQUE de la
 // forme d'union et des commandes git que les portes […] exécutent » (#1806).
 //
 // LE PÉRIMÈTRE est un fait du dépôt, pas une liste, et il a deux faces :
@@ -23,7 +23,8 @@
 // la couture `spawn` qu'ils testent, et la fermer interdirait ce test. La garde ne les ferme donc pas ;
 // une résolution de valeur (variable → `'git'`) lui demanderait une analyse de flux qu'elle n'a pas.
 //
-// TROIS FORMES, chacune un site :
+// QUATRE FORMES, chacune un site :
+//   · `commande` — un import de `git/commande.mjs`, la commande brute que l'hôte se réserve ;
 //   · `lanceur`  — un appel dont le premier argument est l'exécutable `git` (`execFileSync('git', …)`,
 //     `run('git', …)`), ou un `exec`/`execSync` dont la ligne de commande commence par `git ` : git
 //     lancé sans l'hôte ;
@@ -37,7 +38,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { INDEX, depotDe, fichiersDuGrep, listerImage } from './gitPorte.mjs'
+import { INDEX } from './git/reperes.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { fichiersDuGrep, listerImage } from './git/images.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { analyserCorpus, typescript } from './dialecte.mjs'
 import { estModule } from './importGraph.mjs'
@@ -50,21 +53,23 @@ export const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 /** Les dossiers d'où une porte s'exécute. */
 export const DOSSIERS_DES_PORTES = Object.freeze(['scripts/guards', 'scripts/hooks', 'scripts/git-hooks'])
 
-/** L'hôte : le seul module qui lance git et découpe ses sorties. */
-export const HOTE = 'scripts/guards/lib/gitPorte.mjs'
+/** L'hôte : `gitPorte.mjs` et les modules de `git/`, seuls à lancer git et à découper ses sorties. PUR.
+ *  @param {string} rel chemin POSIX relatif */
+export const estDeLHote = (rel) => rel === 'scripts/guards/lib/gitPorte.mjs' || rel.startsWith('scripts/guards/lib/git/')
 
+const COMMANDE = /(['"`])[^'"`\n]*\bgit\/commande\.mjs\1/g
 const LANCEUR = /[\w$]\s*\(\s*(['"`])git\1|\bexec(?:Sync)?\(\s*(['"`])git\s/g
 const CANDIDAT_DECOUPE = /\bsplit\s*\(\s*(['"`])(?:\\0|\\x00|\\u0000)\1/
 const FORME = /(['"`])(--name-only|--name-status|--numstat|ls-files|ls-tree|-z)\1/g
 
 /** Un import statique de l'hôte (`-E` de `git grep`). */
-export const IMPORT_DE_L_HOTE = "from[[:space:]]+['\"][^'\"]*gitPorte\\.mjs['\"]"
+export const IMPORT_DE_L_HOTE = "from[[:space:]]+['\"][^'\"]*(gitPorte|/git/[a-z]+)\\.mjs['\"]"
 
 /** Les sources du périmètre, chemins POSIX relatifs, triés. */
 export function sourcesDesPortes(racine = RACINE) {
   const depot = depotDe(racine, { porte: porteDeTousLesProjets })
   const sources = [...listerImage(depot, INDEX, ...DOSSIERS_DES_PORTES), ...fichiersDuGrep(depot, [], IMPORT_DE_L_HOTE, [])]
-  return [...new Set(sources)].filter((f) => estModule(f) && !estFichierVitest(f) && !estKitDeTest(f) && f !== HOTE).sort()
+  return [...new Set(sources)].filter((f) => estModule(f) && !estFichierVitest(f) && !estKitDeTest(f) && !estDeLHote(f)).sort()
 }
 
 /** Le texte sans ses commentaires, longueurs conservées (les index restent ceux de la source). */
@@ -74,7 +79,7 @@ const sansCommentaires = (texte) =>
 /**
  * Les sites d'une source où git se lit hors de l'hôte. PURE.
  * @param {string} chemin @param {string} texte
- * @returns {{ chemin: string, ligne: number, forme: 'lanceur'|'decoupe'|'forme', extrait: string }[]}
+ * @returns {{ chemin: string, ligne: number, forme: 'commande'|'lanceur'|'decoupe'|'forme', extrait: string }[]}
  */
 export function sitesHorsHote(chemin, texte) {
   const code = sansCommentaires(texte)
@@ -82,6 +87,7 @@ export function sitesHorsHote(chemin, texte) {
   const lignes = texte.split('\n')
   const sites = []
   const noter = (forme, i) => sites.push({ chemin, ligne: ligneDe(i), forme, extrait: lignes[ligneDe(i) - 1].trim().slice(0, 120) })
+  for (const m of code.matchAll(COMMANDE)) noter('commande', m.index)
   for (const m of code.matchAll(LANCEUR)) noter('lanceur', m.index)
   if (CANDIDAT_DECOUPE.test(code)) for (const { sourceFile, diagnostics, checker } of analyserCorpus([{ rel: chemin, text: texte }])) {
     const ts = typescript()

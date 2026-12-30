@@ -58,18 +58,8 @@ import {
 import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
-import {
-  idDActeur,
-  idDe,
-  raffinementDeCatalogue,
-  recordDIds,
-  ref,
-  refs,
-  refOuSpec,
-  refTypee,
-  affinerAvecCatalogues,
-  specDe,
-} from '../grammaire/ref';
+import { idDActeur, idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
+import { affinerAvecCatalogues, raffinementDeCatalogue } from '../grammaire/raffinement';
 import { entreeDe } from '../catalogue/catalogue';
 import { fautesDesDesImposes } from '../catalogue/effectTables';
 import { typeDePossessionSchema } from '../grammaire/reference';

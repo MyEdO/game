@@ -22,7 +22,7 @@ import type { Cloture } from './pendings/cloture';
 import type { RevealEntry } from './pendings/critique';
 import type { Jeu } from './etat';
 import type { ManeuverPostHitHook } from './combatManeuvers';
-import type { PolitiqueDeGarde } from './rollSeam';
+import type { PolitiqueDeGarde } from './etapesATable';
 import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
@@ -62,7 +62,7 @@ import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
-import type * as rollSeam from './rollSeam';
+import type * as etapesATable from './etapesATable';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
 import type * as rumeursFlow from './rumeursFlow';
@@ -187,7 +187,7 @@ export type GenreDEtape =
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]
-  | (typeof rollSeam.GENRES_D_ETAPE)[number]
+  | (typeof etapesATable.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof rumeursFlow.GENRES_D_ETAPE)[number]

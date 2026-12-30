@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import picomatch from 'picomatch'
 import { canoniser } from '../docs/lib/chemin-mesure.mjs'
-import { racineSurDisque } from '../guards/lib/gitPorte.mjs'
+import { racineSurDisque } from '../guards/lib/git/reperes.mjs'
 import { versCheminNatif } from '../guards/lib/cibleDeCommande.mjs'
 import {
   EDITION, FAMILLES_LEAN_CTX, PREFIXES_LEAN_CTX, PROJECTION, cheminDEcriture, ecrituresDe, entreeDOutil, familleLeanCtx,

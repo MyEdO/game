@@ -5,7 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import { coursesCi, essaiDe, lignesDuJournal } from '../guards/lib/coursesCi.mjs'
 import { SUFFIXE_SUITE } from '../guards/lib/fichierVitest.mjs'
-import { fait, indisponible } from '../guards/lib/gitPorte.mjs'
+import { fait, indisponible } from '../guards/lib/git/verdict.mjs'
 import { dureesValides } from './mesures.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
 

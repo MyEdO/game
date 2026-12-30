@@ -44,11 +44,8 @@ import { porteUneLame } from '../../engine/items/arme';
 import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
 import type { RaisonDuRefus } from '../../engine/journal';
-import {
-  type BandeAnnulable,
-  buildBand,
-  monoStep,
-} from '../rollSeam';
+import { type BandeAnnulable, buildBand } from '../bandes';
+import { monoStep } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';

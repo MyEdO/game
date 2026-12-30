@@ -365,7 +365,7 @@ function naissancesDuDoubleSolde({ base, chantier, tronc, vueDuChantier, vueDuTr
  * (`apparier`), et perd celle qu'un côté retire ; elle porte les entrées nées d'un côté ou de l'autre, en MULTIENSEMBLE
  * (le même texte des deux côtés compte une fois, une copie née de `^1` en consomme une née de `^2`).
  * Une clé NAÎT de ce dont la fusion la porte de plus que l'automatique ET que le tronc (`tronc` = le rang du parent
- * tronc, `rangDuTronc`, gitPorte.mjs ; sans tronc, l'automatique seule) : aucune clé ne paie une autre. Le fichier naît
+ * tronc, `rangDuTronc`, git/histoire.mjs ; sans tronc, l'automatique seule) : aucune clé ne paie une autre. Le fichier naît
  * de même sur ses totaux, ce qui attrape une clé renommée gardée sous ses deux noms ; la croissance retenue est la plus
  * haute des deux. Sans croissance, une clé MEURT symétriquement. Les entrées rendues sont celles des clés qui croissent
  * (ou meurent), d'abord celles dont le texte n'est ni dans l'automatique ni dans le tronc. `renommages` (chemin de la base

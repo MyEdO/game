@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { openSequence, displayStep, monoStep, choiceStep } from './rollSeam';
+import { openSequence, monoStep, choiceStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import {
   startCascade,
   pushStep,

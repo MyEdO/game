@@ -42,7 +42,8 @@ import { designeLaCompagnie, effectifDeLaCompagnie, membresDebout, vueDeLaCompag
 import { ballotsDe, livraisonsDe } from './convoi';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, monoStep, openSequence, type GroupeDuTest } from './rollSeam';
+import { choiceStep, monoStep, openSequence } from './rollSeam';
+import { type GroupeDuTest } from './jetDeGroupe';
 import { estTenueParUnSiege } from './sieges';
 import { designeLaRoute } from './worldMap';
 

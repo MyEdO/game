@@ -1,7 +1,9 @@
 /** Le travail dû aux consommateurs d'une synchronisation : son registre, son verrou, son lancement. */
 import { accessSync, constants as fsConstants, existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { GitIndisponible, TIMEOUT_DU_HOOK_MS, cheminGit } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible } from '../guards/lib/git/verdict.mjs'
+import { TIMEOUT_DU_HOOK_MS } from '../guards/lib/git/ecriture.mjs'
+import { cheminGit } from '../guards/lib/gitPorte.mjs'
 import { ecrireJsonAtomique } from '../guards/lib/ecritureJsonAtomique.mjs'
 import { lancerDetache } from '../guards/lib/lancerDetache.mjs'
 import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'

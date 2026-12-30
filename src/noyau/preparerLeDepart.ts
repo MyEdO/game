@@ -56,7 +56,7 @@ import {
   type CandidatEnVue,
 } from './recrutement';
 import { refuserGeste } from './refusVisible';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';

@@ -6,7 +6,11 @@ import { findTavernGameById, roundSL, difficulteDeBase, type TavernGameResult } 
 import { isDoubleRoll, evaluateTest, estJete, type TestResult, cibleBrute } from '../../engine/tests';
 import { ELAN_NUL } from '../../engine/elan';
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
-import { bandStep, choiceStep, rollStep, surfaceDuChoix, surfaceOf, surfaceRow, dieStep, displayStep } from '../rollSeam';
+import { bandStep } from '../bandes';
+import { choiceStep } from '../rollSeam';
+import { rollStep } from '../jetMonte';
+import { surfaceDuChoix, surfaceOf, surfaceRow } from '../surfaceDesJets';
+import { dieStep, displayStep } from '../etapesSansTest';
 import { type BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStep } from '../pendings/cascade';
 import type { BatchParticipant } from '../pendings/cascade';

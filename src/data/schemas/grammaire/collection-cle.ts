@@ -48,16 +48,8 @@ import {
   type FiltreDEspace,
   type PasResolu,
 } from './cle-d-espace';
-import {
-  declarationDeFeuilleDId,
-  estFeuilleDId,
-  estFeuilleOuverte,
-  estUneFaute,
-  jugerRefLocale,
-  porteeDuJugementLocal,
-  refusDeLaRefLocale,
-  type PorteeLocale,
-} from './ref';
+import { declarationDeFeuilleDId, estFeuilleDId, estFeuilleOuverte, estUneFaute, jugerRefLocale, type PorteeLocale } from './ref';
+import { porteeDuJugementLocal, refusDeLaRefLocale } from './lectures-d-ids';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeCatalogue, type SourceDeSpecs } from './sourcesDeSpecs';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou

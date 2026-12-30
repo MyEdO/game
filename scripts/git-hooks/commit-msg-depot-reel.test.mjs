@@ -6,7 +6,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { MARQUE_FEINTE } from '../guards/lib/gitPorte.mjs'
+import { MARQUE_FEINTE } from '../guards/lib/git/reperes.mjs'
 import { dateLocale } from '../guards/lib/dateLocale.mjs'
 import { gitDe, lancerGit } from '../test/gitDeBanc.mjs'
 import { DRIVER } from './commitMsg.testkit.mjs'

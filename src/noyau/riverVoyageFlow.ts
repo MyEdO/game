@@ -81,20 +81,12 @@ import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, t
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { cloreLeTrajetPerdu } from './shipwreck';
-import {
-  composeRollLabel,
-  monoStep,
-  choiceStep,
-  dieStep,
-  coutureStep,
-  displayStep,
-  idDansLaSequence,
-  pousseSi,
-  tableStep,
-  testeurPrevu,
-  worldStep,
-  type GroupeDuTest,
-} from './rollSeam';
+import { composeRollLabel } from './libellesDeJet';
+import { monoStep, choiceStep, idDansLaSequence } from './rollSeam';
+import { dieStep, coutureStep, displayStep, worldStep } from './etapesSansTest';
+import { pousseSi } from './bandes';
+import { tableStep } from './etapesATable';
+import { testeurPrevu, type GroupeDuTest } from './jetDeGroupe';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
@@ -120,7 +112,7 @@ import {
 import { apresLaReparation } from '../engine/critiquesAuRegistre';
 import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
-import { stepDetail, stepPrecision } from './rollSeam';
+import { stepDetail, stepPrecision } from './libellesDeJet';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';

@@ -37,7 +37,8 @@ import { desDuRecalcul, etapeDuRecalcul } from './jaugesALaPorte';
 import { jaugesDuLieu } from './paysDuLieu';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { refuserGeste } from './refusVisible';
-import { openSequence, stepPrecision } from './rollSeam';
+import { openSequence } from './rollSeam';
+import { stepPrecision } from './libellesDeJet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { designeLeLieu, placeById } from './worldMap';
 

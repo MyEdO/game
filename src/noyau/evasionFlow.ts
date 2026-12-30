@@ -18,7 +18,7 @@ import { garanti } from '../lib/garanti';
 import { depenserDesActivites } from './opsDIntermede';
 import { detentionDe } from './compagnies';
 import { jugerLeTour, type GesteDeJustice } from './justiceDuTour';
-import { candidatsDuTest } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
 import { activiteALaPeriode, ligneDeLaPeriode } from './verdictsDInterlude/periode';
 import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { tarifDeLEvasion } from './verdictsDInterlude/accueil';

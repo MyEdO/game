@@ -27,7 +27,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { GENRES_D_ETAPE } from './combat/initiativeDeCombat';
 import { garanti } from '../lib/garanti';
 import { etapeDAttaqueCourante } from './etapeDAttaque';
-import { candidatsDeLEtape } from './rollSeam';
+import { candidatsDeLEtape } from './jetDeGroupe';
 
 /** Joue l'étape de Maladresse courante : son dé, tiré ou posé à `die`, puis sa validation. LDB 14 l.21-30 */
 export function jouerLaMaladresse(get: () => Jeu, die?: number): void {

@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { posix } from 'node:path'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
-import { evaluateurDuDepot, lectureDeModule } from '../guards/lib/racinesBalayees.mjs'
+import { evaluateurDuDepot } from '../guards/lib/racinesBalayees.mjs'
+import { lectureDeModule } from '../guards/lib/racines/expressions.mjs'
 import { TRAVAIL_MAX_DE_LA_SUITE_MS, admissionNode, grouperParEnvironnement, jugerLeTravail, lourdsDAbord, memoireDisponibleOctets } from './partition.mjs'
 
 const nombres = { disponible: 100, contrainte: 200, libre: 300, totale: 400 }

@@ -66,7 +66,9 @@ import { extendedTestSteps } from '../engine/paliersDeTest';
 import { isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
+import { rangeeDuPorteur, bandStep, pousseSi } from './bandes';
+import { coutureStep, displayStep } from './etapesSansTest';
+import { choiceStep, idDansLaSequence } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import {
@@ -116,9 +118,7 @@ import { ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalog
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
-import {
-  stepDetail,
-} from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import { postingTenu, type JetDEtendu } from '../engine/activities';
 import { refuserGesteDuSiege } from './refusVisible';
 import { betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';

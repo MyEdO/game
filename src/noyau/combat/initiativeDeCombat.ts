@@ -5,7 +5,10 @@
  * le vainqueur choisit qui agit avant ; plus de deux à égalité : tri par insertion dans l'ordre d'entrée (M2 de #6968).
  * LDB 13 l.31, l.35-43 ; LDB 12 l.160 ; CRB 033 l.29 ; CRB 021 l.141 ; CRB 086 l.224
  */
-import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequence, pousseSi, type BandPorteur, type DieStepSpec } from '../rollSeam';
+import { asTest, buildBand, pousseSi, type BandPorteur } from '../bandes';
+import { choiceStep, jouerLaSequence } from '../rollSeam';
+import { dieStep, type DieStepSpec } from '../etapesSansTest';
+import { gardeDeDeuxJets } from '../etapesATable';
 import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
 import { comptePorteursDeSuite } from '../effets/suites';
 import type { BuiltCascadeStep } from '../stepBrand';

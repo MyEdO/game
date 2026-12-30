@@ -18,7 +18,8 @@ import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
-import { pushDie, stepDetail } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { stepDetail } from './libellesDeJet';
 import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 
 export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;

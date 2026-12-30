@@ -105,7 +105,7 @@ export const ECRIT_LU = {
     ecrit: [],
     ecritFerme: {
       'node_modules/typescript/dist/api/node/wtf8.js':
-        'contrat d’installation TypeScript (scripts/guards/contrat-typescript.mjs) : appliquerCorrectif de scripts/guards/lib/gitPorte.mjs ' +
+        'contrat d’installation TypeScript (scripts/guards/contrat-typescript.mjs) : appliquerCorrectif de scripts/guards/lib/git/ecriture.mjs ' +
         'borne git apply à cet unique --include ; postinstall exécute verifierContratTypeScript avant les générateurs et hooks, donc le banc réel ' +
         'rencontre le SDK déjà corrigé : --reverse --check puis return false sans écriture, éprouvé par le banc d’idempotence ; ' +
         'node_modules/ est gitignoré et reste hors des clés de contenu, mais les gates natives lisent ce SDK',
@@ -213,7 +213,7 @@ export const ECRIT_LU = {
   'livraison:plage': {
     ecrit: [],
     lit: ['.claude/soldes/', 'scripts/guards/livraison-plage.mjs', 'scripts/guards/lib/', 'scripts/node-requis.mjs', 'scripts/port-dev.mjs', 'src/lib/coupeAuMot.mjs', 'package.json'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'aucune écriture : la porte de publication (#2328, scripts/guards/lib/livraison.mjs) lit l’HISTOIRE par git — ' +
       'le graphe de `merge-base origin/main..HEAD`, le patch de chaque fusion contre sa fusion automatique ' +
       '(`merge-tree --write-tree`, dont les objets inaccessibles vont à l’odb, jamais à l’arbre), le journal ' +
@@ -223,7 +223,7 @@ export const ECRIT_LU = {
   'comptes:plage': {
     ecrit: [],
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'package-lock.json', 'tsconfig.json'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'la porte des comptes (#2705, scripts/guards/lib/corpusDesComptes.mts) lit l’HISTOIRE par git — ' +
       '`merge-base origin/main..HEAD`, et les images de `src/`, `Source/`, `scripts/`, `package.json` et `tsconfig.json` aux deux bornes (`listerImage`, `lireEnLot`) — ' +
       'et pose chacune une fois sous un `mkdtempSync` d’os.tmpdir(), effacé à la sortie du processus, ' +
@@ -333,7 +333,7 @@ export const ECRIT_LU = {
   'noyau:chargement': {
     ecrit: [],
     lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'tsconfig.json'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'La garde de chargement (#3058, scripts/guards/chargement-en-premier.mjs) : `git ls-files` des zones (`ZONES` : ' +
       'les zones de COUCHES qui survivent, hors de `racine`), puis des ' +
       'travailleurs (scripts/guards/lib/chargementDUnModule.mjs) qui chargent chaque module par le module runner de Vite ' +
@@ -408,7 +408,7 @@ export const ECRIT_LU = {
   'test:recette': {
     ecrit: [],
     lit: ['scripts/recette/', 'scripts/web/', 'scripts/qc/lib/pngDecode.mjs', 'scripts/qc/lib/pngEncode.mjs', 'package.json'],
-    raison: RETRAIT_WORKTREE_FERME + 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir()',
+    raison: 'le profil de navigateur et les captures vivent hors de l’arbre (le banc capture sous os.tmpdir() et l’efface) ; LIT le dériveur de port qu’il éprouve ; le banc du constructeur de pages (#5547) bâtit et sort son mini-projet sous os.tmpdir()',
   },
   typecheck: {
     ecrit: [],
@@ -519,14 +519,13 @@ export const ECRIT_LU = {
         'la page de l’Atelier des PNJ, ses feuilles et `paquets.json` sous la sortie ignorée par git, qu’aucune gate ne lit',
     },
     ...lectureDesZones(['atelier-pnj', 'godot'], ['projets/', 'scripts/', 'Source/', 'tsconfig.json', 'package.json']),
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
       '`lireLesPaquets` (scripts/source/projetLivre.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
       '(`listerProjetsLivres`), lit chaque paquet direct `projets/<projet>/<x>-projet.json` et le matérialise ' +
       '(`materialiserLeDocument`) : LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) pour une adresse de prose ' +
       'qu’un paquet porte ; `writeFileSync` y pose `paquets.json` sous dist/atelier-pnj/ (`ecritFerme`). ' +
-      'protectionWorktree.mjs est atteint par porteDuSource.mjs → scripts/raw/_lib.mjs → gitPorte.mjs ; ' +
       'sonde strace 2026-12-09 : aucun git lancé, aucune écriture hors de dist/atelier-pnj/, `git status --porcelain --ignored` identique avant et après',
   },
   'ubersreik:construire': {
@@ -669,10 +668,7 @@ export const ECRIT_LU = {
       'chaque générateur de `GENERATORS` joué en écriture, puis les vérificateurs purs ; LIT Source/ ' +
       '(catalogues et rapports d’Atlas), les consignes que `check-doc-refs.mjs` balaie (credo, AGENTS.md, ' +
       'règles, agents, skills, `.claude/sous-agents.md`), `.claude/skills/` (`build-ajouter-donnee.mjs`) et ' +
-      '`.claude/settings.json` (`build-reprise.mjs`) ; ' +
-      'protectionWorktree.mjs est acquis par gitPorte.mjs : ses écrivains retirerResiduelVide (rmdirSync) et ' +
-      'relierFichierGit (writeFileSync exclusif) ne s’appellent que depuis retirerWorktree ; aucun générateur de docs:build ne demande un retrait de worktree ; ' +
-      'etatDuDemiRetire n’écrit que sous mkdtempSync d’os.tmpdir(), effacé par rmSync en finally',
+      '`.claude/settings.json` (`build-reprise.mjs`)',
   },
   'test:raw': {
     ecrit: [],
@@ -756,7 +752,7 @@ export const ECRIT_LU = {
   'raw:check-refs': {
     ecrit: [],
     lit: ['docs/raw/', 'Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'les écrivains acquis par le producteur pur d’Implémente (ecriture-derives.mjs, ecritureJsonAtomique.mjs, ' +
       'renommageResilient.mjs, test/verrou.mjs) ne sont pas appelés par rendreCible/renduDe ; ' +
       'la commande appelle ces lectures, sans exécution des générateurs ni certification ou copie ; ' +
@@ -766,7 +762,7 @@ export const ECRIT_LU = {
   'raw:check-code-refs': {
     ecrit: [],
     lit: [...LIT_DES_CITANTS, 'Source/'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT toutes les racines citantes (`LIT_DES_CITANTS`) ; ' +
       'aucune écriture dans l’arbre : `ecritureJsonAtomique.mjs`, `renommageResilient.mjs` et `test/verrou.mjs`, ACQUIS (#2603) par ' +
       '`build-implemente.mjs` → `ecriture-derives.mjs` → `ecrivain-derives.mjs` (l’écrivain unique des dérivés), n’écrivent ' +
@@ -777,7 +773,7 @@ export const ECRIT_LU = {
   'raw:check-ancres': {
     ecrit: [],
     lit: ['docs/raw/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'le lecteur de l’Atlas importe build-all.mjs et ses écrivains ; rendreCible/renduDe n’appellent ni ' +
       'executerLesGenerateurs ou genererCode, ni la certification, la copie ou le journal hérité ; ' +
       'aucune écriture, et AUCUN stock : l’ancre d’un titre se CALCULE (scripts/raw/lib/ancres.mjs), '
@@ -789,7 +785,7 @@ export const ECRIT_LU = {
   'raw:check-folio-continuity': {
     ecrit: [],
     lit: ['docs/raw/', 'Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT le registre de livres, le normaliseur de références, ' +
       'les chapitres extraits (où tout saut, toute jonction ou ancre dupliquée de folio et tout en-tête hors des pages ancrées est rouge, sans stock) et les deux stocks des ancres ' +
       'sans contenu (scripts/raw/empty-folios-perdues-stock.json, scripts/raw/empty-folios-benignes-stock.json) ; ' +
@@ -798,7 +794,7 @@ export const ECRIT_LU = {
   'raw:check-source-tables': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT le registre de livres, le parseur de tables (src/data/schemas/source/decoupe/chapitre.ts), les dossiers à `dir` de ' +
       'Source/ et son stock nominatif scripts/raw/source-tables-stock.json ; aucune écriture ' +
       'n’est atteinte',
@@ -806,21 +802,21 @@ export const ECRIT_LU = {
   'raw:check-source-puces': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT le registre de livres, le normaliseur de citations (src/data/schemas/source/decoupe/chapitre.ts), les dossiers ' +
       'à `dir` de Source/ ; aucune écriture n’est atteinte',
   },
   'raw:check-renvois': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'src/lib/hash.ts', 'scripts/raw/', 'scripts/source/', 'scripts/guards/lib/'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT le registre de livres, les chapitres des livres couverts par le lecteur fs (scripts/source/lecteur-fs.mjs), ' +
       'et le résolveur PUR src/data/schemas/source/renvoi.ts ; aucune écriture n’est atteinte',
   },
   'raw:check-source-format': {
     ecrit: [],
     lit: ['Source/', 'src/data/books.json', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/source/nom-ascii.mjs', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
-    raison: RETRAIT_WORKTREE_FERME +
+    raison:
       'LIT le registre de livres et les dossiers FR de Source/ (ceux à `dir` plus les ' +
       'pré-pipeline atteints par balayage), ainsi que son stock nominatif ' +
       'scripts/raw/source-format-stock.json ; aucune écriture n’est atteinte',

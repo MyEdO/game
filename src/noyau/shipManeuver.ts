@@ -85,7 +85,8 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
-import { openPartyTest, type GroupeDuTest } from './rollSeam';
+import { openPartyTest } from './rollSeam';
+import { type GroupeDuTest } from './jetDeGroupe';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 

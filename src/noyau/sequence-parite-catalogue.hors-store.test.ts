@@ -17,7 +17,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
-import { stepDetail, stepFraction, stepPrecision } from './rollSeam';
+import { stepDetail, stepFraction, stepPrecision } from './libellesDeJet';
 import { findTrappingById, dataLabel } from '../data';
 import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';

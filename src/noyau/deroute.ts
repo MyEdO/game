@@ -29,7 +29,9 @@ import { inBattleId, meneurDuMonde } from './monde/combatants';
 import { CAMPS } from './objectifDeBataille';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { contexteDeBord } from './monde/shipPostes';
-import { pushMono, testeurPrevu, type RollRequest } from './rollSeam';
+import { pushMono } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
+import { type RollRequest } from './jetMonte';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { conditionsTenues } from './soldeDuJet';
 

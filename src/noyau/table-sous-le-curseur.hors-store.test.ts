@@ -1,7 +1,8 @@
 /** Une table de monde sous le curseur : les portes qui l'ouvrent, la fenêtre qui la joue. MyEdO/game#1426 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { tableStep, displayStep } from './rollSeam';
+import { tableStep } from './etapesATable';
+import { displayStep } from './etapesSansTest';
 import { startCascade, pushStep, suspendActiveCascade, curseurPose, stepReady } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';

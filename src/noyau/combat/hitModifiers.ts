@@ -90,7 +90,7 @@ import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { revealPurpose } from '../effets/journal';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';

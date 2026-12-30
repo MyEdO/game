@@ -11,7 +11,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contexteDeLaGarde, corpusDeLaGarde, estDansLeCorpus, scanLabelLogicFichier } from '../guards/lib/labelLogic.mjs';
 import { OUTILS_ECRITURE, cheminDEcriture, ecrituresDe, texteAvant, texteNeuf } from '../guards/lib/contratGarde.mjs';
-import { INDEX, depotDe, lireEnLot } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { depotDe } from '../guards/lib/gitPorte.mjs';
+import { lireEnLot } from '../guards/lib/git/images.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

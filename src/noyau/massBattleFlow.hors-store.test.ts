@@ -45,7 +45,7 @@ import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal 
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { avanceEtapeCascade, retenirLesParticipants } from './cascade.testkit';
-import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
+import { candidatsDeLEtape, participantsDuJet } from './jetDeGroupe';
 import * as activites from '../engine/activities';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';

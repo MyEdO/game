@@ -8,7 +8,7 @@ import { emptyScene } from './monde/scene';
 import { makeRNG } from '../engine/dice';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import { modificateurDeDifficulte, type Combatant, type ModLine, type Difficulty } from '../engine/types';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { testStatePenalty } from '../engine/conditions';

@@ -24,7 +24,8 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { nightBands } from './nightBands';
 import { deferredUpkeepSteps, etapesDuCamp } from './restFlow';
-import { openSequence, rollStep } from './rollSeam';
+import { openSequence } from './rollSeam';
+import { rollStep } from './jetMonte';
 import type { DeferredUpkeepTest } from './entretien/tests';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 

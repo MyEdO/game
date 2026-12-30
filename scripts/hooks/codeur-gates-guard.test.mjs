@@ -16,7 +16,9 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { contexteSonde } from '../guards/lib/sondeVitest.mjs'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { ajouterWorktree, depotDe, reussi } from '../guards/lib/gitPorte.mjs'
+import { ajouterWorktree } from '../guards/lib/git/ecriture.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { reussi } from '../guards/lib/git/verdict.mjs'
 
 
 /** Sortie BRUTE du répartiteur pour un payload de hook (stdin tel que l'hôte l'envoie). */

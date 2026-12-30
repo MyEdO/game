@@ -2,7 +2,7 @@
 import { type ForcedPick, type JeuLu, type LigneRangee, type PendingBase, type RollFlowSpec, type RollParticipant, deDuJet } from './contrat';
 import type { Jeu } from '../etat';
 import type { Get, Set } from '../flowTypes';
-import { surfaceOf } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
 import type { Combatant } from '../../engine/types';
 import {
   type CeQueTeste,

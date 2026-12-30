@@ -14,7 +14,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { prendreLeGain } from './gainDesRevenus';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { DEUX_JETS } from './rollSeam';
+import { DEUX_JETS } from './etapesATable';
 import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude/revenus';
 
 const cat = catalogueDuBanc();
