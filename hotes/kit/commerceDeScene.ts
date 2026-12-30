@@ -18,9 +18,6 @@ import { aDeux, fondPeint, pleinEcranDeScene, refusDeScene } from './pleinEcranD
 /** `tenue` : le service ouvert, ce qu'il montre et la voie prise ; `auQuai` : le port, sinon la halle. */
 export interface VueDuCommerce { zones: Partial<ZonesDeLEcran>; tenue: Pick<TenueAuCommerce, 'service' | 'choisi' | 'voie'>; auQuai: boolean; refus: string | null }
 
-/** Le gabarit du commerce. */
-export const COMMERCE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-commerce' } as const;
-
 /** Ce que le kit écrit lui-même au commerce. */
 const MOTS = { etal: 'Sur place', parts: 'Chacun paie' };
 const PART = 'part/', TOTAL = 'part/total';

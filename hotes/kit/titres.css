@@ -1,11 +1,4 @@
-/* Les titres du kit commun (#5236) : le ruban, le titre, le nom, le sous-titre et la rubrique. */
-/* le ruban : le titre d'un cadre, centré sur son `left` */
-.ruban{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%);padding:1px 34px 4px;font-size:18px;letter-spacing:.6px;color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre));box-shadow:0 2px 5px var(--ombre),inset 0 0 0 1px var(--filet-or);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);white-space:nowrap}
-/* le titre d'un panneau ; sur parchemin, à l'encre */
-.titre{font-size:28px;line-height:40px;margin:-7px 0 -5px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
-/* le titre d'un écran hors cartouche : la forme du cartouche de titre */
-.titre.ecran{font-size:31px;line-height:44px;margin:-6px 0 -5px;color:var(--ivoire);text-shadow:0 2px 3px var(--noir);white-space:nowrap}
-.parchemin .titre:not(.ecran){color:var(--sepia);text-shadow:none}
+/* Les titres du kit (#5236) : le nom, le sous-titre et la rubrique. */
 /* le nom : trois tailles ; sur la scène, à l'ivoire ombré ; sur bois, à l'ivoire, ombre courte ; sur parchemin, à la sépia */
 .nom-propre{margin:0;color:var(--ivoire);text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}
 .nom-propre.grand{font-size:22px;line-height:30px}
@@ -22,6 +15,5 @@
 .bois .rub{color:var(--creme-2);text-shadow:none}
 .parchemin .rub{color:var(--rouille);text-shadow:none}
 .rub .glose{display:inline}
-.rub:has(>.plaque){display:flex;justify-content:space-between;align-items:center;gap:8px}
 /* au téléphone, un titre et une rubrique plus longs que leur cadre passent à la ligne */
-@media (max-width:899px){.titre,.rub{white-space:normal}.titre{line-height:32px}}
+@media (max-width:899px){.rub{white-space:normal}}

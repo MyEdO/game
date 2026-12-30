@@ -225,7 +225,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
-  const theme = page.dataset.theme;
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: RenduDeLaPartie['modele'];
@@ -306,8 +305,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     interrompue = false;
     quitterLeTitre();
     racine.hidden = false;
-    if (theme) page.dataset.theme = theme;
-    else delete page.dataset.theme;
     attendre(false);
     demander(demande);
   };
@@ -320,7 +317,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   // Le monde ne s'observe que de tour en tour, d'une carte d'où le groupe peut partir ; la partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325 ; MyEdO/game#5215
   const duTour = partie.contenu.reglageDuTour !== null, enLigne = duTour && depart === undefined;
   const titrer = () => {
-    page.dataset.theme = 'gestion';
     const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : [])]);
     afficher({ ...vue, refus: null });
   };
@@ -332,7 +328,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     const section = document.createElement('section');
     section.className = 'joueur-de-campagne';
     page.append(section);
-    page.dataset.theme = 'gestion';
     derriere.hidden = true;
     return { section, fermer: () => { section.remove(); derriere.hidden = false; } };
   };
@@ -415,8 +410,6 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     duGroupe.depuisLaCarte(section, lieu, nom, (autre) => {
       fermer();
       if (autre) return jouerDIci(lieu, nom, autre);
-      if (theme) page.dataset.theme = theme;
-      else delete page.dataset.theme;
       revenirALaCarte('[data-jouer-ici]');
     }, reprise);
   };
@@ -455,7 +448,7 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   const retourVers = visite.service ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
-  const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite' } });
+  const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite en-scene gs-commandes' } });
   page.append(section);
   vue.tabIndex = -1;
   const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>

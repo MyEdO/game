@@ -229,7 +229,6 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
   dessins: ReturnType<typeof dessinsDeLaPage>;
   /** Le personnage que la page montre hors de la partie : un chef prêt, un héros du roster, un figurant, un membre de la bande avant sa semaine. */
   horsPartie: NonNullable<Parameters<typeof dessinsDeLaPage>[1]>;
-  barre: HTMLElement;
   route: HTMLElement;
   voile: ReturnType<typeof monterLeVoile>;
   grandeScene: ReturnType<typeof monterLEcranDeScene>;

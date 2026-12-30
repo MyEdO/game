@@ -1,0 +1,52 @@
+/* Les ronds de l'ancien kit : le disque numéroté, les réserves, le médaillon et les gestes que porte le bouton rond du kit
+   (croix, retour, ouvrir, outil, fin du tour). */
+.disque{flex:none;border-radius:50%;box-shadow:0 2px 5px var(--ombre-forte)}
+.disque>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 70%);box-shadow:inset 0 0 0 1px var(--ombre-forte);font-family:"Grenze Gotisch";font-weight:600;color:var(--ivoire)}
+.disque.vide>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%);color:var(--eteint)}
+.disque.grand{width:42px;height:42px;padding:3px;font-size:20px}
+.disque.moyen{width:32px;height:32px;padding:3px;font-size:16px}
+.disque.petit{width:28px;height:28px;padding:2px;font-size:16px}
+
+/* le médaillon à pictogramme : repos, fermé, inerte */
+.medaillon{flex:none;border-radius:50%;box-shadow:0 3px 6px var(--ombre-forte);color:var(--or)}
+.medaillon>div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,var(--chene),var(--chene-nuit) 72%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 0 0 2px var(--filet-or)}
+.medaillon.ferme{color:var(--eteint)}
+.medaillon.inerte{color:var(--creme)}
+.medaillon.vise{box-shadow:0 3px 6px var(--ombre-forte),0 0 18px var(--halo-vif)}
+.medaillon.grand{width:54px;height:54px;padding:4px}
+.medaillon.moyen{width:40px;height:40px;padding:3px}
+.medaillon.petit{width:30px;height:30px;padding:3px}
+
+/* les réserves (`reserves`) : une case de largeur fixe par jeton, son icône à gauche de son disque */
+.en-reserve{display:flex;gap:10px;align-items:center}
+.en-reserve .res{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:50px}
+.en-reserve.grand .res{width:66px}
+.en-reserve .res.vide>svg{opacity:.5}
+
+/* fermer un panneau : la croix, en haut à droite */
+.croix{position:absolute;right:22px;top:18px}
+/* quitter un lieu : la pastille de retour, 30 / 34 du coin bas-gauche, son libellé au-dessus d'elle */
+.retour{position:absolute;left:30px;bottom:34px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}
+/* le libellé d'une sortie ou d'un écran à ouvrir a sa boîte, quelle que soit sa longueur : deux lignes posées sur le rond */
+.retour>span{width:124px;height:36px;display:flex;align-items:flex-end;font-size:14.5px;line-height:18px;color:var(--ivoire)}
+/* ouvrir un écran posé sur celui-ci : la pastille du bord droit, à 24 */
+.ouvrir{position:absolute;right:24px;display:flex;align-items:center;justify-content:flex-end;gap:11px}
+.ouvrir span{flex:none;width:124px;text-align:right;font-size:13.5px;color:var(--ivoire);white-space:nowrap}
+/* l'outil à libellé */
+.outil{width:88px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.outil span{font-size:11.5px;color:var(--creme-2);white-space:nowrap;letter-spacing:.7px}
+.outil.ouvert span{color:var(--ivoire)}
+:is(.outil,.retour,.ouvrir):hover:enabled>.bouton-rond{box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
+/* le bouton rond et les gestes qui le portent sont des `<button>`, sans bord ni police propres ; la règle d'une classe les
+   habille comme tout autre élément */
+:where(button):is(.outil, .retour, .ouvrir){border:0;font:inherit}
+button:is(.outil,.retour,.ouvrir){padding:0;color:inherit;background:none}
+button.retour{text-align:left}
+/* le rond de la fin (`rondDeFin`, `ecran.ts`) : le rond maître sous son libellé, éteint quand il ne se presse pas ;
+   posé à son rect (`place`) sans le poids d'un id : sous 900 px, la règle du kit le remet dans le flux (`ecran.css`) */
+:where(#fin){position:absolute}
+#fin{display:flex;flex-direction:column;align-items:center;gap:6px}
+#fin>.rubrique{font-size:14.5px;color:var(--ivoire-doux);white-space:nowrap}
+#fin.ferme>.rubrique{color:var(--eteint)}
+#fin>.bulle-refus{left:auto;right:0;transform:none}
+#fin>.bulle-refus::before{left:auto;right:46px}

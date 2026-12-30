@@ -7,7 +7,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Entite, Puce } from '../../src/hote/elements';
 import {
   MOTS, accomplie, boutonDe, choixDe, entreeOuverte, etapesDe, franchie, indicesDe, issuesDe, lecturesDe, pucesDe, texteDe,
-} from './carnet';
+} from './lectureDuCarnet';
 import { COMMANDES } from './commandes';
 import { designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
 import { esc } from './kit';
@@ -21,9 +21,6 @@ export interface VueDuCarnetDeScene {
   pressee: string;
   refus: string | null;
 }
-
-/** Le gabarit du carnet en scène. */
-export const CARNET_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
 
 /** Ce qu'une entrée montre à droite : ce qu'elle est, ce qu'on en sait, ses gestes. */
 interface Ouverte { sousTitre: string | null; corps: string; pied: string }

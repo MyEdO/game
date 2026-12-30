@@ -94,6 +94,7 @@ describe('le sol d’un combat en ville', () => {
   });
 
   it('la Course armée se dessine autour de la Marche', async () => {
+    cliquer(ecran.querySelector('.main [data-id="autres-gestes"]')!);
     cliquer([...ecran.querySelectorAll('.main button')].find((b) => b.textContent!.includes('Course'))!);
     await vi.waitFor(() => expect([...ecran.querySelectorAll('.portees .aires path')].map((d) => d.classList.item(0))).toEqual(['zone-course', 'zone-marche']), { timeout: 60_000, interval: 20 });
   }, 90_000);

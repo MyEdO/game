@@ -16,9 +16,6 @@ type Zones = Partial<ZonesDeLEcran>;
 /** `duJet` : les zones du jet qui tient la main, aux places de l'hôte (`fenetreDuCombat`) ; `fond` : le décor où l'on soigne (HTML). */
 export interface VueDesSoins { zones: Zones; duJet?: Zones | null; fond: string; refus: string | null }
 
-/** Le gabarit des soins. */
-export const SOINS_DE_SCENE = { cadres: [], socle: [], classe: 'gs-soins' } as const;
-
 /** Ce que le kit écrit lui-même aux soins. */
 const MOTS = { patients: 'Qui soigner', payer: 'Payer et soigner', soigneur: 'Soigneur', rien: 'Plus rien à soigner ici.' };
 const CHOIX_DE_LA_PAGE = 'fenetreChoisir@infirmerie#', PATIENT = `${CHOIX_DE_LA_PAGE}patient`, ACTE = `${CHOIX_DE_LA_PAGE}acte`;

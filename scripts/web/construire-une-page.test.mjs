@@ -32,8 +32,7 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['kit.css', 'pions.css', 'noyau.js'])
     const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
     assert.match(styles, /\.page-de-campagne/)
-    assert.match(styles, /main\[data-theme="gestion"\]/)
-    assert.match(styles, /\.interlude \.ecran-plein\.lieu/)
+    assert.doesNotMatch(styles, /\.interlude \.ecran-plein\.lieu/, 'l’ancien kit reste aux pages qui sont à lui')
     const { compte } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(compte(), [1, 2])
   } finally {
@@ -64,7 +63,7 @@ test('la page sert la prose adressée de la donnée qu’elle tire, chaque adres
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(cheminDuDepot(fichier))};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'compendium' })
     const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     const sansProse = adresses.filter(({ chemin }) => typeof auChemin(donnee, [...pasDuChemin(chemin), 'desc']) !== 'string').map(({ id }) => id)
     assert.deepEqual(sansProse, [], `${fichier} : prose adressée absente de la page`)
@@ -80,7 +79,7 @@ test('les longs textes et les dessins de la donnée sortent du paquet, et se lis
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Dessins', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Dessins', theme: 'compendium' })
     const attendue = JSON.parse(readFileSync(source, 'utf8'))
     const dessins = attendue.flatMap((e) => (e.svg ? [e.svg] : []))
     assert.ok(dessins.length > 50)
@@ -101,7 +100,7 @@ for (const [quoi, donnee, sorti] of [['les solides d’un décor', 'src/data/pro
     writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(source)};\n`)
     writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
     const sortie = join(racine, 'dist')
-    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'gestion' })
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Décors', theme: 'compendium' })
     assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes(sorti))
     const page = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(page.donnee, JSON.parse(readFileSync(source, 'utf8')))
@@ -149,7 +148,7 @@ test('toute page qui porte l’écran de combat porte les feuilles du menu qu’
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
   try {
     for (const f of ['page.ts', 'facade.ts']) writeFileSync(join(racine, f), 'export const rien = true;\n')
-    for (const theme of ['edition', 'gestion', 'atelier', 'aventure']) {
+    for (const theme of ['campagne', 'compendium', 'atelier', 'gestion', 'edition', 'aventure']) {
       const sortie = join(racine, theme)
       await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
       const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
@@ -167,6 +166,12 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
   }
 })
 
+test('un thème de l’ancien kit se refuse à une page neuve du dépôt', () => {
+  for (const theme of ['gestion', 'edition', 'aventure']) {
+    assert.throws(() => construireUnePage({ racine: cheminDuDepot('projets/malepierre'), theme }), /ancien kit/)
+  }
+})
+
 test('un module de la page ne peut pas réintroduire de feuille ou de document par Vite', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'habillage-'))
   try {
@@ -177,7 +182,7 @@ test('un module de la page ne peut pas réintroduire de feuille ou de document p
     for (const fichier of ['local.css', 'local.html?raw']) {
       writeFileSync(join(racine, 'commun.ts'), `import './${fichier}'`)
       await assert.rejects(construireUnePage({
-        racine, sortie: join(racine, 'dist'), facade: 'facade.ts', entree: 'page.ts', titre: 'Test', theme: 'gestion',
+        racine, sortie: join(racine, 'dist'), facade: 'facade.ts', entree: 'page.ts', titre: 'Test', theme: 'compendium',
       }), /Habillage réservé au kit/)
     }
   } finally {

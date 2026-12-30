@@ -1,4 +1,4 @@
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';

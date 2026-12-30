@@ -22,9 +22,6 @@ type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 /** `duJet` : les zones du jet qui tient la main, aux places de l'hôte (`fenetreDuCombat`). */
 export interface VueDeLaRoute { zones: Zones; duJet?: Zones | null; disposition: string; refus: string | null }
 
-/** Le gabarit de la route. */
-export const ROUTE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-route' } as const;
-
 /** Ce que le kit écrit lui-même à la route. */
 const MOTS = { avant: 'avant', postes: 'Postes de bord', distance: 'Distance' };
 

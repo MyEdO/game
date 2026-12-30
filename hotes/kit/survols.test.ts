@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
-import { mention } from './listes';
 import { gloserAvec, installerLesSurvols } from './survols';
 
 /** La bulle et l'aperçu que ce fichier pose, les derniers de la page (`isolate: false` la partage entre fichiers). */
@@ -64,9 +63,9 @@ describe('les survols du kit', () => {
     expect([choisie, pressee, marquee, [apercu.hidden, bulle.hidden, bulle.textContent]]).toEqual([[true, true], [true, true], [true, true], [true, false, 'Trop cher']]);
     survoler(`<button aria-pressed="false"${a}>Épée</button>`);
     expect(apercu.hidden, 'non pressée, l’aperçu se pose').toBe(false);
-    survoler(mention({ genre: 'talent', nom: 'Seconde vue', choisie: true, apercu: { nom: 'Seconde vue' } }));
+    survoler(`<span class="choisie"${apercuDe({ nom: 'Seconde vue' })}>Seconde vue</span>`);
     expect(apercu.hidden, 'la mention choisie ne pose pas le sien').toBe(true);
-    survoler(mention({ genre: 'talent', nom: 'Seconde vue', refus: 'Maxi atteint', apercu: { nom: 'Seconde vue' } }));
+    survoler(`<span data-bulle="Maxi atteint"${apercuDe({ nom: 'Seconde vue' })}>Seconde vue</span>`);
     expect([apercu.hidden, apercu.querySelector('.pied')?.textContent], 'la mention refusée pose le sien, son refus au pied').toEqual([false, 'Maxi atteint']);
   });
 

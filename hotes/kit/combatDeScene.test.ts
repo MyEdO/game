@@ -2,9 +2,8 @@
 // MyEdO/game#7801
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Entite } from '../../src/hote/elements';
-import { teteDeScene, tourDeScene } from './combatDeScene';
+import { MOTS_DU_COMBAT, teteDeScene, tourDeScene } from './combatDeScene';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
-import { MOTS_DU_COMBAT } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-portrait="${id}"></i>`,
@@ -63,7 +62,7 @@ describe('le combat en scène', () => {
     expect(element).toBe('choix');
     const liste = poser(tourDeScene(tour(), dessins, { pressee: id })).querySelector('[data-piece="liste"]')!;
     expect([...liste.querySelectorAll<HTMLElement>('.gs-geste')].map((l) => [l.textContent, l.dataset.bulle])).toEqual([['defensive', undefined], ['ramasser', undefined], ['poser', undefined], ['Sort', undefined], ['fuir', 'Personne au contact']]);
-    expect(liste.querySelector<HTMLElement>('.croix button')?.dataset.id, 'la croix la referme').toBe(id);
+    expect(liste.querySelector<HTMLElement>('footer button')?.dataset.id, 'son pied la referme').toBe(id);
     expect(textes(poser(tourDeScene(tour(), dessins, { pressee: 'offre/sort' })), '[data-piece="liste"] .gs-ligne')).toEqual(['hate', 'bond']);
   });
 

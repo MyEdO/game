@@ -89,7 +89,6 @@ function table({ quand }: { quand: keyof typeof SIEGES }) {
 }
 
 const page = racineDeLaPage();
-page.dataset.theme = 'gestion';
 page.classList.add('page-de-campagne');
 page.innerHTML = '<section class="joueur-de-campagne"><div class="vue"></div></section>';
 const vue = page.querySelector<HTMLElement>('.vue')!;

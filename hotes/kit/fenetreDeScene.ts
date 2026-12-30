@@ -23,9 +23,6 @@ type Zones = Partial<Pick<ZonesDeLEcran, 'groupe.heros' | 'fenetre.titre' | 'fen
 /** `passe` : la fenêtre n'a rien à faire lire, l'écran en joue le geste (`passerLaPauseNue`) ; `sansAttendre` : celui d'un dé que rien ne décide l'est de même, et son issue le temps de la lire (`.lue`) ; `enBandeau` : elle laisse la main au terrain, au pied de l'écran ; `decor` : celui de l'écran où elle s'ouvre (HTML), qui tient lieu de gravure. */
 export interface VueDeLaFenetre { zones: Zones; rencontre: RencontreEnScene | null; gravure?: string | null; refus: string | null; passe?: boolean; sansAttendre?: boolean; enBandeau?: boolean; decor?: string }
 
-/** Le gabarit de la fenêtre. */
-export const FENETRE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-devant' } as const;
-
 /** Ce que le kit écrit lui-même à la fenêtre. */
 const MOTS = { decision: 'À vous de choisir', suite: 'Continuer', vous: 'Votre bande' };
 /** Où deux bandes se trouvent. */

@@ -369,7 +369,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit ou galerie des pions, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
@@ -817,6 +817,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             survols de la page. L'Atelier (`hotes/pions/pageDAtelier.ts`) monte la même fiche en scène et la même
                             création que les jeux ; l'impression et la copie Word emportent leur propre charte par
                             `hotes/kit/encadreImprime.ts`, que joue `node scripts/recette/impression-atelier.mjs`.
+hotes/ancien/               Les écrans que la page de la colonie (`projets/lustrie`), Grisefosse (`projets/roguelite`) et l'éditeur de campagne
+                            (`editeur/`) gardent en attendant leur passage aux pièces en scène : fermé à tout autre projet
+                            (`PROJETS_A_L_ANCIEN_KIT`, `COUCHES`) et à toute autre page (`construireUnePage`). Rien n'y entre.
 hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et sons (`projet/`), leurs outils (`asset/`), le serveur du
                             poste (`servir.mjs` : l'Atelier des villes, l'éditeur et le Compendium lisent et écrivent par lui). Aucun hôte n'y vit (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
   asset/                    le contrat d'asset d'un modèle 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;

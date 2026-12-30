@@ -54,9 +54,6 @@ export const listeARegler = (choses: readonly AReglerEnScene[], tetes?: readonly
   `<div class="gs-a-regler-tous">${(choses.length > 1 ? [choses.slice(0, Math.ceil(choses.length / 2)), choses.slice(Math.ceil(choses.length / 2))] : [choses]).map((l) =>
     `<div>${tetes ? `<p>${tetes.map((x) => `<small>${esc(x)}</small>`).join('')}</p>` : ''}${l.map(aReglerDeScene).join('')}</div>`).join('')}</div>`;
 
-/** Le gabarit des personnages. */
-export const PERSONNAGE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 const personnage = ({ attrs, courant, choisi, bulle, ...p }: PersonnageEnScene, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-compagnon" ${attrs}${courant ? ' aria-current="true"' : ''}${choisi === undefined ? '' : ` aria-pressed="${choisi}"`}${bulle ? ` data-bulle="${esc(bulle)}"` : ''}>${compagnonDebout({ ...p, rang: undefined, vie: null }, d)}</button>`;
 

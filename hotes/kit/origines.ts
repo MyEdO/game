@@ -65,9 +65,6 @@ export interface VueDeLaComposition {
   refus: string | null;
 }
 
-/** Le gabarit des écrans du départ. */
-export const ORIGINES = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 /** Ce que le kit écrit lui-même au départ d'un héros. */
 const MOTS = {
   ou: 'Où commence votre histoire ?', vivre: 'Qui peut la vivre', chacun: 'Tout le monde.', suite: 'Choisir mon personnage',

@@ -1,5 +1,5 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { COND, poserInconscientDeSaignement, poserLEtat } from '../../../../src/engine/conditions';
 import type { Combatant } from '../../../../src/engine/types';

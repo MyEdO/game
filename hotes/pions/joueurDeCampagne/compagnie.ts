@@ -26,14 +26,12 @@ export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouver
     ajouts = ficheEnScene(s, fiche)!;
     if (!ajouts.arme) ({ zones } = vueDeGestion(table(seance), { fiche }, (_, jeu) => refusDuGeste(seance, jeu)));
   }
-  seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.afficher({ type: 'repos', refus: null });
   seance.grandeScene.enFond({ fiche: { zones, scene: ajouts, onglet: seance.onglet, objet, pressee, deroule: seance.deroule, refus: seance.refus } });
 };
 /** L'étape de la création que tient la page, le dé qu'elle jette devant elle. MyEdO/game#7875 */
 export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vue: ReturnType<typeof vueDeGestion>['zones'], duJet: ReturnType<typeof vueDeGestion>['duJet']): void => {
-  seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.afficher(vue['fenetre.titre'].length ? { type: 'panneau', zones: { ...vue, 'creation.titre': [], 'journal.lignes': [] }, refus: null, monde: null, duJet, scene: { rencontre: null } } : { type: 'repos', refus: null });
   const ecran = { creation: { zones: vue, regarde: seance.regarde, refus: seance.refus } };
@@ -46,7 +44,6 @@ export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vu
  *  (MyEdO/game#7589). MyEdO/game#7801 */
 export const montrerLesVoyageurs = (seance: Seance, s: ReturnType<typeof etat>, vue: ReturnType<typeof vueDeGestion>['zones'], duJet: ReturnType<typeof vueDeGestion>['duJet'], enMemoire: string | null): void => {
   const sousLesDes = vue['fenetre.titre'].length > 0;
-  seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.afficher(sousLesDes ? { type: 'panneau', zones: { ...vue, 'journal.lignes': [] }, refus: null, monde: null, duJet, scene: { rencontre: null } } : { type: 'repos', refus: null });
   const { zones, comptes } = voyageursEnScene(s, vue, seance.joueur.depart(), seance.horsPartie);

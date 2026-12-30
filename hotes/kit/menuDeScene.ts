@@ -26,8 +26,6 @@ export interface VueDuMenuDeScene {
   refus: string | null;
 }
 
-export const MENU_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 const MOTS = { titre: 'La partie attend', sauvegardes: 'Vos sauvegardes', aucune: 'Aucune sauvegarde pour le moment.', automatique: 'automatique', effacer: 'Effacer', fichier: 'Enregistrer un fichier', ouvrir: 'Ouvrir un fichier', dIci: 'Charger cette sauvegarde' };
 
 /** Ce qui se dit d'une sauvegarde sous son lieu. */

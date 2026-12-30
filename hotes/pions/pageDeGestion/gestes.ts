@@ -1,7 +1,6 @@
 /** Les gestes que la page de gestion joue elle-même : ce qu'elle ouvre, presse ou choisit sans la partie. */
 import type { Jeu } from '../../../src/hote/elements';
 import { combatOuvert } from '../combatALEcran';
-import { surUneColonne } from './cadre';
 import { jouerAuCommerce, tenueAuClic } from './commerce';
 import { afficher } from './dessin';
 import { poserLaPause, type Gestion } from './tenue';
@@ -52,17 +51,6 @@ const auLieu: Geste = (g, cible) => {
   return true;
 };
 
-const aLaFiche: Geste = (g, cible, ev) => {
-  const section = pres(cible, '[data-piece="sections-du-heros"] [data-a="onglet"]');
-  if (!section || !g.fiche) return false;
-  ev.stopPropagation();
-  g.fiche.pressee = section.dataset.k ?? '';
-  // Le volet suit l'onglet : la chose ouverte se referme, et sa vue redessine la fiche.
-  if (g.fiche.ouverte && g.jouer) g.jouer({ fiche: { porteur: g.fiche.porteur } });
-  else afficher(g, g.fiche.vue);
-  return true;
-};
-
 const auCompendium: Geste = (g, cible, ev) => {
   if (!g.codex) return false;
   const local = pres(cible, '.gs-compendium :is([data-a="index"], [data-a="renvois"], [data-a="facettes"], [data-a="lettre"])');
@@ -81,33 +69,6 @@ const auCompendium: Geste = (g, cible, ev) => {
     if (a === 'facettes') tenue.deplie = tenue.deplie === k ? '' : k;
     afficher(g, g.codex.vue);
   }
-  return true;
-};
-
-/** Le dossier d'un bien tient pressé ce qui s'y ouvre (un transfert, une liste de porteurs, le nom en saisie) ; le presser
- *  de nouveau le referme. */
-const auDossier: Geste = (g, cible, ev) => {
-  const ouvre = pres(cible, '[data-zone="fiche.objet"] [data-a="presse"]');
-  if (!g.fiche || !ouvre) return false;
-  ev.stopPropagation();
-  g.fiche.presseeAuDossier = g.fiche.presseeAuDossier === ouvre.dataset.id ? '' : ouvre.dataset.id ?? '';
-  afficher(g, g.fiche.vue);
-  return true;
-};
-
-const auParcours: Geste = (g, cible) => {
-  if (!g.parcours) return false;
-  // Le dé se lance à la place du geste qui l'appelle.
-  const tire = pres(cible, '.parcours-par-etapes [data-piece="choix"] [data-element="bouton"][data-jeu]');
-  if (tire && !tire.closest('.de-en-main')) g.parcours.tire = tire.dataset.id!;
-  // Choisir une option montre son détail : son geste se joue ensuite, et sa vue redessine le parcours.
-  const option = pres(cible, '.parcours-par-etapes [data-ouvre]');
-  if (option) g.parcours.pressee = option.dataset.ouvre!;
-  const presse = pres(cible, '.parcours-par-etapes [data-a="presse"]');
-  if (!presse) return false;
-  g.parcours.pressee = presse.dataset.id ?? '';
-  // Un geste pressé dans l'élément se joue ensuite, et sa vue le redessine.
-  if (!cible.closest('[data-jeu]')) afficher(g, g.parcours.vue);
   return true;
 };
 
@@ -166,22 +127,10 @@ const auCommerce: Geste = (g, cible) => {
   return true;
 };
 
-const aLaColonie: Geste = (g, cible) => {
-  const presse = pres(cible, '[data-membre-du-lieu], [data-service]');
-  if (!presse || !g.montree) return false;
-  const { membreDuLieu, service } = presse.dataset;
-  if (membreDuLieu) g.selection.membre = membreDuLieu;
-  if (service) g.selection.service = service;
-  afficher(g, g.montree);
-  // Sur une colonne, le lieu ouvert se dessine sous la ville : la vue y descend.
-  if (service && surUneColonne()) g.vue.querySelector('#lieu')?.scrollIntoView({ block: 'start' });
-  return true;
-};
-
 /** Les gestes de la page, le premier à qui le clic revient. */
 const GESTES: readonly Geste[] = [
-  choisirUneAmbition, auCarnet, auTableau, auLieu, aLaFiche, auCompendium, auDossier, auParcours, aBord, aLaBataille,
-  aLaTableDeJeu, surLaCarte, auComptoir, auCommerce, aLaColonie,
+  choisirUneAmbition, auCarnet, auTableau, auLieu, auCompendium, aBord, aLaBataille,
+  aLaTableDeJeu, surLaCarte, auComptoir, auCommerce,
 ];
 
 export const cliquerSurLaVue = (g: Gestion, ev: Event): void => {

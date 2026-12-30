@@ -18,9 +18,6 @@ import { friseDuTrajet, quandEnRoute } from './routeDeScene';
 type Corps = readonly Element[];
 export interface VueDeLaNuit { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; refus: string | null }
 
-/** Le gabarit de la nuit. */
-export const NUIT_DE_SCENE = { cadres: [], socle: [], classe: 'gs-nuit' } as const;
-
 /** Ce que le kit écrit lui-même de la nuit. */
 const MOTS = { dormeurs: 'Qui dort où', nuit: 'La nuit' };
 

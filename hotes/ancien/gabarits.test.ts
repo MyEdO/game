@@ -1,0 +1,228 @@
+// @vitest-environment jsdom
+// MyEdO/game#5236, MyEdO/game#6789
+import { afterEach, describe, expect, it } from 'vitest';
+import { zonesDeLEditeur } from '../../src/hote/editeur/vues';
+import type { Bouton, Choix, Element, Entite, Jeu, Ligne } from '../../src/hote/elements';
+import { emptyNarratif, emptyScene, ouvrirLEdition } from '../../src/noyau/index';
+import type { ProjetDEdition } from '../../src/noyau/sceneEditLecture';
+import { CADRES } from '../kit/ecran';
+import { PLACES } from './ecran';
+import { jeuDuClic, type DessinsDeLHote } from '../kit/elements';
+import { GABARITS, monterEnPanneaux } from './gabarits';
+
+/** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
+const DESSINS: DessinsDeLHote = {
+  icone: () => ({ trace: '' }),
+  fond: () => '',
+  paysage: () => '',
+  portrait: () => '',
+  motifs: { largeur: 100, hauteur: 100, dessins: {} },
+  decor: { largeur: 100, hauteur: 64 },
+};
+
+const bouton = (id: string, libelle: string, jeu: Jeu, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse: false, focus: false, detail: null, touche: null, refus });
+const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
+const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+
+/** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
+const cadreAuRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
+afterEach(() => { document.body.innerHTML = ''; });
+
+it('la table des gabarits est sérialisable', () => {
+  expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
+});
+
+/** Les zones d'une victoire, à la forme que `recitDeLaFenetre` leur donne (`src/hote/recit.ts`). */
+const REPRENDRE = { ...bouton('fermer', 'Reprendre', { type: 'fenetreFermer', args: ['victoire'] }), focus: true };
+const destinataire = (objet: number, pid: string, nom: string, charge: string, presse: boolean): Bouton =>
+  ({ ...bouton(`ligne/${objet}/${pid}`, nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: objet, pid }] }), presse, detail: charge });
+const HACHE: Choix = { type: 'choix', id: 'ligne/0', ton: 'neutre', libelle: 'Hache', focus: false, refus: null, valeurs: [destinataire(0, 'ilyanwe', 'Ilyanwe', 'Enc 4 / 6', false), destinataire(0, 'berta', 'Berta', 'Enc 5 / 8', true)] };
+const VICTOIRE = {
+  'recit.titre': [entite('issue', 'Victoire', [ligne('suite/0', '20 PX pour chaque membre'), ligne('suite/1', '14/6 répartis entre les bourses')])],
+  'recit.pertes': [entite('perte/ilyanwe', 'Ilyanwe', [ligne('critique/0', 'Nez cassé'), ligne('sequelle/1', 'Main amputée')]), entite('perte/berta', 'Berta', [ligne('horsDeCombat/0', 'Hors de combat')])],
+  'recit.vaincus': [ligne('vaincu/0', 'Orc ×1'), ligne('vaincu/1', 'Grand Loup ×1'), bouton('depecer/loup', 'Dépecer', { type: 'fenetreChoisir', args: ['victoire', 'depecer', 'loup'] })],
+  'recit.butin': [HACHE],
+  'recit.geste': [REPRENDRE],
+} satisfies Parameters<typeof monterEnPanneaux<'recit'>>[1];
+/** Une fin sans rien dans la fenêtre du bas. */
+const DEFAITE = { ...VICTOIRE, 'recit.titre': [entite('issue', 'Défaite', [ligne('suite/0', 'Le combat est perdu.')])], 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [] };
+
+const recit = (zones: Parameters<typeof monterEnPanneaux<'recit'>>[1]) => {
+  document.body.innerHTML = monterEnPanneaux('recit', zones, DESSINS);
+  return document.body;
+};
+/** La place `nom` de la fenêtre du bas. */
+const placeDeLaFenetre = (page: HTMLElement, nom: string) => page.querySelector<HTMLElement>(`#jet [data-place="fenetre/${nom}"]`)!;
+
+describe('le gabarit du récit', () => {
+  it('l’issue porte son nom en bannière et sa suite, une part par ligne, sans dialogue', () => {
+    const page = recit(VICTOIRE);
+    expect(page.querySelector('.issue-du-combat .banniere')!.textContent).toBe('Victoire');
+    expect(page.querySelector('[data-place="issue/suite"]')!.textContent).toBe('20 PX pour chaque membre · 14/6 répartis entre les bourses');
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+    expect(page.querySelector('.socle-compagnie')).toBeNull();
+  });
+
+  it('la fenêtre du bas porte ses trois places à leur rect, chacune sous sa rubrique', () => {
+    const page = recit(VICTOIRE);
+    expect(page.querySelector('#jet')!.getAttribute('data-rect')).toBe(CADRES.fenetre.join(' '));
+    expect(page.querySelector('#jet .ruban')!.textContent).toBe('Butin');
+    const places = ['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => placeDeLaFenetre(page, p));
+    expect(places.map((p) => p.querySelector('.rub')!.textContent)).toEqual(['Pertes', 'Vaincus', 'Butin, à qui va chaque objet']);
+    expect(places.map((p) => [p.style.left, p.style.top, p.style.width, p.style.height].map(parseFloat))).toEqual(['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => PLACES[`fenetre/${p}`]));
+  });
+
+  it('une perte se lit en ligne : le membre, ses pertes l’une sous l’autre, `plusieurs` quand il en a plus d’une', () => {
+    const lignes = [...placeDeLaFenetre(recit(VICTOIRE), 'pleine-gauche').querySelectorAll<HTMLElement>('[data-defile="liste"] > .ligne-b')];
+    expect(lignes.map((l) => [l.querySelector('span')!.textContent, l.querySelector('i')!.innerHTML, l.classList.contains('plusieurs')]))
+      .toEqual([['Ilyanwe', 'Nez cassé<br>Main amputée', true], ['Berta', 'Hors de combat', false]]);
+  });
+
+  it('un vaincu se lit en ligne de liste, son dépeçage au bout, qui joue son jeu', () => {
+    const vaincus = placeDeLaFenetre(recit(VICTOIRE), 'pleine-centre');
+    expect([...vaincus.querySelectorAll('.ligne-de-liste')].map((l) => [l.querySelector('.n')!.textContent, l.querySelector('[data-element="bouton"]')?.textContent ?? null]))
+      .toEqual([['Orc ×1', null], ['Grand Loup ×1', 'Dépecer']]);
+    expect(jeuDuClic(vaincus.querySelector('[data-id="depecer/loup"] span'))).toEqual({ type: 'fenetreChoisir', args: ['victoire', 'depecer', 'loup'] });
+  });
+
+  it('un objet se lit en ligne : son nom et la liste de ses destinataires, la valeur pressée choisie, chacun sa charge et son jeu', () => {
+    const objet = placeDeLaFenetre(recit(VICTOIRE), 'pleine-droite').querySelector('[data-defile="liste"] > .ligne-b')!;
+    expect(objet.querySelector('span')!.textContent).toBe('Hache');
+    const liste = objet.querySelector<HTMLElement>('.liste-a-choisir')!;
+    expect([liste.dataset.la, liste.querySelector('input')!.value, liste.querySelector('input')!.placeholder]).toEqual(['ligne/0/berta', 'Berta', 'À qui ?']);
+    expect(JSON.parse(liste.dataset.arbre!).entrees.map((e: { nom: string; precision: string }) => [e.nom, e.precision])).toEqual([['Ilyanwe', 'Enc 4 / 6'], ['Berta', 'Enc 5 / 8']]);
+    document.body.insertAdjacentHTML('beforeend', `<div class="deroulant">${JSON.parse(liste.dataset.arbre!).entrees.map((e: { cle: string; attrs: string }) => `<button ${e.attrs} data-k="${e.cle}">x</button>`).join('')}</div>`);
+    expect(jeuDuClic(document.querySelector('.deroulant [data-k="ligne/0/ilyanwe"]'))).toEqual({ type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: 0, pid: 'ilyanwe' }] });
+  });
+
+  it('une place sans élément dit son vide ; les vaincus n’en ont pas', () => {
+    const page = recit({ ...VICTOIRE, 'recit.pertes': [], 'recit.butin': [] });
+    expect(['pleine-gauche', 'pleine-centre', 'pleine-droite'].map((p) => placeDeLaFenetre(page, p).querySelector('.glose')?.textContent ?? null)).toEqual(['Aucune perte.', null, 'Aucun objet.']);
+  });
+
+  it('quand une place a du contenu, le geste est le rond maître de la fin, rien sous la bannière', () => {
+    const page = recit(VICTOIRE);
+    const fin = page.querySelector<HTMLElement>('#fin')!;
+    expect([fin.getAttribute('data-rect'), fin.querySelector('.rubrique')!.textContent]).toEqual([CADRES['fin-du-tour'].join(' '), 'Reprendre']);
+    expect(jeuDuClic(fin.querySelector('[data-primitive="rond"]'))).toEqual({ type: 'fenetreFermer', args: ['victoire'] });
+    expect(page.querySelector('[data-place="issue/geste"]')).toBeNull();
+  });
+
+  it('quand aucune place n’a de contenu, ni fenêtre ni rond : le geste est la plaque d’appel armée sous la bannière', () => {
+    const page = recit(DEFAITE);
+    expect([page.querySelector('#jet'), page.querySelector('#fin')]).toEqual([null, null]);
+    const appel = page.querySelector<HTMLButtonElement>('.issue-du-combat [data-place="issue/geste"] > .plaque.appel.armee')!;
+    expect(appel.textContent).toBe('Reprendre');
+    expect(jeuDuClic(appel.querySelector('span'))).toEqual({ type: 'fenetreFermer', args: ['victoire'] });
+  });
+
+  it('sous la bannière, la suite puis la sortie en colonne au haut de la suite : chacune au moins de sa hauteur, la sortie à son écart de la suite, qu’une suite plus longue descend', () => {
+    const page = recit(DEFAITE);
+    const [suite, geste] = ['suite', 'geste'].map((n) => page.querySelector<HTMLElement>(`[data-piece="issue"] .places-empilees > div > [data-place="issue/${n}"]`)!);
+    const [[, ys, , hs], [xg, yg, lg, hg]] = ['suite', 'geste'].map((n) => PLACES[`issue/${n}`]);
+    expect(page.querySelector<HTMLElement>('.places-empilees')!.style.top).toBe(`${ys}px`);
+    expect([suite.style.minHeight, geste.parentElement!.style.paddingTop, geste.parentElement!.style.paddingLeft, geste.style.width, geste.style.minHeight].map(parseFloat)).toEqual([hs, yg - ys - hs, xg, lg, hg]);
+    expect([suite.style.position, suite.style.height, geste.style.position, geste.style.height], 'dans le flux, de hauteur libre').toEqual(['', '', '', '']);
+  });
+});
+
+/** Les zones de l'éditeur à l'ouverture d'un projet d'une scène, telles que la session les rend (`zonesDeLEditeur`). */
+const EDITION = zonesDeLEditeur(ouvrirLEdition({ scenes: [emptyScene('atelier', 4, 4)], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false }));
+const edition = (o?: Parameters<typeof monterEnPanneaux<'edition'>>[3]) => {
+  document.body.innerHTML = monterEnPanneaux('edition', EDITION, DESSINS, o);
+  return document.body;
+};
+/** Les ids des éléments du kit posés dans `el`, chacun hors de tout autre élément, dans leur ordre. */
+const idsDesElements = (el: globalThis.Element) =>
+  [...el.querySelectorAll<HTMLElement>('[data-element]')].filter((e) => !e.parentElement!.closest('[data-element]')).map((e) => e.dataset.id);
+
+describe('le gabarit de l’édition', () => {
+  it('le plan de campagne sépare les outils, les couches, la barre et les propriétés', () => {
+    const page = edition({ plan: { nord: 15, taille: '4 × 4 cases' } });
+    const plan = cadreAuRole(page, 'plan')!;
+    const volets = cadreAuRole(page, 'volets')!;
+    expect(plan.textContent).toContain('15°');
+    expect(plan.querySelector('[data-id="couche/ajouter"]')).toBeTruthy();
+    expect(volets.querySelector('[data-id="couche/ajouter"]')).toBeNull();
+    expect(volets.querySelectorAll('.palette-d-edition button')).toHaveLength(EDITION['editeur.outils'][0].valeurs.length);
+    expect(cadreAuRole(page, 'pied')!.textContent).toContain('4 × 4 cases');
+    expect(cadreAuRole(page, 'inspecteur')!.querySelector('.inspecteur-d-edition')).toBeTruthy();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect(barre.querySelector('[data-id="document/carte"]')).toBeTruthy();
+    expect(barre.querySelector('[data-id="tester"]')!.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('chaque zone se pose dans le cadre de son rôle, dans l’ordre de la table', () => {
+    const page = edition();
+    for (const c of GABARITS.edition.cadres) {
+      const ids = c.zones.flatMap((z) => EDITION[z].map((e) => e.id));
+      if (!ids.length) continue;
+      expect(idsDesElements(cadreAuRole(page, c.role)!), c.role).toEqual(ids);
+    }
+  });
+
+  it('la barre, les volets et le pied sont de bois, l’inspecteur de parchemin', () => {
+    const page = edition();
+    const fond = (role: keyof typeof CADRES) => cadreAuRole(page, role)!.querySelector(':scope > .cadre > .fond')!.classList;
+    expect((['barre-d-outils', 'volets', 'inspecteur'] as const).map((r) => [fond(r).contains('bois'), fond(r).contains('parchemin')])).toEqual([[true, false], [true, false], [false, true]]);
+  });
+
+  it('la barre pose ses zones dans la rangée du kit, sans ruban ; les volets défilent sous leur ruban', () => {
+    const page = edition();
+    const barre = cadreAuRole(page, 'barre-d-outils')!;
+    expect([!!barre.querySelector(':scope > .cadre > .fond > .gestes'), barre.querySelector('[data-defile]'), barre.querySelector('.ruban')]).toEqual([true, null, null]);
+    const volets = cadreAuRole(page, 'volets')!;
+    expect([!!volets.querySelector(':scope > .cadre > .fond > [data-defile="liste"]'), volets.querySelector('.ruban')!.textContent]).toEqual([true, 'Scène']);
+  });
+
+  it('l’écran est un lieu, sans dialogue', () => {
+    const page = edition();
+    expect(page.querySelector('.ecran-plein')!.classList.contains('lieu')).toBe(true);
+    expect(page.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('la croix se pose sous le lieu si l’appelant a de quoi fermer l’écran', () => {
+    expect(edition().querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(edition({ fermer: true }).querySelector('.lieu [data-a="fermer-panneau"]')).not.toBeNull();
+  });
+
+  it('un cadre dont les zones sont vides ne se pose pas : le pied, rien n’étant pointé à l’ouverture', () => {
+    expect(EDITION['editeur.pointee']).toEqual([]);
+    const page = edition();
+    expect([cadreAuRole(page, 'pied'), !!cadreAuRole(page, 'barre-d-outils')]).toEqual([null, true]);
+  });
+});
+
+describe('le tour de combat (#5209, #5742, #7160)', () => {
+  it('garde six emplacements rapides, l’armé pressé, le refus en bulle et la fin une seule fois, à sa place', () => {
+    const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), place: 'fin' as const, touche: 'fin_de_tour' as const };
+    const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
+    document.body.innerHTML = monterEnPanneaux('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null, valeurs: [fin] }],
+      'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
+        ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
+    }, DESSINS);
+    const barre = document.querySelector('#barre')!;
+    expect(barre.querySelectorAll('#rapides .case-r')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.classList.contains('armee')).toBe(true);
+    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé\nAppui long ou clic droit : changer');
+    expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    document.body.replaceChildren();
+  });
+
+  it('un nom rapide long déborde près d’un court, et se coupe à sa case près d’un autre long', () => {
+    const rapide = (id: string, libelle: string) => ({ ...bouton(id, libelle, { suite: [] }), icone: 'repos/chope' });
+    document.body.innerHTML = monterEnPanneaux('combat', {
+      'combat.actif': [entite('mira', 'Mira', [])], 'combat.offres': [],
+      'combat.rapides': ['Fléchette', 'Dôme', 'Libre', 'Brise-crâne', 'Pourfendeur', 'Dard'].map((n, k) => rapide('rapide/' + k, n)),
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
+    }, DESSINS);
+    expect([...document.querySelectorAll('#rapides .case-r')].map((c) => c.classList.contains('serre')))
+      .toEqual([false, false, true, true, true, false]);
+    document.body.replaceChildren();
+  });
+});

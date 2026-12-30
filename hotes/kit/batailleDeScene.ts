@@ -27,9 +27,6 @@ import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 /** Ce que l'écran montre : les `zones` de l'hôte et la Scène `ouverte` dont on règle les postes. */
 export interface VueDeLaBataille { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; ouverte: string; refus: string | null }
 
-/** Le gabarit de la bataille rangée. */
-export const BATAILLE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-bataille' } as const;
-
 /** Ce que le kit écrit lui-même de la bataille. */
 const MOTS = { scenes: 'Le Round', groupe: 'Tout le groupe', personne: 'Personne n’y est posté', jouee: 'Jouée', choc: 'Test spectaculaire de Puissance', ote: 'ôte', contre: 'contre', fuite: 'Le côté adverse doit fuir, sous peine d’être détruit.' };
 

@@ -2,11 +2,6 @@
    revoit une rencontre jouée. */
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
 .page-de-campagne > .combat { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 16px; background: var(--chene-nuit); }
-
-.page-de-campagne[data-theme="gestion"] { height: 100dvh; overflow-y: auto; }
-.joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
-.joueur-de-campagne:has(.ecran-plein) > header { display: none; }
 .joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg { display: block; width: 100%; height: auto; }
 .joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-id] > text {
   font: 1.55px "Fell SC", serif; letter-spacing: .06px; text-anchor: middle;
@@ -30,4 +25,3 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 }
 /* la fenêtre qui tient la main pendant le tour, sur la carte qu'elle voile */
 .joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { position: fixed; inset: 0; z-index: 21; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 16px; box-sizing: border-box; background: #120c08a6; }
-.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue > .cadre { justify-self: center; max-width: 100%; }

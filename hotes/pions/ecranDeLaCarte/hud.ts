@@ -89,7 +89,7 @@ const barre = (s: CarteOuverte): (OutilDeScene | GroupeDeScene)[] => {
 export const poserLeHud = (s: CarteOuverte) => {
   const { titre, avertissement, appel, equipe } = s.m;
   const choisi = pageDuChoix(s);
-  const neuf = `<div class="gs-chrome gs-monde">${aGauche(s)}${choisi ? colonne(s, 'panneau-de-la-carte', choisi.page, choisi.cle, LACHER) : ''}
+  const neuf = `<div class="gs-chrome gs-carte-vive">${aGauche(s)}${choisi ? colonne(s, 'panneau-de-la-carte', choisi.page, choisi.cle, LACHER) : ''}
     <div class="gs-au-pied">
       <div class="gs-nouvelles">${avertissement ? `<p class="gs-refus" role="alert">${esc(avertissement)}</p>` : ''}</div>
       ${equipe ? membresAuPied(equipe, s.dessins) : ''}

@@ -1,6 +1,6 @@
 /** Ce que l'écran du lieu dit du carnet et du tableau d'annonces. */
 import type { Entite } from '../../../src/hote/elements';
-import { annoncesDuService, offresDe } from '../../kit/carnet';
+import { annoncesDuService, offresDe } from '../../kit/lectureDuCarnet';
 import { esc } from '../../kit/kit';
 import type { NouvelleDuLieu } from '../../kit/lieuDeScene';
 import type { ZonesDuPanneau } from './vue';

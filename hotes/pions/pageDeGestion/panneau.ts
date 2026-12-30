@@ -18,7 +18,7 @@ type Dessin = (g: Gestion, lu: Lu, c: Cadre) => boolean;
 const auTableau: Dessin = (g, { v }, c) => {
   const annonces = g.tableau && annoncesDe(v.zones, g.tableau.service);
   if (!g.tableau || !annonces) return false;
-  c.poser(monterLeGabarit('carnet', annonces, g.dessins, { dessus: c.message, fermer: true, pressee: g.tableau.pressee }));
+  c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: annonces, pressee: g.tableau.pressee, refus: v.refus }, g.dessins));
   return true;
 };
 
@@ -37,9 +37,7 @@ const devantLaScene: Dessin = (g, { v, tenues }, c) => {
 const unJetDevantLaScene: Dessin = (g, lu, c) => !!lu.v.duJet && devantLaScene(g, lu, c);
 
 const auCarnet: Dessin = (g, { v }, c) => {
-  const { pressee } = g.carnet;
-  if (g.carnet.ouvert && v.auCarnet) c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee, refus: v.refus }, g.dessins));
-  else if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee }));
+  if (g.carnet.ouvert) c.poserLaPage(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee: g.carnet.pressee, refus: v.refus }, g.dessins));
   return g.carnet.ouvert;
 };
 
@@ -108,6 +106,6 @@ export function dessinerLePanneau(g: Gestion, v: Panneau, c: Cadre): void {
   const lu: Lu = { v, disposition, tenues: { ...v.zones, ...v.duJet }, ici: v.monde?.lieux.find((l) => l.ici) };
   if (ECRANS.some((dessiner) => dessiner(g, lu, c))) return;
   const z = { 'journal.lignes': [], ...lu.tenues };
-  c.poser(v.etape ? monterLeGabarit('etape', z, g.dessins, { etape: v.etape, disposition, dessus: c.message })
-    : monterLeGabarit('panneaux', z, g.dessins, { dessus: c.coin + c.message }), undefined, { sansCoin: true });
+  if (!v.etape) throw new Error(`Aucun écran ne montre la disposition « ${disposition} »`);
+  v.etape.dessiner(z, c);
 }

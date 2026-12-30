@@ -5,7 +5,7 @@ import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
+import { pageDeColonie } from '../../../hotes/ancien/colonie';
 import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
 import { demarrer } from '../page';

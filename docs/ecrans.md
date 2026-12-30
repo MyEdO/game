@@ -19,7 +19,7 @@ classes `gs-…`). Un écran neuf n'a pas d'autre modèle, et n'écrit ni balise
 | Un autre outil | sa page à `hotes/pions/`, composée des pièces ci-dessous |
 
 Le projet construit sa page par `construireUnePage` (`scripts/web/construire-une-page.mjs`), au thème `campagne` ou, pour un
-outil, `atelier`.
+outil, `atelier`. Tout autre dossier d'écrans que `hotes/kit` et `hotes/pions` lui est refusé à l'import et à la construction.
 
 ## Écrans déjà faits
 
@@ -33,16 +33,21 @@ Avant d'en dessiner un, chercher celui qui montre déjà la même chose. Chacun 
 | Le groupe debout, celui que l'on choisit à droite | `compagnieDeScene.ts` |
 | Un comptoir : rayons, chose choisie, panier | `comptoirDeScene.ts` |
 | Un lieu tenu, ses services par onglet | `domaineDeScene.ts` |
+| Un commerce de lieu, des soins, une nuit, une taverne, un métier | `commerceDeScene.ts`, `soinsDeScene.ts`, `nuitDeScene.ts`, `taverneDeScene.ts`, `metierDeScene.ts` |
 | Une réserve et ce que l'on peut en faire | `reserveDeScene.ts` |
 | Un choix qui attend | `fenetreDeScene.ts` |
 | Un jet | `jetDeScene.ts` |
+| Une route, ses rencontres et ses étapes ; la carte du monde | `routeDeScene.ts`, `carteDuMondeDeScene.ts` |
 | Un moment en plein écran | `momentDeScene.ts` |
 | Un bilan, une semaine, un départ | `bilanDeScene.ts`, `semaineDeScene.ts`, `departDeScene.ts` |
 | Un carnet, un récit | `carnetDeScene.ts`, `recitDeScene.ts` |
 | Le combat | `combatDeScene.ts` |
 | Des rencontres à régler | `rencontreDeScene.ts` |
 | Créer un personnage, une bande, choisir un niveau | `creationDeScene.ts`, `personnageDeScene.ts`, `fondationDeScene.ts`, `niveauDeScene.ts` |
-| Le menu, les options, les sauvegardes | `menuDeScene.ts`, `optionsDeScene.ts` |
+| L'accueil d'un jeu, une partie en ligne, le choix d'une faction | `accueilDeScene.ts`, `enLigneDeScene.ts`, `factionDeScene.ts` |
+| Le menu, les options, les sauvegardes, un signalement | `menuDeScene.ts`, `optionsDeScene.ts`, `signalementDeScene.ts` |
+| Un registre que l'on filtre, le Compendium | `registreDeScene.ts`, `compendiumDeScene.ts` |
+| Une page d'essai : des cartes par groupes, que l'on cherche | `plancheDeScene.ts` |
 
 ## Pièces
 

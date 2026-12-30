@@ -13,9 +13,6 @@ import { esc } from './kit';
 import { appelDeScene, ligneDeScene, outilsDeScene, panneauDeScene } from './piecesDeScene';
 import { pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
-/** Le gabarit de la carte du monde. */
-export const CARTE_DU_MONDE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-monde' } as const;
-
 /** Ce que le kit écrit lui-même à la carte. */
 const MOTS = { carte: 'Carte du monde', ici: 'Le groupe est ici', partir: 'Prendre la route', ordonner: 'Donner l’ordre',
   sansFrais: 'sans frais', parTete: 'par tête', pourTous: 'pour le groupe', sansRoute: 'Aucune route n’y mène directement d’ici.' };

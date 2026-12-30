@@ -58,9 +58,6 @@ export interface VueDeLaGrandeScene {
   remede?: GesteDeScene | null;
 }
 
-/** Le gabarit de la grande scène. */
-export const GRANDE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 /** Le fil de l'histoire : ce qu'il faut faire, et pourquoi au survol ; l'Ambition à défaut. */
 export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>): string =>
   (but ? `<div class="gs-fil"><div class="gs-but"${but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div></div>` : ambition ? `<div class="gs-fil"><div class="gs-ambition">${esc(ambition)}</div></div>` : '');

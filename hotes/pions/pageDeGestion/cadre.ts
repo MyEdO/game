@@ -7,9 +7,11 @@ import { PAYSAGE_DU_SOIR } from '../../kit/paysage';
 import { gravureDeScene } from '../../kit/piecesDeScene';
 import { poserLEcran } from '../../kit/pose';
 import type { Gestion } from './tenue';
-import type { Consigne, Vue } from './vue';
+import type { Vue } from './vue';
 
 export interface Cadre {
+  refus: string | null;
+  /** `refus`, en avertissement. */
   avis: string;
   /** `avis`, à la place qu'un écran lui donne. */
   message: string;
@@ -28,7 +30,7 @@ export function cadreDe(g: Gestion, v: Vue, suite?: () => void): Cadre {
   const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
   const coin = g.menu ? rondDuMenu(g.dessins) : '';
   const cadre: Cadre = {
-    avis, coin, message: avis ? `<div class="refus" role="alert">${avis}</div>` : '',
+    refus: v.refus, avis, coin, message: avis ? `<div class="refus" role="alert">${avis}</div>` : '',
     poser: (ecran, apres, { sansCoin, garder } = {}) => poserLEcran(g.vue, ecran, {
       forcer: true, ...(garder ? {} : { repartir: true }), coin: sansCoin ? '' : coin,
       apres: () => {
@@ -44,10 +46,5 @@ export function cadreDe(g: Gestion, v: Vue, suite?: () => void): Cadre {
   return cadre;
 }
 
-export const texteDeLaConsigne = ({ objectif, aide }: Consigne): string => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
-
 /** Une seule colonne : l'écran entier se défile. */
 export const surUneColonne = (): boolean => window.innerWidth < 900;
-
-export const defilementDeLaPage = (g: Gestion): number => g.vue.querySelector('.ecran-plein')?.scrollTop ?? 0;
-export const defilerLaPage = (g: Gestion, y: number): void => { g.vue.querySelector('.ecran-plein')!.scrollTop = y; };

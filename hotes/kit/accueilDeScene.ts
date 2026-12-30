@@ -11,9 +11,6 @@ import {
   appelDeScene, barreDeScene, entreeDeScene, gesteDuBoutonDeScene, gravureDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, type GesteDeScene,
 } from './piecesDeScene';
 
-/** Un écran sans partie à en montrer la scène. */
-export const HORS_DE_LA_PARTIE = { cadres: [], socle: [] } as const;
-
 /** Le paysage du soir, derrière un écran qui n'en nomme aucun. */
 const SOIR: Paysage['paysage'] = ['accueil-couchant'];
 

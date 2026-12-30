@@ -18,9 +18,6 @@ import { quandEnRoute } from './routeDeScene';
 export interface TenueDeLaTaverne { table?: string; joueur?: string }
 export interface VueDeLaTaverne { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; tenue: TenueDeLaTaverne; refus: string | null }
 
-/** Le gabarit des tables de jeu. */
-export const TAVERNE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-taverne' } as const;
-
 /** Ce que le kit écrit lui-même de la salle. */
 const MOTS = { tables: 'Les tables' };
 

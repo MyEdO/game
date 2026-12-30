@@ -74,7 +74,6 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
   if (!cite) return false;
   const lue = seance.calculDu || !!seance.lecture;
   const { ambition = null, but = null } = enScene(s) ?? {};
-  seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.afficher({ type: 'repos', refus: null });
   seance.grandeScene.montrerLaCite(monde, {

@@ -31,8 +31,6 @@ export interface VueDesOptionsDeScene {
   enPartie: boolean;
 }
 
-export const OPTIONS_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
-
 const MOTS = {
   titre: 'Options', sous: 'La partie attend', chercher: 'Chercher une règle', confort: 'Confort', regles: 'Règles de la partie', son: 'Son', affichage: 'Affichage et thème', combat: 'Combat et dés',
   livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'comme au départ', valeurs: 'Dans cette partie', aPortee: 'À portée de main', remettre: 'Remettre les règles de départ',

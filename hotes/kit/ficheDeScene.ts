@@ -341,5 +341,3 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
   });
 }
 
-/** Le gabarit de la fiche en scène. */
-export const FICHE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;

@@ -16,9 +16,6 @@ import { navireDeScene } from './routeDeScene';
 /** Ce que l'écran montre : les `zones` de l'hôte, et le `membre` du bord dont on règle le service. */
 export interface VueDuBord { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; membre: string; refus: string | null }
 
-/** Le gabarit du bord. */
-export const BORD_DE_SCENE = { cadres: [], socle: [], classe: 'gs-bord' } as const;
-
 /** Ce que le kit écrit lui-même du bord. */
 const MOTS = { postes: 'Postes de bord', equipage: 'À bord', poste: 'Poste', station: 'Station', jouera: 'Ce que la journée jouera', revenir: 'Revenir au voyage' };
 
