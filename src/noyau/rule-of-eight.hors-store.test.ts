@@ -11,6 +11,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
+import { testScene } from '../scenes/test-fixture';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';
 
@@ -49,5 +51,14 @@ describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
     banc.setState({ party: [mage] });
     castFrozen(mage.id, 'flechette', 37, true);
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Imparfaite/);
+  });
+
+  it.each([['ligne-de-dhar', true, true], ['reserve-de-dhar', true, true], ['ligne-de-force-naturelle', true, false], ['ligne-de-dhar', false, false]] as const)('au lieu où passe %s, sa règle ouverte : %s, le 8 est funeste : %s (VDM 14 l.221, l.278)', (id, ouverte, funeste) => {
+    const mage = herosDeScenario(idsDeTest, 'sorcier');
+    reglerLaPartie('magie-vdm-environnementale', ouverte);
+    banc.setState({ party: [mage], scene: { ...testScene(), magie: { phenomena: [{ id }] } } as never, enSceneDepuis: 0 });
+    castFrozen(mage.id, 'flechette', 38, false);
+    const lu = draineEtLit(banc.getState, texteRedige).join('\n');
+    if (funeste) expect(lu).toMatch(/Imparfaite/); else expect(lu).not.toMatch(/Imparfaite/);
   });
 });

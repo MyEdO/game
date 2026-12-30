@@ -128,7 +128,7 @@ export const OPS_DE_LA_DUREE = {
   gesteOffert: (o, { target, ctx, sujets }) => {
     const { op: _op, sansEcheance, durationRounds: _rounds, effet, cumul, ...geste } = o;
     const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-    poserUnPorteur(target, { gesteOffert: { ...geste, ...(cumul ? { cumul: { cible: Math.max(1, formuleDuCtx(cumul.drCible, sujets, ctx)), total: 0, atteint: cumul.atteint } } : {}), ...(viseLesCiblesDuSort(geste.flow) ? { cibles: ctx.ciblesDuSort ?? [] } : {}) }, ...(effet ? { effectId: effet } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
+    poserUnPorteur(target, { gesteOffert: { ...geste, ...(cumul ? { cumul: { cible: Math.max(1, formuleDuCtx(cumul.drCible, sujets, ctx)), total: 0, atteint: cumul.atteint } } : {}), ...(viseLesCiblesDuSort(geste.flow) ? { cibles: ctx.ciblesDuSort ?? [] } : {}) }, ...(effet ? { effectId: effet } : {}), ...(ctx.label === undefined && ctx.sourceSpell ? { label: ctx.sourceSpell.label } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
   },
   manoeuvreOfferte: (o, { target, ctx, source }) => {
     poserUnPorteur(target, { manoeuvreOfferte: { manoeuvre: o.manoeuvre.id, flow: o.flow }, ...(source ? { source } : {}) }, ctx);

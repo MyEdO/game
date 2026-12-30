@@ -69,6 +69,7 @@ import {
   flowPorteUneOp,
   flowFromEffects,
   type ActeReconnu,
+  type EffectTargeting,
   type TriggeredEffect,
   type ActorView,
   type EffectOp,
@@ -81,7 +82,10 @@ import {
   lierLesTirages,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
-import { faitsDuLieu } from './faitsDuLieu';
+import { caseDuCorps, faitsDuLieu } from './faitsDuLieu';
+import { acteursPlaces } from './revelation';
+import { sceneDuLieu } from './magieDuLieu';
+import { hebergerLesCibles } from './combatPlacement';
 import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
 import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
@@ -519,10 +523,61 @@ export function vivantsABord(s: Jeu, coque: Combatant, cat: Catalogue): Combatan
 const vehiculeDeLActeur = (combatants: Combatant[], acteur: Combatant, cat: Catalogue): Combatant | undefined =>
   (isVehicle(acteur) ? acteur : vehiculeDeBord(combatants, acteur, cat));
 
+/** Hors combat, ceux que le rayon de `actor` peut atteindre, chacun à sa place : autour du groupe dans la scène où il se tient ; sans elle,
+ *  ceux du groupe qui sont là, ou le seul `actor` en intermède. LDB 47 l.28 ; VDM 02 l.655 */
+function placesHorsCombat(s: ReturnType<Get>, actor: Combatant): { acteur: Combatant; place: Combatant }[] {
+  const ensemble = (gens: readonly Combatant[]) => gens.map((acteur) => ({ acteur, place: { ...acteur, pos: { x: 0, y: 0 } } }));
+  if (s.interlude) return ensemble([actor]);
+  return sceneDuLieu(s) ? acteursPlaces(s) : ensemble(porteursDuGroupe(s).filter((c) => !!caseDuCorps(s, c)));
+}
+
+/** Les combattants à portée du centre de l'aire `on` : tous ceux du combat, ou ceux de `placesHorsCombat`. */
+function ceuxDeLAire(get: Get, actor: Combatant, on: Extract<EffectTargeting, { near: unknown }>, source: EffectSource | undefined, ctx: Partial<TriggerCtx>, cat: Catalogue): Ciblage {
+  const { battle } = get();
+  if (!battle && on.near !== 'soi') return { cibles: [] };
+  const places = battle ? battle.combatants.map((c) => ({ acteur: c, place: c })) : placesHorsCombat(get(), actor);
+  const presents = places.map((p) => p.place);
+  const scene = battle || sceneDuLieu(get()) ? get().scene : null;
+  const acteurs = (retenus: readonly Combatant[]) => places.filter((p) => retenus.includes(p.place)).map((p) => p.acteur);
+  const center = on.near !== 'soi' ? ctx.victim : battle ? actor : presents.find((c) => c.id === actor.id);
+  if (!center?.pos) return { cibles: [] };
+  const cleDeLaCible = cleDeDe(0, 'cible');
+  const face = ctx.des?.get(cleDeLaCible);
+  if (ctx.candidats && face !== undefined) return { cibles: acteurs(presents.filter((c) => c.id === ctx.candidats![face - 1])) };
+  const label = source ? libelleDeLEntite(source, cat) : nomDeSource(undefined);
+  const echelle = echelleDe(scene);
+  let manque: DemandeDe | undefined;
+  const metres = valeurAuxDes(on.radiusM, ctx.lanceur ?? actor, (spec, rang) => {
+    const cle = cleDeDe(rang, 'rayon');
+    const tombe = ctx.des?.get(cle);
+    if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusM === 'object' && 'dice' in on.radiusM ? { unite: 'm' } : {}) };
+    return tombe ?? 0;
+  }, cat, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, { issue: ctx.issue });
+  if (manque) return { demande: manque };
+  const radius = porteeEnCases(metres, echelle);
+  const inner = on.radiusInnerM === undefined ? undefined : porteeEnCases(on.radiusInnerM, echelle);
+  const dist = (c: Combatant) => distanceDeCombat(scene, center, c, cat);
+  const inclus = on.centreCompris ? center.id : undefined; // #4202
+  // ORCHESTRATEUR d'aire PARTAGÉ (combatantsWithinRadius), distance d'EMPREINTE (la Taille compte) : un effet
+  // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusM}`) applique son Flow
+  // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
+  const { parmi } = on;
+  const candidats = combatantsWithinRadius(scene, center.pos, center.altitude, radius, presents,
+    (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(presents, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
+      && (inner === undefined || dist(c) > inner)
+      && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
+    (_ctr, c) => dist(c));
+  if (!on.auHasard || candidats.length < 2) return { cibles: acteurs(candidats) };
+  return {
+    demande: { cle: cleDeLaCible, spec: { n: 1, sides: candidats.length }, libelle: tr('eff.ciblage.cible', { label, candidats: candidats.map((c, i) => `${i + 1} ${nomDe(c)}`).join(', ') }) },
+    candidats: candidats.map((c) => c.id),
+  };
+}
+
 /** Combattants visés par `eff` selon son `on` (le porteur, la victime touchée, ou TOUS ceux Engagés
  *  avec lui — Sang corrosif : « tous ceux qui sont Engagés avec elle », alliés compris). PUR : les dés du rayon et de la
  *  cible au hasard se lisent dans `ctx.des`, le premier qui manque est rendu en demande. Un seul candidat ne se tire pas. */
-function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect, ctx: Partial<TriggerCtx>, cat: Catalogue): Ciblage {
+function targetsFor(get: Get, actor: Combatant, { trigger, on, source }: TriggeredEffect, ctx: Partial<TriggerCtx>, cat: Catalogue): Ciblage {
   const { victim } = ctx;
   if (on === 'soi') return { cibles: [actor] };
   if (on === 'victime') return { cibles: victim ? [victim] : [] };
@@ -534,11 +589,12 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     return { cibles: vehicule && !etatAZeroTenu(vehicule, cat) ? [vehicule] : [] };
   }
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
-    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
+    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id && (trigger !== 'onInvocation' || c.id === victim?.id)) };
   }
   if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269
     return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
   }
+  if (typeof on === 'object' && 'near' in on) return ceuxDeLAire(get, actor, on, source, ctx, cat);
   if (!battle) return { cibles: [] };
   if (on === 'cavalier') return { cibles: battle.combatants.filter((c) => c.id === actor.riderId) };
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
@@ -575,40 +631,6 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
       return { cibles: eligible.slice(0, capacity) };
     }
-    // GÉOMÉTRIE : tous les combattants à portée d'un centre (arc d'Azyr, Trait/Talent d'aire)
-    const center = on.near === 'soi' ? actor : victim;
-    if (!center?.pos) return { cibles: [] };
-    const cleDeLaCible = cleDeDe(0, 'cible');
-    const face = ctx.des?.get(cleDeLaCible);
-    if (ctx.candidats && face !== undefined) return { cibles: battle.combatants.filter((c) => c.id === ctx.candidats![face - 1]) };
-    const label = source ? libelleDeLEntite(source, cat) : nomDeSource(undefined);
-    const echelle = echelleDe(get().scene);
-    let manque: DemandeDe | undefined;
-    const metres = valeurAuxDes(on.radiusM, ctx.lanceur ?? actor, (spec, rang) => {
-      const cle = cleDeDe(rang, 'rayon');
-      const tombe = ctx.des?.get(cle);
-      if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.ciblage.rayon', { label, cibles: onLabel(on, cat) }), ...(typeof on.radiusM === 'object' && 'dice' in on.radiusM ? { unite: 'm' } : {}) };
-      return tombe ?? 0;
-    }, cat, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, { issue: ctx.issue });
-    if (manque) return { demande: manque };
-    const radius = porteeEnCases(metres, echelle);
-    const inner = on.radiusInnerM === undefined ? undefined : porteeEnCases(on.radiusInnerM, echelle);
-    const dist = (c: Combatant) => distanceDeCombat(get().scene, center, c, cat);
-    const inclus = on.centreCompris ? center.id : undefined; // #4202
-    // ORCHESTRATEUR d'aire PARTAGÉ (combatantsWithinRadius), distance d'EMPREINTE (la Taille compte) : un effet
-    // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusM}`) applique son Flow
-    // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
-    const { parmi } = on;
-    const candidats = combatantsWithinRadius(get().scene, center.pos, center.altitude, radius, battle.combatants,
-      (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
-        && (inner === undefined || dist(c) > inner)
-        && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
-      (_ctr, c) => dist(c));
-    if (!on.auHasard || candidats.length < 2) return { cibles: candidats };
-    return {
-      demande: { cle: cleDeLaCible, spec: { n: 1, sides: candidats.length }, libelle: tr('eff.ciblage.cible', { label, candidats: candidats.map((c, i) => `${i + 1} ${nomDe(c)}`).join(', ') }) },
-      candidats: candidats.map((c) => c.id),
-    };
   }
   return { cibles: engagesDe(actor, battle.combatants, cat) }; // 'engages'
 }
@@ -1056,7 +1078,7 @@ export function applyTriggeredEffects(
       ouvrirLeDeDuCiblage(garanti(ctx.set, actor.id, 'store où ouvrir le dé du ciblage'), actor, eff, contexte(), ciblage, ctx.victim?.id);
       continue;
     }
-    for (const t of ciblage.cibles) {
+    for (const t of ctx.set ? hebergerLesCibles(get, ctx.set, ciblage.cibles) : ciblage.cibles) {
       if (ctx.exercices) ctx.exercices.n++;
       if (eff.acte && !estOffert(eff)) payerLActe(etat, actor, eff.acte, cat);
       if (frappes && ctx.set) {

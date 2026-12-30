@@ -152,6 +152,8 @@ Triggers du LANCEUR (#7492) : `onSonSortDissipe` part quand son Sort est dissip�
 que le second. `CombatEventCtx.attributs` leur joint les effets du Domaine du Sort (`effetsDesAttributs`), que `applyCast` joue aussi
 à `onHit` et `onCastResolved`, la marge sur le NI (`margeSurLeNi`) et les Blessures infligées en contexte. Les trois partent hors
 combat comme en combat : `battle` nul n'y tait que la machinerie. TOS 27 l.19.
+`onInvocation` part sur l'invocateur à l'arrivée de chaque créature née de son Sort, la créature en `victime`, en combat comme hors combat
+(`accueillirLesInvoques`) ; `on:'invocation'` n'y vise qu'elle.
 `onSortSubi` part de `applyCast` sur chaque cible d'un Sort lancé et non dissipé, le lanceur en `victime` ; une Prière n'est pas un
 Sort. TT 11 l.108.
 

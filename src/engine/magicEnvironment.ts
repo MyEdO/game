@@ -66,6 +66,10 @@ function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phenomene: 
   });
 }
 
+/** Un phénomène du lieu est-il une Influence malveillante pour qui y incante ? VDM 14 l.221, l.266, l.278 ; LDB 46 l.89 */
+export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean =>
+  phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.influenceMalveillante);
+
 /** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 14 l.223-229 */
 export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
 

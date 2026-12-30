@@ -18744,7 +18744,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "sequence",
@@ -18979,7 +18979,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -19204,7 +19204,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -22875,7 +22875,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -23009,7 +23009,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "effet",
@@ -27531,7 +27531,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "sequence",
@@ -27665,7 +27665,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -43097,7 +43097,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "effet",
@@ -53243,7 +53243,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -55293,7 +55293,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -67380,7 +67380,93 @@
                   "id": "elementaire-incarne-de-la-mort"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "sort": {
+                                            "id": "invocation-de-l-elementaire-incarne-de-la-mort"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -67405,8 +67491,96 @@
       "components": "Un sablier rempli de poudre d'os d'un monarque (ce Composant n'est pas consommé en tant que tel, mais il devient partie intégrante de l'élémentaire).",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Intermédiaire (+0)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent des Dégâts égaux à son Bonus de Force Mentale et un État *À Terre*. Il s'agit d'une attaque magique qui n'est pas réduite par le Bonus d'Endurance ou les PA."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent des Dégâts égaux à son Bonus de Force Mentale et un État *À Terre*. Il s'agit d'une attaque magique qui n'est pas réduite par le Bonus d'Endurance ou les PA.",
+      "composants": [
+        {
+          "objet": {
+            "id": "sablier-de-poudre-d-os"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : le sablier entre dans l’élémentaire dès le début du Rituel, et se perd avec lui si le Rituel échoue. #6925"
   },
   {
     "id": "invocation-de-jack-des-cendres",
@@ -67453,7 +67627,93 @@
                   "id": "elementaire-incarne-du-feu"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "sort": {
+                                            "id": "invocation-de-jack-des-cendres"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -67478,8 +67738,89 @@
       "components": "Un énorme bûcher doit être érigé et alimenté pendant que le Rituel se déroule.",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, y compris lui, subissent 4 États *En flammes*."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, y compris lui, subissent 4 États *En flammes*.",
+      "composants": [
+        {
+          "objet": {
+            "id": "bois-de-bucher"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 4
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : le bois du bûcher, consommé dès le début du Rituel, suffit à l’alimenter jusqu’au bout. #6925"
   },
   {
     "id": "invocation-du-predateur-sanglant",
@@ -67526,7 +67867,93 @@
                   "id": "predateur-sanglant"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "sort": {
+                                            "id": "invocation-du-predateur-sanglant"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -67551,8 +67978,90 @@
       "components": "Un totem érigé composé des os et de la peau de huit gros animaux (ou plus) fraîchement dépecés.",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore les armures faites de cuir ou de fourrure."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore les armures faites de cuir ou de fourrure.",
+      "composants": [
+        {
+          "objet": {
+            "id": "totem-sanglant"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 12,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "bypassArmour": "nonMetal",
+                "localisationAuHasard": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : les armures de cuir ou de fourrure que l’attaque ignore sont celles qui ne sont pas de métal ; elle touche une Localisation tirée au hasard. Le totem est consommé dès le début du Rituel. #6925"
   },
   {
     "id": "lever-une-malediction",
@@ -107275,7 +107784,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -107378,7 +107887,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "effet",
@@ -107468,7 +107977,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "effet",

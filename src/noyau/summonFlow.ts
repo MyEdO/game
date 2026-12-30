@@ -35,6 +35,8 @@ import { MAIN_RENDUE } from './effets/marche';
 import { GRAPPLE_SOURCE } from './combat/deplacement';
 import { sortirDeLOrdre } from './combat/tour';
 import { journaliser } from './combatLog';
+import { emitCombatEvent } from './combatEvents';
+import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
 import { sceneDuLieu } from './magieDuLieu';
 import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
@@ -83,6 +85,10 @@ import { bienDuHeros } from './bourseFlow';
 import { feuxAuContact } from './feuDuDecor';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
+import { faitsDuLieu } from './faitsDuLieu';
+import { combatConditionCtx } from './combat/flowEval';
+import { evalCondition } from '../engine/flowCore';
+import { isFromSpell } from '../engine/dispel';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -290,8 +296,9 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
       ...(laisse ? { laisse } : {}),
       ...(laisse?.sursis === undefined && round !== undefined && opts.rounds != null && !summon.traitsSuspendus && !summon.demeure ? { expiresAtRound: round + opts.rounds } : {}),
       ...(fin !== undefined && !summon.traitsSuspendus && !summon.demeure ? { expiresAtTime: fin } : {}),
+      ...(summon.dureeDouble ? { dureeDouble: summon.dureeDouble } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
-      ...(opts.spellId ? { spellId: opts.spellId } : {}),
+      ...(opts.spellId ? { spellId: opts.spellId, aAccueillir: true as const } : {}),
       ...(summon.ciblesDistinctes ? { ciblesDistinctes: true as const } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
@@ -320,19 +327,51 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   return [];
 }
 
-/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place ; `null` de toute autre invocation,
- *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 13 l.594 */
-const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null =>
-  ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
+/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui vit à l'horloge, n'a pas de
+ *  scène où se tenir ; `null` sinon, dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 13 l.594 ; VDM 02 l.773 */
+const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null => {
+  if ('porteur' in summon || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id))) return null;
+  const attendSaScene = opts.jusqua !== undefined && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
+  return summon.camp === 'adverse' || attendSaScene ? { op: summon, opts } : null;
+};
 
 /** Pose les créatures de `summon` là où se tient `caster` : dans la rencontre en cours, sinon dans la scène ; rend ce qui s'en dit. */
 const poserLInvocation = (get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, nes?: Nes): EntreeDuJournal[] =>
   (get().battle ? appelerEnRencontre : poserPresDuGroupe)(get, set, caster, summon, opts, nes);
 
+/** Joue `onInvocation` sur `casterId` pour chaque créature de ses Sorts qui vient d'arriver, dans la rencontre ou dans la scène, une seule
+ *  fois. Hors du lancer (`apresCoup`), celle dont l'invocateur ne porte pas encore l'effet attend la fin du lancer
+ *  (`cloreLeLancement`). L'effet joué quitte l'invocateur : un second lancer ne le rejoue pas. VDM 02 l.655 ; LDB 50 l.94 */
+export function accueillirLesInvoques(get: Get, set: SetFn, casterId: string, sink: (entree: EntreeDuJournal) => void, apresCoup = false): void {
+  const venue = (c: Combatant): boolean => c.summon?.byId === casterId && !!c.summon.aAccueillir
+    && (!apresCoup || !!porteurParId(get(), casterId)?.activeEffects?.some((e) => e.sourceSpellId === c.summon!.spellId && e.effects?.some((f) => f.trigger === 'onInvocation')));
+  const { battle } = get();
+  const venues = [...(battle && !battle.over ? battle.combatants : []), ...invocationsEnScene(get())].filter(venue);
+  const arrivees = venues.map((c) => c.id), sorts = new Set(venues.map((c) => c.summon!.spellId));
+  for (const id of arrivees) {
+    const accueilli = ({ aAccueillir: _fait, ...lien }: NonNullable<Combatant['summon']>) => lien;
+    const enBataille = inBattleId(get().battle, id);
+    const enScene = enBataille ? undefined : invocationsEnScene(get()).find((c) => c.id === id);
+    if (enBataille) enBataille.summon = accueilli(enBataille.summon!);
+    else if (enScene) garderLesFichesDesPnj(get, set, [{ ...enScene, summon: accueilli(enScene.summon!) }]);
+    const victim = enBataille ?? invocationsEnScene(get()).find((c) => c.id === id);
+    const self = porteurParId(get(), casterId);
+    if (victim && self) emitCombatEvent('onInvocation', { get, set, battle: enBataille ? get().battle : null, self, sink, triggerCtx: { victim } });
+  }
+  const invocateur = arrivees.length ? porteurParId(get(), casterId) : undefined;
+  if (!invocateur?.activeEffects) return;
+  invocateur.activeEffects = invocateur.activeEffects.flatMap((e) => {
+    if (!sorts.has(e.sourceSpellId) || !e.effects?.some((f) => f.trigger === 'onInvocation')) return [e];
+    const effects = e.effects.filter((f) => f.trigger !== 'onInvocation');
+    return effects.length ? [{ ...e, effects }] : [];
+  });
+  set(touchActors(get()));
+}
+
 /** Pose les créatures de `summon` hors rencontre dans la scène courante, autour de la case que `opts` nomme ou du groupe, et rend
  *  l'entrée de chacune, ou pourquoi personne n'y vient. Vide quand leurs dés tombent d'abord. LDB 46 l.93 */
 function poserPresDuGroupe(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, dejaNes?: Nes): EntreeDuJournal[] {
-  const { scene, partyPos } = get();
+  const { partyPos } = get(), scene = sceneDuLieu(get());
   const centre = opts.centre ?? partyPos;
   if (!scene || !centre) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   const nes = dejaNes ?? naitreDAbord(get, set, caster, summon, opts, () => get().forgerUnId('invocation'), false);
@@ -349,7 +388,7 @@ function appelerEnRencontre(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const appel = appelDe(get, caster, summon, opts);
   if (!appel || !sansPlace(lignes)) return lignes;
   caster.appelsEnAttente = avecLAppel(caster, { ...appel, sansPlace: garanti(get().scene, caster.id, 'scène de la rencontre').id });
-  return [...lignes, entreeDeLAttente(caster.id, appel, get().catalogue)];
+  return [...lignes, entreeDeLAttente(caster, appel, get().catalogue)];
 }
 
 /** Les créatures de `summon` posées dans la rencontre en cours, autour de `caster` ou de la case que `opts` nomme, l'entrée
@@ -390,9 +429,9 @@ const sansPlace = (lignes: readonly EntreeDuJournal[]): boolean => lignes.some((
 const avecLAppel = (h: Combatant, appel: Appel): Appel[] => [...(h.appelsEnAttente ?? []), appel];
 
 /** L'entrée de l'appel `appel` que `casterId` garde sur lui jusqu'à la prochaine scène. */
-const entreeDeLAttente = (casterId: string, { op, opts }: Appel, cat: Catalogue): EntreeDuJournal => ({
+const entreeDeLAttente = (caster: Combatant, { op, opts }: Appel, cat: Catalogue): EntreeDuJournal => ({
   sorte: 'differe', echeance: 'prochaineScene', nom: nomDeLInvoque(op, cat), source: sourceDeLInvocation(opts),
-  fait: { genre: 'presence', cible: casterId, camp: 'hostile', raison: 'invocation', valeur: 1 },
+  fait: { genre: 'presence', cible: caster.id, camp: campOf({ kind: kindDeLInvoque(caster, op.camp) }), raison: 'invocation', valeur: 1 },
 });
 
 /** La clôture `ouvrirLInvocation` : l'appel que `casterId` vient de subir se joue, ou reste sur lui (`jouerLAppel`). */
@@ -410,14 +449,19 @@ function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, dejaD
   const caster = membreParId(s, casterId);
   const dire = (lignes: EntreeDuJournal[]) => journaliser(get, set, lignes, 'information', { actorId: casterId });
   if (!caster || caster.dead) return dire([entreeDeConsequencePerdue({ libelle: nomDeLInvoque(op, s.catalogue) }, 'cible')]);
+  if (opts.jusqua !== undefined && s.gameTime >= opts.jusqua) return dire([entreeDeSansObjet(nomDe(caster), { motif: 'invocationDissipee', invoque: nomDeLInvoque(op, s.catalogue) })]);
   const enScene = !s.battle && sceneDuLieu(s) && s.party.some((h) => h.id === casterId);
   const lignes = estEnRencontre(s.battle, casterId) ? rejoindreLaRencontre(get, set, caster, op, opts, dejaDit, nes)
-    : enScene ? ouvrirLeCombatDesInvoques(get, set, caster, op, opts, dejaDit, nes) : [];
-  if (!lignes) return;
-  if (lignes.length && !sansPlace(lignes)) return dire(lignes);
+    : !enScene ? []
+    : kindDeLInvoque(caster, op.camp) === 'ennemi' ? ouvrirLeCombatDesInvoques(get, set, caster, op, opts, dejaDit, nes) : poserPresDuGroupe(get, set, caster, op, opts, nes);
+  if (!lignes || (enScene && !lignes.length)) return;
+  if (lignes.length && !sansPlace(lignes)) {
+    dire(lignes);
+    return accueillirLesInvoques(get, set, casterId, (entree) => dire([entree]), true);
+  }
   const garde: Appel = lignes.length ? { op, opts, sansPlace: garanti(s.scene, casterId, 'scène de l’appel').id } : appel;
   set(ecrireActeur(get(), casterId, (h) => ({ ...h, appelsEnAttente: avecLAppel(h, garde) })));
-  dire([...(appel.sansPlace === undefined ? lignes : []), ...(dejaDit ? [] : [entreeDeLAttente(casterId, appel, s.catalogue)])]);
+  dire([...(appel.sansPlace === undefined ? lignes : []), ...(dejaDit ? [] : [entreeDeLAttente(caster, appel, s.catalogue)])]);
 }
 
 /** Rien ne tient-il la main du groupe, hors de toute rencontre ? */
@@ -581,6 +625,27 @@ export function retirerLesInvocationsEnScene(get: Get, set: SetFn, partie: (c: R
   return a;
 }
 
+/** Rend à chaque créature qui se tient en un lieu où sa durée double (`dureeDouble`) la moitié des `minutes` qui vont passer, et aux
+ *  effets que son Sort tient sur elle et sur son invocateur. VDM 02 l.657, l.764 */
+export function doublerLaVieDesInvoques(get: Get, set: SetFn, minutes: number): void {
+  const { battle, gameTime, catalogue } = get();
+  const lieu = faitsDuLieu(get);
+  const rendu = minutes / 2;
+  const doubles = [...(battle && !battle.over ? battle.combatants : []), ...(sceneDuLieu(get()) ? invocationsEnScene(get()) : [])]
+    .filter((c) => c.summon?.dureeDouble && c.summon.expiresAtTime !== undefined && c.summon.expiresAtTime > gameTime && evalCondition(c.summon.dureeDouble, combatConditionCtx(c, { catalogue }, lieu), catalogue));
+  if (!rendu || !doubles.length) return;
+  const reculer = (c: Combatant, { spellId, byId }: NonNullable<Combatant['summon']>): Combatant => ({
+    ...c, activeEffects: c.activeEffects?.map((e) => (spellId && e.duration.scale === 'clock' && isFromSpell(e, spellId, byId) ? { ...e, duration: { ...e.duration, until: e.duration.until + rendu } } : e)),
+  });
+  for (const { id, summon } of doubles) {
+    const lien = { ...summon!, expiresAtTime: summon!.expiresAtTime! + rendu };
+    const enBataille = inBattleId(get().battle, id);
+    if (enBataille) Object.assign(enBataille, reculer(enBataille, lien), { summon: lien });
+    else garderLesFichesDesPnj(get, set, invocationsEnScene(get()).filter((c) => c.id === id).map((c) => ({ ...reculer(c, lien), summon: lien })));
+    if (actorIn(get(), lien.byId)) set(ecrireActeur(get(), lien.byId, (c) => reculer(c, lien)));
+  }
+}
+
 /** Dissipe les invocations posées en scène à leur échéance (`expiresAtTime`), ou quand tombe le lanceur qui les tient
  *  (`despawnIfSummonerDown`). LDB 46 l.93 ; LDB 50 l.43 */
 export function purgerLesInvocationsEnScene(get: Get, set: SetFn): void {
@@ -617,7 +682,10 @@ export const TABLES = {
       const nes = { ids, des: sourceAuxFaces(new Map(Object.entries(faces))).des };
       const appel = appelDe(get, caster, invocation, opts);
       if (appel) jouerLAppel(get, set, invocateur, appel, dejaDit, nes);
-      else get().ecrireAuJournal(poserLInvocation(get, set, caster, invocation, opts, nes));
+      else {
+        get().ecrireAuJournal(poserLInvocation(get, set, caster, invocation, opts, nes));
+        accueillirLesInvoques(get, set, invocateur, (entree) => get().ecrireAuJournal([entree]), true);
+      }
     },
   },
 } satisfies FragmentDeTables;

@@ -49,7 +49,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
+import { applySummon, jouerLesAppelsEnAttente, purgeExpiredSummons, type SummonOpts } from './summonFlow';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -270,7 +270,7 @@ describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
   const enScene = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const lancerHorsCombat = (): number => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
-    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 } } as never);
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, enSceneDepuis: 0 } as never);
     applyCast(g, banc.setState, PASSE, g().party[0], [], { ...SORT_DE_ZONE, target: { kind: 'self' } } as never, incantation(), false, undefined, {});
     return g().gameTime;
   };
@@ -310,7 +310,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
   const enExploration = (): void => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
     const scene = { ...emptyScene('scene-des-invocations', 24, 16), entities: [{ id: 'brute', kind: 'personnage', creature: { id: VER }, pos: { x: 14, y: 5 } }], encounters: [{ id: 'enc', members: [{ entityId: { id: 'brute' } }] }] };
-    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, scene } as never);
+    banc.setState({ battle: null, mode: 'exploration', party: [lanceur], partyPos: { x: 5, y: 5 }, scene, enSceneDepuis: 0 } as never);
   };
   const lancerEnScene = (sort: SpellData, op: Partial<OpDInvocation> = {}): void => {
     const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1, ...op }] } };
@@ -328,6 +328,30 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect([c.kind, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual(['heros', conduite === 'soi', pos.x, pos.y]);
     expect(c.summon).toEqual({ byId: 'lanceur', label: 'zone-du-banc', spellId: HEURE.id, expiresAtTime: jusqua });
     expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
+  });
+
+  it.each(['en scène', 'au combat'])('%s, chacune joue une fois le déclencheur de son arrivée, et elle seule (VDM 02 l.655 ; LDB 50 l.94)', (ou) => {
+    enExploration();
+    if (ou === 'au combat') g().lancerLeCombat('enc');
+    const arrivee = { op: 'effetsDeclenches', effects: [{ trigger: 'onInvocation', on: 'invocation', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } }] };
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: CREATURE }, count: 1 }, arrivee] } };
+    const lancer = () => { const c = g().battle ? lu('lanceur') : g().party[0]; applyCast(g, banc.setState, PASSE, c, [], { ...HEURE, target: { kind: 'self' }, effects } as never, incantation(), false, undefined, {}); g().avancerLeTemps(1); };
+    const fatigues = () => (g().battle ? invoques() : g().fichesDesPnj.map((f) => f.fiche)).map((c) => stacks(c, COND.extenue));
+    lancer();
+    expect(fatigues()).toEqual([1]);
+    lancer();
+    expect(fatigues()).toEqual([1, 1]);
+  });
+
+  it('appelée hors de toute scène, elle attend la première et s’y pose sans combat ; née d’un Sort en Rounds, elle est perdue (VDM 02 l.773)', () => {
+    enExploration();
+    banc.setState({ enSceneDepuis: null });
+    lancerEnScene(HEURE);
+    lancerEnScene(SORT_DE_ZONE);
+    expect([posees().length, g().party[0].appelsEnAttente?.length]).toEqual([0, 1]);
+    banc.setState({ enSceneDepuis: g().gameTime });
+    jouerLesAppelsEnAttente(g, banc.setState);
+    expect([posees().length, g().battle, g().party[0].appelsEnAttente ?? []]).toEqual([1, null, []]);
   });
 
   it('celle d’une autre scène n’y vient pas', () => {

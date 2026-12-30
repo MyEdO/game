@@ -54733,5 +54733,89 @@
       ]
     },
     "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.771). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 03 l.779) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
+  },
+  {
+    "id": "sablier-de-poudre-d-os",
+    "type": "trappings",
+    "label": "Sablier de poudre d’os d’un monarque",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : prix, disponibilité Exotique et Encombrement 0 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 31,
+      "note": "VDM 02 l.644"
+    }
+  },
+  {
+    "id": "bois-de-bucher",
+    "type": "trappings",
+    "label": "Bois de bûcher",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 5,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : le bois d’un énorme bûcher ; prix, disponibilité Commune et Encombrement 5 sont des valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 32,
+      "note": "VDM 02 l.665"
+    }
+  },
+  {
+    "id": "totem-sanglant",
+    "type": "trappings",
+    "label": "Totem d’os et de peaux",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 8,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Aucune table d’équipement ne liste cet objet : prix et Encombrement de huit peaux de loup (DSLF 124 l.19), disponibilité Rare. Valeurs maison révisables. #6925",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 32,
+      "note": "VDM 02 l.685"
+    }
   }
 ]

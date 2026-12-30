@@ -1361,6 +1361,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
+    invocationDissipee: [[{ motif: 'invocationDissipee', invoque: 'Jack des Cendres' }, 'Cobaye : Jack des Cendres a disparu, son temps écoulé avant que le groupe ne se remette en route.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     graveurPrevenu: [

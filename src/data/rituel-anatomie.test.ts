@@ -62,8 +62,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 });
 
 describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
-  it('les Rituels de pierres gardiennes et de pierre de pouvoir, « Créer un familier », « Imprégner un bâton » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
-    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['corrompre-une-pierre-gardienne', 'creer-un-familier', 'creer-une-pierre-de-pouvoir', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'impregner-un-baton', 'lier-un-esprit-a-une-pierre-de-pouvoir', 'lien-spirituel']);
+  it('les Rituels de pierres gardiennes et de pierre de pouvoir, « Créer un familier », « Imprégner un bâton », les trois élémentaires incarnés, « Lier un esprit » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
+    expect(RITUELS.filter(rituelJouable).map((r) => r.id).sort()).toEqual(['corrompre-une-pierre-gardienne', 'creer-un-familier', 'creer-une-pierre-de-pouvoir', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'impregner-un-baton', 'invocation-de-jack-des-cendres', 'invocation-de-l-elementaire-incarne-de-la-mort', 'invocation-du-predateur-sanglant', 'lien-spirituel', 'lier-un-esprit-a-une-pierre-de-pouvoir']);
     const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
     const plat = (texte: string) => texte.replace(/’/g, "'");
     expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);

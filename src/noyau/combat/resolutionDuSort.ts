@@ -134,6 +134,7 @@ import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
 import { minutesDePriere, rompreSesPrieres } from '../effets/soins';
+import { accueillirLesInvoques } from '../summonFlow';
 import { hebergerLesCibles } from '../combatPlacement';
 
 
@@ -597,6 +598,7 @@ function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, b
   if (res.dispelled && !rituel) emitCombatEvent('onSonSortDissipe', { get, set, battle, self: caster, attributs: effetsDesAttributs(caster, spell, cat), sink });
   if (porte && !castInfoIsPrayer(spell)) for (const cible of ciblesDuLancer) emitCombatEvent('onSortSubi', { get, set, battle, self: cible, sink, triggerCtx: { victim: caster } });
   emitCombatEvent('onCastResolved', { get, set, battle, self: caster, ...(porte ? { targets: ciblesDuLancer, sort: spell } : {}), sink, triggerCtx: { ...(ancre ? { victim: ancre } : {}), ...(porte ? { sortLance: spell } : {}) } });
+  accueillirLesInvoques(get, set, caster.id, sink);
   if (porte) risquerLeSurmenage(set, caster, spell, reglages.drDeSurincantation ?? 0, cat);
   if (aidants?.length) lignes.push(...payerLesActions(get, set, aidants, entiteDAction('incantation')));
   if (!castInfoIsPrayer(spell)) noterLaMagieDuTour(get, set, caster, libre);
