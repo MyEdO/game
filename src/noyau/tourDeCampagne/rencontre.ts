@@ -212,10 +212,10 @@ export const clesDeLaRencontre = (r: Extract<RencontreDuTour, { camps: unknown }
 /** La partie dérivée de la première affaire en attente de `monde`, la partie d'une bande du monde
  *  (`partieDeLAffaire`) : sans détenu, ses seules compagnies de l'affaire, celle du groupe, et les équipes des repaires,
  *  que `sourdsALAppel` compte, sans position ; pour une rencontre, celle-ci entière avec le groupe engagé
- *  (`party`) quand elle est d'un camp, sinon vide, sans `party` et hors carte (MyEdO/game#5221, plan du lot B
+ *  (`party`) quand elle est d'un camp, sinon vide, sans `party`, sans fin en cours ni nuit manquée et hors carte (MyEdO/game#5221, plan du lot B
  *  § « Rencontre du groupe (G3) ») ; pour une rencontre en chemin, ses compagnies toutes sur la route, qui en guette une comprise (`embuscadesDuTour`) ; pour une visite, la compagnie en visite devient celle du groupe, ses membres vivants
  *  le groupe engagé et ses morts sa réserve, la compagnie du groupe du monde vide et hors carte, sans site ouvert
- *  (MyEdO/game#7015) ; aucun détenu ni l'effet de son terme (MyEdO/game#7658), les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
+ *  (MyEdO/game#7015) ; aucun détenu ni l'effet de son terme (MyEdO/game#7658), les réputations de ses compagnies, les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
  *  flux dérivé du tour à son lieu, à sa route et à sa minute, ou à la visite de sa compagnie (`fluxDerive`). PUR. */
 export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const { data } = monde;
@@ -237,7 +237,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
     data: {
-      ...data, party, journal: [], reperesDuJournal: [], compagnies, compagnieDuGroupe, detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
+      ...data, party, journal: [], reperesDuJournal: [], compagnies, compagnieDuGroupe, detenus: [], reputations: deLaRencontre(data.reputations), ...(visite === undefined && !groupeEngage ? { finsTenues: {}, lastNightDay: data.lastUpkeepDay } : {}), scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },

@@ -526,18 +526,40 @@ describe('les batailles que personne ne voit, jouées en fond (MyEdO/game#7989)'
   };
   const bataille = (nom: string, combattants: number) => ({ partie: { sceneLabel: nom, data: { compagnies: [{ reserve: Array.from({ length: combattants }) }] } }, net: {} }) as unknown as BatailleAuLoin;
 
-  it('la plus grande part la première ; celle que le tour ne révèle pas s’arrête', async () => {
+  it('la plus grande part la première ; de celles que le tour ne révèle pas, celle en attente ne se joue plus, celle en cours finit sans servir', async () => {
     const { ouverts, ouvrir } = filsTenus();
     const fond = bataillesEnFond(ouvrir, 1);
     const [petite, grande, autre] = [bataille('petite', 2), bataille('grande', 9), bataille('autre', 4)];
     fond.jouer([petite, grande]);
     expect(ouverts.map((f) => f.cle)).toEqual(['grande']);
-    ouverts[0].finir();
-    expect(await fond.rapportDe(grande)).toBe('grande');
-    expect(ouverts.map((f) => f.cle), 'le même fil prend la suivante').toEqual(['petite']);
     fond.jouer([autre]);
-    expect(ouverts.map((f) => [f.cle, f.coupe])).toEqual([['petite', true], ['autre', false]]);
-    expect(await fond.rapportDe(petite), 'plus demandée : à la page de la jouer').toBeNull();
+    expect(await Promise.all([fond.rapportDe(petite), fond.rapportDe(grande)]), 'plus demandées : à la page de les jouer').toEqual([null, null]);
+    ouverts[0].finir();
+    expect(await Promise.race([fond.rapportDe(autre), Promise.resolve('en cours')])).toBe('en cours');
+    expect(ouverts.map((f) => [f.cle, f.coupe]), 'le même fil prend la suivante').toEqual([['autre', false]]);
+    ouverts[0].finir();
+    expect(await fond.rapportDe(autre)).toBe('autre');
+  });
+
+  it('préparés, les fils s’ouvrent sans travail, puis servent', () => {
+    const { ouverts, ouvrir } = filsTenus();
+    const fond = bataillesEnFond(ouvrir, 2);
+    fond.preparer();
+    fond.preparer();
+    expect(ouverts.map((f) => f.cle)).toEqual(['', '']);
+    fond.jouer([bataille('une', 1)]);
+    expect(ouverts.map((f) => f.cle)).toEqual(['une', '']);
+  });
+
+  it('une bataille dont seul le compteur des objets a bougé garde son rapport, rendu aux objets du monde', async () => {
+    const dOu = (epee: string, dague: string) => ({ partie: { sceneLabel: 'D', data: { compagnies: [{ reserve: [{ items: [{ uid: epee }, { uid: dague }] }] }] } }, net: {} }) as unknown as BatailleAuLoin;
+    let jouees = 0;
+    const fond = bataillesEnFond(() => ({ demander: async () => { jouees++; return { rapport: { pris: 'it-7', garde: { 'it-9': 1 }, forge: 'it-1000000000003' } } as never; }, couper: () => {} }), 1);
+    fond.jouer([dOu('it-7', 'it-9')]);
+    fond.jouer([dOu('it-12', 'it-14')]);
+    expect(await fond.rapportDe(dOu('it-12', 'it-14'))).toEqual({ pris: 'it-12', garde: { 'it-14': 1 }, forge: 'it-1000000000003' });
+    expect(await fond.rapportDe(dOu('it-14', 'it-12')), 'les mêmes objets, échangés : une autre bataille').toBeNull();
+    expect(jouees).toBe(1);
   });
 
   it('un fil qui casse rend chaque bataille à la page, sans en laisser une en attente', async () => {

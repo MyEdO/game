@@ -1,6 +1,6 @@
 /** La fondation d'une bande de Malepierre hors de toute scène (`ouvrirLaPartieJoueur`) : sans chef, aucune recrue ; ses
  *  chefs prêts ; ses recrues jusqu'à l'effectif de sa faction ; son chef renvoyé, elle se refonde. MyEdO/game#5215 */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { francTireur } from '../../../src/engine/gages';
 import {
   bourseDeLaCompagnie,
@@ -23,7 +23,10 @@ import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
 import { ficheEnBref } from '../../../src/hote/fiche';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { bataillesAuLoin, type BatailleAuLoin } from '../../../src/hote/tour';
+import { jusquAuBout } from '../../../src/lib/jusquAuBout';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { t } from '../../../src/i18n';
 import { OUVERTURE } from '../contenu';
@@ -135,6 +138,32 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
       if (jouer(libre.engagement) !== null) partis++;
     }
   };
+
+  it.each([1, 2])('dès sa faction choisie, le fond annonce les batailles que jouera sa première semaine, quoi qu’elle engage (MyEdO/game#7989 ; graine %i)', async (graine) => {
+    const annoncees: BatailleAuLoin[] = [];
+    const fond = bataillesEnFond(() => ({
+      demander: async (demande) => {
+        if ('devancer' in demande) return repondreEnFond(partie, structuredClone(demande));
+        annoncees.push(demande.bataille);
+        return { rapport: annoncees.length } as never;
+      },
+      couper: () => {},
+    }), 1);
+    const f = fonder('bande-de-mordheim', graine);
+    fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
+    f.chef();
+    engagerTout(f);
+    f.joueur.commencer(() => {});
+    f.joueur.ouvrirLeLieu(null);
+    f.joueur.tenirLesAutres(null);
+    jusquAuBout(f.joueur.tourSuivant(null));
+    f.joueur.sansJoueur(null);
+    const vraies = bataillesAuLoin(f.etat());
+    expect(vraies.length, 'prémisse : des batailles la première semaine').toBeGreaterThan(0);
+    await vi.waitFor(() => expect(annoncees).toHaveLength(vraies.length));
+    const rapports = await Promise.all(vraies.map((b) => fond.rapportDe(b)));
+    expect([...rapports].sort(), 'chacune déjà jouée').toEqual(vraies.map((_, i) => i + 1));
+  });
 
   it('chaque recrue dit ce qu’elle demande d’abord, puis sa semaine, à sa carte ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {
     const { joueur, etat, jouer, chef } = fonder('bande-de-mordheim');

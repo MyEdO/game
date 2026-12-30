@@ -236,6 +236,7 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const joueur = joueurDe(jeu, lancement);
   const { o } = joueur;
   const etat = o.partie.etat();
+  if (etat.tourDeCampagne) jeu.fond?.preparer();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
