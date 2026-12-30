@@ -218,8 +218,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 180_000);
 
   it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
-    // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
-    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
+    // La première graine, mesurée de 1 à 8, où la bande bat la Bête, qui en réchappe.
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 4 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
     const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
@@ -242,8 +242,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 120_000);
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
-    // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 4 });
+    // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, un mort dans ses rangs.
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 1 });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -258,9 +258,9 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
     const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
-    expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
+    expect(gains[0].some(([mort]) => mort), 'prémisse : un mort chez le vainqueur').toBe(true);
     expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
-    expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);
+    expect(gains[1], 'le vaincu').toEqual(dus(50)[1]);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

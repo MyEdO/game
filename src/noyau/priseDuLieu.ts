@@ -13,16 +13,19 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { factionDuTenant, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
 import { constaterAuLieu } from './humeurDesLieux';
+import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { poserLOffrande } from './partyFlow';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
-/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 17 l.303 */
+/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`), et chaque
+ *  compagnie qui s'y tient y loge ou n'y loge plus (`logerLaCompagnieASonLieu`). MSRC 17 l.303 ; MyEdO/game#6364 */
 export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
   const garde = get().compagnies.find((c) => c.garde && c.position?.lieu === lieu);
   viderLePoste(get, set, lieu, 'garnison', garde?.reserve.some((m) => m.chef === 'garnison' && m.heros.dead) === true);
   for (const poste of ['guet', 'milice'] as const) changerDeMaitre(get, set, { lieu, poste });
+  for (const { id, position } of get().compagnies) if (position?.lieu === lieu) logerLaCompagnieASonLieu(get, set, id);
 }
 
 /** Le lieu `ref`, pris par les compagnies `preneuses`, passe à la faction `faction` (op `changerDeTenant`), fait `prise`

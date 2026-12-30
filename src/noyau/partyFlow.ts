@@ -309,6 +309,7 @@ import {
 import { nommerALaFondation, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
 import { installerLeMembre } from './lieuDeLaReserve';
+import { seedStartingPossessions } from './possessionsFlow';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import { poserLesContactsDeDepart } from './contacts';
 import { idDeRosterDuMembre } from './persistance/roster';
@@ -1768,7 +1769,8 @@ const sertUnChef = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeComp
  *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202) ; sa compagnie en reçoit
  *  l'offrande (`poserLOffrande`), et ses biens tiennent les établissements que la carte leur réserve
  *  (`poserLesBiensDuHeros`, MyEdO/game#5484), son Entreprise de départ posée (`poserLEntrepriseDeDepart`,
- *  MyEdO/game#5481) ; la recrue d'une compagnie de l'IA qui sert un chef (`sertUnChef`) tire sa Conscience professionnelle
+ *  MyEdO/game#5481), et ses Possessions de dotation semées (`seedStartingPossessions`,
+ *  MyEdO/game#6407) ; la recrue d'une compagnie de l'IA qui sert un chef (`sertUnChef`) tire sa Conscience professionnelle
  *  (`tirerLaConscienceDuMembre`). Les dés de sa fiche de créature tombent d'abord (`ouvrirLesNaissancesPuis`), tenus par la
  *  compagnie où elle entre, le monde pour celle du groupe, qui l'attend tant qu'ils attendent un siège (clôture
  *  `accueillirLaRecrue`). Rend `true` s'il est recruté. */
@@ -1814,6 +1816,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
   ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
+  seedStartingPossessions(get, set, [recrute]);
   if (richesse) {
     const verse = verserLaRichesse(get, set, recrute, richesse.montant);
     set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, richesse.compagnie, (c) => ({ ...c, richesseVersee: true as const })) }));

@@ -710,9 +710,11 @@ function texteDuTour(f: FaitDuTour): string {
     case 'arrivee': return dire('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
       const camps = { camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: noms(f.camps[1]) };
-      if ('lieu' in f) return dire(f.rixe ? 'tour.journal.rixe' : 'tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
+      if (f.rixe && 'lieu' in f) return dire('tour.journal.rixe', { lieu: f.lieu.nom, ...camps });
       const date = jourImperial(toDate(f.minute));
-      return dire('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
+      const quand = { le: elision('le', date), date };
+      return 'lieu' in f ? dire('tour.journal.rencontre', { lieu: f.lieu.nom, ...quand, ...camps })
+        : dire('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...quand, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs), nb: nb(f.vainqueurs) };

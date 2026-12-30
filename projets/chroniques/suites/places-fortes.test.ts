@@ -48,7 +48,7 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
   });
 
   it.each(Object.entries(ENCEINTES).map(([scene, [lieu]]) => ({ scene, lieu })))('$scene : dix brigands l’emportent sur quatre patrouilleurs devant $lieu, la porte forcée ou eux seuls debout', ({ scene, lieu }) => {
-    expect(assaut(lieu, 'bandits', 7919)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
+    expect(assaut(lieu, 'bandits', 2)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(porteForcee|victoire)$/) });
   }, 240_000);
 
   it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 10 l.86 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {

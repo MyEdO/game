@@ -43,6 +43,12 @@ export function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id
     || s.compagnies.some((c) => c.position?.lieu === lieu && reclame(s)(faction, c.id));
 }
 
+/** Le lieu `lieu` est-il hostile à la faction `faction` (`hostileAuLieu`) ; sans faction, aucun ne l'est. Lu par l'abri
+ *  du vaincu (`ordreDeLIA`), le relais des vivres (`relais`) et le logement d'une compagnie (`logementDuLieu`). MyEdO/game#6081,
+ *  MyEdO/game#6364, MyEdO/game#6501, MyEdO/game#7616 */
+export const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
+  faction !== undefined && hostileAuLieu(s, faction, lieu);
+
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
  *  (`hostileAuLieu`), et aucune compagnie d'une autre faction avec qui elle ne se bat pas à ce lieu (`seBattent`) ne
  *  s'y tient pour le prendre (`preneusesAuLieu`), ni aucune garde avec qui elle ne se bat pas ne le défend (`gardeDuLieu`) ;

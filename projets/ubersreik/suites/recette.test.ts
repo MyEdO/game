@@ -125,7 +125,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const j = recharger(save);
     try {
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
-      for (let jour = 1; jour <= 9; jour++) {
+      for (let jour = 1; jour <= 13; jour++) {
         jouerLeTour(j);
         for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
       }

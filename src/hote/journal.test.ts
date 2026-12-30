@@ -885,8 +885,8 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const ours = [{ id: 'u', nom: 'La meute' }];
     const minute = 2 * 1440 + 300;
     const le = `le ${jourImperial(toDate(minute))}`;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, les Loups et les Renards rencontrent la meute.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, la meute rencontre les Loups et les Renards.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [loups, ours] }))).toBe(`À Kemperbad, ${le}, les Loups et les Renards rencontrent la meute.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [ours, loups] }))).toBe(`À Kemperbad, ${le}, la meute rencontre les Loups et les Renards.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, les Loups et les Renards rencontrent la meute.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, les Loups et les Renards l’emportent.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, les Loups et les Renards l’emportent.');

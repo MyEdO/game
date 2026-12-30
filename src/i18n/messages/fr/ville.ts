@@ -331,6 +331,7 @@ export const ville = {
   'lieu.but.replier': 'Se replie',
   'lieu.but.sevir': 'Vit de ses délits',
   'lieu.but.detrousser': 'Guette les voyageurs',
+  'lieu.but.patrouiller': 'Patrouille entre ses places',
   'porteParole.capitaine': 'Le capitaine',
   'porteParole.garnison': 'Garnison de {lieu}',
   'porteParole.envoye': 'Un envoyé',

@@ -10,6 +10,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import { profilDuPorteur } from '../engine/statblock';
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
@@ -36,24 +38,31 @@ import { refuserGeste } from './refusVisible';
 import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
+import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
-/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière) de chaque héros du groupe, à la
- *  scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
-export function seedStartingPossessions(get: Get, set: Set): void {
-  ouvrirLeLot(get, set, { cible: 'dotations' }, t('possession.dotationsDeDepart'));
+/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
+ *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
+export function seedStartingPossessions(get: Get, set: Set, heros: readonly Combatant[]): void {
+  ouvrirLeLot(get, set, { cible: 'dotations', heros: heros.map((h) => h.id) }, t('possession.dotationsDeDepart'));
+}
+
+/** Les dotations de Classe et des niveaux atteints de la Carrière du héros `hero`, ses choix résolus ; aucune sans Carrière. #2089 */
+function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
+  if (!hero.career) return [];
+  const niveaux = ligneDuHeros(hero, hero.career, cat).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
+  return resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, cat), ...niveaux.flatMap((l) => l.trappings)], hero, cat), hero.choixDeDotation ?? {}, cat).map(({ ref }) => ref);
 }
 
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
-function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
-  const dotees = party.flatMap((hero) => {
-    if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
-    // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
+function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
+  const { possessions, gameTime, catalogue } = s;
+  const dotees = lot.heros.flatMap((id) => {
+    const hero = membreParId(s, id);
+    if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
+    const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
     }), gameTime, catalogue);

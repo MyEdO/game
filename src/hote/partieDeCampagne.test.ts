@@ -9,7 +9,7 @@ it('les rencontres d’un tour se disent dans l’ordre où il les révèle, jou
   const tour = {
     rencontres: [{ route: 'a-b', camps: [['guilde'], ['ligue']], combat }],
     journal: [
-      revelee({ lieu: nomme('bourg') }, ['guilde', 'bande', 'garde'], ['ligue']),
+      revelee({ lieu: nomme('bourg'), minute: 0 }, ['guilde', 'bande', 'garde'], ['ligue']),
       { sorte: 'tour', fait: { genre: 'issue', numero: 1, lieu: nomme('bourg'), vainqueurs: null, origine: 0 } },
       revelee({ route: [nomme('a'), nomme('b')], idDeRoute: 'a-b', minute: 60 }, ['guilde'], ['ligue']),
     ],

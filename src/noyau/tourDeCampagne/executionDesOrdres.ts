@@ -20,7 +20,7 @@ import {
 } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
-import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
+import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
 import { faitsDuMouvement, payFromGroup } from '../bourseFlow';
 import { payerLesPeages } from '../travelFlow';
@@ -50,7 +50,7 @@ import { bandesVuesNotees } from '../vueDesBandes';
 import { eclaireurDeLIA } from '../eclaireurs';
 import { sEquiperDeSaBourse } from '../delegationDuPlan';
 import { tientSaBourse } from '../lieutenants';
-import { mettreLeSiege, quitterLeLogement } from '../siegesDuTour';
+import { mettreLeSiege } from '../siegesDuTour';
 import type { OrdreDeCampagne } from './etat';
 import type { MarcheOrdonnee, MarcheDuTour } from './ordres';
 import { avecLeTour, deplacer, journaliserLOrdre, journaliser } from './journal';

@@ -136,10 +136,10 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(apres, 'les réserves du monde sont celles du rapport, rentrées cachées de tout ennemi (CRB 042 l.69)').toEqual(rentrees);
       const blessures = (r: typeof apres) => r.flat().map((m) => [m.heros.id, m.heros.wounds.current, !!m.heros.dead]);
       expect(blessures(apres), 'morts et Blessures reviennent au monde').not.toEqual(blessures(avant));
-      const [engagesAvant, engagesApres] = [avant.flat().map((m) => m.heros), apres.flat().map((m) => m.heros)];
-      const apresDe = (id: string) => engagesApres.find((h) => h.id === id)!;
-      expect(jouees[0].combat.morts, 'les morts, lus des compagnies engagées').toEqual(engagesAvant.filter((h) => !h.dead && apresDe(h.id).dead).map((h) => h.id));
-      expect(jouees[0].combat.destinDepense, 'le Destin dépensé, lu des compagnies engagées').toEqual(Object.fromEntries(engagesAvant.map((h) => [h.id, (h.fate ?? 0) - (apresDe(h.id).fate ?? 0)])));
+      const engagesAvant = avant.flat().map((m) => m.heros);
+      const apresDe = (id: string) => jouees[0].combat.combattants.find((h) => h.id === id)!;
+      expect(jouees[0].combat.morts, 'les morts du combat').toEqual(engagesAvant.filter((h) => !h.dead && apresDe(h.id).dead).map((h) => h.id));
+      expect(jouees[0].combat.destinDepense, 'le Destin dépensé au combat').toEqual(Object.fromEntries(engagesAvant.map((h) => [h.id, (h.fate ?? 0) - (apresDe(h.id).fate ?? 0)])));
       const vainqueur = issue === 'victoire' ? GUILDE : LIGUE;
       expect(tenantDe(o.partie.etat(), { lieu: D }), 'le vainqueur prend D, tenu par personne').toEqual({ faction: { id: vainqueur } });
       expect(compagnieParId(o.partie.etat(), o.partie.etat().compagnieDuGroupe), 'la compagnie du groupe').toEqual(groupeAvant);
@@ -508,7 +508,7 @@ function resoudreJusquAuCamp(o: PartieAuGroupe) {
 
 describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) »)', () => {
   it('le groupe, réserve comprise, rencontre une compagnie de l’IA : la partie dérivée garde sa position et le groupe engagé ; ses Blessures reviennent au groupe engagé et à sa réserve, la scène du monde ne bouge pas (test 8)', () => {
-    const { o, gardes } = partieDuGroupe(1, 4);
+    const { o, gardes } = partieDuGroupe(1, 5);
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);

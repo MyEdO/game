@@ -38,6 +38,7 @@ import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.t
 import { fluxDerive } from '../engine/dice';
 import {
   lancerSur,
+  RIVALE,
   rouvertAvec,
   avecLesMouvements,
   sachant,
@@ -138,7 +139,10 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(faitsDuTour(r).filter((f) => f.genre === 'prise')).toEqual([]);
       expect(faitsDuTour(r).find((f) => f.genre === 'issue')).toEqual({ genre: 'issue', numero: 1, route: [{ id: X, nom: 'Lieu X' }, { id: Y, nom: 'Lieu Y' }], vainqueurs: [{ id: a, nom: 'Guilde' }], origine: expect.any(Number) });
       resoudreAuSiege(r);
-      expect([ou(r, a), ou(r, b)], 'au tour suivant, tous deux à Y').toEqual([Y, Y]);
+      expect([ou(r, a), ou(r, b)], 'au tour suivant, le vainqueur à Y, contre la seule postée').toEqual([Y, null]);
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: Y }, camps: [[a], [posee]], fait: expect.any(Number) }]);
+      expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
+      expect([ou(r, a), ou(r, b)], 'le vaincu de la route rentré à Y').toEqual([Y, Y]);
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ lieu: { lieu: Y }, camps: [[a], [b, posee]], fait: expect.any(Number) }]);
     } finally {
       r.partie.fermer();
@@ -222,6 +226,55 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       expect(r.partie.etat().tourDeCampagne!.rencontres, 'à la clôture, celle du lieu').toEqual([{ lieu: { lieu: Y }, camps: [[g], [l]], fait: expect.any(Number) }]);
       expect(r.partie.etat().gameTime).toBe(debut + REGLAGE.duree);
       expect(faitsDuTour(r).flatMap((f) => (f.genre === 'rencontre' ? ['route' in f ? 'route' : 'lieu'] : []))).toEqual(['route', 'lieu']);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('une compagnie se bat au lieu ennemi à la minute où elle y arrive, avant la fin du tour ; l’impasse ne se rejoue pas à la clôture, et un renfort qui arrive plus tard rouvre la rencontre à sa minute (MyEdO/game#6316)', () => {
+    const o = lancerSur(carteDuChemin(8));
+    const a = poser(o, 'Guilde A', 'ga', X, GUILDE, false);
+    const g = poser(o, 'Guilde B', 'gb', X, GUILDE, false);
+    const l = poser(o, 'Ligue postée', 'lc', Y, LIGUE, false);
+    const r = avecLesMouvements(o, { ga: 4, gb: 2 });
+    const impasse = () => expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      for (const id of [a, g]) expect(ordonnerAuSiege(r, id, parXY(Y)).issue).toBe('appliquee');
+      resoudreAuSiege(r);
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'le premier arrivé, seul').toEqual([{ lieu: { lieu: Y }, camps: [[a], [l]], fait: expect.any(Number) }]);
+      expect(r.partie.etat().gameTime, 'le temps arrêté à son arrivée').toBe(debut + 120);
+      const tirage = () => partieDeLaRencontre(snapshotSave(r.partie.etat(), '2026-12-29T00:00:00.000Z')).tirage;
+      const premier = tirage();
+      impasse();
+      expect(tirage(), 'chacune à ses propres dés').not.toBe(premier);
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'le renfort').toEqual([{ lieu: { lieu: Y }, camps: [[a, g], [l]], fait: expect.any(Number) }]);
+      expect(r.partie.etat().gameTime).toBe(debut + 240);
+      impasse();
+      expect(r.partie.etat().tourDeCampagne, 'le tour clos sans troisième rencontre').toMatchObject({ numero: 2, debut: debut + REGLAGE.duree, rencontres: [] });
+      expect(faitsDuTour(r).flatMap((f) => (f.genre === 'rencontre' ? [f.minute - debut] : [])), 'chacune datée de sa minute').toEqual([120, 240]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
+  it('à un lieu où deux ennemies en sont à l’impasse, une troisième, hostile aux deux, se bat à son arrivée contre chacune (MyEdO/game#6316)', () => {
+    const o = lancerSur(carteDuChemin(8));
+    const l = poser(o, 'Ligue postée', 'lc', Y, LIGUE, false);
+    const g = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const t = poser(o, 'Rivale', 'rb', X, RIVALE, false);
+    const r = avecLesMouvements(o, { ga: 4, rb: 2 });
+    try {
+      const { debut } = r.partie.etat().tourDeCampagne!;
+      for (const id of [g, t]) expect(ordonnerAuSiege(r, id, parXY(Y)).issue).toBe('appliquee');
+      resoudreAuSiege(r);
+      const jouees: unknown[] = [];
+      while (r.partie.etat().tourDeCampagne!.rencontres.length) {
+        const [attendue] = r.partie.etat().tourDeCampagne!.rencontres;
+        jouees.push([r.partie.etat().gameTime - debut, 'camps' in attendue && attendue.camps.map((c) => [...c]).sort()]);
+        expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
+      }
+      expect(jouees).toEqual([[120, [[l], [g]].sort()], [240, [[l], [t]].sort()], [240, [[g], [t]].sort()]]);
     } finally {
       r.partie.fermer();
     }
@@ -616,6 +669,8 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       resoudreAuSiege(r);
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([{ route: XY, minute: debut + 180, camps: [[a], [b]], fait: expect.any(Number) }]);
       expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'victoire')))).issue).toBe('appliquee');
+      expect(r.partie.etat().tourDeCampagne!.rencontres, 'le vaincu rentré trouve la guilde à Y').toEqual([{ lieu: { lieu: Y }, camps: [[a], [b]], fait: expect.any(Number) }]);
+      expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
       const lb = membre(r, 'lb');
       expect(marcheDe(r, lb), 'ses 6 h marchées, jugées une fois : la base atteinte, pas passée').toEqual([fatigueDe(avant.fatigue)]);
       expect(stacks(lb, 'extenue'), 'au matin, rien de la marche ne reste').toBe(extenueDuCamp(r, lb));

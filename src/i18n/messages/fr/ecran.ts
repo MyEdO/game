@@ -373,6 +373,7 @@ export const ecran = {
   'ecran.enScene.but.servir': '« On cherche du travail. On se bat, on escorte, on monte la garde. Ça dépend de ce qu’on nous paie. »',
   'ecran.enScene.but.sevir': '« Qu’est-ce que vous regardez ? Passez votre chemin. »',
   'ecran.enScene.but.detrousser': '« Vous voyagez seuls ? Avec tout cet argent sur vous ? »',
+  'ecran.enScene.but.patrouiller': '« On fait notre ronde. Rien à signaler sur la route ? »',
   'ecran.enScene.places': 'encore {places} places dans le groupe',
   'ecran.enScene.unePlace': 'encore une place dans le groupe',
   'ecran.enScene.sansPlace': 'plus de place dans le groupe',

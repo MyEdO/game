@@ -249,7 +249,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
     // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
     // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
-    possessionsFlow.seedStartingPossessions(get, set);
+    possessionsFlow.seedStartingPossessions(get, set, get().party);
     bus.emit(EVT.SCENE_DIRTY);
     return accueillir;
   };

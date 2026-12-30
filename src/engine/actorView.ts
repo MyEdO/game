@@ -75,7 +75,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     navire: estNavire(c, cat),
     voiles: estAVoiles(c, cat),
     structure: isStructure(c),
-    personnageJoueur: estUnHeros(c),
+    personnageJoueur: estUnHeros(c) && c.important !== false,
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
