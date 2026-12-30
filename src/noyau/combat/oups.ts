@@ -17,7 +17,14 @@ import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { distanceDeContact } from '../monde/footprint';
 import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
-import { shieldReactionCost, contreSurDefenseGagnee, attaqueAvantLeRoundDe, tirRapideDe, reglesIgnorees, defautsIgnoresDe } from '../../engine/combatFeatures/dispatch';
+import {
+  shieldReactionCost,
+  contreSurDefenseGagnee,
+  attaqueAvantLeRoundDe,
+  tirRapideDe,
+  reglesIgnorees,
+  defautsIgnoresDe,
+} from '../../engine/combatFeatures/dispatch';
 import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { EffectOp } from '../../engine/flowCore';
