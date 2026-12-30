@@ -1,4 +1,5 @@
 import { nomDuNavire } from '../carriers';
+import { idDeLaSceneDAbordage } from '../registresDuBord';
 import { estLeNavireDeCampagne } from '../monde/coqueDeCampagne';
 import type { WorldMap, MapRoute } from '../worldMap';
 import type { Scene, VictoryCondition } from '../monde/scene';
@@ -12,7 +13,6 @@ import { footprintN } from '../monde/footprint';
 import type { Pt } from '../monde/path';
 import {
   LARGE_DU_BORD,
-  SCENE_D_ABORDAGE,
   jeterLesPlanches,
   milieuDuPont,
   placesSurLePont,
@@ -56,7 +56,7 @@ const ABORDAGE = 'enc-abordage';
 /** Celui de la rencontre d'abordage générique : 0 est la coque hostile, son équipage exposé suit. */
 const idDAbordage = (i: number): string => idEnFace(ABORDAGE, i);
 
-interface CoqueDuPont { ref: string; nom: string; navireDeCampagne: boolean }
+interface CoqueDuPont { uid: string; ref: string; nom: string; navireDeCampagne: boolean }
 
 /** La coque du trajet qui porte un combat sur le pont. */
 function coqueDuPont(get: Get): CoqueDuPont | null {
@@ -66,6 +66,7 @@ function coqueDuPont(get: Get): CoqueDuPont | null {
   if (!coque?.creatureId) return null;
   const navireDeCampagne = estLeNavireDeCampagne(coque, vessel);
   return {
+    uid: coque.navireDeCampagneUid ?? coque.id,
     ref: coque.creatureId,
     nom: vessel && navireDeCampagne ? nomDuNavire(vessel, get().catalogue) : nomDe(coque),
     navireDeCampagne,
@@ -102,7 +103,7 @@ function sceneDuPont(coque: CoqueDuPont, label: string, rencontre: RencontreDuPo
     ? { ...e, pos: enPos(leur.pos, coinDuLeur), facing: 'E' }
     : { ...e, pos: enPos(leLongDuBord(nageurs.indexOf(e), corps, sien), coin) });
   const batie = buildScene({
-    id: SCENE_D_ABORDAGE,
+    id: idDeLaSceneDAbordage(coque.uid),
     label,
     size: [large, coin.y + sien.h + bord],
     metresPerTile: sceneMetresPerTile(undefined),

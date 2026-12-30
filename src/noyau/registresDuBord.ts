@@ -154,6 +154,12 @@ export const idDeLaSceneDuBord = (vessel: Pick<CampaignVessel, 'uid'>): string =
 /** La scène `id` est-elle celle du navire de campagne ? */
 export const estLaSceneDuBord = (s: Pick<Jeu, 'vessel'>, id: string | undefined): boolean => !!s.vessel && id === idDeLaSceneDuBord(s.vessel);
 
+/** L'id de la scène où l'on aborde la coque `uid` en route, construite à chaque abordage (`abordage.ts`). */
+export const idDeLaSceneDAbordage = (uid: string): string => `abordage/${uid}`;
+
+/** La scène `id` est-elle celle où l'on aborde le navire de campagne ? */
+export const estLaSceneDAbordage = (s: Pick<Jeu, 'vessel'>, id: string | undefined): boolean => !!s.vessel && id === idDeLaSceneDAbordage(s.vessel.uid);
+
 /** Les postes des membres du bord sans fiche en jeu (`gensDuBord`). MDG 14 l.293-302 */
 export const membresSansFiche = (s: EtatDuBord): PosteDuBord[] => gensDuBord(s).map(({ poste }) => poste);
 

@@ -24,6 +24,7 @@ import { MAIN_RENDUE, type SignalDeSuite } from '../effets/marche';
 import { coqueDuNavireDeCampagne } from './coque';
 import {
   estDuBord,
+  estLaSceneDAbordage,
   estLaSceneDuBord,
   gensDuBord,
   idDeLaSceneDuBord,
@@ -156,9 +157,6 @@ export function sceneDuNavire(vessel: CampaignVessel, cat: Catalogue): Scene {
   return milieu ? { ...scene, entities: scene.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: { x: milieu.x, y: milieu.y }, z: milieu.z } : e)) } : scene;
 }
 
-/** Id de la scène d'abordage GÉNÉRIQUE, construite à chaque abordage dérivé (`abordage.ts`). */
-export const SCENE_D_ABORDAGE = 'abordage-generique';
-
 /** Le navire de campagne dans la scène de son bord `scene` : sa coque, ou celle que la rencontre d'un abordage dit la sienne. PUR. */
 const navireDuBord = (scene: Scene): SceneEntity | undefined => {
   const sien = scene.encounters.flatMap((e) => e.members ?? []).find((m) => m.navireDeCampagne)?.entityId.id ?? NAVIRE;
@@ -204,7 +202,7 @@ const soigneABord = (poste: PosteDuBord, cat: Catalogue): boolean =>
  *  case, qui n'est plus du bord en sort. Rend `scene` quand rien n'y change. PUR. #5155 */
 export function avecLesGensDuBord<S extends Scene | null>(scene: S, s: EtatDuBord, cat: Catalogue): S {
   if (!scene) return scene;
-  if (s.battle || !s.vessel || !(estLaSceneDuBord(s, scene.id) || scene.id === SCENE_D_ABORDAGE) || !navireDuBord(scene)) return sansLesGensDuBord(scene);
+  if (s.battle || !s.vessel || !(estLaSceneDuBord(s, scene.id) || estLaSceneDAbordage(s, scene.id)) || !navireDuBord(scene)) return sansLesGensDuBord(scene);
   const places = placesDuBord(scene)(cat);
   const gens = gensDuBord(s);
   const soignants = gens.filter(({ poste }) => soigneABord(poste, cat));
@@ -244,8 +242,9 @@ export function embarquer(get: Get, set: SetFn): SignalDeSuite {
   const id = idDeLaSceneDuBord(vessel), dejaABord = scene?.id === id;
   const attendait = sequenceEnAttente(get());
   const neuve = registerScene(sceneDuNavire(vessel, catalogue), catalogue);
-  if (dejaABord) set({ scene: { ...scene, label: neuve.label, entities: scene.entities.map((e) => (e.id === NAVIRE ? structuredClone(garanti(navireDuBord(neuve), id, 'navire de la scène du bord')) : e)) } });
+  const navire = garanti(navireDuBord(neuve), id, 'navire de la scène du bord');
+  if (dejaABord) set({ scene: { ...scene, label: neuve.label, entities: scene.entities.map((e) => (e.id === navire.id ? structuredClone(navire) : e)) } });
   else get().quitterLaScene(id);
-  set({ enSceneDepuis: (dejaABord || scene?.id === SCENE_D_ABORDAGE ? enSceneDepuis : null) ?? gameTime });
+  set({ enSceneDepuis: (dejaABord || estLaSceneDAbordage({ vessel }, scene?.id) ? enSceneDepuis : null) ?? gameTime });
   return !attendait && sequenceEnAttente(get()) ? MAIN_RENDUE : undefined;
 }

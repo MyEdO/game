@@ -15,6 +15,7 @@ import { consumeAmmo } from '../../engine/items/inventaire';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { inBattleId } from '../monde/combatants';
 import { bearingPostes, postesPretsAFaireFeu } from '../monde/shipBattery';
 import { jourDeVoyageActif, meteoDuLieu } from '../meteoDuLieu';
 import type { MeteoDuLieu } from '../meteoDuLieu';
@@ -140,7 +141,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  * partage sa case, l'y suit. LDB 14 l.179
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
-  const actuel = battle.combatants.find((c) => c.id === attacker.id);
+  const actuel = inBattleId(battle, attacker.id);
   if (!actuel || actuel === attacker) return battle;
   const deplace = (c: Combatant): Combatant => (c.id === attacker.id ? attacker : c.id === attacker.mountId ? { ...c, pos: attacker.pos } : c);
   return { ...battle, combatants: battle.combatants.map(deplace) };
