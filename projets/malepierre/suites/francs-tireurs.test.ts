@@ -116,11 +116,13 @@ describe('les fiches des francs-tireurs', () => {
     // Livre des règles de Mordheim, Hired Swords et Dramatis Personae, « Weapons/Armour ».
     const EN_MAIN: Partial<Record<keyof typeof FRANCS, readonly string[]>> = {
       'gladiateur-a-louer': ['fleau', 'gantelet-a-pointes'], 'ogre-a-louer': ['massue-ogre', 'massue-ogre'], 'halfling-a-louer': ['arme-simple'], 'mage-a-louer': ['baton-de-combat'],
-      'eclaireur-elfe': ['arme-simple'], 'tueur-de-trolls-a-louer': ['hache-naine', 'hache-naine'], aenur: ['zweihander'], 'geolier-a-louer': ['fleau'], luthor: ['epee', 'dague'],
+      'eclaireur-elfe': ['arme-simple'], 'tueur-de-trolls-a-louer': ['hache-naine', 'hache-naine'], aenur: ['zweihander'], 'geolier-a-louer': ['fleau'],
     };
     const SUR_LUI: Partial<Record<keyof typeof FRANCS, readonly string[]>> = {
       'gladiateur-a-louer': ['heaume'], 'ogre-a-louer': ['veste-de-cuir'], 'halfling-a-louer': ['arc', 'dague', 'casserole-en-casque'], 'eclaireur-elfe': ['arc-elfique', 'cape-elfique'],
       'chevalier-solitaire': ['lance-de-cavalerie', 'arme-simple', 'bouclier'], aenur: ['plastron-en-ithilmar', 'cape-elfique'],
+      // Son premier rang de Duelliste tire une arme de plus, qui peut passer en main.
+      luthor: ['epee', 'dague'],
     };
     const portes = (qui: string) => venus.find((h) => h.creatureId === qui)!;
     for (const [qui, armes] of Object.entries(EN_MAIN)) expect(portes(qui).weapons.map((w) => w.trappingId), qui).toEqual(expect.arrayContaining([...armes]));

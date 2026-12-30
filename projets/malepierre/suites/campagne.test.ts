@@ -11,6 +11,7 @@ import {
   flowFromEffects,
   lireSave,
   MINUTES_PER_DAY,
+  toBrass,
   toDate,
   totalDesBourses,
 } from '../../../src/noyau';
@@ -20,9 +21,11 @@ import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { ecrireLaVie } from '../../../src/noyau/viesDesChefs';
 import { garanti } from '../../../src/lib/garanti';
+import { rapportDeLaRencontre } from '../../../src/noyau/tourDeCampagne/rencontre';
 import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne/sieges';
 import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
 import { withBourseMoney } from '../../../src/engine/bourse';
+import type { Combatant } from '../../../src/engine/types';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
@@ -32,15 +35,15 @@ import { auSiege } from '../../../src/hote/geste.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { jouerLeJeu, type CoupJoue, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
-import { choisirSansJoueur } from '../../../src/hote/rencontre';
-import { jouerLaPremiereRencontre, jouerLeTourDeCampagne } from '../../../src/hote/tour';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
 import type { Id } from '../../../src/data/schemas/grammaire/ref';
 import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU, partie } from '../partie';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
-import { resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
+import { avecSesReprises, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const BANDE = 'bande-de-mordheim';
@@ -243,29 +246,40 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
   }, 120_000);
 
-  // Les premières graines, mesurées de 1 à 40, où chaque bande compte un mort ; aucune n'y montre un vaincu qui ait abattu le chef adverse.
   it.each([
-    ['à la plus forte, qui a abattu le chef adverse', 36, [75 + 10 + 25 + 15, 10]],
-    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', 1, [10, 100 + 10 + 25]],
-  ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, graine, dusAuxVivants) => {
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine });
+    ['à la plus forte, qui a abattu le chef adverse', 'clan-eshin', [75, 25, 15]],
+    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', BANDE, [100, 25]],
+  ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, gagnante, prixDuVainqueur) => {
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
-    const { camps } = rencontre;
     const bandes = ['clan-eshin', BANDE].map((f) => compagnie(o, f).id);
-    expect(camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
-    const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
-    const avant = px();
-    jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
-    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
-    const dus = gains.map((bande, i) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(dusAuxVivants[i] / 2) : dusAuxVivants[i], hommeDeMain]));
+    expect(rencontre.camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
+    const reserves = () => bandes.map((id) => o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map((m) => m.heros));
+    const avant = reserves(), chefDeLaBande = avant[1][0].id;
+    // Le deuxième de chaque bande y meurt ; le premier du clan Eshin y abat le chef de l'autre s'il gagne.
+    const issue = rencontre.camps[0].includes(compagnie(o, gagnante).id) ? 'victoire' : 'defaite';
+    const rapport = rapportDeLaRencontre(o.partie.etat(), issue);
+    const compagnies = rapport.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m, i) => ({
+      ...m, heros: { ...m.heros, ...(i === 1 ? { dead: true as const } : {}), ...(gagnante === 'clan-eshin' && m.heros.id === avant[0][0].id ? { misHorsDeCombat: [chefDeLaBande] } : {}) },
+    })) }));
+    const rendue = avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, compagnies }));
+    expect(rendue.issue).toBe('appliquee');
+    jouerLesGestesAttendus(o, [rendue], { choisir: choisirSansJoueur }, () => null);
+    const apres = reserves();
+    const biens = (membres: readonly Combatant[]) => [toBrass(totalDesBourses(membres)), membres.flatMap((h) => h.items ?? []).length];
+    const gains = bandes.map((_id, i) => apres[i].map((h, n) => [h.dead ?? false, (h.xp ?? 0) - (avant[i][n].xp ?? 0), h.patron !== undefined] as const));
+    const dus = bandes.map((id, i) => {
+      const [[sous, objets], [encore, desormais]] = [biens(avant[i]), biens(apres[i])];
+      const prix = [...(encore > sous || desormais > objets ? [10] : []), ...(id === compagnie(o, gagnante).id ? prixDuVainqueur : [])];
+      return gains[i].map(([mort, , hommeDeMain]) => [mort, mort ? 0 : prix.reduce((n, px) => n + (hommeDeMain ? Math.floor(px / 2) : px), 0), hommeDeMain]);
+    });
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
-    expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
     expect(gains, 'les morts impayés').toEqual(dus);
-  }, 120_000);
+  }, 60_000);
 
   it('sans bataille, aucun site ne se fouille', () => {
     const { journal } = jouer(monde({ [BANDE]: 'pont' }));

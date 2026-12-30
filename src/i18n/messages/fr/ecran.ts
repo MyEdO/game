@@ -341,7 +341,6 @@ export const ecran = {
   'ecran.metier.manque': 'Il vous manque {px} points d’expérience. Vous pourrez le faire plus tard, depuis votre fiche.',
   'ecran.enScene.chapitre': 'Fin du chapitre',
   'ecran.enScene.poursuivre': 'Continuer la partie',
-  'ecran.enScene.captif': 'Vous êtes prisonnier',
   'ecran.enScene.captivite': 'Une semaine de captivité',
   'ecran.enScene.halte': 'Vous pouvez reprendre à votre dernière halte.',
   'ecran.enScene.fouille': '{heros} : {nom}',

@@ -685,7 +685,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,
-    but: geole ? { titre: t('ecran.enScene.captif'), texte: texteDeLaGeole(s, geole), ou: null, depart: null, aborder: null } : but ? {
+    but: geole ? { titre: texteDeLaGeole(s, geole), texte: '', ou: null, depart: null, aborder: null } : but ? {
       titre: but.titre, texte: but.texte,
       ou: s.worldMap?.places.find((p) => p.id === but.vers?.lieu.id)?.label ?? null,
       depart: but.vers && (vers === null || vers === 'sortir') ? departEnScene(s, but.vers.lieu.id) : null,
