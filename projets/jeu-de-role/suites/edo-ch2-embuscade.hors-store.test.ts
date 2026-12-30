@@ -65,7 +65,7 @@ function abattre(...ids: string[]): void {
   lancerLeRoundDu(banc);
   for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
   for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
-  expect(get().battle!.over).toBe('victoire');
+  expect(get().battle!.over?.groupe).toBe('victoire');
   get().fenetreFermer('victoire');
 }
 

@@ -1,6 +1,6 @@
 /**
  * Les trois modes du Test que chaque héros fait (`chacun`) : `tous`, `unSuffit`, et `pourSoi`, dont chaque héros porte sa
- * branche ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 08 l.227 ; Lustria 83 l.114-127
+ * branche ; opposé au jet unique d'un adversaire ; et la voie que chacun prend quand le Test en admet plusieurs. EDOC 08 l.227 ; Lustria 83 l.114-127
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -60,6 +60,26 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
     banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });
     jouer(test('unSuffit'), 'groupe');
     expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
+  });
+
+  /** Un Test opposé à l'adversaire de la fixture, à la valeur `value`. */
+  const contre = (value: number) => ({ opposed: { attacker: 'force', attackerLabel: 'Rival', value, adversaire: { id: 'humain' } } } as Partial<FlowTest>);
+  it('opposé : l’adversaire jette une fois, chaque héros se mesure à ce jet (LDB 12 l.160-166 ; EDO 01 l.202-218)', () => {
+    jouer(test('unSuffit', contre(5)), 'groupe');
+    expect(portes(), 'le fort l’emporte sur un rival faible').toEqual([[REUSSI], [REUSSI]]);
+    banc.setState({ party: [heros('faible-1', { force: 20, agilite: 10 }), heros('faible-2', { force: 20, agilite: 10 })] });
+    jouer(test('unSuffit', contre(99)), 'groupe');
+    expect(portes(), 'aucun ne l’emporte sur un rival fort').toEqual([[ECHOUE], [ECHOUE]]);
+  });
+
+  it('opposé : une rangée par héros devant le même jet figé, chacune au DR net, bonus compris', () => {
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: test('pourSoi', { ...contre(60), drAjoutes: [{ dr: 2, label: 'Aide' }] } as never), reussite: poser(REUSSI, 'heros'), echec: poser(ECHOUE, 'heros') } as never, 'Chacun');
+    const bande = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'testDeChacun');
+    for (let i = 0; i < 10 && !bande(); i++) avanceEtapeCascade(banc.getState, () => 50);
+    expect(bande()?.participants?.map((r) => r.id)).toEqual(['fort', 'faible']);
+    const rival = bande()!.meta!.opposed!.aT.sl;
+    for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => 50);
+    expect(portes()).toEqual([[5 - rival > 0 ? REUSSI : ECHOUE], [-1 - rival > 0 ? REUSSI : ECHOUE]]);
   });
 
   it('`pourSoi` : chacun porte sa propre branche', () => {
