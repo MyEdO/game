@@ -11,8 +11,7 @@ import {
   navalMoveMult,
   navalSkillTestDR,
   navalTestTypeDR,
-  navalNavTestMod,
-  navalNavTestDR,
+  navalNavTestModLines,
   hullArmourBonus,
   belierRam,
   navalDeckCover,
@@ -205,19 +204,10 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
     // combiné à Lissage (+1) : les moveMod se somment sur le canal unique.
     expect(navalMoveMod([{ id: 'bouteur' }, { id: 'lissage' }])).toBe(0);
   });
-  it('Bouteur → +20 au Test de Navigation pour diriger (MSRC 12 l.66) ; converti +2 DR d’équipage', () => {
-    expect(navalNavTestMod([{ id: 'bouteur' }])).toBe(20);
-    expect(navalNavTestDR([{ id: 'bouteur' }])).toBe(2); // ÷10 (LDB : 10 pts = 1 DR)
-  });
-  it('Gréement de course → −10 au Test de Navigation (MSRC 12 l.140) ; converti −1 DR d’équipage', () => {
-    expect(navalNavTestMod([{ id: 'greement-de-course' }])).toBe(-10);
-    expect(navalNavTestDR([{ id: 'greement-de-course' }])).toBe(-1);
-  });
-  it('navTestMod : cumul (Bouteur + Gréement = +10 → +1 DR) ; trait sans navTestMod / absent → 0', () => {
-    expect(navalNavTestMod([{ id: 'bouteur' }, { id: 'greement-de-course' }])).toBe(10);
-    expect(navalNavTestDR([{ id: 'bouteur' }, { id: 'greement-de-course' }])).toBe(1);
-    expect(navalNavTestMod([{ id: 'lissage' }, { id: 'sabord' }])).toBe(0);
-    expect(navalNavTestDR(undefined)).toBe(0);
+  it('Bouteur +20 et Gréement de course −10 au Test de Navigation : une ligne nommée par porteur, aucune sans lui (MSRC 12 l.66, l.140)', () => {
+    const lignes = (...ids: string[]) => navalNavTestModLines(ids.map((id) => ({ id }))).map(({ value, ref }) => [ref?.id, value]);
+    expect(lignes('bouteur', 'greement-de-course', 'lissage')).toEqual([['bouteur', 20], ['greement-de-course', -10]]);
+    expect(navalNavTestModLines(undefined)).toEqual([]);
   });
   it('une coque hors des cinq types de MSRC 12 conserve le barème de longueur', () => {
     const bouteur = findNavalTrait('bouteur')!.install!;
