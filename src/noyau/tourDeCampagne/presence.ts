@@ -6,7 +6,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { noeudsDuLieu, relationsDe, tenantDe, ennemies } from '../../engine/factions';
 import type { Partie } from '../../engine/factions';
 import { reclame } from '../griefs';
-import { estUnePlaceDeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout } from '../compagnies';
+import { estDUnJoueur, estUnePlaceDeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout } from '../compagnies';
 import { placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
 import { gardeDuLieu, tenantEnPersonne } from '../garde';
@@ -41,6 +41,14 @@ export function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id
   const tenante = tenanteDuLieu(s, lieu);
   return (tenante !== undefined && ennemies(relationsDe(s), { faction }, tenante))
     || s.compagnies.some((c) => c.position?.lieu === lieu && reclame(s)(faction, c.id));
+}
+
+/** Le lieu `lieu` est-il en répit au monde `s` : pendant les premiers tours du jeu (`ReglageDuTour.repit`), la bande d'un joueur s'y tient, ou sa
+ *  faction le tient. PUR. MyEdO/game#5215 */
+export function enRepit(s: Jeu, lieu: IdDeLieu): boolean {
+  if (s.tourDeCampagne!.numero > (s.reglageDuTour?.repit?.tours ?? 0)) return false;
+  const tenant = tenantDe(s, { lieu });
+  return s.compagnies.some((c) => estDUnJoueur(c) && (c.position?.lieu === lieu || (tenant !== null && 'faction' in tenant && tenant.faction.id === c.faction)));
 }
 
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle

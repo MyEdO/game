@@ -22748,6 +22748,34 @@
       "y": 8
      },
      "facing": "E"
+    },
+    {
+     "id": "aleida",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Maîtresse Aleida Roos",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "erudit": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-indigo"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "erudit"
+     }
     }
    ],
    "dialogues": [],
@@ -26284,6 +26312,34 @@
      "pos": {
       "x": 10,
       "y": 11
+     }
+    },
+    {
+     "id": "hilde-rabe",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Hilde Rabe",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "forge"
      }
     }
    ],
@@ -33859,6 +33915,34 @@
       "x": 27,
       "y": 17
      }
+    },
+    {
+     "id": "kasimir",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 4
+     },
+     "label": "Kasimir Grau",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "receleur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "comptoir"
+     }
     }
    ],
    "dialogues": [],
@@ -37398,6 +37482,106 @@
      "pos": {
       "x": 10,
       "y": 18
+     }
+    },
+    {
+     "id": "gerlinde",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 8
+     },
+     "label": "Gerlinde Sackmann",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "bourgeois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "magasin"
+     }
+    },
+    {
+     "id": "bertolt",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 4
+     },
+     "label": "Bertolt Rübe",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "etals"
+     }
+    },
+    {
+     "id": "torche-plantee-du-commerce-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "torche-plantee-du-commerce-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 9,
+      "y": 3
+     }
+    },
+    {
+     "id": "etal-marche-du-commerce-3",
+     "kind": "prop",
+     "decor": {
+      "id": "etal-marche"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "caisse-du-commerce-4",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
      }
     }
    ],
@@ -43222,6 +43406,34 @@
       "x": 23,
       "y": 15
      }
+    },
+    {
+     "id": "ulla",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Ulla Brandt, sergent de la porte",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -47156,6 +47368,49 @@
       "y": 5
      },
      "facing": "E"
+    },
+    {
+     "id": "marlene",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Sœur Marlene",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sauge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "enseigne-de-l-hospice",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne"
+     },
+     "label": "L’hospice du Roc",
+     "etablissement": {
+      "id": "hospice"
+     },
+     "pos": {
+      "x": 13,
+      "y": 8
+     }
     }
    ],
    "dialogues": [],
@@ -58713,6 +58968,34 @@
       "y": 4
      },
      "facing": "E"
+    },
+    {
+     "id": "albrecht-stolz",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 6
+     },
+     "label": "Albrecht Stolz, intendant",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vieux-rose"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "intendant"
+     }
     }
    ],
    "dialogues": [],
@@ -66465,6 +66748,34 @@
       "y": 13
      },
      "facing": "S"
+    },
+    {
+     "id": "borin",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Borin Halgrimsson",
+     "facing": "S",
+     "creature": {
+      "id": "nain"
+     },
+     "carrieres": {
+      "artisan": 3
+     },
+     "appearance": {
+      "species": "nains",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-rouge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "armurerie"
+     }
     }
    ],
    "dialogues": [],
@@ -71128,6 +71439,34 @@
       "y": 3
      },
      "facing": "S"
+    },
+    {
+     "id": "dietmar-holz",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Dietmar Holz",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "ateliers"
+     }
     }
    ],
    "dialogues": [],
@@ -76023,6 +76362,34 @@
      "pos": {
       "x": 25,
       "y": 4
+     }
+    },
+    {
+     "id": "liesl",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Liesl Sans-Clef",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "hors-la-loi": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-gris"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -83857,6 +84224,49 @@
       "y": 4
      },
      "facing": "E"
+    },
+    {
+     "id": "irmgard",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "La vieille Irmgard",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sauge"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "enseigne-de-l-hospice",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne"
+     },
+     "label": "L’hospice de Morr",
+     "etablissement": {
+      "id": "hospice"
+     },
+     "pos": {
+      "x": 10,
+      "y": 10
+     }
     }
    ],
    "dialogues": [],
@@ -98791,6 +99201,34 @@
       "y": 14
      },
      "facing": "S"
+    },
+    {
+     "id": "magnus",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Magnus, le doyen de l’arène",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "gladiateur": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "cuir-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -102687,6 +103125,34 @@
       "y": 7
      },
      "facing": "E"
+    },
+    {
+     "id": "valentin-krebs",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 11
+     },
+     "label": "Maître Valentin Krebs",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "erudit": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-indigo"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "erudit"
+     }
     }
    ],
    "dialogues": [],
@@ -106820,6 +107286,34 @@
      "pos": {
       "x": 22,
       "y": 19
+     }
+    },
+    {
+     "id": "hisolda",
+     "kind": "personnage",
+     "pos": {
+      "x": 9,
+      "y": 9
+     },
+     "label": "Hisolda Tournebroche",
+     "facing": "S",
+     "creature": {
+      "id": "halfling"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "halflings",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-jaune"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -112062,6 +112556,62 @@
       "x": 20,
       "y": 19
      }
+    },
+    {
+     "id": "sieur-hufnagel",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Le sieur Hufnagel",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "receleur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "receleur"
+     }
+    },
+    {
+     "id": "veuve-nachtigall",
+     "kind": "personnage",
+     "pos": {
+      "x": 13,
+      "y": 8
+     },
+     "label": "La veuve Nachtigall",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "herboriste": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-pourpre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "empoisonneuse"
+     }
     }
    ],
    "dialogues": [],
@@ -117195,6 +117745,49 @@
       "y": 16
      },
      "facing": "S"
+    },
+    {
+     "id": "soeur-clothilde",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 10
+     },
+     "label": "Sœur Clothilde",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "nonne": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ecru"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "herboristerie"
+     }
+    },
+    {
+     "id": "enseigne-de-l-hospice",
+     "kind": "prop",
+     "decor": {
+      "id": "enseigne"
+     },
+     "label": "L’hospice du temple",
+     "etablissement": {
+      "id": "hospice"
+     },
+     "pos": {
+      "x": 9,
+      "y": 5
+     }
     }
    ],
    "dialogues": [],
@@ -122120,6 +122713,34 @@
       "y": 3
      },
      "facing": "E"
+    },
+    {
+     "id": "greffier-pfeffer",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 8
+     },
+     "label": "Maître Pfeffer, greffier",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "greffe"
+     }
     }
    ],
    "dialogues": [],
@@ -139828,6 +140449,34 @@
       "y": 2
      },
      "facing": "E"
+    },
+    {
+     "id": "florian-delacour",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 7
+     },
+     "label": "Messire Florian Delacour",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vieux-rose"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "luxe"
+     }
     }
    ],
    "dialogues": [],
@@ -155158,34 +155807,6 @@
      }
     },
     {
-     "id": "kasimir",
-     "kind": "personnage",
-     "pos": {
-      "x": 10,
-      "y": 13
-     },
-     "label": "Kasimir Grau",
-     "facing": "S",
-     "creature": {
-      "id": "humain"
-     },
-     "carrieres": {
-      "receleur": 3
-     },
-     "appearance": {
-      "species": "humains-reiklander",
-      "sex": "M",
-      "couleurs": {
-       "vet1": {
-        "id": "tissu-anthracite"
-       }
-      }
-     },
-     "etablissement": {
-      "id": "comptoir"
-     }
-    },
-    {
      "id": "brunhild",
      "kind": "personnage",
      "pos": {
@@ -156793,34 +157414,6 @@
      }
     },
     {
-     "id": "aleida",
-     "kind": "personnage",
-     "pos": {
-      "x": 9,
-      "y": 7
-     },
-     "label": "Maîtresse Aleida Roos",
-     "facing": "S",
-     "creature": {
-      "id": "humain"
-     },
-     "carrieres": {
-      "erudit": 3
-     },
-     "appearance": {
-      "species": "humains-reiklander",
-      "sex": "F",
-      "couleurs": {
-       "vet1": {
-        "id": "tissu-indigo"
-       }
-      }
-     },
-     "etablissement": {
-      "id": "erudit"
-     }
-    },
-    {
      "id": "cornelis",
      "kind": "personnage",
      "pos": {
@@ -158336,34 +158929,6 @@
      },
      "etablissement": {
       "id": "provisions"
-     }
-    },
-    {
-     "id": "irmgard",
-     "kind": "personnage",
-     "pos": {
-      "x": 11,
-      "y": 15
-     },
-     "label": "La vieille Irmgard",
-     "facing": "S",
-     "creature": {
-      "id": "humain"
-     },
-     "carrieres": {
-      "herboriste": 3
-     },
-     "appearance": {
-      "species": "humains-reiklander",
-      "sex": "F",
-      "couleurs": {
-       "vet1": {
-        "id": "tissu-vert-sauge"
-       }
-      }
-     },
-     "etablissement": {
-      "id": "herboristerie"
      }
     },
     {
@@ -159974,34 +160539,6 @@
      },
      "etablissement": {
       "id": "provisions"
-     }
-    },
-    {
-     "id": "marlene",
-     "kind": "personnage",
-     "pos": {
-      "x": 12,
-      "y": 12
-     },
-     "label": "Sœur Marlene",
-     "facing": "S",
-     "creature": {
-      "id": "humain"
-     },
-     "carrieres": {
-      "herboriste": 2
-     },
-     "appearance": {
-      "species": "humains-reiklander",
-      "sex": "F",
-      "couleurs": {
-       "vet1": {
-        "id": "tissu-vert-sauge"
-       }
-      }
-     },
-     "etablissement": {
-      "id": "herboristerie"
      }
     },
     {
@@ -162010,6 +162547,11 @@
     "scene": {
      "id": "quartier-porte-sud"
     },
+    "tenant": {
+     "faction": {
+      "id": "bande-de-mordheim"
+     }
+    },
     "services": [
      {
       "id": "recruteur",
@@ -162028,6 +162570,21 @@
           "type": "offrirDesRecrues",
           "profil": "recrues-de-la-porte-sud",
           "label": "Recrues de la Porte Sud"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       },
+       {
+        "id": "chercher-luthor",
+        "label": "« Et cet homme au bandeau, qui se dit la Lame pourpre ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "luthor",
+          "label": "Luthor Wolfenbaum"
          }
         },
         "temps": {
@@ -162083,19 +162640,49 @@
      "id": "quartier-statue"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "skillMod",
+          "skill": {
+           "id": "calme"
+          },
+          "mod": 10
+         },
+         {
+          "op": "skillMod",
+          "skill": {
+           "id": "commandement"
+          },
+          "mod": 10
+         }
+        ],
+        "label": "Sous le regard de Gotthard",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -162128,25 +162715,88 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 1200
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 1200
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "gainResource",
+          "resource": "fortune",
+          "amount": 1,
+          "temporary": true
+         }
+        ],
+        "label": "Les appartements du comte",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
       "id": "ruines-de-mordheim"
      }
-    }
+    },
+    "services": [
+     {
+      "id": "intendant",
+      "kind": {
+       "id": "caserne"
+      },
+      "hostLine": "« Le comte ne reçoit plus. Depuis la comète, il reste à table jour et nuit, et ses convives aussi. »\n\n*L’intendant lisse une livrée dont une manche a brûlé.*\n\n« Il y a pourtant un chevalier dans la cour. Il attend un maître qui le mérite. »",
+      "label": "La cour du palais",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Dites au chevalier que nous cherchons une épée. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-du-palais",
+          "label": "Le chevalier du palais"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "palais"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "petit-moot",
@@ -162240,8 +162890,55 @@
        {
         "op": "money",
         "montant": {
-         "brass": 960
+         "brass": 480
         }
+       },
+       {
+        "op": "rollTable",
+        "die": {
+         "n": 1,
+         "sides": 3
+        },
+        "entries": [
+         {
+          "min": 1,
+          "max": 1,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            }
+           }
+          ]
+         },
+         {
+          "min": 2,
+          "max": 2,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            },
+            "count": 2
+           }
+          ]
+         },
+         {
+          "min": 3,
+          "max": 3,
+          "ops": [
+           {
+            "op": "giveTrapping",
+            "objet": {
+             "id": "joyau"
+            },
+            "count": 3
+           }
+          ]
+         }
+        ]
        }
       ]
      }
@@ -162824,19 +163521,42 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "skillMod",
+          "skill": {
+           "id": "perception"
+          },
+          "mod": 20
+         }
+        ],
+        "label": "Les aveux du gibet",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -162900,7 +163620,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-gibet"
       },
       "label": "La forge du gibet",
       "hostLine": "« Des chaînes, des fers, des lames. Dans cet ordre-là, d’ordinaire. »\n\n*Il essuie son front avec un gant de cuir roussi.*\n\n« Pour vous, je commence par les lames. »",
@@ -163289,7 +164009,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-terrier"
       },
       "label": "La forge du terrier",
       "hostLine": "« Pas toucher ! Chaud-chaud ! »\n\n*Il lui reste six doigts. Il s’en sert tous à la fois.*\n\n« Lames noires, étoiles, griffes. Volé en haut, refait en bas. Ça coupe mieux qu’avant. »",
@@ -163583,7 +164303,7 @@
      {
       "id": "comptoir",
       "kind": {
-       "id": "boutique"
+       "id": "receleur"
       },
       "label": "Le comptoir des Quais",
       "when": {
@@ -163674,7 +164394,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-de-la-cale"
       },
       "label": "La forge de la cale",
       "hostLine": "« Deux mains pour tenir, une pour frapper. »\n\n*La troisième sort de sous son tablier et fait un signe amical.*\n\n« Tu vois ? J’ai été béni pour ce métier. »",
@@ -163922,7 +164642,7 @@
          ]
         },
         "refus": {
-         "texte": "L’érudit ne travaille que pour les maîtres du quartier, une semaine à la fois."
+         "texte": "L’érudit ne travaille que pour les maîtres du quartier, et pour qui passe la semaine sur place."
         }
        }
       ],
@@ -163984,7 +164704,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "atelier-de-marienburg"
       },
       "label": "L’atelier de Griet Hamer",
       "hostLine": "« Chez nous, une lame se vend avec sa facture. »\n\n*Elle fait sonner l’acier contre l’enclume, écoute, hoche la tête.*\n\n« Celle-là ne vous lâchera pas. Celle-ci, je la garde pour quelqu’un que je n’aime pas. »",
@@ -164102,7 +164822,7 @@
      {
       "id": "receleur",
       "kind": {
-       "id": "boutique"
+       "id": "receleur"
       },
       "label": "Le receleur",
       "when": {
@@ -164118,12 +164838,29 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "*Il souffle la chandelle quand vous entrez, vous regarde dans le noir, et la rallume.*\n\n« Vous n’avez rien volé. Vous l’avez trouvé. Tout le monde trouve, ici. Moi, j’achète ce qui se trouve. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« J’ai trouvé deux ou trois choses. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "empoisonneuse",
       "kind": {
-       "id": "apothicairerie"
+       "id": "empoisonneuse"
       },
       "label": "L’empoisonneuse",
       "when": {
@@ -164139,7 +164876,24 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Trois maris. Trois rhumes. »\n\n*Elle aligne ses fioles sur la table, de la plus lente à la plus rapide.*\n\n« Dites-moi seulement s’il doit avoir le temps de souffrir. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montrez-moi vos fioles. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
@@ -164176,19 +164930,39 @@
      "id": "quartier-porte-riviere"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "moveMod",
+          "mod": 1
+         }
+        ],
+        "label": "Les passages des bateliers",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -164210,7 +164984,7 @@
      {
       "id": "armurerie",
       "kind": {
-       "id": "forgeron"
+       "id": "armurerie-naine"
       },
       "label": "L’armurerie naine",
       "when": {
@@ -164226,7 +165000,39 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Du travail de nain. Le prix aussi. »\n\n*Il frappe une cuirasse du poing. Elle sonne longtemps.*\n\n« Les autres sont partis le lendemain de la comète. Moi, j’avais une commande à finir. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Fais voir ton acier. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       },
+       {
+        "id": "recruter",
+        "label": "« Et celui à la crête orange, il cherche du travail ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-du-quartier-nain",
+          "label": "Le tueur du Quartier Nain"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
@@ -164367,7 +165173,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-froide"
       },
       "label": "La forge froide",
       "hostLine": "*Le chevalier mort ne dit rien. Il frappe une lame rouge de rouille contre une enclume sans feu. À chaque coup, un peu de rouille tombe, et la lame devient plus noire.*\n\n*Il vous tend la poignée.*",
@@ -164488,19 +165294,43 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 240
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 240
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "convalescenceAbregee",
+          "lesions": [
+           "fracture",
+           "dechirure",
+           "luxation"
+          ],
+          "jours": 8
+         }
+        ],
+        "label": "Les soins des prêtres de Morr"
+       }
+      }
+     ]
     },
     "poi": [
      {
@@ -164560,25 +165390,61 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Le toit est tombé, le jardin a tenu. J’y vois un signe. »\n\n*Elle coupe une tige, la renifle, et jette celle d’à côté, qui a poussé trop vite.*\n\n« Prenez ce qui est dans les pots. Jamais ce qui pousse dehors. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Que gardez-vous dans vos pots ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
     "motif": "ville/gravats",
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 240
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 240
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "corruption",
+          "amount": -1
+         }
+        ],
+        "label": "La bénédiction de Sigmar"
+       }
+      }
+     ]
     },
     "poi": [
      {
@@ -164684,7 +165550,7 @@
      {
       "id": "ateliers",
       "kind": {
-       "id": "fournitures-d-expedition"
+       "id": "atelier-de-pieges"
       },
       "label": "Les ateliers",
       "when": {
@@ -164700,7 +165566,24 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "*Il rabote une planche. Autour de lui, douze établis, et personne d’autre.*\n\n« On était une rue entière. Maintenant je fais le menuisier, le cordier et le ferblantier. Demandez, j’ai sûrement l’outil de quelqu’un. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre-moi les outils. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
@@ -164740,7 +165623,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-des-corbeaux"
       },
       "label": "La forge des Corbeaux",
       "when": {
@@ -164756,7 +165639,39 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Les Corbeaux ne reviendront pas chercher leurs lames. J’ai attendu. »\n\n*Elle passe un doigt sur le fil d’une épée, puis l’essuie.*\n\n« Alors je les vends. Et ce que vous cassez, je le redresse. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montre-moi ces lames. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       },
+       {
+        "id": "recruter",
+        "label": "« C’est votre porte, ça ? Elle vient de bouger. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-baraquements",
+          "label": "L’ogre des Baraquements"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 2,
@@ -165084,7 +165999,7 @@
          "kind": "effet",
          "effet": {
           "type": "offrirDesRecrues",
-          "profil": "recrues-hors-la-loi",
+          "profil": "recrues-des-geoles",
           "label": "Recrues des Geôles"
          }
         },
@@ -165174,7 +166089,24 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Un pendule de sourcier. De la soie de Cathay. Une amulette que la peur n’aime pas. »\n\n*Son habit a été très beau. Il manque les boutons, vendus un par un.*\n\n« Les riches sont morts, messires, mais leurs goûts étaient excellents. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Voyons ces raretés. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 3,
@@ -165329,7 +166261,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "forge-du-cloitre"
       },
       "label": "La forge du cloître",
       "hostLine": "« Je forge des marteaux. On peut me demander autre chose. Je fais alors un marteau plus petit. »\n\n*Elle retourne la pièce dans la braise en murmurant un psaume. Au dernier mot, elle frappe.*",
@@ -165450,19 +166382,42 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 240
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 240
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "skillMod",
+          "skill": {
+           "id": "resistance"
+          },
+          "mod": 20
+         }
+        ],
+        "label": "Les prières du Roc",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "poi": [
      {
@@ -165496,7 +166451,7 @@
      {
       "id": "magasin",
       "kind": {
-       "id": "boutique"
+       "id": "magasin-de-poudre"
       },
       "label": "Le magasin général",
       "when": {
@@ -165512,14 +166467,46 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Tout ce qui brûle, coupe ou se mange. Et tout ce qui se vend deux fois. »\n\n*Elle pousse un baril du pied pour vous faire une place devant le comptoir.*\n\n« La rue est à vous, à ce qu’on dit. Alors pour vous, c’est ouvert même la nuit. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Fais voir ta marchandise. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       },
+       {
+        "id": "recruter",
+        "label": "« L’elfe, sur le toit, elle est avec vous ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-marchands",
+          "label": "L’éclaireur elfe des Marchands"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      },
      {
       "id": "etals",
       "kind": {
-       "id": "etals-de-marche"
+       "id": "pieces-elfiques"
       },
-      "label": "Les étals",
+      "label": "L’étal bâché",
       "when": {
        "kind": "tenant",
        "lieu": {
@@ -165533,7 +166520,24 @@
       },
       "refus": {
        "texte": "Ce quartier ne vous appartient pas."
-      }
+      },
+      "hostLine": "« Regardez sans toucher. Un arc des bois d’Athel Loren. Une maille qui ne pèse rien. »\n\n*Il soulève un coin de toile, et le laisse retomber aussitôt.*\n\n« C’est du travail d’elfe. L’elfe, elle, ne sait pas encore que je l’ai. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Soulève cette toile. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
      }
     ],
     "taille": 3,
@@ -165584,19 +166588,41 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 720
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 720
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "immunitePsy",
+          "psychTypes": [
+           "peur"
+          ]
+         }
+        ],
+        "label": "L’habitude des morts",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -165839,19 +166865,40 @@
      "id": "quartier-porte-est"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "charMod",
+          "characteristic": "initiative",
+          "mod": 10
+         }
+        ],
+        "label": "Les guetteurs de la porte",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -165870,19 +166917,42 @@
      "id": "quartier-porte-ouest"
     },
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "skillMod",
+          "skill": {
+           "id": "esquive"
+          },
+          "mod": 10
+         }
+        ],
+        "label": "Le couvert des remparts",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -165971,7 +167041,7 @@
      {
       "id": "forge",
       "kind": {
-       "id": "forgeron"
+       "id": "ferraille-orque"
       },
       "label": "La ferraille d’Urzog",
       "hostLine": "« C’est pointu. Ça coupe. Tu veux quoi d’plus ? »\n\n*Il redresse une lame en marchant dessus.*\n\n« Si ça casse, t’as tapé trop fort. C’est bien. Tu r’viens, j’en fais une plus grosse. »",
@@ -166136,19 +167206,38 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 480
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 480
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "px",
+          "amount": 10
+         }
+        ],
+        "label": "L’entraînement de l’arène"
+       }
+      }
+     ]
     },
     "site": {
      "table": {
@@ -166175,7 +167264,7 @@
        {
         "op": "money",
         "montant": {
-         "brass": 720
+         "brass": 1440
         }
        }
       ]
@@ -166197,58 +167286,108 @@
     "scene": {
      "id": "quartier-bibliotheque"
     },
+    "taille": 2,
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "rollTable",
-        "die": {
-         "n": 1,
-         "sides": 2
-        },
-        "entries": [
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
          {
-          "min": 1,
-          "max": 1,
-          "ops": [
+          "op": "rollTable",
+          "die": {
+           "n": 1,
+           "sides": 2
+          },
+          "entries": [
            {
-            "op": "giveTrapping",
-            "objet": {
-             "id": "livre-ingenierie"
-            }
-           }
-          ]
-         },
-         {
-          "min": 2,
-          "max": 2,
-          "ops": [
+            "min": 1,
+            "max": 1,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "livre-ingenierie"
+              }
+             }
+            ]
+           },
            {
-            "op": "giveTrapping",
-            "objet": {
-             "id": "livre-religion"
-            },
-            "count": 3
+            "min": 2,
+            "max": 2,
+            "ops": [
+             {
+              "op": "giveTrapping",
+              "objet": {
+               "id": "livre-religion"
+              },
+              "count": 3
+             }
+            ]
            }
           ]
          }
         ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "remiseEnPx",
+          "pct": 50,
+          "spells": true
+         }
+        ],
+        "label": "Les livres de la grande bibliothèque",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "services": [
      {
       "id": "erudit",
       "kind": {
-       "id": "administration"
+       "id": "cabinet-de-l-erudit"
       },
       "hostLine": "*Un seul pupitre est encore éclairé. L’érudit ne lève pas les yeux de sa page.*\n\n« Si vous apportez un objet que personne ne sait nommer, asseyez-vous. S’il s’agit de bruit, ressortez. »",
       "label": "Le cabinet de l’érudit",
       "offres": [
+       {
+        "id": "entrer",
+        "label": "« Montrez-moi vos cartes et vos livres. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        },
+        "when": {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "bibliotheque"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        },
+        "refus": {
+         "texte": "Ce quartier ne vous appartient pas."
+        }
+       },
        {
         "id": "faire-identifier",
         "label": "« Regardez donc cet objet. »",
@@ -166296,7 +167435,36 @@
          ]
         },
         "refus": {
-         "texte": "L’érudit ne travaille que pour les maîtres du quartier, une semaine à la fois."
+         "texte": "L’érudit ne travaille que pour les maîtres du quartier, et pour qui passe la semaine sur place."
+        }
+       },
+       {
+        "id": "recruter",
+        "label": "« Il nous faudrait quelqu’un qui sache lire ces livres à voix haute. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-de-la-bibliotheque",
+          "label": "Le mage de la bibliothèque"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        },
+        "when": {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "bibliotheque"
+          }
+         },
+         "tenant": {
+          "factionDuGroupe": true
+         }
+        },
+        "refus": {
+         "texte": "Ce quartier ne vous appartient pas."
         }
        }
       ]
@@ -166385,19 +167553,39 @@
      }
     ],
     "rapporte": {
-     "kind": "effet",
-     "effet": {
-      "type": "ops",
-      "on": "heros",
-      "ops": [
-       {
-        "op": "money",
-        "montant": {
-         "brass": 720
-        }
+     "kind": "sequence",
+     "etapes": [
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+         {
+          "op": "money",
+          "montant": {
+           "brass": 720
+          }
+         }
+        ]
        }
-      ]
-     }
+      },
+      {
+       "kind": "effet",
+       "effet": {
+        "type": "ops",
+        "on": "groupe",
+        "ops": [
+         {
+          "op": "decalageDeSite",
+          "mod": 2
+         }
+        ],
+        "label": "Les plans de l’hôtel de ville",
+        "pendantJours": 8
+       }
+      }
+     ]
     },
     "site": {
      "table": {

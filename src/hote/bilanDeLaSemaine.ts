@@ -7,7 +7,7 @@ import {
   buildAdvancementView,
   campEnVue,
   catalogueDu,
-  argentEnMots,
+  compagnieParId,
   fromBrass,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
@@ -24,15 +24,18 @@ import {
   type Combatant,
   type EntreeDuJournal,
   type Money,
+  argentEnMots,
 } from '../noyau/index';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import { enPhrase, enTete, listeEt, nomEtNombre, t } from '../i18n';
+import { enTete, listeEt, nomEtNombre, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
+import { ecuDe } from './citeEnScene';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { libelleDeLaSource } from './desAuJournal';
 import { libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
 import { raconter } from './nouvelles';
+import type { Pastille } from './pastille';
 import { effetDe, enTeteEtSuite, jourDit } from './semaine';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
@@ -57,13 +60,13 @@ export interface BilanDeLaSemaine {
   sous: string;
   meneurs: CarteDuBilan[];
   hommes: CarteDuBilan[];
-  /** Ce qui est arrivé à la bande entière, une phrase chacun. */
-  bande: string[];
+  /** Ce qui est arrivé à la bande entière, une pastille chacun. */
+  bande: Pastille[];
   /** Ce que chaque quartier tenu a rapporté, hors de l'argent. */
   quartiers: { nom: string; lignes: string[] }[];
   /** La bourse au premier jour, `null` quand le journal ne remonte plus jusque-là ; ce qui l'a changée, son signe et son montant ; et ce qu'il en reste. */
   comptes: { depart: Money | null; lignes: { nom: string; signe: string; depense: boolean; montant: Money }[]; reste: Money };
-  ailleurs: string[];
+  ailleurs: Pastille[];
   prets: number;
   membres: number;
 }
@@ -199,7 +202,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
       ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
-    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris')] }] : [];
+    return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });
 }
 
@@ -243,35 +246,58 @@ function nousY<T>(f: T, nous: ReadonlySet<string>): T {
   return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, k === 'nom' && 'id' in f && nous.has(String(f.id)) ? t('ecran.bilan.vosGens') : nousY(v, nous)])) as T;
 }
 
-/** La phrase du bilan pour l'entrée `e` : un objectif que la bande `nous` porte est celui du joueur. */
-const phraseDuBilan = (e: Extract<EntreeDuJournal, { sorte: 'tour' | 'etatDuLieu' }>, nous: ReadonlySet<string>): string =>
-  redigerLEntree(e.sorte === 'tour' && (e.fait.genre === 'objectif-rempli' || e.fait.genre === 'objectif-echoue') && e.fait.porteur && nous.has(e.fait.porteur.id) ? { ...e, fait: { ...e.fait, porteur: undefined } } : nousY(e, nous))!;
-
-/** Ce que n'ouvre plus à la bande `nous` le quartier que l'entrée `e` lui prend, s'il ouvrait quelque chose et qu'elle ne l'a pas repris. */
-export function portesFermees(s: Partie, e: EntreeDuJournal, nous: ReadonlySet<string>): string[] {
-  if (e.sorte !== 'tour' || e.fait.genre !== 'prise' || !e.fait.ancien || !nous.has(e.fait.ancien.id)) return [];
-  const { lieu } = e.fait, vu = campEnVue(s)?.lieux.find((l) => l.id === lieu.id);
-  return vu && !vu.sien && vu.ouvertures.length ? [t('ecran.bilan.ferme', { lieu: lieu.nom, lieux: listeEt(vu.ouvertures.map((o) => enPhrase(o.nom))) })] : [];
+/** L'entrée `e` du journal, d'une pastille : ce que la bande `nous`, ou une autre, a pris, fouillé, atteint ou se voit offrir ; le reste, de sa phrase. */
+function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tour' | 'etatDuLieu' }>, nous: ReadonlySet<string>): Pastille {
+  const f = e.sorte === 'tour' ? e.fait : null, cat = catalogueDu(s);
+  switch (f?.genre) {
+    case 'prise': {
+      const icone = ecuDe(compagnieParId(s, f.tenant.id)?.faction ?? f.tenant.id, cat);
+      return nous.has(f.tenant.id) ? { icone, nom: f.lieu.nom, valeur: f.ancien ? t('ecran.bilan.prisA', { ancien: f.ancien.nom }) : t('ecran.cite.aVous') }
+        : { icone, nom: f.lieu.nom, valeur: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { mal: true } : {}) };
+    }
+    case 'fouille': if (nous.has(f.compagnie.id)) return { icone: 'action/ramasser', nom: f.lieu.nom, valeur: t('ecran.bilan.fouille', { rangee: f.rangee.nom }) }; break;
+    case 'objectif-rempli': if (!f.porteur || nous.has(f.porteur.id)) {
+      const montant = argentEnMots(fromBrass(f.paye));
+      return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: !f.enEntier ? t('ecran.bilan.atteintEnPartie', { montant }) : f.paye > 0 ? t('ecran.bilan.atteintPaye', { montant }) : t('ecran.bilan.atteint') };
+    } break;
+    case 'objectif-echoue': if (!f.porteur || nous.has(f.porteur.id)) return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: t('ecran.bilan.echoue'), mal: true }; break;
+    case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
+  }
+  return { nom: redigerLEntree(nousY(e, nous))! };
 }
 
-/** Les nouvelles des entrées `lues`, une phrase chacune, dans l'ordre où elles se lisent : celles de la bande du groupe, ou celles des autres. */
-function nouvellesDe(s: Partie, lues: readonly EntreeDuJournal[]): (deNous: boolean) => string[] {
+/** Ce que n'ouvre plus à la bande `nous` le quartier que l'entrée `e` lui prend, s'il ouvrait quelque chose et qu'elle ne l'a pas repris. */
+function portesFermees(s: Partie, e: EntreeDuJournal, nous: ReadonlySet<string>): Pastille[] {
+  if (e.sorte !== 'tour' || e.fait.genre !== 'prise' || !e.fait.ancien || !nous.has(e.fait.ancien.id)) return [];
+  const { lieu } = e.fait, vu = campEnVue(s)?.lieux.find((l) => l.id === lieu.id);
+  return vu && !vu.sien && vu.ouvertures.length ? [{ icone: 'interface/verrou', nom: lieu.nom, valeur: t('ecran.bilan.ferme', { lieux: listeEt(vu.ouvertures.map((o) => o.nom)) }), mal: true }] : [];
+}
+
+/** Les nouvelles des entrées `lues`, une pastille chacune, dans l'ordre où elles se lisent : celles de la bande du groupe, ou celles des autres. */
+function nouvellesDe(s: Partie, lues: readonly EntreeDuJournal[]): (deNous: boolean) => Pastille[] {
   const nous = nousDeLaSemaine(s);
   const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'croisement' && e.fait.compagnies.length === 1))
-    ? [{ texte: phraseDuBilan(e, nous), nous: e.sorte === 'tour' && (((e.fait.genre === 'objectif-rempli' || e.fait.genre === 'objectif-echoue') && !e.fait.porteur) || nousNomme(e.fait, nous)) }] : []));
-  return (deNous) => [...new Set(nouvelles.flatMap((n) => (n.nous === deNous ? [n.texte] : [])))];
+    ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (((e.fait.genre === 'objectif-rempli' || e.fait.genre === 'objectif-echoue') && !e.fait.porteur) || nousNomme(e.fait, nous)) }] : []));
+  return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}`, n.dite] as const] : []))).values()];
 }
 
 /** Ce que montre une semaine qui se joue : son jour, et les dernières nouvelles des autres bandes. */
-export interface SemaineQuiPasse { titre: string; jour: string; dits: string[] }
+export interface SemaineQuiPasse { titre: string; jour: string; nouvelles: Pastille[] }
 
 /** Combien de nouvelles se lisent pendant que la semaine se joue. */
 const NOUVELLES_QUI_PASSENT = 5;
 
-/** La semaine que le monde de `s` joue. PUR. */
+/** Le tour de campagne de `s` dure une semaine, et non une journée. MyEdO/game#7801 */
+export const tourDUneSemaine = (s: Partie): boolean => typeof s.reglageDuTour?.duree === 'object';
+
+const SEMAINE = 'semaine';
+/** Le temps que prend un tour de `s`, comme l'écran le nomme. */
+export const tempsDuTour = (s: Partie): string => (s.tourDeCampagne && !tourDUneSemaine(s) ? 'journée' : SEMAINE);
+
+/** La semaine, ou la journée, que le monde de `s` joue. PUR. */
 export const semaineQuiPasse = (s: Partie): SemaineQuiPasse => ({
-  titre: t('ecran.cite.passe'), jour: jourDit(s.gameTime),
-  dits: nouvellesDe(s, semaineAuJournal(s, false).entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s)))(false).slice(-NOUVELLES_QUI_PASSENT),
+  titre: t('ecran.cite.passe', { temps: s.interlude ? SEMAINE : tempsDuTour(s) }), jour: jourDit(s.gameTime),
+  nouvelles: nouvellesDe(s, semaineAuJournal(s, false).entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s)))(false).slice(-NOUVELLES_QUI_PASSENT),
 });
 
 /** Le bilan de la semaine `entrees`, que la bourse a commencée à `depart`, dans l'état `s` ; `arrivee` : ces entrées sont celles d'une route finie, chacun y dit comment il arrive. PUR. */
@@ -280,7 +306,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue, a
   const bande = bandeEnScene(s), [meneurs, hommes] = enTeteEtSuite(bande), { prets, argent } = groupeEnScene(s);
   const nous = nousDeLaSemaine(s);
   const heros = new Map([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => [h.id, h]));
-  const phrases = nouvellesDe(s, lues);
+  const nouvelles = nouvellesDe(s, lues);
   const lignes = mouvementsDe(lues, s);
   // Ce qu'un quartier rapporte se lit chez lui ; ce qui s'achète et se vend, aux comptes ; ce qu'une règle consomme en route (les repas) ne se compte pas.
   const ditAilleurs = new Set([...lues.flatMap((e) => (estRapport(e, s) ? [e.fait.lieu.nom] : [])), ...lignes.map((l) => l.de)]);
@@ -288,7 +314,7 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue, a
   return {
     sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).annee })].filter(Boolean).join(', '),
     meneurs: cartesDe(s, meneurs, auxMembres, heros, arrivee), hommes: cartesDe(s, hommes, auxMembres, heros, arrivee),
-    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [redigerLEntree(e)!] : [])), ...phrases(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: phrases(false), quartiers: quartiersDe(lues, s),
+    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [{ nom: redigerLEntree(e)!, mal: true }] : [])), ...nouvelles(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: nouvelles(false), quartiers: quartiersDe(lues, s),
     comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: lignes.map(({ nom, sous }) => ({ nom: enTete(nom), signe: avecSigne(sous, () => ''), depense: sous < 0, montant: fromBrass(Math.abs(sous)) })) },
     prets, membres: bande.length,
   };

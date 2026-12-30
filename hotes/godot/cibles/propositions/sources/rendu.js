@@ -283,16 +283,14 @@
     relais: { ...CHAPITRE, tracer: () => peindreLOuverture() },
     altdorf: { ...CHAPITRE, tracer: () => peindreLaCloture() },
   }[{ accueil: 'couchant', menu: 'jeu' }[etat.kit] ?? etat.decor];
-  /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle ; la
-     nouvelle partie dans la salle commune */
+  /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle */
   const SUR_LA_TABLE = { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
-    compagnie: { feuilles: [...LIEU.feuilles, '../../../../kit/compagnie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: (e) => peindreLaSalleCommune(e) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit] ?? etat.decor];
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit]];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

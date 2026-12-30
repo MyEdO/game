@@ -29,6 +29,7 @@ import { paieLaNote, payeParSaCompagnie } from './carnets';
 import { lignesDEntretien } from './lignes';
 import { feedFromMeal, rationsDeLaCale, rationsPour, vivresDuGroupe } from '../../engine/provisions';
 import { AUCUNS_VIVRES, journeeDuCorps, journeeDuHeros, joursEntreLesTestsDeFaim, maladiesDuJour, nourrisDuJour, vivresDuVoyageur } from './journee';
+import { joursSurLesSacs } from '../gages';
 import { nomDe } from '../../engine/nom';
 import { lieuDuFret } from '../etatsDesLieux';
 import { applyRecoveryDay, needsRecoveryRoll, reposeDepuisLAube, testDeRecuperation } from '../../engine/rest';
@@ -80,7 +81,7 @@ export const soigne = (ent: Entretien, { d, debut, reserveDuJour, bandesDuJour, 
   }
   return !ent.traitement?.soinAuRepos || auRepos;
 };
-/** Attable les compagnies du jour, repas offerts ou payés servis : qui les Talents nourrissent, et ce que doit chaque table. */
+/** Attable les compagnies du jour, repas offerts ou payés servis, sauf ceux que tiennent leurs sacs (`joursSurLesSacs`) : qui les Talents nourrissent, et ce que doit chaque table. */
 export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJour }: Jour) => {
   const tables = new Map<IdDeCompagnie, { membres: Combatant[]; bouches: Combatant[] }>();
   const attabler = (h: Combatant, aNourrir: boolean): void => {
@@ -88,18 +89,28 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
     const { membres, bouches } = tables.get(compagnie) ?? { membres: [], bouches: [] };
     tables.set(compagnie, { membres: [...membres, h], bouches: aNourrir ? [...bouches, h] : bouches });
   };
+  const nonLoges = membresNonLoges(reserveDuJour, ent.idsAuMonde);
+  const sacs = new Map(ent.couvertDuTour && [...new Set(ent.compagnieParHeros.values())].map((compagnie) => {
+    const siens = [...engages.map(({ h }) => h), ...nonLoges.map((h) => vivant(ent, h))].filter((h) => !absent(ent, h) && ent.compagnieParHeros.get(h.id) === compagnie);
+    return [compagnie, joursSurLesSacs(siens, ent.cat) > 0] as const;
+  }));
+  /** Le tour paie-t-il sa journée à `h` : vrai quand elle est servie, faux quand ses sacs la tiennent ou que la bourse ne la couvre pas. */
+  const servi = (h: Combatant): boolean => {
+    const surLesSacs = sacs.get(garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros')) === true;
+    return payeParSaCompagnie(ent, h, d, surLesSacs) && !surLesSacs;
+  };
   for (const { h, compagnie } of engages) {
     if (absent(ent, h)) continue;
     const couvert = (compagnie === ent.etat.compagnieDuGroupe ? ent.opts.fedDaily : undefined) ?? ent.couvertDuTour;
     // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
-    if (couvert === 'offert' || nourriParSonTravail(ent, h.id, minuit) || (couvert === 'paye' && payeParSaCompagnie(ent, h, d))) {
+    if (couvert === 'offert' || nourriParSonTravail(ent, h.id, minuit) || (couvert === 'paye' && servi(h))) {
       ent.lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
     }
     attabler(h, !assure(ent, h) && !jeune(ent, h, minuit));
   }
-  for (const heros of membresNonLoges(reserveDuJour, ent.idsAuMonde)) {
+  for (const heros of nonLoges) {
     if (absent(ent, heros)) continue;
-    if (ent.couvertDuTour && !nourriParSonTravail(ent, heros.id, minuit) && payeParSaCompagnie(ent, heros, d)) ent.lines.push(...lignesDEntretien(feedFromMeal(vivant(ent, heros)), heros.id));
+    if (ent.couvertDuTour && !nourriParSonTravail(ent, heros.id, minuit) && servi(vivant(ent, heros))) ent.lines.push(...lignesDEntretien(feedFromMeal(vivant(ent, heros)), heros.id));
     attabler(vivant(ent, heros), !assure(ent, heros));
   }
   // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324

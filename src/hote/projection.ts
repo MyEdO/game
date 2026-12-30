@@ -72,6 +72,7 @@ import {
   reperesDuReleve,
   apercuDuPreview,
   apercuSurLaCible,
+  chancesDeLaLigne,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -107,7 +108,6 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
-  chancesDeLaLigne,
   ligneDeLApercu,
   estDetention,
   libreAuTerme,
@@ -891,7 +891,7 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
   if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
   const meneur = etat.scene && meneurDuMonde(etat);
-  const adversaires = new Set((etat.scene?.encounters ?? []).flatMap((r) => r.members.flatMap((m) => (m.side === 'allie' ? [] : [m.entityId.id]))));
+  const adversaires = new Set((etat.scene?.encounters ?? []).flatMap((r) => (r.members ?? []).flatMap((m) => (m.side === 'allie' ? [] : [m.entityId.id]))));
   const gens = entitesConnues(etat).flatMap(({ genre, id, pos }): CombattantProjete[] => {
     const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
     if (!c) return [];
@@ -1348,7 +1348,7 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
 }
 
 /** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
- *  `vise` : son Test et ses Dégâts avant le dé. */
+ *  `vise` : ses chances, celles de sa fenêtre (`chancesDeLaLigne`), et ses Dégâts avant le dé. */
 export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
   const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
   if (!c || !nom) return nom;

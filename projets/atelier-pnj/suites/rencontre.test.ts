@@ -242,15 +242,15 @@ describe('la page Rencontres', () => {
 
     it('les raccourcis rangés pendant un combat reviennent au suivant, à la rencontre et au personnage gardé (MyEdO/game#7796)', async () => {
       const racine = ouverte([{ entite: CARRIERE }], [duel()], 'Duel');
-      const cases = () => [...racine.querySelectorAll('.combat .main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+      const cases = () => [...racine.querySelectorAll('.combat .main .case-r > button')].map((c) => c.getAttribute('aria-label'));
       const jouerJusquALaMain = async () => {
         await jouer(racine);
         vi.runAllTimers();
         jouerAuClic(ecran, () => !!ecran.querySelector('.main [data-a="garnir"]'));
       };
       const ranger = (rang: number, action: string) => {
-        cliquer(ecran.querySelector(`.main #rapides .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
-        cliquer([...ecran.querySelectorAll('.main #liste [data-jeu]')].find((b) => b.textContent === action)!);
+        cliquer(ecran.querySelector(`.main .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
+        cliquer([...ecran.querySelectorAll('.main [data-piece="liste"] [data-jeu]')].find((b) => b.textContent === action)!);
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
       await jouerJusquALaMain();
@@ -422,7 +422,7 @@ describe('« Jouer » en cadence manuelle', () => {
     }
     const fin = offerte();
     expect(fin, 'le tour du PNJ allié n’attend pas le MJ').toBeTruthy();
-    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')],
+    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main .gs-attaque [data-id="attaque"]:not([aria-disabled="true"])')],
       'la main ne montre pas l’attaque du PNJ allié actif').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
@@ -452,7 +452,7 @@ describe('« Jouer » en cadence manuelle', () => {
       } else presserLaFenetre(ecran);
       vi.runAllTimers();
     }
-    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
+    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main .gs-attaque [data-id="attaque"]:not([aria-disabled="true"])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
     vi.runAllTimers();

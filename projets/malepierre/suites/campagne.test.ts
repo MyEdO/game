@@ -50,6 +50,8 @@ const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const MENACES = {
   palais: 'courtisans-mutes', geoles: 'forcats-evades', cimetiere: 'morts-sans-repos', marche: 'la-bete', amphitheatre: 'gladiateurs-mutes', fosse: 'choses-du-bois-mort',
 };
+/** Le premier quartier de la bande de Mordheim. */
+const PORTE_SUD = 'porte-sud';
 const GARDES: Readonly<Record<string, string>> = {
   ...MENACES, executions: 'repurgateurs', 'temple-de-morr': 'morts-vivants', roc: 'soeurs-de-sigmar', quais: 'culte-des-possedes', 'quartier-pauvre': 'clan-eshin',
   'manoir-des-sorciers': 'mercenaires-de-marienburg', 'porte-ouest': 'peaux-vertes',
@@ -126,7 +128,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const quartiers = worldMap!.places.filter((p) => !CAMPS.includes(p.id));
     expect(quartiers).toHaveLength(30);
     for (const p of quartiers) {
-      expect(p.tenant?.faction.id, `la garde de ${p.id}`).toBe(GARDES[p.id]);
+      expect(p.tenant?.faction.id, `la garde de ${p.id}`).toBe(p.id === PORTE_SUD ? BANDE : GARDES[p.id]);
       expect(p.rapporte, `la paie de ${p.id}`).toBeDefined();
       expect(p.site, `le site de ${p.id}`).toEqual({ table: { id: 'ruines-de-mordheim' } });
       expect(p.scene.id, `le plateau de ${p.id}`).toBe(p.id.startsWith('quartier-') ? p.id : `quartier-${p.id}`);
@@ -241,9 +243,12 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(equipes.every((f) => f.hommes > 0 && f.depense > 0)).toBe(true);
   }, 120_000);
 
-  it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
-    // La première graine, mesurée de 1 à 40, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 4 });
+  // Les premières graines, mesurées de 1 à 40, où chaque bande compte un mort ; aucune n'y montre un vaincu qui ait abattu le chef adverse.
+  it.each([
+    ['à la plus forte, qui a abattu le chef adverse', 36, [75 + 10 + 25 + 15, 10]],
+    ['à la plus faible, l’autre au moins une fois et demie plus forte (`ReglageDuTour.victoire`)', 1, [10, 100 + 10 + 25]],
+  ] as const)('une bataille rendue au monde paie les vivants des deux bandes : la fouille fructueuse à chacune, l’objectif et le quartier %s (MyEdO/game#5204)', (_, graine, dusAuxVivants) => {
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of [BANDE, 'clan-eshin']) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'orgueil' }));
     resoudreAuSiege(o);
@@ -256,11 +261,10 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const avant = px();
     jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
     const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0), h.patron !== undefined] as const));
-    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(vivant / 2) : vivant, hommeDeMain]));
+    const dus = gains.map((bande, i) => bande.map(([mort, , hommeDeMain]) => [mort, mort ? 0 : hommeDeMain ? Math.floor(dusAuxVivants[i] / 2) : dusAuxVivants[i], hommeDeMain]));
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);
     expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
-    expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
-    expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);
+    expect(gains, 'les morts impayés').toEqual(dus);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

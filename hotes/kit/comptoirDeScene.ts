@@ -17,7 +17,7 @@ import { joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import { prose } from './pages';
 import {
-  appelDeScene, bourseDeScene, carteDeScene, chargeDeScene, chiffreDeScene, familleDeScene, ligneDeScene, membreDeScene, modesDeScene, montantDeScene, ongletsDeScene, pageDeScene, panneauDeScene, pucesDeScene, tuileDeScene,
+  appelDeScene, bourseDeScene, carteDeScene, chargeDeScene, chiffreDeScene, familleDeScene, ligneDeScene, membreDeScene, modesDeScene, montantDeScene, ongletsDeScene, pageDeScene, panneauDeScene, pastillesDeScene, pucesDeScene, tuileDeScene,
   type GesteDeScene,
 } from './piecesDeScene';
 
@@ -66,7 +66,7 @@ const donner = ({ nom, valeurs }: ChoixAuComptoir): string => `<h3>${esc(nom)}</
 /** Le comptoir : son rayon, la chose choisie et le geste qui la prend. */
 export function comptoirDeScene({ comptoir: c, sortie, refus }: VueDuComptoirDeScene, d: DessinsDeLHote): string {
   const { choisi, lignes } = c;
-  const corps = (choisi ? `${choisi.texte ? prose([choisi.texte], 'texte du livre', { table: d.table }) : ''}${pucesDeScene(choisi.qualites.map((q) => ({ nom: q.nom, apercu: apercuDe(q.apercu) })))}${choisi.contrat ? contrat(choisi.contrat) : ''}${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
+  const corps = (choisi ? `${pastillesDeScene(choisi.mesures, d)}${choisi.texte ? prose([choisi.texte], 'texte du livre', { table: d.table }) : ''}${pucesDeScene(choisi.qualites.map((q) => ({ nom: q.nom, apercu: apercuDe(q.apercu) })))}${choisi.contrat ? contrat(choisi.contrat) : ''}${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
     choisi.gestes.map((g) => ligneDeScene({ ...geste(g), precision: g.precision, tenue: g.tenu })).join('')}` : '')
     + (lignes ? `<section class="gs-panier"><h3>${esc(lignes.titre)}</h3>${lignes.liste.length ? `<ul>${lignes.liste.map(ligne).join('')}</ul>${lignes.choix.map(choisir).join('')}` : lignes.choix.map(donner).join('')}${
       lignes.vider ? ligneDeScene({ nom: MOTS.vider, attrs: joue(lignes.vider) }) : ''}</section>` : '')

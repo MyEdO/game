@@ -39,7 +39,7 @@ export const jets = {
   'etendu.reeducation.atteint': '{porteur} achève la rééducation de {objet} ({cumul}/{cible}).',
   'etendu.reeducation.echoue': '{porteur} rate la passe sur {objet} : la rééducation est interrompue, le travail est à refaire.',
   'etendu.focalisation.avance': 'Focalisation : {cumul}/{cible} DR.',
-  'etendu.focalisation.atteint': '{porteur} a focalisé assez de magie pour lancer {objet} (NI 0).',
+  'etendu.focalisation.atteint': '{porteur} a focalisé assez de magie pour lancer {objet}.',
   'etendu.dissipation.avance': 'Dissipation de {objet} : cumul {cumul}/{cible} DR.',
   'etendu.dissipation.atteint': '{objet} est dissipé.',
   'etendu.dissipation.echoue': 'La Dissipation de {objet} échoue.',

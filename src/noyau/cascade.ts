@@ -2804,7 +2804,7 @@ function piloteImmediat(
       return undefined;
     }
   }
-  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree) };
+  return { steps: cur, seq, collectees, clos: !piloteInterrompu(get, set, slotALEntree, aneantiALEntree) };
 }
 
 /**

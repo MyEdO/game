@@ -5,6 +5,7 @@
  * puces, la phrase de son issue. Lecteur PUR : aucune règle, aucun verbe de plus que ceux des zones reçues.
  */
 import {
+  CLIC_DU_CHAMP,
   armesDuCombattant,
   bandeCourante,
   catalogueDu,
@@ -40,7 +41,7 @@ import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
 import { reservesDuPorteur } from './fiche';
 import type { FenetreADessiner } from './gestes';
-import type { Projection } from './projection';
+import { consigneDeLaCarte, type Projection } from './projection';
 import { enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -121,14 +122,14 @@ const autreJet = (premier: Jet, e: Jet): string =>
 /** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
  *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. Une table que
  *  nul ne tire tient tout au large, sans nom quand le `titre` de la fenêtre le dit. */
-function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[], titre: string): Element[] {
+function tirage(etat: Partie, e: Jet, table: boolean, { autres, dits, titre }: { autres: readonly string[]; dits: readonly string[]; titre: string }): Element[] {
   const lu = e.verdict ? capitale(e.verdict) : null;
   const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
-  if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
+  if (!table) return [porteur(e.qui === null ? [] : [ligne('motif', e.libelle)]), entite('tirage', e.libelle, [puce('de', e.libelle, e.resultat), ...(lu && lu !== e.resultat ? [ligne('lu', lu)] : []), ...autres.map((dit, k) => ligne(`autre/${k}`, dit)), ...dits.map((dit, k) => ligne(`dit/${k}`, dit))])];
   const rate = doubleRate(etat);
   const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
   const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
-  const texte = ligne('texte', [...(lu ? [lu] : []), ...dits].join('\n'));
+  const texte = ligne('texte', [...(lu ? [lu] : []), ...autres, ...dits].join('\n'));
   if (e.qui === null && !rate) {
     return [entite('table', e.libelle === titre ? '' : e.libelle, [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t(e.resultat ? 'ecran.tirage.tire' : 'ecran.tirage.aTirer', { de: deDeLaTable(etat) })), texte])];
   }
@@ -239,7 +240,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
   if (premier.cible === null && !masque(premier)) {
     const faits = consequences(etat, p);
     const table = ligneDe(premier)?.genre === 'table';
-    return tirage(etat, premier, table, [...autres.map((e) => autreJet(premier, e)), ...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])], titre);
+    return tirage(etat, premier, table, { titre, autres: autres.map((e) => autreJet(premier, e)), dits: [...(premier.resultat === null ? textes(annonces) : []), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])] });
   }
   const enjeux = premier.poste?.enjeux ?? [];
   const tombe = premier.resultat !== null && !masque(premier), marche = p.jets[0]?.marchandage;
@@ -335,7 +336,14 @@ function confirmer(valeurs: readonly Bouton[]): Bouton {
 }
 
 /** Le joueur place-t-il encore les siens avant le premier Round (`combattantsAPlacer`) ? */
-export const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+const seDeploie = (etat: Partie): boolean => combattantsAPlacer(etat).length > 0;
+
+/** La cible se désigne-t-elle sur le terrain, que la fenêtre laisse voir (`CLIC_DU_CHAMP`) ? */
+const seViseAuChamp = (g: Element): boolean => g.type === 'formulaire' && g.verbe === CLIC_DU_CHAMP;
+/** Ce que la fenêtre attend du terrain : la cible à y désigner ; `null` quand elle n'en attend pas. */
+const viseeDuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): string | null => (!seDeploie(etat) && z['fenetre.gestes'].some(seViseAuChamp) ? consigneDeLaCarte(etat) : null);
+/** La fenêtre laisse-t-elle la main au terrain, où l'on place les siens ou désigne une cible ? */
+export const seJoueAuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): boolean => seDeploie(etat) || viseeDuTerrain(etat, z) !== null;
 
 /** Où se livre la bataille du tour, et les bandes d'en face. */
 function contreQui(etat: Partie): Ligne[] {
@@ -360,10 +368,12 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const situe = !propre && !!fenetre.etape && fenetre.etape !== titre && !p.jets[0]?.marchandage;
   const corps = z['fenetre.corps'];
   const reglages = z['fenetre.reglages'];
+  const visee = viseeDuTerrain(etat, z);
   const rendre = (c: Element[], r = reglages, g = z['fenetre.gestes']): Fenetre => ({
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': situe ? [ligne('etape', fenetre.etape!)] : [],
     'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
   });
+  if (visee) return rendre([ligne('consigne', visee)], [], z['fenetre.gestes'].filter((g) => !seViseAuChamp(g)));
   if (etape?.meta?.defense && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps), reglages);
   const testeur = places(jetsDe(corps)).get('jet');
   if (testeur) {
@@ -397,7 +407,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const offerts = z['fenetre.gestes'].filter((g): g is Choix => g.type === 'choix')
     .map((c) => (aRetenir.includes(c) ? { ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: cleDuJeu(b.jeu) === retenue })) } : c));
   const regles = [...reglages, ...offerts].map((r) => (r.type !== 'choix' ? r : etat.pendingRoundStart ? duDebutDuRound(etat, r) : axeDuChoix(r) === 'choix' ? { ...r, libelle: '' } : r));
-  const gestes = aRetenir.length && retenue !== undefined ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix');
+  const gestes = aRetenir.length && retenue !== undefined ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix' && !seViseAuChamp(g));
   const sauvetage = offerts.length ? destin(etat, corps, offerts[0]) : null;
   if (sauvetage) return rendre(sauvetage.corps, sauvetage.reglages, gestes);
   const enChoix = regles.some((r) => r.type === 'choix');
@@ -413,7 +423,7 @@ export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADe
   const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t(regles.some((r) => axeDuChoix(r) === 'promouvoir') ? 'ecran.debut.promouvoir' : 'ecran.debut.sous'))] : []), ...(situe ? [ligne('motif', fenetre.etape!)] : []), ...(enChoix ? dits : [])];
   const deploie = seDeploie(etat);
   if (deploie && !regles.length) {
-    return { ...rendre([...contreQui(etat), ligne('consigne', t('ecran.deploiement.consigne'))], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'))], 'fenetre.etape': [] };
+    return { ...rendre([...contreQui(etat)], [], gestes.flatMap((g) => (g.type === 'bouton' && 'type' in g.jeu && g.jeu.type === NOM_DE_VERBE.fenetreValider ? [{ ...g, libelle: t('ecran.deploiement.engager') }] : []))), 'fenetre.titre': [ligne('titre', t('ecran.deploiement'), undefined, t('ecran.deploiement.consigne'))], 'fenetre.etape': [] };
   }
   return { ...rendre([
     ...(qui ? [entite(`heros/${qui}`, nomEnVue(etat, qui) ?? '', [...visage(etat, qui), ...motifs])]

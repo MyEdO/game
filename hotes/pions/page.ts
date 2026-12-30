@@ -22,7 +22,8 @@ import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { installerLesListesAChoisir, type ReglageDePage } from '../kit/saisies';
 import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
-import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { armeEnMain, buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
+import { objetPeint } from './objetsPeints';
 import { installerLeSignalement } from './signalement';
 
 /** Le conteneur monté par `construireUnePage`, commun aux thèmes ordinaires et au jeu en plein écran. */
@@ -33,12 +34,14 @@ export function racineDeLaPage(): HTMLElement {
 
 // Seuls les figurants anonymes sont stables. Un héros relit toujours son équipement courant.
 const figurants = new Map<string, string>();
+/** Le portrait d'un personnage hors de la partie, à son apparence `a`. */
+export const portraitDePnj = (a: Parameters<typeof buste>[0]): string => portrait(buste(a, 'heros'), 'pnj');
 const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
   const cle = role + (enPied ? '/pied' : '/buste');
   const connu = figurants.get(cle);
   if (connu) return connu;
   const a = garanti(pionDeCarriere(role).apparence, role, 'figurant du décor');
-  const dessin = enPied ? figurine(a, 'heros') : portrait(buste(a, 'heros'), 'pnj');
+  const dessin = enPied ? figurine(a, 'heros') : portraitDePnj(a);
   figurants.set(cle, dessin);
   return dessin;
 };
@@ -59,6 +62,11 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   figurine: (id, versLaGauche) => {
     const c = garanti(horsPartie(id) ?? combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
     return figurine({ ...apparenceDuCombattant(c, undefined, !!etat().battle), deFace: versLaGauche !== undefined }, versLaGauche ?? campEnVue(etat(), c) !== 'heros' ? 'ennemi' : 'heros');
+  },
+  objet: objetPeint,
+  arme: (id) => {
+    const c = combattantDeLEcran(etat(), id);
+    return c && armeEnMain(apparenceDuCombattant(c, undefined, !!etat().battle));
   },
   pnj: figurant,
   get motifs() { return motifsDesPlans(); },
@@ -88,12 +96,15 @@ export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));
 /** La vie d'un écran que rien ne ferme avant la page. */
 export const VIE_DE_LA_PAGE: AbortSignal = new AbortController().signal;
 
-/** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi. */
-const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);
+const TOUS_LES_THEMES = Object.keys(THEMES_DU_KIT) as ThemeDuKit[];
+/** Les thèmes que la page installée offre : `bois`, que la grande scène ne lit pas, n'y est que s'il est celui de la page. */
+let themes: readonly ThemeDuKit[] = TOUS_LES_THEMES;
+/** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi que la page offre. */
+const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', themes, defaut);
 /** Le geste `data-a` qui choisit le thème, sa clé en `data-k`. */
 export const CHOISIR_LE_THEME = 'theme';
 /** Le thème posé à la page, en réglage que ses menus offrent. */
-export const reglageDuTheme = (): ReglageDePage => ({ nom: 'Thème', a: CHOISIR_LE_THEME, valeurs: Object.entries(THEMES_DU_KIT), tenue: themePose() });
+export const reglageDuTheme = (): ReglageDePage => ({ nom: 'Thème', a: CHOISIR_LE_THEME, valeurs: themes.map((k) => [k, THEMES_DU_KIT[k]]), tenue: themePose() });
 /** Pose le thème `cle` du réglage et le garde pour toutes les pages. */
 export function choisirLeTheme(cle: string): void {
   const garde = themeGarde(themePose());
@@ -119,6 +130,7 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
 export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE): (racine: ParentNode, hauteur?: number) => void {
+  themes = theme === 'bois' ? TOUS_LES_THEMES : TOUS_LES_THEMES.filter((k) => k !== 'bois');
   poserLeTheme(themeGarde(theme).lire());
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();

@@ -138,6 +138,18 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
     });
   }, 120_000);
 
+  it('une fouille à trouvaille vaut ses PX à la bande qui la fait (MyEdO/game#5215)', () => {
+    for (const [trouvaille, attendu] of [[undefined, 0], [{ bareme: 'seance/bonne' }, 100]] as const) {
+      const { o, g, l } = face({ ...APRES_BATAILLE, fouille: { vainqueur: 10, ...(trouvaille && { trouvaille }) } });
+      avec(o, () => {
+        const px = () => [g, l].map((id) => effectifDeLaCompagnie(etat(o), id)[0].xp ?? 0), avant = px();
+        rendreLIssue(o, 'impasse');
+        expect([or(o, g), or(o, l)], 'prémisse : chacune trouve').toEqual([1, 1]);
+        expect(px().map((x, i) => x - avant[i])).toEqual([attendu, attendu]);
+      });
+    }
+  }, 120_000);
+
   /** Les rangées de site dites au journal de la partie `o`, dans leur ordre. */
   const tirees = (o: PartieAuGroupe) => etat(o).journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
 

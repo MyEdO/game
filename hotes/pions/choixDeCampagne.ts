@@ -9,7 +9,7 @@ import { dessinsSansPartie, installerLaPage, racineDeLaPage } from './page';
 export const choixDeCampagne = <C extends { id: string; titre: string }>(titre: string, campagnes: readonly C[], ouvrir: (campagne: C, page: HTMLElement) => void, question = 'Quelle campagne voulez-vous jouer ?') =>
   (page: HTMLElement = racineDeLaPage()): void => {
     const controle = new AbortController();
-    installerLaPage(undefined, controle.signal);
+    installerLaPage('empire', controle.signal);
     const choix = document.createElement('div');
     page.append(choix);
     poserLEcran(choix, monterLeGabarit('accueil', {

@@ -36,7 +36,7 @@ const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-id="commencer"]`
 /** La scène où vit la bande, son geste qui ouvre la carte de sa semaine, et cette carte. */
 const SCENE = `${JOUEUR} .grande-scene:not([hidden])`
-const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:visible`
+const ORDRES = `${SCENE} .gs-carte[data-ouvrir="carte"]:not([data-quartier]):visible`
 const CITE = `${SCENE} .gs-cite`
 /** Fait sortir la bande de `page`, de son camp, dans le quartier `quartier`. */
 async function partir(page, quartier) {
@@ -61,9 +61,9 @@ const SUITE = [`${JOUEUR} .vue [data-jeu*='"attaquer"']:not(.armee):visible`, `$
 /** Une ligne du choix que la fenêtre du groupe laisse à trancher, quand rien d'autre ne la mène. */
 const CARTE = `${JOUEUR} .vue .gs-fenetre .gs-ligne[data-jeu]:visible`
 
-/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, et celui d'une fenêtre qui n'attend que d'être fermée. */
+/** Le geste qui passe la semaine, celui qui ferme le bilan, la fouille ou le moment lus, ou ramène au camp la bande entrée dans le quartier pris, et celui d'une fenêtre qui n'attend que d'être fermée. */
 const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visible`
-const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu]):visible`
+const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu], .gs-de-la-semaine [data-jeu*="passerChezSoi"]):visible`
 const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
 /** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
@@ -237,6 +237,16 @@ async function entrer(page, clic, par) {
   await page.locator('[data-piece="entrees"]').waitFor({ state: 'hidden' })
 }
 
+/** Fonde la bande de la faction `faction` : sa semaine 0 passée si elle est `due`, au niveau conseillé, les bulles du guide tues. MyEdO/game#5215 */
+async function fonderLaBande(page, clic, faction, due) {
+  await clic(`${JOUEUR} [data-id="faction/${faction}"]`)
+  await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]`)
+  if (due) await clic('.gs-guide [data-guide="passer"]')
+  await toutTient(page, 'le choix du niveau')
+  await clic(`${JOUEUR} [data-geste="jouer-au-niveau"]`)
+  await clic('.gs-guide [data-guide="passer"]')
+}
+
 async function campagne(page, clic) {
   await reglerLaCadence(clic, 'auto')
   await entrer(page, clic, 'jouer')
@@ -249,9 +259,11 @@ async function campagne(page, clic) {
   }
   await clic(`${JOUEUR} [data-id="faction/bande-de-mordheim"]`)
   await clic(`${JOUEUR} .fonder [data-id="choisir/bande-de-mordheim"]`)
+  await toutTient(page, 'la carte de la semaine 0')
+  await clic('.gs-guide [data-guide="passer"]')
+  await page.locator(`${JOUEUR} [data-geste="jouer-au-niveau"]`).waitFor()
   await page.keyboard.press('Escape')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, false)
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
@@ -271,7 +283,7 @@ async function campagne(page, clic) {
 
 /** Ce qui se couvre au pied de la scène de `page`, un portrait, un geste, une sortie, ou sort de la fenêtre. */
 const chevauchements = (page) => page.evaluate(() => {
-  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-outil', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
+  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-icone', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
     .map((e) => ({ dit: e.textContent.trim(), r: e.getBoundingClientRect() }))
   const mord = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
   return boites.flatMap((a, i) => [
@@ -284,8 +296,7 @@ const chevauchements = (page) => page.evaluate(() => {
  *  couvrent. MyEdO/game#7875 */
 async function frise(page, clic) {
   await entrer(page, clic, 'jouer')
-  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
-  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  await fonderLaBande(page, clic, FACTION, true)
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   await engagerJusqua(page, 15)
   await clic(`${LANCER}:not([aria-disabled="true"])`)

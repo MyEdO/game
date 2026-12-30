@@ -2,6 +2,7 @@
 import {
   type Seance,
   type TableDeLaSession,
+  aLaSemaine,
   auJourLeJour,
   commencee,
   desDuMondeDOffice,
@@ -18,6 +19,7 @@ import { vueDeGestion } from '../partieDeGestion';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { fenetreADessiner } from '../../../src/hote/gestes';
+import { campEnScene } from '../../../src/hote/citeEnScene';
 import { bandeEnScene, enScene, marcheEnScene } from '../../../src/hote/enScene';
 import { AUTO_SLOT, HALTE_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { jouerSansLeJoueur, preparerLaSemaine } from '../../../src/hote/semaine';
@@ -29,6 +31,7 @@ import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { apresLaPeinture, dessinsDeLaPage } from '../page';
 import { rendre } from './rendu';
+import type { TravailCede } from '../../../src/hote/bataillesEnFond';
 import { affaireEnAttente, partieFinie } from '../../../src/hote/tour';
 
 /** Ce que dure au moins (ms) un à-coup d'un calcul long du tour : entre deux images de la page à l'écran, ou d'une page
@@ -67,7 +70,7 @@ const seTenirAuLieu = (seance: Seance) => {
     const lieu = seance.joueur.lieu();
     if (lieu === seance.enPlace) {
       // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
-      if (disposition === 'ecranDuLieu' && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
+      if (disposition === 'ecranDuLieu' && !seance.balade && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
       return;
     }
     if (disposition && disposition !== 'ecranDuLieu') return;
@@ -105,7 +108,8 @@ const suivreLaSemaine = (seance: Seance): boolean => {
   if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
   if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
   seance.semaine = null;
-  seance.bilanDu = auJourLeJour(seance);
+  // Une semaine de repos se lit avant les journées qui la suivent.
+  seance.bilanDu = !aLaSemaine(seance);
   if (seance.bilanDu) return false;
   if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
   else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));
@@ -145,7 +149,7 @@ const cloreLaRoute = (seance: Seance) => {
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */
-const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
+const jouerLAffaire = function* (seance: Seance): Generator<TravailCede, void> {
   const r = seance.joueur.affaire(seance.panneau)!;
   if ('siege' in r) return laisserA(seance, r.siege, 'affaire');
   if ('sansJoueur' in r) return poserLeCoup(seance, yield* r.sansJoueur);
@@ -163,7 +167,7 @@ const jouerLAffaire = function* (seance: Seance): Generator<void, void> {
   seance.grandeScene.cacher();
   seance.voile.lever();
   musique.jouer(musiqueDeLaTable(derivee));
-  ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
+  ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: derivee, dessins: dessinsDeLaPage(() => derivee.partie.etat()), stockage: seance.stockage, recus, fin: ({ issue }) => seance.voile.couvrir(() => tenter(seance, () => {
     if (!seance.tableEnLigne?.rendue) return poserLeCoup(seance, clore(issue, seance.panneau));
     seance.ailleurs = true;
     seance.tableEnLigne.rendue(derivee, issue);
@@ -180,7 +184,8 @@ const jouer = (seance: Seance, agir: () => void) => {
   try {
     agir();
     if (seance.ailleurs) return;
-    if (seance.tableEnLigne?.sorte === 'jet') return rendre(seance);
+    if (seance.tableEnLigne?.sorte === 'jet' || seance.niveauTenu) return rendre(seance);
+    if (seance.semaineZero?.enCours && partieFinie(etat(seance))) return jouer(seance, seance.semaineZero.enCours.finir);
     if (seance.visite && partieFinie(etat(seance))) return jouer(seance, () => repartir(seance));
     if (commencee(seance) && etat(seance).screen === 'menu') {
       const halte = lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
@@ -192,13 +197,14 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (seance.panneau && 'fiche' in seance.panneau && etat(seance).pendingCascade) seance.panneau = null;
     if ((auJourLeJour(seance) && !seance.panneau) || desDuMondeDOffice(seance)) poserLeCoup(seance, seance.joueur.sansDecision(seance.panneau));
     suivreLeTour(seance);
-    if (seance.bilanDu && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
+    seance.auQuartierPris &&= !!campEnScene(etat(seance))?.revenir;
+    if (seance.bilanDu && !seance.auQuartierPris && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
     if (etat(seance).battle) {
       seance.balade?.controle.fermer();
       seance.grandeScene.cacher();
       seance.voile.lever();
       musique.jouer(musiqueDeLaTable(table(seance)));
-      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.reglesEnScene, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
+      ouvrirLeCombat(seance.combat, { vie: seance.vie, enScene: seance.projet.composition.regles, partie: table(seance), dessins: seance.dessins, stockage: seance.stockage, recus: [], fin: (f) => seance.voile.couvrir(() => tenter(seance, () => dire(seance, lignesSuivantes(table(seance), f.journal)))) });
     }
     if (combatOuvert()) return;
     if (seJoueEnScene(seance) && !seance.panneau && suivreLaSemaine(seance)) return;
@@ -211,9 +217,12 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (auJourLeJour(seance)) cloreLaRoute(seance);
     seTenirAuLieu(seance);
     seance.tableEnLigne?.jouee(seance.o);
+    if (seance.semaineZero) return rendre(seance);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
     if (!seance.tableEnLigne && seance.engagee && !seance.visite && seance.joueur.sauvegardable()) {
-      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, seance.campagne.sauver(seance.o, new Date().toISOString()));
+      const save = seance.campagne.sauver(seance.o, new Date().toISOString());
+      ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
+      if (etat(seance).tourDeCampagne && seance.joueur.avancement() === 'enCampagne') seance.fond?.devancer(save);
     }
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);
@@ -221,26 +230,31 @@ const jouer = (seance: Seance, agir: () => void) => {
   rendre(seance);
 };
 /** Joue `agir`, un calcul long du tour, une fois peinte la carte qui l'annonce : par à-coups, entre lesquels la page
- *  reste vivante, d'une traite sans `Worker` (jsdom). MyEdO/game#7392 ; MyEdO/game#7689 */
-export const calculer = (seance: Seance, agir: () => Iterator<void, void>) => {
-  let travail: Iterator<void, void> | undefined;
+ *  reste vivante, d'une traite sans `Worker` (jsdom) ; ce qu'il attend d'un fil de fond le suspend. MyEdO/game#7392 ; MyEdO/game#7689 ;
+ *  MyEdO/game#7989 */
+export const calculer = (seance: Seance, agir: () => Iterator<TravailCede, void>) => {
+  let travail: Iterator<TravailCede, void> | undefined;
   seance.calculDu = true;
   if (seance.section.getAttribute('aria-busy') !== 'true') rendre(seance);
   let dessinee = performance.now();
   const suivre = () => {
     const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
-    let suite: (() => void) | null = null;
+    let suite: (() => void) | null = null, attendu: TravailCede = undefined;
     seance.calculDu = false;
     try {
       travail ??= agir();
-      do if (travail.next().done) suite = () => {};
-      while (!suite && performance.now() < fin);
+      do {
+        const pas = travail.next();
+        if (pas.done) suite = () => {};
+        else attendu = pas.value;
+      } while (!suite && !attendu && performance.now() < fin);
     } catch (e) {
       suite = () => { throw e; };
     }
     if (suite) return jouer(seance, suite);
     seance.calculDu = true;
-    if (seance.commandes && performance.now() - dessinee > NOUVELLES_MS) {
+    if (attendu) return void attendu.then(suivre);
+    if (performance.now() - dessinee > NOUVELLES_MS) {
       rendre(seance);
       dessinee = performance.now();
     }

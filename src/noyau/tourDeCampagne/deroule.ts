@@ -50,7 +50,7 @@ import type { RencontreDuTour } from './etat';
 import { rencontreAuxDesDuMonde } from './rencontre';
 import { journaliser, avecLeTour, comptesDesObjets } from './journal';
 import { rapportDesHommes } from './conduite';
-import { aPrendre, aUnMembreDebout } from './presence';
+import { aPrendre, aUnMembreDebout, enRepit } from './presence';
 import { campsDe, brasDeFerDuMonde } from './croisements';
 import { seFouilleALaBataille, ouvrirLaFouille } from './visite';
 
@@ -81,10 +81,11 @@ export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omi
   });
 }
 
-/** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : elle attaque si son ordre l'y portait déjà
+/** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : une bande de l'IA laisse passer là où un joueur a son répit (`enRepit`) ; sinon elle attaque si son ordre l'y portait déjà
  *  (`aDejaChoisi`), hors d'une rupture entre alliées ; sinon le tempérament du caractère de son chef (`choixDuTemperament`), tiré s'il lui manque (`ecrireLaVie`), devant les seules hostiles du
  *  croisement ; sans chef à caractère, une compagnie de l'IA attaque, et la bande d'un joueur absent laisse passer. MyEdO/game#7875 */
 function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture: boolean): ChoixAuCroisement {
+  if (c.pilotage && enRepit(get(), x.lieu)) return 'laisserPasser';
   if (!rupture && aDejaChoisi(get(), x, c)) return 'attaquer';
   if (!c.pilotage) return 'laisserPasser';
   ecrireLaVie(get, set, { compagnie: c.id }, (vie) => vie);

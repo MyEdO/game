@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, changer: null }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-heros')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -135,8 +135,8 @@ it('une sortie porte le nom de son lieu, son voyage et le départ qu’elle joue
   expect(racine.querySelectorAll('.gs-seuil')).toHaveLength(1);
 });
 
-it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lieu, à l’écart l’une de l’autre (MyEdO/game#7875)', () => {
-  const FRISE = new DOMRect(44, 640, 956, 400), LIEU = new DOMRect(1040, 860, 840, 180);
+it.each([860, 519])('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lieu, à l’écart l’une de l’autre, les gestes commençant à %i (MyEdO/game#7875, MyEdO/game#7801)', (haut) => {
+  const FRISE = new DOMRect(44, 640, 956, 400), LIEU = new DOMRect(1040, haut, 840, 1040 - haut);
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1920);
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(1080);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240);
@@ -155,6 +155,22 @@ it('les sorties se tiennent au-dessus de la frise du groupe et des gestes du lie
   vi.restoreAllMocks();
 });
 
+it('au téléphone, le groupe se tient au-dessus des gestes du lieu, si haut qu’ils montent (MyEdO/game#7801)', () => {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(844);
+  const auPlateau = (lieu: { y: number; h: number }) => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.matches('.gs-lieu') ? new DOMRect(13, lieu.y, 369, lieu.h) : new DOMRect(0, 0, 0, 0);
+    });
+    const { racine } = aLEcran();
+    const pion = racine.querySelector<HTMLElement>('.pion.camp-heros')!, plateau = pion.closest<HTMLElement>('[style*="scale"]')!;
+    const [, y, k] = /translate\(.+px, (.+)px\) scale\((.+)\)/.exec(plateau.style.transform)!.map(Number);
+    return y + parseFloat(pion.style.top) * k;
+  };
+  const [bas, haut] = [auPlateau({ y: 700, h: 100 }), auPlateau({ y: 353, h: 396 })];
+  expect(haut).toBeLessThan(353);
+  expect(bas).toBeGreaterThan(haut);
+});
 it('une sortie neuve naît à sa place ; la même, redessinée, part d’où elle était', () => {
   const mesurees: [transform: string, transition: string][] = [];
   const { racine, montrer } = aLEcran();
@@ -185,8 +201,7 @@ it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre 
 
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
   const { racine, montrer, clics } = aLEcran();
-  expect(racine.classList.contains('noms'), 'les noms se lisent dès l’ouverture').toBe(true);
-  racine.classList.remove('noms');
+  expect(racine.classList.contains('noms'), 'à l’ouverture, la scène seule').toBe(false);
   const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
   const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;
@@ -229,7 +244,7 @@ const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] =>
 /** La page du groupe, hors du départ d'un voyage. */
 const page: VueDeLaCompagnie = {
   nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
-  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', precision: '45 au Test' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
+  commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', mesures: [{ nom: 'Test', valeur: '45' }] }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
 };
 
 it('une partie reprise s’ouvre sur sa page, sans scène montrée encore ; fermer ce qui n’est pas ouvert ne pose rien', () => {
@@ -255,13 +270,13 @@ it('la page du groupe se pose devant la scène assombrie : ses membres debout, c
   ecran.enFond({ compagnie: { ...page, membres: page.membres.map((m) => ({ ...m, caractere: `Humeur de ${m.nom}` })) } });
   expect(racine.querySelector('.gs-corps > p')?.textContent, 'son caractère sous son nom').toBe('Humeur de Bruno');
   ecran.enFond({ compagnie: page });
-  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Encombrement3 / 9', 'Dague45 au Test', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
+  expect([...racine.querySelectorAll('.gs-corps > :not(h3)')].map((e) => e.textContent), 'hors du départ, ce que l’on vaut, ce que l’on porte et le rôle que l’on tient').toEqual(['45Mêlée', 'Dague', 'Test 45', 'Encombrement3 / 9', 'Corde', 'Guet de BrunoVoir venir', 'Robuste']);
   ecran.enFond({ compagnie: { ...page, route: true } });
   expect(racine.classList.contains('en-fond')).toBe(true);
   expect([...racine.querySelectorAll<HTMLElement>('.gs-compagnon')].map((el) => [el.dataset.membreEnScene, el.getAttribute('aria-pressed')])).toEqual([['h1', 'false'], ['h2', 'true']]);
   expect(racine.querySelector('div.gs-ligne.tenu')!.textContent).toBe('Guet de BrunoVoir venir');
-  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll('.gs-ligne')].map((r) => r.textContent)]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus en clair').toEqual([
-    [true, null, ['Guet de BrunoVoir venir']], [false, null, ['PisterAucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
+  expect([...racine.querySelectorAll<HTMLDetailsElement>('.gs-famille')].map((f) => [f.open, f.querySelector('p')?.textContent ?? null, [...f.querySelectorAll<HTMLElement>('.gs-ligne')].map((r) => [r.textContent, r.dataset.bulle].filter(Boolean).join(' : '))]), 'les rôles par famille, l’effet qu’ils partagent écrit une fois, le refus au survol').toEqual([
+    [true, null, ['Guet de BrunoVoir venir']], [false, null, ['Pister : Aucun gibier ici']], [false, 'Progresser', ['Nage', 'Chant']],
   ]);
   // Une fenêtre fermée laisse le focus à sa vue vide : la page du fond garde ses touches ; une fenêtre ouverte garde les siennes.
   const outil = racine.querySelector<HTMLElement>('.gs-compagnie button')!;

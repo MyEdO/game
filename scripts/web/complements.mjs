@@ -1,4 +1,4 @@
-// Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, et du paquet de sa campagne
+// Sort de la donnée d'une page (`src/data/*.json`, livre de sa `composition.json`) ses longs textes et ses dessins, et du paquet de sa campagne
 // (`<id>-projet.json`) ses scènes, sa carte et son narratif, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,8 @@ export const MARQUE = '\x7f';
 const DATASET = /\/src\/data\/[^/]+\.json$/;
 /** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */
 const PAQUET = /-projet\.json$/;
+/** La composition d'un projet, dont le livre s'ajoute aux datasets de la base. */
+const COMPOSITION = /\/projets\/[^/]+\/composition\.json$/;
 /** Ce qu'un paquet porte hors de son identité. */
 const CORPS_DU_PAQUET = new Set(['scenes', 'worldMap', 'narratif']);
 
@@ -57,9 +59,9 @@ export function complements() {
     name: 'complements-sortir',
     enforce: 'pre',
     transform(code, id) {
-      if (!DATASET.test(id) && !PAQUET.test(id)) return undefined;
+      if (!DATASET.test(id) && !PAQUET.test(id) && !COMPOSITION.test(id)) return undefined;
       const donnee = JSON.parse(code);
-      const valeurs = PAQUET.test(id) ? sortirLeCorps(donnee) : sortir(donnee);
+      const valeurs = PAQUET.test(id) ? sortirLeCorps(donnee) : sortir(COMPOSITION.test(id) ? donnee.livre : donnee);
       const source = JSON.stringify(valeurs);
       if (source.length < PEU) return undefined;
       sortis.set(id, this.emitFile({ type: 'asset', name: basename(id), source }));
