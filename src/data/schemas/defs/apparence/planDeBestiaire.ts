@@ -15,13 +15,17 @@ import type { FormeDePersonnage } from '../../../../engine/types';
 export const file = 'planDeBestiaire.json';
 export const famille = 'entite';
 
-/** La table de Localisation d'une espèce. LDB 76 l.15-29 */
+/** La table de Localisation d'une espèce. LDB 76 l.15-29 ; BNO p.8 */
 export const localisationsSchema = enumNomme({
   humanoide: 'Humanoïde',
   quadrupede: 'Quadrupède',
   oiseau: 'Oiseau',
   serpent: 'Serpent',
   araignee: 'Araignée',
+  centaure: 'Centaure',
+  tentacules: 'Tentacules',
+  bipede: 'Bipède sans bras',
+  apode: 'À bras, sans jambes',
 } as const satisfies Readonly<Record<FormeDePersonnage, string>>);
 
 const doc = document(
