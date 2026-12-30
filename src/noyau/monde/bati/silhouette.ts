@@ -131,11 +131,11 @@ function deformationDe(e: Emprise, scene: Releve, sorties: readonly Conduit[]) {
 }
 type Deformation = NonNullable<ReturnType<typeof deformationDe>>;
 
-type Morceau = (readonly number[])[];
-const enTriangles = (m: Morceau): Morceau[] => trianglesDeLaFace(m.map(([x, y, z]): PointDeBati => [x, y, z])).map((tri) => tri.map((i) => m[i]));
+export type Morceau = (readonly number[])[];
+export const enTriangles = (m: Morceau): Morceau[] => trianglesDeLaFace(m.map(([x, y, z]): PointDeBati => [x, y, z])).map((tri) => tri.map((i) => m[i]));
 
 /** `m` sans les sommets confondus avec le précédent. */
-const sansDoublon = (m: Morceau): Morceau => m.filter((p, i) => { const q = m[(i + m.length - 1) % m.length]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1e-6; });
+export const sansDoublon = (m: Morceau): Morceau => m.filter((p, i) => { const q = m[(i + m.length - 1) % m.length]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1e-6; });
 
 /** Le morceau `m` coupé au niveau `n` de sa valeur `rang` ; un morceau que ce niveau traverse plus d'une fois se coupe par triangles. */
 function couper(m: Morceau, rang: number, n: number): Morceau[] {
