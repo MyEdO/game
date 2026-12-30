@@ -24,6 +24,7 @@ const CAT = catalogueDeTest({
     },
     { id: 'palier-3', type: 'encumbranceTiers', label: 'Palier 3', tier: 3, movePenalty: null, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 1, immobile: true, source },
   ],
+  'regles.json': [{ id: 'encombrement', type: 'regles', label: 'Encombrement', source, desc: 'Encombrement du témoin.' }],
   'etats.json': [
     { id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#6a6a90', source, gating: { movement: 'half' } },
     { id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#8a7a5a', source },

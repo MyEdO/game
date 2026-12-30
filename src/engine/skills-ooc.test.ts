@@ -19,6 +19,7 @@ const cat = catalogueDeTest({
     etat('extenue', { op: 'testMod', amount: -10 }),
     etat('brise', { op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }, { id: 'discretion' }] }),
   ],
+  'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], { id: 'encombrement', type: 'regles', label: 'Encombrement', desc: '', source: { book: 'livre-de-base', page: 293 } }],
   /** Les paliers 0 et 1 d'Encombrement (LDB 61 l.37-38). */
   'encumbranceTiers.json': [
     { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: PAGE_DES_PALIERS },

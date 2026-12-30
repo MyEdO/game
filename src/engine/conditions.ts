@@ -1798,9 +1798,9 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
   const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false;
-  const apply = (g: GatingDeStatut | undefined, nom: string): void => {
+  const apply = (g: GatingDeStatut | undefined, nom: () => string): void => {
     if (!g) return;
-    const source = dataLabel(nom);
+    const source = dataLabel(nom());
     if (g.action === 'none') noAction ??= source;
     if (g.movement === 'crawl') rampe = true;
     if (g.cannotDefend && cannotDefend !== true) cannotDefend = g.cannotDefend === true || [...(cannotDefend || []), ...g.cannotDefend];
@@ -1815,9 +1815,9 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.elan) elanIntransmissible ??= source;
     if (g.gratuites) gratuitesPerdues = true;
   };
-  for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
-  for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
-  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
+  for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, () => libelleDeRef('etats', { id: cond.id }, undefined, cat));
+  for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, () => libelleDeRef('psychologies', { id: p.type }, undefined, cat));
+  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, () => passivePartLine(m, 0, cat).label);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues };
 }
 

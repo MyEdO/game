@@ -434,7 +434,11 @@ describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
   const niveau = (level: number, skills: NiveauDeCarriere['skills'], gain?: NiveauDeCarriere['gain']): NiveauDeCarriere => ({ ...careerLevels[0], characteristics: [], carriere: career, niveau: level, skills, gain });
   const sousLesNiveaux = (niveaux: NiveauDeCarriere[]) =>
-    catalogueDeTest({ ...livre, 'careerLevels.json': [...careerLevels, ...niveaux] });
+    catalogueDeTest({
+      ...livre,
+      'skills.json': [...livre['skills.json'], ...['cs-a', 'cs-b', 'cs-c', 'cs-d'].map((id) => ({ id, type: 'skills' as const, label: `Compétence ${id}`, characteristic: 'force' as const, acces: 'base' as const, specs: [], source: careerLevels[0].source }))],
+      'careerLevels.json': [...careerLevels, ...niveaux],
+    });
 
   it('rend l’emplacement désigné du Niveau 1, joker compris, à sa clé de désignation', () => {
     const joker = { ...competence('cs-b'), choix: true as const };
