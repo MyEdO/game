@@ -1,5 +1,5 @@
 /**
- * LA MARIA BORGER : une barge au bord du Reik, deux matelots exsangues, une caisse au sceau des Orlok. MSRC 05 l.59-206 ; MyEdO/game#6595
+ * LA MARIA BORGER : une barge au bord du Reik, deux matelots exsangues, une caisse au sceau des Orlok. MSRC 05 l.59-186 ; MyEdO/game#6595
  *
  * Valeurs d'adaptation : la barge est amarrée à la rive ; soigner Hans, Test de Guérison Intermédiaire (+0) ; la morsure reconnue
  * facilite d'un cran la demande faite à Bernhardt ; l'expérience, entre les 20 et 50 PX du livre, compte la preuve gardée intacte ;
@@ -32,14 +32,14 @@ const recit = (desc: string): Effect => ({ type: 'journal', desc });
 const vrai = (expr: string) => ({ kind: 'flag' as const, expr });
 const RIEN: FlowDeScene = { kind: 'sequence', etapes: [] };
 
-/** La rencontre finie : `px` points d'expérience, et la prime des temples de Morr. MSRC 05 l.178, l.182 */
+/** La rencontre finie : `px` points d'expérience, et la prime des temples de Morr. MSRC 05 l.182, l.186 */
 const comteDetruit = (px: number, texte: string): FlowDeScene => flowFromEffects([
   recit(texte), drapeau(REGLEE), { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: px }] },
   recit('Hans et Karl reprennent des couleurs. À l’escale suivante, la Guilde des Thanatopracteurs vous remet la prime des temples de Morr.'),
   effetDArgentDuGroupe({ gold: 25 }),
 ]);
 
-/** Que faire du comte endormi. MSRC 05 l.114-116 */
+/** Que faire du comte endormi. MSRC 05 l.98-100 */
 const sortDuComte = (): FlowDeScene => ({
   kind: 'choix', invite: 'Le corps repose dans la terre noire, un filet de sang frais au coin des lèvres. Bernhardt voudrait le garder intact : il lui faudra prouver ce qu’il transportait.',
   options: [

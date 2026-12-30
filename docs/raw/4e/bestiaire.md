@@ -885,7 +885,7 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 
 ## Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)
 
-**Source RAW** : `PDTC 66 l.52-74`, `LRC 008 l.5-100`, `LRC 009 l.31-43`
+**Source RAW** : `PDTC 66 l.53-74`, `LRC 008 l.5-100`, `LRC 009 l.31-43`
 
 Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peuplement les accompagnent :
 

@@ -42,7 +42,7 @@ const intangible = (label) => ({ label, nature: 'intangible' });
 
 const SPECS_NEUVES = {
   musicien: [{ id: 'harpe', label: 'Harpe', source: { book: MSRC, page: 55, note: 'MSRC 10 l.174' }, pool: false }],
-  savoir: [{ id: 'skavens', label: 'Skavens', source: { book: PDTC, page: 97, note: 'PDTC 66 l.62' }, pool: false }],
+  savoir: [{ id: 'skavens', label: 'Skavens', source: { book: PDTC, page: 97, note: 'PDTC 66 l.61' }, pool: false }],
 };
 
 /** [id, libellé, titre, livre, chapitre, page, ligne, section, dernier bloc, espèce, dossier, caractéristiques, Compétences,

@@ -1,6 +1,6 @@
 /**
  * LES RENCONTRES QUE LA CAMPAGNE PRÉVOIT, jouées dans leurs scénarios : chaque rangée des tables du Reik, de l'écluse, des
- * égouts de Middenheim et de Karak Skygg, la Couronne Rouge et la Maria Borger. MSR 04 l.39-51 ; MSRC 05 l.59-206 ;
+ * égouts de Middenheim et de Karak Skygg, la Couronne Rouge et la Maria Borger. MSR 04 l.39-53 ; MSRC 05 l.59-186 ;
  * MSR 06 l.42-46 ; MSRC 06 l.87-130 ; MSRC 10 ; PDTC 63 l.51-58 ; LRC 093 l.17-61 ; MyEdO/game#6595
  */
 import { beforeEach, describe, expect, it } from 'vitest';

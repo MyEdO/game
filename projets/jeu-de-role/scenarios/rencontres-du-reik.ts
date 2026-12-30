@@ -1,7 +1,7 @@
 /**
  * « Rencontres du Reik » : un voyage en barge de Kemperbad à Grissenwald et sur le Stir, sa table de rencontres et celle de
- * l'écluse, la Couronne Rouge aperçue sur la berge, les incendiaires du quai et la Maria Borger. MSR 04 l.39-51 ; MSR 05 l.7 ;
- * MSR 06 l.40-48 ; MSRC 05 l.59-206 ; MSRC 06 l.87-130 ; MSRC 10 ; MyEdO/game#6595
+ * l'écluse, la Couronne Rouge aperçue sur la berge, les incendiaires du quai et la Maria Borger. MSR 04 l.39-53 ; MSR 05 l.7 ;
+ * MSR 06 l.40-48 ; MSRC 05 l.59-186 ; MSRC 06 l.87-130 ; MSRC 10 ; MyEdO/game#6595
  *
  * Valeurs d'adaptation : la Couronne Rouge au premier jour et la Maria Borger au premier jour du
  * Stir ; 120 km de Kemperbad à Grissenwald, 10 jusqu'à l'écluse ; le bateau laissé sans garde perd la moitié de ses Blessures.
@@ -18,7 +18,7 @@ export const COURONNE_ROUGE = 'couronne-rouge-croisee';
 const NUIT_PASSEE = 'nuit-de-kemperbad-passee';
 const VEHICULE = 'barge-fluviale' as const;
 
-/** L'apothicaire à la barre, qui sait lire le fleuve. MSRC 06 l.97 */
+/** L'apothicaire à la barre, qui sait lire le fleuve. MSRC 06 l.93, l.118 */
 function batelier(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const heros = herosDeScenario(idNeuf, 'apothicaire');
   renforcerCompetence(heros, 'voile', 40, 'chaland', cat);
@@ -26,7 +26,7 @@ function batelier(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   return heros;
 }
 
-/** Le prêtre, qui sait nommer une morsure et lire un blason. MSRC 05 l.76, l.98 */
+/** Le prêtre, qui sait nommer une morsure et lire un blason. MSRC 05 l.81, l.94 */
 function erudit(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const heros = herosDeScenario(idNeuf, 'pretre');
   renforcerCompetence(heros, 'savoir', 20, 'mort-vivant', cat);
@@ -34,7 +34,7 @@ function erudit(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   return heros;
 }
 
-/** Le quai de Kemperbad, où deux loubards viennent la nuit brûler le bateau. MSR 04 l.47-51 */
+/** Le quai de Kemperbad, où deux loubards viennent la nuit brûler le bateau. MSR 04 l.49-53 */
 const construireQuai = (cat: Catalogue, brulure: number): Scene => bergeDuReik({
   id: QUAI, label: 'Kemperbad, les quais', barge: 'Votre barge',
   startMessage: { texte: 'Votre barge est à quai. Ouvrez la carte pour descendre vers Grissenwald ou remonter le Stir : le dé du jour y fait une rencontre à 8, l’écluse a les siennes ; si des cavaliers vous ont vus sur le fleuve, revenez passer une nuit ici.' },
@@ -73,7 +73,7 @@ const construireQuai = (cat: Catalogue, brulure: number): Scene => bergeDuReik({
   }],
 }, cat);
 
-/** La rive où passent les deux cavaliers de la Couronne Rouge. MSR 04 l.41-47 */
+/** La rive où passent les deux cavaliers de la Couronne Rouge. MSR 04 l.43-47 */
 const construireCavaliers = (cat: Catalogue): Scene => {
   const cavaliers = [{ id: 'cavalier', label: 'Voyageur au chapeau', x: 11 }, { id: 'cavaliere', label: 'Voyageuse', x: 12 }];
   const partir = cavaliers.map(({ id, x }) => ({ type: 'moveEntity' as const, id: { id }, to: { x, y: 11 }, remove: true }));
