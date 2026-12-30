@@ -36,7 +36,7 @@ beforeEach(() => {
 describe('#1279 S1 — la manche héros-vs-héros appartient AUX DEUX sièges', () => {
   it('Bras de fer : une BANDE de deux rangées À JOUER, une fenêtre PARTAGÉE', () => {
     const [a, b] = deuxSieges();
-    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
 
     const step = g().pendingCascade!.participants[0];
     expect(step.kind).toBe('taverneRound');
@@ -55,7 +55,7 @@ describe('#1279 S1 — la manche héros-vs-héros appartient AUX DEUX sièges', 
 
   it('contre la SALLE (adversaire abstrait), l’habitué a sa rangée, déjà tombée : un seul siège à jouer', () => {
     const [a] = deuxSieges();
-    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
 
     const step = g().pendingCascade!.participants[0];
     expect(step.participants!.map((r) => [r.id, r.interactive !== false, r.result !== null])).toEqual([[a.id, true, false], [HABITUE, false, true]]);

@@ -143,6 +143,12 @@ export function memoireDisponibleMo(env, mesure = mesureMemoireDisponibleMo) {
  *  `worker perdu 0`. */
 export const TAS_WORKER_MO = 3072
 
+/** Tas, en Mo, à partir duquel un worker de la suite cède la place à un neuf (`forksRenouveles`, posé par
+ *  `vitest.config.ts`) : ce qu'il garde d'un fichier à l'autre laisse au suivant au moins un tiers de `TAS_WORKER_MO`.
+ *  Paramètre de BANC, mesuré le 2026-12-30 sur la PR #8043 (#5041) : sans lui, 2 000 Mo gardés après 300 fichiers, et un
+ *  worker mort à 3 034 Mo pendant un fichier qui en demande 1 200. */
+export const TAS_DE_RENOUVELLEMENT_MO = 2048
+
 /** Taille d'une moitié du jeune espace V8 d'un worker de la suite, en Mo (`--max-semi-space-size`, posée par
  *  `vitest.config.ts`). Paramètre de BANC, mesuré le 2026-12-26 sur huit fichiers et 3 workers (#5041) : 638 s de
  *  processeur au défaut de V8, 612 s à 64 Mo, 610 s à 128 Mo. */

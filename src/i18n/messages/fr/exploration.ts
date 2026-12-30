@@ -57,6 +57,8 @@ export const exploration = {
   'carnet.comme': 'Prise comme',
   'carnet.declarer': 'C’est arrivé',
   'carnet.porteur': 'Porteur',
+  'carnet.secret': 'Secret',
+  'carnet.secret.deVousSeul': 'connu de vous seul',
   'carnet.franchie': 'Franchie',
   'exploration.saut': 'Sauter vers ({x},{y})',
   'exploration.sortie': 'Sortie vers {scene}',
@@ -111,5 +113,5 @@ export const exploration = {
   'dlg.seTaire': 'En rester là',
   'dlg.testTag': '[{quoi} — {diff}]',
   'dlg.testTagInterlocuteur': '[Jet de l’interlocuteur : {quoi} — {diff}]',
-  'dlg.testTagCumul': '[{quoi} — {diff}, {dr} DR]',
+  'dlg.testTagCumul': '[{quoi} — {diff}, {cumul}]',
 } as const satisfies TextesDe<'exploration'>;

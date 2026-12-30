@@ -107,7 +107,7 @@ describe('convertisseur v1', () => {
       entite: { label: PNJ_V1.nom, mutations: [mutation], appearance: { sex: 'F' }, inventaire: { [ids('trappings')[0]]: true, bourse: { money: { gold: 1, silver: 2, brass: 3 } } }, objetsLibres: [{ texte: 'Objet de test' }] },
       notes: PNJ_V1.notes,
     });
-    expect(lu.rencontres.map((r) => [r.nom, membresDe(r).map((m) => [m.entite.label, campDe(m)])])).toEqual([[PNJ_V1.renc, [[PNJ_V1.nom, 'ennemi']]]]);
+    expect(lu.rencontres.map((r) => [r.nom, membresDe(r).map((m) => [m.entite.label, campDe(m)])])).toEqual([[PNJ_V1.renc, [[PNJ_V1.nom, 'ennemis']]]]);
     expect(lu.pnj[0].bourseDansLEncadre).toBe(true);
     expect(lu.pnj[0]).toMatchObject({ sousTitre: PNJ_V1.sous, description: PNJ_V1.desc, apparence: PNJ_V1.appV, apparenceDansLEncadre: true, notesDansLEncadre: true });
   });

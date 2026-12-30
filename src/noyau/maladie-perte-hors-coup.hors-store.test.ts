@@ -34,7 +34,7 @@ const catalogue = composer({
 describe('au cœur 5e, la perte de Blessures d’un Test quotidien de maladie raté passe par la perte hors coup', () => {
   it('le dépassement ouvre ses Blessures critiques', () => {
     const h = blesseDeTest(3, {
-      id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 },
+      id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30 },
       skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }],
     });
     h.diseases = [garanti(contractDisease(maladie.id, { incubation: 'instant', duration: enJours(10) }, catalogue), maladie.id, 'maladie du banc')];

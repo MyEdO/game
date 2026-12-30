@@ -31,7 +31,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
 import { ancreDeLaCascade, issueEntiere, issueOpposee, type CascadeApplier, type TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
-import { contexteDuPorteur } from './effets/objectifs';
+import { contexteDuPorteur, titrePublic } from './effets/objectifs';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { revealPurpose } from './effets/journal';
 import { runFlow } from './effets/effets';
@@ -148,7 +148,7 @@ const enjeu = ({ methode }: IntrigueLue, cat: Catalogue) => stakeRef('flux', 'in
 
 /** Ouvre les étapes `steps` de l'acte `jeu`. */
 const ouvrir = (get: Get, set: Set, { o }: IntrigueLue, steps: BuiltCascadeStep[]): void =>
-  void openSequence(get, set, { title: o.titre, icon: 'journal/dialogue', purpose: sequenceDAccueil(get()), steps });
+  void openSequence(get, set, { title: titrePublic(o), icon: 'journal/dialogue', purpose: sequenceDAccueil(get()), steps });
 
 const metaDe = (jeu: ActeEnJeu): CascadeStepMeta => ({ intrigue: jeu, differeLaSuite: true, ...(jeu.porteur === undefined ? {} : { flowPorteur: { heroId: jeu.porteur } }) });
 const idDe = (get: Get, genre: string): string => idDansLaSequence(get, genre, sequenceDAccueil(get()));
@@ -180,7 +180,7 @@ export function intriguer(get: Get, set: Set, effet: Intriguer, porteurId: strin
     const decideur = garanti(intrigantsDe(s, lue, porteurId)[0], o.id, 'membre debout de la compagnie');
     return ouvrir(get, set, lue, [garanti(choiceStep({
       id: idDe(get, CHOIX), kind: CHOIX, label: t('intrigue.choix'), icon: 'journal/dialogue', actorId: decideur.id,
-      options: juge.admises.map((x) => ({ key: x.id, label: dataLabel(x.titre) })), meta: metaDe(jeu),
+      options: juge.admises.map((x) => ({ key: x.id, label: titrePublic(x) })), meta: metaDe(jeu),
     }), o.id, 'choix de l’intrigue')]);
   }
   if (s.interlude && lue.etat.reponse) {
@@ -259,7 +259,7 @@ function ouvrirLActe(get: Get, set: Set, jeu: ActeEnJeu): EntreeDuJournal[] {
     }
     const [actor] = capables;
     etape = actor && monoStep({ ...commun, actor, ligne: { test }, second: secondeLecture({ actor, teste: second as TestDesigne, difficulty: acte.difficulty, contexte: 'intrigue' }, cat) }, cat);
-  } else etape = monoStep({ ...commun, groupe: { membres }, test: acte.parTactique ? voiesDe(s, lue) : test }, cat);
+  } else etape = monoStep({ ...commun, groupe: { membres }, ...(acte.parTactique ? { test: voiesDe(s, lue), ligne: { adversaire: cible } } : { test }) }, cat);
   if (!etape) return refuser();
   if (acte.opposition && !lue.etat.target.faces) {
     ouvrirLesNaissancesPuis(get, set, { individus: [{ id: idDeLaCible(lue.o), preset: lue.etat.target.presetId }] }, { verbe: 'opposerLaCible', jeu });
@@ -415,7 +415,7 @@ function recevoirLIssue(get: Get, set: Set, jeu: ActeEnJeu, avant: IntrigueLue, 
     ...(effets?.devine && etat.reponse ? [devination(etat.reponse, methode, cible)] : []),
   );
   const suites = [...opsSurLIntrigant(get, jeu, issue.ops ?? []), ...(effets?.demasque ? [...(etat.demasque ? [etat.demasque] : []), ...opsSurLIntrigant(get, jeu, methode.demasque)] : [])];
-  if (suites.length) jouerSurLIntrigant(get, set, jeu, o.titre, { kind: 'sequence', etapes: suites });
+  if (suites.length) jouerSurLIntrigant(get, set, jeu, titrePublic(o), { kind: 'sequence', etapes: suites });
   if (!acte.complique || effets?.conclut || !aEncoreASolder(get(), o)) return lignes;
   ouvrir(get, set, avant, [garanti(tableStep({
     id: idDe(get, COMPLICATION), kind: COMPLICATION, label: t('intrigue.complications'), icon: 'navigation/des', ...possesseur(get(), jeu.heros), table: { tableId: tableDes('complications', methode) },

@@ -45,8 +45,9 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H.criticalWounds ?? 0).toBe(avant.crits);
     expect(H).not.toHaveProperty('deces');
     expect(H.outOfRencontre).toBeFalsy();
-    expect(s.journal.slice(j0), 'EXACTEMENT le Point de Destin sacrifié, nommé par son option').toEqual([
+    expect(s.journal.slice(j0), 'EXACTEMENT le Point de Destin sacrifié et la réserve de Chance qu’il réduit (l.7), nommés par son option').toEqual([
       { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: tr('journal.destin.eviter') } },
+      { sorte: 'fait', fait: { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fortune', valeur: -1, total: avant.fate - 1 }, nom: nomDe(H), source: { libelle: tr('journal.destin.eviter') } },
     ]);
   });
 
@@ -66,6 +67,7 @@ describe('Destin sacrifié hors bataille (#3892) : LDB 17 l.29-32', () => {
     expect(H.exitReason).toBeUndefined();
     expect(faitsDe(s.journal.slice(dit))).toEqual([
       { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fate', valeur: -1, total: avant.fate - 1 },
+      { genre: 'reserve', cible: H.id, camp: 'groupe', champ: 'fortune', valeur: -1, total: avant.fate - 1 },
       { genre: 'etat', cible: H.id, camp: 'groupe', id: COND.inconscient, valeur: 1 },
       { genre: 'avantage', cible: H.id, camp: 'groupe', unite: 'avantage', valeur: -1, total: 0 },
     ]);

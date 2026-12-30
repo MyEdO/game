@@ -168,7 +168,7 @@ const cat = catalogueDeTest({
   ],
 });
 
-const heros = (surcharge: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', species: ESPECE_JOUABLE, ...surcharge });
+const heros = (surcharge: Partial<Combatant> = {}) => combattantDeTest({ camp: 'groupe', species: ESPECE_JOUABLE, ...surcharge });
 const objet = (id: string, etat: Partial<ItemInstance> = {}): ItemInstance => ({
   uid: id, label: id, trappingId: id, kind: 'misc', enc: 0, qualities: [], equipped: true, ...etat,
 });

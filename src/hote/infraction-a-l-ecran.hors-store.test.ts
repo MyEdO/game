@@ -24,6 +24,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { texteAuJournal } from './journal';
+import { fixtureText } from '../i18n/fixtureText';
 
 const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 }), fenetreADessiner(etat), null, null, []);
 const beni = (dieu: string): Combatant['talents'] => [{ talentId: 'beni', spec: dieu, times: 1 }];
@@ -125,7 +126,7 @@ it('l’offre qu’un effet pousse dans la séquence d’un autre geste titre la
   banc.setState({ party: [h], battle: null });
   const offre = (kind: 'choixDeclenche' | 'volontaireDeFlux') => {
     banc.setState({ pendingCascade: null });
-    openSequence(banc.getState, banc.setState, { title: 'Attaque', icon: 'action/attaquer', purpose: 'test',
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Attaque'), icon: 'action/attaquer', purpose: 'test',
       steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: t('codex.fiche.penitences'), options: [{ key: 'oui', label: t('valeur.oui') }, { key: 'non', label: t('valeur.non') }], defaultChoice: 'non' })!] });
     return fenetreADessiner(banc.getState())!.titre;
   };

@@ -30,7 +30,7 @@ export function horsBataille(scene: Scene, catalogue?: EntreesDuBanc['catalogue'
   banc.setState({ party: [heroDuDuel()] });
   banc.getState().lancerLaScene(scene);
   expect(banc.getState().battle).toBeNull();
-  return { banc, H: banc.getState().party[0], E: combattantDeTest({ id: 'assaillant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Assaillant' }) };
+  return { banc, H: banc.getState().party[0], E: combattantDeTest({ id: 'assaillant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Assaillant' }) };
 }
 
 /** Le coup de `attaquant` sur `cible`, résolu par le moteur aux d100 imposés, puis appliqué ; l'arme, celle du héros par défaut. */

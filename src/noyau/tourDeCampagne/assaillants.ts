@@ -44,7 +44,7 @@ export function poserLesAssaillants(get: Get, set: SetFn): boolean {
       const { assaillants: _poses, victoire: _gardee, ...trajet } = tour.trajets[id]!;
       return { ...tour, trajets: { ...tour.trajets, [id]: trajet } };
     });
-    poserLesRencontres(get, set, [{ route, minute: gameTime, camps: [[id], [assaillants]], ...(victoire ? { victoire } : {}) }]);
+    poserLesRencontres(get, set, [{ route, minute: gameTime, camps: [[id], [assaillants]], ...(victoire ? { victoire: { compagnie: id, flow: victoire } } : {}) }]);
   }
   return attaques.length > 0;
 }

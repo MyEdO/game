@@ -154,7 +154,7 @@ function halte(id: string, { provisions, priere, vide }: Halte): string {
     fin: quantite(q.nombre) + plaque('Utiliser', attributsDAventure('utiliser', { id, k: q.cle }), { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') }),
   })).join('');
   const soins = !priere ? '' : `<div class="rub">${esc(priere.nom)} ${note('une fois par expédition')}</div>${priere.refus ? note(priere.refus) : priere.blesses.map((x) => ligneDeListe({
-    marque: portrait(x.buste, 'heros', { taille: 'menu' }), nom: esc(x.nom), precision: esc(x.precision), apercu: priere.apercu,
+    marque: portrait(x.buste, 'groupe', { taille: 'menu' }), nom: esc(x.nom), precision: esc(x.precision), apercu: priere.apercu,
     fin: plaque('Prier', attributsDAventure('prier', { id, k: x.id }), { taille: 'petite', armee: true }),
   })).join('')}`;
   return `<div class="rub">Provisions ${note('utilisables entre deux salles')}</div>${reserve || note(vide)}${soins}`;

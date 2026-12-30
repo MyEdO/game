@@ -49,10 +49,10 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
     expect([sauf.dead ?? false, sauf.fate]).toEqual([false, 1]);
     expect(a.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))).toEqual(['mortSuspendue']);
 
-    const pnj: Combatant = { ...mourant(), kind: 'ennemi' };
+    const pnj: Combatant = { ...mourant(), camp: 'ennemis' };
     expect([fateSaveOrDie(pnj, { genre: 'effet' }, null, false, []), pnj.fate, pnj.mortEnSuspens]).toEqual([true, 0, undefined]);
 
-    const temoin: Combatant = { ...mourant(), kind: 'heros' };
+    const temoin: Combatant = { ...mourant(), camp: 'groupe' };
     const attente: Applique = [];
     expect(fateSaveOrDie(temoin, { genre: 'effet' }, 'tueur', false, attente)).toBe(true);
     expect(fateSaveOrDie(temoin, { genre: 'noyade' }, null, false, attente)).toBe(true);

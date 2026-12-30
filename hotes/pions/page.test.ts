@@ -95,8 +95,8 @@ describe('la page de l’hôte 2D', () => {
     const vue = apparenceEnVue(o.partie.etat(), battle!.combatants.find((c) => c.id === id)!);
     o.partie.fermer();
     expect(vue.vue, 'la diligence a son dessin').not.toBeNull();
-    expect(cadre(d.portrait(id))).toBe(cadre(buste(vue, 'heros')));
-    expect(cadre(d.portrait(id))).not.toBe(cadre(buste({ ...vue, vue: null }, 'heros')));
+    expect(cadre(d.portrait(id))).toBe(cadre(buste(vue, 'groupe')));
+    expect(cadre(d.portrait(id))).not.toBe(cadre(buste({ ...vue, vue: null }, 'groupe')));
   });
 
   it('dessine le portrait du pré-tiré que la nouvelle partie offre, à la page de sa carte (#7160)', () => {

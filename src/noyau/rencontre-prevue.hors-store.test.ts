@@ -97,7 +97,7 @@ function auGroupe({ carte = false, savoir, milieu = 'colline', horsPiste = true 
   const skills = savoir ? [{ id: 'savoir', spec: savoir, characteristic: 'intelligence', advances: 1 } as SkillInstance] : [];
   const items = (id: string) => (carte ? [{ ...itemFromTrappingById('carte', idsDeTest)!, spec: 'r1', uid: `carte-${id}` }] : []);
   const banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { 'voyage-en-pleine-nature': true, 'voyage-etapes': true } }), desFixes: true });
-  banc.setState({ party: ['h', 'k'].map((id) => combattantDeTest({ id, kind: 'heros', label: id.toUpperCase(), skills, items: items(id) })), gameTime: campaignStart() });
+  banc.setState({ party: ['h', 'k'].map((id) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), skills, items: items(id) })), gameTime: campaignStart() });
   const get = () => banc.getState();
   get().chargerLeProjet({
     scenes: ['scene-pa', 'scene-pb'].map((id) => ({ ...emptyScene(id, 24, 16), id, label: id })), entryId: 'scene-pa', projet: null,

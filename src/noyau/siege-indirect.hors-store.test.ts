@@ -41,22 +41,22 @@ const CHARS = (CT = 75) =>
 
 const mkGunner = (id: string, pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
-    id, label: id, kind: 'heros', characteristics: CHARS(CT),
+    id, label: id, camp: 'groupe', characteristics: CHARS(CT),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
 const mkCrewman = (id: string): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'pnj', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
+  combattantDeTest({ id, label: id, camp: 'neutre', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
     wounds: blessuresDeBase(5) });
 
 const mkEnemy = (id: string, x: number, y: number, E = 0, wounds = 50): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 const mkEmplacement = (poste: ShipPoste, pos = { x: 0, y: 0 }): Combatant =>
-  combattantDeTest({ id: 'emplacement', label: 'Affût', kind: 'ennemi', pos, conditions: [], weapons: [],
+  combattantDeTest({ id: 'emplacement', label: 'Affût', camp: 'ennemis', pos, conditions: [], weapons: [],
     wounds: blessuresDeBase(30), advantage: elanFixe(0), postes: [poste] });
 
 const mkPoste = (engineId: string, crewIds: string[]): ShipPoste =>

@@ -302,7 +302,7 @@ function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
 
 /** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.338 ; CRB 037 l.63 */
 const testDePrivation = (besoin: Besoin, base: number, { suivant, value, dr }: ReturnType<typeof malusDePrivation>): Parameters<UpkeepDeferTest>[0] => ({
-  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: 'intermediaire',
+  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: { ...RESISTANCE_TEST, contexte: besoin }, difficulty: 'intermediaire',
   ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }),
 });
 

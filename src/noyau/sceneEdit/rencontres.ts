@@ -28,7 +28,7 @@ export function patchEncounter(scene: Scene, id: string, patch: Partial<Encounte
     if (avant.id !== id) return avant;
     const apres = champs(avant, patch);
     if (avant.members === apres.members || !apres.members?.some((m) => m.navireDeCampagne !== undefined)) return apres;
-    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id), cat);
+    const eligible = (m: EncounterMember) => m.camp === 'groupe' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id), cat);
     const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId.id));
     const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId.id) && eligible(m));
     const members = apres.members.map((m) => m.navireDeCampagne === undefined

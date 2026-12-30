@@ -49,7 +49,7 @@ function plan(portes: Porte[]): Scene {
 const seg = (p: Porte): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === p.x && w.y === p.y && w.side === p.side)!;
 /** LDB 12 l.195 */
 const heros = () => ['A', 'B'].map((label) => combattantDeTest({
-  id: label.toLowerCase(), label, kind: 'heros',
+  id: label.toLowerCase(), label, camp: 'groupe',
   skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
 }));
 

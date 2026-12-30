@@ -51,9 +51,9 @@ const lu = (id: string): Combatant => garanti(banc.getState().battle!.combatants
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT });
   const combatants = [
-    combattantDeTest({ id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 0, y: 0 } }),
-    combattantDeTest({ id: 'autre', label: 'Autre', kind: 'heros', pos: { x: 0, y: 2 } }),
-    combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 3, y: 0 }, wounds: blessuresDeBase(20) }),
+    combattantDeTest({ id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 0, y: 0 } }),
+    combattantDeTest({ id: 'autre', label: 'Autre', camp: 'groupe', pos: { x: 0, y: 2 } }),
+    combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 3, y: 0 }, wounds: blessuresDeBase(20) }),
   ];
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -168,7 +168,7 @@ describe('blessure critique illusoire (RM 48 l.403-405)', () => {
 });
 
 it('premierEvite d’un Test de Peur : le premier du jour est réussi sans se jouer, le suivant se joue (RM 48 l.153)', () => {
-  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', activeEffects: [{ label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 2000 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psychType: { id: 'peur' }, periode: 'jour' }] }] as never });
+  const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', activeEffects: [{ label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 2000 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psychType: { id: 'peur' }, periode: 'jour' }] }] as never });
   banc.setState({ battle: null, mode: 'explore' as never, party: [h] });
   const peur = () => { openScriptedPsych(banc.getState, banc.setState, 'peur', 1, 'Spectre', [banc.getState().party[0]]); return banc.getState().pendingCascade; };
   expect(peur()).toBeNull();
@@ -177,7 +177,7 @@ it('premierEvite d’un Test de Peur : le premier du jour est réussi sans se jo
 
 it('premierEvite de l’aube à l’aube : passé minuit rien ne revient, l’aube franchie le premier s’évite de nouveau ; évité, l’effet tombe (RM 48 l.153)', () => {
   const effetDuCourage = { label: 'Courage', bonus: 0, duration: { scale: 'clock', until: 99999 }, passive: [{ op: 'premierEvite', quoi: 'testDePsy', psychType: { id: 'peur' }, periode: 'aube' }] };
-  const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', activeEffects: [effetDuCourage] as never });
+  const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', activeEffects: [effetDuCourage] as never });
   const minuit = MINUTES_PER_DAY;
   banc.setState({ battle: null, mode: 'explore' as never, party: [h], gameTime: minuit - 60 });
   const heros = () => banc.getState().party[0];

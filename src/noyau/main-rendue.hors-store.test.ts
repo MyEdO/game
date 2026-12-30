@@ -7,8 +7,8 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vites
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
-import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
-import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { draineCascade } from './cascade.testkit';
 import { positionDuGroupe, compagnieParId } from './compagnies';
@@ -18,8 +18,9 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { departVers } from './tourDeCampagne/gestes';
 import { tourADerouler } from './tourDeCampagne/sieges';
+import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';
-import { A, B, C, D, ENTREES, LIEUX, REGLAGE, carte, jeu, ordonnerAuSiege, poser, sceneDu } from './tourDeCampagne.testkit';
+import { A, B, C, D, ENTREES, LIEUX, REGLAGE, carte, faitsDuTour, jeu, jouerLesOps, ordonnerAuSiege, poser, sceneDu } from './tourDeCampagne.testkit';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -64,6 +65,28 @@ describe('le tour qui rend la main', () => {
     const loin = o.partie.etat();
     expect([ou(o), loin.tourDeCampagne!.numero, loin.gameTime > arrive.gameTime]).toEqual([C, 1, true]);
     expect(compagnieParId(loin, errants)!.position?.lieu, 'les Errants, arrivés une fois').toBe(C);
+  });
+
+  it('revenu dans le même tour au lieu où il s’est battu, il s’y bat de nouveau, à son retour (MyEdO/game#6316)', () => {
+    const { o } = partir(jeu({ ...REGLAGE, duree: 5 * MINUTES_PER_DAY, rendLaMain: true }));
+    const groupe = o.partie.etat().compagnieDuGroupe;
+    jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: GUILDE } } as never);
+    const ligue = poser(o, 'Ligue', 'l1', B, LIGUE, false);
+    const enAttente = () => o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'camps' in r && r.camps);
+    const impasse = () => {
+      const rendue = { ...rapportDeLaRencontre(o.partie.etat(), 'impasse'), journal: [] };
+      expect(avecSesReprises(o, o.partie.rendreLaRencontre(rendue)).issue).toBe('appliquee');
+      draineLeTour(o);
+    };
+    marcher(o, 0, B);
+    expect(enAttente(), 'à l’arrivée').toEqual([[[groupe], [ligue]]]);
+    impasse();
+    expect(enAttente(), 'l’impasse ne se rejoue pas sur place').toEqual([]);
+    marcher(o, 1, C);
+    marcher(o, 1, B);
+    expect([o.partie.etat().tourDeCampagne!.numero, enAttente()], 'au retour, le même tour').toEqual([1, [[[groupe], [ligue]]]]);
+    impasse();
+    expect(faitsDuTour(o).filter((f) => f.genre === 'rencontre')).toHaveLength(2);
   });
 
   it('sans ce réglage, le tour va à sa fin', () => {

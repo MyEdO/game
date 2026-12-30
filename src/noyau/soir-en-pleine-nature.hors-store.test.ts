@@ -146,7 +146,7 @@ describe('le trajet qui n’arrive pas finit le voyage, DSLF 079 l.69', () => {
   it('à une compagnie vaincue, le demi-tour', () => {
     const { c, jeu } = enChemin();
     const depuis = tour.trajet(c).vers;
-    apresLaRencontreEnChemin(jeu.get, jeu.set, { camps: [['autre'], [c.id]], route: XY, minute: jeu.get().gameTime } as never, 'victoire' as never);
+    apresLaRencontreEnChemin(jeu.get, jeu.set, { camps: [['autre'], [c.id]], route: XY, minute: jeu.get().gameTime } as never, [c.id]);
     expect([tour.trajet(c).depuis, reserve(tour.membres(c))]).toEqual([depuis, 0]);
   });
 

@@ -52,7 +52,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
       ...livreDe(b), 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
     });
     const porteur = combattantDeTest({
-      id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },
+      id: get().party[0].id, camp: 'groupe', characteristics: { endurance: 40 },
     });
     const ouvrir = (cat: typeof a) => {
       banc.abandonner();

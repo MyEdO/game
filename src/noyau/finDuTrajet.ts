@@ -1,5 +1,6 @@
 /**
- * La FIN d'un trajet, par quoi qu'il finisse : l'arrivée, le demi-tour, la perte ou l'abandon, du groupe comme d'une compagnie du tour.
+ * La FIN d'un trajet, du groupe comme d'une compagnie du tour : son émetteur, et le trajet qui se retire sans arriver. L'arrivée a sa Phase
+ * (`noyau/arriveeDuVoyage.ts`).
  * DSLF 079 l.69 ; MyEdO/game#8014
  */
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
@@ -15,7 +16,7 @@ export function emettreLaFinDuVoyage(get: Get, set: Set, voyageurs: VoyageursDuT
   get().ecrireAuJournal(entreesDeLEmission(get, set, (sink) => emitCombatEvent('onFinDuVoyage', { get, set, battle: null, audience, sink })));
 }
 
-/** PORTE UNIQUE d'un trajet qui se retire : celui des `voyageurs`, s'ils en ont un, et la fin de leur voyage. MyEdO/game#8014 */
+/** PORTE UNIQUE d'un trajet qui se retire sans arriver : celui des `voyageurs`, s'ils en ont un, et la fin de leur voyage. MyEdO/game#8014 */
 export function quitterLeTrajet(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
   if (voyageurs === 'groupe') {
     if (!get().travelPlan) return;

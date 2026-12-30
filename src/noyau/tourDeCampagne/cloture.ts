@@ -4,7 +4,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
-import { changerLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie } from '../compagnies';
+import { changerLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur } from '../compagnies';
 import { repartirLeButin } from '../affairesDesMorts';
 import { jouerPourLIA } from '../cascade';
 import { butinDesVaincus, verserLesBourses } from '../effets/butin';
@@ -13,9 +13,10 @@ import { sEquipeSeul } from '../lieutenants';
 import { partagerLesSacs } from '../partageDesSacs';
 import { laisserPartirLeHeros } from '../partyFlow';
 import { estTenueParUnSiege } from '../sieges';
+import { recompenserLaCompagnie } from '../piloteDesCompagnies';
 import { checkPartyWiped } from '../partyWipe';
 import { designeLeLieu, otherEnd } from '../worldMap';
-import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
+import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { garanti } from '../../lib/garanti';
 import { cloturer } from '../effets/suites';
 import { delitsRecents } from '../justiceDuTour';
@@ -30,7 +31,6 @@ import { noterEntreLesCamps } from '../ententes';
 import { bandesVuesNotees } from '../vueDesBandes';
 import { refusDEclairer } from '../eclaireurs';
 import { suivreLesPlansDOffice } from '../progressionDOffice';
-import { quitterLeLogement } from '../siegesDuTour';
 import { garderLesPrisonniers } from '../prisonniers';
 import { avancerLesChantiers } from '../chantierDuLieu';
 import { avancerLesTravaux } from '../travauxDuLieu';
@@ -127,13 +127,20 @@ function laisserLesMorts(get: Get, set: Set): void {
   }
 }
 
+/** Les PX que le tour vaut à chaque bande de joueur (`ReglageDuTour.survie`). CRB 076 l.129 ; MyEdO/game#5215 */
+function payerLaSurvie(get: Get, set: Set): void {
+  const { survie } = get().reglageDuTour!;
+  if (survie) for (const c of get().compagnies.filter(estDUnJoueur)) recompenserLaCompagnie(get, set, c.id, survie);
+}
+
 /** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
- *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
+ *  morts ne se dissolvent), la survie payée (`payerLaSurvie`), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
  *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les morts des autres laissés (`laisserLesMorts`), les déserteurs mis en bande (`formerLesBandes`), les prisonniers gardés, nourris, rachetés ou relâchés (`garderLesPrisonniers`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les recrues entraînées, puis les chefs et les hommes morts remplacés (`entrainerLesPostes`, `pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
  *  habitants comptée (`compterLHumeur`) et suivie, les places approchées (`menerLesApproches`), ce que chacun retient des garnisons (`retenirLesGarnisons`), les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 export function cloreLeTour(get: Get, set: Set): void {
   checkPartyWiped(get, set);
+  payerLaSurvie(get, set);
   daterLesCompagniesLibres(get, set);
   remettreLesParts(get, set);
   dissoudreLesCompagnies(get, set);

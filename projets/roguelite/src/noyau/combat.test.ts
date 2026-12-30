@@ -32,7 +32,7 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
     traits: [{ id: 'arme', value: 5 }, { id: 'coup-fatal-de-test' }], optionals: [], skills: [], talents: [], trappings: [], spells: [], desc: '',
   } as never]);
   const heros = (): Combatant => combattantDeTest({
-    id: 'victime', label: 'Victime', kind: 'heros', fate: 5, characteristics: profilDeTest({ 'capacite-de-combat': 5, agilite: 5, initiative: 1 }),
+    id: 'victime', label: 'Victime', camp: 'groupe', fate: 5, characteristics: profilDeTest({ 'capacite-de-combat': 5, agilite: 5, initiative: 1 }),
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], wounds: blessuresDeBase(40),
   });
 
@@ -54,7 +54,7 @@ describe('le placement du groupe et la consigne de chaque héros (#4959)', () =>
     const issue = combattreEnAuto(g, ['gobelin', 'gobelin'], 4, composerLeJeu(JEU_DU_ROGUELITE.composition));
     const [premier] = issue.pas;
     const [x, y] = [(id: string) => caseDe(premier, id)[0], (id: string) => caseDe(premier, id)[1]];
-    const ennemis = premier.plateau.filter((c) => c.camp === 'ennemi');
+    const ennemis = premier.plateau.filter((c) => c.camp === 'ennemis');
     expect(g.map((h) => x(h.id))).toEqual(g.map(() => x(g[0].id)));
     expect(g.map((h) => y(h.id))).toEqual(g.map((_, i) => y(g[0].id) + i));
     expect(ennemis.every((c) => c.pos![1] < y(g[0].id))).toBe(true);
@@ -69,7 +69,7 @@ describe('le placement du groupe et la consigne de chaque héros (#4959)', () =>
       const c = { ...h, wounds: { ...h.wounds, current: 2 }, ...(aiDoctrine ? { aiDoctrine } : {}) };
       const issue = combattreEnAuto([c], ['gobelin'], 4, composerLeJeu(JEU_DU_ROGUELITE.composition));
       const depart = caseDe(issue.pas[0], h.id);
-      const ennemi = issue.pas[0].plateau.find((c) => c.camp === 'ennemi')!.pos!;
+      const ennemi = issue.pas[0].plateau.find((c) => c.camp === 'ennemis')!.pos!;
       const apres = issue.pas.map((p) => caseDe(p, h.id)).find((q) => q[0] !== depart[0] || q[1] !== depart[1])!;
       const distance = ([x, y]: readonly number[]) => chebyshev({ x, y }, { x: ennemi[0], y: ennemi[1] });
       return distance(apres) - distance(depart);

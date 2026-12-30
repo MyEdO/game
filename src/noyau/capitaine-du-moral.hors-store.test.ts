@@ -22,7 +22,7 @@ import { jeterLeRole } from './equipageEnCombat.testkit';
 const COMMANDEMENT = { id: 'commandement' };
 const LIEU = lieuDeTest('port-de-test');
 const marin = (id: string, shipRole?: string, skills: Combatant['skills'] = [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 }]): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', characteristics: { sociabilite: 40, agilite: 40 } as never, conditions: [], talents: [], shipRole, skills,
+  id, label: id, camp: 'groupe', characteristics: { sociabilite: 40, agilite: 40 } as never, conditions: [], talents: [], shipRole, skills,
 });
 const navire = (score: number, escale?: IdDeLieu) => ({ uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score }), ...(escale ? { escale } : {}) });
 
@@ -54,7 +54,7 @@ describe('le palier de Moral et les Tests de Commandement du capitaine', () => {
 
   it('au combat, va au capitaine de la coque du navire de campagne', () => {
     const vessel = navire(101);
-    const coque = combattantDeTest({ id: 'coque', label: 'Coque', kind: 'heros', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: ['cap', 'vigie'], conditions: [] });
+    const coque = combattantDeTest({ id: 'coque', label: 'Coque', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'cogue', crewIds: ['cap', 'vigie'], conditions: [] });
     lierLaCoqueDeCampagne(coque, vessel);
     banc.setState({ party: [], vessel, battle: { combatants: [coque, marin('cap', 'capitaine'), marin('vigie', 'vigie'), marin('ailleurs', 'capitaine')], order: ['cap'], turn: 0, round: 1, acted: false, log: [], over: null } as never });
     expect(['cap', 'vigie', 'ailleurs'].map(dr)).toEqual([2, 0, 0]);

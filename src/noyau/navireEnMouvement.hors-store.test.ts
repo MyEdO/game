@@ -121,7 +121,7 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'n' } }, { entityId: { id: 'm' } }] }];
     banc.getState().lancerLaScene(auteur);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
-    return { auteur, heros: () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!, coque: (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
+    return { auteur, heros: () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!, coque: (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
   };
   const cleDe = (p: { x: number; y: number; z?: number }) => `${p.x},${p.y},${p.z ?? 0}`;
 

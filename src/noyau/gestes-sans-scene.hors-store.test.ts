@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const A = idDuPretire('a');
 const B = idDuPretire('b');
 const hero = (id: string): Combatant =>
-  combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', species: 'humains-reiklander', xp: 0, wounds: blessuresDeBase(12, 12), conditions: [], movement: 4 });
+  combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', species: 'humains-reiklander', xp: 0, wounds: blessuresDeBase(12, 12), conditions: [], movement: 4 });
 
 /** Une salle dont la sortie en (8,5) offre un geste de marche, le groupe en (5,5). */
 function salleASortie(): Scene {

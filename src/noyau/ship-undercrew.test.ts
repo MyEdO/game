@@ -8,10 +8,10 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 // Coque hors campagne (#2853 lecture 4) : réputée à sa Caractéristique Équipage (cogue 15, vehicles.json) moins ses
 // `crewIds` hors d'état (`exposedCrew`), contre le (É) de sa voile (8) ; Taille Moyenne, petit équipage (MDG 12 l.303).
 const crewman = (id: string): Combatant =>
-  ({ id, name: id, kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: { current: 5, max: 5 } }) as unknown as Combatant;
+  ({ id, name: id, camp: 'ennemis', pos: { x: 0, y: 0 }, wounds: { current: 5, max: 5 } }) as unknown as Combatant;
 const crew = Array.from({ length: 15 }, (_, i) => crewman(`m${i}`));
 const cogue = {
-  id: 'ship', name: 'Cogue', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'cogue',
+  id: 'ship', name: 'Cogue', camp: 'ennemis', bodyShape: 'vehicule', creatureId: 'cogue',
   pos: { x: 5, y: 5 }, crewIds: crew.map((c) => c.id),
 } as unknown as Combatant;
 const combatants = [cogue, ...crew];
@@ -44,8 +44,8 @@ describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses 
 // Cogue de campagne : 4 héros et 4 inscrits contre le (É) 8 de sa voile. En combat, les héros jouent leur copie de la
 // file (`battle.combatants`) ; le groupe (`party`) garde l'état d'avant la rencontre.
 describe('shipUndercrew du navire de campagne — ses héros aptes dans leur état en jeu et ses inscrits, contre son (É) (MDG 12 l.43 ; MDG 14 l.55)', () => {
-  const heros = ['a', 'b', 'c', 'd'].map((id) => blessuresSurLeProfil({ ...crewman(id), kind: 'heros', conditions: [], wounds: blessuresDeBase(10) }) as Combatant);
-  const coque = { ...cogue, kind: 'heros', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
+  const heros = ['a', 'b', 'c', 'd'].map((id) => blessuresSurLeProfil({ ...crewman(id), camp: 'groupe', conditions: [], wounds: blessuresDeBase(10) }) as Combatant);
+  const coque = { ...cogue, camp: 'groupe', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ role: 'mousse', count: 4 }] };
   const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
   const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;

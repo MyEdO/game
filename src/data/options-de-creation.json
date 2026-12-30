@@ -65,12 +65,12 @@
             "ops": [
               {
                 "op": "gainResource",
-                "resource": "fate",
+                "resource": "fortune",
                 "amount": -1
               },
               {
                 "op": "gainResource",
-                "resource": "fortune",
+                "resource": "fate",
                 "amount": -1
               }
             ]
@@ -79,12 +79,12 @@
             "ops": [
               {
                 "op": "gainResource",
-                "resource": "perteDeResilience",
+                "resource": "determination",
                 "amount": -1
               },
               {
                 "op": "gainResource",
-                "resource": "determination",
+                "resource": "perteDeResilience",
                 "amount": -1
               }
             ]

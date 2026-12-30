@@ -201,7 +201,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const E: Combatant = JSON.parse(JSON.stringify(H));
     E.id = 'enemy-0';
     E.label = 'Gobelin';
-    E.kind = 'ennemi';
+    E.camp = 'ennemis';
     E.fortune = 0;
     E.pos = { x: 5, y: 5 };
     const battle: BattleState = {
@@ -327,7 +327,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     H.fortune = 0; // pas de pré-emption d'initiative dans ces tests
     Object.assign(H, blessuresSurLeProfil({ ...H, ...heroOver }));
     const E: Combatant = JSON.parse(JSON.stringify(H));
-    E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; Object.assign(E, blessuresSurLeProfil({ ...E, ...enemyOver }));
+    E.id = 'enemy-0'; E.label = 'Brigand'; E.camp = 'ennemis'; E.fortune = 0; Object.assign(E, blessuresSurLeProfil({ ...E, ...enemyOver }));
     const battle: BattleState = {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -367,7 +367,7 @@ describe('Destin sacrifié (LDB 17 l.29-32)', () => {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
     H.fortune = 0; H.fate = 1; Object.assign(H, blessuresSurLeProfil({ ...H, ...heroOver }));
     const E: Combatant = JSON.parse(JSON.stringify(H));
-    E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; E.fate = 0;
+    E.id = 'enemy-0'; E.label = 'Brigand'; E.camp = 'ennemis'; E.fortune = 0; E.fate = 0;
     const battle: BattleState = {
       combatants: [H, E], order: [E.id, H.id], turn: 1, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

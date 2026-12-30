@@ -96,11 +96,11 @@ function catalogue({ domaine = {}, rangee = RANGEE }: { domaine?: object; rangee
 /** Un lanceur (Langue 85) lié par les pactes `pactes`, une cible à 6 m, en combat. */
 function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characteristics: SurchargeDeCombattant['characteristics'] = {}): void {
   const lanceur = combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
+    id: 'w', label: 'W', camp: 'groupe', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'focalisation', spec: DOMAINE.id, characteristic: 'force-mentale', advances: 20 }],
     talents: pactes.map((spec) => ({ talentId: PACTE, spec, times: 1 })), spells: [TRAIT.id, VOILE.id, MORSURE.id],
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -152,9 +152,9 @@ describe('les déclencheurs de la Complication (TOS 27 l.19)', () => {
   it('le Sort dissipé plus tard la tire sur son lanceur, une fois le NI atteint seulement', () => {
     combat();
     const porte = { label: 'Voile', characteristic: 'force', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: VOILE.id, ni: 9, casterId: 'w', label: 'Voile' } };
-    const dissipeur = combattantDeTest({ id: 'mage', kind: 'heros', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 50 } });
+    const dissipeur = combattantDeTest({ id: 'mage', camp: 'groupe', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], characteristics: { intelligence: 50 } });
     const lanceur = structuredClone(acteur('w'));
-    banc.setState({ battle: null, mode: 'exploration', party: [dissipeur, lanceur, combattantDeTest({ id: 'porteur', kind: 'heros', activeEffects: [porte] as never })] });
+    banc.setState({ battle: null, mode: 'exploration', party: [dissipeur, lanceur, combattantDeTest({ id: 'porteur', camp: 'groupe', activeEffects: [porte] as never })] });
     g().dissiperLeSort('mage', VOILE.id, 'w');
     avanceEtapeCascade(g, () => 45);
     expect(tables(), 'NI 9 non atteint').toEqual([]);
@@ -224,7 +224,7 @@ describe('l’incantation résolue hors combat (LDB 46)', () => {
   it('joue les effets de Talent et l’attribut du Domaine du lanceur', () => {
     combat();
     const lanceur = { ...structuredClone(acteur('w')), talents: [{ talentId: TEMOIN.id, times: 1 }] };
-    banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', kind: 'heros', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
+    banc.setState({ battle: null, mode: 'exploration', enSceneDepuis: 0, party: [lanceur, combattantDeTest({ id: 'ami', camp: 'groupe', pos: { x: 3, y: 4 }, wounds: blessuresDeBase(20) })] });
     g().incanterLeSort('w', VOILE.id, 'ami');
     jeterLIncantation(g());
     g().jetImposerLeResultat('cascade', 5, idDeLIncantation(g()));

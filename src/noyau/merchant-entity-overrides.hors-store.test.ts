@@ -98,7 +98,7 @@ describe('Marché elfique (HEPG 09 l.5-20, l.99-120)', () => {
     banc.setState({ party: [hero()], scene: sceneWith({ merchantArchetype: { id: 'marche-elfique' }, tenirComptes: false, settlement: 'cite', ...merchant }) });
     banc.getState().ouvrirLeMarchand('pnj');
     const { merchant: m, party } = banc.getState();
-    return { m: m!, prix: (id: string) => prixDeLigne(m!, id, banc.getState().scene!.entities[0], party) };
+    return { m: m!, prix: (id: string) => prixDeLigne(m!, id, banc.getState().scene!.entities[0], party[0]) };
   };
   const co = (gold: number, silver = 0) => ({ gold, silver, brass: 0 });
 

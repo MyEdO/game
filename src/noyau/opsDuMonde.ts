@@ -38,6 +38,7 @@ import {
   estOpDePiste,
   estOpDeLAlliePerdu,
   estOpDeLevee,
+  estOpDeJaugeDeCampagne,
   estOpDeRangeeDeTable,
   type OpDeLEntreprise,
   type OpDesLieux,
@@ -46,6 +47,7 @@ import {
   estOpDePretDeTalent,
   estOpDesContacts,
   estOpDesAmbitions,
+  estOpDeRumeur,
 } from '../engine/famillesDOps';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -120,6 +122,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
+import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import {
   crediterLesPx,
@@ -127,7 +130,8 @@ import {
   ouvrirLePassage,
   perdreUnAllie,
 } from './partyFlow';
-import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, referentAuGroupe } from './compagnies';
+import { entendreUneRumeur } from './rumeursFlow';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -230,14 +234,23 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countParDR), entour: lieu }]);
     return [];
   }
+  if (estOpDeJaugeDeCampagne(o)) return jouerLaJaugeDeCampagne(get, set, o, ctx.cotisation?.compagnie ?? get().compagnieDuGroupe, (f) => resolveFormula(f, ref), sourceDuLot({ label: ctx.label }));
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (estOpDePretDeTalent(o)) return ctx.heros().flatMap((id) => preterUnTalent(get, set, o, id, ctx));
   if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
+  if (estOpDeRumeur(o)) {
+    return ctx.heros().flatMap((id) => {
+      const auteur = garanti(membreParId(get(), id), id, 'héros visé');
+      const porteur = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), id), id, 'place du héros visé'));
+      return entendreUneRumeur(get, set, { auteur, porteur }, compagnieParId(get(), porteur)?.position?.lieu);
+    });
+  }
   if (estOpDeRangeeDeTable(o)) {
-    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.value);
-    return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
+    const table = findEffectTableById(o.table.id, catalogueDu(get()));
+    const heros = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
+    return jouerLaRangee(get, set, findTableEntry(table.entries, o.value), heros, table.nature === 'rencontre' && heros.length ? { referent: heros[0].id } : 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));

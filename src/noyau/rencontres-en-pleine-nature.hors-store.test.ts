@@ -55,7 +55,7 @@ const carte = (milieu: string): WorldMap => carteEcrite({
   decor: { poses: [], traces: [], zones: [], milieu: { id: milieu }, provenanceDuMilieu: maison },
 } as never);
 /** Deux héros sans Compétence, un objet chacun, et une bête de somme. */
-const groupe = (objet: string) => ['h', 'k'].map((id, i) => combattantDeTest({ id, kind: 'heros', label: id.toUpperCase(), ...(peuples[i] ? { groups: [peuples[i]] } : {}), ...(experts ? { skills: [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }, { id: 'natation', characteristic: 'force', advances: 10 }] } : {}), items: [{ ...itemFromTrappingById(objet, idsDeTest)!, uid: `objet-${id}` }] }));
+const groupe = (objet: string) => ['h', 'k'].map((id, i) => combattantDeTest({ id, camp: 'groupe', label: id.toUpperCase(), ...(peuples[i] ? { groups: [peuples[i]] } : {}), ...(experts ? { skills: [{ id: 'crochetage', characteristic: 'dexterite', advances: 10 }, { id: 'natation', characteristic: 'force', advances: 10 }] } : {}), items: [{ ...itemFromTrappingById(objet, idsDeTest)!, uid: `objet-${id}` }] }));
 const bete = { uid: 'mule', ownerId: 'h', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never as Possession;
 
 /** Le Groupe de chaque héros, dans l'ordre. */
@@ -101,7 +101,7 @@ const rangees = () => get().journal.flatMap((e) => (e.sorte === 'donnee' && e.ci
 const bandeAuCombat = (): Combatant[] => {
   get().fenetreFermer('recitDeVoyage');
   naitreDOffice(get);
-  return get().battle!.combatants.filter((c) => c.kind !== 'heros');
+  return get().battle!.combatants.filter((c) => c.camp !== 'groupe');
 };
 const traitDe = (c: Combatant, id: string) => c.traits?.find((x) => x.id === id);
 const derniere = <T>(liste: readonly T[]): T | undefined => liste[liste.length - 1];
@@ -279,7 +279,7 @@ describe('les sites croisés en chemin — DSLF 114 l.6-83', () => {
   const finir = (issue: 'victoire' | 'fuite') => {
     const jouer = () => { for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(get, (etape) => (etape.table?.tableId === BUTIN ? 3 : undefined)); };
     jouer();
-    finishCombatEnd(banc.getState, banc.setState, issue);
+    finishCombatEnd(banc.getState, banc.setState, { groupe: issue, ennemis: issue === 'victoire' ? 'defaite' : 'victoire' });
     jouer();
   };
 

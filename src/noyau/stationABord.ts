@@ -22,7 +22,8 @@ import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
-import { pointeurDeplace, type BattleState, type Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
+import { rentrerDansLOrdre } from './combat/tour';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
@@ -35,7 +36,7 @@ import {
   poserLAltitude,
 } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
+import { mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -170,12 +171,7 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
   poserLAltitude(combatants, c, 0);
-  if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) {
-    const actif = battle.order[battle.turn];
-    if (battle.baseOrder) battle.baseOrder = insertByInitiative(battle.baseOrder, combatants, c.id);
-    battle.order = insertByInitiative(battle.order, combatants, c.id);
-    if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
-  }
+  if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) rentrerDansLOrdre(battle, c.id, ctx.catalogue);
   return accorderLaStation(combatants, c, ctx);
 }
 

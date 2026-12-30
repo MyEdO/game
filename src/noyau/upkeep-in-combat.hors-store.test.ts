@@ -25,13 +25,13 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mettent EN FILE, jamais silencieux', () => {
   const deadEnemy = (): Combatant =>
-    combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
+    combattantDeTest({ id: 'e', camp: 'ennemis', label: 'Bandit', characteristics: { endurance: 30 } as never,
       wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
 
   it('un franchissement de jour PENDANT un combat FILE un Test de dessoûlage (deferredUpkeepQueue), sans le rouler', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 2 });
     hero.activeEffects = [effetDIvresseDeTest(2, 'joyeux')];
-    const heroClone = { ...hero, kind: 'heros' as const };
+    const heroClone = { ...hero, camp: 'groupe' as const };
     banc.setState({
       party: [hero], lastUpkeepDay: 0, lastNightDay: 0, gameTime: 23 * 60 + 59,
       battle: { combatants: [heroClone, deadEnemy()], order: [hero.id, 'e'], turn: 0, round: 1, log: [], over: null } as never,
@@ -47,7 +47,7 @@ describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mett
 
   it('openCombatEndCascade CONSOMME la file : un héros piloté-humain → l\'étape rejoint la cascade de FIN', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
-    const heroClone = { ...hero, kind: 'heros' as const };
+    const heroClone = { ...hero, camp: 'groupe' as const };
     const { catalogue } = get();
     // La file accepte seulement une étape MINTÉE (#1262 V2) ; sa ligne est posée telle quelle.
     const queued = monoStep({ id: 'faim-H-0', kind: 'faim', actor: hero, label: fixtureText('Faim'), rollLabel: 'Résistance',
@@ -62,7 +62,7 @@ describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mett
     expect(checkBattleOver(get, set)).toBe(true); // victoire remplie (ennemi mort)
     expect(get().deferredUpkeepQueue).toHaveLength(0); // file VIDÉE (consommée)
     const casc = get().pendingCascade;
-    expect(casc?.combatEndBoundary).toBe('victoire');
+    expect(casc?.combatEndBoundary?.groupe).toBe('victoire');
     expect(casc?.participants.some((s) => s.kind === 'faim')).toBe(true); // l'étape filée a rejoint la cascade de fin
   });
 });

@@ -12,14 +12,14 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffetsDuPays } from '../data/schemas/grammaire/palierDeJauge';
 import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { francTireur } from './gages';
 import type { RaisonDuRefus } from './journal';
 import type { Combatant } from './types';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
-import type { EtatDeJauge } from './jauges';
+import type { EtatDeJauge, JaugesPortees } from './jauges';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
 import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
@@ -105,8 +105,13 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contactEnJeu?: RefDeContact;
   /** Les intrigues ouvertes de la compagnie évaluée. HEPG 51 */
   readonly intrigues: readonly IntrigueEnLecture[];
+  /** Les jauges de campagne de la compagnie évaluée. MyEdO/game#7486 */
+  readonly jauges: JaugesPortees;
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
+  /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route
+   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 08 l.27 ; EDOC 09 l.23 */
+  readonly savoirs: () => readonly string[];
 }
 
 /** L'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` : aucun ne gère
@@ -182,12 +187,10 @@ export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, h
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
- *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`), et les spécialisations de Savoir que ces régions
- *  déclarent (`Region.savoir`), sans doublon. EDOC 08 l.27, l.163 */
+ *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.27, l.163 */
 export interface TrajetEnLecture {
   readonly route: string;
   readonly regions: readonly string[];
-  readonly savoirs: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */
@@ -361,6 +364,11 @@ export function admetLEspece(faction: string | undefined, espece: string | undef
   const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar.id;
   return admises === undefined || race === undefined || admises.includes(race);
 }
+
+/** La carrière `carriere` s'ouvre-t-elle à un membre de la faction `faction` : sans `factions` déclarées, à tous.
+ *  MyEdO/game#5215 */
+export const carriereDeLaFaction = (carriere: EntreeDuDataset<'careers'>, faction: string | undefined): boolean =>
+  carriere.factions?.some((f) => f === faction) ?? true;
 
 /** La faction `faction` engage-t-elle un héros du sexe `sexe` : sans faction ou sans `sexe` déclaré, oui. MyEdO/game#5215 */
 export function admetLeSexe(faction: string | undefined, sexe: Sexe, cat: Catalogue): boolean {

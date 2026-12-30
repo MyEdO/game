@@ -33,7 +33,7 @@ const cat = catalogueDuBanc();
 describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC 08 l.176)', () => {
   let h: Combatant;
   const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeesDeRepos(h, { jour }, cat) > 0).map((j) => j - JOUR);
-  beforeEach(() => { h = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), etapeDeRepos: { du: JOUR } }; });
+  beforeEach(() => { h = { ...blesseDeTest(1, { id: 'h', camp: 'groupe' }), etapeDeRepos: { du: JOUR } }; });
 
   it('en cours, elle dure ; finie, elle garde son dernier jour', () => {
     expect(couverts(), 'l’Étape dure').toEqual([0, 1, 2]);
@@ -98,7 +98,7 @@ function enRoute(heros: Combatant[], poste: string, { km = 5, de = 1, coeur = '4
   return { banc, get, derouler, hero: () => get().party[0] };
 }
 
-const blesse = () => blesseDeTest(1, { id: 'h', label: 'Blessé', kind: 'heros', items: [0, 1, 2].map(() => itemFromTrappingById('ration', idsDeTest)!) });
+const blesse = () => blesseDeTest(1, { id: 'h', label: 'Blessé', camp: 'groupe', items: [0, 1, 2].map(() => itemFromTrappingById('ration', idsDeTest)!) });
 const be = (h: Combatant) => bonus(effectiveChar(h, 'endurance', cat));
 
 describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDOC 08 l.176 ; LDB 18 l.296)', () => {
@@ -150,7 +150,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
 });
 
 describe('Recueillir des informations en route apprend une rumeur de marché (EDOC 08 l.153 ; MSRC 13 l.180)', () => {
-  const bavard = () => combattantDeTest({ id: 'h', label: 'Bavard', kind: 'heros', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }] });
+  const bavard = () => combattantDeTest({ id: 'h', label: 'Bavard', camp: 'groupe', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }] });
 
   it('sur un succès, la compagnie garde la rumeur, sa piste au journal', () => {
     const { get } = enRoute([bavard()], 'recueillir-informations', { marche: true });

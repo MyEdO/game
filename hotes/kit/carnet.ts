@@ -43,7 +43,9 @@ const MOTS = {
   objectifs: 'Objectifs',
   finis: 'Terminés',
   ambitions: 'Ambitions',
+  jauges: 'Compagnie',
   rumeurs: 'Rumeurs',
+  change: 'Ce que cela change',
   contrat: 'Contrat',
   leviers: 'Leviers',
   pese: 'Ce qui pèse',
@@ -137,6 +139,13 @@ function objectif(o: Entite): string {
   return `<div class="entree"><div class="tete">${titre({ texte: esc(o.nom), cle: 'affaire' })}${geste}</div>${filet()}${prendre?.refus ? glose({ texte: esc(prendre.refus) }) : ''}${menee ? defile(blocs + intrigue(menee), { liste: true }) : blocs}</div>`;
 }
 
+/** La page d'une jauge de campagne (`jauge/<id>`) : son titre, son palier en étiquette, et ce qu'il change (`effet/<n>`) en liste. MyEdO/game#7486 */
+function jauge(j: Entite): string {
+  const effets = j.elements.filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('effet/'));
+  const palier = pucesDe(j).map((p) => etiquette({ texte: esc(p.libelle), teinte: 'or' })).join('');
+  return `<div class="entree"><div class="tete">${titre({ texte: esc(j.nom), cle: 'affaire' })}${palier}</div>${filet()}${defile(`<section class="bloc">${rubrique({ texte: MOTS.change })}${effets.map((e) => ligneDeListe({ marque: puce(), nom: esc(e.texte), attrs: designe('ligne', e.id, e.ton) })).join('')}</section>`, { liste: true })}</div>`;
+}
+
 /** Les étapes (`etape/<id>`) d'une Ambition. */
 const etapesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
 /** La puce qui dit une étape franchie. */
@@ -195,7 +204,7 @@ export function annoncesDuService(service: Entite, ici: string): Pick<ZonesDeLEc
 
 /** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, sous
  *  leur rubrique, les affaires (la ligne des indices épinglés et leur compte, une ligne par affaire et son nombre
- *  d'indices), les objectifs, les Ambitions et les rumeurs, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
+ *  d'indices), les objectifs, les Ambitions, les jauges de campagne et les rumeurs, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
  *  le tout défilé d'un bloc ; un tableau d'annonces (que des `offre/<id>`) sous le ruban des annonces, sa ligne `sous`
  *  au cartouche (MyEdO/game#7025) ; la page de l'entrée ouverte (`pressee`, son id ou celui du choix qu'elle porte, la première sans elle) : pour une affaire son nom, son compte
  *  d'indices, le geste qui les marque lus, ses indices ; un objectif ou une annonce (`objectif`) ; une Ambition (`ambition`) ; la croix si
@@ -219,6 +228,7 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
     ] : []),
     sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document', entrees.filter((a) => !reussis.includes(a) && !manques.includes(a)))),
     sousRubrique(MOTS.ambitions, [...engagements('ambition/', 'interface/etoile'), ...engagements('choix/', 'interface/ajouter')]),
+    sousRubrique(MOTS.jauges, engagements('jauge/', 'interface/etoile')),
     sousRubrique(MOTS.rumeurs, engagements('rumeur/', 'journal/dialogue')),
     sousRubrique('', engagements('offre/', 'fichier/document')),
     sousRubrique(MOTS.finis, [...engagements('objectif/', 'interface/fait', reussis), ...engagements('objectif/', 'interface/fermer', manques)]),
@@ -230,6 +240,7 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
   const page = /^(objectif|offre|rumeur)\//.test(ouverte.id) ? objectif(ouverte)
     : choix && (choix === ouverte || choix.id === o.pressee) ? choixDAmbition(choix, d)
     : ouverte.id.startsWith('ambition/') ? ambition(ouverte, d)
+    : ouverte.id.startsWith('jauge/') ? jauge(ouverte)
       : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`;
   const cadres = [
     cartoucheAuTitre({ icone: d.icone(CARNET.titre.icone), nom: esc(tete.nom), sous: esc(texteDe(tete, 'sous') ?? MOTS.sous), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),

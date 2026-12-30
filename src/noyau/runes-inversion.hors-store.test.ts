@@ -56,21 +56,21 @@ const grave = (id: string, runes: string[], arg?: string): ItemInstance => {
 const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, 'force-mentale': 40, endurance: 40, intelligence: 40, sociabilite: 40 };
 const corps = (id: string, x: number, item: ItemInstance | null, reste: Partial<Combatant> = {}): Combatant => {
   const c = combattantDeTest({
-    id, kind: 'heros', pos: { x, y: 0 }, groups: ['nain'], characteristics: CARACS, wounds: blessuresDeBase(60), items: item ? [item] : [],
+    id, camp: 'groupe', pos: { x, y: 0 }, groups: ['nain'], characteristics: CARACS, wounds: blessuresDeBase(60), items: item ? [item] : [],
     ...(item && ['melee', 'distance'].includes(item.kind) ? { loadouts: [{ id: 'main', main: item.uid }] as Combatant['loadouts'], activeLoadoutId: 'main' } : {}), ...reste,
   });
   recomputeLoadout(c);
   return c;
 };
 const LAME: Partial<Combatant> = { skills: [{ id: 'corps-a-corps', spec: 'base', advances: 5 }] as Combatant['skills'] };
-const ennemi = (id: string, x: number, item: ItemInstance | null, reste: Partial<Combatant> = {}): Combatant => corps(id, x, item, { kind: 'ennemi', groups: ['humain'], ...reste });
+const ennemi = (id: string, x: number, item: ItemInstance | null, reste: Partial<Combatant> = {}): Combatant => corps(id, x, item, { camp: 'ennemis', groups: ['humain'], ...reste });
 
 /** Le combat de `combatants` sous le cœur `coeur`, les d100 à venir `faces`. */
 function auCombat(coeur: Coeur, combatants: Combatant[], ...faces: number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: CATS[coeur] });
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('forge', 20, 4), party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene: emptyScene('forge', 20, 4), party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));

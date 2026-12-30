@@ -9,7 +9,7 @@ import type { Combatant } from './types';
 export const pointsDesEffets = (c: Pick<Combatant, 'activeEffects'>): number[] =>
   (c.activeEffects ?? []).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'statusMod' && typeof o.amount === 'number' ? [o.amount] : [])));
 
-export const testeur = (career?: string, careerLevel = 1): Combatant => combattantDeTest({ id: 't', label: 't', kind: 'heros', characteristics: { sociabilite: 40 } as never, conditions: [], talents: [], skills: [], ...(career ? { career, careerLevel } : {}) });
+export const testeur = (career?: string, careerLevel = 1): Combatant => combattantDeTest({ id: 't', label: 't', camp: 'groupe', characteristics: { sociabilite: 40 } as never, conditions: [], talents: [], skills: [], ...(career ? { career, careerLevel } : {}) });
 
 /** Un héros d'une carrière de `cat` à l'Échelon du Statut demandé, porté à son Standing. */
 export function auStatut({ tier, standing }: Status, cat: Catalogue): Combatant {

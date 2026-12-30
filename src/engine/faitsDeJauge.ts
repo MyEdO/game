@@ -10,6 +10,7 @@ import {
   facteurDeLaJauge,
   jaugeDuCatalogue,
   palierAtteint,
+  palierSeDit,
   scoreLu,
   varier,
   type FacteurDeJauge,
@@ -25,14 +26,14 @@ import { campOf } from './relations';
 import type { Combatant } from './types';
 
 type VariationDeJauge = Extract<Extract<GameOp, { op: 'jauge'; delta: unknown }>['delta'], { sign: unknown }>;
-type Porteur = Pick<Combatant, 'id' | 'kind' | 'label'>;
+type Porteur = Pick<Combatant, 'id' | 'camp' | 'label'>;
 
 /** Le fait `jauge` d'une variation de `delta` qui mène `jauge` de `avant` à `score`, le palier atteint compris ; rien d'une
  *  variation nulle. */
 export function faitDuDeplacement(porteur: Porteur, jauge: Jauge, delta: number, avant: number, score: number, detail: Pick<FaitDeJauge, 'facteur'> = {}, source?: SourceDuFait): EntreeDuJournal[] {
   if (!delta) return [];
   const palier = palierAtteint(jauge, avant, score);
-  return [entreeDeFait(porteur, faitDeJauge(porteur, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
+  return [entreeDeFait(porteur, faitDeJauge(porteur, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier && palierSeDit(jauge, palier) ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
 }
 
 /** Le détail du fait d'une variation que porte `facteur`. */

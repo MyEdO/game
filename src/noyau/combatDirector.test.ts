@@ -7,7 +7,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import type { Get } from './flowTypes';
 
 const cs = [
-  { id: 'h1', name: 'Bidule', kind: 'heros' },
+  { id: 'h1', name: 'Bidule', camp: 'groupe' },
   { id: 'e1', name: 'Machin', kind: 'monster' },
 ];
 const fakeGet = (log: unknown[]): Get => (() => ({ battle: { log, combatants: cs } } as never));

@@ -151,7 +151,7 @@ function seq(values: number[]): RNG {
 
 /** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
+  combattantDeTest({ id: 'h', camp: 'groupe', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
   it('écarte l’Atout d’objet magique', () => {

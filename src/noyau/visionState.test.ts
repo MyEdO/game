@@ -33,11 +33,11 @@ function scene(w: number, h: number, walls?: WallSeg[]): Scene {
 }
 
 const hero = (x: number, y: number): Combatant =>
-  ({ id: `h${x}${y}`, kind: 'heros', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
+  ({ id: `h${x}${y}`, camp: 'groupe', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
 
 /** Héros porteur d'une lanterne — `equipped` décide du PORT (le gate de `combatantLights`). */
 const porteur = (id: string, x: number, y: number, equipped: boolean): Combatant =>
-  ({ id, kind: 'heros', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [],
+  ({ id, camp: 'groupe', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [],
     items: [{ ...itemFromTrappingById('lanterne', idsDeTest, undefined, undefined, CAT)!, uid: `${id}-lampe`, equipped }] }) as unknown as Combatant;
 
 describe('sceneLightSources — la liste UNIQUE que le champ mécanique et le rendu partagent', () => {
@@ -183,7 +183,7 @@ describe('computeStateVisibleAndLight — vue + lumière en un seul calcul (mutu
 
   it('un pas qui ne change ni lumière, ni fumée, ni regard du groupe rend la MÊME vue ; un héros qui marche en rend une autre', () => {
     const s = scene(6, 1, [{ x: 2, y: 0, side: 'E' }]);
-    const ennemi = (pv: number) => ({ id: 'e1', kind: 'ennemi', pos: { x: 5, y: 0 }, wounds: { current: pv, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
+    const ennemi = (pv: number) => ({ id: 'e1', camp: 'ennemis', pos: { x: 5, y: 0 }, wounds: { current: pv, max: 10 }, conditions: [], traits: [], talents: [] }) as unknown as Combatant;
     const vue = (h: Combatant, e: Combatant) => computeStateVisibleAndLight({ catalogue: CAT, scene: s, battle: { combatants: [h, e] }, party: [], meneurChoisi: null, ...AUCUN_VOYAGE, partyPos: { x: 0, y: 0 }, gameTime: DAY, lightLevel: null });
     const avant = vue(hero(0, 0), ennemi(10));
     expect(vue(hero(0, 0), ennemi(4)), 'l’ennemi blessé').toBe(avant);

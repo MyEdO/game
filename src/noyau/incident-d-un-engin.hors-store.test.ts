@@ -348,7 +348,7 @@ describe('à 0 Blessure, une épave (EW 19 l.122)', () => {
     lancer(5);
     applyOps(lu('char'), [{ op: 'wounds', amount: 80, ignoreTB: true, ignoreAP: true }], { catalogue: cat(), idNeuf: g().forgerUnId } as never);
     expect(pions('epave')).toBe(1);
-    for (const c of g().battle!.combatants) if (c.kind === 'ennemi' && c.id !== 'char') c.dead = true;
+    for (const c of g().battle!.combatants) if (c.camp === 'ennemis' && c.id !== 'char') c.dead = true;
     checkBattleOver(banc.getState, banc.setState);
     g().fenetreFermer('victoire');
     draineCascade(banc.getState);

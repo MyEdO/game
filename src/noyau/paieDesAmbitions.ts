@@ -72,7 +72,7 @@ export function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, sorte:
  *  l.70 */
 function herosPayes(s: Jeu, porteur: PorteurDObjectif | undefined): Combatant[] {
   const payes = porteur ? ('heros' in porteur ? [membreParId(s, porteur.heros)] : []) : membresDeLaCompagnieDuGroupe(s);
-  return payes.filter((h): h is Combatant => !!h && h.kind === 'heros' && recoitEnPropre(h));
+  return payes.filter((h): h is Combatant => !!h && h.camp === 'groupe' && recoitEnPropre(h));
 }
 
 /** Demande au héros `heroId`, qui vient de recevoir un Point de Destin en récompense, s'il le garde ou y renonce pour une
@@ -96,7 +96,7 @@ function payesEnCommun(s: Jeu & CatalogueDeLaPartie, ambition: Ambition, porteur
   const sorte = sorteDe(ambition, s, porteur);
   if (!sorte.coeurs[coeur]?.commune || !porteur || !('heros' in porteur)) return [];
   const compagnie = porteurDuFlow(s, porteur.heros)?.compagnie ?? s.compagnieDuGroupe;
-  const vivants = effectifDeLaCompagnie(s, compagnie).filter((h) => h.kind === 'heros' && recoitEnPropre(h) && !h.dead);
+  const vivants = effectifDeLaCompagnie(s, compagnie).filter((h) => h.camp === 'groupe' && recoitEnPropre(h) && !h.dead);
   const siens = vivants.filter((h) => sorteOuverte(sorte, coeur, contexteDuPorteur(s, { heros: h.id }), cat));
   const autresPorteurs = siens.map((h) => ({ heros: h.id })).filter((p) => !duPorteur(porteur)({ porteur: p }));
   const premier = !s.etapesFranchies.some((f) => f.porteur && !duPorteur(porteur)(f) && ambition.etapes.some((e) => e.id === f.id) && ambitionAccomplie(s, ambition, f.porteur));
@@ -209,7 +209,7 @@ export function payerLesVictoires(get: Get, set: Set): void {
   if (!battle) return;
   const cat = catalogueDu(get());
   const abattus = abattusParLeGroupe(battle.combatants, true, cat);
-  const engages = battle.combatants.filter((c) => c.kind === 'heros' && c.patron === undefined);
+  const engages = battle.combatants.filter((c) => c.camp === 'groupe' && c.patron === undefined);
   const seuil = Math.max(1, Math.ceil(Number(regle('victoire-notable', cat)) * engages.length));
   for (const h of party.filter((x) => !x.dead && engages.some((c) => c.id === x.id))) {
     for (const { talent, victoire } of collectionDuCatalogue('sortesDAmbition', cat).flatMap((x) => sousLeCoeurDe(x, h, cat)?.talents ?? [])) {
@@ -279,7 +279,7 @@ function leverLaChanceCorruptrice(get: Get, set: Set, ids: readonly string[]): v
  *  CRB 076 l.73 ;
  *  DPG 22 l.45 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function terminerLaSeance(get: Get, set: Set): void {
-  const heros = membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros').map((h) => h.id);
+  const heros = membresDeLaCompagnieDuGroupe(get()).filter((h) => h.camp === 'groupe').map((h) => h.id);
   const porteurs = [undefined, ...heros.map((id) => ({ heros: id }))];
   for (const porteur of porteurs) {
     const avancees = ambitionsDuPorteur(get(), porteur).filter(({ soldees }) => soldees.length > 0);

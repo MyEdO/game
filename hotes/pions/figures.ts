@@ -11,6 +11,8 @@ import {
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
+import type { CampEnVue } from '../../src/hote/campDuCombattant';
+import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';
 import { hash32 } from '../../src/lib/hash';
@@ -210,7 +212,7 @@ const griffes = (g: Gabarit, x: number, y: number, r: number) => {
 };
 
 /** Le cadre de la figurine (son `viewBox`), le pied à l'origine : son bord gauche, son haut, sa largeur et sa hauteur. */
-const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
+export const CADRE = { x: -50, y: -130, largeur: 100, hauteur: 150 };
 
 /** Le document `svg` imbriqué dans la boîte de coin (`x`, `y`), de `largeur` × `hauteur`, rogné à cette boîte. */
 const imbrique = (svg: string, x: number, y: number, largeur: number, hauteur: number) =>
@@ -748,8 +750,8 @@ const variablesDeLaPalette = (palette: Palette | undefined) => SLOTS.map((slot) 
 }).join(';');
 
 /** La figure de `g`, tournée vers la droite (héros) ou la gauche, à l'échelle `taille`, ses couleurs posées. */
-const figure = (g: Gabarit, camp: 'heros' | 'ennemi') =>
-  `<g transform="${camp === 'ennemi' ? 'scale(-1,1) ' : ''}scale(${g.taille})" style="${variablesDeLaPalette(g.palette)}">${g.creature ? corpsDeCreature(g.creature) : humanoide(g)}</g>`;
+const figure = (g: Gabarit, camp: CampEnVue) =>
+  `<g transform="${camp !== 'groupe' ? 'scale(-1,1) ' : ''}scale(${g.taille})" style="${variablesDeLaPalette(g.palette)}">${g.creature ? corpsDeCreature(g.creature) : humanoide(g)}</g>`;
 
 /** Le dessin du véhicule entier `vue` dans le cadre de son empreinte (`cadreDuDessin`), retourné s'il le demande. */
 const vehicule = ({ svg, miroir }: VueDuVehicule) => {
@@ -778,7 +780,7 @@ function gabaritEnStyle(apparence: ApparenceDePion): string {
 /** La figurine sur son socle : un `<svg>` dont le pied est au bas, tournée vers la droite (héros) ou la gauche ; celle
  *  d'un véhicule, son dessin entier à son cap, sans socle, sur un halo à la largeur de son empreinte ; `basse` : une bête plus longue
  *  que haute. MyEdO/game#6491 */
-export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
+export function figurine(apparence: ApparenceDePion, camp: CampEnVue): string {
   if (apparence.vue) {
     const largeur = cadreDuDessin(apparence.vue.svg)[2];
     return `<svg class="figurine" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" style="${gabaritEnStyle(apparence)}" aria-hidden="true">
@@ -787,12 +789,11 @@ export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): 
   </svg>`;
   }
   const g = gabaritDe(apparence);
-  const anneau = camp === 'ennemi' ? '#d2553a' : '#e9dcc0';
   return `<svg class="figurine${g.creature && -g.creature.sommet < CADRE.largeur * .75 ? ' basse' : ''}" viewBox="${CADRE.x} ${CADRE.y} ${CADRE.largeur} ${CADRE.hauteur}" style="${gabaritEnStyle(apparence)}" aria-hidden="true">${degradeDe(g.teinte)}
     <ellipse class="halo" cx="0" cy="0" rx="42" ry="20"/>
     <ellipse cx="7" cy="7" rx="29" ry="12" fill="#000" opacity=".5"/>
     <path d="M-24,0v5a24,11 0 0 0 48,0v-5z" fill="#0b0807"/>
-    <ellipse class="socle" cx="0" cy="0" rx="24" ry="11" fill="#2a211b" stroke="${anneau}" stroke-width="2"/>
+    <ellipse class="socle" cx="0" cy="0" rx="24" ry="11" fill="var(--plateau-${camp})" stroke="var(--socle-${camp})" stroke-width="2.6"/>
     <ellipse cx="0" cy="0" rx="17.5" ry="7.8" fill="none" stroke="#000" stroke-opacity=".3"/>
     <g class="corps">${figure(g, camp)}</g>
   </svg>`;
@@ -800,11 +801,11 @@ export function figurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): 
 
 /** La tête de la figurine de `apparence` dans le repère de son pied, tournée vers la droite (héros) ou la gauche, à
  *  l'échelle de sa figure (`figurine`). */
-export function teteDeLaFigurine(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): [number, number] {
+export function teteDeLaFigurine(apparence: ApparenceDePion, camp: CampEnVue): [number, number] {
   if (apparence.vue) return [0, -hauteurDeLaFigurine(apparence)];
   const g = gabaritDe(apparence);
   const [hx, hy] = tete(g);
-  return [(camp === 'ennemi' ? -hx : hx) * g.taille, hy * g.taille];
+  return [(camp !== 'groupe' ? -hx : hx) * g.taille, hy * g.taille];
 }
 
 /** La hauteur de la figurine de `apparence` au-dessus de son pied, à l'échelle de sa figure : jusqu'au `sommet` du dessin
@@ -834,18 +835,25 @@ const HAUTEUR_DU_BUSTE = 2.3;
 /** Le buste d'une figurine : la même figure, cadrée sur sa tête, pour les portraits ; celle d'un humanoïde depuis le haut
  *  de sa tête (`sommetDeLaTete`), où montent cornes, crêtes et coiffes ; un véhicule entier, de son sommet au bas de son
  *  cadre. */
-export function buste(apparence: ApparenceDePion, camp: 'heros' | 'ennemi'): string {
+export function buste(apparence: ApparenceDePion, camp: CampEnVue): string {
   if (apparence.vue) {
     const [x, y, largeur, hauteur] = cadreDuDessin(apparence.vue.svg);
     const haut = apparence.vue.sommet;
     return `<svg class="buste-fig" viewBox="${x} ${haut} ${largeur} ${y + hauteur - haut}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${vehicule(apparence.vue)}</svg>`;
   }
   const g = gabaritDe(apparence);
-  const t = g.taille, sens = camp === 'ennemi' ? -1 : 1, k = g.chef;
+  const t = g.taille, sens = camp !== 'groupe' ? -1 : 1, k = g.chef;
   const [hx, hy] = tete(g);
   const sommet = sommetDeLaTete(g) - BUSTE.marge;
   const [haut, r] = g.creature ? [hy - 15 * k, 19 * k] : [hy + sommet * k, Math.max(BUSTE.rayon, (BUSTE.bas - sommet) / HAUTEUR_DU_BUSTE) * k];
   return `<svg class="buste-fig" viewBox="${(hx * sens - r) * t} ${haut * t} ${2 * r * t} ${HAUTEUR_DU_BUSTE * r * t}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${degradeDe(g.teinte)}${figure(g, camp)}</svg>`;
+}
+
+/** L'arme que tient une figurine, peinte seule (`armePeinte`) ; `undefined` les mains nues. */
+export function armeEnMain(apparence: ApparenceDePion): string | undefined {
+  if (apparence.vue) return undefined;
+  const g = gabaritDe(apparence);
+  return g.arme && armePeinte(dessinDe(g, g.arme), longueurDe(g.arme.arme));
 }
 
 export const DEGRADES_DES_FIGURINES = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'

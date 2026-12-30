@@ -122,6 +122,6 @@ describe('les portes d’un combat en ville', () => {
     expect(ecran.querySelector('.chrome-du-combat')!.textContent! + main().textContent!).toMatch(/\d\sm \/ \d+\sm/);
     expect(ecran.textContent).not.toMatch(/\bcases?\b/);
     const echelle = (camp: string) => Number(ecran.querySelector<HTMLElement>(`.pion${camp}`)!.style.getPropertyValue('--s'));
-    expect(echelle(':not(.camp-heros)') / echelle('.camp-heros')).toBeCloseTo(0.8 / 0.36, 6);
+    expect(echelle(':not(.camp-groupe)') / echelle('.camp-groupe')).toBeCloseTo(0.8 / 0.36, 6);
   }, 120_000);
 });

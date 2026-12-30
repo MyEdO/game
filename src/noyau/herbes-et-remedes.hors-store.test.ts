@@ -62,7 +62,7 @@ const CAT: Catalogue = composer({
 }, { regles: {}, coeur: '4e' });
 
 const porte = (id: string, uid: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid });
-const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', wounds: blessuresDeBase(20), ...over });
+const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', wounds: blessuresDeBase(20), ...over });
 const bancDe = (c: Combatant): Banc => ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true, etat: { party: [c] } });
 const h = (banc: Banc) => banc.getState().party[0];
 const bonus = (c: Combatant) => (c.activeEffects ?? []).filter((e) => e.characteristic === 'agilite').map((e) => e.bonus);
@@ -226,7 +226,7 @@ describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créatur
   });
   const recueDe = (groupe: string | null, trait: string | null) => {
     const c = heros();
-    const auteur = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', groups: groupe ? [groupe] : [], traits: trait ? [{ id: trait }] : [] } as SurchargeDeCombattant);
+    const auteur = combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', groups: groupe ? [groupe] : [], traits: trait ? [{ id: trait }] : [] } as SurchargeDeCombattant);
     jouer(c, [{ op: 'exposeDisease', disease: { id: MALADIE } } as GameOp], { caster: auteur, catalogue: MAL });
     const [exposition] = c.diseaseExposure!;
     applyContraction(c, MALADIE, false, auxDes(desDuTest, MAL), 0, { instant: true, transmetteur: exposition.transmetteur }, MAL);

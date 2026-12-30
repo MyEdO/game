@@ -83,7 +83,7 @@ const busteDe = (els: readonly Element[], d: DessinsDeLHote, taille: 'affiche' |
   if (porteur) return d.portrait(porteur, taille);
   const icone = formeDe(els);
   const cle = icone && DESSIN_DE_LA_FORME[icone.id.slice('figure/'.length)];
-  return portrait(cle ? BUSTES[cle] : icone ? picto(d.icone(icone.icone), 26) : '', 'heros', { taille });
+  return portrait(cle ? BUSTES[cle] : icone ? picto(d.icone(icone.icone), 26) : '', 'groupe', { taille });
 };
 
 /** Le formulaire `f` en saisie de texte, sa saisie de texte au nom, ses autres saisies à leur place : il se joue à la

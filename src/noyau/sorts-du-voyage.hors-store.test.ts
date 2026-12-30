@@ -18,6 +18,7 @@ import { TABLES } from './rencontresDeVoyage';
 import { bandStep } from './rollSeam';
 import { quitterLeTrajet } from './finDuTrajet';
 import { finishRecap } from './travelFlow';
+import { arriverAuTerme } from './arriveeDuVoyage';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -35,11 +36,11 @@ import { auCombat } from './optionsDeSurincantation.testkit';
 import { E, lancer as lancerSur, passerLeRound, perdues, RATE, REUSSIT, zones } from './sortJoue.testkit';
 
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, fortune: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, fortune: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = () => pion('mage', 'heros', 5, { talents: [{ talentId: 'invocation', times: 1 }] as never });
-const ami = () => pion('ami', 'heros', 6);
+const mage = () => pion('mage', 'groupe', 5, { talents: [{ talentId: 'invocation', times: 1 }] as never });
+const ami = () => pion('ami', 'groupe', 6);
 const lu = (b: Banc, id: string): Combatant => (b.getState().battle?.combatants ?? b.getState().party).find((c) => c.id === id)!;
 const provenanceDesMilieux = { maison: 'fixture' };
 const lieu = (id: string, x: number) => ({ id, label: id, pos: { x, y: 0 }, scene: { id }, region: { id } });
@@ -52,7 +53,7 @@ function ouvrir(tous: Combatant[], enCombat = false, scene: Partial<Scene> = {})
   const order = tous.map((c) => c.id);
   b.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('bois', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'), worldMap: CARTE, ...avecLaPosition(b.getState(), { lieu: lieuDeTest('bois') }),
+    party: tous.filter((c) => c.camp === 'groupe'), worldMap: CARTE, ...avecLaPosition(b.getState(), { lieu: lieuDeTest('bois') }),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return b;
@@ -78,13 +79,13 @@ describe('La Voie de Paranoth', () => {
     expect(sous(b, P)).toEqual([]);
   });
   it.each([[['vegetal'], 3, []], [['vegetal'], 0, ['mage', 'ami']], [[], 3, ['mage', 'ami']]])('un coup de l’un sur %j à %i Blessures laisse %j', (groups, woundsDealt, reste) => {
-    const b = ouvrir([mage(), ami(), pion('arbre', 'ennemi', 7, { groups: groups as never })], true);
+    const b = ouvrir([mage(), ami(), pion('arbre', 'ennemis', 7, { groups: groups as never })], true);
     lancer(b, P, ['mage', 'ami']);
     fireTriggers(b.getState, lu(b, 'ami'), 'onHit', { victim: lu(b, 'arbre'), woundsDealt, set: b.setState });
     expect(sous(b, P)).toEqual(reste);
   });
   it('l’option à +4 DR efface la trace de toute la compagnie', () => {
-    const traces = (prises: string[]) => { const nu = auCombat(E('a', 3, {}, 'heros'), E('loin', 25)); nu.qui('l').characteristics['force-mentale'] = 90; const c = lancerSur(nu, P, { sl: 4, prises }); return ['l', 'a'].map((id) => effetAgit(c.qui(id), 'sans-trace')); };
+    const traces = (prises: string[]) => { const nu = auCombat(E('a', 3, {}, 'groupe'), E('loin', 25)); nu.qui('l').characteristics['force-mentale'] = 90; const c = lancerSur(nu, P, { sl: 4, prises }); return ['l', 'a'].map((id) => effetAgit(c.qui(id), 'sans-trace')); };
     expect([traces([]), traces(['sans-trace'])]).toEqual([[false, false], [true, true]]);
   });
 });
@@ -114,7 +115,7 @@ describe('Voie des terres sauvages', () => {
   /** `id` rate un Test d'Activité `activite` et tente de le relancer. */
   function relancer(b: Banc, id: string, activite: string): boolean {
     b.setState({ pendingCascade: null });
-    startCascade(b.getState, b.setState, { title: 'X', purpose: 'test', steps: [bandStep({ id: 'postes', kind: 'etapePosteEnBande', meta: {} } as never, [{
+    startCascade(b.getState, b.setState, { title: fixtureText('X'), purpose: 'test', steps: [bandStep({ id: 'postes', kind: 'etapePosteEnBande', meta: {} } as never, [{
       id, label: 'Pistage', difficulty: 'intermediaire', teste: { skill: { id: 'pistage' } }, interactive: true, target: 40, base: 40, result: { roll: 100, target: 40, sl: -6, success: false } as CascadeRoll, cadreDuTest: { activite: { id: activite, milieux: [] } },
     }] as never)!] });
     const lue = () => b.getState().pendingCascade!.participants[0].participants![0].rerolled;
@@ -139,8 +140,9 @@ describe('Voie des terres sauvages', () => {
   });
   it('se perd à la rencontre et au bout du voyage, non à sa halte', () => {
     const fin = (evenement: (b: Banc) => void) => { const b = ouvrir([mage(), ami()]); lancer(b, V, ['mage'], 3); evenement(b); return [reserve(b), sous(b, V)]; };
-    const recap = (status: 'interrupted') => (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status, km: 30, kmDone: 30, days: [] } as never, status);
-    expect(fin(recap('interrupted'))).toEqual([3, ['mage']]);
+    const halte = (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status: 'interrupted', km: 30, kmDone: 30, days: [] } as never, 'interrupted');
+    expect(fin(halte)).toEqual([3, ['mage']]);
+    expect(fin((b) => arriverAuTerme(b.getState, b.setState, CARTE.places[1], 'chemin'))).toEqual([undefined, []]);
     expect(fin((b) => { b.setState({ travelPlan: { routeId: 'chemin' } as never }); quitterLeTrajet(b.getState, b.setState, 'groupe'); })).toEqual([undefined, []]);
     expect(fin((b) => {
       const table = collectionDuCatalogue('effectTables', b.getState().catalogue).find((x) => (x as { categorie?: string }).categorie)!, rangee = table.entries.find((e) => e.id && !e.consequence)!.id!;
@@ -154,7 +156,7 @@ describe('Le Maître du jeu', () => {
     const dr = (sort: boolean) => {
       const b = ouvrir([{ ...mage(), items: [] } as Combatant]);
       if (sort) lancer(b, 'le-maitre-du-jeu', ['mage']);
-      b.getState().jouerALaTaverne('mage', { gameId, opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 0 });
+      b.getState().jouerALaTaverne('mage', { gameId, opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 0 });
       const rangee = b.getState().pendingCascade!.participants.flatMap((e) => e.participants ?? []).find((r) => r.id === 'mage')!;
       return (rangee.modsDR ?? []).reduce((n, l) => n + (l.dr ?? 0), 0);
     };
@@ -164,7 +166,7 @@ describe('Le Maître du jeu', () => {
 
 describe('Le Groupe Criminel', () => {
   it.each([[undefined, false], [{ gravite: 'modere' }, true], [{ condamnations: 1 }, true], [{ horsLaLoi: [] }, false]] as const)('casier %j : criminel %s, sans que nul le voie', (casier, criminel) => {
-    const h = pion('h', 'heros', 5, { casier } as Partial<Combatant>);
+    const h = pion('h', 'groupe', 5, { casier } as Partial<Combatant>);
     expect([groupesDe(h).includes('criminel'), groupesPercus(h).includes('criminel')]).toEqual([criminel, false]);
   });
 });
@@ -177,7 +179,7 @@ describe('Les notes des sorts', () => {
     expect([perdues(apres, 'sol') > 0, perdues(apres, 'vol')]).toEqual([true, 0]);
   });
   it('Repousser une créature marine lui ôte aussi l’incantation', () => {
-    const b = ouvrir([mage(), pion('k', 'ennemi', 8, { traits: [{ id: 'aquatique' }] as never })], true);
+    const b = ouvrir([mage(), pion('k', 'ennemis', 8, { traits: [{ id: 'aquatique' }] as never })], true);
     const ferme = () => castBlockedBy(lu(b, 'k'), 'langue-magick' as never, b.getState().catalogue) !== null;
     const avant = ferme();
     lancer(b, 'repousser-une-creature-marine', ['k']);

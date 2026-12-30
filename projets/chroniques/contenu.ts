@@ -87,9 +87,9 @@ const MODIFICATIONS = {
 /** Une recrue de profil sous le livre du projet. */
 type Recrue = ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number];
 
-/** `n` recrues de la carrière `carriere`, engagées sans budget. */
-const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
-  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` recrues de la carrière `carriere`, au niveau `niveau` où elles entrent, ou sans lui engagées sans budget. */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], niveau?: number): Recrue[] =>
+  Array.from({ length: n }, () => (niveau === undefined ? { carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } } : { carriere, niveau }));
 
 /** La fiche d'une recrue du bestiaire. */
 type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
@@ -123,9 +123,9 @@ const AUTOUR = 45;
 /** Les morts liés à leur lieu, sans ordres : ils ne le quittent pas. Valeur d'adaptation MyEdO/game#7495 */
 const hantise = (liste: readonly Recrue[]): ProfilsDeCompagnie<typeof LIVRE>[string] => ({ ...profil({}, liste), ordres: undefined });
 
-/** Les buts par rôle : l'ordre défend et chasse, le répurgateur et les morts en marche chassent et défendent, la bande chasse,
+/** Les buts par rôle : l'ordre défend et chasse, et patrouille quand rien de plus pressant n'est proche (MyEdO/game#6335), le répurgateur et les morts en marche chassent et défendent, la bande chasse,
  *  sévit et conquiert, le culte conquiert. Valeur d'adaptation MyEdO/game#5958, MyEdO/game#7495 */
-const GARDIEN = { defendre: 1, chasser: 0.8 } as const;
+const GARDIEN = { defendre: 1, chasser: 0.8, patrouiller: 0.7 } as const;
 const TRAQUEUR = { chasser: 1, defendre: 0.6 } as const;
 const PILLARD = { chasser: 1, sevir: 1, conquerir: 0.6 } as const;
 const CULTE = { conquerir: 1 } as const;
@@ -136,7 +136,7 @@ const LIMIER = { servir: 1 } as const;
 /** Le solde sous lequel Brunner laisse un contrat, vingt couronnes, en sous de cuivre. DSLF 105 l.43 */
 const CONTRAT_DE_BRUNNER = 20 * 240;
 
-/** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, troupe de l'armée de 5, répurgateurs de 4, harde
+/** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, la routière au niveau de sa monture (LDB 08 l.1844 ; MyEdO/game#6407), troupe de l'armée de 5, répurgateurs de 4, harde
  *  de 6, dont un minotaure (LDB 83 l.38 ; MyEdO/game#6075), bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
  *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
@@ -148,7 +148,7 @@ const CONTRAT_DE_BRUNNER = 20 * 240;
  *  traînards (TNP 22, « Mop Up the Stragglers ») ; la patrouille de Kratz, six gardes et un homme-bête (MSR 08 l.488). Valeur
  *  d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467, MyEdO/game#7495 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
-  'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier')), accueille: ['patrouilleur-routier'] },
+  'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier', 2)), accueille: ['patrouilleur-routier'] },
   'patrouille-fluviale': { ...profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')), accueille: ['patrouilleur-fluvial'] },
   troupe: { ...profil(GARDIEN, recrues(5, 'soldat')), accueille: ['soldat'] },
   repurgateurs: { ...profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]), accueille: ['soldat', 'garde'] },
@@ -228,8 +228,8 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
  *  cercle de pierres, col de montagne, marais), les levées (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de route se joue au plateau de son paysage
  *  (`MapRoute.ambush` : route, campagne, forêt, collines, fleuve), celle qu'aucun joueur ne tient se résume
  *  (choix de Clem, 2026-12-25, MyEdO/game#5982). Valeur d'adaptation MyEdO/game#5585, MyEdO/game#5959,
- *  MyEdO/game#6082, MyEdO/game#6460 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'resumees' };
+ *  MyEdO/game#6082, MyEdO/game#6460 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'resumees', vue: 'sur-place', eclaireurs: true, pistage: true };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), où les lieux s'administrent (MyEdO/game#6075) et où
@@ -242,7 +242,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true }, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { proseVO: 'enClair', regles: { 'cout-de-la-guerre': true, 'regie-des-lieux': true, 'voyage-en-pleine-nature': true, 'voyage-allures': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

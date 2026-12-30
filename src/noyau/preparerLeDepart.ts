@@ -20,7 +20,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { IconId } from '../data/schemas/icons';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { emplettesDesPreparatifs, faireLesEmplettes, type EmpletteALEtal } from './achatsALEtal';
-import { conditionCtxDe, cotisationDeLaCompagnie, trajetEnLecture, bourseDeLaCotisation } from './bourseFlow';
+import { conditionCtxDe, cotisationDeLaCompagnie, bourseDeLaCotisation } from './bourseFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from './effets/testDuFlux';
@@ -66,7 +66,18 @@ import { type OrdreDeCampagne } from './tourDeCampagne/etat';
 import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute, profilDuTrajet } from './voyageursDuTrajet';
-import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
+import {
+  lieuDuGroupe,
+  lignee,
+  otherEnd,
+  placeById,
+  profilDeVoyageDeLaRoute,
+  regionDe,
+  routesCliquables,
+  saisonDeLaRoute,
+  savoirsDesRegions,
+  type MapRoute,
+} from './worldMap';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -263,7 +274,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
   const membres = marcheursDe(s, voyageurs).filter((h) => !h.dead);
   const profil = profilDuTrajet(s.worldMap, route.id, contourne, cat);
   const nomDe = (id: string) => garanti(membres.find((h) => h.id === id), id, 'voyageur du poste').label;
-  const { savoirs } = trajetEnLecture(s.worldMap, route.id);
+  const savoirs = savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, { route: route.id })));
   const guides = testsAuDepart(profil).map((test) => testeurPrevu({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), cat));
   const avecVivres = postesDeLaRoute(s, voyageurs, route.id, contourne, 0) ?? {};
   const postes = postesDeLaRoute(s, voyageurs, route.id, contourne, aNourrir) ?? {};

@@ -44,7 +44,6 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { desDe } from '../engine/dice.testkit';
 
 const LIVRES: TrappingData[] = [...trappings];
-afterEach(() => setDataset('trappings', LIVRES));
 
 const idsDeLaVue = (): string[] => trappingsInstanciables().map((t) => t.id);
 const horsDeLaVue = (): string[] => trappings.filter((t) => !idsDeLaVue().includes(t.id)).map((t) => t.id);
@@ -84,6 +83,8 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
 });
 
 describe('racine vivante — le marqueur posé au seam déplace l’entrée partout', () => {
+  afterEach(() => setDataset('trappings', LIVRES));
+
   const service = trappings.find((t) => t.service)!;
   const objet = trappings.find((t) => t.id === 'dague')!;
 
@@ -177,7 +178,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   poserLeDataset('trappings', (livre) => [...livre, armeDeFixture(ARME_DE_JET, 'distance', ATTAQUE_MAGIQUE), armeDeFixture(ARME_DE_MELEE, 'melee', OBJET_MAGIQUE)]);
 
   const combattant = (id: string, over: SurchargeDeCombattant = {}): Combatant =>
-    combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50 }, pos: { x: 0, y: 0 }, ...over });
+    combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50 }, pos: { x: 0, y: 0 }, ...over });
   /** Le d100 de l'attaque vaut 23 (touche sans double) ; tout autre dé prend son minimum. */
   const des: RNG = { int: (min, max) => (min === 1 && max === 100 ? 23 : min) };
   const arme = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);

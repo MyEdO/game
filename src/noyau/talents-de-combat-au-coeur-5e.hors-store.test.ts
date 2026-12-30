@@ -193,7 +193,7 @@ describe('Step Aside : l’Esquive réussie écarte et dégage (CRB 021 l.616)',
     const { H, E } = duel(false, cat);
     apprendre(vif(H), ECART);
     const battle = banc.getState().battle!, pos = { ...vif(H).pos! };
-    const char = combattantDeTest({ id: 'char', label: 'char', kind: 'heros', creatureId: CHAR, bodyShape: 'vehicule', pos, weapons: [], crewIds: [H.id] } as never);
+    const char = combattantDeTest({ id: 'char', label: 'char', camp: 'groupe', creatureId: CHAR, bodyShape: 'vehicule', pos, weapons: [], crewIds: [H.id] } as never);
     banc.setState({ battle: { ...battle, combatants: battle.combatants.map((c) => (c.id === H.id ? { ...c, station: 'pont' } : c)).concat(char) } });
     expect(vehiculeDeBord(banc.getState().battle!.combatants, vif(H), cat)?.id, 'prémisse : il est à bord').toBe('char');
     frapper(E, H, esquive);
