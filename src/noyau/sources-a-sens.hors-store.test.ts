@@ -3,7 +3,7 @@
  * (`LigneDeSource`), rangée dans sa colonne (`verser`), portée par la cible jusqu'à la porte des jets (`avantageDuTest`),
  * où les sources s'annulent une pour une ; le tir figé de l'IA porte les siennes par la porte de l'attaque
  * (`jeterLAttaque`) ; le rejeu « sans cette ligne » est une seule primitive (`rejeuSansLaLigne`). CRB 024 l.50-54 ;
- * LDB 14 l.106, l.116
+ * LDB 14 l.104, l.114
  */
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect } from 'vitest';
@@ -144,7 +144,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     }
   });
 
-  it('au 4e, le tir dévié part de la cible non écrêtée (LDB 14 l.116)', () => {
+  it('au 4e, le tir dévié part de la cible non écrêtée (LDB 14 l.114)', () => {
     const policy = getTestPolicy(CAT_4E);
     const pose = jetPose(evaluateTest(6, cibleDuJetDeCombat(-14, 'intermediaire', 0, policy), undefined, policy));
     expect([pose.target, pose.success], 'la cible −14 s’écrête à 1').toEqual([1, false]);
@@ -152,7 +152,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     expect([devie.target, devie.success, devie.sl]).toEqual([6, true, 0]);
   });
 
-  it('au 4e, le tir dévié dans la mêlée garde les lignes de DR du tir d’origine (LDB 14 l.116)', () => {
+  it('au 4e, le tir dévié dans la mêlée garde les lignes de DR du tir d’origine (LDB 14 l.114)', () => {
     const cat = catalogueDeTest({
       ...livreDe(CAT_4E),
       'weather.json': { ...livreDe(CAT_4E)['weather.json']!, visibilites: [{ id: idDeFixture('visibilite', 'voile-de-test'), label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },

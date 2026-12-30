@@ -64,7 +64,7 @@ export const bateauArrete = (p: BateauPossede, cat: Catalogue): boolean =>
   (p.conditions ?? []).some(({ id }) => entreeDe('etats', id, cat)?.passive?.some((op) => op.op === 'moveScale' && op.num === 0));
 
 /** L'Encombrement que prennent hors du vrac, sur le bateau `p` de la compagnie `id`, ses biens, ce qu'on y a embarqué, et ceux que ses places
- *  d'équipage ne logent pas. PUR. MDG 12 l.21-37 */
+ *  d'équipage ne logent pas. PUR. MDG 54 l.21-37 */
 export function chargeHorsVrac(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede): number {
   const cat = catalogueDu(s);
   const places = entreeDe('vehicles', p.vehicleId, cat)?.ship?.crew ?? 0;
@@ -72,7 +72,7 @@ export function chargeHorsVrac(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossed
 }
 
 /** Pourquoi le bateau `p` de la compagnie `id` ne part pas : trop peu de bras pour lui, ou trop chargé de ce qu'il porte et de ceux
- *  que ses places d'équipage ne logent pas ; `null` : il part. PUR. Lustria 83 l.150-158 ; MDG 12 l.21-37 */
+ *  que ses places d'équipage ne logent pas ; `null` : il part. PUR. Lustria 83 l.150-158 ; MDG 54 l.21-37 */
 export function refusDeNaviguer(s: EtatDuBateau, id: IdDeCompagnie, p: BateauPossede): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const n = gensABord(s, id).filter((h) => !isOutOfAction(h, cat)).length;
@@ -102,7 +102,7 @@ export const bateauDeLaRoute = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRo
 export type PropulsionTenue = PropulsionEnVigueur & { menee: boolean };
 
 /** La propulsion du bateau `p` de la compagnie `id` sur la route `route` : parmi celles qui le meuvent encore, que ses bras servent et que l'un
- *  d'eux sait mener (`menee`), la plus rapide, avaries comptées (`mApresAvarie`) ; à défaut la première qui le meut. PUR. MDG 13 l.17-24 ; MDG 12 l.21 ; LDB 09 l.30 */
+ *  d'eux sait mener (`menee`), la plus rapide, avaries comptées (`mApresAvarie`) ; à défaut la première qui le meut. PUR. MDG 60 l.7-14 ; MDG 54 l.21 ; LDB 09 l.30 */
 export function propulsionTenue(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede, route: MapRoute): PropulsionTenue | null {
   const cat = catalogueDu(s);
   const bras = gensABord(s, id).filter((h) => !isOutOfAction(h, cat));
@@ -179,7 +179,7 @@ export function gardienDuBateau(s: EtatDuBateau, heroId: string): { uid: IdDePos
 }
 
 /** Le bateau `uid` largue ou jette ses amarres : avec ceux qu'il porte, ou à quai d'un lieu, au bout d'une traversée de `milles`
- *  (`lastVoyageMilles`). MDG 15 l.365 */
+ *  (`lastVoyageMilles`). MDG 81 l.59 */
 export const amarrerLeBateau = (set: Set, uid: string, location: PossessionLocation, milles?: number): void =>
   set((s: Jeu) => ({ possessions: s.possessions.map((p) => (p.uid !== uid ? p : p.nature === 'navire' && milles !== undefined ? { ...p, location, lastVoyageMilles: milles } : { ...p, location })) }));
 

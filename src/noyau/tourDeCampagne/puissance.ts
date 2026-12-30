@@ -35,13 +35,13 @@ export function campAuComplice(s: Jeu, r: AffrontementDuTour): 0 | 1 | undefined
   return ([0, 1] as const).find((i) => aUnComplice(s, r.lieu.lieu, r.camps[i]) && r.camps[1 - i].some((id) => compagnieParId(s, id)?.garde));
 }
 
-/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 08 l.106 */
+/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 28 l.50 */
 const desordreDuComplice = (cat: Catalogue): number =>
   garanti(entreeDe('activities', 'sabotage', cat)?.issues?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
- *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux et des constructions du lieu (`puissanceDuLieu`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux et des constructions du lieu (`puissanceDuLieu`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 27 l.10-20, ADE II 29 l.195 ; MyEdO/game#7672 */
 export function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: AffrontementDuTour): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);

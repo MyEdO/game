@@ -51,7 +51,7 @@ export const exposer = (s: Jeu, membres: readonly Combatant[]): GroupeExpose =>
   membres.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => ({ id: h.id, porteur: h }));
 
 /** Ceux qui passent ensemble le pas d'horloge du groupe engagé : ses héros, ses bêtes, l'équipage quand le navire de campagne
- *  les porte, et la réserve logée à sa scène. LDB 20 l.205-206 ; MDG 14 l.208 ; MyEdO/game#5315 */
+ *  les porte, et la réserve logée à sa scène. LDB 20 l.199-200 ; MDG 75 l.7 ; MyEdO/game#5315 */
 export function groupeAuMemeLieu(get: Get, set: Set): GroupeExpose {
   const { travelPlan, vessel } = get();
   const aBord = travelPlan?.sea != null || estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
@@ -64,7 +64,7 @@ export function groupeAuMemeLieu(get: Get, set: Set): GroupeExpose {
 export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): string => `${porteurId}|${maladieId}`;
 
 /** L'incubation d'une maladie contractée sur la route par un voyageur du groupe ne s'achève pas avant l'arrivée ; celle de
- *  tout autre porteur suit l'horloge. EDOC 09 l.21 */
+ *  tout autre porteur suit l'horloge. EDOC 055 l.13 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
   const { travelPlan: plan, party, catalogue } = get();
   if (!plan || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
@@ -75,11 +75,11 @@ export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefin
 
 /** La maladie `id` passe-t-elle par contact : elle se transmet dès l'infection, incubation comprise, et une vie commune
  *  reprise avant son prochain Test n'en ouvre pas un autre ; celle d'un symptôme contagieux attend d'être déclarée et en ouvre
- *  un. LDB 20 l.12, l.206 ; MSR 08 l.72 ; EDO 11 l.113 */
+ *  un. LDB 20 l.12, l.200 ; MSR 53 l.21 ; EDO 81 l.13 */
 const passeParContact = (id: string, cat: Catalogue): boolean => !!entreeDe('maladies', id, cat)?.contagionParContact;
 
-/** La période de `debut` à `fin` où `maladie` est contagieuse, lue de la minute jusqu'où elle a vécu. LDB 20 l.12-13, l.206 ;
- *  MSR 08 l.72 */
+/** La période de `debut` à `fin` où `maladie` est contagieuse, lue de la minute jusqu'où elle a vécu. LDB 20 l.12-13, l.200 ;
+ *  MSR 53 l.21 */
 function periodeContagieuse(maladie: Disease, debut: number, fin: number, cat: Catalogue): Intervalle {
   const vecue = maladie.vecueJusqua ?? debut;
   const declaree = maladieDeclaree(maladie);
@@ -96,7 +96,7 @@ interface ContactExpose {
   maladieId: string;
   /** Les minutes de contact qui valent un Test (`cadenceDeContagion`). */
   cadence: number;
-  /** Son prochain Test survit à une séparation (`contagionParContact`). MSR 08 l.72 */
+  /** Son prochain Test survit à une séparation (`contagionParContact`). MSR 53 l.21 */
   survit: boolean;
   intervalles: Intervalle[];
   precedente?: FenetreDExposition;
@@ -117,10 +117,10 @@ function contactsDuPas(
         const cadence = cadenceDeContagion(maladie, cat);
         if (cadence === undefined) continue;
         const survit = passeParContact(maladie.id, cat);
-        // LDB 20 l.12, l.206 ; EDOC 09 l.21
+        // LDB 20 l.12, l.200 ; EDOC 055 l.13
         const seDeclare = maladieDeclaree(maladie) || (inclureIncubation?.(source.id, maladie.id) !== false && !incubationDue(maladie));
         if (!survit && !seDeclare) continue;
-        // MDG 14 l.208
+        // MDG 75 l.7
         const exposes = survit ? groupe.filter(({ id }) => id !== WORLD_STEP_OWNER) : groupe;
         if (!exposes.includes(source)) continue;
         const intervalle = periodeContagieuse(maladie, debut, fin, cat);
@@ -153,11 +153,11 @@ function joindreLesIntervalles(intervalles: Intervalle[]): Intervalle[] {
 type SuiviDuContact = Pick<FenetreDExposition, 'fin' | 'prochainTest'>;
 const PREMIER_CONTACT: SuiviDuContact = { fin: -Infinity, prochainTest: -Infinity };
 
-/** La minute du prochain Test d'un contact qui commence, ou se poursuit, à `debut`. LDB 20 l.206 ; MSR 08 l.72 */
+/** La minute du prochain Test d'un contact qui commence, ou se poursuit, à `debut`. LDB 20 l.200 ; MSR 53 l.21 */
 const prochainTestA = ({ survit }: ContactExpose, debut: number, { fin, prochainTest }: SuiviDuContact): number =>
   (survit || debut <= fin ? Math.max(prochainTest, debut) : debut);
 
-/** LDB 20 l.206 */
+/** LDB 20 l.200 */
 function borneAvantLeProchainTest(contacts: readonly ContactExpose[], debut: number, fin: number): number {
   for (const contact of contacts) {
     for (const intervalle of contact.intervalles) {
@@ -169,7 +169,7 @@ function borneAvantLeProchainTest(contacts: readonly ContactExpose[], debut: num
   return fin;
 }
 
-/** LDB 20 l.206 */
+/** LDB 20 l.200 */
 function compterLesTests(contact: ContactExpose, intervalles: readonly Intervalle[], suivi: SuiviDuContact, finDuPas: number): SuiviDuContact & { nombre: number } {
   let { fin, prochainTest } = suivi;
   let nombre = 0;
@@ -222,7 +222,7 @@ function testsDeFinDeJour(get: Get, set: Set, groupes: readonly GroupeExpose[], 
 }
 
 /** À appeler au début du segment, avec les groupes de l'appelant qui y partagent le même espace ; ceux de la réserve
- *  (`membresAuMemeLieu`) s'y ajoutent, sans borner le pas. LDB 20 l.206 ; MDG 14 l.208 ; MyEdO/game#5315 */
+ *  (`membresAuMemeLieu`) s'y ajoutent, sans borner le pas. LDB 20 l.200 ; MDG 75 l.7 ; MyEdO/game#5315 */
 function preparerLePasDExposition(
   get: Get,
   set: Set,
@@ -262,14 +262,14 @@ function preparerLePasDExposition(
   return { minutes: fin - debut, tests };
 }
 
-/** À appeler au début du segment, avec les groupes qui y partagent le même espace. LDB 20 l.206 ; MDG 14 l.208 */
+/** À appeler au début du segment, avec les groupes qui y partagent le même espace. LDB 20 l.200 ; MDG 75 l.7 */
 export function calculerLesTestsDExposition(
   get: Get, set: Set, minutes: number, groupes: readonly GroupeExpose[], inclureIncubation?: InclureIncubation,
 ): ContagionSpec[] {
   return preparerLePasDExposition(get, set, minutes, groupes, inclureIncubation, false).tests;
 }
 
-/** Les Tests du pas sont dus à son début. Le prochain Test ouvre le pas suivant. LDB 20 l.206 */
+/** Les Tests du pas sont dus à son début. Le prochain Test ouvre le pas suivant. LDB 20 l.200 */
 export function calculerLePasDExposition(
   get: Get, set: Set, minutes: number, groupes: readonly GroupeExpose[],
 ): { minutes: number; tests: ContagionSpec[] } {

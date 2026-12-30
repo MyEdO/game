@@ -1,7 +1,7 @@
 /**
  * « Entre deux aventures » (LDB 22-23 — Jalon 5) : flux d'interlude.
  *
- * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
+ * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.189 ;
  * CRB 044 l.21-25
  */
 import type { ModificateurDIntermede } from '../opsDIntermede';
@@ -36,7 +36,7 @@ export interface InterludeHeroState {
   elfDuty?: boolean;
   /** A entrepris Revenus — maintient les Niveaux 3-4 (« Avec le pouvoir », LDB 23 l.33). */
   didRevenus?: boolean;
-  /** Gains de Revenus, crédités APRÈS le gaspillage (LDB 23 l.191) — en sous de cuivre. */
+  /** Gains de Revenus, crédités APRÈS le gaspillage (LDB 23 l.189) — en sous de cuivre. */
   revenueBrass: number;
   /** Les Sources de revenu par lesquelles le héros a pris ses Revenus cet interlude, lues à la clôture pour le repos de
    *  celles d'un interlude sur deux (`entreprisesAuRepos`). ADE3 18 l.27 ; ADE3 19 l.25 */
@@ -44,18 +44,18 @@ export interface InterludeHeroState {
   /** Les Activités que le héros a prises cet interlude, dans l'ordre (`depenserDesActivites`), lues à la clôture pour
    *  l'entretien de ses établissements (`entretiensManques`). DSLF 058 l.7 */
   activitesPrises?: ActivityDef['id'][];
-  /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.172 ;
+  /** Fonds retirés d'un dépôt pendant l'interlude, remis APRÈS le gaspillage — en sous de cuivre. LDB 23 l.170 ;
    *  CRB 048 l.64 */
   retraitsBrass?: number;
   /** Issues d'Activité DIFFÉRÉES à la clôture (États « le premier jour de votre prochaine aventure »,
-   *  ACE 12 l.15 ; Standing de Réputation, LDB 23 l.234) — appliquées par `cloreLInterlude` APRÈS le repos de
+   *  ACE 93 l.15 ; Standing de Réputation, LDB 23 l.232) — appliquées par `cloreLInterlude` APRÈS le repos de
    *  clôture (un État posé avant serait dissipé par la récupération des nuits écoulées). */
   closeOps?: LotDeCloture[];
-  /** Semer la dissension (LDB 23 l.236-248) : le Test de Ragot (1ʳᵉ des DEUX Activités requises) a
+  /** Semer la dissension (LDB 23 l.234-246) : le Test de Ragot (1ʳᵉ des DEUX Activités requises) a
    *  identifié les personnalités influentes du coin — débloque la 2ᵉ Activité (Test de Charme) DANS
    *  CET interlude. Consommé (remis à `false`) à l'issue de la 2ᵉ Activité, succès ou échec. */
   dissensionReady?: boolean;
-  /** Faveurs (LDB 23 l.139-151, #509) déjà créditées d'une Activité CET interlude — trace la
+  /** Faveurs (LDB 23 l.137-149, #509) déjà créditées d'une Activité CET interlude — trace la
    *  « consécutivité » (`Favor.progress`) pour `resetInterruptedFavorProgress` (noyau/favorFlow). */
   favorProgress?: string[];
   /** L'Activité que le héros compose (`fenetreChoisir('interlude', …)`), que le choix `pratiquer` conclut. */
@@ -109,7 +109,7 @@ export interface InterludeState {
   inversion?: string;
 }
 
-/** Dépôt bancaire (Opérations bancaires, LDB 23 l.164-176 ; `mecenat` = variante d'ACE 12 l.45-49,
+/** Dépôt bancaire (Opérations bancaires, LDB 23 l.162-174 ; `mecenat` = variante d'ACE 93 l.45-49,
  *  retrait résolu par un Test d'Évaluation Intermédiaire) — survit aux interludes et aventures. */
 export interface BankDeposit {
   /** Son identité, posée au dépôt. */
@@ -120,6 +120,6 @@ export interface BankDeposit {
   brass: number;
   /** Indice d'intérêts (1-10) — taux % ET risque de faillite (invest seulement). */
   rate: number;
-  /** L'`uid` de la carte née de la même confection, où la planque est indiquée. MDG 15 l.291 */
+  /** L'`uid` de la carte née de la même confection, où la planque est indiquée. MDG 80 l.29 */
   carte?: string;
 }

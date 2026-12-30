@@ -130,7 +130,7 @@ describe('la Résistance à la Magie au Test d’Incantation (CRB 115 l.174 ; CR
     const devis = (dans: Catalogue) => coutDeLAugmentation(porteur, { kind: 'competence', competence: { id: 'focalisation' } }, true, 0, dans);
     expect(devis(cat)).toMatchObject({ ok: false, raison: { motif: 'incompatible', avec: { type: 'talent', id: 'resistance-a-la-magie' } } });
     expect(devis(catalogueDuBanc()), '4e').toMatchObject({ ok: true });
-    expect(talent(porteur, 'magie-mineure', catalogueDuBanc()), 'LDB 10 l.1026').toBe('incompatible');
+    expect(talent(porteur, 'magie-mineure', catalogueDuBanc()), 'LDB 10 l.1022').toBe('incompatible');
     expect([talent(porteur, 'beni'), talent(porteur, 'resistance-a-la-magie')]).toEqual(['incompatible', 'talentMax']);
     expect(talent(focalisateur, 'resistance-a-la-magie')).toBe('incompatible');
     expect(talent(pion('n'), 'resistance-a-la-magie')).toBeNull();
@@ -164,7 +164,7 @@ describe('le lieu où un Vent se rassemble (CRB 070 l.71, l.95-109)', () => {
   });
 });
 
-describe('l’ingrédient (LDB 48 l.794 ; CRB 072 l.9, l.81)', () => {
+describe('l’ingrédient (LDB 48 l.790 ; CRB 072 l.9, l.81)', () => {
   const composant = (sortLie: string) => objetDeTest('composant-d-incantation', { uid: 'comp', sortLie });
   it('la Magie naturelle ne se lance pas sans lui ; un PNJ en est tenu pour muni', () => {
     const [w] = auCombat(mage({ talents: [arcanes('magie-naturelle')], spells: ['nepenthes'] } as Fiche), pion('o'));
@@ -282,7 +282,7 @@ describe('Cieux, Ombres et Mort (CRB 071 l.79, l.219, l.507)', () => {
     expect([drDe(vivant('w'), { skill: { id: 'discretion', spec: 'urbaine' } }), drDe(vivant('w'), { skill: { id: 'calme' } })]).toEqual([2, 0]);
   });
 
-  it('Ombres au cœur 4e : le voile vaut +20 en Discrétion (VDM 08 l.243)', () => {
+  it('Ombres au cœur 4e : le voile vaut +20 en Discrétion (VDM 51 l.5)', () => {
     banc.recomposer(catalogueDuBanc());
     auCombat(mage({ talents: [arcanes('ombres')] } as Fiche), pion('o'));
     lancer('bouclier-magique', [vivant('w')]);
@@ -326,7 +326,7 @@ describe('l’offre suit l’édition et le Dieu (CRB 074)', () => {
   });
 });
 
-describe('la cueillette des composants (LDB 48 l.796 ; LDB 49 l.5 ; CRB 072 l.11, l.81)', () => {
+describe('la cueillette des composants (LDB 48 l.792 ; LDB 49 l.5 ; CRB 072 l.11, l.81)', () => {
   it.each([
     { coeur: '5e' as const, activite: 'cueillir-pour-la-magie-naturelle', spec: 'magie-naturelle', autre: 'sorcellerie', gain: 5 },
     { coeur: '5e' as const, activite: 'cueillir-pour-la-sorcellerie', spec: 'sorcellerie', autre: 'magie-naturelle', gain: 5 },

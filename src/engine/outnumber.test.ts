@@ -20,7 +20,7 @@ describe('outnumberMod', () => {
   });
 });
 
-/** « Tirer dans le tas » (LDB 14 l.106) : chaque palier est une rangée de la fiche `regles/tirer-dans-le-tas`,
+/** « Tirer dans le tas » (LDB 14 l.104) : chaque palier est une rangée de la fiche `regles/tirer-dans-le-tas`,
  *  que la chip du breakdown ouvre. */
 describe('crowdMod', () => {
   it('cible isolée ou duo (<3) : aucun modificateur', () => {

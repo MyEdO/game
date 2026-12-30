@@ -35,7 +35,7 @@ describe('isFumble (LDB 14 l.19)', () => {
   });
 });
 
-describe('isFumble — escalade Doigts amputés (LDB 18 l.251, #144)', () => {
+describe('isFumble — escalade Doigts amputés (LDB 18 l.249, #144)', () => {
   it('N doigts perdus + échec + chiffre des unités ∈ [1..N] (non-double) → Maladresse', () => {
     expect(isFumble(42, false, 2)).toBe(true);
     expect(isFumble(21, false, 2)).toBe(true);
@@ -94,10 +94,10 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
   it('arme à poudre, Maladresse impaire (11, 33, 55, 77, 99) → jamais d’Incident : le Tableau des Oups !', () => {
     for (const jet of [11, 33, 55, 77, 99]) expect(incidentDeTir(pistol, jet, CAT), `jet ${jet}`).toBeNull();
   });
-  it('arme Dangereuse, Maladresse sur un 9 (98, LDB 62 l.315) : pair → raté', () => {
+  it('arme Dangereuse, Maladresse sur un 9 (98, LDB 62 l.313) : pair → raté', () => {
     expect(resolu(98, { ...pistol, qualities: [{ id: 'dangereuse' }] })?.kind).toBe('misfire');
   });
-  it('Doigts amputés (LDB 18 l.251) : Maladresse sur 32 (deux doigts perdus) → pair, raté', () => {
+  it('Doigts amputés (LDB 18 l.249) : Maladresse sur 32 (deux doigts perdus) → pair, raté', () => {
     expect(isFumble(32, false, 2)).toBe(true);
     expect(resolu(32)?.roll).toBe(32);
   });

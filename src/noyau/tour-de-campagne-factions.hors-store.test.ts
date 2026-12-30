@@ -163,7 +163,7 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
     expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
   });
 
-  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 10 l.98 ; MyEdO/game#6075', () => {
+  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 77 l.7 ; MyEdO/game#6075', () => {
     const sage = auxButs({ conquerir: 1 }, 12);
     const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
     const visee = (trait: string | null) => {
@@ -202,7 +202,7 @@ const carteDesVivres = (): WorldMap => {
   } as WorldMap;
 };
 
-/** Le membre affamé d'un jour. LDB 18 l.338 */
+/** Le membre affamé d'un jour. LDB 18 l.336 */
 const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
 
 /** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte `vivres` (la carte des vivres), rouverte,

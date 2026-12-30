@@ -306,7 +306,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
-  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 09 l.450-471)', () => {
+  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 74 l.186-206)', () => {
     const recrue = CONQUERANTS.recrues[0];
     const bande = { ...CONQUERANTS, effectif: 12, recrues: [...Array.from({ length: 11 }, () => recrue), { fiche: { ref: 'gor' as never } }] };
     const o = lancerSur(carteDeDepart('bande'), jeuAuxProfils({ bande }), { 'conscience-professionnelle': true });

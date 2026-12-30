@@ -9,7 +9,7 @@
   "source": {
     "book": "ennemi-dans-l-ombre-compagnon",
     "page": 28,
-    "note": "EDOC 07 l.257"
+    "note": "EDOC 044 l.76"
   },
   "entries": [
     {
@@ -19,7 +19,7 @@
       "label": "Incontrôlable",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "044",
         "parts": [
           {
             "kind": "blocs",
@@ -58,7 +58,7 @@
       "label": "Endommagé",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "044",
         "parts": [
           {
             "kind": "blocs",
@@ -86,7 +86,7 @@
       "label": "Cassé",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "044",
         "parts": [
           {
             "kind": "blocs",
@@ -179,7 +179,7 @@
       "label": "Accident",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "07",
+        "ch": "044",
         "parts": [
           {
             "kind": "blocs",

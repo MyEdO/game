@@ -362,6 +362,7 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export { bandeDe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  lireSousLeCatalogue,
   memesRegles,
   refusDesSurcharges,
   type OptionalRule,
@@ -1207,6 +1208,7 @@ export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {
   elaguerLePersiste,
+  sansEntreeIllisible,
   lireLesRetraits,
   cumulerLesRetraits,
   DATASETS_A_ENTREE,
@@ -1318,6 +1320,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,
+  libelleDe,
   regleDuPanneau,
   regleOffertePour,
   type Catalogue,

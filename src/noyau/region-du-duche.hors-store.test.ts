@@ -1,7 +1,7 @@
 /**
  * La portée d'une mauvaise récolte (MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : un duché à deux
  * fiefs tenus par deux maisons, le premier divisé en un domaine. La récolte, tirée là où se tient le groupe, touche la
- * région du tirage et ses sous-régions, jamais une région sœur ni la région parente. LDB 22 l.64 ; EDOC 05 l.67-73
+ * région du tirage et ses sous-régions, jamais une région sœur ni la région parente. LDB 22 l.64 ; EDOC 013 l.5-7, EDOC 014 l.3-5
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

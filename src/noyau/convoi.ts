@@ -55,12 +55,12 @@ export function ballotsDe(membres: readonly Combatant[], livraisons: readonly Li
 }
 
 /** Les lots de vrac que la compagnie `id` transporte : par terre (`landBulkCarriers`), et `aFlot`, en cale (`bulkCarriers`).
- *  PUR. MSRC 13 l.143 */
+ *  PUR. MSRC 40 l.140 */
 export const lotsDe = (s: Jeu, id: IdDeCompagnie, cat: Catalogue, aFlot = false): CargoLot[] =>
   (aFlot ? bulkCarriers : landBulkCarriers)(vueDeLaCompagnie(s, id), cat).flatMap((c) => c.cargo);
 
 /** Les véhicules chargés de la compagnie `id` : ceux qu'un attelage tire (`atteles`), les porteurs que demandent les autres
- *  (`porteurs`), et ce que leur poids et leur charge leur pèsent (`charge`). PUR. EDOC 07 l.231-249 */
+ *  (`porteurs`), et ce que leur poids et leur charge leur pèsent (`charge`). PUR. EDOC 044 l.50-68 */
 function vehiculesCharges(s: Jeu, id: IdDeCompagnie, cat: Catalogue): { atteles: number; porteurs: number; charge: number } {
   const total = { atteles: 0, porteurs: 0, charge: 0 };
   for (const p of partyLandPossessions(vueDeLaCompagnie(s, id))) {
@@ -74,14 +74,14 @@ function vehiculesCharges(s: Jeu, id: IdDeCompagnie, cat: Catalogue): { atteles:
 }
 
 /** Les mains d'Équipage que demande encore la coque chargée de la compagnie `id`, ses inscrits déduits ; 0 sans cale
- *  chargée. PUR. MDG 12 l.21 */
+ *  chargée. PUR. MDG 54 l.21 */
 function equipageManquant(s: Jeu, id: IdDeCompagnie, cat: Catalogue): number {
   const { vessel } = vueDeLaCompagnie(s, id);
   return vessel?.cargo?.length ? Math.max(0, effectifNominal(vessel, cat) - nombreDInscrits(vessel)) : 0;
 }
 
 /** La place libre de la cale où la compagnie `id` charge ses ballots, la plus grande de celles qu'elle a à quai (`bateauxAQuai`) : elle ne part que sur un
- *  navire. PUR. MDG 12 l.21-37 */
+ *  navire. PUR. MDG 54 l.21-37 */
 const placeEnCale = (s: Jeu, id: IdDeCompagnie, cat: Catalogue): number =>
   Math.max(0, ...bateauxAQuai(s, id).map((p) => carrierFreeEnc(porteurAQuai(vueDeLaCompagnie(s, id), p, cat))));
 

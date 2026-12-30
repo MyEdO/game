@@ -9,11 +9,11 @@ Comme indiqué dans **Le Pouvoir derrière le Trône** (p. 10), les Personnages 
 | Jour | Étape                                               | Distance |
 |------|-----------------------------------------------------|----------|
 | 1    | Altdorf – Frederheim – Kutenholz                    | 101 km   |
-| 2    | Kutenholz – Auberge du Cœur de la Forêt–<br>Bröckel | 105 km   |
+| 2    | Kutenholz – Auberge du Cœur de la Forêt– Bröckel    | 105 km   |
 | 3    | Bröckel – Mittelweg                                 | 93 km    |
 | 4    | Mittelweg – Delberz – Sotturm                       | 103 km   |
 | 5    | Sotturm – Malstedt – Grubentreich                   | 106 km   |
-| 6    | Grubentreich – Schoninghagen –<br>Middenheim        | 74 km    |
+| 6    | Grubentreich – Schoninghagen – Middenheim           | 74 km    |
 
 Depuis les arbres qui se trouvent devant eux, à environ 4 mètres du sol, une tête de mort maléfique aux yeux brillants fonce droit sur la diligence. En criant une prière à Sigmar, le cocher lâche les rênes pour se couvrir les yeux, tandis que les chevaux hennissent et se cabrent de terreur. Alors qu'ils s'élancent pour éviter le crâne volant, les chevaux envoient la diligence dans le tronc d'un chêne massif et le véhicule se retourne, les deux roues du côté droit fracassées.
 

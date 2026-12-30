@@ -98,20 +98,20 @@ describe('la cargaison d’une compagnie', () => {
     expect(livraisonDe(undefined)).toBeUndefined();
   });
 
-  it('sans rien à livrer ni lot, aucune ; les lots d’un chariot valent leur prix de base (MSRC 13 l.143)', () => {
+  it('sans rien à livrer ni lot, aucune ; les lots d’un chariot valent leur prix de base (MSRC 40 l.140)', () => {
     const id = ouvrir();
     expect(cargaisonDe(g(), id)).toBeNull();
     banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, cargo: [{ uid: 'l', cargoId: 'metal', enc: 20, basePriceGold: 0.8 }] })) }));
     expect(cargaisonDe(g(), id)).toEqual({ enc: 20, valeur: 20 * 0.8 * 240, vers: [], excedent: 0, porteurs: 0, vehicules: 1, equipage: 0 });
     banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, vehicleId: 'charrette-a-bras' })) }));
-    expect(cargaisonDe(g(), id), 'une charrette à bras se pousse, sans conducteur (EDOC 07 l.213)').toMatchObject({ enc: 20, excedent: 0, vehicules: 0 });
+    expect(cargaisonDe(g(), id), 'une charrette à bras se pousse, sans conducteur (EDOC 044 l.32)').toMatchObject({ enc: 20, excedent: 0, vehicules: 0 });
     banc.setState((s) => ({ possessions: s.possessions.map((p) => ({ ...p, vehicleId: 'petite-litiere', cargo: [{ uid: 'l', cargoId: 'metal', enc: 100, basePriceGold: 0.8 }] })) }));
     const place = placeDansLesSacs(g(), id);
     const poids = 100 + garanti(entreeDe('vehicles', 'petite-litiere', g().catalogue)?.enc, 'petite-litiere', 'Encombrement');
-    expect(cargaisonDe(g(), id), 'une litière pèse tout son poids à ses porteurs (EDOC 07 l.249)').toMatchObject({ excedent: poids - place, porteurs: 0, vehicules: 0 });
+    expect(cargaisonDe(g(), id), 'une litière pèse tout son poids à ses porteurs (EDOC 044 l.68)').toMatchObject({ excedent: poids - place, porteurs: 0, vehicules: 0 });
   });
 
-  it('en cale, elle ne part qu’à flot, et demande les mains que son équipage n’a pas (MDG 12 l.21)', () => {
+  it('en cale, elle ne part qu’à flot, et demande les mains que son équipage n’a pas (MDG 54 l.21)', () => {
     ouvrir();
     const { compagnieDuGroupe: id, catalogue } = g();
     const coque = { uid: 'barge', vehicleId: 'barge-fluviale', jauges: {}, crew: [], cargo: [{ uid: 'l', cargoId: 'metal', enc: 20, basePriceGold: 0.8 }] };
@@ -123,7 +123,7 @@ describe('la cargaison d’une compagnie', () => {
     expect(besoinsDuConvoi(g(), id, true).find(({ def }) => def.convoi!.mesure === 'equipage')).toMatchObject({ requis: mains });
   });
 
-  it('à flot, la cale à quai prend ce que les sacs laissent, et tout l’équipage escorte (MDG 12 l.21-37)', () => {
+  it('à flot, la cale à quai prend ce que les sacs laissent, et tout l’équipage escorte (MDG 54 l.21-37)', () => {
     const id = ouvrir(0);
     livrer(id);
     charger('m2', ...ballots(20));
@@ -214,7 +214,7 @@ describe('le négoce d’une compagnie de l’IA', () => {
     expect(lieuxDuNegoce(g(), pauvres, HALLE, LIEUX, gratuit), 'sans de quoi payer le lot minimal').toEqual([]);
   });
 
-  it('son navire à quai est une cale : il se charge comme un chariot, et ne mène ses lots que par l’eau (MSRC 13 l.127-160 ; MDG 12 l.21-37)', () => {
+  it('son navire à quai est une cale : il se charge comme un chariot, et ne mène ses lots que par l’eau (MSRC 40 l.124-156 ; MDG 54 l.21-37)', () => {
     const id = ouvrir();
     const mer = { id: 'mer', voie: { id: 'maritime' }, modes: ['mer'] }, piste = { id: 'piste', modes: ['pied'] };
     const aQuai = (lieu: string) => banc.setState({ possessions: [{ uid: 'nef', ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest(lieu) } }, items: [] }] });
@@ -248,7 +248,7 @@ describe('le négoce d’une compagnie de l’IA', () => {
     expect(lieuxDuNegoce(g(), id, HALLE, LIEUX, gratuit)).toEqual([FLORISSANT]);
   });
 
-  it('à la halle, elle charge son chariot et paie ; au Florissant, elle vend tout au-dessus de son achat, sans toucher à la bourse du groupe (MSRC 13 l.127-160)', () => {
+  it('à la halle, elle charge son chariot et paie ; au Florissant, elle vend tout au-dessus de son achat, sans toucher à la bourse du groupe (MSRC 40 l.124-156)', () => {
     const id = ouvrir();
     const groupe = toBrass(totalDesBourses(g().party));
     const depart = bourse(id);

@@ -207,7 +207,7 @@ function rendu() {
 
   const CANAUX = [
     // « contient passive », pas « finit par » : le canal peut être INDEXÉ (`passiveBySeverity`, une liste
-    // par palier de sévérité — LDB 20 l.157/170).
+    // par palier de sévérité — LDB 20 l.151/164).
     { cle: 'passive', libelle: '`passive`', test: (k) => /passive/i.test(k) },
     { cle: 'effects', libelle: '`effects`', test: (k) => k === 'effects' || k === 'onHitEffects' },
     { cle: 'capabilities', libelle: '`capabilities`', test: (k) => k === 'capabilities' },

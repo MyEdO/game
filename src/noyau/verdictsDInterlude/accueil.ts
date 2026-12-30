@@ -60,12 +60,12 @@ export const activiteDuVerbe = (h: Pick<Combatant, 'progression'>, resolver: Res
 export const revenusOuverts = (h: Pick<Combatant, 'progression'>, cat: Catalogue): boolean =>
   activiteDuVerbe(h, 'income', cat)?.contexts.includes('interlude') === true;
 
-/** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.139-151, l.178-184,
- *  l.187 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
+/** L'Activité de l'édition de `h` d'un résolveur que chaque édition porte (`activiteDuVerbe`). LDB 23 l.137-149, l.176-182,
+ *  l.186 ; CRB 048 l.78-84, l.139, l.196-206, l.214 */
 export const activiteDeLEdition = (h: Pick<Combatant, 'progression'>, resolver: 'commande' | 'rachatDeFaveur' | 'income' | 'entrainement', cat: Catalogue = catalogueDuProcessus()): ActivityDef =>
   garanti(activiteDuVerbe(h, resolver, cat), resolver, 'Activité de l’édition du héros');
 
-/** L'Activité de l'édition de `h` qui commande un artefact à un artisan (`commandeDOuvrage`), `undefined` sans. ADE II 04 l.79-85 */
+/** L'Activité de l'édition de `h` qui commande un artefact à un artisan (`commandeDOuvrage`), `undefined` sans. ADE II 21 l.79-85 */
 export const activiteDOuvrage = (h: Pick<Combatant, 'progression'>, cat: Catalogue): (ActivityDef & { flow: NonNullable<ActivityDef['flow']> }) | undefined =>
   collectionDuCatalogue('activities', cat).find((a): a is EntreeDuDataset<'activities'> & { flow: NonNullable<ActivityDef['flow']> } => commandeDOuvrage(a) !== undefined && offertSousLeCatalogue(a, cleDeProgression(h), cat));
 

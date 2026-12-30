@@ -32,8 +32,8 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
   const SORT = epreuve('sort-focalise-de-test', { cn: 7 });
 
   it.each([
-    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.645)', RITUEL, { support: { uid: 'g1', grimoire: true } }, { talents: NECROMANT }, 100],
-    ['un Sort à réserve aboutie (LDB 46 l.132)', SORT, {}, { focus: { spell: SORT.id, dr: 7 } }, 0],
+    ['un Rituel réduit lu au grimoire (VDM 12 l.40 ; VDM 76 l.23)', RITUEL, { support: { uid: 'g1', grimoire: true } }, { talents: NECROMANT }, 100],
+    ['un Sort à réserve aboutie (LDB 46 l.135)', SORT, {}, { focus: { spell: SORT.id, dr: 7 } }, 0],
   ] as const)('%s', (_, sort, lecture, champs, ni) => {
     const catalogue = catalogueDeTest({
       ...LIVRE_D_INCANTATION, 'spells.json': [RITUEL, SORT],
@@ -83,7 +83,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       'spells.json': [priere],
       'reglesOptionnelles.json': [...LIVRE_D_INCANTATION['reglesOptionnelles.json'], {
         id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du banc', group: 'Prières',
-        ref: 'LDB 40 l.42', kind: 'flag', default: false,
+        citation: 'LDB 40 l.42', kind: 'flag', default: false,
       }],
     });
     const banc = ouvrirLeBanc();

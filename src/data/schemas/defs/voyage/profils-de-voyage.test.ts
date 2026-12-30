@@ -37,7 +37,7 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
     expect(messages(profils(doc([...duLieu, 'printemps'])))).toBe('');
   });
 
-  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins ; EDOC 08 l.131 ; LSS 36 l.7', () => {
+  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins ; EDOC 053 l.5 ; LSS 36 l.7', () => {
     const cat = catalogueDuProcessus();
     const offertes = activitesDeVoyage(cat['profils-de-voyage.json'], cat, undefined, abimeDuBateauSchema.options).map((a) => a.id);
     expect(activitiesFor('voyage', cat).map((a) => a.id).filter((id) => !offertes.includes(id))).toEqual([]);
@@ -68,7 +68,7 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
     expect(r.success, messages(r)).toBe(true);
   });
 
-  it('une région qui déclare son Savoir sans sa provenance est refusée ; ce Savoir se désigne par l’id de sa spécialisation. EDOC 08 l.27', () => {
+  it('une région qui déclare son Savoir sans sa provenance est refusée ; ce Savoir se désigne par l’id de sa spécialisation. EDOC 050 l.9', () => {
     const cat = catalogueDuProcessus();
     const region = { id: regionDeTest('duche'), label: 'Duché', savoir: 'reikland' };
     expect(messages(parserSousCatalogue(regionSchema, region, cat))).toContain('provenance manquante');

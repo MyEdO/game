@@ -207,7 +207,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
  *  `rejoindre`, à la case de sa Course (`reserveDeCourse`) la plus proche du contact de sa cible, ou du milieu du Sort (`milieuDuSort`). Engagé, il ne bouge pas.
- *  LDB 15 l.43-49, l.68 ; VDM 08 l.345 ; VDM 11 l.278 ; PDTC 27 l.192 */
+ *  LDB 15 l.43-49, l.68 ; VDM 51 l.107 ; VDM 69 l.40 ; PDTC 27 l.192 */
 export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
@@ -240,7 +240,7 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
 }
 
 /** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
- *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 08 l.345 */
+ *  l'occupant, au bord d'une chute et où son Mouvement s'épuise (`arretSurLeChemin`). VDM 51 l.107 */
 export function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
@@ -266,7 +266,7 @@ function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt
 
 /** Émet `onBlessuresRegagnees` quand `c` vient d'en regagner (`blessuresRegagnees`), puis `onZeroWounds` UNE fois par chute des Blessures de `c` à 0 : celle que la bascule a notée avec sa cause
  *  (`reduitAZero`), sinon ses Blessures trouvées à 0 (garde `zeroNotifie`, réarmée quand elles remontent) ; ce que
- *  l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; EDOC 13 l.443 ; #5578). Puis
+ *  l'événement met hors de combat l'est par l'auteur de la chute (LDB 85 l.98 ; EDOC 104 l.52 ; #5578). Puis
  *  `onSlain` UNE seule fois pour un combattant mis HORS DE COMBAT — effets de DONNÉE
  *  « à la mise hors de combat » (Jardin de cadavres, EERC 080 l.27) — et `onKill` sur son auteur (`misHorsDeCombatPar`,
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
@@ -328,7 +328,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   const enCours = get().battle;
   const actif = enCours && !enCours.over ? activeCombatant(enCours) : undefined;
   if (actif?.loseNextAction?.ceRound && !enCours!.acted) {
-    // VDM 02 l.139
+    // VDM 10 l.139
     const tenue = actif.loseNextAction.cause === 'perdue' ? 'actionPerdue' : enCours!.reserveTenue;
     set({ battle: { ...markActed(get, set), reserveTenue: tenue } });
   }
@@ -398,7 +398,7 @@ export function faireTomberLeSouffle(get: Get, set: SetFn, s: SouffleAuPoint, di
 }
 
 /** Pousse le Test d'attaquant du lanceur `lanceur` d'un Sort Souffle, dont l'applier `souffleDeSort` joue la zone, ou la joue
- *  aussitôt quand son attaque est sans opposition. LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318 ; CRB 070 l.443 */
+ *  aussitôt quand son attaque est sans opposition. LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318 ; CRB 070 l.443 */
 export function pousserLeSouffle(get: Get, set: SetFn, lanceur: Combatant, souffle: SouffleDeSort): void {
   const cat = get().catalogue;
   const { def } = souffle;
@@ -412,7 +412,7 @@ export function pousserLeSouffle(get: Get, set: SetFn, lanceur: Combatant, souff
 }
 
 /** Résout la zone du Souffle `souffle` de `lanceur`, au jet `atk` d'attaquant, chaque victime subissant les Dégâts de son
- *  Projectile magique. LDB 47 l.509 ; LDB 51 l.17 */
+ *  Projectile magique. LDB 47 l.505 ; LDB 51 l.17 */
 export function jouerLeSouffle(get: Get, set: SetFn, lanceur: Combatant, { passe, cible, def, indice, projectile }: SouffleDeSort, atk: TestResult | null): void {
   resolveManeuver(get, set, passe, lanceur, def, indice, atk, 0, inBattleId(get().battle, cible), projectile);
   checkBattleOver(get, set);
@@ -461,15 +461,15 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
   }
 }
 
-/** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.89 / page 182) ? Data-driven :
+/** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.92 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
  *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
  *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
- *  id), soit un combattant présent est exposé chaque jour par ce qu'il porte (`exposeChaqueJour`). ADE II 04 l.166, l.183.
+ *  id), soit un combattant présent est exposé chaque jour par ce qu'il porte (`exposeChaqueJour`). ADE II 21 l.166, l.181.
  *  La malepierre ne compte pas pour qui la maîtrise (`maitriseLaMalepierre`). CRB 070 l.139
- *  Le Trait du lanceur ne compte pour lui que sous la « Règle du 8 » : LDB 46 l.89 ; VDM 02 l.159 ; CRB 070 l.129.
+ *  Le Trait du lanceur ne compte pour lui que sous la « Règle du 8 » : LDB 46 l.92 ; VDM 10 l.159 ; CRB 070 l.129.
  *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
 export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
@@ -483,19 +483,19 @@ export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
 
 /**
  * ENTRÉE DE RÈGLE d'un Test de Contraction (LDB 20) — DISCRIMINANT de bande, jamais un libellé :
- *  - `infection` : Infection Mineure d'après Blessure critique (LDB 20 l.90) ;
+ *  - `infection` : Infection Mineure d'après Blessure critique (LDB 20 l.86) ;
  *  - `contagion` : exposition à une créature/source infectée (LDB 20 l.25/l.51) ;
- *  - `chirurgie` : suites d'une opération (LDB 10 l.184, hors combat).
+ *  - `chirurgie` : suites d'une opération (LDB 10 l.182, hors combat).
  * Deux entrées peuvent réclamer la MÊME maladie au MÊME personnage — d'où deux fenêtres, pas une.
  */
 export type ContractionEntry = 'infection' | 'contagion' | 'chirurgie';
 
-/** LDB 18 l.298 ; LDB 20 l.25, l.51, l.90 ; EDO App.2 l.228-230 */
+/** LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; EDO 82 l.59-61 */
 interface CombatEndDiseaseTest extends EpreuveDeMaladie { entry: ContractionEntry; disease: string; label: PlayerText; instant?: boolean; transmetteur?: DiseaseExposure['transmetteur'] }
 
 /**
  * DÉCIDE et CONSOMME les Tests de fin de combat DUS pour le porteur `c` retenu par `ouvrirLaFinDeRencontre`
- * (LDB 18 l.298 ; LDB 20 l.25, l.51, l.90 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
+ * (LDB 18 l.296 ; LDB 20 l.25, l.51, l.86 ; LDB 19 ; #143 ; #6306) — SOURCE UNIQUE de
  * la décision : les marqueurs (`tookCriticalThisFight`/`woundDressed`/`diseaseExposure`/`corruptionExposure`) sont purgés ICI
  * (idempotent). Retourne la LISTE des Tests de Contraction de maladie dus + le NIVEAU d'exposition à la
  * Corruption (le plus fort du pire des créatures affrontées et de son marqueur) s'il la reçoit (`recoitLaCorruption`), ou `null`. PUR de RNG (aucun
@@ -506,8 +506,8 @@ function decideCombatEndHeroTests(
 ): { diseases: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[]; corruption: ExposureLevel | null; contenue?: Difficulty } {
   const dm = regle('maladie-mode', cat) as string;
   const diseases: CombatEndDiseaseTest[] = [];
-  // Infection Mineure post-critique (LDB 20 l.90) : Résistance Très Facile (+60) — sauf blessure PANSÉE
-  // (LDB 18 l.298). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
+  // Infection Mineure post-critique (LDB 20 l.86) : Résistance Très Facile (+60) — sauf blessure PANSÉE
+  // (LDB 18 l.296). Règle « Utilisation des Maladies » : seul 'full' (RAW) applique l'Infection Mineure.
   if (c.tookCriticalThisFight && entreeOfferteDe('maladies', 'infection-mineure', cat)) {
     const dressed = c.woundDressed;
     if (!c.dead && !dressed && dm === 'full' && expositionDue(c, 'infection-mineure', jour, cat))
@@ -517,8 +517,8 @@ function decideCombatEndHeroTests(
   c.woundDressed = false;
   // Exposition aux Maladies (LDB 20 l.25/51 ; LDB 85 l.187/225) — SOURCE UNIQUE `diseaseExposure` (Infecté/
   // Rongeur/Maladie/munition/Contagieux exposent via l'op `exposeDisease`). Épreuve = celle de la
-  // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux, EDO App.2
-  // l.228-230 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
+  // maladie (`epreuveDeContraction`), décalée des crans de l'exposition (Contagieux,
+  // EDO 82 l.59-61 : « 2 niveaux plus difficile » → shift −2 ; « incubation “Instantanée” » → `instant`).
   // 'off' : aucune contraction. Celles qui se testent à la fin du jour l'attendent (LRCC 65 l.59).
   const { dues, duJour } = trierLesExpositions(c.diseaseExposure, cat);
   const { tests, aTirer } = c.dead ? { tests: [], aTirer: [] } : contagionsDues(c, dues, jour, cat);
@@ -532,7 +532,7 @@ function decideCombatEndHeroTests(
 
 /** Les Tests de Contraction que doivent les `expositions` du `porteur` (op `exposeDisease`) le jour `jour` :
  *  l'épreuve de la maladie (`epreuveDeContraction`), sa Difficulté décalée des crans de l'exposition ; ou l'épreuve
- *  qu'elle tire d'abord (`aTirer`). LDB 20 l.25/51 ; EDO App.2 l.228-230 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
+ *  qu'elle tire d'abord (`aTirer`). LDB 20 l.25/51 ; EDO 82 l.59-61 ; CRB 039 l.29 ; Lustria 79 l.111-126 */
 export function contagionsDues(porteur: PorteurDeMaladies, expositions: readonly DiseaseExposure[], jour: number, cat: Catalogue): { tests: CombatEndDiseaseTest[]; aTirer: EpreuveATirer[] } {
   const tests: CombatEndDiseaseTest[] = [];
   const aTirer: EpreuveATirer[] = [];
@@ -685,11 +685,11 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   inlineLines.push(...drainPendingLog(get, set).map((e) => e.entree));
   const exposes = new Map<string, { c: Combatant; niveau: NonNullable<ReturnType<typeof decideCombatEndHeroTests>['corruption']>; contenue?: Difficulty }>();
   for (const c of combattants) {
-    if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.206 ; #143 ; #6306
+    if (c.dead || !(followsCharacterRules(c) || possessionEnJeu(get(), c.id)?.nature === 'bete')) continue; // LDB 18 l.5 ; LDB 20 l.14, l.25, l.200 ; #143 ; #6306
     const decided = decideCombatEndHeroTests(c, affrontee, dayIndex(get().gameTime), get().catalogue);
     for (const d of decided.diseases) {
       // L'id porte l'ENTRÉE DE RÈGLE en plus de la maladie : l'Infection post-critique et la Contagion
-      // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.90 vs l.25/l.51) — deux étapes de
+      // peuvent viser la MÊME maladie chez le MÊME personnage (LDB 20 l.86 vs l.25/l.51) — deux étapes de
       // même id étaient injoignables (la surface de rangée keye par id nu).
       const step = monoStep({
         id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
@@ -741,7 +741,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   if (queued.length) libererLesPnjsHeberges(get, set);
 }
 
-/** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.184 */
+/** Ouvre le Test de Contraction du patient après une Chirurgie. LDB 10 l.182 */
 export function openContractionCascade(get: Get, set: SetFn, patient: Combatant, disease: string, difficulty: Difficulty, title: PlayerText): void {
   ouvrirLaBandeDeContraction(get, set, [patient], { entry: 'chirurgie', disease, sujet: sujetDeContraction(disease, get().catalogue), difficulty }, title);
 }
@@ -837,7 +837,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const c = inBattleId(battle, h.id);
     return c ? sortieDeRencontre(h, c, sortieDuReport, cat) : h;
   };
-  /** Le vaincu d'un duel au premier sang, vivant, garde sa place dans la scène. NADJ 06 l.175-177 */
+  /** Le vaincu d'un duel au premier sang, vivant, garde sa place dans la scène. NADJ 21 l.125-127 */
   const vaincuEnVie = (c: Combatant): boolean => battle.victoryCondition?.type === 'firstBlood' && !c.dead && !c.mortEnSuspens;
   // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
   // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
@@ -851,7 +851,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
   garderLesFichesDesPnj(get, set, fichesDesPnj);
-  // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.93
+  // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.96
   for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
   garderLesAbsents(get, set, battle);
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
@@ -889,7 +889,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   const tour = get().tourDeCampagne;
   const [jouee, ...suivantes] = tour?.rencontres ?? [];
   if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: [...jouee.enfuis ?? [], ...battle.combatants.filter(partiDebout).map((c) => c.id)], ...(battle.scenario ? { introductions: introductionsDesCamps(battle.scenario) } : {}) }, ...suivantes] } });
-  // VDM 11 l.267
+  // VDM 69 l.29
   const enFuite = (c: Combatant) => (c.dead ? undefined : effetActif(c, EFFET_BETE_EN_FUITE));
   for (const { uid } of possessions.filter((p) => p.nature === 'bete' && !p.destroyed)) {
     const c = inBattleId(battle, uid), fuite = c && enFuite(c);
@@ -924,7 +924,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   }
   // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
   // Combatant.id === SceneEntity.id) et hors d'action, en fuite ou emmené (`emmenerLesBetesDeCharge`), quitte la scène, un navire seulement s'il a sombré ou s'est
-  // écrasé : pris ou rendu, il reste à flot avec ses ponts (MDG 13 l.672 ; EER 014 l.109 ; #6523). Les héros du groupe ne sont
+  // écrasé : pris ou rendu, il reste à flot avec ses ponts (MDG 70 l.23 ; EER 014 l.109 ; #6523). Les héros du groupe ne sont
   // jamais des entités de scène (jamais touchés).
   const quitteLaScene = (c: Combatant) =>
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
@@ -937,7 +937,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
  *  même mécanisme que la coque PRISE de `resolveShipUnits` — aucun 2e flag de sortie de combat) : un
  *  navire amène son pavillon, une créature est repoussée. Idempotent (`outOfRencontre` déjà posé → no-op) ;
  *  muet sur une cible déjà hors d'action (mort/coulée) — `isOutOfAction` couvre alors seule la fin de
- *  rencontre. MDG 15 l.137, l.145 */
+ *  rencontre. MDG 79 l.58, l.66 */
 function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): Applique {
   if (vc?.type !== 'woundsThreshold') return [];
   const cibles = vc.targetId === undefined
@@ -950,7 +950,7 @@ function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | u
   return a;
 }
 
-/** DUEL JUDICIAIRE — premier sang (#471, NADJ 06 l.175-177) : « le premier sang est la première
+/** DUEL JUDICIAIRE — premier sang (#471, NADJ 21 l.125-127) : « le premier sang est la première
  *  attaque qui cause une perte de plus de [threshold] Blessures » — testé PAR-COUP (`lostThisHit` =
  *  la perte RÉELLE infligée par CE coup, pas un seuil cumulatif comme `woundsThreshold`) au point où
  *  `applyAttackResult` connaît les Blessures du coup. La cible TOUCHÉE est la partie vaincue : sortie
@@ -992,7 +992,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     constaterLesMisesHorsDeCombat(get, set);
     return true;
   }
-  // Structure EFFONDRÉE (AA 10 l.127) : BRÈCHE et retrait, APRÈS le `set` de clôture de toute résolution.
+  // Structure EFFONDRÉE (AA 77 l.35) : BRÈCHE et retrait, APRÈS le `set` de clôture de toute résolution.
   for (const s of get().battle!.combatants.filter((c) => c.effondree)) collapseStructure(get, set, s);
   const battle = get().battle;
   if (!battle || battle.over) return true;
@@ -1008,16 +1008,16 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // Un allié n'est pas un adversaire : ses liens avec le camp qu'une allégeance lui donne tombent. LDB 13 l.169-171
   for (const c of battle.combatants) if (effetAgissant(c, 'allegeance')) {
     clearEngagementOf(battle.combatants.filter((o) => campOf(o) === campOf(c)), c.id);
-    if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]); // AA 11 l.11-13
+    if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]); // AA 84 l.11-13
   }
-  // AA 09 l.124 ; #6388
+  // AA 69 l.19 ; #6388
   lacherLesTraines(get, set);
   for (const c of battle.combatants) if (c.dead && c.escalade) lacherPrise(get, set, c);
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
-  // Les renforts, puis les navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.141, l.147
+  // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
+  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
   const balayerLesNavires = (b: BattleState): RenfortsEntres => {
     const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
     const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
@@ -1028,7 +1028,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   verser(renforts.journal);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
-  // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
+  // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
   const grappins = balayerLesGrappins(battle);
   verser(grappins.journal);
   if (balaye) {
@@ -1036,11 +1036,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     bus.emit(EVT.SCENE_DIRTY);
   }
   accueillirLesRenforts(get, set, renforts.entrants);
-  // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
+  // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 43 l.72-74 ; AU1 24 l.74
   const enFuite = peserLesBandes(get, set, get().battle!);
   if (enFuite.length) {
     const b = get().battle!;
-    // MDG 13 l.419 ; MDG 15 l.141, l.147 ; MSRC 14 l.163-165
+    // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
     const navires = balayerLesNavires(b);
     journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
@@ -1051,7 +1051,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
   // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
-  // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 13 l.672 ; #4119
+  // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 70 l.23 ; #4119
   const vessel = get().vessel;
   const campaignHull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (campaignHull && isOutOfAction(campaignHull, get().catalogue)) {
@@ -1068,7 +1068,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
       return true;
     }
   }
-  // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
+  // LDB 13 l.19 ; CRB 033 l.19 ; MDG 62 l.9 ; MDG 73 l.73
   const sortie = battle.groupeSorti ?? sortieDuGroupe(get(), battle, get().catalogue);
   const adverses = adversesEnJeu(get, battle);
   const sansLeGroupe = !!sortie && seFinitSansLeGroupe(get(), battle, adverses, get().catalogue);
@@ -1279,7 +1279,7 @@ export function finishCombatEnd(get: Get, set: SetFn, issues: IssuesDesCamps): v
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
  *  d'issue (`ouvrirLaFinDeLaBataille`), puis le report (`finalizeBattle`), comme la série subie
  *  (`fermerLaSerieSubie`). Une bataille déjà reportée (`over`) ne se reporte pas deux fois : son écran d'issue garde
- *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.90 */
+ *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.86 */
 export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
   const battle = get().battle;
   if (!battle || battle.over) return false;

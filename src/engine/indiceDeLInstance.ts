@@ -1,10 +1,10 @@
 /**
  * Les gabarits d'instance `$indice` et `$arg`, et la lecture du premier, sans dépendance : les schémas de donnée et le moteur les partagent sans
- * passer par `flowCore`, que la chaîne des États importe. AA 08 l.87
+ * passer par `flowCore`, que la chaîne des États importe. AA 49 l.11
  */
 
 /** TEMPLATE d'instance des points que coûte un `choix` : l'Indice de l'entité PORTEUSE (Taillade 1A/2A,
- *  `AA 08 l.87`), substitué par `avecLArgument` (`engine/flowCore`) avant exécution. Resté tel quel, le
+ *  `AA 49 l.11`), substitué par `avecLArgument` (`engine/flowCore`) avant exécution. Resté tel quel, le
  *  nœud n'est PAS offert (`resolveFlowChoice`) — jamais un coût 0. */
 export const INDICE_TEMPLATE = '$indice';
 

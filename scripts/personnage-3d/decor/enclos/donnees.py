@@ -31,7 +31,7 @@ SOCLE = (
 AZIMUT_SOCLE = 1.45
 
 
-# WH4_FR_BI_Livre_Ubersreik 04 l.306
+# BIU 14 l.9
 def sculpter(modeler):
     """Saint Saal, coupes (avance, hauteur, demi-largeur, demi-profondeur, décalage latéral facultatif)."""
     debout = math.pi / 2

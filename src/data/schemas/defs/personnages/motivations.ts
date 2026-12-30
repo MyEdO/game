@@ -2,7 +2,7 @@
  * Schéma de `motivations.json` — les MOTIVATIONS d'un héros : ce qui le pousse à continuer, et les actes où le jeu la
  * reconnaît (`reconnue`), qui lui rendent la Détermination que chiffre la règle `motivation` (`regles.json`). Un acte
  * est un événement du porteur, borné au Test qu'il nomme (`test`) ; `parLieu` : le même acte compte à nouveau dans un
- * autre lieu. LDB 05 l.431-443 ; LDB 17 l.79-83
+ * autre lieu. LDB 06 l.115-127 ; LDB 17 l.79-83
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

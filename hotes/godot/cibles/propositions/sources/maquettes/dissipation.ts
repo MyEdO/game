@@ -1,6 +1,6 @@
 /**
  * La dissipation d'un Sort durable (#4411) : Ilyanwe choisit, pour son Action, le Sort du Chamane gobelin à dissiper
- * (LDB 46 l.158-160), puis son Test étendu de Langue (Magick) avant et après le dé, le cumul de ses DR sur le Niveau
+ * (LDB 46 l.161-163), puis son Test étendu de Langue (Magick) avant et après le dé, le cumul de ses DR sur le Niveau
  * d'incantation, sur la cour (`../../combat-suite.md`, sections `dissipation`).
  */
 import {

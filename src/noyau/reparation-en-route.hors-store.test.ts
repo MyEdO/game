@@ -1,4 +1,4 @@
-/** Réparer un appareil, en route (EER 014 l.115 ; DPG 28 l.25) et au chantier d'une ville (EDOC 07 l.351-355), joué par le geste du groupe,
+/** Réparer un appareil, en route (EER 014 l.115 ; DPG 28 l.25) et au chantier d'une ville (EDOC 047 l.42-46), joué par le geste du groupe,
  *  dés posés à la fenêtre. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -217,7 +217,7 @@ describe('qui répare, et où', () => {
   });
 });
 
-describe('le chantier d’une ville répare pour de bon (EDOC 07 l.351-355)', () => {
+describe('le chantier d’une ville répare pour de bon (EDOC 047 l.42-46)', () => {
   const VERBES = ['reparerLeNavire', 'reparerParLeGroupe'] as const;
   const or = () => totalDesBourses(get().party).gold;
   const max = () => coque().wounds.max;

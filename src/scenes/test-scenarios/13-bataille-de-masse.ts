@@ -8,13 +8,13 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * « Bataille de masse » (ADE II 08, Le théâtre de la guerre) : vitrine du sous-système de Puissance de
+ * « Bataille de masse » (ADE II 26-29, Le théâtre de la guerre) : vitrine du sous-système de Puissance de
  * Bataille. Deux armées (Puissance 50 vs 55) s'affrontent sur 3 Rounds de bataille.
  *
  * Avant la bataille : jusqu'à 3 Activités pré-combat (Discours, Planification, Repérage, Sabotage…).
  * Chaque Round présente une SITUATION — un SOUS-ENSEMBLE de Scènes du moment (pas tout le catalogue),
  * dont des Scènes ENNEMIES qui s'imposent (Intrus = menace −20 aux autres Scènes ; enchaînements). Scènes
- * MULTI-PJ (ADE II 8 l.116-118) : plusieurs PJ peuvent s'engager dans une Scène de Test/Tenue, résolue
+ * MULTI-PJ (ADE II 29 l.7-9) : plusieurs PJ peuvent s'engager dans une Scène de Test/Tenue, résolue
  * en Soutien (LDB 12) ; les combats engagent tout le groupe. Les deltas se cumulent, puis le Test
  * spectaculaire de Puissance résout l'affrontement, et le Rassemblement soigne entre les Rounds.
  */
@@ -96,14 +96,14 @@ export const scenario: TestScenario = {
   icon: 'action/attaquer',
   title: 'Bataille de masse',
   tests:
-    // ADE II 08
+    // ADE II 26-29
     'Puissance de Bataille : Activités pré-combat, SITUATION par Round (sous-ensemble + menace ' +
     'Intrus qui s\'impose + enchaînements), Scènes MULTI-PJ en Soutien (Test OU combat qui nourrit la Puissance en ' +
     'touches + kills), facteur environnemental tiré ou choisi que lève sa Scène, Rassemblement, Test spectaculaire de ' +
     'Puissance (10 + DR, min 5), issue.',
   partyNote: '4 pré-tirés (soldat, chasseur, sorcier, tueur)',
   // Interlude de 3 semaines AVANT la bataille : ses Activités (max 3 par héros, LDB 23) sont le budget
-  // UNIQUE dans lequel puise la préparation de bataille (ADE II 8 l.65). Sans lui : Round 1 direct.
+  // UNIQUE dans lequel puise la préparation de bataille (ADE II 28 l.9). Sans lui : Round 1 direct.
   interludeWeeks: 3,
   construire: (idNeuf, cat) => ({
     party: groupe(idNeuf, cat),

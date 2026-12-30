@@ -90,7 +90,7 @@ interface EntretienDuPorteur {
   /** Le dé d'agonie du Round a été confié à la cascade (`etapeDAgonie`), sa suite comprise. LDB 16 l.105 */
   agonieTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
-  /** Les zones posées dont ce Round a déjà joué l'effet sur lui. LDB 48 l.749 */
+  /** Les zones posées dont ce Round a déjà joué l'effet sur lui. LDB 48 l.745 */
   zonesJouees?: number;
 }
 
@@ -124,23 +124,23 @@ function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinD
     effects.filter((effet) => effet.trigger === 'onRoundEnd' && !seJoueAuxRoundsDeCombat(effet.flow)).map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}), ...(actif ? { actif } : {}) })));
 }
 
-/** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 13 l.654 */
+/** Un des `effets` inflige-t-il des Dégâts à `c` ? Un objet inanimé à 0 Blessure n'en perd plus. MDG 70 l.5 */
 function subitDesDegats(c: Readonly<Combatant>, effets: readonly EffetDEtatEnFinDeRound[]): boolean {
   return (c.wounds.current > 0 || !isInanimate(c)) && effets.some(({ effet }) => spellOps(effet.flow, 'target').some((op) => op.op === 'wounds'));
 }
 
-/** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.654 */
+/** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 70 l.5 */
 const agonise = (c: Readonly<Combatant>): boolean => c.wounds.current <= 0 && !isInanimate(c);
 
 /** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet
  *  durable (`leverLEffetDurable`), agit sur le décor (`feuDuDecor`), dit sa conduite hors des Rounds
- *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.670-672 */
+ *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 70 l.21-23 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound, cat: Catalogue): boolean {
   return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable' || op.op === 'feuDuDecor') || flowLitLaCondition(effet.flow, 'roundDeCombat')
     || spellOps(effet.flow, 'target').some((op) => op.op === 'condition' && isPersistentCondition(op.id.id, cat));
 }
 
-/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 13 l.672 */
+/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 70 l.23 */
 const neVitPlus = (c: Readonly<Combatant>, cat: Catalogue): boolean => !!c.dead || (isInanimate(c) && isOutOfAction(c, cat));
 
 /** Le Round ouvre-t-il à `c` le Test de sortie d'un État qu'un soin retire, dont la fenêtre offre ce soin
@@ -172,7 +172,7 @@ function porteUneDureeEnRounds(c: Combatant): boolean {
 }
 
 /** `c` vit-il les Rounds jusqu'à la minute `fin` : un effet gelé, à ops récurrentes, ou à Durée d'horloge « + » échue d'ici
- *  `fin`, ou une durée en Rounds. LDB 47 l.311 */
+ *  `fin`, ou une durée en Rounds. LDB 47 l.309 */
 function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
   return (c.activeEffects ?? []).some((e) => e.awaitingExtension || e.opsPerRound != null || (echuAHorloge(fin)(e) && spellDurationPlusSource(e, cat)))
     || porteUneDureeEnRounds(c) || escaladeHorsCombat(c);
@@ -187,7 +187,7 @@ function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly Entre
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
-/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 13 l.668-690 */
+/** L'équipage du navire du trajet a-t-il à faire ce Round sur `c`, sa coque ? MDG 70 l.19-41 */
 function equipageAuTravail(get: Get, c: Readonly<Combatant>): boolean {
   const coque = get().travelPlan?.vehicle;
   return coque !== undefined && c === coque && secoursDuRound(get, coque) !== undefined;
@@ -243,7 +243,7 @@ function publierLesPorteurs(get: Get, set: Set, mutes: Iterable<string>): void {
   finirAPied(get, set);
 }
 
-/** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.749 */
+/** Ce que les zones posées font au Round à `p`, héros du groupe qu'elles couvrent. LDB 48 l.745 */
 function prisesDesZones(get: Get, p: PorteurDesRounds): PriseDeZone[] {
   const { party, partyPos, scene, catalogue } = get();
   if (p.sceneId !== undefined || !scene?.zonesPosees) return [];
@@ -275,7 +275,7 @@ function rendreLaMain(get: Get, set: Set, mutes: Iterable<string>, reprise: Repr
  *  son Round dans l'ordre du combat : l'Action qui retire l'État qui le blesse (`etatQueSonActionRetire`), purge d'horloge à
  *  l'instant du Round, `endOfRound`, États, agonie, puis offres de prolongation dues ; ce que le Round a posé sans l'heure se
  *  date à son instant (`daterLesDurees`) ; qui attend le choix de son Destin
- *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.311 ; LRCC 23 l.107 */
+ *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.309 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
   let { rounds, index, roundActif, soigneurs = [], soigne, entretien } = reprise;

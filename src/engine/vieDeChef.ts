@@ -1,7 +1,7 @@
 /**
  * LA VIE D'UN CHEF (MyEdO/game#7711), en fonctions pures : son caractère, sa loyauté envers qui il sert et ce qu'il pense de chaque compagnie
  * de la partie, sur les jauges de porteurs `chef` et `avisDeChef` (`jauges.json`), sous la règle optionnelle `loyaute-des-chefs`. Un constat
- * se note quand il a lieu et se compte à la semaine. AA 04 l.32 ; DSLF 100 l.9-11
+ * se note quand il a lieu et se compte à la semaine. AA 19 l.11 ; DSLF 100 l.9-11
  */
 import type { CaractereDeChef, ConstatDuChef } from '../data/schemas/grammaire/jauge';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -99,5 +99,5 @@ export function vieComptee(vie: VieDeChef, now: number, lancer: (de: DiceSpec) =
 }
 
 /** Combien des `hommes` hommes d'un chef le suivent quand il part, à `dr` DR de son Test : la moitié, un dixième de plus ou de moins par DR, d'un dixième à tous.
- *  Valeur maison. ADE II 08 l.56 */
+ *  Valeur maison. ADE II 27 l.42 */
 export const suivants = (hommes: number, dr = 0): number => Math.round((hommes * Math.max(10, Math.min(100, 50 + 10 * dr))) / 100);

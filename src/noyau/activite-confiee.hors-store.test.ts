@@ -1,7 +1,7 @@
 /**
  * L'Activité confiée (MyEdO/game#7489) : `confierUneActivite` fait jeter à un exécutant payé le Test d'une Activité
  * d'interlude, dont les conséquences et le revers vont à l'employeur, sans dépense d'Activité, une fois sa Conscience
- * professionnelle tirée. HOW 02 l.17 ; HOW 09 l.7-11 ; LDB 23 l.5, l.199-211 ; AA 09 l.450-471
+ * professionnelle tirée. HOW 02 l.17 ; HOW 09 l.7-11 ; LDB 23 l.5, l.197-209 ; AA 74 l.186-206
  */
 import { describe, expect, it } from 'vitest';
 import { texteRedige } from '../hote/journal.testkit';
@@ -140,7 +140,7 @@ describe('sous le cœur 5e, l’exécutant nommé par une carrière du LDB', () 
   });
 });
 
-describe('le Test secret confié (LDB 23 l.118)', () => {
+describe('le Test secret confié (LDB 23 l.116)', () => {
   it('se tire sans fenêtre, une ligne « jet caché » au journal ; l’employeur connaît l’expert, réussi ou raté', () => {
     const issues = [1, 99].map((roll) => {
       const banc = engager(confiee('consulter-un-expert'));
@@ -160,7 +160,7 @@ describe('le Test secret confié (LDB 23 l.118)', () => {
   });
 });
 
-describe('la Conscience professionnelle de l’exécutant (AA 09 l.450-471)', () => {
+describe('la Conscience professionnelle de l’exécutant (AA 74 l.186-206)', () => {
   const cible = (banc: Banc) => etapeDe(banc, 'activiteConfiee')?.target;
   const honnete = () => { const banc = engager(confiee()); tirer(banc, 1, 50); return cible(banc)!; };
 

@@ -21,7 +21,7 @@ import { equipageABord } from './equipage';
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
   (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
-/** MDG 15 l.244-246 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
+/** MDG 79 l.164-166 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
   const cotisation = porteurDuFlow(env.get(), env.porteurId);
@@ -42,7 +42,7 @@ export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | n
   return reste.length ? { ...e, ops: reste } : null;
 }
 /** La feuille `e`, sa durée `pendantJours` de `jours` bakée en échéance d'horloge sous la source du Flow ; sa durée se dit par
- *  la `duree` des faits de ses poses. MDG 15 l.163, l.173 */
+ *  la `duree` des faits de ses poses. MDG 79 l.84, l.94 */
 export function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
   const { pendantJours: _tiree, ...reste } = e;
   const label = e.label ?? env.label;
@@ -56,7 +56,7 @@ const rameursDuBateau = (s: Jeu, porteurId: string | undefined): Combatant[] | u
 };
 
 /** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : ceux que porte le bateau de la compagnie de
- *  `porteurId`, sinon les héros vivants `heros`, l'effectif PNJ, puis la troupe du groupe. MDG 15 l.144, l.148 ; MDG 14 l.15 ; Lustria 83 l.141 */
+ *  `porteurId`, sinon les héros vivants `heros`, l'effectif PNJ, puis la troupe du groupe. MDG 79 l.65, l.69 ; MDG 72 l.11 ; Lustria 83 l.141 */
 export function amesDuBord(s: Jeu, heros: readonly Combatant[], porteurId?: string): number {
   const rameurs = rameursDuBateau(s, porteurId);
   if (rameurs) return rameurs.length;
@@ -65,7 +65,7 @@ export function amesDuBord(s: Jeu, heros: readonly Combatant[], porteurId?: stri
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
- *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.144, l.148 ; MDG 14 l.15 */
+ *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 79 l.65, l.69 ; MDG 72 l.11 */
 export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[], porteurId?: string): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
   const rameurs = rameursDuBateau(get(), porteurId);
   if (rameurs) return { heros: garanti(rameurs[face - 1], String(face), 'rameur tiré') };

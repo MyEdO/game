@@ -44,7 +44,7 @@ const SUITES = { defaite: 'fenetre.defaite.suite', fuite: 'fenetre.fuite.suite',
 /** Le titre du récit : l'issue `nom` au ton `ton`, une ligne par morceau de sa `suite`. */
 export const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
 
-/** Qui a versé le premier sang, et clôt ainsi le duel de `etat` ; aucun hors d'un duel. NADJ 06 l.175-177 */
+/** Qui a versé le premier sang, et clôt ainsi le duel de `etat` ; aucun hors d'un duel. NADJ 21 l.125-127 */
 const premierSang = (etat: Jeu): string[] =>
   (etat.battle?.combatants ?? []).filter((c) => c.exitReason === 'firstBlood').map((c) => t('ecran.issue.premierSang', { nom: garanti(nomEnVue(etat, c.id), c.id, 'combattant du duel') }));
 

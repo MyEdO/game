@@ -57,14 +57,14 @@ export const estPersonnageJoueur = (h: Combatant): boolean =>
   h.camp === 'groupe' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
 
 /** Ce tireur choisit-il sa posture de tir (immobile, dans le tas) : tout combattant du camp des héros, et tout héros quel que
- *  soit son camp (`estUnHeros`). LDB 14 l.70, l.106 */
+ *  soit son camp (`estUnHeros`). LDB 14 l.70, l.104 */
 export const choisitSaPostureDeTir = (c: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects' | 'porteurDeFiche' | 'bodyShape' | 'inert'>): boolean =>
   campOf(c) === 'groupe' || estUnHeros(c);
 
 /** Ce combattant suit-il les règles de PERSONNAGE (#143) ? — prédicat UNIQUE, DISTINCT du camp
  *  (`campOf`, ci-dessus) et du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts).
  *  Un héros l'est TOUJOURS ; tout autre combattant seulement si explicitement flagué en donnée
- *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.107-111 ; LDB 18 l.5 ; LDB 20 l.14, l.206 ;
+ *  (cf. `Combatant.followsCharacterRules`). LDB 19 ; LDB 46 l.110-114 ; LDB 18 l.5 ; LDB 20 l.14, l.200 ;
  *  #6306 (`ouvrirLaFinDeRencontre`) */
 export const followsCharacterRules = (c: Pick<Combatant, 'porteurDeFiche' | 'bodyShape' | 'inert' | 'followsCharacterRules'>): boolean =>
   estUnHeros(c) || c.followsCharacterRules === true;

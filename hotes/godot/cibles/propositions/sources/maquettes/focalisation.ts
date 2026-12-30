@@ -1,13 +1,13 @@
 /**
  * La Focalisation (#4411) : Ilyanwe focalise la magie du Dôme en Test étendu, avant le dé, tombée, le Niveau
- * d'incantation atteint, puis sur un Critique (LDB 46 l.128-136), et ce que la Focalisation ouvre, sur la cour
+ * d'incantation atteint, puis sur un Critique (LDB 46 l.131-139), et ce que la Focalisation ouvre, sur la cour
  * (`../../combat-suite.md`, sections `focalisation`).
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, DIT, jetTombe, RESERVES, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
 import { entite, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran, EtatDeCombat } from './maquette.ts';
 
-/** Ce que la Focalisation ouvre (LDB 46 l.132, l.136). */
+/** Ce que la Focalisation ouvre (LDB 46 l.135, l.139). */
 const OUVRE = [
   { issue: '7 DR cumulés', effet: 'NI 0 au prochain Round' },
   { issue: 'Critique', effet: 'lançable au prochain Round' },
@@ -54,7 +54,7 @@ export default {
     AVANT_LE_DE,
     focaliser('focalisation', [20, 4], '+4', 4, 'Focalisation : 4/7 DR.', null, FOCALISE),
     focaliser('focalisation-atteinte', [30, 1], '+3', 7, 'Focalisation complète — le NI du Sort est atteint.', 0, 'Ilyanwe la Voilée a focalisé assez de magie pour lancer Dôme.'),
-    // LDB 46 l.136
+    // LDB 46 l.139
     focaliser('focalisation-critique', [30, 3], '+3', 3, 'Dôme est lançable au prochain Round (NI 0) !', 1, 'Ilyanwe la Voilée — Focalisation CRITIQUE : Dôme est lançable au prochain Round (NI 0) !', true),
   ],
 } satisfies Ecran;

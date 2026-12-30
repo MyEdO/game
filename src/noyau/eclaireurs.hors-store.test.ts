@@ -1,7 +1,7 @@
 /**
  * LES ÉCLAIREURS (`ReglageDuTour.eclaireurs`, MyEdO/game#7875) : un membre part à un lieu hors de vue, manque la bataille, et son
  * rapport, vrai ou faux, s'écrit au souvenir de sa bande ; un Échec Stupéfiant le livre à l'ennemi. Banc du tour, la chaîne A-B-C-D-E.
- * ADE II 08 l.102
+ * ADE II 28 l.46
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';

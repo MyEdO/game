@@ -54,7 +54,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       const step = etapeDExtinction(get, active, garanti(shipOfCrew(battle.combatants, active.id), active.id, 'coque à éteindre'), entiteDAction(action));
       if (step) ouvrirLEtape(get, set, step, t('step.feuABord'));
     },
-    // MDG 13 l.49-75 ; MDG 14 l.13 ; DPG 29 l.52
+    // MDG 61 l.13-39 ; MDG 72 l.9 ; DPG 29 l.52
     manoeuvrerLeNavire: (id: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
@@ -65,18 +65,18 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (!ship) return;
       const aeronef = estUnAeronef(ship.creatureId, catalogue);
       if (aeronef ? refuseParSonEntree(get, set, entreeDeManoeuvre(ship, catalogue), active, battle) : battle.acted || !canTakeAction(active, catalogue)) return;
-      if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
+      if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 43 l.70
       ouvrirLaManoeuvre(get, set, ship, active);
     },
-    // MDG 14 l.128
+    // MDG 73 l.73
     ouvrirLaBordee: (shipId: string, targetId: string) => void ouvrirLaBordee(get, set, shipId, targetId),
-    // MDG 09 l.32-40
+    // MDG 39 l.32-40
     chanterLaChanson: (shipId: string) => {
       const { battle } = get();
       const ship = battle?.over ? undefined : inBattleId(battle, shipId);
       if (ship) ouvrirLaChanson(get, set, ship);
     },
-    // « Servir cette pièce » (MDG 12-13) : le héros ACTIF REJOINT un poste de siège adjacent — CHEF s'il est
+    // « Servir cette pièce » (MDG 54-70) : le héros ACTIF REJOINT un poste de siège adjacent — CHEF s'il est
     // non servi (arme octroyée, taguée mountSide ; tire au tour suivant via l'option 'poste'), sinon SUPPORT (Arme
     // d'équipe : occupe la pièce, compte dans l'Indice contre le sous-effectif, mais ne tire pas). MÊME mutation
     // KIND-AGNOSTIQUE (`serveAtPoste`) que l'IA et l'author-time ; `recomputeLoadout` canonicalise l'arme du chef.
@@ -122,7 +122,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       set({ battle: { ...battle, ...(poste.station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'quitterLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: poste.station ? 'abandon-poste-a-bord' : 'abandon-poste' })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // ADE II 08 l.233, l.258 ; LDB 13 l.79, l.106.
+    // ADE II 29 l.124, l.149 ; LDB 13 l.79, l.106.
     pousserLEngin: () => {
       const { battle, scene } = get();
       if (!battle || battle.over || !scene) return;
@@ -133,7 +133,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       set({ battle: { ...battle, action: 'poussee', reachable: poussee.reachable, preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // « Diriger l'équipe » (Commandant d'équipe, AA 13 l.29-35) : le Personnage doté du Talent aide une équipe
+    // « Diriger l'équipe » (Commandant d'équipe, AA 86 l.29-35) : le Personnage doté du Talent aide une équipe
     // servant une Arme d'équipe à portée de voix — Test de Commandement Intermédiaire (+0) RÉUTILISÉ (openSkillTest,
     // LANCEUR restreint à l'acteur actif ; Soutien laissé au régime général du § Soutien,
     // LDB 12 l.187-198). Sur réussite, chaque chef dirigé est lié au commandant (op

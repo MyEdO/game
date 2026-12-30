@@ -1,6 +1,6 @@
 /**
  * Le Marchandage (#4411) : à la conclusion de l'achat dans la halle, le jet opposé d'Aldric contre le négociant prend la
- * place du bandeau ; l'offre et la page du chargement restent lisibles au-dessus (LDB 59 l.43, MSRC 13 l.127-129)
+ * place du bandeau ; l'offre et la page du chargement restent lisibles au-dessus (LDB 59 l.43, MSRC 40 l.124-126)
  * (`../../commerce.md`, sections `marchandage-avant-le-de`, `marchandage`).
  */
 import type { Element, Jet } from '../../../../../../src/hote/elements.ts';

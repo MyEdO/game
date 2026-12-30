@@ -1,4 +1,4 @@
-/** Un Projectile magique écrit ses Dégâts, nuls compris, hors Souffle. LDB 46 l.103 ; #4995 */
+/** Un Projectile magique écrit ses Dégâts, nuls compris, hors Souffle. LDB 46 l.106 ; #4995 */
 import { describe, expect, it } from 'vitest';
 import { entree as sortSchema } from './spells';
 import { parserSousCatalogue } from '../../catalogue/references';

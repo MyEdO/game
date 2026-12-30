@@ -57,13 +57,13 @@ describe('creatures achetables (T0-b, #611)', () => {
 });
 
 /** Deux entrées, un livre chacune (#673) : le chien du bestiaire
- *  (LDB 78 folio 315) et le chien de trait (EDOC 07 folio 22) sont deux profils distincts, comme
+ *  (LDB 78 folio 315) et le chien de trait (EDOC 040 folio 22) sont deux profils distincts, comme
  *  `cheval` (LDB) / `cheval-de-guerre-leger` (EDOC). */
 describe('chien LDB vs chien de trait EDOC (#673)', () => {
   const traitsDe = (id: string) =>
     findCreatureById(id)!.traits.map((t) => ('arg' in t && t.arg ? `${t.id}:${t.arg}` : 'value' in t && t.value !== undefined ? `${t.id}+${t.value}` : t.id));
 
-  it('chien-de-trait porte le profil EDOC 07 l.13-18, champ par champ', () => {
+  it('chien-de-trait porte le profil EDOC 041 l.9-14, champ par champ', () => {
     const c = findCreatureById('chien-de-trait')!;
     expect(c.char).toEqual({
       M: 4,
@@ -94,7 +94,7 @@ describe('chien LDB vs chien de trait EDOC (#673)', () => {
     expect(c.purchase).toEqual({ price: { gold: 2, silver: 0, brass: 0 }, availability: 'rare' });
   });
 
-  it('la table de mouvement/charge (EDOC 07 folio 24) route vers le chien de trait, jamais le chien LDB', () => {
+  it('la table de mouvement/charge (EDOC 041 folio 24) route vers le chien de trait, jamais le chien LDB', () => {
     const cibles = monturesJson.flatMap((e) => e.creatureIds);
     expect(cibles).toContain('chien-de-trait');
     expect(cibles).not.toContain('chien');

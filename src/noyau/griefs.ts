@@ -3,7 +3,7 @@
  * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient,
  * la puissance qu'un site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur
  * en dit au journal. Lustria 85 l.23-51. Le grief qu'un peuple tient d'une Qualité de l'objet se lit de même
- * (`griefsDeLObjet`), sans copie sur l'instance : `visitesDesGriefs`. ADE II 04 l.160.
+ * (`griefsDeLObjet`), sans copie sur l'instance : `visitesDesGriefs`. ADE II 21 l.160.
  */
 import type { Combatant, GriefDeLObjet, ItemInstance } from '../engine/types';
 import { griefsDeLObjet } from '../engine/qualities/dispatch';
@@ -130,7 +130,7 @@ export function faitsDesGriefs(avant: EtatDesPorteurs & Pick<Jeu, 'tourDeCampagn
 }
 
 /** Les visites que valent aux héros `heros` les griefs des objets qu'ils portent (`griefsDeLObjet`), une seule par héros et
- *  par table (`grief.visite`). PUR. ADE II 04 l.160, l.361 */
+ *  par table (`grief.visite`). PUR. ADE II 21 l.160, l.359 */
 export function visitesDesGriefs(heros: readonly Combatant[], cat: Catalogue): { hero: Combatant; visite: string }[] {
   return heros.flatMap((hero) => [...new Set((hero.items ?? []).flatMap((it) => griefsDeLObjet(it, cat).map((g) => g.visite.id)))]
     .map((visite) => ({ hero, visite })));

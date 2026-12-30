@@ -11,7 +11,7 @@
 // du `Source/` reste humaine.
 //
 // Usage : node scripts/raw/audit-refs-chapitre.mjs LDB 85
-//         node scripts/raw/audit-refs-chapitre.mjs EDOC 8 --largeur 200
+//         node scripts/raw/audit-refs-chapitre.mjs EDOC 52 --largeur 200
 //         node scripts/raw/audit-refs-chapitre.mjs "ADE II" 4
 //
 // Vocabulaire RÉUTILISÉ de `_lib.mjs` (source unique) : `refRe`/`ancresDuSuffixe`/

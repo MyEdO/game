@@ -230,7 +230,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before); // rien à réparer
   });
 
-  it('marchand.reparer : répare une ARME endommagée à 10 %/point (LDB 62 l.135)', () => {
+  it('marchand.reparer : répare une ARME endommagée à 10 %/point (LDB 62 l.133)', () => {
     const h = hero(); h.items = [{ uid: 'w', trappingId: 'dague', label: 'Dague', kind: 'melee', damage: { plusBF: true, flat: 2 }, damageTaken: 1, qualities: [], enc: 0, equipped: true } as any];
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
@@ -310,7 +310,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     const wonNegotiator = sellWith({ won: true, drNet: 2, negotiator: true });
     const lostNegotiator = sellWith({ won: false, drNet: 1, negotiator: true });
     expect(won).toBe(2 * lowball); // gagner le marchandage double le gain
-    expect(wonNegotiator).toBe(Math.round(won * 1.1)); // Négociateur : +10 % (LDB 10 l.818)
+    expect(wonNegotiator).toBe(Math.round(won * 1.1)); // Négociateur : +10 % (LDB 10 l.814)
     expect(lost).toBe(lowball); // perdre = ne pas négocier = ¼
     expect(lostNegotiator).toBe(lowball);
   });

@@ -7,7 +7,7 @@
 //    puis ordre de lecture ; le titre de Carrière, second témoin, est rendu s'il manque dans les lignes
 //    qui précèdent la table) ; la table se réécrit à la forme canonique du parseur
 //    (`scripts/raw/lib/schema-de-progression.mjs#lignesDeSchema`), le `h` hors table d'une
-//    extraction (AA `06` l.430 à `5170b8afbb^`) rejoint sa cellule ;
+//    extraction (AA `39` l.21 à `5170b8afbb^`) rejoint sa cellule ;
 //  — TRACES : une bande sans table dont le `.md` n'a gardé que la rangée d'en-têtes, à plat ou en table
 //    déformée, avec ou sans ses `h` : la trace qui suit le titre de la Carrière de la bande
 //    devient sa table (`poserTraces`) ; une Carrière entière versée dans cette table se déplie en paragraphes ;
@@ -118,7 +118,7 @@ const PARAGRAPHE = /^\p{L}.{79,}$/u
 
 /**
  * Index de la ligne de prose que prolonge le débord d'une table `debut`..`fin`, ou `null` : la dernière
- * ligne de prose avant elle si elle reste inachevée (ADE I `07` l.136), sinon le premier paragraphe
+ * ligne de prose avant elle si elle reste inachevée (ADE I `40` l.134), sinon le premier paragraphe
  * inachevé qui la suit sur le même folio (ADE II `02` l.1045 : la colonne voisine de la table). PURE.
  */
 function ligneDeProseInachevee(lignes, debut, fin, folios) {

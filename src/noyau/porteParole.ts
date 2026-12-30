@@ -165,7 +165,7 @@ const redditions = (s: EnJeu): GesteDuService[] => CONDITIONS_DE_REDDITION.flatM
   id: `rendre/${condition}`, libelle: t(`porteParole.rendre.${condition}`), geste: { verbe: 'rendreLaPlace', args: [s.compagnieDuGroupe, condition] }, refus: refusDeRendre(s, s.compagnieDuGroupe, condition),
 }));
 
-/** Demander à la garnison du lieu de se rendre, à chaque condition où elle peut céder, sans Test à celle où elle consent, puis donner l'assaut. EERC 102 l.45 ; AA 04 l.319-321 */
+/** Demander à la garnison du lieu de se rendre, à chaque condition où elle peut céder, sans Test à celle où elle consent, puis donner l'assaut. EERC 102 l.45 ; AA 21 l.261-263 */
 function sommations(s: EnJeu, lieu: IdDeLieu): GesteDuService[] {
   const groupe = s.compagnieDuGroupe;
   const { skill, difficulty } = testDeRegle(REGLE_DU_SIEGE.id, 'sommer', s.catalogue);
@@ -197,7 +197,7 @@ function chefsDeFaction(s: EnJeu, lieu: IdDeLieu): Compagnie[] {
   return siennes.filter((c, i) => siennes.findIndex((d) => d.faction === c.faction) === i);
 }
 
-/** Louer la compagnie franche `c`, la garder, l'enlever à qui la paie, ou, à son service, en prendre la tête. AA 04 l.32, l.57 ; AU2 55 l.83 */
+/** Louer la compagnie franche `c`, la garder, l'enlever à qui la paie, ou, à son service, en prendre la tête. AA 19 l.11, AA 21 l.5 ; AU2 55 l.83 */
 function gestesEnversUneFranche(s: EnJeu, c: Compagnie): GesteDuService[] {
   const groupe = s.compagnieDuGroupe;
   const solde = argentEnMots(semaineDesEpees(s, c.id));

@@ -81,11 +81,11 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Bête négligée — les suites",
-    "maison": "AA 09 l.15 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 07 l.146) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.108) et son propriétaire s'y expose (l.110) ; 6-7 elle perd un fer (EDOC 07 l.167) ; 8-9 elle attrape des Poux (MSR 08 l.68-76) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
+    "maison": "AA 66 l.9 annonce qu'une bête dont les soins sont négligés, après un premier Échec qui la laisse Exténuée, « va connaître des problèmes plus importants » — tomber malade, perdre un fer, attraper des parasites, les premier et dernier transmissibles au cavalier, ou s'enfuir — sans les chiffrer. Valeur maison (arbitrage du 2026-12-06 sur #6146, proposition jugée sur #6281), révisable : une bête négligée qui rate son Test de Résistance alors qu'elle est déjà Exténuée (EDOC 043 l.11) tire 1d10 ; 1-3 rien de plus ; 4-5 elle contracte la Vérole du Tanneur (LDB 20 l.104) et son propriétaire s'y expose (l.106) ; 6-7 elle perd un fer (EDOC 043 l.32) ; 8-9 elle attrape des Poux (MSR 53 l.17-25) et son propriétaire s'y expose ; 10 elle s'enfuit, son propriétaire la rattrape sur un Test de Dressage Accessible (+20) (LDB 22 l.24). Incubation de la bête instantanée, une exposition du propriétaire par tirage. Règle `entretien-des-animaux-suites`.",
     "source": {
       "book": "aux-armes",
       "page": 105,
-      "note": "AA 09 l.15"
+      "note": "AA 66 l.9"
     },
     "die": {
       "n": 1,
@@ -509,7 +509,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 78,
-      "note": "EDOC 13 l.233"
+      "note": "EDOC 100 l.8"
     }
   },
   {
@@ -661,7 +661,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 78,
-      "note": "EDOC 13 l.233"
+      "note": "EDOC 100 l.8"
     }
   },
   {
@@ -815,7 +815,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 78,
-      "note": "EDOC 13 l.233"
+      "note": "EDOC 100 l.8"
     }
   },
   {
@@ -968,7 +968,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 78,
-      "note": "EDOC 13 l.233"
+      "note": "EDOC 100 l.8"
     }
   },
   {
@@ -1125,7 +1125,7 @@
     "source": {
       "book": "aux-armes",
       "page": 139,
-      "note": "AA 12 l.68"
+      "note": "AA 85 l.66"
     }
   },
   {
@@ -1282,7 +1282,7 @@
     "source": {
       "book": "aux-armes",
       "page": 139,
-      "note": "AA 12 l.93"
+      "note": "AA 85 l.91"
     }
   },
   {
@@ -1439,7 +1439,7 @@
     "source": {
       "book": "aux-armes",
       "page": 139,
-      "note": "AA 12 l.121"
+      "note": "AA 85 l.119"
     }
   },
   {
@@ -1447,11 +1447,11 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Niveau d’un PNJ tiré",
-    "maison": "EDO 11 l.17-21 laisse à l’auteur le Niveau de carrière d’un PNJ. Valeur d’adaptation arbitrée pour l’atelier des PNJ (MyEdO/game#5817) : sur 1d6, 1, 1, 2, 2, 3, 4.",
+    "maison": "EDO 79 l.13-17 laisse à l’auteur le Niveau de carrière d’un PNJ. Valeur d’adaptation arbitrée pour l’atelier des PNJ (MyEdO/game#5817) : sur 1d6, 1, 1, 2, 2, 3, 4.",
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 144,
-      "note": "EDO 11 l.17-21"
+      "note": "EDO 79 l.13-17"
     },
     "die": {
       "n": 1,
@@ -1503,7 +1503,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 144,
-      "note": "EDO 11 l.17-21"
+      "note": "EDO 79 l.13-17"
     },
     "die": {
       "n": 1,
@@ -1544,7 +1544,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 15 l.192"
+      "note": "VDM 96 l.75"
     },
     "entries": [
       {
@@ -1814,7 +1814,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 214,
-      "note": "VDM 15 l.216"
+      "note": "VDM 96 l.99"
     },
     "entries": [
       {
@@ -1881,7 +1881,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 58,
-      "note": "VDM 04 l.156"
+      "note": "VDM 25 l.17"
     },
     "entries": [
       {
@@ -2045,7 +2045,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 70,
-      "note": "VDM 05 l.142"
+      "note": "VDM 31 l.15"
     },
     "entries": [
       {
@@ -2242,7 +2242,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 82,
-      "note": "VDM 06 l.141"
+      "note": "VDM 37 l.17"
     },
     "entries": [
       {
@@ -2393,7 +2393,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 94,
-      "note": "VDM 07 l.142"
+      "note": "VDM 43 l.17"
     },
     "entries": [
       {
@@ -2551,7 +2551,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 106,
-      "note": "VDM 08 l.136"
+      "note": "VDM 49 l.17"
     },
     "entries": [
       {
@@ -2754,7 +2754,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 118,
-      "note": "VDM 09 l.134"
+      "note": "VDM 55 l.13"
     },
     "entries": [
       {
@@ -2905,7 +2905,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 130,
-      "note": "VDM 10 l.143"
+      "note": "VDM 61 l.18"
     },
     "entries": [
       {
@@ -3045,7 +3045,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 142,
-      "note": "VDM 11 l.142"
+      "note": "VDM 67 l.15"
     },
     "entries": [
       {
@@ -3183,7 +3183,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
-    "maison": "VDM 12 l.916 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
+    "maison": "VDM 78 l.131 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
     "die": {
       "n": 1,
       "sides": 10
@@ -3191,7 +3191,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.918"
+      "note": "VDM 78 l.133"
     },
     "entries": [
       {
@@ -3349,7 +3349,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.421"
+      "note": "VDM 75 l.314"
     },
     "stake": {
       "key": {
@@ -3527,7 +3527,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 45,
-      "note": "VDM 03 l.499 « TABLEAU DES SYMBOLES »"
+      "note": "VDM 19 l.36 « TABLEAU DES SYMBOLES »"
     },
     "stake": {
       "key": {
@@ -3895,7 +3895,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 45,
-      "note": "VDM 03 l.499 « TABLEAU DES SYMBOLES »"
+      "note": "VDM 19 l.36 « TABLEAU DES SYMBOLES »"
     },
     "stake": {
       "key": {
@@ -4242,7 +4242,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 21,
-      "note": "VDM 02 l.84-97"
+      "note": "VDM 10 l.84-97"
     },
     "stake": {
       "key": {
@@ -4279,7 +4279,7 @@
         "label": "Nord",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4301,7 +4301,7 @@
         "label": "Nord-est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4323,7 +4323,7 @@
         "label": "Est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4354,7 +4354,7 @@
         "label": "Sud-est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4376,7 +4376,7 @@
         "label": "Sud",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4398,7 +4398,7 @@
         "label": "Sud-ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4420,7 +4420,7 @@
         "label": "Ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4442,7 +4442,7 @@
         "label": "Nord-ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4565,7 +4565,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 21,
-      "note": "VDM 02 l.84-98 ; VDM 07 l.491"
+      "note": "VDM 10 l.84-98 ; VDM 45 l.256"
     },
     "stake": {
       "key": {
@@ -4580,7 +4580,7 @@
         "max": 1,
         "label": "Disparition du vortex",
         "ops": [],
-        "maison": "La cible n’est pas projetée : cette rangée ne donne aucune direction, le vortex disparaît ou ne bouge pas (VDM 02 l.88, l.92)."
+        "maison": "La cible n’est pas projetée : cette rangée ne donne aucune direction, le vortex disparaît ou ne bouge pas (VDM 10 l.88, l.92)."
       },
       {
         "id": "nord",
@@ -4589,7 +4589,7 @@
         "label": "Nord",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4629,7 +4629,7 @@
         "label": "Nord-est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4669,7 +4669,7 @@
         "label": "Est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4708,7 +4708,7 @@
         "max": 5,
         "label": "Le vortex ne bouge pas",
         "ops": [],
-        "maison": "La cible n’est pas projetée : cette rangée ne donne aucune direction, le vortex disparaît ou ne bouge pas (VDM 02 l.88, l.92)."
+        "maison": "La cible n’est pas projetée : cette rangée ne donne aucune direction, le vortex disparaît ou ne bouge pas (VDM 10 l.88, l.92)."
       },
       {
         "id": "sud-est",
@@ -4717,7 +4717,7 @@
         "label": "Sud-est",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4757,7 +4757,7 @@
         "label": "Sud",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4797,7 +4797,7 @@
         "label": "Sud-ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4837,7 +4837,7 @@
         "label": "Ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4877,7 +4877,7 @@
         "label": "Nord-ouest",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "02",
+          "ch": "10",
           "parts": [
             {
               "kind": "cellule",
@@ -4924,7 +4924,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.384-390"
+      "note": "VDM 57 l.148-154"
     },
     "stake": {
       "key": {
@@ -4940,7 +4940,7 @@
         "label": "Échappée",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "cellule",
@@ -4961,7 +4961,7 @@
         "label": "Désorientée",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "cellule",
@@ -5002,7 +5002,7 @@
         "label": "Perdue",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "cellule",
@@ -5047,7 +5047,7 @@
         "label": "Condamnée",
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "57",
           "parts": [
             {
               "kind": "cellule",
@@ -10568,7 +10568,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
-      "note": "EDOC 08 l.186-199"
+      "note": "EDOC 054 l.7-20"
     },
     "die": {
       "n": 1,
@@ -10590,7 +10590,7 @@
         "label": "Bonne compagnie",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -10713,7 +10713,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.192 ne dit ni ce que rapporte la compagnie, ni ce que valent les voyageurs grugés : une rumeur, ou 5 pistoles au Test d’Escamotage ou de Charme Intermédiaire (+0), dont l’échec fait médire du groupe à l’arrivée (-10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
+        "maison": "EDOC 054 l.13 ne dit ni ce que rapporte la compagnie, ni ce que valent les voyageurs grugés : une rumeur, ou 5 pistoles au Test d’Escamotage ou de Charme Intermédiaire (+0), dont l’échec fait médire du groupe à l’arrivée (-10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 26,
@@ -10722,7 +10722,7 @@
         "label": "Voilà qui est utile !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -10747,7 +10747,7 @@
             ]
           }
         },
-        "maison": "EDOC 08 l.193 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
+        "maison": "EDOC 054 l.14 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 46,
@@ -10756,7 +10756,7 @@
         "label": "Un merveilleux hébergement",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -10864,7 +10864,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.194 : « quelques pièces » valent 10 pistoles pour tous, le prix d’une chambre privée (LDB 66 l.13). Valeur maison révisable."
+        "maison": "EDOC 054 l.15 : « quelques pièces » valent 10 pistoles pour tous, le prix d’une chambre privée (LDB 66 l.13). Valeur maison révisable."
       },
       {
         "min": 61,
@@ -10873,7 +10873,7 @@
         "label": "Temps libre",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -10906,7 +10906,7 @@
         "label": "Un mot gentil",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -10964,7 +10964,7 @@
             ]
           }
         },
-        "maison": "EDOC 08 l.196 : la bonne opinion vaut +10 aux Tests de Sociabilité du héros qu’on recommande, trois jours dès l’arrivée. Valeur maison révisable."
+        "maison": "EDOC 054 l.17 : la bonne opinion vaut +10 aux Tests de Sociabilité du héros qu’on recommande, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 91,
@@ -10973,7 +10973,7 @@
         "label": "Raccourci",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11007,7 +11007,7 @@
         "label": "Voyage tranquille",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11042,7 +11042,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
-      "note": "EDOC 08 l.201-217"
+      "note": "EDOC 054 l.22-38"
     },
     "die": {
       "n": 1,
@@ -11064,7 +11064,7 @@
         "label": "Environnement suspect",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11133,7 +11133,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.207 laisse au meneur ce qui cloche : qui s’arrête l’apprend, une rumeur, au Test de Perception Intermédiaire (+0) ; l’échec le livre à qui se cachait là. Valeurs maison révisables."
+        "maison": "EDOC 054 l.28 laisse au meneur ce qui cloche : qui s’arrête l’apprend, une rumeur, au Test de Perception Intermédiaire (+0) ; l’échec le livre à qui se cachait là. Valeurs maison révisables."
       },
       {
         "min": 11,
@@ -11142,7 +11142,7 @@
         "label": "Champ de bataille",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11224,7 +11224,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.208 ne chiffre ni le butin ni le retour des coupables : 1 couronne, et un Test de Perception Intermédiaire (+0) pour les voir revenir à temps. Valeurs maison révisables."
+        "maison": "EDOC 054 l.29 ne chiffre ni le butin ni le retour des coupables : 1 couronne, et un Test de Perception Intermédiaire (+0) pour les voir revenir à temps. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -11233,7 +11233,7 @@
         "label": "Déplacement de masse",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11325,7 +11325,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.209 : des pestiférés se cachent parmi eux, porteurs de la Courante galopante ; le secours se saura à l’arrivée (+10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
+        "maison": "EDOC 054 l.30 : des pestiférés se cachent parmi eux, porteurs de la Courante galopante ; le secours se saura à l’arrivée (+10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 31,
@@ -11334,7 +11334,7 @@
         "label": "Oh non, pas eux !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11431,7 +11431,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.210 : la combine rapporte ou coûte 5 pistoles, au Test de Marchandage ou d’Évaluation Intermédiaire (+0) ; qui la refuse garde l’importun sur les talons, de mauvaise humeur un jour (-10 aux Tests de Sociabilité). Valeurs maison révisables."
+        "maison": "EDOC 054 l.31 : la combine rapporte ou coûte 5 pistoles, au Test de Marchandage ou d’Évaluation Intermédiaire (+0) ; qui la refuse garde l’importun sur les talons, de mauvaise humeur un jour (-10 aux Tests de Sociabilité). Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -11440,7 +11440,7 @@
         "label": "Tentations sur la route",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11519,7 +11519,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.211 laisse au meneur les plaisirs et les dangers du détour : un repas et un répit pour qui voit venir le danger, sinon une fuite et un État Exténué. Valeurs maison révisables."
+        "maison": "EDOC 054 l.32 laisse au meneur les plaisirs et les dangers du détour : un repas et un répit pour qui voit venir le danger, sinon une fuite et un État Exténué. Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -11528,7 +11528,7 @@
         "label": "Mauvaise influence !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11586,7 +11586,7 @@
             ]
           }
         },
-        "maison": "EDOC 08 l.212 : les rumeurs du voyageur valent au groupe -10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeur maison révisable."
+        "maison": "EDOC 054 l.33 : les rumeurs du voyageur valent au groupe -10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 66,
@@ -11595,7 +11595,7 @@
         "label": "Route à péage",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11805,7 +11805,7 @@
             }
           }
         },
-        "maison": "EDOC 08 l.213 : des frais exorbitants selon le Statut social, 1 couronne, 5 pistoles ou 1 pistole au plus haut Échelon du groupe, en plus des postes de péage de la route (EDOC 10 l.32) ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
+        "maison": "EDOC 054 l.34 : des frais exorbitants selon le Statut social, 1 couronne, 5 pistoles ou 1 pistole au plus haut Échelon du groupe, en plus des postes de péage de la route (EDOC 059 l.9) ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
       },
       {
         "min": 76,
@@ -11814,7 +11814,7 @@
         "label": "La chose qui ne devrait pas être",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11872,7 +11872,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.214 : qui s’en approche subit une Influence corruptrice Mineure et rapporte l’une des rumeurs qui en courent. Valeur maison révisable."
+        "maison": "EDOC 054 l.35 : qui s’en approche subit une Influence corruptrice Mineure et rapporte l’une des rumeurs qui en courent. Valeur maison révisable."
       },
       {
         "min": 81,
@@ -11881,7 +11881,7 @@
         "label": "La Providence",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -11928,7 +11928,7 @@
             "etapes": []
           }
         },
-        "maison": "EDOC 08 l.215 ne chiffre pas la Difficulté du Test de Savoir (Théologie) : Intermédiaire (+0) ; ce que le présage apprend est l’une des rumeurs qui courent. Valeurs maison révisables."
+        "maison": "EDOC 054 l.36 ne chiffre pas la Difficulté du Test de Savoir (Théologie) : Intermédiaire (+0) ; ce que le présage apprend est l’une des rumeurs qui courent. Valeurs maison révisables."
       },
       {
         "min": 91,
@@ -11937,7 +11937,7 @@
         "label": "Un ami dans le besoin",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12086,7 +12086,7 @@
             }
           ]
         },
-        "maison": "EDOC 08 l.216 : l’escorte coûte un Test de Survie en extérieur Accessible (+20), dont l’échec exténue tout le groupe ; la gratitude vaut dans les deux cas, à l’arrivée, 5 pistoles et +10 aux Tests de Sociabilité, trois jours. Valeurs maison révisables."
+        "maison": "EDOC 054 l.37 : l’escorte coûte un Test de Survie en extérieur Accessible (+20), dont l’échec exténue tout le groupe ; la gratitude vaut dans les deux cas, à l’arrivée, 5 pistoles et +10 aux Tests de Sociabilité, trois jours. Valeurs maison révisables."
       }
     ]
   },
@@ -12098,7 +12098,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 36,
-      "note": "EDOC 08 l.219-233"
+      "note": "EDOC 054 l.40-54"
     },
     "die": {
       "n": 1,
@@ -12120,7 +12120,7 @@
         "label": "Voyage fatigant !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12178,7 +12178,7 @@
         "label": "Voleurs !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12520,7 +12520,7 @@
             }
           }
         },
-        "maison": "EDOC 08 l.226 ne nomme pas les biens dérobés : des pièces, 1 couronne, 5 pistoles ou 1 pistole selon l’Échelon et la bourse, à qui rate son Test de Perception Intermédiaire (+0). À l’arrivée, un Test d’Athlétisme Intermédiaire (+0) rattrape le dernier voleur, qui les a encore. Valeurs maison révisables."
+        "maison": "EDOC 054 l.47 ne nomme pas les biens dérobés : des pièces, 1 couronne, 5 pistoles ou 1 pistole selon l’Échelon et la bourse, à qui rate son Test de Perception Intermédiaire (+0). À l’arrivée, un Test d’Athlétisme Intermédiaire (+0) rattrape le dernier voleur, qui les a encore. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -12529,7 +12529,7 @@
         "label": "Territoire hostile",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12616,7 +12616,7 @@
         "label": "Terre empoisonnée",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12708,7 +12708,7 @@
             ]
           }
         },
-        "maison": "EDOC 08 l.228 ne nomme ni la maladie ni la Corruption : la Courante galopante, qui tient aussi lieu de poison, et une Influence corruptrice Mineure. Ce qu’un voyageur récolte se partage : tout le groupe y est exposé. Qui n’y a rien pris peut presser le pas, un État Exténué chacun. Valeurs maison révisables."
+        "maison": "EDOC 054 l.49 ne nomme ni la maladie ni la Corruption : la Courante galopante, qui tient aussi lieu de poison, et une Influence corruptrice Mineure. Ce qu’un voyageur récolte se partage : tout le groupe y est exposé. Qui n’y a rien pris peut presser le pas, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -12717,7 +12717,7 @@
         "label": "Même la nature vous déteste !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12780,7 +12780,7 @@
             }
           }
         },
-        "maison": "EDOC 08 l.229 laisse au meneur le danger naturel : bête, foudre ou insectes, 1d10 Blessures et un État Exténué à qui rate son Test de Survie en extérieur Intermédiaire (+0). Valeurs maison révisables."
+        "maison": "EDOC 054 l.50 laisse au meneur le danger naturel : bête, foudre ou insectes, 1d10 Blessures et un État Exténué à qui rate son Test de Survie en extérieur Intermédiaire (+0). Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -12789,7 +12789,7 @@
         "label": "Très mauvais temps",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12866,7 +12866,7 @@
             }
           }
         },
-        "maison": "EDOC 08 l.230 : la mauvaise humeur de la destination vaut -10 aux Tests de Sociabilité, un jour dès l’arrivée. Valeur maison révisable."
+        "maison": "EDOC 054 l.51 : la mauvaise humeur de la destination vaut -10 aux Tests de Sociabilité, un jour dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 71,
@@ -12875,7 +12875,7 @@
         "label": "Équipement essentiel endommagé",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -12955,7 +12955,7 @@
             ]
           }
         },
-        "maison": "EDOC 08 l.231 ne dit ni quelle pièce lâche ni comment la réparer : une tente, si le groupe en a une, à sauver d’un Test de Survie en extérieur Intermédiaire (+0) ; sinon elle est perdue, et chacun brave les éléments. Valeurs maison révisables."
+        "maison": "EDOC 054 l.52 ne dit ni quelle pièce lâche ni comment la réparer : une tente, si le groupe en a une, à sauver d’un Test de Survie en extérieur Intermédiaire (+0) ; sinon elle est perdue, et chacun brave les éléments. Valeurs maison révisables."
       },
       {
         "min": 81,
@@ -12964,7 +12964,7 @@
         "label": "Conditions répugnantes !",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -13000,7 +13000,7 @@
         "label": "Monture en fuite",
         "descRef": {
           "book": "ennemi-dans-l-ombre-compagnon",
-          "ch": "08",
+          "ch": "054",
           "parts": [
             {
               "kind": "cellule",
@@ -13364,7 +13364,7 @@
             ]
           }
         },
-        "maison": "LDB 51 l.217 : le vol se joue comme celui du voyage par Étapes (EDOC 08 l.226)."
+        "maison": "LDB 51 l.217 : le vol se joue comme celui du voyage par Étapes (EDOC 054 l.47)."
       },
       {
         "min": 7,
@@ -13402,7 +13402,7 @@
             ]
           }
         },
-        "maison": "LDB 51 l.218 : le rival se joue comme celui du voyage par Étapes (EDOC 08 l.210)."
+        "maison": "LDB 51 l.218 : le rival se joue comme celui du voyage par Étapes (EDOC 054 l.31)."
       },
       {
         "min": 8,
@@ -13532,7 +13532,7 @@
             ]
           }
         },
-        "maison": "LDB 51 l.220 : le danger naturel se joue comme celui du voyage par Étapes (EDOC 08 l.229)."
+        "maison": "LDB 51 l.220 : le danger naturel se joue comme celui du voyage par Étapes (EDOC 054 l.50)."
       },
       {
         "min": 10,
@@ -20173,10 +20173,8 @@
                       {
                         "op": "giveTrapping",
                         "custom": "Relique interdite",
-                        "price": {
-                          "gold": 100,
-                          "silver": 0,
-                          "brass": 0
+                        "montant": {
+                          "brass": 24000
                         }
                       }
                     ]
@@ -20202,10 +20200,8 @@
                         {
                           "op": "giveTrapping",
                           "custom": "Relique interdite",
-                          "price": {
-                            "gold": 10,
-                            "silver": 0,
-                            "brass": 0
+                          "montant": {
+                            "brass": 2400
                           }
                         }
                       ]
@@ -20231,10 +20227,8 @@
                           {
                             "op": "giveTrapping",
                             "custom": "Relique interdite",
-                            "price": {
-                              "gold": 1,
-                              "silver": 0,
-                              "brass": 0
+                            "montant": {
+                              "brass": 240
                             }
                           }
                         ]
@@ -20249,10 +20243,8 @@
                           {
                             "op": "giveTrapping",
                             "custom": "Relique interdite",
-                            "price": {
-                              "gold": 0,
-                              "silver": 10,
-                              "brass": 0
+                            "montant": {
+                              "brass": 120
                             }
                           }
                         ]
@@ -20505,10 +20497,8 @@
                   "objet": {
                     "id": "bijoux"
                   },
-                  "price": {
-                    "gold": 100,
-                    "silver": 0,
-                    "brass": 0
+                  "montant": {
+                    "brass": 24000
                   }
                 }
               ]
@@ -20536,10 +20526,8 @@
                     "objet": {
                       "id": "bijoux"
                     },
-                    "price": {
-                      "gold": 10,
-                      "silver": 0,
-                      "brass": 0
+                    "montant": {
+                      "brass": 2400
                     }
                   }
                 ]
@@ -20567,10 +20555,8 @@
                       "objet": {
                         "id": "bijoux"
                       },
-                      "price": {
-                        "gold": 1,
-                        "silver": 0,
-                        "brass": 0
+                      "montant": {
+                        "brass": 240
                       }
                     }
                   ]
@@ -20587,10 +20573,8 @@
                       "objet": {
                         "id": "bijoux"
                       },
-                      "price": {
-                        "gold": 0,
-                        "silver": 10,
-                        "brass": 0
+                      "montant": {
+                        "brass": 120
                       }
                     }
                   ]
@@ -22153,10 +22137,8 @@
               {
                 "op": "giveTrapping",
                 "custom": "Mouchoir de taffetas",
-                "price": {
-                  "gold": 0,
-                  "silver": 1,
-                  "brass": 0
+                "montant": {
+                  "brass": 12
                 }
               }
             ]
@@ -22202,10 +22184,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 3,
-                  "brass": 0
+                "montant": {
+                  "brass": 36
                 }
               }
             ]
@@ -22227,10 +22207,8 @@
               {
                 "op": "giveTrapping",
                 "custom": "Mouchoir de soie",
-                "price": {
-                  "gold": 0,
-                  "silver": 3,
-                  "brass": 6
+                "montant": {
+                  "brass": 42
                 }
               }
             ]
@@ -22276,10 +22254,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 5,
-                  "brass": 0
+                "montant": {
+                  "brass": 60
                 }
               }
             ]
@@ -22375,10 +22351,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 10,
-                  "brass": 0
+                "montant": {
+                  "brass": 120
                 }
               }
             ]
@@ -22848,10 +22822,8 @@
                 "objet": {
                   "id": "malepierre-brute"
                 },
-                "price": {
-                  "gold": 3,
-                  "silver": 0,
-                  "brass": 0
+                "montant": {
+                  "brass": 720
                 }
               }
             ]
@@ -22875,10 +22847,8 @@
                 "objet": {
                   "id": "insigne"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 6,
-                  "brass": 8
+                "montant": {
+                  "brass": 80
                 }
               }
             ]
@@ -22972,10 +22942,8 @@
                 "objet": {
                   "id": "bijoux"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 5,
-                  "brass": 0
+                "montant": {
+                  "brass": 60
                 }
               }
             ]
@@ -22999,10 +22967,8 @@
                 "objet": {
                   "id": "insigne"
                 },
-                "price": {
-                  "gold": 0,
-                  "silver": 6,
-                  "brass": 8
+                "montant": {
+                  "brass": 80
                 }
               }
             ]
@@ -25477,11 +25443,11 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "La piste d’un recherché",
-    "maison": "Le livre nomme le Ragot, puis le Pistage, sans Difficulté ni nombre de Tests. Un acte se joue par tour de campagne, au nom de la compagnie. Le renseignement se prend au lieu du mandat : Ragot Intermédiaire (+0) à DR +2, que l’argent rend plus sûr ; délier les langues coûte 2D10 sous, le pot-de-vin d’un habitant de Bronze 1, à chaque renseignement, sans tirer l’intégrité de l’informateur. La cachette se trouve par un Test de Pistage Intermédiaire (+0), ou de Perception Très difficile (−30) ; rien ne s’y oppose, la cible n’ayant pas couvert ses traces, et un seul Test suffit : le Test étendu de Pistage est « souvent nécessaire », non obligé (LDB 09 l.413 ; MyEdO/game#7467).",
+    "maison": "Le livre nomme le Ragot, puis le Pistage, sans Difficulté ni nombre de Tests. Un acte se joue par tour de campagne, au nom de la compagnie. Le renseignement se prend au lieu du mandat : Ragot Intermédiaire (+0) à DR +2, que l’argent rend plus sûr ; délier les langues coûte 2D10 sous, le pot-de-vin d’un habitant de Bronze 1, à chaque renseignement, sans tirer l’intégrité de l’informateur. La cachette se trouve par un Test de Pistage Intermédiaire (+0), ou de Perception Très difficile (−30) ; rien ne s’y oppose, la cible n’ayant pas couvert ses traces, et un seul Test suffit : le Test étendu de Pistage est « souvent nécessaire », non obligé (LDB 09 l.411 ; MyEdO/game#7467).",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 107,
-      "note": "DSLF 104 l.7-13 ; DSLF 096 l.9 ; LDB 09 l.411-413"
+      "note": "DSLF 104 l.7-13 ; DSLF 096 l.9 ; LDB 09 l.409-411"
     },
     "borneHauteOuverte": true,
     "entries": [
@@ -26503,7 +26469,7 @@
     "type": "tables",
     "kind": "parValeur",
     "label": "Pris avec la contrebande",
-    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 15 l.246, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
+    "maison": "La contrebande est un délit Modéré, Grave dès la marchandise interdite, Odieux dès la subversive ; un autre délit en attente la mène droit à la sanction du Guet. Le Test se fait à la Difficulté de la pire marchandise transportée, celle de la Subornation. L’amende, que le livre ne chiffre pas, vaut 10 % de la cargaison illicite, le droit de douane de MDG 79 l.166, payée par le groupe ; elle achète des papiers, et qui ne la paie pas est saisi et condamné ; d’un Test raté, elle s’ajoute à la saisie, et une Maladresse mène en plus au poste. Un marchand d’interdit ordinaire plaide comme le fraudeur. Récidiviste ou subversif, on ne se voit offrir aucune amende : saisi si le Test réussit, arrêté s’il rate. La Subornation réussie dit le prix du garde sans deviner d’abord son intégrité.",
     "source": {
       "book": "salzenmund",
       "page": 136,
@@ -36483,7 +36449,7 @@
     "source": {
       "book": "aux-armes",
       "page": 116,
-      "note": "AA 09 l.450-471"
+      "note": "AA 74 l.186-206"
     },
     "die": {
       "n": 1,
@@ -36497,7 +36463,7 @@
         "label": "Travailleur honnête",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36518,7 +36484,7 @@
         "label": "Attaché à sa région",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36534,7 +36500,7 @@
         "conscience": {
           "sedentaire": true
         },
-        "maison": "Conscience professionnelle (AA 09 l.461) : l’engagé quitte sa compagnie quand elle prend la route. À l’établissement ou à la ville où il est embauché, il sert normalement."
+        "maison": "Conscience professionnelle (AA 74 l.197) : l’engagé quitte sa compagnie quand elle prend la route. À l’établissement ou à la ville où il est embauché, il sert normalement."
       },
       {
         "id": "conscience-rancunier",
@@ -36543,7 +36509,7 @@
         "label": "Rancunier",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36565,7 +36531,7 @@
             }
           ]
         },
-        "maison": "Conscience professionnelle (AA 09 l.462) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
+        "maison": "Conscience professionnelle (AA 74 l.198) : la réputation ternie vaut 1 Standing de moins à l’employeur qui le renvoie, jusqu’à l’ouverture du prochain interlude ; à chaque investisseur, quand son Entreprise congédie."
       },
       {
         "id": "conscience-diligent",
@@ -36574,7 +36540,7 @@
         "label": "Ambitieux et diligent",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36587,7 +36553,7 @@
           ]
         },
         "ops": [],
-        "maison": "Conscience professionnelle (AA 09 l.463) : il fait son travail comme un travailleur honnête."
+        "maison": "Conscience professionnelle (AA 74 l.199) : il fait son travail comme un travailleur honnête."
       },
       {
         "id": "conscience-jours-chomes",
@@ -36596,7 +36562,7 @@
         "label": "Payé double les Marktags et les Festags",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36612,7 +36578,7 @@
         "conscience": {
           "paiePct": 125
         },
-        "maison": "Conscience professionnelle (AA 09 l.464) : le double les Marktags et les Festags, 2 jours sur 8, vaut un quart de paie en plus par semaine. L’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
+        "maison": "Conscience professionnelle (AA 74 l.200) : le double les Marktags et les Festags, 2 jours sur 8, vaut un quart de paie en plus par semaine. L’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
       },
       {
         "id": "conscience-escroc",
@@ -36621,7 +36587,7 @@
         "label": "Escroc",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36637,7 +36603,7 @@
         "conscience": {
           "absent": true
         },
-        "maison": "Conscience professionnelle (AA 09 l.465) : il disparaît aussitôt avec l’avance de sa première semaine ou le prix de son travail, sauf le mineur qu’un contremaître tient à son poste (Salzenmund 65 l.77)."
+        "maison": "Conscience professionnelle (AA 74 l.201) : il disparaît aussitôt avec l’avance de sa première semaine ou le prix de son travail, sauf le mineur qu’un contremaître tient à son poste (Salzenmund 65 l.77)."
       },
       {
         "id": "conscience-exigeant",
@@ -36646,7 +36612,7 @@
         "label": "Imbu de sa personne",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36662,7 +36628,7 @@
         "conscience": {
           "paiePct": 110
         },
-        "maison": "Conscience professionnelle (AA 09 l.466) : l’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
+        "maison": "Conscience professionnelle (AA 74 l.202) : l’avance de la première semaine et le prix d’un travail à l’interlude, convenus avant le tirage, ne changent pas."
       },
       {
         "id": "conscience-tire-au-flanc",
@@ -36671,7 +36637,7 @@
         "label": "Tire-au-flanc",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36690,7 +36656,7 @@
             "ordre": "difficile"
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.467) : bâcler vaut −20 à ses Tests, et à son aide d’être perdue ; au mineur, de ne rien extraire, son salaire toujours dû. L’ordre se donne à l’ouverture d’une rencontre, ou en lui payant un travail à l’interlude."
+        "maison": "Conscience professionnelle (AA 74 l.203) : bâcler vaut −20 à ses Tests, et à son aide d’être perdue ; au mineur, de ne rien extraire, son salaire toujours dû. L’ordre se donne à l’ouverture d’une rencontre, ou en lui payant un travail à l’interlude."
       },
       {
         "id": "conscience-tatillon",
@@ -36699,7 +36665,7 @@
         "label": "Tatillon",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36712,7 +36678,7 @@
           ]
         },
         "ops": [],
-        "maison": "Conscience professionnelle (AA 09 l.468) : le contrat se tient pour écrit, il fait son travail comme un travailleur honnête."
+        "maison": "Conscience professionnelle (AA 74 l.204) : le contrat se tient pour écrit, il fait son travail comme un travailleur honnête."
       },
       {
         "id": "conscience-distrait",
@@ -36721,7 +36687,7 @@
         "label": "Distrait",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36739,7 +36705,7 @@
             "mod": -20
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.469) : sans son employeur auprès de lui, il quitte son poste et bâcle, −20 à ses Tests ; le mineur n’extrait rien, son salaire toujours dû."
+        "maison": "Conscience professionnelle (AA 74 l.205) : sans son employeur auprès de lui, il quitte son poste et bâcle, −20 à ses Tests ; le mineur n’extrait rien, son salaire toujours dû."
       },
       {
         "id": "conscience-dos-tourne",
@@ -36748,7 +36714,7 @@
         "label": "Oisif dès qu’on tourne le dos",
         "descRef": {
           "book": "aux-armes",
-          "ch": "09",
+          "ch": "74",
           "parts": [
             {
               "kind": "cellule",
@@ -36766,7 +36732,7 @@
             "mod": -20
           }
         },
-        "maison": "Conscience professionnelle (AA 09 l.470) : l’employeur a le dos tourné quand il n’est pas de la rencontre, qu’il confie une Activité ou ne dirige pas la mine ; le travail bâclé vaut −20 à ses Tests, et au mineur de ne rien extraire, son salaire toujours dû."
+        "maison": "Conscience professionnelle (AA 74 l.206) : l’employeur a le dos tourné quand il n’est pas de la rencontre, qu’il confie une Activité ou ne dirige pas la mine ; le travail bâclé vaut −20 à ses Tests, et au mineur de ne rien extraire, son salaire toujours dû."
       }
     ]
   },
@@ -36783,7 +36749,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.152-183 (pp.56-57)"
+      "note": "ADE II 21 l.152-181 (pp.56-57)"
     },
     "stake": {
       "key": {
@@ -36799,7 +36765,7 @@
         "label": "Aucune Particularité",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -36820,7 +36786,7 @@
         "label": "Rites miraculeux",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -36978,7 +36944,7 @@
             ]
           }
         ],
-        "maison": "Le livre laisse le choix du dieu : il se tire à parts égales parmi les dieux des cultes de l’Empire, ceux que tire Grand Procession (CRB 046 l.9), sans Shallya (ADE II 04 l.159). Lecture révisable."
+        "maison": "Le livre laisse le choix du dieu : il se tire à parts égales parmi les dieux des cultes de l’Empire, ceux que tire Grand Procession (CRB 046 l.9), sans Shallya (ADE II 21 l.159). Lecture révisable."
       },
       {
         "min": 36,
@@ -36987,7 +36953,7 @@
         "label": "Runes naines",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37024,7 +36990,7 @@
         "label": "Mot de commande",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37054,7 +37020,7 @@
         "label": "Vents étroitement liés",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37084,7 +37050,7 @@
         "label": "Magie éphémère",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37120,7 +37086,7 @@
         "label": "Faim anormale",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37150,7 +37116,7 @@
         "label": "Laid",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37180,7 +37146,7 @@
         "label": "Poussière de malepierre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37210,7 +37176,7 @@
         "label": "Puissance d’un astre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37286,7 +37252,7 @@
         "label": "Nature solitaire",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37316,7 +37282,7 @@
         "label": "Vitalité puisée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37346,7 +37312,7 @@
         "label": "Peu Fiable",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37376,7 +37342,7 @@
         "label": "Phare des Vents",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37406,7 +37372,7 @@
         "label": "Objet vampirique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37436,7 +37402,7 @@
         "label": "Farfadet captif",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37466,7 +37432,7 @@
         "label": "Magie faiblement liée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37496,7 +37462,7 @@
         "label": "Vents tourbillonnants",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37526,7 +37492,7 @@
         "label": "Magie à peine liée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37556,7 +37522,7 @@
         "label": "Morceau de malepierre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -37589,9 +37555,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.179"
+      "note": "ADE II 21 l.177"
     },
-    "maison": "« S’il est libéré, il peut décider de tourmenter ses sauveurs » (ADE II 04 l.179), sans chances ni effet : une fois sur deux, −10 à tous les Tests du groupe pendant 24 heures, la durée de l’emprise du farfadet sur l’objet.",
+    "maison": "« S’il est libéré, il peut décider de tourmenter ses sauveurs » (ADE II 21 l.177), sans chances ni effet : une fois sur deux, −10 à tous les Tests du groupe pendant 24 heures, la durée de l’emprise du farfadet sur l’objet.",
     "die": {
       "n": 1,
       "sides": 10
@@ -37638,7 +37604,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -37653,9 +37619,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.118-133"
+      "note": "ADE II 21 l.118-133"
     },
-    "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 04 l.124).",
+    "maison": "Le livre écrit « 0–19 » pour un d100 qui ne rend pas 0 : la rangée va de 01 à 19 (ADE II 21 l.124).",
     "entries": [
       {
         "min": 1,
@@ -37895,7 +37861,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.404-416 (p.64)"
+      "note": "ADE II 21 l.402-414 (p.64)"
     },
     "entries": [
       {
@@ -38263,7 +38229,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.434-438 (p.65)"
+      "note": "ADE II 21 l.432-436 (p.65)"
     },
     "entries": [
       {
@@ -38524,7 +38490,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.444-452 (p.65)"
+      "note": "ADE II 21 l.442-450 (p.65)"
     },
     "entries": [
       {
@@ -38534,7 +38500,7 @@
         "label": "Baguette de jade",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38562,7 +38528,7 @@
         "label": "Baguette de jais",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38590,7 +38556,7 @@
         "label": "Baguette tellurique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38618,7 +38584,7 @@
         "label": "Baguette des vents",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38646,7 +38612,7 @@
         "label": "Bâton interdit",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38681,7 +38647,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.471-485 (p.66)"
+      "note": "ADE II 21 l.469-483 (p.66)"
     },
     "entries": [
       {
@@ -38691,7 +38657,7 @@
         "label": "Pierre d’obsidienne",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38719,7 +38685,7 @@
         "label": "Pierre de l’aube",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38747,7 +38713,7 @@
         "label": "Amulette d’opale",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38775,7 +38741,7 @@
         "label": "Graine de renaissance",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38803,7 +38769,7 @@
         "label": "Amulette de cuivre trois-fois-béni",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38831,7 +38797,7 @@
         "label": "Amulette d’argent vertueux",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38859,7 +38825,7 @@
         "label": "Charme du voyageur",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -38894,7 +38860,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 62,
-      "note": "ADE II 04 l.308-320"
+      "note": "ADE II 21 l.306-318"
     },
     "entries": [
       {
@@ -39217,7 +39183,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 62,
-      "note": "ADE II 04 l.324-337"
+      "note": "ADE II 21 l.322-335"
     },
     "entries": [
       {
@@ -39225,7 +39191,7 @@
         "max": 5,
         "id": "armure-magique-pour-humain",
         "label": "Humain",
-        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "maison": "ADE II 21 l.339, l.343 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -39233,7 +39199,7 @@
         "max": 7,
         "id": "armure-magique-pour-elfe",
         "label": "Elfe",
-        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "maison": "ADE II 21 l.339, l.343 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -39241,7 +39207,7 @@
         "max": 9,
         "id": "armure-magique-pour-nain",
         "label": "Nain",
-        "maison": "ADE II 04 l.341, l.345 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
+        "maison": "ADE II 21 l.339, l.343 laisse au MJ de tirer la capacité d’une pièce naine ou elfique ou de choisir son matériau : elle se tire, comme pour une pièce humaine.",
         "ops": []
       },
       {
@@ -39249,7 +39215,7 @@
         "max": 10,
         "id": "armure-magique-pour-halfling",
         "label": "Halfling",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 12 l.108).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -39271,7 +39237,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 62,
-      "note": "ADE II 04 l.306, l.324-337"
+      "note": "ADE II 21 l.304, l.322-335"
     },
     "entries": [
       {
@@ -39279,7 +39245,7 @@
         "max": 1,
         "id": "armure-magique-tres-petite",
         "label": "Très petite",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 12 l.108).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -39292,7 +39258,7 @@
         "max": 3,
         "id": "armure-magique-petite",
         "label": "Petite",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 02 l.750).",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ : une pièce faite pour plus petit a la Taille « Petite » ; plus grand que cela, on ne porte pas la plate, et le cuir ou les mailles comptent comme une possession hors de sa Taille (ADE II 12 l.108).",
         "ops": [
           {
             "op": "taillerLObjet",
@@ -39305,7 +39271,7 @@
         "max": 7,
         "id": "armure-magique-moyenne",
         "label": "Moyenne",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce, et une pièce moyenne lui va.",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce, et une pièce moyenne lui va.",
         "ops": []
       },
       {
@@ -39313,7 +39279,7 @@
         "max": 9,
         "id": "armure-magique-grande",
         "label": "Grande",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
         "ops": [
           {
             "op": "poserDesQualites",
@@ -39330,7 +39296,7 @@
         "max": 10,
         "id": "armure-magique-tres-grande",
         "label": "Très grande",
-        "maison": "ADE II 04 l.306 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
+        "maison": "ADE II 21 l.304 laisse la taille au MJ et propose +1 Encombrement par pièce trop grande : le jeu ne note pas la stature d’un héros, chacun est de stature moyenne pour son espèce.",
         "ops": [
           {
             "op": "poserDesQualites",
@@ -39356,7 +39322,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.358-371"
+      "note": "ADE II 21 l.356-369"
     },
     "entries": [
       {
@@ -39366,7 +39332,7 @@
         "label": "Armure magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39396,7 +39362,7 @@
         "label": "Armure en gromril",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39426,7 +39392,7 @@
         "label": "Armure en ithilmar",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39456,7 +39422,7 @@
         "label": "Armure offerte",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39468,7 +39434,7 @@
             }
           ]
         },
-        "maison": "ADE II 04 l.363 dit « gromril ou ithilmar » sans donner la part de chacun : du gromril, le présent que disent les runes de la rangée.",
+        "maison": "ADE II 21 l.361 dit « gromril ou ithilmar » sans donner la part de chacun : du gromril, le présent que disent les runes de la rangée.",
         "ops": [
           {
             "op": "poserDesQualites",
@@ -39490,7 +39456,7 @@
         "label": "Armure de soulagement",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39520,7 +39486,7 @@
         "label": "Armure sans faille",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39550,7 +39516,7 @@
         "label": "Armure en écailles de dragon",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39562,7 +39528,7 @@
             }
           ]
         },
-        "maison": "ADE II 04 l.366 ne dit rien de l’arrondi des Dégâts divisés par 2 : au supérieur.",
+        "maison": "ADE II 21 l.364 ne dit rien de l’arrondi des Dégâts divisés par 2 : au supérieur.",
         "ops": [
           {
             "op": "poserDesQualites",
@@ -39581,7 +39547,7 @@
         "label": "Armure argentée scintillante",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39611,7 +39577,7 @@
         "label": "Armure du farceur",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39641,7 +39607,7 @@
         "label": "Armure de résilience",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39671,7 +39637,7 @@
         "label": "Armure de chance",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39701,7 +39667,7 @@
         "label": "Armure légendaire",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39742,7 +39708,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.378-383"
+      "note": "ADE II 21 l.376-381"
     },
     "entries": [
       {
@@ -39801,7 +39767,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.387-396"
+      "note": "ADE II 21 l.385-394"
     },
     "entries": [
       {
@@ -39811,7 +39777,7 @@
         "label": "Bouclier magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39841,7 +39807,7 @@
         "label": "Bouclier en ithilmar",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39871,7 +39837,7 @@
         "label": "Bouclier en gromril",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39901,7 +39867,7 @@
         "label": "Bouclier de Ptolos",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39931,7 +39897,7 @@
         "label": "Bouclier de sort",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39961,7 +39927,7 @@
         "label": "Bouclier enchanté",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -39998,7 +39964,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.490-505 (p.67)"
+      "note": "ADE II 21 l.488-503 (p.67)"
     },
     "entries": [
       {
@@ -40008,7 +39974,7 @@
         "label": "Chaise percée auto-nettoyante",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40036,7 +40002,7 @@
         "label": "Dague illusoire",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40064,7 +40030,7 @@
         "label": "Luth à accordage automatique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40092,7 +40058,7 @@
         "label": "Sable de projection",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40121,7 +40087,7 @@
         "label": "Décret du cinquième domaine",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40149,7 +40115,7 @@
         "label": "Briquet de Dazh",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40177,7 +40143,7 @@
         "label": "Pierre hurlante",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40205,7 +40171,7 @@
         "label": "Bottes d’anti-pistage",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40233,7 +40199,7 @@
         "label": "Miroir d’omnivision",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40265,7 +40231,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "texte": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                    "texte": "Si les Personnages trouvent un miroir d’omnivision, il y a 70 % de chance que quelqu’un d’autre possède son double."
                   }
                 ]
               },
@@ -40285,7 +40251,7 @@
         "label": "Tasse belliqueuse",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40313,7 +40279,7 @@
         "label": "Cape elfique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40341,7 +40307,7 @@
         "label": "Couronne de commandement",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40376,7 +40342,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.463-468 (p.66)"
+      "note": "ADE II 21 l.461-466 (p.66)"
     },
     "entries": [
       {
@@ -40386,7 +40352,7 @@
         "label": "Anneau de sort",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40419,7 +40385,7 @@
         "label": "Anneau de coups",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40447,7 +40413,7 @@
         "label": "Anneau rubis de ruine",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40475,7 +40441,7 @@
         "label": "Anneau de protection",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40513,7 +40479,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.189-202"
+      "note": "ADE II 21 l.187-200"
     },
     "entries": [
       {
@@ -40698,7 +40664,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 58,
-      "note": "ADE II 04 l.216-251"
+      "note": "ADE II 21 l.214-249"
     },
     "entries": [
       {
@@ -40708,7 +40674,7 @@
         "label": "Touchée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40738,7 +40704,7 @@
         "label": "Dissimulée dans l'ombre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40768,7 +40734,7 @@
         "label": "Embrasée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40798,7 +40764,7 @@
         "label": "Funeste",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40828,7 +40794,7 @@
         "label": "D'argent vif",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40858,7 +40824,7 @@
         "label": "Taillée dans la rage",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40888,7 +40854,7 @@
         "label": "Robuste",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40918,7 +40884,7 @@
         "label": "Liée au destin",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40948,7 +40914,7 @@
         "label": "De colère implacable",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -40978,7 +40944,7 @@
         "label": "De sorcellerie inflexible",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41008,7 +40974,7 @@
         "label": "Déroutante",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41038,7 +41004,7 @@
         "label": "D'aplomb",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41068,7 +41034,7 @@
         "label": "De l'immense gueule du loup",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41098,7 +41064,7 @@
         "label": "D'habilité et de ruse",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41128,7 +41094,7 @@
         "label": "De sel et de saumure",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41158,7 +41124,7 @@
         "label": "De plaies atroces",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41188,7 +41154,7 @@
         "label": "De crocs et de griffes",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41218,7 +41184,7 @@
         "label": "Du bannissement le plus profond",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41248,7 +41214,7 @@
         "label": "De matière excessive",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41278,7 +41244,7 @@
         "label": "De mort languissante",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41308,7 +41274,7 @@
         "label": "Du bord le plus tranchant",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41338,7 +41304,7 @@
         "label": "De fléau",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41374,7 +41340,7 @@
         "label": "De coupure infinie",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41404,7 +41370,7 @@
         "label": "D'or vif",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41434,7 +41400,7 @@
         "label": "De blessure grave",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41464,7 +41430,7 @@
         "label": "D'apparence évolutive",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41494,7 +41460,7 @@
         "label": "Lame du givre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41536,7 +41502,7 @@
         "label": "Arme légendaire",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41579,7 +41545,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.284-287"
+      "note": "ADE II 21 l.282-285"
     },
     "entries": [
       {
@@ -41589,7 +41555,7 @@
         "label": "Flèche magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41619,7 +41585,7 @@
         "label": "Flèche de puissance",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41649,7 +41615,7 @@
         "label": "Flèche de vol infaillible",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41679,7 +41645,7 @@
         "label": "Flèches de grêle funeste",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41716,7 +41682,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.254-273"
+      "note": "ADE II 21 l.252-271"
     },
     "entries": [
       {
@@ -41726,7 +41692,7 @@
         "label": "Aucune importance",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41747,7 +41713,7 @@
         "label": "Usée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41759,7 +41725,7 @@
             }
           ]
         },
-        "maison": "Le livre laisse le choix du Défaut (ADE II 04 l.264) : il se tire à parts égales. Lecture révisable.",
+        "maison": "Le livre laisse le choix du Défaut (ADE II 21 l.262) : il se tire à parts égales. Lecture révisable.",
         "ops": [
           {
             "op": "rollTable",
@@ -41821,7 +41787,7 @@
         "label": "Forgée de main de maître",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41833,7 +41799,7 @@
             }
           ]
         },
-        "maison": "Le livre laisse le choix de l’Atout et ne dit pas l’Indice de Solide (ADE II 04 l.265) : l’Atout se tire à parts égales, Solide à l’Indice 1. Lecture révisable.",
+        "maison": "Le livre laisse le choix de l’Atout et ne dit pas l’Indice de Solide (ADE II 21 l.263) : l’Atout se tire à parts égales, Solide à l’Indice 1. Lecture révisable.",
         "ops": [
           {
             "op": "rollTable",
@@ -41910,7 +41876,7 @@
         "label": "Brandie par un tyran",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41940,7 +41906,7 @@
         "label": "Hérétique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -41952,7 +41918,7 @@
             }
           ]
         },
-        "maison": "Le livre laisse le choix de la foi offensée (ADE II 04 l.267) : il se tire à parts égales. Lecture révisable.",
+        "maison": "Le livre laisse le choix de la foi offensée (ADE II 21 l.265) : il se tire à parts égales. Lecture révisable.",
         "ops": [
           {
             "op": "rollTable",
@@ -42002,7 +41968,7 @@
         "label": "Ensorcelée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -42074,7 +42040,7 @@
         "label": "Prête au combat",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -42104,7 +42070,7 @@
         "label": "Tristement célèbre",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -42116,7 +42082,7 @@
             }
           ]
         },
-        "maison": "Le livre laisse le choix du dieu du Chaos (ADE II 04 l.270) : il se tire à parts égales. Lecture révisable.",
+        "maison": "Le livre laisse le choix du dieu du Chaos (ADE II 21 l.268) : il se tire à parts égales. Lecture révisable.",
         "ops": [
           {
             "op": "rollTable",
@@ -42301,7 +42267,7 @@
         "label": "Héritage",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -42331,7 +42297,7 @@
         "label": "Recherchée",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -42361,7 +42327,7 @@
         "label": "Chargée d’histoire",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52036,9 +52002,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.160, l.361"
+      "note": "ADE II 21 l.160, l.359"
     },
-    "maison": "Le livre dit la réclamation probable, sans chiffre (ADE II 04 l.160) : 1 chance sur 10 à l’ouverture de chaque interlude, une visite par porteur, pour tous ses objets que les nains réclament. Rendus, ils sont perdus sans contrepartie ; gardés, le grief demeure.",
+    "maison": "Le livre dit la réclamation probable, sans chiffre (ADE II 21 l.160) : 1 chance sur 10 à l’ouverture de chaque interlude, une visite par porteur, pour tous ses objets que les nains réclament. Rendus, ils sont perdus sans contrepartie ; gardés, le grief demeure.",
     "entries": [
       {
         "id": "nain-en-chemin",
@@ -52112,7 +52078,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 51,
-      "note": "ADE II 04 l.23-36, l.154"
+      "note": "ADE II 21 l.23-36, l.154"
     },
     "entries": [
       {
@@ -52122,7 +52088,7 @@
         "label": "Une arme magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52169,7 +52135,7 @@
         "label": "Une flèche magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52181,7 +52147,7 @@
             }
           ]
         },
-        "maison": "Le livre ne dit pas combien de flèches on trouve : six, le lot qu’il fabrique (ADE II 04 l.28).",
+        "maison": "Le livre ne dit pas combien de flèches on trouve : six, le lot qu’il fabrique (ADE II 21 l.28).",
         "ops": [
           {
             "op": "giveTrapping",
@@ -52213,7 +52179,7 @@
         "label": "Une armure magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52225,7 +52191,7 @@
             }
           ]
         },
-        "maison": "Les pièces trouvées ensemble sont un seul ouvrage : même taille, même capacité, même Particularité (ADE II 04 l.314-317, l.353).",
+        "maison": "Les pièces trouvées ensemble sont un seul ouvrage : même taille, même capacité, même Particularité (ADE II 21 l.312-315, l.351).",
         "ops": [
           {
             "op": "rollTable",
@@ -52267,7 +52233,7 @@
         "label": "Un bouclier magique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52308,7 +52274,7 @@
         "label": "Un parchemin",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52337,7 +52303,7 @@
         "label": "Une baguette",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52372,7 +52338,7 @@
         "label": "Un bâton",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52384,7 +52350,7 @@
             }
           ]
         },
-        "maison": "« La plupart des bâtons ne sont pas maudits » (ADE II 04 l.154) : seul un bâton de magie noire, de sorcellerie ou du Chaos tire une Particularité, sur sa propre table.",
+        "maison": "« La plupart des bâtons ne sont pas maudits » (ADE II 21 l.154) : seul un bâton de magie noire, de sorcellerie ou du Chaos tire une Particularité, sur sa propre table.",
         "ops": [
           {
             "op": "rollTable",
@@ -52402,7 +52368,7 @@
         "label": "Un anneau",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52437,7 +52403,7 @@
         "label": "Un talisman",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -52472,7 +52438,7 @@
         "label": "Un objet insolite",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "04",
+          "ch": "21",
           "parts": [
             {
               "kind": "cellule",
@@ -64039,11 +64005,11 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Les experts du lieu",
-    "maison": "Le livre nomme les Lettrés, l’Apothicaire et l’Érudit de Verena (LDB 23 l.122) sans dire qui l’on trouve où, et fait dépendre la recherche de la taille du lieu (l.118). La table se tire à 1d4 plus la taille du lieu, 1 pour un hameau, 4 pour une grande ville : l’herboriste au village, puis l’apothicaire, puis l’érudit, chacun de troisième Niveau. L’Érudit tient lieu de savant de Verena, dont aucune Carrière ne porte le métier. Le Magister des Collèges de Magie n’y est pas : ses sorts ne se tirent pas.",
+    "maison": "Le livre nomme les Lettrés, l’Apothicaire et l’Érudit de Verena (LDB 23 l.120) sans dire qui l’on trouve où, et fait dépendre la recherche de la taille du lieu (l.116). La table se tire à 1d4 plus la taille du lieu, 1 pour un hameau, 4 pour une grande ville : l’herboriste au village, puis l’apothicaire, puis l’érudit, chacun de troisième Niveau. L’Érudit tient lieu de savant de Verena, dont aucune Carrière ne porte le métier. Le Magister des Collèges de Magie n’y est pas : ses sorts ne se tirent pas.",
     "source": {
       "book": "livre-de-base",
       "page": 197,
-      "note": "LDB 23 l.118-122 ; CRB 048 l.88-94"
+      "note": "LDB 23 l.116-120 ; CRB 048 l.88-94"
     },
     "die": {
       "n": 1,
@@ -64128,7 +64094,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.592-599 ; EER 014 l.70-77"
+      "note": "MDG 68 l.30-37 ; EER 014 l.70-77"
     },
     "maison": "La bataille finie, le feu se joue encore au même rythme tant qu’un membre du groupe est debout à bord et qu’il reste des Blessures à la coque ; puis il est éteint. #7421",
     "die": {
@@ -64780,7 +64746,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 116,
-      "note": "DSLF 113 l.16-27"
+      "note": "DSLF 113 l.17-27"
     },
     "die": {
       "n": 1,
@@ -66207,7 +66173,7 @@
             }
           ]
         },
-        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.346). Les bêtes passent avec leur maître, et nul n’aide un compagnon"
+        "maison": "Un détour de deux étapes prend deux jours. La suffocation d’une Maladresse dure un Round : 1 Blessure (LDB 18 l.344). Les bêtes passent avec leur maître, et nul n’aide un compagnon"
       },
       {
         "min": 8,
@@ -67999,7 +67965,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 121,
-      "note": "DSLF 114 l.63-76"
+      "note": "DSLF 114 l.63-75"
     },
     "maison": "La lourde pièce, de 4 d’Encombrement, est comptée à son prix ; le livre donne une arme magique ou des potions, au choix du MJ : l’arme",
     "die": {
@@ -68229,7 +68195,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 50,
-      "note": "MSRC 10 l.9-317"
+      "note": "MSRC 37 l.9-303"
     },
     "die": {
       "n": 1,
@@ -68253,7 +68219,7 @@
         "label": "Navire marchand",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68275,7 +68241,7 @@
         "label": "Une belle prise",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68330,7 +68296,7 @@
         "label": "Une fête sur l’eau",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68501,7 +68467,7 @@
         "label": "Personne d’importance",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68638,7 +68604,7 @@
         "label": "Bateau-théâtre arrêté",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68809,7 +68775,7 @@
         "label": "Prototype des ingénieurs",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -68941,7 +68907,7 @@
         "label": "Expédition de retour",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -69065,7 +69031,7 @@
         "label": "Pèlerins",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -69157,7 +69123,7 @@
         "label": "Navire à la dérive",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "10",
+          "ch": "37",
           "parts": [
             {
               "kind": "blocs",
@@ -69336,7 +69302,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 26,
-      "note": "MSRC 06 l.87-130"
+      "note": "MSRC 25 l.3-45"
     },
     "die": {
       "n": 1,
@@ -69478,7 +69444,7 @@
         "label": "Nouvelle direction",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "06",
+          "ch": "25",
           "parts": [
             {
               "kind": "blocs",
@@ -69541,7 +69507,7 @@
         "label": "Un accident",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "06",
+          "ch": "25",
           "parts": [
             {
               "kind": "blocs",
@@ -69604,7 +69570,7 @@
             }
           ]
         },
-        "maison": "Les 110 points de Force se jouent par un Test de Force Accessible (+20) de chacun, dont un seul suffit ; le péage rendu est celui de l’écluse du Stir, 2 CO (MSR 06 l.42)."
+        "maison": "Les 110 points de Force se jouent par un Test de Force Accessible (+20) de chacun, dont un seul suffit ; le péage rendu est celui de l’écluse du Stir, 2 CO (MSR 40 l.5)."
       },
       {
         "min": 8,
@@ -69613,7 +69579,7 @@
         "label": "Une attaque",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "06",
+          "ch": "25",
           "parts": [
             {
               "kind": "blocs",
@@ -69742,7 +69708,7 @@
             }
           ]
         },
-        "maison": "Les assaillants prennent « sûrement » la fuite : ils se battent une fois sur quatre, et leurs Blessures déjà perdues se comptent en nombre, deux mutants ; le butin est de 2d10 pistoles, l’amende de 5 CO, celle du contrôle (MSRC 06 l.126)."
+        "maison": "Les assaillants prennent « sûrement » la fuite : ils se battent une fois sur quatre, et leurs Blessures déjà perdues se comptent en nombre, deux mutants ; le butin est de 2d10 pistoles, l’amende de 5 CO, celle du contrôle (MSRC 25 l.41)."
       },
       {
         "min": 9,
@@ -69795,7 +69761,7 @@
                         "sinon": [
                           {
                             "op": "narrative",
-                            "texte": "L’éclusier s’excuse, et rend les pistoles de trop."
+                            "texte": "Si les Personnages font un commentaire sur le prix, l’éclusier s’excuse pour cette « erreur » et la rectifie immédiatement."
                           }
                         ]
                       }
@@ -69851,7 +69817,7 @@
         "label": "Un contrôle",
         "descRef": {
           "book": "mort-sur-le-reik-compagnon",
-          "ch": "06",
+          "ch": "25",
           "parts": [
             {
               "kind": "blocs",
@@ -71161,7 +71127,7 @@
             }
           }
         },
-        "maison": "Trois globes de vent toxique par garde (LRC 008 l.103) ; leur hallebarde est celle du LDB ; leurs lunettes de protection n’ont pas d’effet au livre."
+        "maison": "Trois globes de vent toxique par garde (LRC 008 l.99) ; leur hallebarde est celle du LDB ; leurs lunettes de protection n’ont pas d’effet au livre."
       },
       {
         "min": 31,
@@ -71781,7 +71747,7 @@
             }
           }
         },
-        "maison": "Un pistolet à malepierre une fois sur quatre, au profil des chefs du clan (LRC 008 l.73)."
+        "maison": "Un pistolet à malepierre une fois sur quatre, au profil des chefs du clan (LRC 008 l.69)."
       },
       {
         "min": 76,
@@ -72730,7 +72696,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 58,
-      "note": "MSRC 10 l.255-263"
+      "note": "MSRC 37 l.245-253"
     },
     "nature": "rencontre",
     "lieu": {
@@ -72803,7 +72769,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "texte": "L’éclusier se dit vexé : la porte restera fermée tant que son prix ne sera pas payé."
+                "texte": "Ou alors, il ou elle peut faire semblant d’être vexé, et refuser de les laisser passer tant qu’ils n’auront pas payé le prix demandé."
               },
               {
                 "op": "money",

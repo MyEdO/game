@@ -38,7 +38,14 @@ describe('talents.json — `TestMatch` : un seul régime de spécialisation', ()
   });
 });
 
-describe('talents.json — le prix des Sorts (LDB 10 l.681-687, l.715)', () => {
+describe('talents.json — la liste de spécialisations d’un Talent joué à celle d’une Compétence (#1598)', () => {
+  it.each(['artiste', 'maitre-artisan', 'savant', 'travailleur-qualifie'])('« %s » qui recopie une liste est refusé', (id) => {
+    const recopie = TALENTS.map((t) => (t.id === id ? { ...t, specsSource: undefined, specs: [{ id: 'copie', label: 'Copie', maison: 'Témoin' }] } : t));
+    expect(JSON.stringify(parserSousCatalogue(schema, recopie, catalogueDuProcessus()).error?.issues)).toMatch(/« specsSource » en lit la liste/);
+  });
+});
+
+describe('talents.json — le prix des Sorts (LDB 10 l.679-685, l.711)', () => {
   it.each(['magie-mineure', 'magie-des-arcanes'])('« %s » sans son prix est refusé', (id) => {
     const sansPrix = TALENTS.map((t) => (t.id === id ? { ...t, combat: { ...(t as { combat?: object }).combat, apprentissage: undefined } } : t));
     expect(JSON.stringify(parserSousCatalogue(schema, sansPrix, catalogueDuProcessus()).error?.issues)).toMatch(/donne le prix de ses Sorts/);

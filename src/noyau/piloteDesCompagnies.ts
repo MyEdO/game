@@ -74,7 +74,7 @@ type EtatDeLaLevee = Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId' 
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
  *  parmi les options du Talent de carrière (`careerTalentOptions`) que ses Talents d'espèce ne ferment pas
  *  (`refusDeLaPrise`) ; un joker que le plan nomme sans spécialisation est rendu sans elle, la levée la tire
- *  (`withDefaultCareerTalent`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
+ *  (`withDefaultCareerTalent`). LDB 06 l.219 ; LDB 10 l.18 ; CRB 016 l.5 */
 function talentDuPlan(d: CreatorDraft, r: RecrueACarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
   const especeSeule = probeHero(d, false, false, cat);
   const libre = (o: RefDesignee) => !refusDeLaPrise(especeSeule, o, cat);
@@ -90,7 +90,7 @@ function talentDuPlan(d: CreatorDraft, r: RecrueACarriere<Livre>, cat: Catalogue
 }
 
 /** Le brouillon `d` dont les sorts retenus sont ceux du niveau 1 du plan de la recrue `r` (`planDe`) que les
- *  listes de ses Talents retiennent, chacun par `withSortChoisi`, dans l'ordre du plan. LDB 10 l.715 */
+ *  listes de ses Talents retiennent, chacun par `withSortChoisi`, dans l'ordre du plan. LDB 10 l.711 */
 function sortsDuPlan(d: CreatorDraft, r: RecrueACarriere<Livre>, cat: Catalogue): CreatorDraft {
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.spells?.['1'] ?? [];
   return vises.reduce<CreatorDraft>((b, { id }) => withSortChoisi(b, id, cat), { ...d, sortsChoisis: [] });
@@ -150,7 +150,7 @@ function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagni
  *  marqueur `pose` (`poserLesCompagniesDeDepart`, `offrirDesRecrues`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`), puis
  *  sa troupe en nombre (`mobiliserLaTroupe`) ; une recrue que sa Conscience professionnelle fait partir aussitôt est
  *  remplacée, sans être un homme du lieu. MyEdO/game#5906 ; MyEdO/game#5215 ;
- *  MyEdO/game#7672 ; AA 09 l.465 */
+ *  MyEdO/game#7672 ; AA 74 l.201 */
 export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, recrues = p.recrues.filter((r) => !estFrancTireur(r, get().catalogue))): void {
   const graine = graineDuTirage();
   const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);

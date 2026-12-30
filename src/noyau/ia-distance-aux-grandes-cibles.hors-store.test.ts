@@ -1,6 +1,6 @@
 /**
  * L'IA mesure sa cible comme la résolution (`distanceDeLAttaque`), empreinte et hauteur comprises ; l'arc d'une pièce se
- * juge vers le corps visé (#5872). LDB 15 l.12 ; LDB 14 l.175-187 ; MDG 12 l.412
+ * juge vers le corps visé (#5872). LDB 15 l.12 ; LDB 14 l.173-185 ; MDG 57 l.45
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

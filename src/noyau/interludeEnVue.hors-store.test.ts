@@ -4,7 +4,7 @@
  * pratiquer, et le dépôt en banque (chaque genre fermé par son devis, le montant que la bourse couvre) ; leurs gestes les
  * jouent, et refusent en le disant l'ouvrage ou le genre laissé vide. La vue publie des données : chaque valeur nommée
  * seule, son coût à part (PX ou prix), la bourse et les montants en `Money`, l'Événement par son id, chaque dépôt par
- * son héros, son genre, son montant et ce que rend un investissement. LDB 23 l.66-78, l.95, l.132-136, l.157-170
+ * son héros, son genre, son montant et ce que rend un investissement. LDB 23 l.64-76, l.93, l.130-134, l.155-168
  */
 import { describe, it, expect } from 'vitest';
 import { bancDeLInterlude } from './interlude.testkit';

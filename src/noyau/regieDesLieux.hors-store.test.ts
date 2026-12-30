@@ -1,6 +1,6 @@
 /**
  * LA RÉGIE DES LIEUX ET LEURS CHANTIERS (MyEdO/game#6075) : ce que rapporte un lieu paie sa garnison, entière, à demi ou plus du tout ; une faction, une compagnie et un
- * conseil y bâtissent, et ce qui se dresse produit, remplit les greniers et défend. ADE II 08 l.55-56 ; EDOC 05 l.236-242 ; Lustria 86 l.48
+ * conseil y bâtissent, et ce qui se dresse produit, remplit les greniers et défend. ADE II 27 l.42 ; EDOC 027 l.3-9 ; Lustria 86 l.48
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
@@ -171,7 +171,7 @@ describe('un lieu se bâtit', () => {
     });
   });
 
-  it('derrière une palissade bâtie, un mur ajoute sa Puissance ; des ailes ou un bélier ôtent leur poids aux murs. AA 10 l.98 ; ADE II 08 l.304', () => {
+  it('derrière une palissade bâtie, un mur ajoute sa Puissance ; des ailes ou un bélier ôtent leur poids aux murs. AA 77 l.7 ; ADE II 29 l.195', () => {
     const debout = (...ids: string[]): Partial<MapPlace> => ({ services: ids.map((id) => ({ id, kind: { id }, ...(id === 'fortification' ? { niveau: 1 } : {}) })) as never });
     const puissances = (batis: string[], assaillants: 'pied' | 'ailes' | 'belier' = 'pied') => {
       const o = partie({ [D]: garnison(20) }, { sous: RESUMEES, regles: { 'regie-des-lieux': true }, lieux: { [D]: debout(...batis) } });

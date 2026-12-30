@@ -1,5 +1,5 @@
 /**
- * LA BATAILLE DE MASSE EN VUE (#3328) — ce qu'un hôte montre de la bataille qui tient la main (ADE II 8) : le Round,
+ * LA BATAILLE DE MASSE EN VUE (#3328) — ce qu'un hôte montre de la bataille qui tient la main (ADE II 26-29) : le Round,
  * chaque armée et sa Puissance, la Menace qui pèse sur les Tests, puis chaque Scène de la situation du Round, son effet,
  * sa position quand elle se tient, les PJ libres qui s'y postent, et le verbe qui l'engage, fermé par son verdict
  * (`refusDuChoixNomme`) ; l'aléa du Round, ou les gestes qui le tirent ; le Test spectaculaire, ou entre deux
@@ -59,13 +59,13 @@ export interface PosteEnVue { id: string; nom: PlayerText; poste: boolean; test:
 
 /** Un effet d'une Scène : la pénalité que sa Menace inflige aux autres, le facteur environnemental qu'elle lève (`resteALEnnemi` :
  *  l'ennemi le subit encore), ou l'effet chiffré d'une issue, à son échelle, sous sa condition.
- *  ADE II 8 l.137-225, l.314-322 */
+ *  ADE II 29 l.28-116, l.205-213 */
 export type EffetDeScene =
   | { nature: 'menace'; penalite: number }
   | { nature: 'facteur'; facteur: string; resteALEnnemi: boolean }
   | { nature: 'issue'; effet: EffetDeBataille; echelle: BattleOutcome['echelle']; si?: BattleCond };
 
-/** La position d'une Scène qui se tient : son Point de rupture sur son `seuil`, et si elle a cédé. ADE II 8 l.161 */
+/** La position d'une Scène qui se tient : son Point de rupture sur son `seuil`, et si elle a cédé. ADE II 29 l.52 */
 export interface PositionEnVue { pointDeRupture: number; seuil: number; rompue: boolean }
 
 /** Une Scène de la situation : son nom, l'id de son dessin, ses effets et sa description, sa position quand elle se tient
@@ -89,13 +89,13 @@ export interface BatailleEnVue {
   issue: { gagnant: Equipe | null; rounds: number } | null;
 }
 
-/** La position de la Scène `id`, qui cède au Point de rupture `seuil`. ADE II 8 l.161 */
+/** La position de la Scène `id`, qui cède au Point de rupture `seuil`. ADE II 29 l.52 */
 function positionDe(mb: MassBattleState, id: string, seuil: number): PositionEnVue {
   const etat = mb.sceneState[id];
   return { pointDeRupture: etat?.breakpoint ?? 0, seuil, rompue: etat?.broken ?? false };
 }
 
-/** Les effets de la Scène `def`, le facteur environnemental qu'elle lève en tête. ADE II 8 l.137-225, l.314-322 */
+/** Les effets de la Scène `def`, le facteur environnemental qu'elle lève en tête. ADE II 29 l.28-116, l.205-213 */
 function effetsDeLaScene(def: ActivityDef, cat: Catalogue): EffetDeScene[] {
   if (def.threat) return [{ nature: 'menace', penalite: def.threat.penalty }];
   const leve = collectionDuCatalogue('massBattleHazards', cat).find(({ fin }) => fin?.scene.id === def.id);
@@ -106,7 +106,7 @@ function effetsDeLaScene(def: ActivityDef, cat: Catalogue): EffetDeScene[] {
   ];
 }
 
-/** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 8 l.114-118 */
+/** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 29 l.5-9 */
 function scenesDuRound(s: Jeu & Partial<CatalogueDeLaPartie>, mb: MassBattleState, cat: Catalogue): SceneEnVue[] {
   const libres = herosLibres(mb, s.party);
   return mb.situation.map((id): SceneEnVue => {

@@ -2,7 +2,7 @@
  * L'EMBUSCADE SUR UNE ROUTE (MyEdO/game#7467, plan `docs/plans/2026-12-22-embuscades-de-hors-la-loi.md`) : au pas du tour où
  * une compagnie passe le milieu d'une route guettée, elle repère la bande ou non ; montée ou en voiture, elle évite son
  * barrage ou s'y arrête ; arrêtée, la bourse ou la vie. En mer, elle court devant le navire de la bande (MyEdO/game#8024). DSLF 099 l.3-21 ;
- * MDG 13 l.354-400
+ * MDG 65 l.5-50
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -71,7 +71,7 @@ export interface Embuscade { bande: IdDeCompagnie; proie: IdDeCompagnie; route: 
 /** Ce que juge une paire d'étapes d'une embuscade, ou l'étape de choix de la sommation ; `repere` : au barrage, la proie l'a vue venir. */
 export type ActeDEmbuscade = Embuscade & ({ acte: 'reperage' | 'barrage' | 'sommation' | 'menace'; repere?: true } | ActeDePoursuite);
 
-/** Une manche de la poursuite en mer : son rang et la Distance où elle s'ouvre. MDG 13 l.361 */
+/** Une manche de la poursuite en mer : son rang et la Distance où elle s'ouvre. MDG 65 l.11 */
 interface ActeDePoursuite { acte: 'poursuite'; manche: number; distance: number }
 
 type RegleDEmbuscade = 'embuscade-de-hors-la-loi' | 'detroussement';
@@ -157,7 +157,7 @@ function bordsDeLaPoursuite(s: Jeu & CatalogueDeLaPartie, e: Embuscade): { bande
 }
 
 /** Le Test de Navigation d'un bord, étape `rang` de la manche `acte`, à la Compétence de sa propulsion ; les passifs du navire de la bande, à quai
- *  jusque-là, y pèsent comme ceux de la proie sur son voyage (`passifsDuVoyage`). Nul ne sait le mener : la même étape, qui le dit, sans jet. MDG 13 l.375 ; MDG 14 l.55 */
+ *  jusque-là, y pèsent comme ceux de la proie sur son voyage (`passifsDuVoyage`). Nul ne sait le mener : la même étape, qui le dit, sans jet. MDG 65 l.25 ; MDG 72 l.50 */
 function etapeDeNavigation(s: Jeu & CatalogueDeLaPartie, acte: ActeDEmbuscade, rang: 0 | 1, { qui, navire, propulsion }: BordDeLaPoursuite): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const passifs = qui === acte.bande ? passifsDuBateau(navire, cat).flatMap(({ op, label = nomDe(coqueDuBateau(navire, cat)), src }) => (op.op === 'testMod' && typeof op.amount === 'number' ? [{ label, ref: cibleEnVue(src), de: op.unite === 'dr', valeur: op.amount }] : [])) : [];
@@ -171,7 +171,7 @@ function etapeDeNavigation(s: Jeu & CatalogueDeLaPartie, acte: ActeDEmbuscade, r
   }, cat) : undefined) ?? displayStep({ ...nommee, worldOwner: true, label: t('sv.sansPilote', { compagnie: nommee.label }) });
 }
 
-/** La manche `manche` de la poursuite, ouverte à la Distance `distance` : un Test par bord, la bande d'abord. MDG 13 l.375 */
+/** La manche `manche` de la poursuite, ouverte à la Distance `distance` : un Test par bord, la bande d'abord. MDG 65 l.25 */
 function etapesDeLaPoursuite(s: Jeu & CatalogueDeLaPartie, { bande, proie, route, mode }: Embuscade, manche: number, distance: number): BuiltCascadeStep[] {
   const e: Embuscade = { bande, proie, route, mode };
   const acte: ActeDEmbuscade = { ...e, acte: 'poursuite', manche, distance };
@@ -179,14 +179,14 @@ function etapesDeLaPoursuite(s: Jeu & CatalogueDeLaPartie, { bande, proie, route
   return [etapeDeNavigation(s, acte, 0, bords.bande), etapeDeNavigation(s, acte, 1, bords.proie)];
 }
 
-/** La Distance où la proie d'un guet en mer s'échappe : celle de la rangée `poursuite.guet.echappement`. MDG 13 l.363-369 */
+/** La Distance où la proie d'un guet en mer s'échappe : celle de la rangée `poursuite.guet.echappement`. MDG 65 l.13-19 */
 const echappementAuGuet = (cat: Catalogue): number => {
   const { guet, escapeDistances } = navigationMaritime(cat).poursuite;
   return garanti(escapeDistances.find(({ id }) => id === guet.echappement), guet.echappement, 'Distance d’échappement du guet').distance;
 };
 
 /** Juge la manche `acte` à ses deux étapes : la Distance où elle laisse la proie (`ecartDeLaManche`, `poursuite.guet.rounds`), et l'issue
- *  (`pursuitOutcome`) ; rattrapée, la proie est arrêtée (`etapesDeLArret`) ; sinon, la manche suivante. MDG 13 l.354-400 */
+ *  (`pursuitOutcome`) ; rattrapée, la proie est arrêtée (`etapesDeLArret`) ; sinon, la manche suivante. MDG 65 l.5-50 */
 function jugerLaPoursuite(get: Get, acte: Extract<ActeDEmbuscade, { acte: 'poursuite' }>, deLaBande: CascadeStep, deLaProie: CascadeStep): ReturnType<CascadeApplier> {
   const s = get();
   const cat = catalogueDu(s);

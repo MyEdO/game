@@ -8,7 +8,7 @@ d Ulric et de magnum ainsi que les autres statues sont de codex »)."""
 
 REFERENCES = ("Livre d’Ubersreik : chapelle d’Ulric", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# WH4_FR_BI_Livre_Ubersreik 05 l.131
+# BIU 17 l.9
 MATERIAUX = {
     "statue-d-ulric": {
         "granit": ("corps", "pierre-atre"), "albatre": ("corps", "albatre"),

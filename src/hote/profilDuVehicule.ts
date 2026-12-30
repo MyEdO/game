@@ -1,4 +1,4 @@
-/** La ligne de profil d'un véhicule ou d'un navire possédé à sa fiche. MDG 12 l.52 ; SWC 05 l.45 ; EDOC 07 l.231-243 ; EW 16 l.17 */
+/** La ligne de profil d'un véhicule ou d'un navire possédé à sa fiche. MDG 54 l.51 ; SWC 05 l.45 ; EDOC 044 l.50-62 ; EW 16 l.17 */
 import { pluriel, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { dossierDuBien } from '../noyau';
@@ -9,7 +9,7 @@ type Traction = NonNullable<NonNullable<Bien['vehicule']>['traction']>;
 /** Ce qui tire ou porte le véhicule, son nombre `n` écrit et sa marque de pluriel `s`. */
 type TractionEcrite = Omit<Traction, 'part'> & { n: string; s: string };
 
-/** La traction `x` écrite. EDOC 07 l.231-243 */
+/** La traction `x` écrite. EDOC 044 l.50-62 */
 export const ecrireLaTraction = (x: Traction): TractionEcrite => ({ ...x, n: x.min === x.max ? String(x.min) : `${x.min}-${x.max}`, s: pluriel(x.max) });
 
 /** Les cases du profil de `b` ; aucune pour ce qui n'est pas un véhicule. */

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../engine/types';
 import { crowdEligible } from './combat/arme';
 
-/** « Tirer dans le tas » (LDB 14 l.106) : la touche au hasard porte sur TOUT le monde serré
+/** « Tirer dans le tas » (LDB 14 l.104) : la touche au hasard porte sur TOUT le monde serré
  *  au contact de la cible — les DEUX camps (un allié peut être touché : tir fratricide), le tireur exclu. */
 const C = (id: string, x: number, y: number, camp: Combatant['camp']) =>
   ({ id, pos: { x, y }, camp, wounds: { current: 5, max: 5 }, conditions: [] } as any);

@@ -1,6 +1,6 @@
 /**
  * Garde générique (#5415) : toute rangée des tableaux de couleur des yeux et des cheveux d'une race livrée, hors rangée
- * au choix, désigne sa couleur du nuancier, que porte la figurine de qui la tire. LDB 05 l.744-768
+ * au choix, désigne sa couleur du nuancier, que porte la figurine de qui la tire. LDB 06 l.428-452
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';

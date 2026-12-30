@@ -23,7 +23,7 @@ import { resteDuBatiment } from './lancer';
 import { isStructure } from '../../engine/structures';
 
 /** Contexte de visibilité OPTIONNEL pour filtrer des cibles de sort par Ligne de Vue
- *  (LDB 46 l.121) : l'état du combat. Absent/null (hors combat, tests purs) : pas de filtre. */
+ *  (LDB 46 l.124) : l'état du combat. Absent/null (hors combat, tests purs) : pas de filtre. */
 export type SpellSight = JeuAvecCatalogue | null;
 const spellSightBlocked = (sight: SpellSight | undefined, caster: Combatant, t: Combatant): boolean =>
   !!sight && !!caster.pos && !!t.pos && (sortSansVoirSaCible(sight, caster, t) || castTargetSightBlocked(() => sight, caster, t));
@@ -32,7 +32,7 @@ export const spellSightOf = (get: Get<JeuAvecCatalogue>): SpellSight =>
   get().scene && get().battle ? get() : null;
 
 /** Une option prise tourne-t-elle vers autrui un Sort qui ne vise que son lanceur ? Ses cibles se désignent alors toutes après
- *  le jet. VDM 11 l.467 */
+ *  le jet. VDM 69 l.229 */
 export const viseAutrui = (spell: SortJoue): boolean =>
   spell.initiales?.target?.kind === 'self' && spell.target?.kind !== 'self' && spell.target?.kind !== 'area';
 
@@ -48,7 +48,7 @@ export function capaciteDeCibles(spell: SortJoue, pas: number, caster: Combatant
  *  positions existent, en état d'être ciblées : un sort offensif (`spellIsOffensive`) vise un adversaire encore en
  *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué ; tourné vers autrui (`viseAutrui`), les deux camps ; un
  *  Sort qui ouvre le sol entre ses cibles (`entreLesCibles`), les `capacite` autres bâtiments les plus proches de la première (Lustria 53 l.162).
- *  LDB 47 l.28-31 ; LDB 18 l.42-46 ; VDM 11 l.467 */
+ *  LDB 47 l.28-31 ; LDB 18 l.42-46 ; VDM 69 l.229 */
 export function overcastTargetCandidates(
   scene: Scene | null,
   pool: readonly Combatant[],
@@ -87,7 +87,7 @@ export const candidatesDeLIncantation = (s: JeuAvecCatalogue, pc: IncantationEnC
   overcastTargetCandidates(s.scene, acteursEnJeu(s), caster, pc.targetId, spell, pc.overcast?.range ?? 0, sight, catalogueDu(s), capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, catalogueDu(s)));
 
 /** `m` est-il à la Portée du Sort `spell` de `caster`, étendue de `pasDePortee` pas, quand les positions existent, et visible de
- *  lui ? Au contact, un Sort de Toucher. LDB 46 l.121 */
+ *  lui ? Au contact, un Sort de Toucher. LDB 46 l.124 */
 export function aPorteeEnVue(scene: Scene | null, caster: Combatant, m: Combatant, spell: SortJoue, pasDePortee: number, sight: SpellSight | undefined, cat: Catalogue): boolean {
   const range = effectiveSpellRangeTiles(spell, caster, pasDePortee, echelleDe(scene), cat);
   const mesure = spell.range?.kind === 'touch' && pasDePortee <= 0 ? distanceDeContact : distanceDeCombat;

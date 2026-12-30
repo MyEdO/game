@@ -40,7 +40,7 @@ const catalogue = catalogueDeTest({
     id: 'marche-cite-stock',
     type: 'reglesOptionnelles',
     label: 'Stock de cité',
-    ref: 'LDB 59 l.34',
+    citation: 'LDB 59 l.34',
     maison: 'Quantité de base dans la fixture.',
     group: 'Marché',
     kind: 'param',
@@ -203,7 +203,7 @@ it('retrouve les seuils, le stock de cité, la colonne et le troc propres à cha
 it('une fourniture de route est en stock au moins au nombre du réglage, sans changer le dé ni les autres articles', () => {
   const reglage = (vivres: number) => catalogueDeTest({ ...livreDe(catalogue), regles: { 'marche-route-stock': vivres }, 'reglesOptionnelles.json': [
     ...livreDe(catalogue)['reglesOptionnelles.json']!,
-    { id: 'marche-route-stock', type: 'reglesOptionnelles', label: 'Vivres', ref: 'LDB 59 l.34', maison: 'Quantité de la fixture.', group: 'Marché', kind: 'param', default: 200, min: 1, max: 999 },
+    { id: 'marche-route-stock', type: 'reglesOptionnelles', label: 'Vivres', citation: 'LDB 59 l.34', maison: 'Quantité de la fixture.', group: 'Marché', kind: 'param', default: 200, min: 1, max: 999 },
   ] });
   const articles: CatalogItem[] = [{ id: 'biscuit', label: 'Biscuit', availability: 'commune', deRoute: true }, { id: 'corde', label: 'Corde', availability: 'commune' }];
   const quantites = (vivres: number) => [
@@ -268,7 +268,7 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
   });
 });
 
-describe('la Disponibilité d’une herbe hors saison (MSRC 04 l.21)', () => {
+describe('la Disponibilité d’une herbe hors saison (MSRC 07 l.9)', () => {
   it('hors saison, chaque classe baisse d’un cran et l’Exotique devient introuvable ; en saison ou sans saisons, rien ne change', () => {
     expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps'], 'automne'))).toEqual([...AVAILABILITIES.slice(1), null]);
     expect(AVAILABILITIES.map((av) => disponibiliteEnSaison(av, ['printemps', 'automne'], 'automne'))).toEqual([...AVAILABILITIES]);

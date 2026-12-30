@@ -2,7 +2,7 @@
 
 ## <span id="page-63-0" data-folio="64"></span>**SEA GUARD**
 
-#### High Elf
+High Elf
 
 *You are a highly trained naval warrior, capable of fighting at range and at close quarters.*
 

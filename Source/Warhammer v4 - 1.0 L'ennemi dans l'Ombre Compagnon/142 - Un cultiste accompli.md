@@ -1,0 +1,11 @@
+*Pages PDF 108*
+
+### <span id="page-107-0" data-folio="107"></span>**Un cultiste accompli**
+
+Wolfgang peut aussi avoir des ennemis qui s'intéressent activement à sa chute. Son intérêt pour les hommes-bêtes est bien connu, alors de là à croire qu'il communie avec les Puissances des ténèbres, il n'y a qu'un pas.
+
+Wolfgang est accusé de sorcellerie et jeté en prison sur l'accusation d'un répurgateur, convaincu que le carnaval est un foyer privilégié du mal partout où il passe. Les magistrats locaux sont d'accord avec lui, surtout lorsque le répurgateur produit toutes sortes de « témoignages » de Bretonnie concernant des meurtres, des animaux de ferme qui dépérissent et des enfants qui naissent déformés chaque fois que le carnaval se trouve dans la région. Tous ces phénomènes sont assez courants en Bretonnie, mais les magistrats impériaux ne le savent pas forcément.
+
+Par conséquent, Wolfgang engage les Personnages pour prouver son innocence. Tout ce qu'ils doivent faire, c'est se rendre à sa voiture et récupérer ses lettres et ses livres. Ceux-ci répertorient toute la noblesse de l'Empire et au-delà, ceux qui ont été impressionnés par son savoir et son honnêteté, y compris des lettres d'ecclésiastiques de haut rang qui affirment que Wolfgang n'est absolument pas un serviteur du Chaos. Le seul problème est que le répurgateur a fait mettre tous les chariots sous clé et ne laisse personne s'approcher des « choses souillées ». Wolfgang est prêt à promettre aux Personnages 15 CO pour la récupération de ces lettres, à condition qu'ils puissent les produire avant que les magistrats ne rendent leur jugement final. Pendant ce temps, le répurgateur partage son temps entre haranguer les magistrats et superviser l'édification d'un bûcher.
+
+Comme il s'agit d'un complot visant Wolfgang, le répurgateur n'est pas tout à fait honnête. Il veut contrôler les biens du prévenu, en particulier la peau de la Bête impériale, qui devrait valoir une fortune. Bien sûr, en tant que répurgateur, le principal adversaire des Personnages n'a aucune raison de se contenter de mettre Wolfgang derrière les barreaux. Tous ceux qui s'associent à lui sont également suspects et susceptibles d'être arrêtés.

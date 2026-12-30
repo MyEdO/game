@@ -181,7 +181,7 @@ function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
 }
 
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
- *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
+ *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 06 l.400, l.428-452 */
 export function couleursTirees(c: Pick<Combatant, 'details'>, cat: Catalogue): Couleurs {
   const cheveux = couleurTiree('cheveux', c.details?.cheveux, cat);
   const yeux = couleurTiree('yeux', c.details?.yeux?.[0], cat);
@@ -283,7 +283,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   };
 }
 
-/** La pièce d'un poste à un bord d'un véhicule (`Combatant.postes`, MDG 12) : l'id de sa fiche (`item.trappingId`), son
+/** La pièce d'un poste à un bord d'un véhicule (`Combatant.postes`, MDG 54-58) : l'id de sa fiche (`item.trappingId`), son
  *  bord et sa teinte (`teinteDeLObjet`). */
 export interface PosteDuVehicule {
   readonly definition: string;
@@ -294,7 +294,7 @@ export interface PosteDuVehicule {
 /** Un véhicule ou un engin de siège au combat : l'id de sa fiche, que nomme la clé `definition` d'un élément 3D
  *  `vehicule`, le côté N de son empreinte (`footprintN`), sa taille, son cap (`Jeu.facing`, le nord sans cap, comme au
  *  combat), la palette de son apparence d'auteur, les pièces de ses postes à un bord, dans leur ordre, et les
- *  Améliorations de sa coque (`hullNavalTraits`, MDG 12), sans ses Traits, et son emblème (`emblemeDe`), que reçoivent
+ *  Améliorations de sa coque (`hullNavalTraits`, MDG 56), sans ses Traits, et son emblème (`emblemeDe`), que reçoivent
  *  les surfaces `blason` de son élément, ses voiles et son pavillon. Un
  *  engin de siège a sa taille réelle ; une coque remplit son empreinte, sa taille réelle à terre étant le plateau de son
  *  pont (arbitrage de Clément du 2026-11-08, #2987). */

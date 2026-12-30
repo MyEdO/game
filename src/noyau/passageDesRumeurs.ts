@@ -3,7 +3,7 @@
  * (`seParlent`). Entre gens d'une même faction ou d'un même service, une rumeur se donne ; à d'autres qui sauraient s'en
  * servir, elle se vend, ou se doit d'une Faveur (`prixDeLaRumeur`). À la clôture du tour, celles des compagnies de l'IA
  * passent d'elles-mêmes (`passerLesRumeurs`) ; le groupe achète et cède les siennes à l'écran du lieu (`gestesDeRumeur`).
- * LRC 036 l.75 ; Middenheim 02 l.281 ; DSLF 045 l.21-25 ; DSLF 066 l.13 ; LDB 23 l.139-151
+ * LRC 036 l.75 ; Middenheim 10 l.61 ; DSLF 045 l.21-25 ; DSLF 066 l.13 ; LDB 23 l.137-149
  */
 import { regleActive } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -146,7 +146,7 @@ function refusDeCeder(s: EtatDuPassage, vers: Compagnie, r: RumeurQuiVoyage, pri
 /** Les gestes du groupe sur les rumeurs au lieu où il se tient, un tour en cours, auprès de chaque compagnie de l'IA qui lui
  *  parle : la plus récente de celles qu'elle vendrait, contre son prix ou une Faveur mineure de l'un de ses héros, un à la fois
  *  pour chaque compagnie ; et chacune des siennes dont elle saurait se servir, une garnison si elle ignore ce qu'il en sait. Rien pour un groupe qu'une compagnie emploie. PUR.
- *  LRC 036 l.75 ; DSLF 066 l.13 ; LDB 23 l.139-147 */
+ *  LRC 036 l.75 ; DSLF 066 l.13 ; LDB 23 l.137-145 */
 export function gestesDeRumeur(s: EtatDuPassage): GesteDeRumeur[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const lieu = groupe?.position?.lieu;
@@ -184,7 +184,7 @@ export function acheterLaRumeur(get: Get, set: Set, compagnie: IdDeCompagnie): v
 }
 
 /** Le héros `heros` doit une Faveur mineure à la compagnie `compagnie`, qui dit au groupe la rumeur qu'elle lui vend.
- *  DSLF 066 l.13 ; LDB 23 l.139-147 */
+ *  DSLF 066 l.13 ; LDB 23 l.137-145 */
 export function payerDUneFaveur(get: Get, set: Set, compagnie: IdDeCompagnie, heros: IdDeHeros): void {
   const { rumeur } = gesteJoue(get, 'payerDUneFaveur', compagnie);
   const nom = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui vend').label;

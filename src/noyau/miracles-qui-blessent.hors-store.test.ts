@@ -1,4 +1,4 @@
-/** Ce qu'un Talent ajoute aux Miracles, joué sur plusieurs cibles et plusieurs dés, et lu par l'IA. LDB 10 l.554 ; CRB 021 l.316 ; #5878 */
+/** Ce qu'un Talent ajoute aux Miracles, joué sur plusieurs cibles et plusieurs dés, et lu par l'IA. LDB 10 l.552 ; CRB 021 l.316 ; #5878 */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';

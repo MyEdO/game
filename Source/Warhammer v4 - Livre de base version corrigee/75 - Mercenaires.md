@@ -14,9 +14,9 @@ Les Hommes de main sont des Mercenaires, des compagnons, des amis, des animaux f
 
 | Mercenaire             | Travail rapide | Coût à la journée | Coût à la semaine | Remarques                                                             |
 |------------------------|----------------|-------------------|-------------------|-----------------------------------------------------------------------|
-| Guide local            | 5sc            | 15sc              | 10/–              | Travaille de façon autonome sans Test de<br>Commandement              |
+| Guide local            | 5sc            | 15sc              | 10/–              | Travaille de façon autonome sans Test de Commandement                 |
 | Juriste                | 3/–            | 9/–               | 3CO 12/–          | Rédiger un simple document légal coûte 2-4 pistoles                   |
-| Docteur en médecine    | 5/–            | 15/–              | 5CO               | Une simple visite coûte 4-6 pistoles pour une aide<br>médicale        |
-| Mercenaire expérimenté | 3/–            | 9/–               | 3CO 12/–          | Demande un partage du butin au lieu d'une<br>indemnité pour le danger |
+| Docteur en médecine    | 5/–            | 15/–              | 5CO               | Une simple visite coûte 4-6 pistoles pour une aide médicale           |
+| Mercenaire expérimenté | 3/–            | 9/–               | 3CO 12/–          | Demande un partage du butin au lieu d'une indemnité pour le danger    |
 | Porteur                | 1/–            | 3/–               | 1CO 4/–           | Transporte 10 Points d'Encombrement                                   |
 | Scribe                 | 2/–            | 6/–               | 2CO 8/–           | Traduit également 1-2 autres langues courantes                        |

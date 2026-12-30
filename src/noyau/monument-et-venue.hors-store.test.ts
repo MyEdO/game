@@ -225,7 +225,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
   });
 });
 
-describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 23 l.209, l.124)', () => {
+describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 23 l.207, l.122)', () => {
   /** Chaque op de la base vivante au `pourLaProchaineAventure` `sens`, où qu'elle vive (rangée, conséquence, Activité, séjour). */
   const opsDeLaBase = (sens: 'pendant' | 'jusquALaFin'): GameOp[] => {
     const ops: GameOp[] = [];

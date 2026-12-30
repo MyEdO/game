@@ -326,7 +326,7 @@ export function nomDeLAidant(s: EtatDesEntreprises, id: string): NomDeDonnee | n
 /** Les gens de l'Entreprise `e` qui soutiennent `heroId`, un de ses investisseurs, chacun par le Soutien du plus haut niveau
  *  effectif qui le donne à son poste ou à celui dont il vient (`promu`) : ceux qui sont à l'œuvre sous son œil
  *  (`estALOeuvre`), et ceux que lui prête une Expansion passagère (`prete`) ; au plus ce qu'en dit le plus haut de ces
- *  niveaux (`aidants`) ; puis ceux qu'un Événement a instruits, chacun pour sa Compétence. PUR. ADE3 09 l.11, l.91, l.115 ; ADE3 11 l.21-23 ; ADE3 14 l.27 ; AA 09 l.470-471 */
+ *  niveaux (`aidants`) ; puis ceux qu'un Événement a instruits, chacun pour sa Compétence. PUR. ADE3 09 l.11, l.91, l.115 ; ADE3 11 l.21-23 ; ADE3 14 l.27 ; AA 74 l.206 */
 function aidantsDe(s: EtatDesEntreprises, { ref, service, niveaux, atteint, prete }: EntrepriseEnFonction): { poste: string; soutien: Omit<Extract<GameOp, { op: 'assistance' }>, 'op'> }[] {
   const cat = catalogueDu(s);
   const venuDe = (poste: string | undefined): string[] => (poste === undefined ? [] : [poste, ...venuDe(marqueDeLaSorte(service.kind.id, poste, cat)?.poste?.promu)]);

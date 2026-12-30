@@ -1,16 +1,17 @@
-/** EDO 12 l.13, l.17, l.19-30, l.32-47, l.60-202 */
+/** EDO 84 l.5, l.9, l.11-22, l.24-39, l.51-229 */
 import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { JourDuCalendrier } from '../data/schemas/grammaire/valeurs/plages';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
-/** EDO 12 l.19-30 ; MDG 15 l.267 */
+/** EDO 84 l.11-22 ; MDG 80 l.5 */
 export function joursParSemaine(cat: Catalogue = catalogueDuProcessus()): number {
   return collectionDuCatalogue('calendarWeekdays', cat).length;
 }
@@ -54,7 +55,7 @@ const yearData = memoParIdentite((cat: Catalogue) => {
     for (let d = 1; d <= mois[m].jours; d++) slots.push({ mois: m, jour: d });
     for (const i of inter(m)) slots.push({ intercalaire: i.id });
   }
-  // EDO 12 l.60-202
+  // EDO 84 l.51-229
   const monthDaysBeforeSlot: number[] = [];
   let c = 0;
   for (const slot of slots) { monthDaysBeforeSlot.push(c); if (!('intercalaire' in slot)) c++; }
@@ -72,7 +73,7 @@ export const daysPerYear = (cat: Catalogue = catalogueDuProcessus()): number => 
 /** Entrée nommée d'un dataset du calendrier (`calendarMonths`, `calendarIntercalary`, `calendarWeekdays`). */
 export interface NomDuCalendrier { id: string; nom: string }
 
-/** Date impériale : un jour intercalaire est hors du mois et du cycle hebdomadaire (EDO 12 l.60-202). */
+/** Date impériale : un jour intercalaire est hors du mois et du cycle hebdomadaire (EDO 84 l.51-229). */
 export type ImperialDate = { annee: number; heure: number; minute: number } & (
   | { intercalaire: NomDuCalendrier; mois: null; jour: null; semaine: null }
   | { intercalaire: null; mois: NomDuCalendrier & { index: number }; jour: number; semaine: NomDuCalendrier }
@@ -171,7 +172,7 @@ export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
-export type DayPhaseId = 'aube' | 'matin' | 'midi' | 'apresmidi' | 'crepuscule' | 'soir' | 'nuit';
+export type DayPhaseId = Id<'phaseDuJour'>;
 export interface DayPhase { id: DayPhaseId; label: string; icon: IconId; isNight: boolean; }
 
 /** Heure de début d'une phase ancre, résolue par son id. */
@@ -227,11 +228,11 @@ export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
   return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'aube');
 }
 
-/** Minutes jusqu'à la prochaine aube ; à l'aube pile, un jour plein. LDB 47 l.311 */
+/** Minutes jusqu'à la prochaine aube ; à l'aube pile, un jour plein. LDB 47 l.309 */
 export const minutesJusquALAube = (now: number, cat: Catalogue = catalogueDuProcessus()): number => minutesUntilNext(now, dawnMinute(cat)) || MINUTES_PER_DAY;
 
 /** Minutes de `n` semaines, mois ou années du calendrier depuis `now` : au même jour, à la même heure, d'un mois ou d'une année
- *  plus loin, au dernier jour d'un mois plus court ; un jour intercalaire est du mois qui le précède (`rangDuMois`). EDO 12 l.60-202 */
+ *  plus loin, au dernier jour d'un mois plus court ; un jour intercalaire est du mois qui le précède (`rangDuMois`). EDO 84 l.51-229 */
 export function minutesDeCalendrier(now: number, unite: 'weeks' | 'months' | 'years', n: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (unite === 'weeks') return n * minutesParSemaine(cat);
   const date = toDate(now, cat);
@@ -246,7 +247,7 @@ export function minutesDeCalendrier(now: number, unite: 'weeks' | 'months' | 'ye
   return fromDate({ annee: Math.floor(rang / mois.length), mois: index, jour: Math.min(date.jour ?? mois[index].jours, mois[index].jours), heure, minute }, cat) - now;
 }
 
-/** Minutes jusqu'au début du prochain des jours intercalaires `fetes` ; le jour même, celui qui suit. EDO 12 l.60-202 */
+/** Minutes jusqu'au début du prochain des jours intercalaires `fetes` ; le jour même, celui qui suit. EDO 84 l.51-229 */
 export function minutesJusquALaFete(now: number, fetes: readonly string[], cat: Catalogue = catalogueDuProcessus()): number {
   const { annee } = toDate(now, cat);
   const debuts = fetes.flatMap((intercalaire) => [annee, annee + 1].map((an) => fromDate({ annee: an, intercalaire, heure: 0, minute: 0 }, cat)));

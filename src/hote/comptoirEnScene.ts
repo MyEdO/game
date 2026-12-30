@@ -504,7 +504,7 @@ function contratDe(s: Partie, vue: PieceEnVue, servi: EssaiDeLArticle | undefine
   };
 }
 
-/** Commander une pièce magique : l'objet, puis sa magie, et ce qu'elle engage avant de payer. ADE II 04 l.79-115 */
+/** Commander une pièce magique : l'objet, puis sa magie, et ce qu'elle engage avant de payer. ADE II 21 l.79-115 */
 function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue): Page {
   const enCours = garanti(pieceEnVue(s, m, cat), m.entityId, 'échoppe qui fait des pièces magiques');
   const ouvrages = ouvragesALEchoppe(s, m, cat).map((o) => ({ ...o, chose: garanti(objetAuComptoir(s, m, o.trapping.id, cat), o.trapping.id, 'ouvrage au catalogue') }));

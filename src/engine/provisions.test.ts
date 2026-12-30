@@ -96,7 +96,7 @@ function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
     },
     'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
       id: PEREMPTION, type: 'reglesOptionnelles', label: 'Péremption des vivres du banc',
-      group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 14 l.238',
+      group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, citation: 'MDG 76 l.5',
     }],
     regles: { [PEREMPTION]: jours },
   });
@@ -125,7 +125,7 @@ function hero(opts: { endurance?: number; rations?: number; brouet?: boolean; tr
 /** RNG forcé : d100 → toujours `roll` (échec/réussite déterministe), d10 → 10. */
 const fixed = (roll: number): RNG => deSelonLaPlage((_min, max) => (max === 100 ? roll : max));
 
-describe('donnerLesRations — une par une au membre qui en a le moins, sans plafond (LDB 09 l.554, l.558-560)', () => {
+describe('donnerLesRations — une par une au membre qui en a le moins, sans plafond (LDB 09 l.552, l.556-558)', () => {
   it('3 rations pour 2 héros sans ration : 2 au premier, 1 au second', () => {
     const a = { ...hero(), id: 'a' };
     const b = { ...hero(), id: 'b' };
@@ -142,7 +142,7 @@ describe('donnerLesRations — une par une au membre qui en a le moins, sans pla
   });
 });
 
-describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
+describe('la table du groupe (LDB 18 l.336 ; MyEdO/game#7827)', () => {
   const [riche, pauvre] = [() => ({ ...hero({ rations: 5 }), id: 'riche' }), () => ({ ...hero(), id: 'pauvre' })];
 
   it('le sac trop plein sert les autres d’abord : le manque ne compte que ce que nul ne porte', () => {
@@ -165,7 +165,7 @@ describe('la table du groupe (LDB 18 l.338 ; MyEdO/game#7827)', () => {
   });
 });
 
-describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () => {
+describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.340)', () => {
   it('le corpus livré donne à la ration le libellé du livre (LDB 66 l.20)', () => {
     const stock = itemFromTrappingById(RATION, idsDeTest, undefined, undefined, catalogueDu({}));
     expect(stock?.label).toBe('Vivres, 1 jour');
@@ -187,7 +187,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(c.items!.map((i) => i.uid)).toEqual([depart]);
   });
 
-  it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 02 l.748)', () => {
+  it('le repas pris au sac se dit EXACTEMENT par la ration perdue, sous la Faim et la Soif ; un ogre en dit deux (ADE II 12 l.106)', () => {
     const faim = { entite: { kind: 'regle', id: 'faim-et-soif' } } as const;
     const c = hero({ rations: 2 });
     const vivre = objetPossede(c.items![0]);
@@ -196,7 +196,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(jourDeVivres(ogre, rationsDuSac(ogre), 30, makeRNG(1), catalogue).vivres).toEqual([entreeDeFait(ogre, faitDePossession(ogre, vivre, -2), faim)]);
   });
 
-  it('#513 — ogre (ADE II 2 l.748) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
+  it('#513 — ogre (ADE II 12 l.106) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
     const c = hero({ rations: 2, traits: [{ id: 'ogre' }] });
     const r = jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(r.ate).toBe(true);
@@ -254,12 +254,12 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue); // j3
     const d4 = jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue); // j4 : 2ᵉ échec
     expect(c.hunger?.failures).toBe(2);
-    expect(d4.damage).toBe(8); // d10 forcé à 10 − BE 2, l’Endurance déjà à 20 (LDB 18 l.342)
+    expect(d4.damage).toBe(8); // d10 forcé à 10 − BE 2, l’Endurance déjà à 20 (LDB 18 l.340)
     expect(effectiveChar(c, 'agilite', catalogue)).toBe(20);
     expect(hungerCharPenalties(c, 'intelligence')).toEqual([-10]);
   });
 
-  it('les Tests sont de plus en plus difficiles : −10 par Test déjà tenté (LDB 18 l.338)', () => {
+  it('les Tests sont de plus en plus difficiles : −10 par Test déjà tenté (LDB 18 l.336)', () => {
     const c = hero({ rations: 0 });
     jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue);
     const d2 = jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue); // 1ᵉʳ Test : cible 30
@@ -283,7 +283,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });
 
-  it('Brouet (LDB 10 l.139) : 1 ration couvre 2 jours, Test de faim tous les 3 jours', () => {
+  it('Brouet (LDB 10 l.137) : 1 ration couvre 2 jours, Test de faim tous les 3 jours', () => {
     const c = hero({ rations: 1, brouet: true });
     const d1 = jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
     expect(d1.rationConsumed).toBe(true);
@@ -319,7 +319,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(c.hunger?.days).toBe(2); // la faim a bien progressé d'un jour
   });
 
-  it('appliquerLeTestDePrivation : verrouiller un échec compte le Test + applique les pénalités (LDB 18 l.342)', () => {
+  it('appliquerLeTestDePrivation : verrouiller un échec compte le Test + applique les pénalités (LDB 18 l.340)', () => {
     const c = hero({ rations: 0, endurance: 30 });
     c.hunger = { days: 2, tests: 0, failures: 0 };
     const r1 = testDePrivation(c, 'faim', false, fixed(95)); // 1ᵉʳ échec → −10 F/E
@@ -340,7 +340,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
 /** Les faits de privation d'un journal. */
 const privations = (log: Parameters<typeof faitsDe>[0]) => faitsDe(log).filter((f) => f.genre === 'privation');
 
-describe('le journal dit chaque issue de la Faim et de la Soif en fait de privation (LDB 18 l.338-342)', () => {
+describe('le journal dit chaque issue de la Faim et de la Soif en fait de privation (LDB 18 l.336-340)', () => {
   it('Faim : le 1ᵉʳ échec y fait tomber, le 2ᵉ l’aggrave, un repas en fait sortir', () => {
     const c = hero({ rations: 0, endurance: 30 });
     const jours = Array.from({ length: 4 }, () => privations(jourDeVivres(c, rationsDuSac(c), 30, fixed(95), catalogue).log));
@@ -386,7 +386,7 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
   });
 });
 
-describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans provisions', () => {
+describe('Faim & repos (LDB 18 l.336) : pas de récupération naturelle sans provisions', () => {
   /** Un blessé à 5 PB, Exténué ×2, qui porte `rations`, et ce que sa nuit dit et lui demande (`nuitDuDormeur`). */
   const dormir = (rations: number, hunger?: Combatant['hunger']) => {
     const c = hero({ rations });
@@ -409,7 +409,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
   });
 });
 
-describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
+describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.338)', () => {
   it('avec eau : boit, pas de soif ; la soif installée se dissipe', () => {
     const c = hero();
     c.thirst = { days: 3, tests: 2, failures: 1 };
@@ -441,7 +441,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(thirstCharPenalties(c, 'capacite-de-combat')).toEqual([-10]);
   });
 
-  it('Tests de plus en plus durs (−10 cumulatif, LDB 18 l.338)', () => {
+  it('Tests de plus en plus durs (−10 cumulatif, LDB 18 l.336)', () => {
     const c = hero();
     const w1 = jourDEau(c, false, 30, fixed(1)); // j1 réussi
     expect([w1.log, w1.test]).toEqual([[], { besoin: 'soif', cible: 30, reussi: true }]); // 1ᵉʳ Test : pas de malus
@@ -468,7 +468,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(r2.damage).toBe(7);
   });
 
-  it('un échec imposé de Soif compte son jour sans eau : le repos ne récupère plus (LDB 18 l.338-340)', () => {
+  it('un échec imposé de Soif compte son jour sans eau : le repos ne récupère plus (LDB 18 l.336-338)', () => {
     const c = hero({ endurance: 30 });
     testDePrivation(c, 'soif', { echecs: 1 }, fixed(95));
     expect([c.thirst?.days, c.thirst?.failures, isThirsty(c)]).toEqual([1, 1, true]);
@@ -484,7 +484,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
   });
 });
 
-describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.748)', () => {
+describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 12 l.106)', () => {
   const REPAS: GameOp = { op: 'nourrir' };
   const EN_CAS: GameOp = { op: 'nourrir', enCas: true };
   const ctx = { auteurId: null, idNeuf: idsDeTest, catalogue };
@@ -541,7 +541,7 @@ describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.7
     }
   });
 
-  it('un en-cas n’est pas un vivre frais : le mois sans frais court ; un repas le remet à zéro (MDG 14 l.230-232)', () => {
+  it('un en-cas n’est pas un vivre frais : le mois sans frais court ; un repas le remet à zéro (MDG 75 l.29-31)', () => {
     const [enCas, repas] = [EN_CAS, REPAS].map((op) => {
       const c = hero();
       c.regimeDeBord = { joursSansVivreFrais: 12, joursDeSoupe: 7 };
@@ -600,8 +600,8 @@ describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.7
   });
 });
 
-/** Régime de bord : manger l'écrit, pour le PJ (`dailyFoodUpkeep`) comme pour l'équipage (`mangerLaCale`). MDG 14 l.230-232 ; #4243 */
-describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
+/** Régime de bord : manger l'écrit, pour le PJ (`dailyFoodUpkeep`) comme pour l'équipage (`mangerLaCale`). MDG 75 l.29-31 ; #4243 */
+describe('régime de bord — écrit en mangeant (MDG 75 l.29-31)', () => {
   const soupe = (uid: string): ItemInstance => ({ ...itemFromTrappingById(SOUPE, idsDeTest, undefined, undefined, catalogue)!, uid });
 
   it('une ration ordinaire : un jour de plus sans frais ; une ration de soupe : et un jour de soupe', () => {
@@ -629,7 +629,7 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
   });
 
-  it('Brouet (LDB 10 l.139) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
+  it('Brouet (LDB 10 l.137) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
     const c = hero({ rations: 0, brouet: true });
     c.items = [soupe('s1')];
     jourDeVivres(c, rationsDuSac(c), 30, makeRNG(1), catalogue);
@@ -643,7 +643,7 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 1, joursDeSoupe: 0 });
   });
 
-  it('la cale comme garde-manger : prend le besoin entier et laisse le sac, ou rien quand elle est à court (MDG 14 l.238 ; #4453)', () => {
+  it('la cale comme garde-manger : prend le besoin entier et laisse le sac, ou rien quand elle est à court (MDG 76 l.5 ; #4453)', () => {
     const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
     const cale = { lots: lotsDeCale({ [FRAIS]: 3 }, 0) };
     const r = jourDeVivres(ogre, rationsDeLaCale(cale, 0, catalogue), 30, makeRNG(1), catalogue);
@@ -657,7 +657,7 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(rationCount(ogre)).toBe(2);
   });
 
-  it('mangerLaCale dit le dernier jour à jeun quand aucune bouche ne mange, pas quand une seule mange (MDG 14 l.171, l.179)', () => {
+  it('mangerLaCale dit le dernier jour à jeun quand aucune bouche ne mange, pas quand une seule mange (MDG 74 l.41, l.49)', () => {
     const cale = lotsDeCale({ [FRAIS]: 4 }, 0);
     expect(mangerLaCale(cale, 3, 2, 0, catalogue)).toMatchObject({ aJeun: false, manque: 2 });
     expect(mangerLaCale(cale, 3, 3, 0, catalogue)).toMatchObject({ aJeun: true, manque: 5 });
@@ -668,7 +668,7 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(mangerLaCale(cale, 3, 4, 0, catalogue).repas).toEqual([FRAIS, undefined, SOUPE, undefined]);
   });
 
-  it('les mêmes lots suivent la péremption et les vivres du catalogue à bord (MDG 14 l.238, l.263)', () => {
+  it('les mêmes lots suivent la péremption et les vivres du catalogue à bord (MDG 76 l.5, l.29)', () => {
     const a = catalogueDeProvisions(1);
     const b = catalogueDeProvisions(3, true);
     const cale = lotsDeCale({ [FRAIS]: 1, [BISCUITS]: 1 }, 0);

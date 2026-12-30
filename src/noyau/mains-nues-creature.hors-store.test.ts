@@ -1,5 +1,5 @@
 /**
- * Créature sans Trait d'arme : elle frappe à Mains nues, +BF +0. LDB 85 l.31 ; LDB 14 l.155 ; LDB 62 l.28.
+ * Créature sans Trait d'arme : elle frappe à Mains nues, +BF +0. LDB 85 l.31 ; LDB 14 l.153 ; LDB 62 l.28.
  */
 import { describe, it, expect } from 'vitest';
 import { statblockToCombatant } from './monde/spawn';

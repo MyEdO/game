@@ -1,6 +1,6 @@
 /**
  * PRENDRE, GARDER ET RENDRE DES PRISONNIERS DE GUERRE (MyEdO/game#7707) : les vaincus laissés à terre pris par qui l'emporte, leur garde et
- * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 08 l.124
+ * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 29 l.15
  */
 import type { CaptifARegler, Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -119,7 +119,7 @@ export function chasserLaGarnison(get: Get, set: SetFn, id: IdDeCompagnie, lieu:
   } });
 }
 
-/** Le héros placé `id`, surpris au lieu `lieu`, y est pris par ses hommes, fait `prisonniers`. ADE II 08 l.77, l.102 */
+/** Le héros placé `id`, surpris au lieu `lieu`, y est pris par ses hommes, fait `prisonniers`. ADE II 28 l.21, l.46 */
 export function prendreAuLieu(get: Get, set: SetFn, id: string, lieu: IdDeLieu): void {
   capturer(get, set, id, undefined, lieu);
   direLeSort(get, 'pris', leCaptif(get(), id), 1);

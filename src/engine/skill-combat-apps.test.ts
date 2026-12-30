@@ -21,11 +21,11 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...LIVRE_DES_COMPETENCES['reglesOptionnelles.json'], ...REGLES_DES_FLUX,
     { id: 'combat-longueur-arme', type: 'reglesOptionnelles', label: 'Longueur d’arme',
-      ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+      citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
 });
 
@@ -39,7 +39,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
   }) as unknown as Combatant;
 }
 
-describe('Applications de combat — cumuler l’Avantage (LDB 09 l.305-308)', () => {
+describe('Applications de combat — cumuler l’Avantage (LDB 09 l.303-306)', () => {
   it('Intuition (base) : plafond = Bonus d’Intelligence (Int 45 → 4)', () => {
     const c = mk();
     expect(skillAdvantageCap(c, 'intuition', cat)).toBe(4); // Base : possédée sans Augmentation

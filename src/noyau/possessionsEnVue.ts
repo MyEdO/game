@@ -40,7 +40,7 @@ import { nomDuLieu } from './worldMap';
 
 /** Des pièces pareilles aux postes d'un même bord. */
 interface PiecesEnVue { nom: string; bord?: FireArc; etat?: 'detruite' | 'horsService'; nombre: number }
-/** Les pièces des postes de la coque `corps`, les pareilles d'un même bord comptées ensemble. MDG 12 l.412-426 */
+/** Les pièces des postes de la coque `corps`, les pareilles d'un même bord comptées ensemble. MDG 57 l.45-59 */
 function piecesDuBien(corps: Parameters<typeof piecesDeSerie>[0] | undefined, cat: Catalogue): PiecesEnVue[] {
   const pieces: PiecesEnVue[] = [];
   for (const { piece: { item, horsService }, bord } of corps ? piecesDeSerie(corps, cat) : []) {
@@ -92,7 +92,7 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   return biens;
 }
 
-/** La réserve que garde le véhicule `p` d'un combat à l'autre : son score, sa plage sûre et son palier. MDG 04 l.150 */
+/** La réserve que garde le véhicule `p` d'un combat à l'autre : son score, sa plage sûre et son palier. MDG 21 l.39 */
 function reserveDuVehicule(p: Possession & { nature: 'vehicule' }, cat: Catalogue) {
   const jauge = jaugesTenues({ creatureId: p.vehicleId }, cat).find((j) => j.surete && !j.remiseAuCombat);
   if (!jauge?.surete) return null;
@@ -145,7 +145,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       }))),
     };
   };
-  /** Les réparations du véhicule `x` à portée du groupe : son choix en route, chaque geste dit, puis ce qu'offre l'atelier. EDOC 07 l.351-355 */
+  /** Les réparations du véhicule `x` à portée du groupe : son choix en route, chaque geste dit, puis ce qu'offre l'atelier. EDOC 047 l.42-46 */
   const reparer = (x: Possession & { nature: 'vehicule' }) => ({
     gestes: reparationsEnVue(s, x.uid),
     choix: { geste: { verbe: 'reparerEnRoute', args: [x.uid] } satisfies GesteDuNoyau, refus: refusDeReparerEnRoute(s, x.uid) },

@@ -1,6 +1,6 @@
 /**
  * L'état de l'intermède en cours que ses ops écrivent : les MODIFICATEURS de la période (ops d'intermède,
- * `estOpDIntermede`), le budget d'Activités, dépensé par un point unique, et les ouvrages en cours. LDB 22 ; LDB 23 l.5 ; ADE II 8 l.65
+ * `estOpDIntermede`), le budget d'Activités, dépensé par un point unique, et les ouvrages en cours. LDB 22 ; LDB 23 l.5 ; ADE II 28 l.9
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -139,14 +139,14 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
  *  héros ; l'expédition financée attend l'interlude suivant, l'ouvrage commandé son échéance ; l'objet en jeu `objet` est retardé ou perdu ; la gravure `ouvrage` avance ; la Faveur acquise est gagnée de la rangée `source`, ou due à un notable, à un membre d'une carrière ou au mécène du lieu du groupe ; la Faveur rappelée
  *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, seuls
  *  la commande d'un ouvrage et la Faveur d'une rangée, d'un notable ou d'une carrière ont un objet (MyEdO/game#7875) : une autre op crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
- *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 04 l.79-83, l.111-115 ; DPG 33 l.49 ; Salzenmund 71 l.96 */
+ *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 21 l.79-83, l.111-115 ; DPG 33 l.49 ; Salzenmund 71 l.96 */
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], { source, label, objet, ouvrage }: Pick<PorteurDuFlow, 'source' | 'objet' | 'ouvrage'> & { label?: string } = {}): EntreeDuJournal[] {
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'faveurAcquise' && !o.mecene) {
     const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
     const ici = lieuDuGroupe(get());
     const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
-    // Lustria 87 l.31 ; LDB 23 l.100
+    // Lustria 87 l.31 ; LDB 23 l.98
     const creancier = carriere !== undefined ? (ici ? t('favor.carriere.owedTo', { carriere, lieu: ici.label }) : carriere)
       : o.sens === 'due' && ici ? t('favor.notable.owedTo', { lieu: ici.label }) : deQui;
     for (const id of heroIds) get().accorderLaFaveur(id, o.niveau, creancier, deQui, o.sens ?? 'acquise');
@@ -198,7 +198,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
 }
 
 /** Offre au familier que vise la composition du héros `heroId` une des Activités de son espèce (`activitesDuFamilier`), sans
- *  budget, jusqu'à la clôture ; rend l'entrée du journal qui le dit. VDM 02 l.783-790 */
+ *  budget, jusqu'à la clôture ; rend l'entrée du journal qui le dit. VDM 13 l.19-26 */
 function offrirAuFamilier(get: Get, set: Set, heroId: string, source: string | undefined): EntreeDuJournal {
   const s = get();
   const itl = garanti(s.interlude, heroId, 'interlude ouvert');
@@ -209,7 +209,7 @@ function offrirAuFamilier(get: Get, set: Set, heroId: string, source: string | u
   const st = itl.perHero[uid] ?? { left: 0, granted: 0, revenueBrass: 0 };
   const offre: ModificateurDIntermede = { op: 'activiteOfferte', activites: [...activites], ...(source ? { source } : {}) };
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [uid]: { ...st, modificateurs: [...(st.modificateurs ?? []), offre] } } } });
-  return entreeDeDonnee({ category: 'species', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
+  return entreeDeDonnee({ category: 'especes', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
 }
 
 /** Interdit à chaque héros `heroIds` ses Revenus dans la ville du lieu où se tient le groupe
@@ -237,7 +237,7 @@ export const idDeLArtisan = (objet: Pick<ItemInstance, 'uid'>, role: keyof Comma
 
 /** Chaque héros `heroIds` commande l'ouvrage que la composition de l'Activité a figé : né à ses Qualités, il attend
  *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre ; les dés de ses artisans tombent à la
- *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 04 l.79, l.83 ; #7589 */
+ *  commande (`ouvrirLesNaissancesPuis`), qui en garde les faces. ADE II 21 l.79, l.83 ; #7589 */
 function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const { id: vise, spec, qualities: qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
@@ -253,7 +253,7 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   });
 }
 
-/** Les semaines qu'il faut pour créer un artefact du genre de la Possession `trappingId`. ADE II 04 l.25-36 */
+/** Les semaines qu'il faut pour créer un artefact du genre de la Possession `trappingId`. ADE II 21 l.25-36 */
 export const semainesDeCreation = (trappingId: string | undefined, cat: Catalogue): number =>
   garanti(genreDArtefactDe(garanti(entreeDe('trappings', trappingId, cat), trappingId ?? 'ouvrage', 'Possession de l’ouvrage'), cat)?.semaines, trappingId ?? 'ouvrage', 'temps de création du genre');
 
@@ -267,13 +267,13 @@ function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance
   mettreEnAttente(set, { genre: 'ouvrage', heroId, objet, pretLe, ...(commande ? { commande } : {}), ...(aSolder ? { aSolder } : {}) });
 }
 
-/** Garde sur la commande de l'ouvrage `objet` les faces `faces` de ses artisans (`Cloture`). ADE II 04 l.83 ; #7589 */
+/** Garde sur la commande de l'ouvrage `objet` les faces `faces` de ses artisans (`Cloture`). ADE II 21 l.83 ; #7589 */
 export function garderLesArtisans(_get: Get, set: Set, { objet, faces }: Extract<Cloture, { verbe: 'garderLesArtisans' }>): void {
   set((s) => ({ pendingOrders: s.pendingOrders.map((o) => (o.genre === 'ouvrage' && o.commande && o.objet.uid === objet ? { ...o, commande: { ...o.commande, faces } } : o)) }));
 }
 
 /** Reprend au héros `heroId` l'objet en jeu : perdu, remis au travail par l'artisan de sa commande, ou en retard, attendu (`pendingOrders`) le pourcentage de l'op `o` du
- *  temps de création de son genre (`genreDArtefactDe`), en semaines entières. ADE II 04 l.111, l.114-115 */
+ *  temps de création de son genre (`genreDArtefactDe`), en semaines entières. ADE II 21 l.111, l.114-115 */
 function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }: ObjetEnJeu, o: Extract<OpDIntermede, { op: 'retarderLOuvrage' | 'recommencerLOuvrage' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const { catalogue } = get();
   const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
@@ -307,7 +307,7 @@ export function ecrireLOuvrage(h: Combatant, uid: string, apres: OuvrageEnCours 
 }
 
 /** L'ouvrage de `chantier` au cumul `total` de son Test étendu, repris de zéro s'il `echoue` ; rend la ligne qui le dit.
- *  LDB 23 l.78 ; CRB 076 l.113 */
+ *  LDB 23 l.76 ; CRB 076 l.113 */
 export function cumulerLOuvrage({ proprietaire: h, ouvrage }: Chantier, total: number, echoue: boolean, cat: Catalogue): EntreeDuJournal {
   const fait = echoue ? 0 : total;
   ecrireLOuvrage(h, ouvrage.uid, { ...ouvrage, fait });
@@ -425,7 +425,7 @@ export function coutDesMateriaux(s: EtatDuMarche, brass: number): number {
 const CHOIX_D_UN_OBJET = 'choixDUnObjet' as const;
 
 /** Les objets du héros `h` qu'une main d'artisan reprend : ses armes et ses armures tenues à l'unité, une arme réduite à
- *  l'état improvisé exceptée (`isRepairable`). LSS 41 l.113 ; LDB 62 l.135 */
+ *  l'état improvisé exceptée (`isRepairable`). LSS 41 l.113 ; LDB 62 l.133 */
 const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.items ?? []).filter((it) =>
   (it.kind === 'melee' || it.kind === 'distance' || it.kind === 'armor') && unitesDeLObjet(it) === 1 && (degatsSubis(it) === 0 || isRepairable(it, cat)));
 
@@ -551,7 +551,7 @@ function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly st
  *  budget de downtime et des Activités prises (`activitesPrises`). L'Activité que la période lui offre consomme l'offre (`offreDe`) au lieu du budget ; elle
  *  use les modificateurs `once` qui la touchent, et lève les marques qu'elle lève (`leverLesMarques`). Un budget
  *  insuffisant est refusé en amont par le verdict du geste (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ;
- *  ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
+ *  ADE II 28 l.9 ; CRB 047 l.45, l.49, l.57 ; ADE3 09 l.119 */
 export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}, voie: VoieDeLOffre = {}): void {
   const itl = get().interlude;
   const st = itl?.perHero[heroId];
@@ -585,7 +585,7 @@ export function differerALaCloture(get: Get, set: Set, heroId: string, lot: LotD
 /** Pendant un interlude, les ops de `ops` « pendant la prochaine aventure » qui visent le héros `heroId` de l'interlude partent
  *  à ses issues différées sous le contexte gelé de `ctx` (`differerALaCloture`), pour qu'aucune n'agisse avant l'aventure ;
  *  rend celles qui s'appliquent maintenant. POINT UNIQUE de routage des rangées, des séjours et des issues d'Activité.
- *  LDB 23 l.209 ; Lustria 86 l.82, l.90 */
+ *  LDB 23 l.207 ; Lustria 86 l.82, l.90 */
 export function reporterALaProchaineAventure(get: Get, set: Set, heroId: string, ops: readonly GameOp[], ctx: OpsCtx): GameOp[] {
   const aReporter = get().interlude?.perHero[heroId] ? ops.filter(pendantLaProchaineAventure) : [];
   if (aReporter.length) differerALaCloture(get, set, heroId, { ops: structuredClone(aReporter), ctx: gelerOpsCtx(ctx) }); // #2097

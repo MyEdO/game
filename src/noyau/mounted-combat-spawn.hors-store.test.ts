@@ -141,7 +141,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     expect(banc.getState().battle!.over?.groupe).toBe('defaite');
   });
 
-  it('une bête à statbloc CUSTOM garde son profil saisi et ses traits appris (LDB 23 l.130)', () => {
+  it('une bête à statbloc CUSTOM garde son profil saisi et ses traits appris (LDB 23 l.128)', () => {
     const hero = makeHero();
     const destrier: Possession = {
       uid: 'pos-destrier-custom', ownerId: hero.id, nature: 'bete',
@@ -286,7 +286,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
 });
 
 /**
- * Combat monté AUTHORÉ (`LDB 14 l.175-187`) — la voie de l'auteur de scène : un membre de rencontre
+ * Combat monté AUTHORÉ (`LDB 14 l.173-185`) — la voie de l'auteur de scène : un membre de rencontre
  * porte `mount: true` (monture rideable), un autre `ridesEntityId` (pré-monté sur elle). Scène
  * CONSTRUITE pour ce banc : le départ du groupe de la fixture + une paire cavalier/monture.
  */
@@ -316,8 +316,8 @@ function startCavalerie(scene: Scene) {
   return banc.getState().battle!;
 }
 
-describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 l.175-187)', () => {
-  it('couple pré-monté : deux Combattants DISTINCTS (l.182), appairés, sur la case de la monture', () => {
+describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 l.173-185)', () => {
+  it('couple pré-monté : deux Combattants DISTINCTS (l.180), appairés, sur la case de la monture', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
 
@@ -333,7 +333,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
     expect(faitsDe(battle.log.map((e) => e.entree)).filter((f) => f.genre === 'monture'), 'la mise en place ne dit aucun lien').toEqual([]);
   });
 
-  // AA 09 l.124
+  // AA 69 l.19
   it('la monture tuée désarçonne son cavalier : le lien défait, puis la chute, son dé à la porte', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
@@ -401,7 +401,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 });
 
-describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 09 l.184 ; #4135)', () => {
+describe('Barde authorée au cavalier : le couple pré-monté la passe à sa monture (AA 70 l.46 ; #4135)', () => {
   it('la barde du cavalier, portée par le demigriffon, s’ajoute à son Trait Armure', () => {
     const decor = testScene();
     const scene = avecRencontres({
@@ -426,7 +426,7 @@ describe('Barde authorée au cavalier : le couple pré-monté la passe à sa mon
   });
 });
 
-describe('Montures du Chevalier commandeur (LDB 08 l.1130, l.1140, l.1148 ; #773, #4355)', () => {
+describe('Montures du Chevalier commandeur (LDB 08 l.1154, l.1164, l.1172 ; #773, #4355)', () => {
   const destrier = 'destrier-cheval-de-guerre-lourd';
 
   it('la dotation cumulée de Chevalier 3 liste le cheval de monte et le destrier', () => {

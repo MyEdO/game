@@ -21,7 +21,7 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 export const palierDEncombrement = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Ce qu'une bête attelée porte et tire (`enc`), sur ce qu'elle peut porter (`cap`). SWC 05 l.13 ; EDOC 07 l.103-130 */
+/** Ce qu'une bête attelée porte et tire (`enc`), sur ce qu'elle peut porter (`cap`). SWC 05 l.13 ; EDOC 041 l.99-122 */
 export interface ChargeDeTrait { enc: number; cap: number }
 
 /** Palier d'Encombrement atteint par `c`, sous sa `charge` de trait quand elle en a une : multiples de sa capacité, sans lire la donnée des paliers, et ce que ses effets y changent
@@ -60,7 +60,7 @@ export function encumbrancePenalties(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Part du Mouvement que les États de `c` lui laissent à l'allure `allure`, lue en DONNÉES (`gating.movement`) :
- *  un vol interdit (`gating.vol`) LRCC 23 l.279 ; Empêtré LDB 16 l.64, Surpris l.132 (`none`) ; Sonné l.125 (`half`) ; À Terre l.35 (`crawl`), hors marche sous un État
+ *  un vol interdit (`gating.vol`) LRCC 23 l.279 ; Empêtré LDB 16 l.64, Surpris l.133 (`none`) ; Sonné l.125 (`half`) ; À Terre l.35 (`crawl`), hors marche sous un État
  *  que la règle d'un passage a posé (op `marcheSousEtat`, LSS 38 l.15, l.25). */
 function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue): 0 | 0.5 | 1 {
   const marches = allure === 'marche' ? passifsRecus(c).flatMap((m) => (m.op.op === 'marcheSousEtat' ? [m.op.etat.id] : [])) : [];
@@ -84,7 +84,7 @@ export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcess
  *  `moveMod` ADDITIF du collecteur passif unifié : mutation PERMANENTE (Pattes d'animaux +1 / Corpulent /
  *  Court sur pattes −1, kind `intrinseque`) + sort actif (kind `magique`) — sommés avant tout demi-Mouvement.
  *  HORS de son terrain (op `offTerrainMod`, gaté par `c.offTerrain`) : le M est REMPLACÉ (Créature marine
- *  « son M tombe à 1 » MDG 16 l.17 ; Aquatique → 0, MSRC 15 l.150) — les gates/demi-Mouvement s'appliquent dessus. */
+ *  « son M tombe à 1 » MDG 82 l.17 ; Aquatique → 0, MSRC 52 l.9) — les gates/demi-Mouvement s'appliquent dessus. */
 export const mouvementSansCharge = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   offTerrainMoveCap(c, cat) ?? Math.max(0, c.movement + passiveMoveMod(c, cat));
 

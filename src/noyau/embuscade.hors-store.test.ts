@@ -343,7 +343,7 @@ describe('une compagnie tenue par un siège', () => {
   });
 });
 
-describe('en mer (MDG 13 l.354-402 ; MyEdO/game#8024)', () => {
+describe('en mer (MDG 65 l.5-52 ; MyEdO/game#8024)', () => {
   const MER = { voie: { id: 'maritime' as const }, modes: [NEF] as never };
   const JOUEES = jeuDesBandes({ rencontres: 'jouees' });
   const NON_REPEREE = { perception: 99, discretion: 1 };
@@ -416,7 +416,7 @@ describe('en mer (MDG 13 l.354-402 ; MyEdO/game#8024)', () => {
     });
   });
 
-  it('mène le navire à sa propulsion la plus vive que ses bras servent et que l’un d’eux sait mener (MDG 13 l.17-24)', () => {
+  it('mène le navire à sa propulsion la plus vive que ses bras servent et que l’un d’eux sait mener (MDG 60 l.7-14)', () => {
     const menee = (membres: string[], changer: Record<string, (h: Combatant) => Combatant>) => {
       let rendu: unknown;
       sur(enMer([{ ...BANDE, membres }], [navire('chasseur', 'b1', X, [], NEF_VIVE)], changer), (b) => {

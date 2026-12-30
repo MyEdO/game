@@ -108,7 +108,7 @@ export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnP
 /** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
  *  nommée pour la partie `s`. MyEdO/game#7031 */
 function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null {
-  const prose = ici.prose ?? (ici.port?.ref && entreeDe('navalPorts', ici.port.ref, cat)?.dirigeant);
+  const prose = ici.prose ?? (ici.port?.navalPort && entreeDe('navalPorts', ici.port.navalPort.id, cat)?.dirigeant);
   return prose ? nommer(prose, identitesResolues(s)) : null;
 }
 
@@ -180,7 +180,7 @@ function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPla
 
 /** Ce que le groupe fait du recrutement au service `svc`, le tableau d'annonces de son lieu, sinon son auberge : répondre aux
  *  affiches qu'il lit (`affichesLues`), ou décliner celle qu'on lui propose, et se dire prêt à partir à gages, ou ne plus
- *  l'être (`peutSOffrir`). EDO 01 l.204-218 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  l'être (`peutSOffrir`). EDO 09 l.127-141 ; DSLF 102 l.9 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 function recrutementAuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const lieu = groupe?.position?.lieu;

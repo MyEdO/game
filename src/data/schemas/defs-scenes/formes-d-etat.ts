@@ -8,7 +8,7 @@
  *
  * FEUILLE sans dépendance : le schéma, la porte et l'UI la lisent sans tirer le parseur.
  *
- * EDO 02 l.91 ; EDO 01 l.241 ; EDO 02 l.27.
+ * EDO 16 l.17 ; EDO 09 l.163 ; EDO 14 l.17.
  */
 
 /** Forme d'un état : `membre` (référence à un héros du groupe), `enum` (issue exclusive nommée). */

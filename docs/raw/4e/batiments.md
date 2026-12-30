@@ -19,12 +19,12 @@ La Citadelle de la Misère, à Toteninsel (Quartier Est d'Altdorf), est l'exempl
 - **Dehors** : galeries de bois et pièces en débord cachent les bâtiments d'origine ; huttes à clayonnage enduit de torchis ; volets cassés pour fenêtres ; gouttières et toits qui fuient.
 - **Dedans** : une seule pièce par famille ; couloirs et escaliers partent dans tous les sens.
 
-> « Il y a tellement de galeries en bois décrépit et de pièces qui débordent sur l'extérieur que les bâtiments d'origine sont indiscernables. Les huttes à clayonnage enduit de torchis sont humides et tachées de boue. » — `ACE 06 l.336`
+> « Il y a tellement de galeries en bois décrépit et de pièces qui débordent sur l'extérieur que les bâtiments d'origine sont indiscernables. Les huttes à clayonnage enduit de torchis sont humides et tachées de boue. » — `ACE 49 l.85`
 
-> « Chaque famille vit dans une seule pièce, où règne l'odeur âcre de la dépravation humaine. Les couloirs et les escaliers partent dans tous les sens, comme un tunnel creusé par un asticot dans un cadavre. » — `ACE 06 l.338`
+> « Chaque famille vit dans une seule pièce, où règne l'odeur âcre de la dépravation humaine. Les couloirs et les escaliers partent dans tous les sens, comme un tunnel creusé par un asticot dans un cadavre. » — `ACE 49 l.87`
 
 **Sources RAW** :
-- `ACE 06 l.334-338` — la Citadelle de la Misère, dehors puis dedans
+- `ACE 49 l.83-87` — la Citadelle de la Misère, dehors puis dedans
 
 **Voir aussi** : [Échoppe à étages](#échoppe-à-étages--boutique-logis-et-locataires)
 **Implémente :** [État calculé](../implemente.generated.md#4ebatimentsimmeuble-de-bas-fond-galeries-et-une-piece-par-famille)
@@ -83,23 +83,47 @@ Ce qui se bâtit dans une capitale (Altdorf) et dans un hameau de bûcherons (Ho
 | Théâtre | Temple du drame, Altdorf | haute et large bâtisse de briques rouges ; accueille les compagnies en tournée |
 | Marché | grande place d'Altdorf | étals chaque jour : poisson au sud, fruits et légumes au centre, bric-à-brac au nord |
 | Scierie | Hohenfahrt | entourée d'une palissade de planches de 1,80 m ; le village vit du bois et de l'ardoise |
+| Brasserie | Pendersen, Altdorf | deux étages, porte à charrettes ; bockbière bon marché, imprimerie cachée au sous-sol |
+| Bains publics | Smaragd, Altdorf | bains de vapeur aux charbons ardents et seaux de glace |
+| Jardin public | parc Karl Franz, Altdorf | quatre hectares entre le palais et le Reik |
+| Pont | Altdorf | sept grands ponts, des dizaines de petits sur les canaux |
+| Mur d'enceinte, tour de guet | Altdorf | murs de conception naine, jusqu'à 30 m de haut et 4,5 m d'épaisseur ; la Tour grise surveille les Montagnes Grises |
+| Marché de quartier | Altmarkt, Middenheim | étals et charrettes, l'essentiel des vivres de la cité |
+| Orphelinat | Refuge de l'Hiver, Middenheim | géré par le culte d'Ulric |
+| Hospice | Shallya, Middenheim | deux étages en pierre ; aide aux femmes pauvres, crèche |
+| Fontaine | place de la Miséricorde, Middenheim | un puits dédié à Shallya |
+| Égouts | Middenheim | un noyau d'égouts principaux, des embranchements plus petits, sous toute la cité |
+| Moulin | Wittgendorf | moulin à vent, la farine cachée à la cave |
+| Batterie de canons | château, route de Grissenwald | des canons entre les créneaux, au sommet des remparts |
 
-> « De hautes cheminées crachent des fumées âcres et multicolores, et un système de tuyauterie détourne l'eau du Reik pour refroidir les fourneaux et alimenter les roues hydrauliques. » — `ACE 07 l.111`
+> « De hautes cheminées crachent des fumées âcres et multicolores, et un système de tuyauterie détourne l'eau du Reik pour refroidir les fourneaux et alimenter les roues hydrauliques. » — `ACE 55 l.95`
 
-> « Cinq portes s'ouvrent sur un dédale tentaculaire d'amphithéâtres, de dortoirs et de bureaux. » — `ACE 07 l.202`
+> « Cinq portes s'ouvrent sur un dédale tentaculaire d'amphithéâtres, de dortoirs et de bureaux. » — `ACE 56 l.11`
 
-> « La haute et large bâtisse de briques rouges a pour enseigne deux grands masques suspendus côte à côte » — `ACE 07 l.895`
+> « La haute et large bâtisse de briques rouges a pour enseigne deux grands masques suspendus côte à côte » — `ACE 62 l.91`
 
-> « Chaque jour, la plus grande place du marché d'Altdorf se remplit d'étals surmontés d'auvents aux couleurs vives. » — `ACE 07 l.949`
+> « Chaque jour, la plus grande place du marché d'Altdorf se remplit d'étals surmontés d'auvents aux couleurs vives. » — `ACE 63 l.13`
 
-> « Les bâtiments importants le long de la rue principale comprennent une scierie entourée d'une palissade de planches mesurant 1,80 m » — `LRC 80 l.21`
+> « Les bâtiments importants le long de la rue principale comprennent une scierie entourée d'une palissade de planches mesurant 1,80 m » — `LRC 080 l.21`
 
 **Sources RAW** :
-- `ACE 07 l.109-111` — la fonderie du Collège Doré
-- `ACE 07 l.200-202` — l'université d'Altdorf
-- `ACE 07 l.893-895` — le théâtre du Temple du drame
-- `ACE 07 l.945-949` — Fischemarkt et le marché d'Altdorf
-- `LRC 80 l.21` — la scierie de Hohenfahrt
+- `ACE 55 l.93-95` — la fonderie du Collège Doré
+- `ACE 56 l.9-11` — l'université d'Altdorf
+- `ACE 62 l.89-91` — le théâtre du Temple du drame
+- `ACE 63 l.9-13` — Fischemarkt et le marché d'Altdorf
+- `LRC 080 l.21` — la scierie de Hohenfahrt
+- `ACE 53 l.9-13` — la brasserie de Pendersen
+- `ACE 44 l.21-23` — les bains publics Smaragd
+- `ACE 34 l.3-5` — le parc Karl Franz
+- `ACE 26 l.3-5` — les ponts d'Altdorf
+- `ACE 24 l.3-12` — les murs d'Altdorf et la Tour grise
+- `MCLB 09 l.11-13` — le marché d'Altmarkt
+- `MCLB 22 l.57-59` — l'orphelinat du Refuge de l'Hiver
+- `MCLB 24 l.97-99` — l'hospice de Shallya
+- `MCLB 26 l.91` — le puits de la place de la Miséricorde
+- `MCLB 31 l.17-19` — les égouts de Middenheim
+- `MSR 54 l.219-221` — le moulin de Wittgendorf
+- `MSR 20 l.11` — les canons du château
 
 **Voir aussi** : [Entrepôt de quai](#entrepôt-de-quai--murs-étage-et-portes) · [Entreprises](entreprises.md)
 **Implémente :** [État calculé](../implemente.generated.md#4ebatimentsbatiments-d-une-ville-universite-marche-theatre-fonderie-scierie)

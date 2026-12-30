@@ -372,7 +372,7 @@ export const libelleDAltitude = (altitude: number) => (altitude > 0 ? t('ecran.e
 
 /** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
  *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
- *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.654-700 */
+ *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 70 l.5-51 */
 export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
   const etats = c.conditions.map((e) => {
     const libelle = conditionLabel(e.id);
@@ -479,7 +479,7 @@ function voletDuNiveau(etat: Jeu & Partial<CatalogueDeLaPartie>, achats: AchatsD
  *  (`achats`), ce que son niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui rééduque
  *  la main secondaire (`mainSecondaire`), ceux qui le défont d'un Talent (`aQuitter`), puis les niveaux de sa carrière (`parcoursDe`) et les autres carrières de
  *  chaque Classe en listes, au coût de leur premier niveau, chacun ouvert au volet avant d'y passer (`voletDuNiveau`).
- *  LDB 07 l.118-144 ; LDB 18 l.263 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; CRB 038 l.280 */
+ *  LDB 07 l.118-144 ; LDB 18 l.261 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; CRB 038 l.280 */
 function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Catalogue): Entite {
   if (!achats) return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat);
   const { heros, vue, suivant, classes, conditions } = achats;
@@ -504,7 +504,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
 
 /** Le don de PX que reçoit la possession `f` de son propriétaire : lui, en puce qui ouvre sa fiche, ses PX, et le
  *  formulaire du montant (`donnerDesPx`), de 1 à tous ceux qu'il a, refusé comme toute dépense du propriétaire
- *  (`refusPx`) ; rien pour un porteur que nul ne possède. ADE3 68 l.12 ; VDM 13 l.288 */
+ *  (`refusPx`) ; rien pour un porteur que nul ne possède. ADE3 68 l.12 ; VDM 82 l.108 */
 function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Element[] {
   const possession = etat.possessions.find((p) => p.uid === f.id);
   const maitre = possession && placeDuHeros(etat, possession.ownerId)?.heros;
@@ -867,7 +867,7 @@ type RangeeDeLaFoi = { element: Ligne | Puce; fiche?: { category: string; id: st
 export const elementsDeLaFoi = (foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] => rangeesDeLaFoi(foi).map((r) => r.element);
 
 /** La foi `foi` d'un porteur : son culte, ses Points de Péché et ce qu'ils risquent, chaque commandement et son prix, chaque acte
- *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.75-85, l.97 */
+ *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.75-85, l.95 */
 function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[] {
   const { peche, penitenceRouverteLe } = foi;
   const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe));
@@ -962,7 +962,7 @@ const nomDuContact = (etat: Jeu & Partial<CatalogueDeLaPartie>, c: Contact): str
   t('ecran.contact.nom', { sorte: entreeDe('contacts', c.sorte, catalogueDu(etat))?.label ?? c.sorte, lieu: nomDuLieu(etat.worldMap, c.lieu) });
 /** Le dessin d'un Contact. */
 const ICONE_DE_CONTACT = iconeDe('social/accord');
-/** L'expert que connaît `f`, en page : son nom et son métier ; `undefined` : aucun. LDB 23 l.126 ; CRB 048 l.88 */
+/** L'expert que connaît `f`, en page : son nom et son métier ; `undefined` : aucun. LDB 23 l.124 ; CRB 048 l.88 */
 const pageDeLExpert = (etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite | undefined => {
   const expert = membreParId(etat, f.id)?.expertConnu;
   return expert && entite('expert', expert.nom, [ICONE_DE_CONTACT, puce('metier', t('ecran.expert.metier'), metierDeLaPersonne(expert, expert.sex, catalogueDu(etat)))]);
@@ -993,7 +993,7 @@ function poseDuButin(etat: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat
  *  `reussite`), chaque main en puce, au ton `ferme` quand l'arme de l'autre main la prend, les gestes qui la prennent et
  *  qui l'ôtent, puis celui qui en crée une ; ce qu'il porte d'autre (`porte`) et ce qui est en vrac ou rangé (`vrac`), les
  *  boutons `possessions`, et le geste qui pose tout son butin (`poseDuButin`) ; ses Faveurs dues (`faveurs`), chacune en bouton qui l'ouvre (`objetDeLaFiche`), sa page, son
- *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.138 ; LDB 23 l.141-151 ; LDB 63 l.60, l.74 */
+ *  niveau et les Activités consécutives qui l'acquittent. LDB 14 l.136 ; LDB 23 l.139-149 ; LDB 63 l.58, l.72 */
 function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, possessions: Bouton[], ouverte: FicheOuverte, ouvrir: Ouvrir): Entite {
   const heros = placeDuHeros(etat, f.id) ? membreParId(etat, f.id) : undefined;
   const cat = catalogueDu(etat);
@@ -1088,7 +1088,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
 }
 
 /** La Faveur due `objet` (`faveur/<id>`) de `f`, ouverte : sa page, son niveau, à qui elle est due, sa nature et les
- *  Activités consécutives qui l'acquittent ; le geste qui la rompt. LDB 23 l.141-151 */
+ *  Activités consécutives qui l'acquittent ; le geste qui la rompt. LDB 23 l.139-149 */
 function faveurDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] {
   const x = etat.favors.find((v) => `faveur/${v.id}` === objet && v.heroId === f.id && v.sens === 'due');
   if (!x) return [];
@@ -1117,7 +1117,7 @@ function contactDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   }];
 }
 
-/** L'expert de `f`, ouvert : sa page, et le bouton « Compendium » de sa carrière. LDB 23 l.126 ; CRB 048 l.88 */
+/** L'expert de `f`, ouvert : sa page, et le bouton « Compendium » de sa carrière. LDB 23 l.124 ; CRB 048 l.88 */
 function expertDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite[] {
   const cat = catalogueDu(etat);
   const page = pageDeLExpert(etat, f);
@@ -1160,7 +1160,7 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
   ];
 }
 
-/** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.315 */
+/** La prédiction de la mort d'un héros : ce qu'elle est, la sienne une fois faite, sinon les gestes qui la font. LDB 10 l.313 */
 function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee'], cat: Catalogue): Element[] {
   if (!destinee) return [];
   const { succession, prediction, proposer, tirer, decision } = destinee;

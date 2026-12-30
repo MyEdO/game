@@ -14,7 +14,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.66, l.75"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 84 l.57, l.70"
         }
       },
       "froide": true,
@@ -62,7 +62,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 32,
-        "note": "Tableau Météo par saison, EDOC 8 l.52-59"
+        "note": "Tableau Météo par saison, EDOC 052 l.7-14"
       }
     },
     {
@@ -76,7 +76,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.107, l.113"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 84 l.109, l.115"
         }
       },
       "die": {
@@ -116,7 +116,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 32,
-        "note": "Tableau Météo par saison, EDOC 8 l.52-59"
+        "note": "Tableau Météo par saison, EDOC 052 l.7-14"
       }
     },
     {
@@ -130,7 +130,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.137, l.141"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 84 l.154, l.158"
         }
       },
       "die": {
@@ -177,7 +177,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 32,
-        "note": "Tableau Météo par saison, EDOC 8 l.52-59"
+        "note": "Tableau Météo par saison, EDOC 052 l.7-14"
       }
     },
     {
@@ -191,7 +191,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 150,
-          "note": "Calendrier Impérial — premier jour de saison, EDO 12 l.171, l.180"
+          "note": "Calendrier Impérial — premier jour de saison, EDO 84 l.194, l.203"
         }
       },
       "froide": true,
@@ -239,7 +239,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 32,
-        "note": "Tableau Météo par saison, EDOC 8 l.52-59"
+        "note": "Tableau Météo par saison, EDOC 052 l.7-14"
       }
     },
     {
@@ -714,7 +714,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.164-182"
+        "note": "MDG 63 l.5-23"
       }
     }
   ],
@@ -733,7 +733,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 — Météo, « Temps sec » l.52-59 (aucun effet de combat/mouvement ; -10 Approvisionnement porté par l'Activité) ; EDOC 08 l.64"
+        "note": "EDOC 052 l.19, « Temps sec » (-10 Approvisionnement porté par l'Activité)"
       },
       "icon": "meteo/sec"
     },
@@ -743,7 +743,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 8 — Météo, « Beau temps » l.52-59 (aucun effet) ; EDOC 08 l.70"
+        "note": "EDOC 052 l.25, « Beau temps »"
       },
       "icon": "meteo/beau"
     },
@@ -760,13 +760,13 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 08 l.76, « Pluie »"
+        "note": "EDOC 052 l.31, « Pluie »"
       },
       "icon": "meteo/pluie",
       "couche": "meteo-pluie",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "08",
+        "ch": "052",
         "parts": [
           {
             "kind": "blocs",
@@ -812,13 +812,13 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 08 l.82, « Pluie diluvienne »"
+        "note": "EDOC 052 l.35, « Pluie diluvienne »"
       },
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "08",
+        "ch": "052",
         "parts": [
           {
             "kind": "blocs",
@@ -830,7 +830,7 @@
           }
         ]
       },
-      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Tout son inférieur à un cri impossible à entendre » : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Tout son inférieur à un cri impossible à entendre » : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "tempete": true
     },
     {
@@ -844,7 +844,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 08 l.86, « Neige »"
+        "note": "EDOC 052 l.39, « Neige »"
       },
       "epreuve": {
         "kind": "test",
@@ -887,7 +887,7 @@
       "couche": "meteo-neige",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "08",
+        "ch": "052",
         "parts": [
           {
             "kind": "blocs",
@@ -915,7 +915,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
-        "note": "EDOC 08 l.127, « Blizzard »"
+        "note": "EDOC 052 l.80, « Blizzard »"
       },
       "epreuve": {
         "kind": "test",
@@ -958,7 +958,7 @@
       "couche": "meteo-blizzard",
       "descRef": {
         "book": "ennemi-dans-l-ombre-compagnon",
-        "ch": "08",
+        "ch": "052",
         "parts": [
           {
             "kind": "blocs",
@@ -970,7 +970,7 @@
           }
         ]
       },
-      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable.",
+      "maison": "« Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable.",
       "tempete": true
     },
     {
@@ -1234,7 +1234,7 @@
         "page": 203,
         "note": "Lustria 83 l.56"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
       "tempete": true
@@ -1423,7 +1423,7 @@
         "page": 203,
         "note": "Lustria 83 l.60"
       },
-      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 13 l.242), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 054 l.54 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables. « Visibilité proche de zéro » : 5 m, la portée de la Purée de pois (MDG 63 l.83), le plus court des voiles chiffrés par les livres. Valeur maison révisable. La poudre exposée est la charge des armes tenues à l’ouverture d’un combat ; la réserve au sac reste au sec. « Sounds below a shout are impossible to hear » (Lustria 83 l.56) : −10 aux Tests de Perception (Ouïe) de l’Étape, ce que coûte l’État Assourdi (LDB 16 l.29), un cri restant à entendre. Valeur maison révisable.",
       "icon": "meteo/pluie-diluvienne",
       "couche": "meteo-pluie-diluvienne",
       "tempete": true
@@ -1755,7 +1755,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
+        "note": "MDG 63 l.43-65, « Navigation maritime » — Température"
       }
     },
     {
@@ -1768,7 +1768,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
+        "note": "MDG 63 l.43-65, « Navigation maritime » — Température"
       }
     },
     {
@@ -1777,7 +1777,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
+        "note": "MDG 63 l.43-65, « Navigation maritime » — Température"
       }
     },
     {
@@ -1789,7 +1789,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
+        "note": "MDG 63 l.43-65, « Navigation maritime » — Température"
       }
     },
     {
@@ -1801,7 +1801,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.202-224, « Navigation maritime » — Température"
+        "note": "MDG 63 l.43-65, « Navigation maritime » — Température"
       }
     },
     {
@@ -1861,7 +1861,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 08 l.90, « Options : attraper froid »"
+        "note": "EDOC 052 l.43, « Options : attraper froid »"
       }
     },
     {
@@ -1921,7 +1921,7 @@
       "source": {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
-        "note": "EDOC 08 l.90, « Options : attraper froid »"
+        "note": "EDOC 052 l.43, « Options : attraper froid »"
       }
     },
     {
@@ -1944,7 +1944,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.187-200, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
       }
     },
     {
@@ -1970,7 +1970,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.187-200, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
       }
     },
     {
@@ -2016,7 +2016,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.187-200, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
       }
     },
     {
@@ -2065,7 +2065,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.187-200, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
       }
     }
   ],
@@ -2076,7 +2076,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.226-242, « Navigation maritime » — Visibilité"
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
       }
     },
     {
@@ -2087,7 +2087,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.226-242, « Navigation maritime » — Visibilité"
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
       }
     },
     {
@@ -2098,7 +2098,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.226-242, « Navigation maritime » — Visibilité"
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
       }
     },
     {
@@ -2109,7 +2109,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 106,
-        "note": "MDG 13 l.226-242, « Navigation maritime » — Visibilité"
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
       }
     }
   ],
@@ -2142,7 +2142,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       }
     },
     {
@@ -2176,7 +2176,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       }
     },
     {
@@ -2212,7 +2212,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       }
     },
     {
@@ -2248,7 +2248,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       },
       "tempete": true
     },
@@ -2283,7 +2283,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       },
       "tempete": true
     },
@@ -2318,7 +2318,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 107,
-        "note": "MDG 13 l.245-247, « Navigation maritime » — Vents, EFFET DU VENT (l.275-285) ; MDG 12 l.256-264, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
       },
       "tempete": true
     }

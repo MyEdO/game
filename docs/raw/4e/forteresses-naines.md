@@ -548,7 +548,7 @@ Un brassin a trois particularités au plus (LSS 42 l.56). Un enrichissement joue
 | Indigeste | Test raté : 4 Blessures, sans Endurance ni armure | −4 | LSS 42 l.72 |
 | Ruineuse | L’Exténué de la gueule de bois dure 5 − DR jours, non des heures | −4 | LSS 42 l.73 |
 
-**Lecture retenue** : un brassin donne huit pintes, dont les ingrédients valent le quart du prix (LDB 23 l.76), au prix de la bière du Livre de base, et ne se revend pas (l.48) ; la brasserie est l'atelier du lieu ; la force va d'Intermédiaire (+0) à Très difficile (−30), sans DR de plus (maison).
+**Lecture retenue** : un brassin donne huit pintes, dont les ingrédients valent le quart du prix (LDB 23 l.74), au prix de la bière du Livre de base, et ne se revend pas (l.48) ; la brasserie est l'atelier du lieu ; la force va d'Intermédiaire (+0) à Très difficile (−30), sans DR de plus (maison).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesbiere-de-brassin-force-et-particularites)
 

@@ -43,7 +43,7 @@ export const OPS_DES_MALADIES = {
     absorber(muerLaMaladie(target, o.disease.id, o.into.id, cat));
   },
   reduceDiseaseDays: (o, { target, ctx, cat, absorber, lecteurDe }, rang) => {
-    // LDB 41 l.84 ; MSRC 04 l.186, l.241
+    // LDB 41 l.84 ; MSRC 10 l.91, l.141
     const declares = desDeclaresDe(o, target, ctx);
     const days = (declares.length ? lecteurDe(rang, declares)('jours') : (o.jours ?? 1)) + slBonus(ctx, o.joursParDR);
     absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
@@ -72,7 +72,7 @@ export const OPS_DES_MALADIES = {
     target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, exposeeParSaSource(o, ctx.caster, cat), ctx.caster && ctx.caster.id !== target.id ? { groupes: groupesDe(ctx.caster, cat), traits: (ctx.caster.traits ?? []).map((tr) => tr.id) } : undefined);
   },
   contractDisease: (o, { target, ctx, cat, sortie, subiDeMagie, malSansPrise, absorber }) => {
-    // LDB 20 l.27 ; EDOC 08 l.92, l.122
+    // LDB 20 l.27 ; EDOC 052 l.45, l.75
     const malade = o.parLAuteur ? ctx.caster : target;
     const maladie = o.disease?.id ?? target.diseases?.find((d) => d.phase !== 'sequelle')?.id;
     if (!malade || maladie === undefined) return;
@@ -105,11 +105,11 @@ export const OPS_DES_MALADIES = {
     appliquer(sansDuree(o), duree);
   },
   aggravateSymptom: (o, { target, ctx, sortie, absorber, imbrique, applyOps }) => {
-    // EDOC 08 l.104-108
+    // EDOC 052 l.57-61
     if (aggravateDiseaseSymptom(target, o, sourceDuLot(ctx), sortie) === 'deja' && o.sinon?.length) absorber(applyOps(target, o.sinon, imbrique()));
   },
   attenuateSymptom: (o, { target, ctx, appliquer, absorber, imbrique, applyOps }) => {
-    // LDB 20 l.159
+    // LDB 20 l.153
     const duree = durationFromCtx(ctx);
     const issue = attenuateDiseaseSymptom(target, o.disease.id, o.symptom.id, duree, nomDeSource(ctx));
     const { sinon: _echelonSuivant, ...attenuation } = o;
@@ -134,7 +134,7 @@ export const OPS_DES_MALADIES = {
     appliquer(sansDuree(o), duree);
   },
   intoxicate: (o, { target, ctx, cat, sujets, sortie, absorber, imbrique, lecteurDe, applyOps }, rang) => {
-    // LDB 09 l.475 ; CRB 028 l.212-214
+    // LDB 09 l.473 ; CRB 028 l.212-214
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
     const duree = o.ivre || o.durationMinutes !== undefined || o.durationHours !== undefined ? dureePortee(o, ctx, sujets) : undefined;
     const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);

@@ -2,7 +2,7 @@
  * #4574, classe A : le geste annoncé. Le noyau dit en données qu'un acteur joue un geste (`GesteJoue`, entrée `geste`), à
  * la place de la ligne qu'il remplace ; en combat, l'évènement garde `kind`, `actorId`, `targetId` et `entite`
  * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.118 ; LDB 14 l.61 ;
- * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.298-300
+ * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.296-298
  */
 import { doctrines } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -62,15 +62,15 @@ const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', ref: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'combat-relancer-initiative', label: 'Relancer l’Initiative chaque Round', ref: 'LDB 13 l.43', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
-    { type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer au combat', ref: 'LDB 16 l.97', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', citation: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-relancer-initiative', label: 'Relancer l’Initiative chaque Round', citation: 'LDB 13 l.43', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
+    { type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer au combat', citation: 'LDB 16 l.97', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', citation: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', citation: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_MAGIE,
@@ -193,7 +193,7 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
   });
 });
 
-describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.25 ; LDB 62 l.298-300)', () => {
+describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.25 ; LDB 62 l.296-298)', () => {
   it('sans arme Rapide, la Chance paie : le geste n’est pas `rapide`', () => {
     const h = combattant({ id: 'h', label: 'Hans', fortune: 1, pos: { x: 1, y: 1 } });
     const e = combattant({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 8, y: 8 } });
@@ -254,7 +254,7 @@ describe('la Course dit les cases courues ce tour, sous l’action `course` (C5b
   });
 });
 
-describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l.183 ; LDB 62 l.278)', () => {
+describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l.183 ; LDB 62 l.276)', () => {
   it('la Parade réussie sur un double : le geste qui vise l’assaillant, puis le Critique', () => {
     const lame: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'lame' };
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 4, y: 4 }, weapons: [lame] });
@@ -341,7 +341,7 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
   });
 });
 
-describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB 14 l.161)', () => {
+describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB 14 l.159)', () => {
   it('l’escalade sans Test d’une arête grimpable : `franchir` par l’escalade', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 5, y: 4 } });
     poser(banc, [h], 'h');
@@ -369,7 +369,7 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
   });
 });
 
-describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.479, l.517-519 ; VDM 07 l.465)', () => {
+describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.477, l.513 ; VDM 45 l.230)', () => {
   /** Joue `op` sur Fritz par le Flow de combat de Hans, sur une scène à 1 m par case ; rend la lecture de la tranche du
    *  journal, file d'attente comprise. */
   const jouer = (op: GameOp, autres: Combatant[] = []) => {
@@ -440,7 +440,7 @@ describe('donner un objet se dit par le geste quand aucun fait de possession ne 
   });
 });
 
-describe('prendre une offre se dit par le geste de son preneur, sinon du groupe (C16 ; LDB 23 l.197)', () => {
+describe('prendre une offre se dit par le geste de son preneur, sinon du groupe (C16 ; LDB 23 l.195)', () => {
   // L'entrée d'offre d'interlude, qui n'avance aucune minute d'horloge (`minutesDeLOffre`).
   const prise = { offre: { temps: { activites: 1 } }, flow: EMPTY_FLOW, nom: 'Échoppe (fixture)', libelle: 'Offre (fixture)', clotures: [] };
 

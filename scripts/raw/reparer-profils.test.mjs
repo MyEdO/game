@@ -45,6 +45,11 @@ test('en-têtes en capitales et `Agi` : la table les garde tels qu’imprimés',
   assert.match(repare(`**M WS BS S T I Agi Dex Int WP Fel W** ${VALEURS}`)[0], /\| Agi \|/)
 })
 
+test('en-têtes d’un livre français : la même réparation, `B` pour les Blessures', () => {
+  assert.deepEqual(repare('### **M CC CT F E I Ag Dex Int FM Soc B**', '', VALEURS),
+    [TABLE[0].replace('WS', 'CC').replace('BS', 'CT').replace('| S  | T ', '| F  | E ').replace('WP', 'FM').replace('Fel', 'Soc').replace('W ', 'B '), ...TABLE.slice(1)])
+})
+
 test('valeurs signées, tirets, fraction, parenthèse et appel de note : douze cellules, telles quelles', () => {
   const rangee = repare(`**${EN_TETE}** – +10 -1/2 – 1(50) -5 - 0\\* 0\\* 0* – 20 **Traits:** x`)[2]
   assert.deepEqual(rangee.split('|').slice(1, -1).map((c) => c.trim()), ['–', '+10', '-1/2', '–', '1(50)', '-5', '-', '0\\*', '0\\*', '0*', '–', '20'])

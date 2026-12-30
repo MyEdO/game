@@ -4,7 +4,7 @@ import type * as incidentsDeSalve from '../defs/combat/artillery-misfire';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 
-/** AA 10 l.264, l.270-277. */
+/** AA 79 l.38, l.44-51. */
 export function artilleryMisfireDie(cat: Catalogue): DeDeTable {
   const table = cat['artillery-misfire.json'];
   if (!table) throw new Error('Table des incidents de tir par salve absente du catalogue : artillery-misfire.json');

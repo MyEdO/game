@@ -81,7 +81,7 @@ export interface AfficheLue extends AfficheDeRecrutement { id: IdDAffiche; titul
 /** Les affiches des autres compagnies au lieu du groupe, que ses héros vivants liraient pour partir avec elles
  *  (`gestesAupresDesCompagnies`), dites par des Signes secrets qu'un d'eux connaît (`litSesSignes`) ou proposées au groupe :
  *  le refus d'y répondre est celui d'un groupe où personne ne tient le poste (`valeurAuPoste`), puis celui de les rejoindre. Rien pour un groupe
- *  qu'une compagnie emploie. PUR. EDO 01 l.204-218 ; LDB 09 l.498-516 ; MyEdO/game#5602 ; MyEdO/game#7781 */
+ *  qu'une compagnie emploie. PUR. EDO 09 l.127-141 ; LDB 09 l.496-514 ; MyEdO/game#5602 ; MyEdO/game#7781 */
 export function affichesLues(s: Jeu & Partial<CatalogueDeLaPartie>): AfficheLue[] {
   if (employeurDuGroupe(s)) return [];
   const ici = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;

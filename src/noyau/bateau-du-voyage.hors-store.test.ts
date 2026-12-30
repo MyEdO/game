@@ -459,7 +459,7 @@ describe('un bateau perdu hors de l’eau', () => {
   });
 });
 
-describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 15 l.76)', () => {
+describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 78 l.75)', () => {
   it('il s’offre sans prix sur une route de mer, pas un bateau de rivière ; lui ne va pas sur la rivière', () => {
     expect(modesOfferts(auPort([coqueDe(NEF, 'nef'), coqueDe(CANOT, 'canot')]).o).map((m) => [m.mode.id, m.aSoi, m.prix, m.refus]).filter(([, aSoi]) => aSoi)).toEqual([[NEF, true, null, null]]);
     expect(modesOfferts(aQuai([coqueDe(NEF, 'nef')]).o).map((m) => m.mode.id)).toEqual(['pied']);

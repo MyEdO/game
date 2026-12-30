@@ -1,7 +1,7 @@
 /**
  * LA PAIE DES AMBITIONS : ce que rapporte une Ambition à la séance où elle avance et quand elle s'accomplit, la retraite
  * qu'elle peut offrir à la place, et ce qu'un héros sorti laisse au prochain de son joueur (`succession.ts`).
- * LDB 05 l.793-842 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.73 ; MyEdO/game#7318
+ * LDB 06 l.475-524 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.73 ; MyEdO/game#7318
  */
 import { abattusParLeGroupe, abattusVises } from '../engine/abattus';
 import { ciblePsyLue, selonCible } from '../engine/psych/ciblage';
@@ -56,7 +56,7 @@ export type GainDAmbition = { px: number } | { destin: number };
 export const texteDuGain = (g: GainDAmbition): PlayerText => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
 
 /** Ce que rapporte une Ambition de la sorte `sorte` à un héros de l'édition de `h` : à la séance où elle avance
- *  (`progres`), puis accomplie (`accomplissement`). CRB 017 l.23, l.25, l.70 ; LDB 05 l.795-799, l.837-841 */
+ *  (`progres`), puis accomplie (`accomplissement`). CRB 017 l.23, l.25, l.70 ; LDB 06 l.477-481, l.519-523 */
 export function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, sorte: EntreeDuDataset<'sortesDAmbition'>, cat: Catalogue) {
   const gains = (ops: readonly GameOp[] = []): GainDAmbition[] => ops.flatMap((o): GainDAmbition[] => {
     if (estOpDePx(o) && typeof o.amount === 'number') return [{ px: o.amount }];
@@ -68,7 +68,7 @@ export function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, sorte:
 }
 
 /** Les héros que paie une Ambition de `porteur` : lui, où qu'il soit placé, ou, quand la partie la porte (absent), chaque
- *  héros de la compagnie du groupe, réserve comprise ; aucun pour une autre compagnie. LDB 05 l.795-842 ; CRB 017 l.23-25,
+ *  héros de la compagnie du groupe, réserve comprise ; aucun pour une autre compagnie. LDB 06 l.477-524 ; CRB 017 l.23-25,
  *  l.70 */
 function herosPayes(s: Jeu, porteur: PorteurDObjectif | undefined): Combatant[] {
   const payes = porteur ? ('heros' in porteur ? [membreParId(s, porteur.heros)] : []) : membresDeLaCompagnieDuGroupe(s);
@@ -120,7 +120,7 @@ const peutTransmettre = (s: Jeu, h: Combatant): boolean => estPersonnageJoueur(h
 export const GENRES_D_ETAPE = ['choixDeRetraite'] as const;
 
 /** Ouvre au joueur de `h` le choix que valent les Ambitions `ambitions` accomplies ensemble : ce qu'elles rapportent, ou la
- *  retraite. LDB 05 l.797-800, l.839-842 */
+ *  retraite. LDB 06 l.479-482, l.521-524 */
 function proposerLaRetraite(get: Get, set: Set, h: Combatant, ambitions: readonly Ambition[]): void {
   const cat = catalogueDu(get());
   const gains = ambitions.flatMap((a) => recompensesDeLAmbition(h, sorteDe(a, get(), { heros: h.id }), cat).accomplissement).map(texteDuGain).join(' · ');
@@ -237,7 +237,7 @@ export function consignerLeSolde(get: Get, set: Set, ambition: Ambition, porteur
  *  (`Jeu.etapesFranchies`) ; la dernière accomplit l'Ambition (`ambitionAccomplie`), que chaque héros payé (`herosPayes`,
  *  `payesEnCommun`) reçoit aussitôt (`recompenserLeHeros`), ou qui lui ouvre, une fois pour toutes celles du passage, le choix de la retraite si
  *  sa sorte le permet (`retraite`) et s'il a un joueur (`peutTransmettre`).
- *  LDB 05 l.795-800, l.837-842 ; CRB 017 l.25, l.70 ; MyEdO/game#7315 ; MyEdO/game#7318 */
+ *  LDB 06 l.477-482, l.519-524 ; CRB 017 l.25, l.70 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function franchirLesEtapes(get: Get, set: Set, soldes: readonly Pick<Objective, 'id' | 'porteur'>[]): void {
   const auChoix = new Map<string, Ambition[]>();
   for (const { id, porteur } of soldes) {
@@ -275,7 +275,7 @@ function leverLaChanceCorruptrice(get: Get, set: Set, ids: readonly string[]): v
  *  (`leverLaChanceCorruptrice`), puis la Chance de la
  *  compagnie se restaure (`restaurerLaFortune`), moins ce que coûte à chaque héros ce qu'il a pris au-delà de ses places
  *  depuis la dernière séance (`Jeu.ambitionsPrises`). Deux fins à la même minute (récap, puis interlude) closent la même
- *  séance : la seconde redoit ce que la première a clos, et rien de plus. LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23 ;
+ *  séance : la seconde redoit ce que la première a clos, et rien de plus. LDB 06 l.475-523 ; LDB 17 l.41 ; CRB 017 l.23 ;
  *  CRB 076 l.73 ;
  *  DPG 22 l.45 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function terminerLaSeance(get: Get, set: Set): void {

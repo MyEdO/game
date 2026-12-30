@@ -11,9 +11,9 @@
  * l'écrivain et le juge ne peut pas les départager. Deux transcriptions INDÉPENDANTES de la même table
  * imprimée sont une saisie en partie double : c'est le seul montage où une coquille se voit.
  *
- * MARITIME — `Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md` l.404-418.
- * TERRESTRE — `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Règles du
- * commerce.md` l.69-78 (table TRANSPOSÉE : une LIGNE par saison, une COLONNE par bien).
+ * MARITIME — `Source/WH - V4 - La Mer de Griffe/81 - Commerce maritime.md` l.97-111.
+ * TERRESTRE — `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/40 - CHAPITRE 11 - Regles du commerce.md`
+ * l.67-76 (table TRANSPOSÉE : une LIGNE par saison, une COLONNE par bien).
  * `00` est le 100 du d100.
  */
 import { tableTotale } from '../lib/tableTotale';
@@ -26,12 +26,12 @@ import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 type CelluleAvail = [number, number];
 
 /** Les quatre colonnes, DÉRIVÉES du vocabulaire des saisons (`saisonSchema`, clés de `parSaison`). Leur ORDRE
- *  est celui des deux en-têtes imprimés (MDG 15 l.405, MSRC 13 l.75-78), ce que le premier test vérifie avant
+ *  est celui des deux en-têtes imprimés (MDG 81 l.98, MSRC 40 l.73-76), ce que le premier test vérifie avant
  *  de s'en servir. */
 const SAISONS_IMPRIMEES = saisonSchema.options;
 
 /**
- * MDG 15 l.405-417, recopié colonne par colonne :
+ * MDG 81 l.98-110, recopié colonne par colonne :
  *   « | Céréales | 01-05 | 01-09 | 01-18 | 01-09 | … | Pièces détachées de navire | 91-00 | 91-00 | 91-00 | 91-00 | »
  * Ordre des colonnes : Printemps, Été, Automne, Hiver.
  */
@@ -50,7 +50,7 @@ const MER: Record<string, CelluleAvail[]> = {
 };
 
 /**
- * MSRC 13 l.75-78, recopié LIGNE par ligne (le livre écrit les saisons en lignes) :
+ * MSRC 40 l.73-76, recopié LIGNE par ligne (le livre écrit les saisons en lignes) :
  *   « | Printemps | 01–09 | 10–15 | 16–20 | 21–30 | 31–55 | 56–75 | 76–00 |
  *     | Été       | 01–19 | 20–23 | 24–29 | 30–39 | 40–74 | 75–85 | 86–00 |
  *     | Automne   | 01–35 | 36–40 | 41–44 | 45–60 | 61–80 | 81–95 | 96–00 |
@@ -63,7 +63,7 @@ const TERRE_PAR_SAISON: Record<string, CelluleAvail[]> = {
   automne: [[1, 35], [36, 40], [41, 44], [45, 60], [61, 80], [81, 95], [96, 100]],
   hiver: [[1, 19], [20, 23], [24, 29], [30, 44], [45, 60], [61, 95], [96, 100]],
 };
-/** Les ids de la voie `terre` de `cargoes.json` dans l'ordre des colonnes imprimées (l.73). */
+/** Les ids de la voie `terre` de `cargoes.json` dans l'ordre des colonnes imprimées (MSRC 40 l.71). */
 const TERRE_COLONNES = ['vivres', 'armement', 'produits-de-luxe-terre', 'metal', 'bois-terre', 'vin-eau-de-vie', 'laine-terre'];
 
 /** La table terrestre, RETOURNÉE dans l'axe du document (une entrée par bien) — l'inversion est faite
@@ -80,8 +80,8 @@ const lire = (voie: string): Document[] =>
 
 describe('Tableau des cargaisons : les documents disent ce que le livre imprime (#1659, #3578)', () => {
   it('les colonnes du vocabulaire des saisons sont celles des en-têtes IMPRIMÉS, dans l’ordre', () => {
-    // Les deux transcriptions ci-dessus sont POSITIONNELLES (MDG 15 l.405 « | Printemps | Été |
-    // Automne | Hiver | », MSRC 13 l.75-78 dans le même ordre de lignes).
+    // Les deux transcriptions ci-dessus sont POSITIONNELLES (MDG 81 l.98 « | Printemps | Été |
+    // Automne | Hiver | », MSRC 40 l.73-76 dans le même ordre de lignes).
     expect(SAISONS_IMPRIMEES, 'l’ordre des saisons a changé : les tables retranscrites ici sont lues par POSITION.').toEqual(['printemps', 'ete', 'automne', 'hiver']);
   });
 

@@ -368,7 +368,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     /** Ce qui suit le geste `jeu` : les dés d'un héros engagé joués (`sansDecision`) dans un jeu qui jette d'office ceux du monde (`ReglageDuTour.desDuMondeDOffice`), dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
      *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. Rend la phrase du journal sur le candidat engagé qui part
-     *  aussitôt, `null` sans. AA 09 l.465 ; MyEdO/game#5215 */
+     *  aussitôt, `null` sans. AA 74 l.201 ; MyEdO/game#5215 */
     suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void): string | null {
       const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
       const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;

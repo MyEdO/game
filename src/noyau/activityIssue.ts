@@ -1,6 +1,6 @@
 /**
  * ISSUE D'UNE ACTIVITÉ — source UNIQUE de ce qu'une Activité tenue applique à son acteur, à terre (postes
- * d’Étape, EDOC 8), en mer (chemin générique, MDG 15 l.265-299) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
+ * d’Étape, EDOC 048-054), en mer (chemin générique, MDG 80 l.3-37) comme sur un site (Lustria 84 l.44). Elle applique ce que la DONNÉE
  * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
@@ -30,8 +30,8 @@ export const voiesDeLActivite = (specs: readonly SpecAuTest[], difficulty?: Diff
  *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
  *   - `reussite` et ops des bandes `issues` du jet → appliqués par `jouerDesOps`, au bateau de sa compagnie par `jouerSurLeNavire` si
  *     l'Activité le répare (`repare`, Lustria 83 l.96) ;
- *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 8 l.133) ;
- *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 8 l.172 ; décision de règle
+ *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 053 l.7) ;
+ *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 053 l.46 ; décision de règle
  *     2026-11-03, #3059). */
 export function appliquerIssueActivite(
   get: Get,
@@ -57,7 +57,7 @@ export function appliquerIssueActivite(
 /** Applique à `hero` les ops `ops` que l'Activité `def` lui donne sur le Test d'issue `issue` (absente sans Test), sous le contexte de l'Activité : sa source et son
  *  libellé, l'horloge, et le trajet en cours de ses voyageurs (`voyageursDuHeros`, `trajetDEtape`), sa route et le jour de
  *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`) ; `vise`, l'objet
- *  qu'elle vise et la gravure qu'il reçoit. EDOC 08 l.161 ; MyEdO/game#7023 ; MyEdO/game#7127 */
+ *  qu'elle vise et la gravure qu'il reçoit. EDOC 053 l.35 ; MyEdO/game#7023 ; MyEdO/game#7127 */
 export function applyOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined, vise: Pick<OpsCtx, 'objet' | 'gravure'> = {}): Applique {
   return jouerDesOps(get, set, hero, ops, { ...contexteDeLActivite(get, hero, def), issue, ...vise });
 }

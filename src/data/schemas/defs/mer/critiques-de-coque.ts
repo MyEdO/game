@@ -1,5 +1,5 @@
 /** Schéma de `critiques-de-coque.json` — les Critiques d'une localisation de coque, un document par localisation :
- *  MDG 13 l.654-764 ; MSRC 07 l.72-94 ; MDG 12 l.313-354 ; MSRC 12 l.255-265. */
+ *  MDG 70 l.5-112 ; MSRC 29 l.29-51 ; MDG 56 l.117-158 ; MSRC 39 l.248-258. */
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
 import { shipCritEntrySchema as rangee } from '../../grammaire/mecanique/usages';
@@ -33,7 +33,7 @@ const doc = document(
     rangee,
     deDeTirage: 'facultatif',
     affinerEntree: (entree) => affinerAvecCatalogues(
-      // MDG 13 l.694 ; MSRC 07 l.76-94
+      // MDG 70 l.45 ; MSRC 29 l.33-51
       couvertureDeclareeDuDe<TableTiree>(file, () => 'fermee')(entree).superRefine((v, ctx) => {
         const { id, die, entries } = v as DocumentDeCritiques;
         if (!die && entries.length !== 1) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : sans dé, une seule rangée.` });
@@ -61,7 +61,7 @@ const doc = document(
         const cat = lire.catalogueLu('tableDeCoque');
         return (v, ctx) => {
           const { tables, entries } = v as DocumentDeCritiques;
-          // MDG 13 l.662-666
+          // MDG 70 l.13-17
           const sansEclats = tables.filter((id) => !entreeDe('tablesDeCoque', id, cat())?.shrapnelHit);
           entries.forEach((r, i) => {
             if (r.shrapnel && sansEclats.length)

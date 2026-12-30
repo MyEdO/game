@@ -1,7 +1,7 @@
 /**
  * Les effets actifs d'une bête possédée font l'aller-retour par son corps comme ceux d'un héros (`REPORT_DE_COMBATTANT`) :
  * écrits par `ecrireLeCorpsDeLaBete`, reposés avec l'état qu'ils accordent par `projeterLaBete`
- * (`reposerLesEffetsActifs`). LDB 46 l.93 ; CRB 070 l.27 ; #4804 #6159
+ * (`reposerLesEffetsActifs`). LDB 46 l.96 ; CRB 070 l.27 ; #4804 #6159
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';

@@ -1,5 +1,5 @@
 /**
- * `applyReverse` (LDB 23 l.209/218 — Entraînement au Combat / Observer une cible) : jeton
+ * `applyReverse` (LDB 23 l.207/216 — Entraînement au Combat / Observer une cible) : jeton
  * d'inversion de Test CONSOMMABLE « pour votre prochaine aventure », posé par l'op `grantReverseToken`
  * (`ActiveEffect.reverseToken`, `duration:{scale:'adventure'}`).
  */
@@ -24,7 +24,7 @@ const inverse = (c: Combatant, q: ReverseQuery, recueil: Applique = []): boolean
 
 const mk = (): Combatant => combattantDeTest({ label: 'X' });
 
-describe('applyReverse, par un jeton (LDB 23 l.209/218)', () => {
+describe('applyReverse, par un jeton (LDB 23 l.207/216)', () => {
   it('0 excédent : sans jeton, rien à consommer', () => {
     expect(inverse(mk(), { skill: { id: 'corps-a-corps' } })).toBe(false);
   });
@@ -43,13 +43,13 @@ describe('applyReverse, par un jeton (LDB 23 l.209/218)', () => {
     expect(inverse(c, { skill: { id: 'corps-a-corps' } })).toBe(true); // toujours là
   });
 
-  it("jeton SANS `skill` (Observer une cible, l.218) : couvre tout Test", () => {
+  it("jeton SANS `skill` (Observer une cible, l.216) : couvre tout Test", () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Observer une cible' });
     expect(inverse(c, { skill: { id: 'ragot' } })).toBe(true);
   });
 
-  it('le jeton consommé dit sa fin au recueil (LDB 23 l.209 ; #6994)', () => {
+  it('le jeton consommé dit sa fin au recueil (LDB 23 l.207 ; #6994)', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT, label: 'Entraînement au Combat' });
     const recueil: Applique = [];

@@ -1,4 +1,4 @@
-/** La force des Vents Tourbillonnants et qui la repère. LDB 46 l.179-189 */
+/** La force des Vents Tourbillonnants et qui la repère. LDB 46 l.182-192 */
 import { findTableEntry } from './tables';
 import type { Combatant } from './types';
 import type { ModLine } from './combat';
@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
 
-/** Modificateur (LDB 46 l.183-189) pour un jet donné — lecture LIVE de la donnée éditable. */
+/** Modificateur (LDB 46 l.186-192) pour un jet donné — lecture LIVE de la donnée éditable. */
 export function windsModFromRoll(roll: number, cat: Catalogue = catalogueDuProcessus()): number {
   return findTableEntry(collectionDuCatalogue('ventsTourbillonnants', cat), roll).mod;
 }

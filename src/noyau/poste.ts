@@ -1,8 +1,8 @@
 /**
  * POSTE — modèle-VUE UNIQUE de l'assignation « affecter des personnes à un poste/rôle », projeté depuis
  * les catalogues de données existants (les `.json` restent séparés, on ne recopie rien). Sert la surface
- * poste-first (`PostesRoster`) : les Activités de voyage (EDOC 8), les rôles d'équipage (MDG 14) et les
- * stations à bord (MDG 13) partagent le MÊME type-vue.
+ * poste-first (`PostesRoster`) : les Activités de voyage (EDOC 053), les rôles d'équipage (MDG 71-77) et les
+ * stations à bord (MDG 59-70) partagent le MÊME type-vue.
  *
  * FRONTIÈRE : ceci ne décrit QUE l'assignation. La RÉSOLUTION (jets individuels du voyage vs Tests
  * d'équipage mutualisés) reste dans ses modules dédiés (`engine/activities`, `noyau/shipCrew`) — un Poste
@@ -30,19 +30,19 @@ export function activityAsPoste(def: ActivityDef): Poste {
   return { id: def.id, label: def.label, icon: def.icon };
 }
 
-/** Station à bord (`stations` — `MDG 13 l.678/l.712/l.728/l.749`, `MSRC 07 l.78/l.82/l.94`) →
+/** Station à bord (`stations` — `MDG 70 l.29/l.62/l.77/l.97`, `MSRC 29 l.35/l.39/l.51`) →
  *  Poste. */
 export function stationAsPoste(s: StationData): Poste {
   return { id: s.id, label: s.label };
 }
 
-/** Rôle d'équipage (`crewRoles`, MDG 14) → Poste. */
+/** Rôle d'équipage (`crewRoles`, MDG 71-77) → Poste. */
 export function crewRoleAsPoste(r: CrewRoleData): Poste {
   return { id: r.id, label: r.label, icon: r.icon };
 }
 
 /**
- * REPOS — poste SYNTHÉTIQUE, hors catalogue : `crew-roles.json` porte les 9 rôles que MDG 14 NOMME, et
+ * REPOS — poste SYNTHÉTIQUE, hors catalogue : `crew-roles.json` porte les 9 rôles que MDG 71-77 NOMME, et
  * « au repos » n'en est pas un (règle 1 — on n'ajoute pas une entrée au dataset d'un livre). C'est
  * pourtant une valeur RÉELLE du champ `Combatant.shipRole`, que `shipDefaultRoles` (`shipCrew.ts`)
  * respecte comme un épinglage : elle a donc sa LIGNE au roster, épinglable comme un poste. Son id

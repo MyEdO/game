@@ -85,7 +85,7 @@ const quotaAJour = (get: Get, set: Set, heroId: string, refs: readonly RefDeLieu
 };
 
 /** Le héros `heroId` ne doit plus rien à l'établissement de la sorte `sorte` dont il est membre dans la ville du groupe ;
- *  rend l'entrée du journal qui le dit, aucune sans dette. MCLB 06 l.88 */
+ *  rend l'entrée du journal qui le dit, aucune sans dette. MCLB 45 l.88 */
 export function acquitterLeQuota(get: Get, set: Set, heroId: string, sorte: string): EntreeDuJournal[] {
   const s = get();
   const { monde } = conditionCtxDe(s);

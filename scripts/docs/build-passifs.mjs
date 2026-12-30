@@ -329,7 +329,7 @@ function renduDuProgramme(session) {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const combinaison = (k) => (k === ADDITIF ? 'Σ dans la BASE (additif)' : 'volatile — Σ (LDB 14 l.95), sauf pool déduit de la SOURCE (`poolDeNonCumul`) ; les États : pool LDB 16 l.13 au consommateur')
+  const combinaison = (k) => (k === ADDITIF ? 'Σ dans la BASE (additif)' : 'volatile — Σ (LDB 14 l.93), sauf pool déduit de la SOURCE (`poolDeNonCumul`) ; les États : pool LDB 16 l.13 au consommateur')
 
   const out = `# Système de passifs unifié & Corruption
 

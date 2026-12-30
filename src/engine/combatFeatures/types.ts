@@ -34,5 +34,5 @@ export interface CombatFeatureCtx {
  */
 export type CombatFeature = z.output<typeof combatFeatureSchema>;
 
-/** Un dé qu'une capacité « lancez deux fois, gardez l'un » double. MSRC 17 l.307 */
+/** Un dé qu'une capacité « lancez deux fois, gardez l'un » double. MSRC 61 l.181 */
 export type GenreDeDeuxJets = z.output<typeof genreDeDeuxJetsSchema>;

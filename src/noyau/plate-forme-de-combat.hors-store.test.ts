@@ -210,7 +210,7 @@ describe('une plate-forme d’un autre nom, sans code', () => {
   });
 });
 
-describe('la coque Grande (EDOC 07 l.332)', () => {
+describe('la coque Grande (EDOC 047 l.23)', () => {
   it('+20 au tir, +10 en mêlée, et n’inspire aucune Peur', () => {
     expect([attaqueDuChar(ARC), attaqueDuChar(MELEE)]).toEqual([20, 10]);
     const banc = surLeChar({ camp: 'ennemis', heros: [undefined], gens: [bete('b1')], allies: [] });

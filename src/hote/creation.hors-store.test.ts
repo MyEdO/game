@@ -165,7 +165,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('le résultat d’un jet de carrière dit son second lancer', () => {
     const d = avecLeJetDeCarriere(humain(), 31);
     const [{ id }] = d.careerRolls;
-    expect(varianteDe(id, draftSpecies(d)!), 'Soldat a sa variante (AA 02 l.117)').toBeDefined();
+    expect(varianteDe(id, draftSpecies(d)!), 'Soldat a sa variante (AA 10 l.13)').toBeDefined();
     expect(de<Bouton>(d, 'career', 'variante/0').libelle).toBe(`Second lancer : ${careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } })}`);
     const second = avecLeSecondLancer(d, 0, 47);
     expect(de<Jet>(second, 'career', 'tirage').resultat).toBe('31 → 47');
@@ -178,7 +178,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect([bourse.libelle, bourse.resultat, bourse.detail]).toEqual(['Bourse', formatMoney(montant), faces.join(' · ')]);
   });
 
-  it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 05 l.576-578)', () => {
+  it('la bourse ouverte : ses dés et leurs faces, le Statut du niveau 1, la formule de son gain par Standing (LDB 06 l.260-262)', () => {
     const d = { ...soldat(), facesDeLaBourse: [7] };
     const { faces } = draftWealth(d)!;
     const statut = draftLevel(d, 1)!.statut;
@@ -196,7 +196,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect([draftLevel(d, 1)!.statut, bourse.resultat, formule.texte]).toEqual([{ tier: 'argent', standing: 1 }, '11/–', '1d10 pistoles d\'argent × Standing, plus 10 pistoles d\'argent']);
   });
 
-  it('la bourse d’un Statut sans dé (Or) : le tirage de ses dotations, puis son montant sans dé ni face (LDB 05 l.552, l.578)', () => {
+  it('la bourse d’un Statut sans dé (Or) : le tirage de ses dotations, puis son montant sans dé ni face (LDB 06 l.236, l.262)', () => {
     const d = withCareer(humain(), 'noble');
     expect(corps(d, 'trappings').filter((e) => e.id === 'bourse')).toEqual([expect.objectContaining({ type: 'bouton', refus: null })]);
     const tombee = { ...d, jetsDesDotations: Object.fromEntries(desDesDotations(d).map(({ adresse }) => [adresse, 16])) };
@@ -213,7 +213,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(heros.elements.map((e) => e.id)).not.toContain('bourse');
   });
 
-  it('les possessions : chaque dotation sous le nom de sa source, chaque objet à sa page ; le bagage, chaque possession à son nombre et son icône (LDB 05 l.552)', () => {
+  it('les possessions : chaque dotation sous le nom de sa source, chaque objet à sa page ; le bagage, chaque possession à son nombre et son icône (LDB 06 l.236)', () => {
     const d = { ...withCareer(humain(), 'artiste'), facesDeLaBourse: [7] };
     const niveau = draftLevel(d, 1)!;
     const classe = entreeDe('classes', entreeDe('careers', 'artiste', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!;
@@ -249,7 +249,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${choixDeSortsDuBrouillon(sorcier)[0].quota} sorts)`);
   });
 
-  it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 05 l.484)', () => {
+  it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 06 l.168)', () => {
     const ref = speciesSkillRefs(soldat())[0];
     const d = withSpeciesSkillTier(soldat(), ref, 5);
     const page = de<Choix>(d, 'skills.race', 'palier/0').page!;
@@ -263,7 +263,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Choix>(d, 'skills.race', 'palier/0').valeurs.map((b) => [b.page!.id, b.presse])).toEqual([['palier/0', false], ['palier/3', false], ['palier/5', true]]);
   });
 
-  it('les Compétences de carrière : ce qu’il reste à répartir, le Test et son plafond, l’espèce hors du barème, les spécialisations et le texte (LDB 05 l.535)', () => {
+  it('les Compétences de carrière : ce qu’il reste à répartir, le Test et son plafond, l’espèce hors du barème, les spécialisations et le texte (LDB 06 l.219)', () => {
     const d = withEvenCareerSkillAdvances(soldat());
     const competences = corps(d, 'skills.career').filter((e): e is Choix => e.id.startsWith('competence/'));
     const page = competences[0].page!;
@@ -281,7 +281,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
   });
 
-  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 05 l.484 ; LDB 10 l.18)', () => {
+  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 06 l.168 ; LDB 10 l.18)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
@@ -295,7 +295,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 03 l.598)', () => {
+  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 20 l.18)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const echange = de<Choix>(d, 'skills.talents', `echange/${x.adresse}`);
@@ -305,7 +305,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
   });
 
-  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.715)', () => {
+  it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.711)', () => {
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
     const quota = choixDeSortsDuBrouillon(sorcier)[0].quota;
     const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];
@@ -321,7 +321,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     });
   });
 
-  it('chaque élément des Caractéristiques porte sa page, composée avec lui (LDB 05 l.337-341)', () => {
+  it('chaque élément des Caractéristiques porte sa page, composée avec lui (LDB 06 l.21-25)', () => {
     const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
     const d = avecLesFaces(soldat());
     const force = de<Puce>(d, 'chars', 'carac/force');
@@ -401,7 +401,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
   });
 
-  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, l.542-583, l.701-768)', () => {
+  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros, sa classe, son Statut, sa bourse, son physique (LDB 05 l.204-212, LDB 06 l.226-267, l.385-452)', () => {
     const d = { ...avecLePhysique(soldat()), facesDeLaBourse: [7] };
     const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
     const niveau = draftLevel(d, 1)!;
@@ -415,7 +415,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(zonesDeLaCreation(creant(humain(7)), { page: 'species' })['groupe.gestes'][0].page!.elements.filter((e) => e.type !== 'entite').map((e) => e.id)).toEqual(['px', 'espece']);
   });
 
-  it('le héros en création porte son profil, sa carrière choisie : Blessures, réserves, profil, Compétences par nom, Talents (LDB 05 l.426, l.535)', () => {
+  it('le héros en création porte son profil, sa carrière choisie : Blessures, réserves, profil, Compétences par nom, Talents (LDB 06 l.110, l.219)', () => {
     const parId = <T extends Element>(page: Entite | undefined, id: string) => page!.elements.find((e) => e.id === id) as T;
     const d = soldat();
     const h = apercuDuHeros(d);
@@ -431,7 +431,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(heros.elements.filter((e) => e.id.startsWith('talent/'))).toHaveLength(new Set(h.talents.map((x) => `${x.talentId}/${x.spec ?? ''}`)).size);
   });
 
-  it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {
+  it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 06 l.385-452)', () => {
     const d = avecLePhysique(soldat());
     const race = draftSpecies(d)!.refChar.id;
     const jets = d.jetsDuPhysique!;
@@ -499,7 +499,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(familles.some((f) => f.page!.elements.some((e) => (e as Puce).valeur === '00'))).toBe(table.entries.some((e) => e.min === 100));
   });
 
-  it('chaque variante d’un signe porte à sa page sa plage au d10 de sa table, comme le tableau imprimé l’écrit (ADE II 03 l.63)', () => {
+  it('chaque variante d’un signe porte à sa page sa plage au d10 de sa table, comme le tableau imprimé l’écrit (ADE II 18 l.36)', () => {
     const cat = catalogueDuProcessus();
     const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
     const aVariantes = rangees.find((r) => variantesDuSigneAuJet(r.min, cat).length)!;
@@ -509,7 +509,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(table.valeurs.map((b) => b.page!.elements[0])).toEqual(variantesDuSigneAuJet(aVariantes.min, cat).map((v) => expect.objectContaining({ id: 'plage', libelle: formatDice(d10), valeur: fourchette(v.min, v.max, facesDuDe(d10)) })));
   });
 
-  it('la race choisie ouvre sa page : ses Compétences de race, Mouvement, Points supplémentaires, Destin, Résilience, Caractéristiques, Talents, description (LDB 05 l.337, l.426-458, l.484)', () => {
+  it('la race choisie ouvre sa page : ses Compétences de race, Mouvement, Points supplémentaires, Destin, Résilience, Caractéristiques, Talents, description (LDB 06 l.21, l.110-142, l.168)', () => {
     const d = humain();
     const sp = draftSpecies(d)!;
     const page = de<Puce>(d, 'species', 'espece').page!;
@@ -522,7 +522,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect((page.elements[6] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(sp.talents.map((a) => advancementLabel('talents', a)));
   });
 
-  it('les Caractéristiques d’une race : toutes d’une puce, « 2d10 + 20 », quand elles varient de même ; sinon chacune, celles de la variation la plus partagée ensemble en dernier, à leur seule part fixe signée (LDB 05 l.337)', () => {
+  it('les Caractéristiques d’une race : toutes d’une puce, « 2d10 + 20 », quand elles varient de même ; sinon chacune, celles de la variation la plus partagée ensemble en dernier, à leur seule part fixe signée (LDB 06 l.21)', () => {
     for (const sp of especesOffertes(newDraft(1))) {
       const profil = (de<Puce>(withSpecies(newDraft(1), sp.id), 'species', 'espece').page!.elements.find((e) => e.id === 'profil') as Entite).elements as Puce[];
       const [autres] = profil.filter((p) => p.id === 'autres' || p.id === 'toutes');
@@ -537,7 +537,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     }
   });
 
-  it('la carrière choisie ouvre sa page : classe et Niveau 1, Statut, dotation, Augmentations, Compétences, Talents, description (LDB 05 l.204-212, l.535)', () => {
+  it('la carrière choisie ouvre sa page : classe et Niveau 1, Statut, dotation, Augmentations, Compétences, Talents, description (LDB 05 l.204-212, LDB 06 l.219)', () => {
     const d = soldat();
     const niveau = draftLevel(d, 1)!;
     const carriere = entreeDe('careers', 'soldat', catalogueDuProcessus())!;

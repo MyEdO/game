@@ -1,9 +1,9 @@
 /**
  * Le combat naval (#4411) : la grille sur l'eau, les navires en pièces du champ ; la Manœuvre et le Tir de batterie en
  * Test d'équipage, la Chanson de marin, le tour d'un héros qui sert une pièce du bord (`../../voyage.md`, sections
- * `combat-naval*`, `meuble-piece-de-bord`). Manœuvre : MDG 13 l.119, en Test d'équipage MDG 14 l.74-76, Mousse
- * MDG 14 l.15, Peu maniable MDG 12 ; Tir de batterie : MDG 14 l.126-130 ; pièce servie et munition : LDB 13 l.106, MDG 12 ;
- * Chanson de marin : MDG 09 l.32-40 ; `ouvrirLaBordee`,
+ * `combat-naval*`, `meuble-piece-de-bord`). Manœuvre : MDG 62 l.9, en Test d'équipage MDG 73 l.19-21, Mousse
+ * MDG 72 l.11, Peu maniable MDG 54-58 ; Tir de batterie : MDG 73 l.71-75 ; pièce servie et munition : LDB 13 l.106, MDG 54-58 ;
+ * Chanson de marin : MDG 39 l.32-40 ; `ouvrirLaBordee`,
  * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combat/gestes/equipage.ts`), les étapes `manoeuvreDuNavire`
  * (`src/noyau/combat/manoeuvreDuNavire.ts`) et `tirDeBatterie` (`src/noyau/combat/bordee.ts`).
  */

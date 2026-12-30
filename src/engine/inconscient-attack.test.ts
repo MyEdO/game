@@ -76,7 +76,7 @@ describe('Attaque contre un Inconscient (LDB 16 l.113)', () => {
     expect(tirer(inconscient(), bow, 100).issue?.genre).toBe('horsDePortee');
   });
 
-  it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 08 l.91)', () => {
+  it('distance : le Tir de zone y ajoute son Indice aux Dégâts, à toute portée (AA 49 l.15)', () => {
     const zone: Weapon = { ...bow, qualities: [{ id: 'tir-de-zone', value: 2 }] };
     const ajout = (cible: Combatant, distanceTiles: number) =>
       armeALaBandeDuTir(zone, { distanceTiles, rangeM: 60, metresPerTile: 2, ignorees: new Set(), tireur: mk(), cible }, catalogueDuProcessus()).degatsDeBande;

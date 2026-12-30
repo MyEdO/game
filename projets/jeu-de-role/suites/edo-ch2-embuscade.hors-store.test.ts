@@ -1,5 +1,5 @@
 /**
- * Chapitre 2 (EDO 02) sur le paquet RÉEL, joué du virage aux Sept Rayons : les deux combats, le retour de Hultz, la
+ * Chapitre 2 (EDO 13 à EDO 19) sur le paquet RÉEL, joué du virage aux Sept Rayons : les deux combats, le retour de Hultz, la
  * patrouille et ce que le Doktor en sait. Aucune donnée de fixture : la campagne committée est le sujet. #686
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,7 +105,7 @@ function auxSeptRayons(): void {
   agir('diligence-du-rochet', 'remonter-a-bord');
 }
 
-describe('du sang sur la route (EDO 02 l.13-29)', () => {
+describe('du sang sur la route (EDO 14 l.5-19)', () => {
   beforeEach(() => arriver());
 
   it('au premier pas, le cocher mort et ce qui le mange ; un Roublard reconnaît Rolf (l.25)', () => {
@@ -138,7 +138,7 @@ describe('du sang sur la route (EDO 02 l.13-29)', () => {
   });
 });
 
-describe('hurlements dans le vent (EDO 02 l.71-75)', () => {
+describe('hurlements dans le vent', () => {
   it('Hultz qu’on épargne revient à la diligence, puis Dame Isolde envoie le groupe voir', () => {
     arriver();
     vaincreRolf();
@@ -173,7 +173,7 @@ describe('hurlements dans le vent (EDO 02 l.71-75)', () => {
   });
 });
 
-describe('le massacre (EDO 02 l.79-85)', () => {
+describe('le massacre (EDO 16 l.5-11)', () => {
   beforeEach(() => { arriver(); vaincreRolf(); repondre('retenir'); repondre('fin'); aller(23, 12); });
 
   it('les mutants ouvrent le combat blessés et Surpris (l.83, l.247-251)', () => {
@@ -225,7 +225,7 @@ describe('le massacre (EDO 02 l.79-85)', () => {
   });
 });
 
-describe('l’arrivée de la loi (EDO 02 l.97-178)', () => {
+describe('l’arrivée de la loi (EDO 16 l.23-102)', () => {
   it('poli, on est cru : 5 PX (l.101, l.204) ; le mort non défiguré passe pour un jumeau (l.178)', () => {
     jusquAKastor();
     aller(33, 8);

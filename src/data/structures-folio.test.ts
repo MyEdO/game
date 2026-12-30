@@ -18,7 +18,7 @@ import { structures } from './index';
  *
  * Les entrées `archives-de-l-empire-2` n'ont PAS de `desc` (elles sont des lignes de table nues) :
  * elles sont hors de portée de cette voie et le test le DIT plutôt que de les compter vertes. Leur
- * folio 89 est attesté par l'ancre de titre de leur table (`ADE II 8` l.280
+ * folio 89 est attesté par l'ancre de titre de leur table (`ADE II 29 l.171
  * « BARRICADES ET PROTECTIONS TYPIQUES », folio gouvernant 89), relevé au geste de migration.
  */
 

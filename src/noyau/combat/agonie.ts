@@ -1,7 +1,7 @@
 /**
  * L'AGONIE de qui saigne inconscient (#1474) : son dé, à la porte des jets, et ce qu'il lui coûte. En combat, la mort qu'il
  * décide attend le franchissement du Round (`battle.bleedDoomed`) ; hors combat, elle se tranche avec le reste du Round.
- * LDB 16 l.105 ; AA 07 l.7 ; CRB 042 l.55
+ * LDB 16 l.105 ; AA 42 l.7 ; CRB 042 l.55
  */
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
