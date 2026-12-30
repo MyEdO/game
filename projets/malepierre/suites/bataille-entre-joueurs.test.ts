@@ -708,7 +708,7 @@ describe('la bataille entre deux joueurs', () => {
     const finis = jouer(d, [ANNA, CARL], () => menes.size === 2, [], (vue) => { menes.add(siegeDuCombattant(vue, vue.battle!.combatants.find((c) => c.id === vue.battle!.order[vue.battle!.turn])!)!); return null; });
     expect(finis.length).toBeGreaterThan(0);
     expect([...menes].sort()).toEqual([ANNA, CARL]);
-    expect(etat(d).battle!.combatants.filter((c) => aiDriven(etat(d), c))).toEqual([]);
+    expect(etat(d).battle!.combatants.filter((c) => c.camp !== 'neutre' && aiDriven(etat(d), c))).toEqual([]);
     const vc = etat(d).battle!.victoryCondition;
     const arrivees = vc?.type === 'reachZone' ? vc.arrivees.map((a) => a.camp) : [];
     const buts = (siege: number) => terrainEnVue(chez(d, siege))!.buts.map((b) => b.camp).filter((camp, i) => camp && i < arrivees.length);

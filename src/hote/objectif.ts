@@ -4,6 +4,7 @@
  * (`butsAuSol`), et le nom de son scénario. Rien pour une bataille sans but au sol ni scénario.
  */
 import {
+  actorIn,
   bandeDe,
   blocDuCamp,
   blocDuGroupe,
@@ -55,8 +56,9 @@ function etatDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: read
   const aFouiller = buts.filter((b) => b.aFouiller);
   if (aFouiller.length) return [t('ecran.objectif.aFouiller', { lieux: aFouiller.map((b) => b.nom!).join(', ') })];
   const auSol = buts.filter((b) => b.objet);
+  const auFond = buts.reduce((n, b) => n + (b.fond ?? 0), 0);
   const portes = battle.combatants.flatMap((c) => objetsDuScenarioPortes(battle, c).map((objet) => ({ c, objet })));
-  if (auSol.length + portes.length === 1) {
+  if (auSol.length + portes.length + auFond === 1 && !auFond) {
     const [seul] = portes;
     return [seul
       ? t('ecran.objectif.objetPorte', { objet: dataLabel(itemLabel(seul.objet, cat)), qui: dataLabel(seul.c.label) })
@@ -64,7 +66,18 @@ function etatDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: read
   }
   const parBloc = tableTotale(blocsDe(battle), (bloc) => portes.filter(({ c }) => campOf(c) === bloc).length);
   const { nous, eux } = nousEtEux(etat, battle, parBloc);
-  return battle.scenario?.objets.length ? [t('ecran.objectif.objets', { sol: auSol.length, nous, eux })] : [];
+  if (!battle.scenario?.objets.length) return [];
+  return [auFond ? t('ecran.objectif.auFond', { fond: auFond, nous, eux }) : t('ecran.objectif.objets', { sol: auSol.length, nous, eux })];
+}
+
+/** L'état de la personne du scénario de la bataille : attachée, et le Round où elle meurt, au côté des siens ou d'un autre camp, ou seule. */
+function etatDeLaPersonne(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[]): string[] {
+  const but = buts.find((b) => b.personne);
+  if (!but) return [];
+  const { attacheePar } = but.personne!, qui = but.nom!;
+  const guide = battle.scenario!.personne!.escorte ? actorIn(etat, battle.scenario!.personne!.escorte) : undefined;
+  if (attacheePar) return [t('ecran.objectif.personne.attachee', { qui, round: battle.scenario!.personne!.lien!.auRound })];
+  return [guide ? t(campOf(guide) === blocDuGroupe(etat) ? 'ecran.objectif.personne.avecVous' : 'ecran.objectif.personne.avecEux', { qui, guide: dataLabel(guide.label) }) : t('ecran.objectif.personne.seule', { qui })];
 }
 
 /** L'état des buts de la bataille : chaque arrivée et son compte, le lieu seul et ses deux comptes, ou les lieux tenus par
@@ -83,13 +96,15 @@ function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readon
   }
   return [
     ...buts.flatMap(({ arrivee, debout }) => {
-      if (!arrivee || arrivee.avecLObjet) return [];
+      if (!arrivee || arrivee.avecLObjet || arrivee.avecLaPersonne) return [];
       const bloc = blocDuCamp(battle, arrivee.camp);
       const params = { n: debout[bloc] ?? 0, nombre: arrivee.nombre };
       if (bloc === blocDuGroupe(etat)) return [t('ecran.objectif.arriveeDuGroupe', params)];
       return [blocsDe(battle, campsPresents(battle)).length > 2 ? t('ecran.objectif.arriveeDUnCamp', { ...params, camp: nomDuCamp(campDesigne(battle, arrivee.camp)) }) : t('ecran.objectif.arriveeDesEnnemis', params)];
     }),
+    ...etatDeLaPersonne(etat, battle, buts),
     ...etatDesObjets(etat, battle, buts, cat),
+    ...(vc?.type === 'tenirLesObjets' ? [t('ecran.objectif.fin', { round: vc.auRound })] : []),
   ];
 }
 
@@ -122,12 +137,11 @@ export const ligneDeLEvenement = ({ battle }: Pick<Jeu, 'battle'>): Ligne[] =>
 export function raisonDeLIssue(etat: Jeu): string | null {
   const { battle } = etat, over = issueEnVue(etat), raison = battle?.raison;
   if (!battle || !over || over === 'fuite' || !raison) return null;
-  if (raison.genre !== 'lieux') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
+  if (raison.genre !== 'lieux' && raison.genre !== 'butin') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
   const { round, tenus } = raison;
   const { nous, eux, face } = nousEtEux(etat, battle, tenus);
-  return nous === Math.max(...face)
-    ? t(`ecran.objectif.raison.${over}.egalite`, { round })
-    : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
+  if (nous === Math.max(...face)) return t(`ecran.objectif.raison.${over}.egalite`, { round });
+  return raison.genre === 'butin' ? t('ecran.objectif.raison.butin', { round, nous, eux }) : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
 }
 
 /** Les libellés de `objets`, chacun une fois, suivi de son compte. */

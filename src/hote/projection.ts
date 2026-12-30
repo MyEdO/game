@@ -28,6 +28,8 @@ import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
+  estLaPersonneDuScenario,
+  objetsDuScenarioPortes,
   casesDuDeploiement,
   combattantsAPlacer,
   activeCombatant,
@@ -428,7 +430,13 @@ export interface CombattantProjete {
   cavalier: string | null;
   /** Ligne de grappin, le combattant qui la tient (`lanceurDeLaCorde`) ; `null` : personne. MyEdO/game#7418 */
   lanceur: string | null;
+  /** Ce que le scénario de la bataille met en jeu en lui (`insigneDuScenario`) ; `null` : rien. */
+  insigne: InsigneDuScenario | null;
 }
+
+/** L'enseigne d'un combattant que le scénario met en jeu : l'icône de l'objet qu'il porte et leur nombre, ou celle de la personne, attachée ou non,
+ *  et le camp de qui la mène. MyEdO/game#5215 */
+export interface InsigneDuScenario { icone: string; nombre: number; meneur: CampEnVue | null }
 
 /** Une entité de la scène en exploration : id, genre, nom, case et couche (`SceneEntity.z`, absent : 0). */
 export interface EntiteProjetee {
@@ -580,8 +588,8 @@ export interface TerrainEnVue {
   zoneJouable: RectDeCases;
   /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
    *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité), sa bannière
-   *  (`banniereDe`), son nom, et l'icône de l'objet qui s'y ramasse ou de la fouille qui y reste à faire (`null` : ni l'un ni l'autre). Vide sans but au sol. MyEdO/game#5215 */
-  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; icone: string | null }[];
+   *  (`banniereDe`), son nom, et ce qu'on y prend, l'icône de chaque objet ou de la fouille qui y reste à faire, à sa place, `auFond` de l'eau d'où l'on en sort plusieurs. Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: Exclude<CampEnVue, 'neutre'> | null; banniere: Banniere | null; nom: string | null; objets: { icone: string; pos: [x: number, y: number, z: number]; auFond?: true }[] }[];
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
@@ -860,6 +868,19 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
+/** L'icône de la personne d'un scénario : à délivrer, ou à ramener. */
+const PERSONNE_ATTACHEE = 'action/se-liberer' satisfies IconId, PERSONNE_A_RAMENER = 'objet/couronne' satisfies IconId;
+
+/** L'enseigne de `c` au scénario de `battle` ; `null` d'un combattant que rien n'y met en jeu. */
+function insigneDuScenario(etat: EtatPourLaProjection, battle: NonNullable<Jeu['battle']>, c: Combatant, cat: Catalogue): InsigneDuScenario | null {
+  if (estLaPersonneDuScenario(battle, c)) {
+    const { escorte, lien } = battle.scenario!.personne!, guide = escorte ? actorIn(etat, escorte) : undefined;
+    return { icone: lien?.tient ? PERSONNE_ATTACHEE : PERSONNE_A_RAMENER, nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
+  }
+  const portes = objetsDuScenarioPortes(battle, c);
+  return portes.length ? { icone: iconeDeLObjet(portes[0], cat), nombre: portes.length, meneur: null } : null;
+}
+
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
  *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
@@ -894,6 +915,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
+    insigne: etat.battle ? insigneDuScenario(etat, etat.battle, c, cat) : null,
   };
 }
 
@@ -1132,14 +1154,31 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
 /** L'icône d'un lieu qui reste à fouiller. */
 const A_FOUILLER = 'interface/rechercher' satisfies IconId;
 
+/** Le milieu des cases `cases`, à la plus haute de leurs couches. */
+const milieuDes = (cases: readonly Pt[]): [x: number, y: number, z: number] =>
+  [cases.reduce((n, p) => n + p.x, 0) / cases.length, cases.reduce((n, p) => n + p.y, 0) / cases.length, Math.max(...cases.map((p) => p.z ?? 0))];
+
+/** Les lots d'objets qui restent au fond des cases `cases`, un par case où nul décor ne se dresse, étalés du bord au bord ; en sortir un laisse les autres
+ *  à leur place. */
+function auFondDe(etat: EtatPourLaProjection, cases: readonly Pt[], cat: Catalogue): TerrainEnVue['buts'][number]['objets'] {
+  const lots = etat.battle?.scenario?.fond?.lots ?? [];
+  const libres = cases.filter((p) => !etat.scene!.entities.some((e) => e.kind === 'prop' && e.pos.x === p.x && e.pos.y === p.y && (e.z ?? 0) === (p.z ?? 0)));
+  const places = [0, 1].flatMap((reste) => libres.filter((_, i) => i % 2 === reste));
+  return lots.slice(-places.length).map((lot, i, { length }) => {
+    const { x, y, z = 0 } = places[length - 1 - i];
+    return { icone: iconeDeLObjet(lot[0], cat), pos: [x, y, z], auFond: true };
+  });
+}
+
 /** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
 export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
   const cat = catalogueDu(etat);
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller }) => {
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }) => {
     const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
+    const icone = auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null;
     return {
-      icone: auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null,
-      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+      objets: fond ? auFondDe(etat, cases, cat) : icone ? [{ icone, pos: milieuDes(cases) }] : [],
+      cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: personne ? null : nom ?? null,
       camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
     };
   });

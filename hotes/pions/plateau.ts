@@ -30,6 +30,7 @@ import {
 import type { Boite, Point } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
+import { garanti } from '../../src/lib/garanti';
 import { objetPeint } from './objetsPeints';
 import { dessinDuBati, idDuBati, traveesDuBati } from './batisDuPlateau';
 import { massesDuPlateau, ombresDuPlateau } from './ombresDuPlateau';
@@ -1010,6 +1011,8 @@ const CORPS_DU_NOM = 17;
 const RETRAIT_DU_BORD = 0.05;
 /** Le côté de l'objet peint qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
 const OBJET_A_PRENDRE = TW * 0.72;
+/** Celui d'un lot au fond de l'eau, qui la laisse voir autour de lui. */
+const LOT_AU_FOND = TW * 0.4;
 
 /** De combien la découpe d'un flanc déborde sur le suivant, qu'aucun jour ne les sépare. */
 const JOINT_DU_FLANC = 1.03;
@@ -1116,7 +1119,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   /** Par case d'un but, sa marque au sol : sa teinte hachurée, et son bord en retrait de la case. */
   const buts = new Map<string, string>();
   const aPrendre: Debout[] = [];
-  for (const { cases, camp, banniere, nom, icone } of terrain.buts) {
+  for (const { cases, camp, banniere, nom, objets } of terrain.buts) {
     const du = new Set(cases.map(([x, y]) => `${x},${y}`));
     const teinte = `var(--but-${camp ?? 'aucun'})`, sien = banniere ? ` du-${banniere.camp}` : '';
     const [hachure, motif] = definition('hachure', 'pattern', ` patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="skewY(-26.57)"><rect${sien && ` class="${sien.trim()}"`} width="16" height="6" fill="${teinte}"/>`);
@@ -1134,17 +1137,16 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       const cle = cleDeLaCase(x, y, z);
       buts.set(cle, `${buts.get(cle) ?? ''}<g class="but${sien}" data-camp="${camp ?? ''}" data-cle="${cle}" pointer-events="none"><path d="${losange}" fill="${teinte}" fill-opacity=".16"/><path d="${losange}" fill="url(#${hachure})" fill-opacity=".3"/>${bord && `<path d="${bord}" fill="none" stroke="#120d08" stroke-width="7" stroke-opacity=".7"/><path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-linecap="square"/>`}</g>`);
     }
-    const objet = icone === null ? undefined : objetPeint(icone);
-    if (objet && cases.length) {
-      const [ox, oy, oz] = cases.reduce(([ax, ay, az], [x, y, z]) => [ax + x / cases.length, ay + y / cases.length, Math.max(az, z)], [0, 0, 0]);
+    for (const { icone, pos: [ox, oy, oz], auFond } of cases.length ? objets : []) {
+      const objet = garanti(objetPeint(icone), icone, 'objet peint du but'), cote = auFond ? LOT_AU_FOND : OBJET_A_PRENDRE;
       const [cx, cy] = projete(ox, oy, Math.max(0, terrain.hauteursParCouche[oz][Math.round(oy) * w + Math.round(ox)]));
-      const [gauche, haut] = [cx - OBJET_A_PRENDRE / 2, cy - OBJET_A_PRENDRE * 0.8];
+      const [gauche, haut] = [cx - cote / 2, cy - cote * 0.8];
       aPrendre.push({
-        profondeur: depth(ox, oy, dims) + RANG_DU_PORTE, cadre: [gauche, haut, OBJET_A_PRENDRE, OBJET_A_PRENDRE],
-        dessin: `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${OBJET_A_PRENDRE * 0.42}" ry="${OBJET_A_PRENDRE * 0.16}" fill="#120d08" opacity=".5"/>${objet.replace('<svg ', `<svg x="${gauche}" y="${haut}" width="${OBJET_A_PRENDRE}" height="${OBJET_A_PRENDRE}" `)}</g>`,
+        profondeur: depth(ox, oy, dims) + RANG_DU_PORTE, cadre: [gauche, haut, cote, cote],
+        dessin: `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${cote * 0.42}" ry="${cote * 0.16}" fill="#120d08" opacity=".5"/>${objet.replace('<svg ', `<svg x="${gauche}" y="${haut}" width="${cote}" height="${cote}" `)}</g>`,
       });
     }
-    if (nom !== null && !objet && cases.length) {
+    if (nom !== null && !objets.length && cases.length) {
       const rive = Math.max(...cases.map(([, y]) => y));
       const bout = cases.filter(([, y]) => y === rive);
       const [bx, , bz] = bout[0];

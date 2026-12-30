@@ -22,6 +22,10 @@ export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.
   grants: { label: 'Accorde' },
 });
 
+/** Des exemplaires d'un objet : `objet` le désigne, `count` les compte. */
+export const lotDObjetSchema = <O extends z.ZodType, N extends z.ZodType>(objet: O, count: N) =>
+  nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
+
 /** La contenance d'un contenant (`container`). */
 export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });
 

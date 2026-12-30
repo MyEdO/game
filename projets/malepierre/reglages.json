@@ -239,8 +239,8 @@
      "auRound": 6
     },
     "annonce": {
-     "attaque": "Le butin est au lieu marqué au sol : soyez-y les plus nombreux à la fin du sixième Round.",
-     "defense": "Votre butin est au lieu marqué au sol : que l’adversaire n’y soit pas le plus nombreux à la fin du sixième Round."
+     "attaque": "Soyez les plus nombreux au lieu marqué à la fin du sixième Round.",
+     "defense": "À la fin du sixième Round, qu’ils ne soient pas plus nombreux que vous au lieu marqué."
     }
    },
    {
@@ -257,8 +257,8 @@
      "auRound": 6
     },
     "annonce": {
-     "attaque": "Tenez plus de lieux que l’adversaire à la fin du sixième Round. À égalité, il l’emporte.",
-     "defense": "Tenez autant de lieux que l’adversaire à la fin du sixième Round : à égalité, vous l’emportez."
+     "attaque": "Tenez plus de lieux qu’eux à la fin du sixième Round : à égalité, ils gagnent.",
+     "defense": "Tenez autant de lieux qu’eux à la fin du sixième Round : à égalité, vous gagnez."
     }
    },
    {
@@ -271,11 +271,11 @@
     "fin": {
      "genre": "bords",
      "pour": "attaquant",
-     "nombre": 2
+     "count": 2
     },
     "annonce": {
      "attaque": "Amenez des vôtres au bord opposé, marqué au sol : il en faut {nombre}.",
-     "defense": "Empêchez l’adversaire d’amener des siens à votre bord, marqué au sol : il lui en faut {nombre}."
+     "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
     }
    },
    {
@@ -288,11 +288,11 @@
     "fin": {
      "genre": "bords",
      "pour": "tous",
-     "nombre": 2
+     "count": 2
     },
     "annonce": {
-     "attaque": "Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}.",
-     "defense": "Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}."
+     "attaque": "Atteignez le bord opposé avant qu’ils n’atteignent le vôtre : il en faut {nombre}.",
+     "defense": "Atteignez le bord opposé avant qu’ils n’atteignent le vôtre : il en faut {nombre}."
     }
    },
    {
@@ -305,15 +305,15 @@
     "objets": {
      "objet": "malepierre-brute",
      "ou": "sol",
-     "nombre": [
+     "count": [
       3,
       5
      ],
      "exposition": "moderee"
     },
     "annonce": {
-     "attaque": "Ramassez les éclats de malepierre au sol. Le vainqueur garde ceux qui restent.",
-     "defense": "Ramassez les éclats de malepierre au sol. Le vainqueur garde ceux qui restent."
+     "attaque": "Ramassez les éclats au sol, mettez-les en fuite : ce qui reste va au vainqueur.",
+     "defense": "Ramassez les éclats au sol, mettez-les en fuite : ce qui reste va au vainqueur."
     }
    },
    {
@@ -326,15 +326,15 @@
     "objets": {
      "objet": "malepierre-brute",
      "ou": "porteurs",
-     "nombre": [
+     "count": [
       1,
       3
      ],
      "exposition": "moderee"
     },
     "annonce": {
-     "attaque": "Chaque bande porte des éclats de malepierre : qui tombe lâche les siens. Prenez-les.",
-     "defense": "Chaque bande porte des éclats de malepierre : qui tombe lâche les siens. Prenez-les."
+     "attaque": "Mettez-les en fuite. Chaque bande porte des éclats : qui tombe lâche les siens.",
+     "defense": "Mettez-les en fuite. Chaque bande porte des éclats : qui tombe lâche les siens."
     }
    },
    {
@@ -350,21 +350,21 @@
     "objets": {
      "objet": "coffre",
      "ou": "cache",
-     "nombre": [
+     "count": [
       1,
       1
      ],
      "contenu": [
       {
        "objet": "joyau",
-       "nombre": [
+       "count": [
         1,
         6
        ]
       },
       {
        "objet": "malepierre-brute",
-       "nombre": [
+       "count": [
         0,
         2
        ]
@@ -372,8 +372,8 @@
      ]
     },
     "annonce": {
-     "attaque": "Un coffre est caché dans un des lieux marqués au sol : trouvez-le, et ramenez-le à votre bord. Sinon, il revient au vainqueur.",
-     "defense": "Un coffre est caché dans un des lieux marqués au sol : trouvez-le, et ramenez-le à votre bord. Sinon, il revient au vainqueur."
+     "attaque": "Un coffre est caché dans un des lieux marqués : ramenez-le à votre bord.",
+     "defense": "Un coffre est caché dans un des lieux marqués : ramenez-le à votre bord."
     }
    },
    {
@@ -388,8 +388,131 @@
      "auRound": 2
     },
     "annonce": {
-     "attaque": "La moitié de la bande adverse est au loin. Elle se rassemble dès le deuxième Round : mettez-la en fuite avant.",
-     "defense": "La moitié de votre bande est au loin et vous rejoint au deuxième Round : tenez jusque-là, puis repoussez l’adversaire."
+     "attaque": "La moitié d’entre eux arrive au deuxième Round : mettez-les en fuite avant.",
+     "defense": "La moitié des vôtres arrive au deuxième Round : tenez bon, puis mettez-les en fuite."
+    }
+   },
+   {
+    "id": "bassin",
+    "label": "Le bassin",
+    "situations": [
+     "tenu",
+     "libre"
+    ],
+    "poids": 1,
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "fond",
+     "count": [
+      4,
+      6
+     ],
+     "lieux": [
+      "lieu-bassin",
+      "lieu-fontaine-du-marche",
+      "lieu-fontaine-d-honneur",
+      "lieu-puits-du-cloitre",
+      "lieu-puits-du-moot"
+     ],
+     "exposition": "moderee"
+    },
+    "annonce": {
+     "attaque": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur.",
+     "defense": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur."
+    }
+   },
+   {
+    "id": "embuscade",
+    "label": "L’embuscade",
+    "situations": [
+     "tenu",
+     "chemin"
+    ],
+    "poids": 1,
+    "encercle": true,
+    "fin": {
+     "genre": "butin",
+     "auRound": 6
+    },
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "convoi",
+     "count": [
+      4,
+      6
+     ],
+     "exposition": "moderee",
+     "lachesEnFuite": true
+    },
+    "annonce": {
+     "attaque": "Ils portent des éclats : tenez-en plus qu’eux à la fin du sixième Round.",
+     "defense": "Gardez au moins autant d’éclats qu’eux jusqu’à la fin du sixième Round."
+    }
+   },
+   {
+    "id": "petit-prince",
+    "label": "Le petit prince",
+    "situations": [
+     "tenu",
+     "libre"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "ramener"
+    },
+    "personne": {
+     "preset": "fils-de-marchand",
+     "prime": [
+      {
+       "objet": "joyau",
+       "count": [
+        2,
+        4
+       ]
+      }
+     ]
+    },
+    "annonce": {
+     "attaque": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord.",
+     "defense": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord."
+    }
+   },
+   {
+    "id": "sacrifice",
+    "label": "Le sacrifice",
+    "situations": [
+     "tenu"
+    ],
+    "defenseurs": [
+     "culte-des-possedes"
+    ],
+    "poids": 3,
+    "fin": {
+     "genre": "ramener"
+    },
+    "personne": {
+     "preset": "promise-au-sacrifice",
+     "prime": [
+      {
+       "objet": "joyau",
+       "count": [
+        1,
+        3
+       ]
+      }
+     ],
+     "liee": {
+      "decor": "autel",
+      "aSesPieds": "cercle-runique",
+      "auRound": 6,
+      "offrande": {
+       "bareme": "survie"
+      }
+     }
+    },
+    "annonce": {
+     "attaque": "Délivrez la victime avant la fin du sixième Round, puis ramenez-la à votre bord.",
+     "defense": "Gardez la victime à l’autel jusqu’à la fin du sixième Round : elle mourra pour l’Ombre."
     }
    }
   ],

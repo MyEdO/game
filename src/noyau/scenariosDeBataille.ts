@@ -4,6 +4,7 @@
  * Valeur d'adaptation MyEdO/game#5215
  */
 import type { z } from 'zod';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { scenarioDeBatailleSchema } from '../data/schemas/defs-scenes/reglages';
 import { tenantDe } from '../engine/factions';
@@ -16,13 +17,14 @@ import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { compagnieParId, enLice, membresDebout, tenantDeLaCompagnie, menaceDe } from './compagnies';
 import { estRentreeDefendre } from './croisement';
 import type { IdDeCompagnie } from './designations';
-import type { Compagnie, Jeu } from './etat';
+import { factionQuiTient } from './carteEnVue';
+import type { Compagnie, Jeu, PersonneEnBataille } from './etat';
 import { CAMPS_ADVERSES, type CampDeLaRencontre } from '../engine/relations';
 import { introductionDuScenario, nombreDArrivees } from './objectifDeBataille';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
-import { bordsDuDeploiement } from './monde/bordsDuPlateau';
-import { casesDuRect, tientDebout } from './monde/combatGeometry';
-import type { Pt } from './monde/path';
+import { bordsDuDeploiement, milieuDuPlateau } from './monde/bordsDuPlateau';
+import { casesDuRect, inRect, tientDebout } from './monde/combatGeometry';
+import { tileKey, type Pt } from './monde/path';
 import { isDescriptiveZone, rectJouable, startOf, type EncounterDef, type Scene, type SceneEffectZone, type VictoryCondition } from './monde/scene';
 import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencontre';
 import { type RencontreDuTour } from './tourDeCampagne/etat';
@@ -34,24 +36,34 @@ export type ScenarioDeBataille = z.output<typeof scenarioDeBatailleSchema>;
 type ObjetsDeScenario = NonNullable<ScenarioDeBataille['objets']>;
 type SituationDeBataille = ScenarioDeBataille['situations'][number];
 
-/** Un objet du scénario tiré : lui, ce qu'il contient, et sa case, son porteur, ou le lieu qui le cache. */
-export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } | { porteur: string } | { cache: string } }
+/** Un objet du scénario tiré : lui, ce qu'il contient, et sa case, son porteur, le lieu qui le cache, ou celui dont il gît au fond de l'eau. */
+export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } | { porteur: string } | { cache: string } | { fond: string } }
+
+/** La personne du scénario tirée : son personnage de campagne et sa case, l'autel au pied duquel elle est attachée, ou les lieux où elle erre ; sa prime. */
+interface PersonneTiree { preset: string; pos: Pt; autel?: { decor: IdDuDecor; aSesPieds?: IdDuDecor; pos: Pt }; itineraire: string[]; prime: string[] }
+type IdDuDecor = NonNullable<NonNullable<ScenarioDeBataille['personne']>['liee']>['decor'];
+
+/** Les entités que le scénario ajoute au plateau : sa personne, et l'autel où elle est attachée. */
+const PERSONNE = 'personne-du-scenario', AUTEL = 'autel-du-scenario', A_SES_PIEDS = 'pied-de-l-autel';
 
 /** Le scénario d'une rencontre, ses camps, le rang de celui qui défend (`RencontreDuTour.camps`), les autres attaquant, les lieux du plateau qu'il
- *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), et pour une fin aux bords le nombre
+ *  dispute ou fait fouiller, ses objets, sa personne, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), et pour une fin aux bords le nombre
  *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux y visent le sien. */
-export interface ScenarioTire { scenario: ScenarioDeBataille; camps: readonly CampDeLaRencontre[]; defenseur: number; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; aguerris: string[]; nombres?: number[]; evenement?: EvenementTire }
+export interface ScenarioTire { scenario: ScenarioDeBataille; camps: readonly CampDeLaRencontre[]; defenseur: number; lieux: SceneEffectZone[]; objets: ObjetTire[]; personne?: PersonneTiree; reserve: string[]; aguerris: string[]; nombres?: number[]; evenement?: EvenementTire }
 
 /** Ce qui surviendra dans la bataille d'une rencontre du tour (`ReglageDuTour.evenementsDeBataille`), au Round où il survient. */
 interface EvenementTire { round: number; annonce: AnnonceDEvenement; flow: FlowDeScene }
 
 /** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
- *  leurs porteurs, les lieux à fouiller, les chefs aguerris au lieu (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
+ *  leurs porteurs et si le fuyard les lâche, sa personne, le camp au milieu du plateau (`encercle`), les lieux à fouiller, les chefs aguerris au lieu (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
 export interface PoseDuScenario {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: ObjetTire[];
   exposition?: ExposureLevel;
+  lachesEnFuite?: true;
+  personne?: PersonneEnBataille;
+  encercle?: CampDeLaRencontre;
   aFouiller: string[];
   aguerris: string[];
   reserve?: { camp: CampDeLaRencontre; membres: string[]; auRound: number };
@@ -75,12 +87,38 @@ function casesEntreLesBords(scene: Scene, enc: EncounterDef): Pt[] {
 }
 
 /** Un nombre de la fourchette, par un nombre du flux. */
-const nombreTire = ([min, max]: ObjetsDeScenario['nombre'], tirage: () => number): number => min + Math.floor(tirage() * (max - min + 1));
+const nombreTire = ([min, max]: ObjetsDeScenario['count'], tirage: () => number): number => min + Math.floor(tirage() * (max - min + 1));
 
 /** `n` éléments distincts de `liste`, ou tous s'il y en a moins, un nombre du flux chacun. */
 function tirerDistincts<T>(liste: readonly T[], n: number, tirage: () => number): T[] {
   const reste = [...liste];
   return Array.from({ length: Math.min(n, liste.length) }, () => reste.splice(Math.floor(tirage() * reste.length), 1)[0]);
+}
+
+/** Les objets des lots `lots`, chacun en son nombre. */
+const lotsTires = (lots: ObjetsDeScenario['contenu'], tirage: () => number): string[] =>
+  (lots ?? []).flatMap((l) => Array.from({ length: nombreTire(l.count, tirage) }, () => l.objet));
+
+/** Les cases `cases` du plateau `scene` où nul personnage ne se tient. */
+const sansPersonne = (scene: Scene, cases: readonly Pt[]): Pt[] =>
+  cases.filter((p) => !scene.entities.some((e) => e.kind === 'personnage' && e.pos.x === p.x && e.pos.y === p.y && !e.z));
+
+/** Les cases du milieu du plateau `scene` (`milieuDuPlateau`) où l'on tient debout. */
+const casesDuMilieu = (scene: Scene, enc: EncounterDef): Pt[] =>
+  sansPersonne(scene, casesEntreLesBords(scene, enc)).filter((p) => inRect(p, milieuDuPlateau(scene)));
+
+/** Une case du milieu du plateau `scene`, sinon entre les deux bords, par un nombre du flux. */
+function caseAuMilieu(scene: Scene, enc: EncounterDef, tirage: () => number): Pt {
+  const milieu = casesDuMilieu(scene, enc);
+  const [p] = tirerDistincts(milieu.length ? milieu : casesEntreLesBords(scene, enc), 1, tirage);
+  return garanti(p, scene.id, 'case au milieu du plateau');
+}
+
+/** Les cases du milieu du plateau `scene` où dresser un autel : on en fait le tour, et l'on se tient à son pied. */
+function placesDAutel(scene: Scene, enc: EncounterDef): Pt[] {
+  const cases = casesDuMilieu(scene, enc), libre = new Set(cases.map((p) => tileKey(p.x, p.y)));
+  return cases.filter((p) => !scene.entities.some((e) => e.kind === 'prop' && e.pos.x === p.x && e.pos.y === p.y)
+    && [-1, 0, 1].every((dx) => [-1, 0, 1].every((dy) => libre.has(tileKey(p.x + dx, p.y + dy)))));
 }
 
 /** La minute où la compagnie `id` est arrivée au lieu `lieu` : celle du départ d'où vient son dernier fait `arrivee`
@@ -110,15 +148,24 @@ function situationDe(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): {
   return { situation, defenseur: arrivees.filter((m) => m === premiere).length > 1 ? null : arrivees.indexOf(premiere) };
 }
 
-/** Les scénarios du réglage que la situation `situation` admet et que le plateau `scene` peut jouer. */
-const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
-  .filter((x) => x.situations.includes(situation) && ((x.fin?.genre !== 'lieux' && x.objets?.ou !== 'cache') || lieuxDuPlateau(scene).length > 0));
+/** Le plateau `scene` a-t-il ce que veut le scénario `x` : des lieux à disputer, à fouiller ou à parcourir, de l'eau où puiser, la place d'un autel ? */
+function plateauLePermet({ fin, objets, personne }: ScenarioDeBataille, scene: Scene): boolean {
+  const lieux = lieuxDuPlateau(scene);
+  if ((fin?.genre === 'lieux' || objets?.ou === 'cache' || (personne && !personne.liee)) && !lieux.length) return false;
+  if (objets?.lieux && !lieux.some(({ id }) => objets.lieux!.includes(id))) return false;
+  const enc = scene.encounters.find((e) => e.adversaire);
+  return !personne?.liee || (!!enc && placesDAutel(scene, enc).length > 0);
+}
+
+/** Les scénarios du réglage que la situation `situation` admet, que le plateau `scene` peut jouer et où défend l'une des factions `defense`. */
+const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[]): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
+  .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene));
 
 /** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, à clé propre ;
  *  `undefined` sans aucun. PUR. */
 export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene): ScenarioDeBataille | undefined {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour du lieu');
-  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene);
+  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)]);
   return jouables.length ? tirerAuPoids(jouables, seedStream(hash32('scenario-du-lieu', graine, numero, lieu))) : undefined;
 }
 
@@ -133,8 +180,8 @@ export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie): BatailleDu
   const { annonce, fin } = scenario;
   return {
     label: scenario.label,
-    annonce: interpolate(tenantDeLaCompagnie(s, tenant, c) ? annonce.defense : annonce.attaque, fin?.genre === 'bords' ? { nombre: fin.nombre } : undefined),
-    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene)[0]?.label) || null,
+    annonce: interpolate(tenantDeLaCompagnie(s, tenant, c) ? annonce.defense : annonce.attaque, fin?.genre === 'bords' ? { nombre: fin.count } : undefined),
+    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene, [factionQuiTient(s, lieu)])[0]?.label) || null,
   };
 }
 
@@ -155,7 +202,7 @@ function evenementDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unk
 
 /** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene` : celui de son lieu (`scenarioDuLieu`), sinon tiré au poids parmi
  *  ceux que sa situation et son plateau admettent (`scenariosJouables`) et que ses camps peuvent se disputer (une fin aux `bords` en veut deux) ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
- *  que rien ne départage, puis le scénario, puis son lieu, ses objets et sa réserve. Les lieux à fouiller sont ceux du
+ *  que rien ne départage, puis le scénario, puis son lieu, ses objets, sa réserve et sa personne. Les lieux à fouiller sont ceux du
  *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`) ; et ce qui y surviendra (`evenementDeLaRencontre`). PUR. */
 export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
@@ -165,41 +212,56 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
   const defend = defenseur ?? auSort;
   const membres = (camp: number): string[] => r.camps[camp].flatMap((id) => membresDebout(s, id).map((h) => h.id));
   const lieux = lieuxDuPlateau(scene);
-  const jouables = scenariosJouables(s, situation, scene).filter((x) => (!x.reserve || membres(defend).length > 1) && (x.fin?.genre !== 'bords' || r.camps.length === 2));
+  const jouables = scenariosJouables(s, situation, scene, r.camps[defend].map((id) => compagnieParId(s, id)?.faction)).filter((x) => (!x.reserve || membres(defend).length > 1) && (x.fin?.genre !== 'bords' || r.camps.length === 2));
   if (!jouables.length) return null;
   const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene) : undefined;
   const scenario = duLieu && jouables.includes(duLieu) ? duLieu : tirerAuPoids(jouables, tirage);
-  const { fin, objets, reserve } = scenario;
+  const { fin, objets, reserve, personne } = scenario;
   const evenement = evenementDeLaRencontre(s, r);
   const disputes = fin?.genre === 'lieux' ? (fin.combien === 'tous' ? lieux : tirerDistincts(lieux, 1, tirage)) : objets?.ou === 'cache' ? lieux : [];
+  const encounter = (): EncounterDef => garanti(scene.encounters.find((e) => e.id === plateauDeLaRencontre(s, r).rencontre), scene.id, 'rencontre du plateau');
   const places = (o: ObjetsDeScenario): ObjetTire['ou'][] => {
-    if (o.ou === 'porteurs') return r.camps.flatMap((_, camp) => tirerDistincts(membres(camp), nombreTire(o.nombre, tirage), tirage).map((porteur) => ({ porteur })));
-    if (o.ou === 'cache') return tirerDistincts(lieux, nombreTire(o.nombre, tirage), tirage).map(({ id }) => ({ cache: id }));
-    const { rencontre } = plateauDeLaRencontre(s, r);
-    const enc = garanti(scene.encounters.find((e) => e.id === rencontre), scene.id, 'rencontre du plateau');
-    return tirerDistincts(casesEntreLesBords(scene, enc), nombreTire(o.nombre, tirage), tirage).map((p) => ({ case: p }));
+    if (o.ou === 'porteurs') return r.camps.flatMap((_, camp) => tirerDistincts(membres(camp), nombreTire(o.count, tirage), tirage).map((porteur) => ({ porteur })));
+    if (o.ou === 'cache') return tirerDistincts(lieux, nombreTire(o.count, tirage), tirage).map(({ id }) => ({ cache: id }));
+    if (o.ou === 'convoi') {
+      const porteurs = tirerDistincts(membres(defend), Infinity, tirage);
+      return Array.from({ length: nombreTire(o.count, tirage) }, (_, i) => ({ porteur: porteurs[i % porteurs.length] }));
+    }
+    if (o.ou === 'fond') {
+      const [{ id: fond }] = tirerDistincts(lieux.filter(({ id }) => o.lieux!.includes(id)), 1, tirage);
+      return Array.from({ length: nombreTire(o.count, tirage) }, () => ({ fond }));
+    }
+    return tirerDistincts(casesEntreLesBords(scene, encounter()), nombreTire(o.count, tirage), tirage).map((p) => ({ case: p }));
+  };
+  const laPersonne = ({ preset, prime, liee }: NonNullable<ScenarioDeBataille['personne']>): PersonneTiree => {
+    if (!liee) return { preset, prime: lotsTires(prime, tirage), pos: caseAuMilieu(scene, encounter(), tirage), itineraire: tirerDistincts(lieux, Infinity, tirage).map(({ id }) => id) };
+    const [autel] = tirerDistincts(placesDAutel(scene, encounter()), 1, tirage);
+    return { preset, prime: lotsTires(prime, tirage), pos: { x: autel.x, y: autel.y + 1 }, autel: { decor: liee.decor, ...(liee.aSesPieds ? { aSesPieds: liee.aSesPieds } : {}), pos: autel }, itineraire: [] };
   };
   return {
     scenario, camps: CAMPS_ADVERSES.slice(0, r.camps.length), defenseur: defend, lieux: disputes, ...(evenement && { evenement }),
     objets: objets ? places(objets).map((ou) => ({
       objet: objets.objet, ou,
-      contenu: (objets.contenu ?? []).flatMap((c) => Array.from({ length: nombreTire(c.nombre, tirage) }, () => c.objet)),
+      contenu: lotsTires(objets.contenu, tirage),
     })) : [],
-    ...(fin?.genre === 'bords' ? { nombres: r.camps.map((_, camp) => nombreDArrivees(fin.nombre, membres(fin.pour === 'tous' ? camp : 1 - defend).length)) } : {}),
+    ...(fin?.genre === 'bords' ? { nombres: r.camps.map((_, camp) => nombreDArrivees(fin.count, membres(fin.pour === 'tous' ? camp : 1 - defend).length)) } : {}),
     reserve: reserve ? tirerDistincts(membres(defend), Math.floor(membres(defend).length / 2), tirage) : [],
+    ...(personne ? { personne: laPersonne(personne) } : {}),
     aguerris: 'lieu' in r ? [...membres(0), ...membres(1)].filter((id) => chefsQuiOntDefendu(s, r.lieu.lieu).has(id)) : [],
   };
 }
 
 /** L'objectif que la fin de `tire` donne à la rencontre `enc` du plateau `scene`, en camps de la rencontre. */
-function objectifDuScenario({ scenario: { fin }, camps, defenseur, lieux }: ScenarioTire, scene: Scene, enc: EncounterDef): VictoryCondition | undefined {
+function objectifDuScenario({ scenario: { fin, personne }, camps, defenseur, lieux }: ScenarioTire, scene: Scene, enc: EncounterDef): VictoryCondition | undefined {
   if (!fin) return enc.victoryCondition;
   if (fin.genre === 'lieux') return { type: 'tenirLesZones', zones: lieux.map(({ id }) => id), auRound: fin.auRound, egalite: camps[defenseur] };
+  if (fin.genre === 'butin') return { type: 'tenirLesObjets', auRound: fin.auRound, egalite: camps[defenseur] };
   const bords = bordsDuDeploiement(scene, enc);
+  if (fin.genre === 'ramener') return { type: 'reachZone', arrivees: camps.flatMap((camp, rang) => (personne?.liee && rang === defenseur ? [] : [{ camp, rect: bords[rang], count: 1, avecLaPersonne: true as const }])) };
   if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: camps.map((camp, rang) => ({ camp, rect: bords[rang], count: 1, avecLObjet: true })) };
   return {
     type: 'reachZone',
-    arrivees: camps.flatMap((camp, rang) => (fin.pour === 'tous' || rang !== defenseur ? [{ camp, rect: bords[1 - rang], count: fin.nombre }] : [])),
+    arrivees: camps.flatMap((camp, rang) => (fin.pour === 'tous' || rang !== defenseur ? [{ camp, rect: bords[1 - rang], count: fin.count }] : [])),
   };
 }
 
@@ -209,10 +271,17 @@ const annonceDe = ({ scenario: { annonce }, camps, defenseur, nombres }: Scenari
 
 /** Ce que le combat de la rencontre reçoit du scénario `tire`. PUR. */
 export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
-  const { scenario: { label, objets, reserve }, camps, defenseur } = tire;
+  const { scenario: { label, objets, reserve, personne: reglage, encercle }, camps, defenseur, personne } = tire;
+  const liee = reglage?.liee;
   return {
     label, annonce: annonceDe(tire), objets: tire.objets,
     ...(objets?.exposition ? { exposition: objets.exposition } : {}),
+    ...(objets?.lachesEnFuite ? { lachesEnFuite: true } : {}),
+    ...(encercle ? { encercle: camps[defenseur] } : {}),
+    ...(personne ? { personne: {
+      id: PERSONNE, itineraire: personne.itineraire, prime: personne.prime,
+      ...(liee && personne.autel ? { lien: { camp: camps[defenseur], autel: personne.autel.pos, auRound: liee.auRound, tient: true, ...(liee.offrande ? { offrande: structuredClone(liee.offrande) } : {}) } } : {}),
+    } } : {}),
     aFouiller: objets?.ou === 'cache' ? tire.lieux.map(({ id }) => id) : [],
     aguerris: tire.aguerris,
     ...(reserve ? { reserve: { camp: camps[defenseur], membres: tire.reserve, auRound: reserve.auRound } } : {}),
@@ -220,11 +289,18 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
 }
 
 /** Le plateau `scene` au scénario `tire` de sa rencontre `rencontre` : une copie dont la rencontre porte l'objectif du
- *  scénario et l'évènement qui y surviendra, et dont le message d'introduction dit au groupe son nom et sa phrase, à son rôle. PUR. */
+ *  scénario, l'évènement qui y surviendra et sa personne, au pied de son autel, et dont le message d'introduction dit au groupe son nom et sa phrase, à son rôle. PUR. */
 export function sceneDuScenario(scene: Scene, rencontre: string, tire: ScenarioTire): Scene {
+  const { personne } = tire;
+  const entites: Scene['entities'] = personne ? [
+    { id: PERSONNE, kind: 'personnage', presetId: personne.preset, pos: personne.pos },
+    ...(personne.autel ? [{ id: AUTEL, kind: 'prop' as const, decor: { id: personne.autel.decor }, pos: personne.autel.pos }] : []),
+    ...(personne.autel?.aSesPieds ? [{ id: A_SES_PIEDS, kind: 'prop' as const, decor: { id: personne.autel.aSesPieds }, pos: personne.pos }] : []),
+  ] : [];
   return {
     ...scene,
+    entities: [...scene.entities, ...entites],
     startMessage: { texte: introductionDuScenario({ label: tire.scenario.label, annonce: annonceDe(tire) }, 'groupe') },
-    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e), ...(tire.evenement && { auRound: [...e.auRound ?? [], tire.evenement] }) } : e)),
+    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e), ...(personne && { members: [...e.members ?? [], { entityId: { id: PERSONNE }, camp: 'neutre' as const }] }), ...(tire.evenement && { auRound: [...e.auRound ?? [], tire.evenement] }) } : e)),
   };
 }

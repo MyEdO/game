@@ -12,6 +12,7 @@ import { itemLabel } from '../engine/items/don';
 import { isInanimate } from '../engine/structures';
 import { effetAgissant } from '../engine/suspension';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { blocDuCamp, blocsAdverses, blocsDe, campsDuBloc, campsPresents } from './blocs';
@@ -141,6 +142,36 @@ export const objetsDuScenarioPortes = (battle: BattleState, c: Combatant): ItemI
 export const objetsDuScenarioAuSol = (s: Pick<Jeu, 'objetsAuSol'>, battle: BattleState): { entityId: string; objet: ItemInstance }[] =>
   (battle.scenario ? Object.entries(s.objetsAuSol).flatMap(([entityId, [objet]]) => (battle.scenario!.objets.includes(objet.uid) ? [{ entityId, objet }] : [])) : []);
 
+/** Le nombre d'objets du scénario que portent les combattants debout de chaque bloc de `battle`. PUR. MyEdO/game#5215 */
+export function objetsTenus(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, cat: Catalogue): DeboutParBloc {
+  return tableTotale(blocsPresents(battle), (bloc) => battle.combatants.filter((c) => tientSonCamp(s, c, bloc, cat) && !c.outOfRencontre)
+    .reduce((n, c) => n + objetsDuScenarioPortes(battle, c).length, 0));
+}
+
+/** Les cases `a` et `b` se touchent-elles, au même étage ? */
+export const voisines = (a: Pt, b: Pt): boolean => chebyshev(a, b) <= 1 && (a.z ?? 0) === (b.z ?? 0);
+
+/** La personne du scénario de `battle`, tant qu'elle est debout sur le plateau. */
+export function personneDebout(battle: BattleState, cat: Catalogue): Combatant | undefined {
+  const elle = battle.scenario?.personne && inBattleId(battle, battle.scenario.personne.id);
+  return elle?.pos && !isOutOfAction(elle, cat) ? elle : undefined;
+}
+
+/** `c` mène-t-il la personne du scénario, à son côté ? */
+const mene = (battle: BattleState, c: Combatant, p: Pt, cat: Catalogue): boolean => {
+  const elle = battle.scenario?.personne?.escorte === c.id ? personneDebout(battle, cat) : undefined;
+  return !!elle && voisines(elle.pos!, p);
+};
+
+/** `c` est-il la personne du scénario de `battle` ? */
+export const estLaPersonneDuScenario = ({ scenario }: BattleState, c: Combatant): boolean => scenario?.personne?.id === c.id;
+
+/** La personne du scénario, encore attachée et vivante au bout du Round de son lien, y meurt. */
+export const personneImmolee = (battle: BattleState, cat: Catalogue): boolean => {
+  const lien = battle.scenario?.personne?.lien;
+  return !!lien?.tient && battle.round > lien.auRound && !!personneDebout(battle, cat);
+};
+
 /** Les membres qu'une arrivée demande à un camp de `effectif` engagés : `nombre`, borné à sa moitié, arrondie au-dessus. */
 export const nombreDArrivees = (nombre: number, effectif: number): number => Math.min(nombre, Math.max(1, Math.ceil(effectif / 2)));
 
@@ -149,14 +180,17 @@ export type DeboutParBloc = Readonly<Partial<Record<CampDeLaRencontre, number>>>
 
 /** Un but au sol de la bataille : ses cases, son nom quand la scène le nomme, les combattants de chaque bloc qui s'y
  *  tiennent (`tientSonCamp`) ; pour une arrivée, le camp qui la gagne, le nombre qu'il lui faut et s'il doit porter un
- *  objet du scénario ; pour un objet du scénario au sol, son décor et son uid ; pour un lieu à fouiller, `aFouiller`. */
+ *  objet du scénario ou mener sa personne ; pour un objet du scénario au sol, son décor et son uid ; pour un lieu à fouiller, `aFouiller` ; pour un
+ *  lieu d'eau, les objets qui restent au `fond` ; pour la personne du scénario, le bloc qu'elle suit, ou celui qui la tient attachée. */
 export interface ButAuSol {
   cases: Pt[];
   nom?: string;
   debout: DeboutParBloc;
-  arrivee?: { camp: CampDeLaRencontre; nombre: number; avecLObjet?: true };
+  arrivee?: { camp: CampDeLaRencontre; nombre: number; avecLObjet?: true; avecLaPersonne?: true };
   objet?: { entityId: string; key: string };
   aFouiller?: true;
+  fond?: number;
+  personne?: { escorte?: Camp; attacheePar?: CampDeLaRencontre };
 }
 
 /** Les combattants debout de chaque bloc présent dont la case tient dans `dedans`. */
@@ -179,7 +213,7 @@ export function tenuesDuRound(s: Pick<Jeu, 'possessions' | 'battle'>, battle: Ba
 
 /** Les buts au sol de la bataille `battle` : ceux de son objectif `vc`, une arrivée par camp de `reachZone`, son nombre
  *  borné à la moitié, arrondie au-dessus, de l'effectif engagé de son bloc, ou un lieu par zone de `tenirLesZones` ; puis
- *  ceux de son scénario, chaque lieu qui reste à fouiller et chacun de ses objets au sol. PUR. */
+ *  ceux de son scénario, chaque lieu qui reste à fouiller, celui de l'eau où il en reste, sa personne debout et chacun de ses objets au sol. PUR. */
 export function butsAuSol(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, cat: Catalogue): ButAuSol[] {
   if (!scene) return [];
   const debout = (dedans: (p: Pt, c: Combatant) => boolean) => deboutParBloc(s, battle, dedans, cat);
@@ -192,12 +226,14 @@ export function butsAuSol(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>
   const arrivees = vc?.type === 'reachZone' ? vc.arrivees : [];
   return [
     ...(vc?.type === 'tenirLesZones' ? vc.zones.map(lieu) : []),
-    ...arrivees.map(({ camp, rect, count: nombre, avecLObjet }) => ({
+    ...arrivees.map(({ camp, rect, count: nombre, avecLObjet, avecLaPersonne }) => ({
       cases: scene.layers.flatMap(({ z }) => Array.from({ length: rect.w * rect.h }, (_, i) => pointDeCase(rect.x + (i % rect.w), rect.y + Math.floor(i / rect.w), z))),
-      debout: debout((p, c) => inRect(p, rect) && (!avecLObjet || objetsDuScenarioPortes(battle, c).length > 0)),
-      arrivee: { camp, ...(avecLObjet ? { avecLObjet } : {}), nombre: nombreDArrivees(nombre, battle.combatants.filter((c) => estEngageDuCamp(s, c, blocDuCamp(battle, camp), cat)).length) },
+      debout: debout((p, c) => inRect(p, rect) && (!avecLObjet || objetsDuScenarioPortes(battle, c).length > 0) && (!avecLaPersonne || mene(battle, c, p, cat))),
+      arrivee: { camp, ...(avecLObjet ? { avecLObjet } : {}), ...(avecLaPersonne ? { avecLaPersonne } : {}), nombre: nombreDArrivees(nombre, battle.combatants.filter((c) => estEngageDuCamp(s, c, blocDuCamp(battle, camp), cat)).length) },
     })),
     ...(battle.scenario?.cache?.aFouiller ?? []).map((id): ButAuSol => ({ ...lieu(id), aFouiller: true })),
+    ...(battle.scenario?.fond ? [{ ...lieu(battle.scenario.fond.lieu), fond: battle.scenario.fond.lots.length }] : []),
+    ...laPersonne(s, battle, cat),
     ...objetsDuScenarioAuSol(s, battle).map(({ entityId, objet }): ButAuSol => {
       const decor = garanti(scene.entities.find((e) => e.id === entityId), entityId, 'décor de l’objet du scénario');
       const cases = [pointDeCase(decor.pos.x, decor.pos.y, decor.z ?? 0)];
@@ -206,28 +242,70 @@ export function butsAuSol(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>
   ];
 }
 
+/** Les combattants debout de chaque bloc au côté de la personne `elle` du scénario. */
+export const autourDElle = (s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, elle: Combatant, cat: Catalogue): DeboutParBloc => deboutParBloc(s, battle, (p) => voisines(p, elle.pos!), cat);
+
+/** Le but qu'est la personne du scénario de `battle`, à sa case. */
+function laPersonne(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, cat: Catalogue): ButAuSol[] {
+  const elle = personneDebout(battle, cat);
+  if (!elle) return [];
+  const { escorte, lien } = battle.scenario!.personne!, guide = escorte ? inBattleId(battle, escorte) : undefined;
+  const cases = [pointDeCase(elle.pos!.x, elle.pos!.y, elle.pos!.z ?? 0)];
+  return [{ cases, nom: dataLabel(elle.label), debout: autourDElle(s, battle, elle, cat), personne: { ...(guide ? { escorte: campOf(guide) } : {}), ...(lien?.tient ? { attacheePar: lien.camp } : {}) } }];
+}
+
 /** Le but au sol de l'IA : les cases d'où il se sert, et l'objet du scénario qui s'y ramasse. */
 export interface ButDeLIA { cases: Pt[]; ramasser?: { entityId: string; key: string } }
 
-/** Les cases d'où l'on ramasse l'objet posé en `p` (`ramasserLObjet`) : à une case, au même étage. */
-const autourDe = (p: Pt): Pt[] => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => pointDeCase(p.x + dx, p.y + dy, p.z ?? 0)));
+/** Les cases au contact de `p`, au même étage : d'où l'on ramasse l'objet qui y est posé (`ramasserLObjet`). */
+export const autourDe = (p: Pt): Pt[] => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => pointDeCase(p.x + dx, p.y + dy, p.z ?? 0)));
+
+/** La distance où qui mène la personne du scénario l'attend, et combien vont à la fois puiser au fond, la rejoindre ou garder son autel. MyEdO/game#5215 */
+const PAS_D_ESCORTE = 3, PUISEURS = 2, RAVISSEURS = 2;
+
+/** Les cases d'où `m` sert le but `b`, et l'objet qui s'y ramasse : au fond de l'eau, là où nul autre n'est debout à côté (`puiserAuFond`) ;
+ *  pour qui mène la personne, le bord où il l'amène tant qu'elle suit, sinon son côté. PUR. */
+function cibleDe(s: Pick<Jeu, 'battle' | 'possessions'>, battle: BattleState, b: ButAuSol, m: Combatant, cat: Catalogue): ButDeLIA {
+  if (b.objet) return { cases: b.cases.flatMap(autourDe), ramasser: b.objet };
+  if (b.personne) return { cases: b.cases.flatMap(autourDe) };
+  if (b.fond) return { cases: b.cases.filter((p) => estSeulEn(s, battle, m, p, cat)) };
+  const elle = b.arrivee?.avecLaPersonne ? personneDebout(battle, cat) : undefined;
+  return { cases: elle && m.pos && chebyshev(elle.pos!, m.pos) > PAS_D_ESCORTE ? autourDe(elle.pos!) : b.cases };
+}
+
+/** Nul combattant debout autre que `m` ne se tient-il à une case de `p` ? */
+export const estSeulEn = (s: Pick<Jeu, 'battle' | 'possessions'>, battle: BattleState, m: Combatant, p: Pt, cat: Catalogue): boolean =>
+  !battle.combatants.some((c) => c.id !== m.id && c.pos && !c.outOfRencontre && campOf(c) !== 'neutre' && tientSonCamp(s, c, campOf(c), cat) && voisines(c.pos, p));
+
+/** Les membres du bloc `bloc` que demande le but `b` : l'arrivée, son nombre ; l'objet au sol et le lieu à fouiller, un ; l'eau, `PUISEURS` ; la
+ *  personne du scénario, un si elle erre, aucun s'il la mène, `RAVISSEURS` pour la prendre ou garder son autel ; le lieu à tenir, un de plus que tout autre bloc n'y en a. */
+function placesAuBut(battle: BattleState, b: ButAuSol, bloc: CampDeLaRencontre): number {
+  if (b.arrivee) return b.arrivee.nombre;
+  if (b.objet || b.aFouiller) return 1;
+  if (b.fond) return PUISEURS;
+  if (b.personne) return b.personne.escorte === bloc ? 0 : b.personne.escorte || b.personne.attacheePar ? RAVISSEURS : 1;
+  return Math.max(0, ...blocsPresents(battle).filter((x) => x !== bloc).map((x) => b.debout[x] ?? 0)) + 1;
+}
 
 /** Le but au sol que l'IA donne au combattant `c` : chaque but qui sert son bloc prend ses membres debout les plus
- *  proches, au nombre qu'il demande (l'arrivée, son nombre, parmi les porteurs d'un objet du scénario quand elle les
- *  veut ; le lieu à tenir, un de plus que tout autre bloc n'y en a ; le lieu à fouiller et l'objet au sol, un) ;
- *  `undefined` pour les autres, qui se battent. PUR. */
+ *  proches, au nombre qu'il demande (`placesAuBut`), parmi les porteurs d'un objet du scénario ou qui mène sa personne quand l'arrivée les
+ *  veut, aux cases d'où chacun le sert (`cibleDe`) ; qui remmène la personne à son autel y va ; `undefined` pour les autres, qui se battent. PUR. */
 export function butDeLIA(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'possessions'>, battle: BattleState, scene: Scene, c: Combatant, cat: Catalogue): ButDeLIA | undefined {
-  const bloc = campOf(c);
+  const bloc = campOf(c), personne = battle.scenario?.personne;
   if (bloc === 'neutre') return undefined;
+  if (personne?.lien && !personne.lien.tient && personne.escorte === c.id && blocDuCamp(battle, personne.lien.camp) === bloc) return { cases: autourDe(personne.lien.autel) };
   const buts = butsAuSol(s, battle.victoryCondition, battle, scene, cat).filter((b) => !b.arrivee || blocDuCamp(battle, b.arrivee.camp) === bloc);
-  const places = buts.map((b) => b.arrivee?.nombre ?? (b.objet || b.aFouiller ? 1 : Math.max(0, ...blocsPresents(battle).filter((x) => x !== bloc).map((x) => b.debout[x] ?? 0)) + 1));
-  const cibles = buts.map((b): ButDeLIA => (b.objet ? { cases: b.cases.flatMap(autourDe), ramasser: b.objet } : { cases: b.cases }));
+  const places = buts.map((b) => placesAuBut(battle, b, bloc));
+  const sert = (b: ButAuSol, m: Combatant): boolean => (!b.arrivee?.avecLObjet || objetsDuScenarioPortes(battle, m).length > 0) && (!b.arrivee?.avecLaPersonne || personne?.escorte === m.id);
   const pris = new Set<string>();
-  const couples = buts.flatMap((b, i) => battle.combatants.flatMap((m) => (tientSonCamp(s, m, bloc, cat) && m.pos && (!b.arrivee?.avecLObjet || objetsDuScenarioPortes(battle, m).length)
-    ? [{ i, id: m.id, distance: Math.min(...cibles[i].cases.map((p) => chebyshev(p, m.pos!))) }] : [])));
-  for (const { i, id } of couples.sort((a, b) => a.distance - b.distance || a.i - b.i || (a.id < b.id ? -1 : 1))) {
+  const couples = buts.flatMap((b, i) => battle.combatants.flatMap((m) => {
+    if (!places[i] || !tientSonCamp(s, m, bloc, cat) || !m.pos || !sert(b, m)) return [];
+    const cible = cibleDe(s, battle, b, m, cat);
+    return cible.cases.length ? [{ i, id: m.id, cible, distance: Math.min(...cible.cases.map((p) => chebyshev(p, m.pos!))) }] : [];
+  }));
+  for (const { i, id, cible } of couples.sort((a, b) => a.distance - b.distance || a.i - b.i || (a.id < b.id ? -1 : 1))) {
     if (!places[i] || pris.has(id)) continue;
-    if (id === c.id) return cibles[i];
+    if (id === c.id) return cible;
     pris.add(id);
     places[i]--;
   }
@@ -254,11 +332,11 @@ const estAtteint = (battle: BattleState, b: ButAuSol): boolean => !!b.arrivee &&
 const premierSangDe = (battle: BattleState, bloc: Camp): boolean =>
   battle.combatants.some((c) => campOf(c) === bloc && c.exitReason === 'firstBlood');
 
-/** Ce qui a fini une bataille à but au sol : un camp sorti du combat, l'arrivée atteinte, les mains vides ou porteuse d'un
- *  objet du scénario (`avecLObjet`), ou les lieux que chaque bloc tient à la fin du Round `round`. */
+/** Ce qui a fini une bataille à but au sol : un camp sorti du combat, l'arrivée atteinte, les mains vides, porteuse d'un
+ *  objet du scénario (`avecLObjet`) ou menant sa personne (`avecLaPersonne`), cette personne morte à l'autel, ou les lieux ou les objets que chaque bloc tient à la fin du Round `round`. */
 export type RaisonDeLIssue =
-  | { genre: 'elimination' | 'arrivee' | 'objet' }
-  | { genre: 'lieux'; round: number; tenus: DeboutParBloc };
+  | { genre: 'elimination' | 'arrivee' | 'objet' | 'personne' | 'immolation' }
+  | { genre: 'lieux' | 'butin'; round: number; tenus: DeboutParBloc };
 
 /** La fin d'une bataille : l'issue du groupe, le bloc qui gagne, absent quand gagne qui tient encore, et sa raison quand elle vient
  *  d'un but au sol. */
@@ -287,13 +365,20 @@ export function issueDeLObjectif(s: Pick<Jeu, 'battle' | 'objetsAuSol' | 'posses
       const aneanti = elimination();
       if (aneanti) return aneanti;
       const atteint = butsAuSol(s, vc, battle, scene, cat).find((b) => estAtteint(battle, b))?.arrivee;
-      return atteint ? { ...finSi(blocDuCamp(battle, atteint.camp)), raison: { genre: atteint.avecLObjet ? 'objet' : 'arrivee' } } : null;
+      if (atteint) return { ...finSi(blocDuCamp(battle, atteint.camp)), raison: { genre: atteint.avecLaPersonne ? 'personne' : atteint.avecLObjet ? 'objet' : 'arrivee' } };
+      return personneImmolee(battle, cat) ? { ...finSi(blocDuCamp(battle, battle.scenario!.personne!.lien!.camp)), raison: { genre: 'immolation' } } : null;
     }
     case 'tenirLesZones': {
       const aneanti = elimination();
       if (aneanti || battle.round <= vc.auRound) return aneanti;
       const tenus = lieuxTenus(butsAuSol(s, vc, battle, scene, cat));
       return { ...finSi(blocEnTete(tenus) ?? blocDuCamp(battle, vc.egalite)), raison: { genre: 'lieux', round: vc.auRound, tenus } };
+    }
+    case 'tenirLesObjets': {
+      const aneanti = elimination();
+      if (aneanti || battle.round <= vc.auRound) return aneanti;
+      const tenus = objetsTenus(s, battle, cat);
+      return { ...finSi(blocEnTete(tenus) ?? blocDuCamp(battle, vc.egalite)), raison: { genre: 'butin', round: vc.auRound, tenus } };
     }
     case 'woundsThreshold': {
       if (vc.targetId === undefined) return adversaireAneanti;

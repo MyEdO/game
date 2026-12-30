@@ -31,13 +31,14 @@ export const campDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObj
 }), DE_LA_RENCONTRE);
 
 /** Une arrivée de `reachZone` : le camp qui gagne quand `count` de ses combattants tiennent `rect`, porteurs chacun d'un
- *  objet du scénario sous `avecLObjet`. MyEdO/game#5215 */
+ *  objet du scénario (`avecLObjet`), ou menant à leur côté la personne du scénario (`avecLaPersonne`). MyEdO/game#5215 */
 export const arriveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   camp: campSchema,
   rect: rectDeCasesSchema,
   count: z.number().int().min(1),
   avecLObjet: z.literal(true).optional(),
-}), { camp: { label: 'camp' }, rect: { label: 'rectangle' }, count: { label: 'combattants' }, avecLObjet: { label: 'porteurs d’un objet du scénario' } }), DE_LA_RENCONTRE);
+  avecLaPersonne: z.literal(true).optional(),
+}), { camp: { label: 'camp' }, rect: { label: 'rectangle' }, count: { label: 'combattants' }, avecLObjet: { label: 'porteurs d’un objet du scénario' }, avecLaPersonne: { label: 'menant la personne du scénario' } }), DE_LA_RENCONTRE);
 
 /** Les zones de la scène que tient le camp qui y a le plus de combattants debout, à la fin du Round `auRound`.
  *  MyEdO/game#5215 */
@@ -47,3 +48,11 @@ export const tenirLesZonesSchema = structureDuDomaine(variante('Tenir des zones'
   auRound: z.number().int().min(1),
   egalite: campSchema,
 }), { type: { label: 'type' }, zones: { label: 'zones' }, auRound: { label: 'dernier Round' }, egalite: { label: 'camp gagnant à égalité' } })), DE_LA_RENCONTRE);
+
+/** Les objets du scénario : gagne le camp dont les combattants debout en portent le plus à la fin du Round `auRound`.
+ *  MyEdO/game#5215 */
+export const tenirLesObjetsSchema = structureDuDomaine(variante('Tenir les objets du scénario', nommerChamps(z.strictObject({
+  type: z.literal('tenirLesObjets'),
+  auRound: z.number().int().min(1),
+  egalite: campSchema,
+}), { type: { label: 'type' }, auRound: { label: 'dernier Round' }, egalite: { label: 'camp gagnant à égalité' } })), DE_LA_RENCONTRE);

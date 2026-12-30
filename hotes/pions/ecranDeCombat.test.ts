@@ -26,6 +26,7 @@ import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
+import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { OPTIONAL_RULES } from '../../src/noyau/index';
 import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMaison';
@@ -133,6 +134,19 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(nouveauSvg.outerHTML).not.toBe(svg.outerHTML);
     poserLePas(racine, arc);
     expect(pion().querySelector('svg.figurine')).toBe(nouveauSvg);
+  });
+
+  it('le pion porte l’enseigne du scénario, son compte dès deux, la perd avec lui (MyEdO/game#5215)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0], [{ id }] = pionsDu(pas);
+    const lire = (insigne: CombattantProjete['insigne']) => {
+      poserLePas(racine, { ...pas, plateau: pas.plateau.map((q) => (q.id === id ? { ...q, insigne } : q)) });
+      const el = racine.querySelector(`.pion[data-id="${CSS.escape(id)}"] > .insigne`);
+      return el && [el.className, !!el.querySelector('svg'), el.querySelector('b')?.textContent ?? null];
+    };
+    expect(lire({ icone: 'objet/cristal', nombre: 2, meneur: null })).toEqual(['insigne', true, '2']);
+    expect(lire({ icone: 'objet/couronne', nombre: 1, meneur: 'groupe' })).toEqual(['insigne mene-par-groupe', true, null]);
+    expect(lire(null)).toBeNull();
   });
 
   it('un pion sorti de la rencontre est dessiné sorti et debout, un pion tombé est dessiné gisant (MyEdO/game#5203)', () => {

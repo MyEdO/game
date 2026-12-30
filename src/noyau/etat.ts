@@ -8,6 +8,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { TermeDeBareme } from '../engine/modeleDeProgression';
 import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -206,16 +207,31 @@ export interface ReserveDeScenario {
   cible: Pt;
 }
 
+/** La personne que le scénario met en jeu (`PersonneDeScenario`), un combattant d'aucun camp : les lieux où elle erre, tour à tour ; qui elle
+ *  suit (`escorte`) ; sous `lien`, l'autel où le camp `camp` la tient attachée tant que `tient`, le Round au bout duquel elle y meurt, et les PX qu'il en
+ *  reçoit ; et la prime que vaut son retour. MyEdO/game#5215 */
+export interface PersonneEnBataille {
+  id: string;
+  itineraire: string[];
+  escorte?: string;
+  lien?: { camp: CampDeLaRencontre; autel: Pt; auRound: number; tient: boolean; offrande?: TermeDeBareme };
+  prime: string[];
+}
+
 /** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
- *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
- *  avec son lieu, et les lieux qui restent à fouiller ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
+ *  au sol, et si le fuyard lâche les siens (`lachesEnFuite`) ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
+ *  avec son lieu, et les lieux qui restent à fouiller ; ceux qui restent au fond de l'eau d'un lieu (`fond`) ; sa personne ; le camp au milieu du plateau (`encercle`) ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
   objets: string[];
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
+  lachesEnFuite?: true;
   cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
+  fond?: { lieu: string; lots: ItemInstance[][] };
+  personne?: PersonneEnBataille;
+  encercle?: CampDeLaRencontre;
   aguerris?: string[];
   reserve?: ReserveDeScenario;
   renforce?: CampDeLaRencontre;

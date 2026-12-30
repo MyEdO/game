@@ -65,6 +65,17 @@
 .pion.gisant .socle { opacity: .5; }
 :is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
+.pion.camp-neutre .halo { fill: rgba(233,220,192,.4); }
+.pion.camp-neutre .corps { filter: drop-shadow(0 0 1.5px rgba(255,244,214,.95)); }
+/* ce que le scénario met en jeu en un combattant (`poserLInsigne`), au bout de sa jauge */
+.pion .insigne { position: absolute; left: 71px; top: calc(130px - var(--haut) - 10px); width: 24px; height: 24px; border-radius: 50%; background: rgba(13,8,6,.82); box-shadow: 0 0 0 1.4px var(--or-eclat); }
+.pion .insigne svg { display: block; width: 20px; height: 20px; margin: 2px; }
+.pion .insigne b { position: absolute; right: -6px; bottom: -4px; min-width: 12px; border-radius: 6px; background: #0d0806; color: #fff6dc; font-size: 11px; line-height: 12px; text-align: center; box-shadow: 0 0 0 .8px var(--or-eclat); }
+.pion .insigne.mene-par-groupe { box-shadow: 0 0 0 2px #6eb4f0; }
+.pion .insigne.mene-par-ennemis { box-shadow: 0 0 0 2px #ff5432; }
+.pion:is(.gisant, .sorti) .insigne { opacity: 0; }
+.pion.camp-neutre .insigne { left: 34px; top: calc(130px - var(--haut) - 54px); width: 32px; height: 32px; }
+.pion.camp-neutre .insigne svg { width: 28px; height: 28px; }
 /* la ville 3D d'un combat sans cases (`villeVueDeHaut`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }

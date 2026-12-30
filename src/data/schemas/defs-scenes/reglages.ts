@@ -15,6 +15,7 @@ import { dureeEnJoursSchema } from '../grammaire/valeurs/durees';
 import { enumNomme, exposureLevelSchema } from '../grammaire/valeurs/enums';
 import { termeDeBaremeSchema } from '../grammaire/valeurs/formules';
 import { moneySchema } from '../grammaire/valeurs/monnaie';
+import { lotDObjetSchema } from '../grammaire/valeurs/objets';
 import { annonceDEvenementSchema } from '../grammaire/evenementDeRound';
 import { idDeLieuSchema } from '../grammaire/lieu';
 import { sceneFlowSchema, type Flow } from './effets';
@@ -35,38 +36,61 @@ const fourchetteSchema = z.tuple([z.int().min(0), z.int().min(0)]).refine(([min,
  *  (`libre`), ou elle est sur une route (`chemin`). */
 export const situationDeBatailleSchema = enumNomme({ gardee: 'gardé par une menace', rentre: 'défendu au retour', tenu: 'tenu', libre: 'libre', chemin: 'en chemin' });
 
-/** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `nombre` de ses membres
+/** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `count` de ses membres
  *  debout sont au bord adverse (`bordsDuDeploiement`), l'attaquant seul ou les deux (`pour`) ; `lieux`, à la fin du Round
  *  `auRound`, gagne le camp qui tient le plus de lieux du plateau (`lieuxDuPlateau`), un seul tiré au sort ou tous
- *  (`combien`), le défenseur à égalité ; `rapporter`, le camp dont un porteur d'un objet du scénario est à son propre bord. */
+ *  (`combien`), le défenseur à égalité ; `rapporter`, le camp dont un porteur d'un objet du scénario est à son propre bord ;
+ *  `butin`, à la fin du Round `auRound`, le camp qui porte le plus d'objets du scénario, le défenseur à égalité ; `ramener`, le camp
+ *  qui mène à son propre bord la personne du scénario. */
 export const finDeScenarioSchema = z.discriminatedUnion('genre', [
-  nommerChamps(z.strictObject({ genre: z.literal('bords'), pour: z.enum(['attaquant', 'tous']), nombre: compte }), { genre: { label: 'genre' }, pour: { label: 'pour qui' }, nombre: { label: 'nombre' } }),
+  nommerChamps(z.strictObject({ genre: z.literal('bords'), pour: z.enum(['attaquant', 'tous']), count: compte }), { genre: { label: 'genre' }, pour: { label: 'pour qui' }, count: { label: 'nombre' } }),
   nommerChamps(z.strictObject({ genre: z.literal('lieux'), combien: z.enum(['un', 'tous']), auRound: compte }), { genre: { label: 'genre' }, combien: { label: 'combien de lieux' }, auRound: { label: 'au Round' } }),
   nommerChamps(z.strictObject({ genre: z.literal('rapporter') }), { genre: { label: 'genre' } }),
+  nommerChamps(z.strictObject({ genre: z.literal('butin'), auRound: compte }), { genre: { label: 'genre' }, auRound: { label: 'au Round' } }),
+  nommerChamps(z.strictObject({ genre: z.literal('ramener') }), { genre: { label: 'genre' } }),
 ]);
 
-/** Les objets qu'un scénario met en jeu : `nombre` exemplaires de l'objet `objet` au sol entre les deux bords (`sol`),
- *  `nombre` par camp, un par porteur (`porteurs`), ou cachés dans un des lieux du plateau (`cache`) ; ce que chacun contient,
- *  et l'Influence corruptrice à laquelle il expose qui le porte. */
+/** Des exemplaires d'un objet, en nombre à tirer. */
+const lotTireSchema = lotDObjetSchema(objet, fourchetteSchema);
+
+/** Les objets qu'un scénario met en jeu : `count` exemplaires de l'objet `objet` au sol entre les deux bords (`sol`),
+ *  `count` par camp, un par porteur (`porteurs`), `count` répartis entre les membres du défenseur (`convoi`), cachés dans un des lieux du
+ *  plateau (`cache`), ou au fond de l'eau d'un des lieux `lieux` (`fond`) ; ce que chacun contient, l'Influence corruptrice à laquelle il
+ *  expose qui le porte, et si le fuyard lâche les siens (`lachesEnFuite`). */
 export const objetsDeScenarioSchema = nommerChamps(z.strictObject({
-  objet, ou: z.enum(['sol', 'porteurs', 'cache']), nombre: fourchetteSchema,
-  contenu: z.array(nommerChamps(z.strictObject({ objet, nombre: fourchetteSchema }), { objet: { label: 'objet' }, nombre: { label: 'nombre' } })).readonly().optional(),
+  objet, ou: z.enum(['sol', 'porteurs', 'convoi', 'cache', 'fond']), count: fourchetteSchema,
+  lieux: z.array(texte).min(1).readonly().optional(),
+  contenu: z.array(lotTireSchema).readonly().optional(),
   exposition: exposureLevelSchema.optional(),
-}), { objet: { label: 'objet' }, ou: { label: 'où' }, nombre: { label: 'nombre' }, contenu: { label: 'contenu' }, exposition: { label: 'Influence corruptrice' } });
+  lachesEnFuite: oui.optional(),
+}).refine((o) => (o.ou === 'fond') === (o.lieux !== undefined), 'les lieux nomment le fond de l’eau, et lui seul'), { objet: { label: 'objet' }, ou: { label: 'où' }, count: { label: 'nombre' }, lieux: { label: 'lieux d’eau' }, contenu: { label: 'contenu' }, exposition: { label: 'Influence corruptrice' }, lachesEnFuite: { label: 'lâchés en fuyant' } });
+
+/** La personne qu'un scénario met en jeu : le PNJ de campagne `preset` (`narratif.presetsPnj`), la prime que vaut son retour. Elle erre d'un lieu à l'autre
+ *  et suit qui la rejoint ; ou, sous `liee`, elle est attachée au pied du décor `decor`, sur le décor `aSesPieds`, jusqu'à ce qu'on la délivre, et meurt à la fin du Round
+ *  `auRound`, le défenseur vainqueur recevant `offrande`. */
+export const personneDeScenarioSchema = nommerChamps(z.strictObject({
+  preset: texte,
+  prime: z.array(lotTireSchema).readonly().optional(),
+  liee: nommerChamps(z.strictObject({ decor: idDe('prop'), aSesPieds: idDe('prop').optional(), auRound: compte, offrande: termeDeBaremeSchema.optional() }), { decor: { label: 'décor' }, aSesPieds: { label: 'décor à ses pieds' }, auRound: { label: 'au Round' }, offrande: { label: 'PX du défenseur' } }).optional(),
+}), { preset: { label: 'personnage' }, prime: { label: 'prime' }, liee: { label: 'attachée' } });
 
 /** Un scénario de bataille du jeu : son nom, la phrase dite à chaque camp selon qu'il attaque ou défend (`{nombre}` : le nombre des
- *  arrivées, `ScenarioTire.nombres`), ses situations,
- *  son poids au tirage, et sa fin propre ; absente, la bataille garde l'objectif de sa rencontre. Ses objets, et le Round
- *  où entre la moitié du défenseur, tirée au sort et laissée hors du plateau (`reserve`). */
+ *  arrivées, `ScenarioTire.nombres`), ses situations, les factions qui y défendent seules (`defenseurs`),
+ *  son poids au tirage, et sa fin propre ; absente, la bataille garde l'objectif de sa rencontre. Ses objets, sa personne, le Round
+ *  où entre la moitié du défenseur, tirée au sort et laissée hors du plateau (`reserve`), et le défenseur au milieu du plateau, l'attaquant
+ *  seul aux deux bords (`encercle`). */
 export const scenarioDeBatailleSchema = nommerChamps(z.strictObject({
   id: texte, label: texte,
   annonce: nommerChamps(z.strictObject({ attaque: texte, defense: texte }), { attaque: { label: 'à l’attaquant' }, defense: { label: 'au défenseur' } }),
   situations: z.array(situationDeBatailleSchema).min(1).readonly(),
+  defenseurs: z.array(idDe('faction')).min(1).readonly().optional(),
   poids: compte,
   fin: finDeScenarioSchema.optional(),
   objets: objetsDeScenarioSchema.optional(),
+  personne: personneDeScenarioSchema.optional(),
   reserve: nommerChamps(z.strictObject({ auRound: compte }), { auRound: { label: 'au Round' } }).optional(),
-}), { id: { label: 'identifiant' }, label: { label: 'libellé' }, annonce: { label: 'annonce' }, situations: { label: 'situations' }, poids: { label: 'poids au tirage' }, fin: { label: 'fin' }, objets: { label: 'objets' }, reserve: { label: 'réserve du défenseur' } });
+  encercle: oui.optional(),
+}).refine((s) => (s.fin?.genre === 'ramener') === (s.personne !== undefined), 'la personne se ramène, et ramener veut une personne'), { id: { label: 'identifiant' }, label: { label: 'libellé' }, annonce: { label: 'annonce' }, situations: { label: 'situations' }, defenseurs: { label: 'factions qui y défendent' }, poids: { label: 'poids au tirage' }, fin: { label: 'fin' }, objets: { label: 'objets' }, personne: { label: 'personne' }, reserve: { label: 'réserve du défenseur' }, encercle: { label: 'défenseur au milieu' } });
 
 /** Ce qui peut survenir pendant une bataille, un évènement au plus : ses chances sur cent, le Round où il survient, et ceux du jeu, chacun à son poids, avec ce
  *  qu'il annonce (`EvenementDeRound.annonce`) et ce qu'il fait (`flow`, `EncounterDef.auRound`). Valeur d'adaptation MyEdO/game#5215 */
