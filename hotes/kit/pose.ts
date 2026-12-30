@@ -226,6 +226,17 @@ function dUnBloc(faire: () => void): void {
   relacher();
 }
 
+/** Le paysage peint au fond d'une scène ou d'une fenêtre, qui s'ouvre en fondu. */
+const PAYSAGE = '.gs-gravure';
+/** Tient ouvert dans `neuf` le paysage que montre déjà `el` : le même, ou celui du même écran en scène, dont seul le ciel change. */
+function tenirLePaysage(el: HTMLElement, neuf: DocumentFragment): void {
+  const poses = [...el.querySelectorAll(PAYSAGE)].map((p) => ({ trace: p.innerHTML, ecran: p.closest('.en-scene')?.classList[0] }));
+  for (const p of neuf.querySelectorAll<HTMLElement>(PAYSAGE)) {
+    const ecran = p.closest('.en-scene')?.classList[0];
+    if (poses.some((d) => d.trace === p.innerHTML || (ecran !== undefined && d.ecran === ecran))) p.style.animation = 'none';
+  }
+}
+
 /** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
  *  déroulé et ouvert ; sinon il repart de son haut, sauf un corps à la même clé. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
 function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
@@ -237,6 +248,7 @@ function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: Option
   const changes = memes ? [...parRepere<HTMLDetailsElement>(el, 'details')].filter(([, d]) => d.open !== (dessines.get(d) ?? d.open)).map(([r, d]) => [r, d.open] as const) : [];
   const defiles = [...(memes ? [['', el] as const] : []), ...parRepere(el, memes ? DEFILES : A_SA_CLE)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const);
 
+  tenirLePaysage(el, neuf);
   if (!champ || !remplacerAutour(el, neuf, champ)) el.replaceChildren(neuf);
 
   for (const d of el.querySelectorAll('details')) dessines.set(d, d.open);

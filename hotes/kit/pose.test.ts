@@ -2,7 +2,7 @@
 // MyEdO/game#7507
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ecran, menuDeGestes } from './ecran';
-import { monterLeGabarit } from './gabarits';
+import { monterLeGabarit, type EcranMonte } from './gabarits';
 import { plaque } from './kit';
 import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
 import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
@@ -210,6 +210,13 @@ describe('la pose d’un écran', () => {
     expect(racine.querySelector('.fond')!.scrollTop).toBe(0);
     poserLEcran(racine, annonce('Greta'), { repartir: true, apres: () => { racine.querySelector('.fond')!.scrollTop = 25; } });
     expect(racine.querySelector('.fond')!.scrollTop).toBe(25);
+  });
+
+  it('le paysage d’un écran en scène s’ouvre une fois : d’un geste à l’autre il tient, même quand son ciel change', () => {
+    const route = (ciel: string, classe = 'gs-route') => `<div class="${classe} en-scene"><div class="gs-gravure"><svg data-ciel="${ciel}"></svg></div></div>` as EcranMonte;
+    const ouvert = () => racine.querySelector<HTMLElement>('.gs-gravure')!.style.animation;
+    const vus = [route('aube'), route('aube'), route('nuit'), route('quai', 'gs-commerce')].map((e) => { poserLEcran(racine, e, { forcer: true }); return ouvert(); });
+    expect(vus).toEqual(['', 'none', 'none', '']);
   });
 
   it('pose les ronds de la page au coin de la scène, à la suite de ceux qu’elle a', () => {
