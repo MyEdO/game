@@ -31,6 +31,7 @@ import {
   sommeDesModificateursDR,
   type ModLine,
   type ModificateursDuTest,
+  type LigneDeModificateur,
   verser,
   type ConditionLocks,
   type Difficulty,
@@ -74,6 +75,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { EnvironnementDeScene, GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { ligneDeRegle } from './reglesChiffrees';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -1503,12 +1505,18 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
   });
 }
 
-/** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
- *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
+/** La ligne de la posture défensive de `c` au Test de défense qui emploie `skill`, `null` hors de la Compétence choisie.
+ *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+export function ligneDeLaPosture(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue): LigneDeModificateur | null {
+  return c.defensiveStance && skill && refCouvre(c.defensiveStance, skill) ? ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat) : null;
+}
+
+/** Ce que les effets actifs (`drDesEffets`), les crans de Difficulté des passifs (`cransPassifs`) et, en défense, la posture
+ *  (`ligneDeLaPosture`) de `c` ajoutent à son Test `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
 export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
   const ctx = contexteDesEtats(c, sujet, sujet.sense, cat);
   const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
-  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
+  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat), sujet.enDefense ? ligneDeLaPosture(c, sujet.skill, cat) : null);
   return lues;
 }
 

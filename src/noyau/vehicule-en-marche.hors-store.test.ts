@@ -24,7 +24,7 @@ import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } fr
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, poser } from './combatDeTest.testkit';
-import { bestDefenseMode } from './combatManeuvers';
+import { bestDefenseMode } from './combat/choixDeDefense';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { fenetreDAttaque, lieuxVisables } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -196,7 +196,7 @@ describe('le conducteur attaqué en mêlée', () => {
 
   it.each([[4, 'cocher', 'conduite-d-attelage'], [4, 'voyageur', 'parade'], [0, 'cocher', 'parade']])('à l’allure %i, l’IA défend le %s par %s', (allure, id, attendue) => {
     face(allure);
-    expect(bestDefenseMode(lu(id), cat(), g().battle!.combatants)).toBe(attendue === 'parade' ? 'parade' : 'substituee');
+    expect(bestDefenseMode(lu(id), cat(), {}, g().battle!.combatants)).toBe(attendue === 'parade' ? 'parade' : 'substituee');
     expect(defense(id)).toBe(attendue);
   });
 
@@ -204,7 +204,7 @@ describe('le conducteur attaqué en mêlée', () => {
     face(4);
     lu('cocher').skills = [];
     lu('cocher').characteristics = { ...lu('cocher').characteristics, 'capacite-de-combat': 60 };
-    expect(bestDefenseMode(lu('cocher'), cat(), g().battle!.combatants)).toBe('parade');
+    expect(bestDefenseMode(lu('cocher'), cat(), {}, g().battle!.combatants)).toBe('parade');
   });
 
   it.each([[4, 'conduite', true], [0, 'conduite', false], [4, 'banc-de-test', false]])('un héros, allure %i, à la station %s : la Conduite s’offre ? %s', (allure, station, offerte) => {

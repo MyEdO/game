@@ -30,7 +30,7 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type Entr
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus, avecSource, type Cible } from './tests';
+import { assistBonus, avecSource, type Cible, type JetDeTest } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -272,7 +272,7 @@ type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGro
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
   ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'enDefense'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */

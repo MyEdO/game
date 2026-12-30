@@ -266,11 +266,12 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
-  const effort = effortDeLIA(get, acteur, cible, firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue));
+  const frappante = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue);
+  const effort = effortDeLIA(get, acteur, cible, frappante);
   poserLesReglages(get, acteur, [
     ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),
     ...(geste.deuxArmes ? [['cascade', 'deuxArmes', true] satisfies ArgumentsDuReglage] : []),
-    ...(feinteDeLIA(get().battle, acteur, cible, get().catalogue) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
+    ...(feinteDeLIA(get(), acteur, cible, frappante) ? [['cascade', 'feinte', true] satisfies ArgumentsDuReglage] : []), // CRB 021 l.262
     ...(effort ? [['cascade', 'effort', effort] satisfies ArgumentsDuReglage] : []),
   ]);
   jouerSousLePiloteIA(get, acteur, () => jouerLOffre(get, offre, cible, geste.charge ? 'charge' : undefined), cible.id);

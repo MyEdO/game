@@ -97,7 +97,7 @@ export type EnemyAction =
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
   | { kind: 'gesteOffert'; gesteId: string; cibleId?: string } // geste qu'un effet lui offre, joué par le verbe `jouerLeGesteOffert`
-  | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.118
+  | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.110
   | { kind: 'attaqueDeZone'; attaqueId: string } // attaque immédiate qui prend l'Action (`attaqueImmediate`), jouée par le verbe `lancerLAttaqueDeZone`
   | { kind: 'survol'; to: Pt } // Mouvement au-dessus de ceux qu'une attaque `surLeTrajet` atteindra ; l'IA re-décide ensuite
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)

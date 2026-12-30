@@ -36,7 +36,7 @@ import { defenseDuPilote } from '../airVoyageFlow';
 import { bus, EVT } from '../bus';
 import { annulerLEtapeCourante } from '../cascade';
 import { ev, prolonger } from '../combatLog';
-import { bestDefenseMode } from '../combatManeuvers';
+import { bestDefenseMode } from './choixDeDefense';
 import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import { malusDeLaLigneDeCombat } from '../ligneDeJet';
@@ -245,7 +245,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 07 l.59
-    const mode = dd.mode ?? bestDefenseMode(target, cat);
+    const mode = dd.mode ?? bestDefenseMode(target, cat, { parryWeapon: r.parryWeapon, vsWeapon: weapon, defenseEnv: p.defenseEnv });
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);

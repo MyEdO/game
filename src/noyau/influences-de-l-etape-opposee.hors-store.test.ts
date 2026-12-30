@@ -72,7 +72,8 @@ const CAS = [
 for (const coeur of ['4e', '5e'] as const) {
   describe(`Étape opposée de la cascade, cœur ${coeur}`, () => {
     beforeEach(() => { duel(coeur); });
-    for (const flux of ['auContact', 'distraire'] as const) {
+    // Au Contact n'est que du cœur 4e : CRB 086 l.45-47
+    for (const flux of coeur === '4e' ? ['auContact', 'distraire'] as const : ['distraire'] as const) {
       for (const cas of CAS) {
         it(`${flux}, ${cas.nom} : ${cas[coeur].join(', ')}`, () => {
           expect(verbesApresLeDe(OUVRIR[flux], cas.adverse, cas.meneur)).toEqual(cas[coeur]);

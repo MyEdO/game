@@ -81,6 +81,7 @@ import type {
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
+  IdDeCompetenceDeDefense,
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
@@ -147,8 +148,9 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
-  /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
-  prendreLaDefensive: () => void;
+  /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.
+   *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 04 l.238 */
   prendreLActionDePlus: () => void;
   /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 11 l.38 */

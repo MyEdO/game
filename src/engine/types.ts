@@ -494,7 +494,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
    *  par défaut (ADE II 8 l.233 : « Toutes les machines de guerre... utilisent... Projectiles [Machine
    *  de guerre], à l'exception du bélier, qui utilise Force »). DÉRIVÉ (jamais un id en dur) de la SEULE arme
-   *  de mêlée du Groupe `machine-de-guerre` (`warMachineResolveChar`, engine/items/lots.ts) — absent = résolution
+   *  de mêlée d'un Groupe `meleeParLaForce` (`warMachineResolveChar`, engine/items/lots.ts) — absent = résolution
    *  normale par `kind` (`combatValue`). Runtime-only : aucun champ JSON correspondant (schéma figé). */
   resolveChar?: CharKey;
   /** Machine de guerre ADE II tirée en Équipe INCOMPLÈTE (ch.08 l.233) — 3ᵉ courbe de sous-effectif,
@@ -2603,8 +2603,8 @@ export interface Combatant {
   /** Ce qu'il reste, dans la rencontre, de l'influence de chaque action qui détourne d'attaquer le combattant : essayée ce
    *  Round, essayée au Round passé, ou sans plus d'incidence (`engine/influence`). LDB 09 l.108, l.219 */
   influencesDeRencontre?: Partial<Record<import('../data/schemas/grammaire/ref').Id<'action'>, 'ceRound' | 'roundPasse' | 'sansIncidence'>>;
-  /** « Sur la défensive » : +20 à tous les Tests de défense jusqu'au début du prochain tour (LDB Combat l.118). */
-  defensiveStance?: boolean;
+  /** La Compétence choisie « Sur la défensive » (`ligneDeLaPosture`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  defensiveStance?: RefDesignee;
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son
    *  prochain Tour, lue sur la capacité du talent (`CombatFeature.dualStrikeDefense`). */
   dualStrikeDefensePenalty?: number;

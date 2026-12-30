@@ -746,7 +746,7 @@ export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, sp
  *  (`assiste`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042 ;
  *  un membre que ses statuts empêchent de se défendre par sa `voie` (`cannotDefend`) ne le jette pas ; une Résistance à la
  *  Magie n'a pas de Domaine et ne s'unit à aucune. `surLeDR` : les lignes au DR de chaque jeteur ; aucune n'entre dans un
- *  refus. LDB 12 l.187-198 ; LDB 46 l.162 ; LDB 16 l.125 ; ADE3 71 l.11 */
+ *  refus. LDB 12 l.187-198 ; LDB 46 l.162 ; LDB 16 l.125 ; ADE3 71 l.11 ; CRB 034 l.43-45 */
 export function contreSortUni(
   membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = [], ligne: LigneDuContreSort = {},
   voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat),
@@ -758,7 +758,7 @@ export function contreSortUni(
     eligible: (aidant, jeteur, sujet) => assiste(jeteur, aidant, sujet) || (!!voie(aidant).skill && !!voie(jeteur).skill && soutenuPartners(jeteur, [aidant], cat).length > 0),
     tenter: (c) => peutDissiper(c, cat) && !cannotDefend(c, cat, voie(c).skill),
     dansLaValeur: lignesDuContreSort(cat, voie),
-  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', ...ligne }, cat);
+  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', enDefense: true, ...ligne }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
   return composerLeJet(porte.candidats, participants, (id) => tous.find((c) => c.id === id));
 }

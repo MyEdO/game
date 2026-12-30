@@ -48,7 +48,7 @@ import { adversairesEngages } from '../surnombre';
 import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
 import { inBattleId } from '../../monde/combatants';
-import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
+import { refusAuContact, refusDEmpoignade } from '../../combatManeuvers';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
@@ -161,7 +161,8 @@ export function gestesDuChamp(get: Get, set: Set) {
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue) ?? refusDAttaquer(active, 'all', get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
+      const refusDuFoe: RaisonDuRefus | null = foe ? refusAuContact(active, foe, get().catalogue) : { motif: 'sansCandidatDuContexte' };
+      if (!foe || refusDuFoe) return void refuserGesteDuSiege(get, set, refusDuFoe ?? { motif: 'sansCandidatDuContexte' });
       const passe = franchirLaPorte(get, set, active, [agressionDe(foe)], { verbe: 'ouvrirLAuContact', args: [targetId] });
       if (passe) startAuContact(get, set, passe, active, foe);
     },

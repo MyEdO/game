@@ -31,6 +31,7 @@ import type {
   IdDAttaque,
   IdDeCombattant,
   IdDeCompetence,
+  IdDeCompetenceDeDefense,
   IdDeCondition,
   IdDeManoeuvre,
   IdDEntiteDeScene,
@@ -45,6 +46,7 @@ import type {
   IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { cleDeLaMeilleureDefense, competencesDeDefense, offreDeDefense } from './combat/choixDeDefense';
 import { appareilAuxCommandes } from './airVoyageFlow';
 import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
@@ -900,6 +902,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'sorts-dissipables': sortsADissiper,
   /** Les MÊMES Sorts, chacun le candidat de son geste (`dissipation-sort` → `dissiperLeSort`, `ACTION_PORTEURS`). */
   'sorts-a-dissiper': sortsADissiper,
+  /** Les Compétences dont l'actif peut se défendre (`competencesDeDefense`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  'competences-de-defense': (ctx) => competencesDeDefense(ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */
@@ -1127,6 +1131,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { skillId } = c as { skillId: IdDeCompetence };
     return { porteurId: skillId, args: { skillId }, label: entreeDe('skills', skillId, cat)?.label };
   }),
+  'competences-de-defense': declarerPorteur(['competenceDeDefense'], offreDeDefense),
   /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
   'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
   'manoeuvres-sur-soi-gratuites': porteurDeManoeuvreSurSoi,
@@ -1222,6 +1227,7 @@ export interface ContexteDOffre {
   /** Le PORTEUR du Sort à dissiper (`dissiperLeSort`). */
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
+  competenceDeDefense?: IdDeCompetenceDeDefense;
   itemUid?: IdDObjet;
   qualityId?: IdDeRuneDormante;
   usage?: IdDUsage;
@@ -1316,7 +1322,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => ciblesAAsperger(ctx, catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
-  prendreLaDefensive: {},
+  prendreLaDefensive: { args: [{ cle: 'competenceDeDefense', defaut: (ctx) => cleDeLaMeilleureDefense(ctx.active, catalogueDuSelecteur(ctx)), omissible: true }] },
   prendreLActionDePlus: {},
   acheterUneAction: {},
   rompreLEngagement: {},

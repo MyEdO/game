@@ -51,6 +51,7 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
   porteur.traits = TRAITS;
   porteur.size = 'enorme';
   cible.size = 'moyenne';
+  cible.characteristics.agilite = 1; // il pare, l'Avantage de la créature paie sa file
   poserLElan(porteur, 6);
   H.pos = { x: 7, y: 10 }; E.pos = { x: 6, y: 10 };
   H.wounds = blessuresDeBase(300, 300, H);

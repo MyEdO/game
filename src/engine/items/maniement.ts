@@ -15,7 +15,7 @@ export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementR
 
 /** Mains qu'occupe une arme : une à un porteur monté pour une arme à deux mains d'un Groupe `uneMainMonte`, celles du
  *  maniement retenu, sinon sa latéralité typée (`hands`, née de `TrappingData.hands` sur l'instance), sinon son Groupe
- *  (`groupeDeLArme`) « Deux-mains » pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.143 ;
+ *  (`groupeDeLArme`, marqueur `deuxMains`) pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.143 ;
  *  CRB 086 l.23 ; AA 08 l.343 */
 export function weaponHands(
   it: Pick<Weapon, 'hands' | 'subType' | 'weaponGroup'>, ctx: ContexteDeManiement | undefined, cat: Catalogue,
@@ -24,7 +24,7 @@ export function weaponHands(
   if (ctx?.mounted && it.hands === 2 && !!groupe && porteLeMarqueur('weaponGroup', 'uneMainMonte', groupe, cat)) return 1;
   if (ctx?.maniement?.mains) return ctx.maniement.mains; // AA 08 l.343
   if (it.hands === 1 || it.hands === 2) return it.hands;
-  return groupe === 'deux-mains' ? 2 : 1;
+  return !!groupe && porteLeMarqueur('weaponGroup', 'deuxMains', groupe, cat) ? 2 : 1;
 }
 
 /** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et

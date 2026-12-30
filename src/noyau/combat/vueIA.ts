@@ -432,7 +432,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       const offre = offreDuGeste(get, enemy, w.uid);
       const piece = offre?.def?.arme === undefined ? undefined : attaqueDeCle(traitsPortes(enemy, get().catalogue), offre.id, get().catalogue, enemy);
       return (interdites.size > 0 && !epargnerLesInterdites(atteintsDuCoup(get, enemy, cible, w)).length) || !!firedAttackBlock(get, enemy, cible, offre?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid)
-      || (!!piece && (!!refusDeCibleDeManoeuvre(scene, battle, voile, get().possessions, enemy, piece.def, cible, get().catalogue) || (valeurDeLaZone(scene, battle, voile, get().possessions, enemy, piece.def, piece.indice, cible, get().catalogue, faitsDuLieu(get)) ?? -1) < 0))
+      || (!!piece && (!!refusDeCibleDeManoeuvre(scene, battle, voile, get().possessions, enemy, piece.def, cible, get().catalogue) || (valeurDeLaZone(get(), enemy, piece.def, piece.indice, cible, faitsDuLieu(get)) ?? -1) < 0))
       || (w.type === 'distance' && horsDuTirEnSelle(get(), battle, enemy, cible, w, get().catalogue) && !peutTournerSaMonture(battle, enemy, echelleDe(scene), false, get().catalogue));
     },
     cibleImposee: imposee,

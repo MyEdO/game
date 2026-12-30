@@ -703,6 +703,33 @@
         "value": 10,
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "036",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "grappling",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "03b33e23113695f0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 167,
+          "note": "CRB 036 l.223-229"
+        },
+        "rangees": []
+      }
     ]
   },
   {

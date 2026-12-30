@@ -443,7 +443,8 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
 }
 
 /** La cible du prochain rebond de `spell` : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur, et que le dieu du
- *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.340 ; LDB 48 l.43 ; CRB 070 l.467 */
+ *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`.
+ *  À distance égale, la première dans l'ordre du combat (`attaques-en-chaine › maison`). LDB 47 l.340 ; LDB 48 l.43 ; CRB 070 l.467 */
 export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond, spell: SortJoue): Combatant | undefined {
   const { battle, scene, gameTime, catalogue } = get();
   if (!battle || !prev.pos) return undefined;

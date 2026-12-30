@@ -17,7 +17,8 @@ import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/ape
 import { defenseEnv } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
-import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
+import { bestRangedDefense } from '../engine/meilleureDefense';
+import { attackModifiers, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { volatileCharLines } from '../engine/characteristics';

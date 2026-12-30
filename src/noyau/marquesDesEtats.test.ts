@@ -79,7 +79,7 @@ describe('marquesDuCombattant — chaque entité qui dure sur un combattant, sa 
 
   it('ses postures et concentrations, chacune par l’action qui la prend : Viser, la Défensive, Repousser, les postures de tir, Focaliser et Dissiper teints du Domaine de leur sort', () => {
     const c = combattantDeTest({
-      id: 'c', aiming: true, defensiveStance: true, modeDeTouche: 'repousse',
+      id: 'c', aiming: true, defensiveStance: { id: 'esquive' }, modeDeTouche: 'repousse',
       focus: { spell: 'cauteriser', dr: 2 }, dispel: { spellId: 'cauteriser', spellCasterId: 'x', total: 1 },
     });
     const marques = marquesDuCombattant(c, { stances: { c: { dansLeTas: true } } }, personne, CATALOGUE);

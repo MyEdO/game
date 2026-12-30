@@ -734,6 +734,7 @@ export interface LigneDuGroupe {
   domaine?: SujetContextualise['domaine'];
   autrePartie?: SujetContextualise['autrePartie'];
   adversaire?: Combatant;
+  enDefense?: SujetContextualise['enDefense'];
   surLaCible?: ModLine[];
   pont?: string;
   temps?: (actor: Combatant) => Weather | undefined;
@@ -794,7 +795,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, adversaire: ligne.adversaire, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, adversaire: ligne.adversaire, enDefense: ligne.enDefense, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -1263,7 +1264,7 @@ export function rangeeDuPorteur(p: BandPorteur, difficulty: Difficulty, cat: Cat
   };
   if (p.voies) {
     return {
-      id: p.actor.id, result: null, interactive: true, ...ligneAVoies(p, diff, cat),
+      id: p.actor.id, result: null, interactive: true, ...ligneAVoies({ ...p, ligne: { ...p.ligne, enDefense: p.enDefense } }, diff, cat),
       ...(p.label ? { label: p.label } : {}), ...(p.menace ? { menace: p.menace } : {}), ...propre,
     };
   }
@@ -1278,7 +1279,7 @@ export function rangeeDuPorteur(p: BandPorteur, difficulty: Difficulty, cat: Cat
     result: null,
     interactive: true,
     difficulty: diff,
-    ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
+    ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace, enDefense: p.enDefense }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
     ...(p.monde === undefined ? {} : { porteurDuMonde: p.monde }),
     ...(label ? { label } : {}),
     ...(menace ? { menace } : {}),

@@ -46,7 +46,8 @@ import { revealPurpose } from './effets/journal';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
 import { applyCast } from './combat/resolutionDuSort';
 import { armeDeLaParade, testMaladroit } from './combat/oups';
-import { attackEnv, defenseEnv } from './combat/environnement';
+import { attackEnv } from './combat/environnement';
+import { bestDefenseMode, contexteEnMelee } from './combat/choixDeDefense';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
 import { departagerLElan } from './combat/crochets';
 import { ecrireLaMaladresse } from './combat/passive';
@@ -54,7 +55,6 @@ import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
 import { combatConditionCtx } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
-import { bestDefenseMode } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
@@ -135,17 +135,16 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
     ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}),
   });
   if (genre === 'simple') return duLanceur();
-  const mode = bestDefenseMode(cible, cat);
-  const parryWeapon = defaultParryWeapon(cible, cat);
-  const vsWeapon = arme ?? unarmedWeapon(undefined, cat);
-  const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, undefined, cat), 'défense contre le contact');
-  const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon) }, cat);
+  const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
+  const mode = bestDefenseMode(cible, cat, contre);
+  const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, undefined, cat), 'défense contre le contact');
+  const enDefense = ligneDeDefense(cible, { ...contre, mode }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, defense, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, enDefense: true }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense, enDefense: true,
   });
 }
 
