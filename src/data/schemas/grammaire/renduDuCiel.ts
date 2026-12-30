@@ -4,8 +4,8 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { couleurHexSchema } from './valeurs/apparence';
-import { ref } from './ref';
 import { axesDuSol } from './valeurs/plan';
+import { ref } from './ref';
 
 /** Dérive du VENT (m/s) dans le plan du sol (`x` = est, `z` = sud). */
 const deriveDuVentSchema = nommerChamps(z.strictObject(axesDuSol).refine(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) <= 30, { error: 'le vent dépasse 30 m/s sur un axe.' }), { x: { label: 'abscisse' }, z: { label: 'axe sud' } });

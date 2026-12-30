@@ -114,7 +114,7 @@ export const deDuCiel = (id: string, cat: Catalogue = catalogueDuProcessus()): D
 export const axesTires = (id: string, cat: Catalogue): AxeDuCiel[] => AXES_DU_CIEL.filter((axe) => tableDuCiel(id, cat).entries.some((r) => r[axe]));
 
 /** Les rangées de la table `id` pour l'axe `axe`, l'id étant celui du degré : la dernière lit au-delà de la dernière face
- *  (`tableOuverte`). EDOC 052 l.7-14 ; EDOC 054 l.51 ; LDB 40 l.86 ; MDG 63 l.5-23 ; MDG 79 l.95 */
+ *  (`tableOuverte`). EDOC 052 l.7-14, EDOC 054 l.51 ; LDB 40 l.86 ; MDG 63 l.5-23 ; MDG 79 l.95 */
 export const rangeesDuCiel = <A extends AxeDuCiel>(id: string, axe: A, cat: Catalogue): { id: NonNullable<Ciel[A]>; min: number; max: number }[] =>
   tableOuverte(tableDuCiel(id, cat).entries).flatMap((r) => {
     const degre = cielPose(r)[axe];
