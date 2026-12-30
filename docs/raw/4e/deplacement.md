@@ -182,7 +182,7 @@ Ces règles s'appliquent en et hors combat.
 - **Qui la subit** : tout voyageur, « un groupe peut voyager l'équivalent de 6 heures par jour sans avoir besoin de
   Tests de Résistance » (LDB 51 l.195), sans exception pour qui va en selle ou en voiture ; LDB 10 l.931 nomme
   les Tests de Résistance d'une longue chevauchée. À bord d'un bateau, dont les voyages sont « souvent faciles et peut-être
-  même relaxants » (LDB 51 l.167), ou d'un aéronef, personne : valeur `maison`. MyEdO/game#6409
+  même relaxants » (LDB 51 l.166), ou d'un aéronef, personne : valeur `maison`. MyEdO/game#6409
 
 ### Barges et courant
 
