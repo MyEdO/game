@@ -1,6 +1,14 @@
 /** Les catégories du Codex : la route, la mer, le calendrier et la bataille de masse. */
 
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe, regle } from '../../../data/schemas/catalogue/catalogue';
+import {
+  type Catalogue,
+  type EntreeDuDataset,
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  libelleDe,
+  regle,
+} from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexItem,

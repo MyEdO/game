@@ -2741,7 +2741,8 @@
     "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
     "trappings": [
      {
-      "texte": "armure de plates et de mailles"
+      "id": "armure-lourde",
+      "decritLeTraitArmure": true
      },
      {
       "id": "lance-de-cavalerie"

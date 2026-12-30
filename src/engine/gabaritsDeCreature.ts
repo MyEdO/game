@@ -26,7 +26,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLivre';
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
+import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 import { SIZE_ORDER } from './size';
 import { nomDuCorps } from './nom';
 import { traitLisible } from './traits/dispatch';
@@ -329,23 +329,21 @@ export function deplierLeProfil(
 }
 
 /** Ce que les dotations des gabarits `gabarits` et de leurs options prises ajoutent à l'inventaire d'auteur `inventaire`
- *  (chaque objet porté, à son nombre ; un objet que l'auteur tient déjà garde son entrée) et aux objets hors catalogue.
+ *  (chaque objet porté, à son nombre ; un objet que l'auteur tient déjà garde son entrée).
  *  TT 03 l.341 */
-export function deplierLesDotations(gabarits: readonly GabaritApplique[], inventaire: InventaireDAuteur, cat: Catalogue): { inventaire: InventaireDAuteur; objetsLibres: ObjetsLibres } {
+export function deplierLesDotations(gabarits: readonly GabaritApplique[], inventaire: InventaireDAuteur, cat: Catalogue): InventaireDAuteur {
   const out: Record<string, InventaireDAuteur[string]> = { ...inventaire };
-  const libres: ObjetsLibres = [];
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
     const dotations = [...def.dotations ?? [], ...optionsPrises(def, g).flatMap((o) => o.dotations ?? [])];
     for (const { ref } of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
-      if ('texte' in ref) libres.push(ref);
-      else if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
+      if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
         const nombre = ref.count && 'fixed' in ref.count ? ref.count.fixed : 1;
         out[ref.id] = nombre > 1 ? { porte: true, count: nombre } : true;
       }
     }
   }
-  return { inventaire: out, objetsLibres: libres };
+  return out;
 }
 
 /** Les quotas de sorts des gabarits `gabarits` : ceux du dernier qui en fixe, et les sorts par Domaine de ses options

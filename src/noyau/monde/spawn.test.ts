@@ -385,7 +385,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const base = entreeDe('creatures', 'kanker-flett', cat)!;
     const presetCreature: CreatureData = { ...base, trappings: [
       { id: 'bequille' },
-      { texte: 'Une poignée de souvenirs' },
+      { nature: 'personne', label: 'Un valet' },
       { monnaie: 'gold', count: { fixed: 1 } },
       { id: 'cheval-de-monte', type: 'creature' },
       { id: 'diligence', type: 'vehicle' },
@@ -393,7 +393,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     const c = spawnEnemy({ presetCreature, presetId: 'alter-ego' }, 'alter-ego', undefined, sourceDeLaGraine, undefined, cat);
     expect(c.items?.map((it) => it.trappingId)).toEqual(['bequille', 'bourse']);
     expect(bourseOf(c).gold).toBe(1);
-    expect(presetCreature.trappings[1]).toEqual({ texte: 'Une poignée de souvenirs' });
+    expect(presetCreature.trappings[1]).toEqual({ nature: 'personne', label: 'Un valet' });
   });
 
   it('AA 70 l.46-50 : le demigriffon porte sa barde, même si le cavalier en apporte une autre', () => {

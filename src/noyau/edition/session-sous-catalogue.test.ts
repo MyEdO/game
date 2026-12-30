@@ -363,8 +363,9 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
 
   it('la fiche de héros offre la copie du prétiré du seul catalogue de la session, écrite seule : le corps et ce qu’elle exclut se retirent (#5704)', () => {
     const PRETIRE = 'pretire-de-la-suite';
+    const ficheDuPretire = { ...FICHE_DE_HEROS_DE_TEST, trappings: [{ id: 'dague' as const }] };
     const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
-      ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
+      ...ficheDuPretire, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
       xp: 0, motivation: { id: 'curieux' }, age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
     };
     const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
@@ -372,7 +373,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const copie = choixDuChamp('entite', entite(s), ['heros'], cadreDeLaSession(s))!.find((c) => c.libelle === t('ecran.editeur.profil.copie', { fiche: PRETIRE }))!;
     expect(copie.refus).toBeNull();
     const ecrite = entite(editer(s, valeur('f', ['heros'], copie.valeur)));
-    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: FICHE_DE_HEROS_DE_TEST, combat: { hiddenUntilCombat: true } });
+    expect(ecrite).toEqual({ id: 'f', kind: 'personnage', pos: posee.pos, heros: ficheDuPretire, combat: { hiddenUntilCombat: true } });
   });
 
   it('la fiche de héros écrite sur le seul champ de combat qu’elle exclut retire le combat vidé (#5704)', () => {

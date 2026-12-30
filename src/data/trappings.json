@@ -32349,6 +32349,54 @@
     }
   },
   {
+    "id": "peinture-de-visage",
+    "type": "trappings",
+    "label": "Peinture de visage",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "forest-of-hate",
+      "page": 38,
+      "note": "FOH 50 l.82"
+    },
+    "maison": "Le livre ne lui donne ni prix, ni Encombrement, ni Disponibilité ; Encombrement nul posé sur celui de la Teinture (VDM 21 l.73)."
+  },
+  {
+    "id": "pieces-de-rechange",
+    "type": "trappings",
+    "label": "Pièces de rechange",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "emperors-wrath",
+      "page": 14,
+      "note": "EW 10 l.45"
+    },
+    "maison": "Le livre ne leur donne ni prix, ni Encombrement, ni Disponibilité ; Encombrement posé sur celui des Pièces détachées de navire (MDG 76)."
+  },
+  {
     "id": "robe-de-sorcier-fonctionnelle",
     "type": "trappings",
     "label": "Robe fonctionnelle",

@@ -1489,10 +1489,6 @@ export function porteurDeLaManoeuvre(id: string): PorteurDeManoeuvre | undefined
 export function findGodById(id: string): GodData | undefined {
   return entreeDe('gods', id, catalogueDuProcessus());
 }
-/** Libellé affiché d'un Culte/Dieu (id → « Sigmar ») ; id inconnu → l'id lui-même. */
-export function godLabel(id: string): PlayerText {
-  return libelleDe('gods', id, catalogueDuProcessus());
-}
 /** Ids des cultes À BÉNÉDICTIONS, triés — DÉRIVÉ de la donnée (choix de culte du joker
  *  « Béni (Au choix) » à la création/avancement). Les fiches de SAVEUR (dieux nains/elfes/halflings,
  *  provinciaux, Puissances de la Ruine) n'accordent ni Bénédictions ni Miracles (LDB 37 l.17,

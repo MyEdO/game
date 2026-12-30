@@ -2,9 +2,10 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { sexeSchema } from '../../grammaire/valeurs/apparence';
+import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { metaDesChamps } from '../../grammaire/meta';
 import { ref } from '../../grammaire/ref';
-import { sommeSchema } from '../../grammaire/reference';
+import { dotationDeCatalogueSchema, sommeSchema } from '../../grammaire/reference';
 import { ficheDeHerosSchema } from '../../grammaire/ficheDeHeros';
 
 export const file = 'pregens.json';
@@ -17,6 +18,7 @@ const doc = document(
   famille,
   {
     ...ficheDeHerosSchema.shape,
+    trappings: listeSansCle(z.array(dotationDeCatalogueSchema)),
     xp: entier(0),
     motivation: ref('motivation'),
     age: entier(1),

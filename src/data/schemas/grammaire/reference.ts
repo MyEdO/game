@@ -662,7 +662,7 @@ export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
 }), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, contact: { label: 'sorte de Contact' }, count: { label: 'nombre' } }), { label: 'mention' });
 export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
-/** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */
+/** Un objet hors catalogue que l'auteur ou le joueur écrit à un personnage : son texte et sa quantité. */
 export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ texte: z.string(), count: countSpecSchema.optional() }), { texte: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
 
 /** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
@@ -689,18 +689,16 @@ export const dotationDePossessionSchema = nommerNoeud(refTypee(typeDeDotationDeP
 export type DotationDePossession = z.infer<typeof dotationDePossessionSchema>;
 export type ObjetDeCatalogue = z.infer<typeof objetDeCatalogueSchema>;
 type ObjetDeCreature = z.infer<typeof objetDeCatalogueSansApparence>;
-type FormeSansTexte<O = ObjetDeCatalogue> =
+type FormeSansMention<O = ObjetDeCatalogue> =
   | (O & { qualityChoice?: ClasseDeQualite; choix?: true })
   | DotationDePossession
   | Somme;
 /** Plusieurs objets dotés gravés de la même rune au choix. DPG 20 l.608 ; DPG 34 l.119 */
 type LotGrave = { lot: ObjetDeCreature[]; qualityChoice: ClasseDeRune };
 type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };
-type FormeDeCarriere = Exclude<FormeDeDotation, DotationDeTexte> | JokerDObjetMagique | LotGrave;
-type DotationDeCarriere = FormeDeCarriere | Parmi<1, FormeDeCarriere | LotDeDotation>;
-type DotationSansTexte = FormeSansTexte | Parmi<1, FormeSansTexte>;
-type DotationDeTexte = z.infer<typeof dotationDeTexteSchema>;
-type FormeDeDotation<O = ObjetDeCatalogue> = FormeSansTexte<O> | JokerDeDotation | DotationDeTexte | DotationDeMention;
+type FormeDeCarriere = FormeDeDotation | JokerDObjetMagique | LotGrave;
+type DotationSansMention = FormeSansMention | Parmi<1, FormeSansMention>;
+type FormeDeDotation<O = ObjetDeCatalogue> = FormeSansMention<O> | JokerDeDotation | DotationDeMention;
 
 /** Une arme au choix, de tout le catalogue ou du seul Groupe d'armes `groupe` ; `qualityChoice`, l'emplacement de son
  *  Atout au choix. LDB 62 ; LDB 60 */
@@ -715,7 +713,7 @@ type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 const jokerDObjetMagiqueSchema = nommerNoeud(nommerChamps(z.strictObject({ wildcard: enumNomme({ objetMagique: 'un objet magique', armeMagique: 'une arme magique' }) }), { wildcard: { label: 'choix libre' } }), { label: 'objet magique au choix' });
 type JokerDObjetMagique = z.infer<typeof jokerDObjetMagiqueSchema>;
 
-/** Plusieurs objets ou possessions dotés ENSEMBLE, option d'un « 1 parmi » : ni emplacement, ni somme, ni mention, ni texte. */
+/** Plusieurs objets ou possessions dotés ENSEMBLE, option d'un « 1 parmi » : ni emplacement, ni somme, ni mention. */
 const lotDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
   lot: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, dotationDePossessionSchema], { error: messageDeFormes })).min(2)),
 }), { lot: { label: 'lot' } }), { label: 'lot' });
@@ -743,18 +741,18 @@ function formesDeDotation<F, O = never, D = never>(
   return z.union([auChoix, ...formes, ...formesDirectes], { error: messageDeFormes });
 }
 
-/** Dotation sans texte, mention, joker ni lot : `classes.json`. LDB 06 l.236 ; #4053 */
-export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDotation<FormeSansTexte>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);
+/** Dotation sans mention, joker ni lot : `classes.json`. LDB 06 l.236 ; #4053 */
+export const dotationSansMentionSchema: z.ZodType<DotationSansMention> = formesDeDotation<FormeSansMention>([dotationDeCatalogueSchema, dotationDePossessionSchema, sommeSchema]);
 /** `TrappingRef` — dotation d'une carrière (`trappingRefSchema`) ou d'une créature (`possessionDeCreatureSchema`) : par id
  *  de catalogue (+ quantité, + Atouts ATTACHÉS `qualities` ou emplacement « Atouts au choix » `qualityChoice`, sa classe de qualité — LDB 60 l.7 ; LDB 60 l.11),
- *  texte narratif hors catalogue (+ quantité, d'une créature seule), dotation de POSSESSION (`dotationDePossessionSchema`,
+ *  dotation de POSSESSION (`dotationDePossessionSchema`,
  *  véhicule ou bête — SOCLE POSSESSIONS #615/#617 §9), somme d'argent (`sommeSchema`), mention par nature
  *  (`dotationDeMentionSchema`), « 1 parmi » (`pick`, `{ pick: 1, of }`, RÉCURSIF, EN MIROIR d'`advancementRefSchema`,
  *  dont une option peut aussi être un lot `{ lot }`), ou joker (`wildcard`) : d'arme (+ `groupe`, + `qualityChoice`) ou, d'une carrière seule, d'objet magique. Composé
- *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansTexteSchema`, sans texte, mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
+ *  par `careerLevels`/`creatures` ; `classes` compose `dotationSansMentionSchema`, sans mention, joker ni lot. Sa `spec` est la PRÉCISION imprimée d'un
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
-export type TrappingRef = FormeDeCarriere | DotationDeTexte | Parmi<1, FormeDeCarriere | DotationDeTexte | LotDeDotation>;
+export type TrappingRef = FormeDeCarriere | Parmi<1, FormeDeCarriere | LotDeDotation>;
 /** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
  *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
 export const echangeDeDotationSchema = nommerChamps(z.strictObject({
@@ -769,18 +767,17 @@ export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
 
 const formesDuCatalogue = [dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema];
 /** Dotation de `careerLevels.json`. */
-export const trappingRefSchema: z.ZodType<DotationDeCarriere> = formesDeDotation<FormeDeCarriere, LotDeDotation>(
+export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeCarriere, LotDeDotation>(
   [dotationDeCatalogueSchema, ...formesDuCatalogue, jokerDObjetMagiqueSchema, lotGraveSchema], [lotDeDotationSchema],
 );
-const autresFormesDesPossessions = [dotationDeTexteSchema, ...formesDuCatalogue];
 
 const dotationDObjetDeCreature = dotationDObjet(objetDeCatalogueSansApparence);
 const dotationDirecteDeCreature = dotationDObjet(objetDeCatalogueSansApparence, idDe('trapping', undefined, { portee: OBJETS_DU_PROJET }));
 
-/** HCVM p.265 ; LDB 84 l.7 ; #4210. */
-export const possessionDeCreatureSchema = formesDeDotation<FormeDeDotation<ObjetDeCreature>, LotDeDotation, z.infer<typeof armureDecriteParLeTraitSchema>>(
-  [dotationDirecteDeCreature, ...autresFormesDesPossessions],
-  [lotDeDotationSchema], [armureDecriteParLeTraitSchema], [dotationDObjetDeCreature, ...autresFormesDesPossessions],
+/** Les possessions d'une créature, et les formes `enPlus`. HCVM p.265 ; LDB 84 l.7 ; #4210. */
+const possessionsDeCreature = <J = never>(...enPlus: readonly z.ZodType<J>[]) => formesDeDotation<FormeDeDotation<ObjetDeCreature> | J, LotDeDotation, z.infer<typeof armureDecriteParLeTraitSchema>>(
+  [dotationDirecteDeCreature, ...formesDuCatalogue, ...enPlus],
+  [lotDeDotationSchema], [armureDecriteParLeTraitSchema], [dotationDObjetDeCreature, ...formesDuCatalogue, ...enPlus],
 ).meta({
   retientBrancheDeLUnion: (branche: unknown, valeur: unknown) => {
     if (!estObjet(valeur)) return true;
@@ -789,4 +786,7 @@ export const possessionDeCreatureSchema = formesDeDotation<FormeDeDotation<Objet
     return branche !== dotationDePossessionSchema && branche !== armureDecriteParLeTraitSchema;
   },
 });
+export const possessionDeCreatureSchema = possessionsDeCreature();
+/** La dotation d'un gabarit : celle d'une créature, ou un objet magique que l'auteur de la pose choisit. WBM 15 l.17 */
+export const dotationDeGabaritSchema = possessionsDeCreature(jokerDObjetMagiqueSchema);
 

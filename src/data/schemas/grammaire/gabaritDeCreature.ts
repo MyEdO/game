@@ -1,7 +1,7 @@
 /**
  * GABARIT DE CRÉATURE (MyEdO/game#6005) — les nœuds de `creatureTemplates.json` et du gabarit qu'une entité de scène
  * applique (`SceneEntity.combat.gabarits`). Les emplacements de Compétence et de Talent sont ceux de l'avancement
- * (`avancement.ts`), les dotations celles d'une créature (`possessionDeCreatureSchema`), le retrait de Traits celui
+ * (`avancement.ts`), les dotations celles d'une créature et l'objet magique au choix (`dotationDeGabaritSchema`), le retrait de Traits celui
  * de la note « swap » (`traitsRetiresSchema`). CRB 113 ; TT 03 l.365-487
  */
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import { champsDeChoix } from './choixDeCreation';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud } from './meta';
 import { idDe, pick, ref, refOuSpec, refs, unionDeFormes, type PorteeLocale } from './ref';
-import { possessionDeCreatureSchema, rangDeTalentSchema, traitInstanceSchema } from './reference';
+import { dotationDeGabaritSchema, rangDeTalentSchema, traitInstanceSchema } from './reference';
 import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 
 /** Le bonus `plus` que reçoit chaque emplacement de Compétence de `emplacements`. CRB 113 l.19 ; TT 03 l.341 */
@@ -56,8 +56,8 @@ export const moitieDeGabaritSchema = nommerNoeud(nommerChamps(z.strictObject({
   traits: refs('trait', { min: 1 }).optional(),
 }), { characteristics: { label: 'Caractéristiques' }, traits: { label: 'Indices de Traits', texte: { regime: 'technique' } } }), { label: 'réduit de moitié' });
 
-/** Les dotations d'un gabarit, forme d'une créature. TT 03 l.341 */
-export const dotationsDeGabaritSchema = listeSansCle(z.array(possessionDeCreatureSchema));
+/** Les dotations d'un gabarit. TT 03 l.341 */
+export const dotationsDeGabaritSchema = listeSansCle(z.array(dotationDeGabaritSchema));
 
 /** Les options du gabarit, que désigne celle qui en requiert une autre. */
 export const OPTIONS_DU_GABARIT = { collection: 'options', catalogue: 'options du gabarit' } as const satisfies PorteeLocale;

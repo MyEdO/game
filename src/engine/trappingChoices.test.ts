@@ -212,7 +212,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
   });
 
   it('trappingRefLabel({pick, of}) joint les branches par " ou "', () => {
-    expect(trappingRefLabel({ pick: 1, of: [{ texte: 'A' }, { texte: 'B' }] }, cat)).toBe('A ou B');
+    expect(trappingRefLabel({ pick: 1, of: [{ nature: 'personne', label: 'A' }, { nature: 'personne', label: 'B' }] }, cat)).toBe('A ou B');
   });
 
   it('trappingRefLabel affiche « (qualité au choix) » / les Atouts attachés', () => {

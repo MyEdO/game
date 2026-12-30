@@ -337,13 +337,11 @@ export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, ca
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
     ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: libelleDe('weaponGroups', ref.groupe.id, cat) }) : t('ref.armeAuChoix'))
-    : 'texte' in ref
-      ? ref.texte
-      : estMention(ref)
-        ? ref.label
-        : !('type' in ref)
-          ? refLabel('trappings', ref, undefined, cat)
-          : libelleDeLaPossession(ref, cat);
+    : estMention(ref)
+      ? ref.label
+      : !('type' in ref)
+        ? refLabel('trappings', ref, undefined, cat)
+        : libelleDeLaPossession(ref, cat);
   const quantite: CountSpec | undefined = 'count' in ref ? ref.count : undefined;
   const count = quantite ? ('fixed' in quantite ? ` (${quantite.fixed})` : ` (${formatDice(quantite.roll)})`) : '';
   if ('qualityChoice' in ref && ref.qualityChoice) return t(CLE_DE_QUALITE_AU_CHOIX[ref.qualityChoice], { base: base + count });

@@ -1466,7 +1466,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -1998,7 +1999,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3286,7 +3288,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3428,7 +3431,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -3535,7 +3539,8 @@
         "id": "arme-simple"
       },
       {
-        "texte": "Tenue rituelle"
+        "id": "vetements",
+        "spec": "rituels"
       },
       {
         "id": "baton-de-combat"
@@ -5302,7 +5307,7 @@
         "id": "robes"
       },
       {
-        "texte": "Objet magique"
+        "wildcard": "objetMagique"
       }
     ],
     "spells": {
@@ -5507,7 +5512,7 @@
         "id": "robes"
       },
       {
-        "texte": "Objet magique"
+        "wildcard": "objetMagique"
       }
     ],
     "spells": {
@@ -6982,10 +6987,12 @@
     ],
     "dotations": [
       {
-        "texte": "Chaînes"
+        "id": "menottes",
+        "spec": "chaînes"
       },
       {
-        "texte": "Haillons"
+        "id": "vetements",
+        "spec": "haillons"
       }
     ]
   },
@@ -7208,7 +7215,8 @@
         "pick": 1,
         "of": [
           {
-            "texte": "Cravache"
+            "id": "arme-improvisee",
+            "spec": "cravache"
           },
           {
             "id": "fouet"
@@ -7392,7 +7400,8 @@
     },
     "dotations": [
       {
-        "texte": "Diadème"
+        "id": "bijoux",
+        "spec": "diadème"
       },
       {
         "id": "arme-simple"
@@ -7624,10 +7633,12 @@
     },
     "dotations": [
       {
-        "texte": "Bâton de fonction noir"
+        "id": "baton-de-combat",
+        "spec": "noir, de fonction"
       },
       {
-        "texte": "Diadème"
+        "id": "bijoux",
+        "spec": "diadème"
       },
       {
         "id": "arme-simple"

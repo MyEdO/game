@@ -149,8 +149,7 @@ describe('humanize — registre JOUEUR', () => {
     );
     expect(chute, 'l’id de table a fui à l’écran').not.toContain('tomberDuGreement');
     expect(chute, 'un id de station a fui à l’écran').not.toContain('nid-de-pie ');
-    // Table inconnue : l'id RESTE visible — un libellé inventé masquerait l'erreur d'authoring.
-    expect(humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDeLaLune' } } }, CAT)).toContain('tomberDeLaLune');
+    expect(() => humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDeLaLune' } } }, CAT), 'une table inconnue lève en se nommant (#3065)').toThrow('tomberDeLaLune');
   });
 
   it('humanizeCastBonus : français JOUEUR, sans jargon ni Markdown (contexte plein texte)', () => {

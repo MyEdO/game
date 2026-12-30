@@ -103,10 +103,10 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
     expect(PAR_SINGULIER.get(singulier('Sa Honte')), '« Sa Honte » ne nomme aucune possession').toBeUndefined();
   });
 
-  it('aucun libellé libre de dotation (`{text}`, `label` d’une mention) ne nomme une possession du catalogue', () => {
+  it('aucun libellé libre de dotation (`label` d’une mention) ne nomme une possession du catalogue', () => {
     const aLier: string[] = [];
     for (const { porteur, ref } of dotations()) {
-      const libre = 'texte' in ref ? ref.texte : estMention(ref) ? ref.label : undefined;
+      const libre = estMention(ref) ? ref.label : undefined;
       if (libre === undefined) continue;
       const exact = PAR_LABEL.get(normaliser(libre));
       if (exact) {

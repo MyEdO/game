@@ -938,9 +938,9 @@ export function spawnEnemy(
     });
   }
   const trappings = portes ? undefined : porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
-  const dotations = deplierLesDotations(gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
-  if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
-    equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, !!opts?.sansBourse, cat);
+  const inventaire = deplierLesDotations(gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
+  if (trappings?.length || c.items?.length || Object.keys(inventaire).length) {
+    equiperDeLInventaire(c, inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, !!opts?.sansBourse, cat);
   }
   if (portes) {
     panoplierChaqueArme(c, cat);
@@ -954,8 +954,7 @@ export function spawnEnemy(
       recomputeLoadout(c, cat);
     }
   }
-  const libres = [...opts?.objetsLibres ?? [], ...dotations.objetsLibres];
-  if (libres.length) c.items = [...(c.items ?? []), ...objetsLibresDe(libres, id)];
+  if (opts?.objetsLibres?.length) c.items = [...(c.items ?? []), ...objetsLibresDe(opts.objetsLibres, id)];
   if ((porteur.parcours || porteur.heros) && !opts?.sansBourse) argentDuPnj(c, des, cat);
   lierLesComposants(c, cat);
   ecrireLesGrimoires(c, cat);

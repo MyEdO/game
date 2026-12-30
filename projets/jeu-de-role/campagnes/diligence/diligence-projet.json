@@ -167,10 +167,15 @@
        "spec": "habituellement sous le comptoir"
       },
       {
-       "texte": "auberge La Diligence"
+       "label": "Auberge La Diligence",
+       "nature": "immeuble",
+       "sorte": {
+        "id": "auberge"
+       }
       },
       {
-       "texte": "graines (pour nourrir Noiraud)"
+       "id": "marchandises",
+       "spec": "graines (pour nourrir Noiraud)"
       }
      ],
      "descRef": {
@@ -422,13 +427,15 @@
      ],
      "trappings": [
       {
-       "texte": "corne de cocher"
+       "id": "instrument",
+       "spec": "corne de cocher"
       },
       {
        "id": "gants"
       },
       {
-       "texte": "manteau (chaud et épais)"
+       "id": "manteau",
+       "spec": "chaud et épais"
       }
      ],
      "descRef": {
@@ -840,10 +847,11 @@
      ],
      "trappings": [
       {
-       "texte": "livre"
+       "id": "livre"
       },
       {
-       "texte": "sac de voyage"
+       "id": "sac",
+       "spec": "de voyage"
       }
      ],
      "spells": [
@@ -1039,13 +1047,24 @@
      ],
      "trappings": [
       {
-       "texte": "49/67"
+       "monnaie": "silver",
+       "count": {
+        "fixed": 49
+       }
       },
       {
-       "texte": "dés (2 paires dont 1 pipée)"
+       "monnaie": "brass",
+       "count": {
+        "fixed": 67
+       }
       },
       {
-       "texte": "jeu de cartes marquées (avec 5 as en plus)"
+       "id": "des",
+       "spec": "2 paires dont 1 pipée"
+      },
+      {
+       "id": "paquet-de-cartes",
+       "spec": "marquées (avec 5 as en plus)"
       }
      ],
      "descRef": {
@@ -1616,7 +1635,22 @@
      ],
      "trappings": [
       {
-       "texte": "2 CO 3/13"
+       "monnaie": "gold",
+       "count": {
+        "fixed": 2
+       }
+      },
+      {
+       "monnaie": "silver",
+       "count": {
+        "fixed": 3
+       }
+      },
+      {
+       "monnaie": "brass",
+       "count": {
+        "fixed": 13
+       }
       },
       {
        "id": "arbalete"
@@ -1625,10 +1659,12 @@
        "id": "arme-simple"
       },
       {
-       "texte": "anneau (valant 3 CO)"
+       "id": "bijoux",
+       "spec": "anneau (valant 3 CO)"
       },
       {
-       "texte": "médaillon en argent (valant 1 CO)"
+       "id": "bijoux",
+       "spec": "médaillon en argent (valant 1 CO)"
       }
      ],
      "descRef": {
@@ -1766,7 +1802,11 @@
        }
       },
       {
-       "texte": "cheval avec selle et harnais"
+       "type": "creature",
+       "id": "cheval-de-monte"
+      },
+      {
+       "id": "selle-et-harnais"
       }
      ],
      "descRef": {
@@ -1908,7 +1948,11 @@
        "id": "veste-de-cuir"
       },
       {
-       "texte": "cheval avec selle et harnais"
+       "type": "creature",
+       "id": "cheval-de-monte"
+      },
+      {
+       "id": "selle-et-harnais"
       }
      ],
      "descRef": {
@@ -2002,7 +2046,23 @@
      ],
      "trappings": [
       {
-       "texte": "sacoche médicale contenant : des bandages (autant que nécessaire), des potions de guérison (6), des outils professionnels (Médecin), une licence accordée par une guilde, et tous les autres biens que vous jugerez nécessaires à son voyage"
+       "id": "sac",
+       "spec": "sacoche médicale"
+      },
+      {
+       "id": "bandages"
+      },
+      {
+       "id": "potion-de-guerison",
+       "count": {
+        "fixed": 6
+       }
+      },
+      {
+       "id": "outils-professionnels-medecin"
+      },
+      {
+       "id": "licence-de-guilde"
       }
      ],
      "descRef": {
@@ -2146,7 +2206,10 @@
        "id": "veste-de-cuir"
       },
       {
-       "texte": "44 sc"
+       "monnaie": "brass",
+       "count": {
+        "fixed": 44
+       }
       }
      ],
      "descRef": {
@@ -2313,7 +2376,14 @@
        "id": "vetements"
       },
       {
-       "texte": "44 sous de cuivre (plus 16 pistoles d'argent et 3 couronnes d'or cachées ailleurs)"
+       "monnaie": "brass",
+       "count": {
+        "fixed": 44
+       }
+      },
+      {
+       "label": "16 pistoles d'argent et 3 couronnes d'or cachées ailleurs",
+       "nature": "intangible"
       }
      ],
      "descRef": {
@@ -2476,13 +2546,17 @@
        "id": "bouclier"
       },
       {
-       "texte": "cheval de monte avec selle et harnais"
+       "type": "creature",
+       "id": "cheval-de-monte"
+      },
+      {
+       "id": "selle-et-harnais"
       },
       {
        "id": "corde"
       },
       {
-       "texte": "cotte de maille"
+       "id": "cotte-de-mailles"
       },
       {
        "id": "dague"
@@ -2491,10 +2565,12 @@
        "id": "arme-simple"
       },
       {
-       "texte": "escadron de 5 patrouilleurs routiers"
+       "label": "Escadron de 5 patrouilleurs routiers",
+       "nature": "personne"
       },
       {
-       "texte": "insigne de son rang"
+       "id": "insigne",
+       "spec": "de son rang"
       },
       {
        "id": "cape"
@@ -2515,7 +2591,10 @@
        "id": "vetements"
       },
       {
-       "texte": "38 pistoles d'argent"
+       "monnaie": "silver",
+       "count": {
+        "fixed": 38
+       }
       }
      ],
      "descRef": {
@@ -2707,10 +2786,19 @@
        "id": "bouclier"
       },
       {
-       "texte": "chapeau et cape de qualité"
+       "id": "chapeau",
+       "spec": "de qualité"
       },
       {
-       "texte": "cheval de guerre léger avec sa selle et son harnais"
+       "id": "cape",
+       "spec": "de qualité"
+      },
+      {
+       "type": "creature",
+       "id": "cheval-de-guerre-leger"
+      },
+      {
+       "id": "selle-et-harnais"
       },
       {
        "id": "corde"
@@ -2725,7 +2813,8 @@
        "id": "arme-simple"
       },
       {
-       "texte": "insigne de son rang"
+       "id": "insigne",
+       "spec": "de son rang"
       },
       {
        "id": "pistolet"
@@ -2737,7 +2826,8 @@
        }
       },
       {
-       "texte": "unité de 8-12 (ou jusqu'à 16-24) patrouilleurs routiers"
+       "label": "Unité de 8-12 (ou jusqu'à 16-24) patrouilleurs routiers",
+       "nature": "personne"
       },
       {
        "id": "veste-de-cuir"
@@ -2746,7 +2836,13 @@
        "id": "vetements"
       },
       {
-       "texte": "1d10 couronnes d'or"
+       "monnaie": "gold",
+       "count": {
+        "roll": {
+         "n": 1,
+         "sides": 10
+        }
+       }
       }
      ],
      "descRef": {

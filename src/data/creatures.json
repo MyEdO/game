@@ -113780,7 +113780,8 @@
             "id": "couteau"
           },
           {
-            "texte": "éclat de roche tranchant"
+            "id": "arme-improvisee",
+            "spec": "éclat de roche tranchant"
           }
         ]
       }
@@ -114418,7 +114419,8 @@
         "nature": "bete"
       },
       {
-        "texte": "armure de plates et de mailles"
+        "id": "armure-lourde",
+        "decritLeTraitArmure": true
       },
       {
         "id": "lance-de-cavalerie"
@@ -115110,7 +115112,8 @@
         "id": "uniforme"
       },
       {
-        "texte": "surcot gris"
+        "id": "vetements",
+        "spec": "surcot gris"
       },
       {
         "id": "cape"
@@ -115450,7 +115453,8 @@
     ],
     "trappings": [
       {
-        "texte": "armure de plates et mailles"
+        "id": "armure-lourde",
+        "decritLeTraitArmure": true
       },
       {
         "id": "hallebarde"
@@ -115868,7 +115872,8 @@
         "id": "uniforme"
       },
       {
-        "texte": "surcot gris"
+        "id": "vetements",
+        "spec": "surcot gris"
       },
       {
         "id": "cape"
@@ -118614,7 +118619,16 @@
         "id": "chapeau"
       },
       {
-        "texte": "Mule et charrette de marchandises"
+        "type": "creature",
+        "id": "mule"
+      },
+      {
+        "type": "vehicle",
+        "id": "charrette"
+      },
+      {
+        "id": "marchandises",
+        "spec": "biens"
       },
       {
         "id": "bourse"
@@ -123149,10 +123163,15 @@
         "id": "masque"
       },
       {
-        "texte": "peinture de visage noire"
+        "id": "peinture-de-visage",
+        "spec": "noire"
       },
       {
-        "texte": "trousseau de huit clés"
+        "id": "clef",
+        "spec": "d’Ammenvale",
+        "count": {
+          "fixed": 8
+        }
       }
     ],
     "spells": [],
@@ -123347,10 +123366,15 @@
         "id": "masque"
       },
       {
-        "texte": "peinture de visage noire"
+        "id": "peinture-de-visage",
+        "spec": "noire"
       },
       {
-        "texte": "trousseau de huit clés"
+        "id": "clef",
+        "spec": "d’Ammenvale",
+        "count": {
+          "fixed": 8
+        }
       }
     ],
     "spells": [],
@@ -124191,7 +124215,7 @@
         "id": "clou"
       },
       {
-        "texte": "pièces de rechange"
+        "id": "pieces-de-rechange"
       }
     ],
     "spells": [],
