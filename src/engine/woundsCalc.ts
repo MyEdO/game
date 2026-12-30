@@ -7,7 +7,7 @@
 import { itemCapability } from './capabilities';
 import { objetSourceDeLArme } from './weaponLoad';
 import type { Weapon, Combatant, HitLocation } from './types';
-import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
+import { bonusDe, bonusDeForce, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
 import {
@@ -82,7 +82,7 @@ export function woundsFromHit(
   totalDamage = degats;
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
+  const tb = mitigationDuCoup(weapon, target, location, attaquant, cat).be === 'ignore' ? 0 : bonusDe(target, 'endurance', undefined, cat) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.

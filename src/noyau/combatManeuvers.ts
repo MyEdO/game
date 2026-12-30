@@ -66,7 +66,7 @@ import {
   ECHEC_SANS_JET,
 } from '../engine/tests';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
+import { effectiveChar, bonusDe } from '../engine/characteristics';
 import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import {
   isOutOfAction,
@@ -924,7 +924,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {
-    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonus(effectiveChar(attacker, 'endurance', cat)), echelle);
+    const rangeTiles = porteeEnCases(measureMeters(def.range, attacker, cat) ?? bonusDe(attacker, 'endurance', undefined, cat), echelle);
     const visable = (c: Combatant) => alive(c) && !detourneDe(attacker, c, battle.combatants, cat, def.id);
     const foes = combatantsWithinRadius(scene, attacker.pos!, attacker.altitude, rangeTiles, battle.combatants, visable);
     const aPortee = (c: Combatant) => (def.arme === undefined ? distanceEntre(echelle, attacker.pos!, c.pos!) <= rangeTiles : !refusDeCibleDeManoeuvre(scene, battle, voile, possessions, attacker, def, c, cat));
@@ -961,7 +961,7 @@ export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voil
 
 /** Les Rounds de la fumée que pose la manœuvre `def`, 0 sans fumée. LDB 85 l.329 ; CRB 070 l.453 ; CRB 115 l.48 */
 export const roundsDeLaFumee = (attacker: Combatant, def: ManoeuvreComposee, cat: Catalogue): number =>
-  (def.fumee ? def.roundsDeFumee ?? bonus(effectiveChar(attacker, 'endurance', cat)) : 0);
+  (def.fumee ? def.roundsDeFumee ?? bonusDe(attacker, 'endurance', undefined, cat) : 0);
 
 /** Ce que vaut la manœuvre de zone `def` centrée sur `cible` : le mal espéré de ses touches (`malDeLaManoeuvre`) sur les
  *  adversaires, moins celui sur les siens, chacun à la chance de gagner son Test opposé, et celui de sa fumée (`malDeLaFumee`), sans Test ; `undefined` si elle ne se centre pas

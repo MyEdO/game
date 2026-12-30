@@ -78,7 +78,7 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { bonusDe, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { trouveDans } from './milieux';
@@ -2445,7 +2445,7 @@ export function rentrerDansLaRencontre(c: Combatant): void {
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
 export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'endurance', cat));
+  return bonusDe(c, 'endurance', undefined, cat);
 }
 
 /** Condition de mort lente : LDB 18 l.34, l.346 */

@@ -21,7 +21,7 @@ import {
   type EffectSource,
   DIFFICULTE_PAR_DEFAUT,
 } from '../../engine/types';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe, effectiveChar } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import { avantagesGardes, couvreLeDesengagement, transmetLElanAuRang } from '../../engine/combatFeatures/dispatch';
 import { metHorsDeCombat } from '../../engine/etatsHorsDeCombat';
@@ -355,7 +355,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat, target ?? undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
-  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
+  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusDe(target, 'endurance', undefined, cat), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg);
 }
 
@@ -383,7 +383,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
     // LDB 46 l.101
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
-    if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
+    if (target) dmg -= (op.ignoreTB === false ? finite(bonusDe(target, 'endurance', undefined, cat), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
   }
   if (op.op === 'reduceToZero') return target ? Math.max(0, target.wounds.current) : 0;

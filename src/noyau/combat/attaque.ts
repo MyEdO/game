@@ -22,7 +22,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar, bonus } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../shipCrew';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -311,7 +311,7 @@ export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | 
 export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
-  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
   return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
 }
 
@@ -360,7 +360,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
   if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);

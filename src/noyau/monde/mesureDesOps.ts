@@ -9,7 +9,7 @@ import { deDuTirage } from '../../engine/faitsDOp';
 import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { recoitLaCorruption } from '../../engine/corruption';
 import { blessuresDExposition } from '../../engine/passifsDePrivation';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { apercoit } from '../../engine/perception';
 import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
@@ -417,7 +417,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   castWard: (op, m) => m.rounds * magie(m, m.adverse, Math.abs(op.mod) / 100),
   echecDuSortHostile: (op, m) => m.rounds * magie(m, m.adverse, op.chance / 100),
   incomingSpellDRMod: (op, m) => -m.rounds * magie(m, m.adverse, Math.max(-1, Math.min(1, m.attendu(op.amount) / 10))),
-  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonus(effectiveChar(m.sujet, 'endurance', m.cat))),
+  premierCoupAmorti: (_op, m) => Math.min(m.coup(m.adverse, m.sujet), bonusDe(m.sujet, 'endurance', undefined, m.cat)),
   briseALaPlaceDeLArmure: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   // La fiche ne montre que l'usure du corps : ailleurs, une touche sur quatre la trouve.
   damageArmour: (op, m) => Math.min(m.surLaFiche(op), op.matiere || op.objet ? -PART_DUNE_GARDE * PART_DUNE_TOUCHE * m.rounds : 0),

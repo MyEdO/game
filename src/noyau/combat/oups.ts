@@ -24,7 +24,7 @@ import type { EffectOp } from '../../engine/flowCore';
 import { applyOps } from '../../engine/ops';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { reverseRoll } from '../../engine/tests';
-import { effectiveChar, bonus, forceDuPorteur } from '../../engine/characteristics';
+import { bonusDe, forceDuPorteur } from '../../engine/characteristics';
 import { entreeDuCodex } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { exposedCrew, occupantsExposes } from '../../engine/shipCritical';
@@ -533,7 +533,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       }
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = lieuTire(TABLE_DE_LA_JAMBE, des.get(CLE_JAMBE), catalogue); // LDB 14 l.29
-      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
+      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonusDe(c, 'endurance', undefined, catalogue), leg, catalogue)]));
       break;
     }
     case 'hitAlly': {

@@ -6,7 +6,10 @@ import { testValue } from './skills';
 import { passiveCharSum, avecSequelles, type SequelleNeuve } from './trauma';
 import { refDeRegle } from './reglesChiffrees';
 import type { Combatant, CharKey, EffectSource } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { applyOps } from './ops';
+import { woundsFromHit } from './woundsCalc';
+import { idsDeTest } from './idsDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Combatant minimal : seuls `characteristics` et `activeEffects` importent ici (pool non-cumul). */
 function mk(activeEffects: { characteristic: CharKey; bonus: number; label?: string; source?: EffectSource }[] = [], F = 40, over: Partial<Combatant> = {}): Combatant {
@@ -166,6 +169,16 @@ describe('bonusMod — le Bonus d’une Caractéristique monte, elle non (LDB 48
   const c = mk([], 40, { activeEffects: [{ label: 'Bonus de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, source: SORT('a'), passive: [{ op: 'bonusMod', characteristic: 'agilite', amount: 2 }] }] as never });
   it('la Caractéristique et ses Tests ne bougent pas', () => {
     expect([effectiveChar(c, 'agilite', CAT), testValue(c, { characteristic: 'agilite' }, undefined, CAT)]).toEqual([30, 30]);
+  });
+  it('le Bonus d’Endurance ainsi monté encaisse, d’un coup comme d’un effet', () => {
+    const encaisse = (amount: number) => {
+      const c = combattantDeTest({ id: 'cuirasse', characteristics: { endurance: 30 }, wounds: blessuresDeBase(40), activeEffects: [{ label: 'Bonus de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'bonusMod', characteristic: 'endurance', amount }] }] } as never);
+      const avant = c.wounds.current;
+      applyOps(c, [{ op: 'wounds', amount: 12, ignoreTB: false, ignoreAP: true }], { catalogue: CAT, auteurId: null, idNeuf: idsDeTest });
+      return [avant - c.wounds.current, woundsFromHit(undefined, c, 'corps', 12, 0, 1, undefined, CAT)];
+    };
+    expect(encaisse(0)).toEqual([9, 9]);
+    expect(encaisse(2)).toEqual([7, 7]);
   });
   it('seul le Bonus nommé monte', () => {
     expect([bonusDe(c, 'agilite', undefined, CAT), bonusDe(c, 'force', undefined, CAT)]).toEqual([5, 4]);

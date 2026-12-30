@@ -44,7 +44,7 @@ import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
 import { EVT, bus } from '../bus';
 import { aiDriven } from '../netOwnership';
 import { regle } from '../../data/schemas/catalogue/catalogue';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { distanceDeLAttaque } from './environnement';
@@ -193,7 +193,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
   // Frappe Mortelle (option, hors Taille) : enchaîner seulement après avoir TUÉ en un coup (LDB 14 l.9).
   const fm = !sizeCleave && !!regle('combat-frappe-mortelle', get().catalogue) && isOutOfAction(primaryTarget, get().catalogue);
   if ((!sizeCleave && !fm) || ouvrirLeBalayageDuTour(get, attacker)) return false;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   if (bcc < 1) return false;
   // Cible primaire tuée → l'attaquant se déplace sur sa case avant d'enchaîner (l.10).
   if (isOutOfAction(primaryTarget, get().catalogue) && primaryTarget.pos) placerSurLaCaseLiberee(get, set, attacker, primaryTarget.pos);

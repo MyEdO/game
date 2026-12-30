@@ -8,7 +8,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estDistrait } from './effetsActifs';
 import { afflictionsDe, isPsychAfflictionActive } from './psychology';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
 import { traitCapability } from './traits/dispatch';
 import { t, type MsgKey } from '../i18n';
@@ -184,7 +184,7 @@ const PLAFOND_SANS_REGLE = 1;
 /** Le plafond d'élan de `c`, le plus haut des deux corps d'une réserve partagée en selle ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = c && [c, partenaireDElan(c)].filter((x) => x !== undefined);
-  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
+  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonusDe(x, 'initiative', undefined, cat))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
 /** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
