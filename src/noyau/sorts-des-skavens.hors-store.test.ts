@@ -13,7 +13,7 @@ import { applyOps } from '../engine/ops';
 import { recevoirLObjet } from '../engine/items/reception';
 import { requiredTerrains } from '../engine/ops/passifs';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { liveMorphRef } from '../engine/polymorph';
+import { liveMorphRef } from '../engine/formeDEmprunt';
 import { competencesDeBase, testValue } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -41,7 +41,7 @@ function apres(id: Id, { cible, autres, lanceur, ...geste }: Geste & { cible?: S
   const vues = incanterEnCombat(monde.banc, sort(id), geste);
   return { ...monde, vues };
 }
-const pion = (id: string, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', wounds: blessuresDeBase(60), ...champs });
+const pion = (id: string, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(60), ...champs });
 const LOIN = () => pion('loin', { pos: { x: 1, y: 1 } });
 const pertes = (c: Combatant) => c.wounds.max - c.wounds.current;
 const genres = (vues: { kind?: string }[]) => vues.map((v) => v.kind);
@@ -51,7 +51,7 @@ const aLEffet = (c: Combatant, id: string) => (c.activeEffects ?? []).some((e) =
 const RATER: Geste['poser'] = (e) => (e.kind === 'testDeclenche' ? 99 : undefined);
 
 describe('Malédiction du Rat Cornu (LRCC 23 l.143-155)', () => {
-  const HUMAIN: SurchargeDeCombattant = { kind: 'heros', fate: 2, characteristics: { force: 31, sociabilite: 42 } };
+  const HUMAIN: SurchargeDeCombattant = { camp: 'groupe', fate: 2, characteristics: { force: 31, sociabilite: 42 } };
   const maudire = (cle: string, cible = HUMAIN) => apres('malediction-du-rat-cornu', { cible, autres: [LOIN()], poser: RATER, choisir: (e) => (e.kind === 'choixDeclenche' ? cle : undefined) });
 
   it('un point de Destin garde sa forme à qui rate son Test', () => {
@@ -128,7 +128,7 @@ describe('Vermintide (LRCC 23 l.171-177)', () => {
 
 describe('Pluie toxique (LRCC 23 l.347-349)', () => {
   it('elle tombe au Round qui suit, brûle qui rate son Test, puis lui ôte connaissance', () => {
-    const { banc, acteur } = apres('pluie-toxique', { cible: { kind: 'heros' }, autres: [LOIN()] });
+    const { banc, acteur } = apres('pluie-toxique', { cible: { camp: 'groupe' }, autres: [LOIN()] });
     const auRound = () => { franchirLeRound(banc, ['lanceur', 'cible']); draineEtapes(banc.getState, 40, RATER); lancerLeRoundDu(banc); return [pertes(acteur('cible')), lesEtats(acteur('cible')).includes('inconscient')]; };
     expect([auRound(), auRound(), auRound()]).toEqual([[0, false], [3, false], [6, true]]);
   });
@@ -188,14 +188,14 @@ describe('Putréfaction et voile de contagion (LRCC 23 l.375, l.399)', () => {
   });
 
   it('le vêtement touché se souille, et rien d’autre', () => {
-    const { acteur } = apres('voile-de-contagion', { cible: { kind: 'heros', pos: { x: 7, y: 6 }, items: [objet('corde'), objet('manteau')] } });
+    const { acteur } = apres('voile-de-contagion', { cible: { camp: 'groupe', pos: { x: 7, y: 6 }, items: [objet('corde'), objet('manteau')] } });
     expect(acteur('cible').items!.map((i) => [i.etat?.id, i.qualities?.map((q) => q.id)])).toEqual([[undefined, []], ['infecte-par-la-peste-noire', ['voile-de-contagion']]]);
   });
 
   it('porté une minute, il expose à la Peste noire une fois par jour ; rangé, jamais', () => {
     const jours = (equipped: boolean) => {
       const manteau = { ...objet('manteau'), equipped, qualities: [{ id: 'voile-de-contagion' as const }] };
-      const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', wounds: blessuresDeBase(40), items: [manteau] })] } });
+      const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'porteur', label: 'Porteur', camp: 'groupe', wounds: blessuresDeBase(40), items: [manteau] })] } });
       const passer = (minutes: number) => { banc.getState().avancerLHorloge(minutes); return genres(draineEtapes(banc.getState, 40, () => 1)).length; };
       return [passer(2), passer(30), passer(24 * 60)];
     };
@@ -226,7 +226,7 @@ describe('Fourrure assassine, passage flottant et trépas invisible (LRCC 23 l.4
 
   it('qui tombe sans mourir garde ce qu’il porte', () => {
     const manteau = garanti(itemFromTrappingById('manteau', idsDeTest), 'manteau', 'objet');
-    const { banc, acteur } = apres('trepas-invisible', { cible: { kind: 'heros', pos: { x: 7, y: 6 }, items: [manteau] }, autres: [LOIN()] });
+    const { banc, acteur } = apres('trepas-invisible', { cible: { camp: 'groupe', pos: { x: 7, y: 6 }, items: [manteau] }, autres: [LOIN()] });
     applyOps(acteur('cible'), [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue });
     franchirLeRound(banc, ['lanceur', 'cible']);
     draineEtapes(banc.getState, 40);
@@ -247,7 +247,7 @@ describe('Musc terrifiant (LRCC 23 l.161)', () => {
 });
 
 describe('Servitude du rat (LRCC 23 l.91)', () => {
-  const lier = () => apres('servitude-du-rat', { vise: 'lanceur', cible: { kind: 'heros', conditions: [{ id: 'empetre', value: 1 }] }, autres: [LOIN()] });
+  const lier = () => apres('servitude-du-rat', { vise: 'lanceur', cible: { camp: 'groupe', conditions: [{ id: 'empetre', value: 1 }] }, autres: [LOIN()] });
   const rat = (banc: Banc) => garanti(banc.getState().battle?.combatants.find((c) => c.summon?.byId === 'lanceur'), 'rat', 'rat invoqué');
 
   it('le rat ronge les liens d’un compagnon', () => {

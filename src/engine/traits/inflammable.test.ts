@@ -8,7 +8,7 @@ import { applyOps } from '../ops';
 import type { EffectSource } from '../types';
 
 const cat = catalogueDuProcessus();
-const corps = (inflammable: boolean) => combattantDeTest({ id: 'h', kind: 'ennemi', traits: inflammable ? [{ id: 'inflammable' }] : [] });
+const corps = (inflammable: boolean) => combattantDeTest({ id: 'h', camp: 'ennemis', traits: inflammable ? [{ id: 'inflammable' }] : [] });
 const perdu = (inflammable: boolean, source?: EffectSource) => {
   const c = corps(inflammable);
   const avant = c.wounds.current;

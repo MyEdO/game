@@ -15,7 +15,7 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
+import { listesHorsDesDomaines, specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops/passifs';
@@ -38,8 +38,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   const source = def?.specsSource;
   if (!source || ARG_JOKER.test(arg.trim())) return arg;
   const cle = arg.trim();
-  const dieu = def.capabilities?.spellcaster ? entreeDe('gods', cle, cat) : undefined;
-  return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
+  return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
 /** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.40 ; ZI 03 l.77 ; MDG 16 l.226 */
@@ -106,6 +105,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   seaShanties: 'specSrc.shanty',
   careers: 'specSrc.career',
   ciblesPsy: 'specSrc.target',
+  vices: 'specSrc.vice',
   groupesDAppartenance: 'specSrc.group',
   creaturesVisees: 'specSrc.group',
   diseases: 'specSrc.disease',

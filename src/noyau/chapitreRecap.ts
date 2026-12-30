@@ -22,6 +22,8 @@ import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { terminerLaSeance } from './paieDesAmbitions';
+import { designeLePorteur, revelerLesObjectifs } from './effets/objectifs';
+import { objectifsDesHeros } from './partyFlow';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -43,8 +45,8 @@ export interface ChapterRecap {
   sousTitre?: string;
   /** PX gagnés pendant le chapitre (somme des deltas de `Combatant.xp`). */
   px: number;
-  /** Textes de campagne des objectifs soldés pendant le chapitre. */
-  objectifs: readonly PlayerText[];
+  /** Les objectifs soldés pendant le chapitre : leur texte de campagne, et le héros qui le portait. */
+  objectifs: readonly { texte: PlayerText; porteur?: PlayerText }[];
   /** Héros tombés PENDANT le chapitre (vivants à la borne, morts à la clôture). */
   tombes: { id: string; label: PlayerText }[];
   /** Libellés des lieux VISIBLES de la carte à la clôture (gating narratif `MapPlace.when`). */
@@ -77,16 +79,16 @@ export function bornerLesNouvellesBandes(set: SetFn): void {
 export function deriveChapterRecap(args: {
   cloture: ClotureBlock;
   depuis: ChapitreDepuis | null;
-  objectifsSoldes: Objective[];
+  objectifs: ChapterRecap['objectifs'];
   party: Combatant[];
   lieux: string[];
 }): ChapterRecap {
-  const { cloture, depuis, objectifsSoldes, party, lieux } = args;
+  const { cloture, depuis, objectifs, party, lieux } = args;
   const px = party.reduce((n, h) => n + ((h.xp ?? 0) - (depuis?.xpParHeros[h.id] ?? h.xp ?? 0)), 0);
   const tombes = party
     .filter((h) => h.dead && (depuis == null || depuis.vivants.includes(h.id)))
     .map((h) => ({ id: h.id, label: nomDe(h) }));
-  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.texte)), tombes, lieux };
+  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs, tombes, lieux };
 }
 
 /** Les bandes que des joueurs mènent encore (`bandesDesJoueurs`), celle d'un groupe sans bande exceptée. PUR. MyEdO/game#5325 */
@@ -128,11 +130,13 @@ export function termeDUneBande(s: Jeu): TermeDUneBande | undefined {
   return terme && { ...terme, ferme: bandes.length === 1 || (terme === gagnantes[0] && gagnantes.length === 1) };
 }
 
-/** Les objectifs soldés de la bande `bande` : ceux de la partie si elle est au groupe (`objectifsDeLaPartie`), sinon ceux que sa
- *  compagnie porte. */
-const objectifsDeLaBande = (s: Jeu, { compagnie }: BandeDUnJoueur): Jeu['objectifsSoldes'] =>
-  (compagnie === s.compagnieDuGroupe ? objectifsDeLaPartie(s.objectifsSoldes)
-    : s.objectifsSoldes.filter(({ porteur }) => porteur && 'compagnie' in porteur && porteur.compagnie === compagnie));
+/** Ceux de `objectifs` de la bande `bande` : ceux de la partie si elle est au groupe (`objectifsDeLaPartie`), sinon ceux que sa
+ *  compagnie porte ; et ceux de ses héros (`objectifsDesHeros`). */
+const objectifsDeLaBande = <O extends Objective>(s: Jeu, { compagnie }: BandeDUnJoueur, objectifs: readonly O[]): O[] => [
+  ...(compagnie === s.compagnieDuGroupe ? objectifsDeLaPartie(objectifs)
+    : objectifs.filter(({ porteur }) => porteur && 'compagnie' in porteur && porteur.compagnie === compagnie)),
+  ...objectifsDesHeros(s, effectifDeLaCompagnie(s, compagnie), objectifs),
+];
 
 /** Le récap de `terme` termine-t-il la séance, celle du groupe : le sien, ou celui qui ferme la partie avant que le groupe
  *  ait lu le sien (`Jeu.victoiresLues`). PUR. MyEdO/game#5325 */
@@ -153,7 +157,8 @@ function tenirLesFins(get: Get, set: SetFn): void {
 /**
  * Relit les fins de la campagne (`tenirLesFins`), garde celle que chaque bande atteint, et arme le récap de la bande au
  * terme (`termeDUneBande`), ou, anéantie sans fin due, l'écran de son anéantissement (`Jeu.partyWiped`) — couture UNIQUE, appelée à la fin de chaque verbe
- * (`relireLesConditionsDEtat`). Idempotente (un récap déjà armé ne se re-dérive pas) et
+ * (`relireLesConditionsDEtat`). Les objectifs secrets de cette bande s'y révèlent (`revelerLesObjectifs`), ceux de tous quand elle
+ * ferme la partie (MyEdO/game#5278). Idempotente (un récap déjà armé ne se re-dérive pas) et
  * neutre sans fin due ou récap ajourné (`recapAjourne`). Une CASCADE active (jour de voyage, psychologie…) tient l'écran :
  * le récap attend le verbe suivant plutôt que de s'ouvrir par-dessus elle.
  *
@@ -162,9 +167,10 @@ function tenirLesFins(get: Get, set: SetFn): void {
  * ceux d'après — rouvrirait un récap VIDE (archive vidée, borne re-posée : 0 PX, aucun objectif).
  */
 export function armChapterRecapIfDue(get: Get, set: SetFn): void {
+  if (get().partyWiped && bandesDesJoueurs(get()).length <= 1) revelerLesObjectifs(get, set, () => true);
   if (get().clotureConsommee) return;
   tenirLesFins(get, set);
-  const s = get();
+  let s = get();
   if (s.pendingChapterRecap || s.recapAjourne || s.pendingOuverture || s.pendingCascade) return;
   const atteintes = bandesEnJeu(s).flatMap((bande) => {
     const fin = finDeLaBande(s, bande);
@@ -173,14 +179,18 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
   if (atteintes.length) set({ finsAtteintes: { ...s.finsAtteintes, ...Object.fromEntries(atteintes) } });
   const terme = termeDUneBande(s);
   if (!terme) return;
-  const { bande, fin: cloture } = terme;
+  const { bande, fin: cloture, ferme } = terme;
+  const siens = objectifsDeLaBande(s, bande, [...s.objectives, ...s.objectifsSoldes]);
+  revelerLesObjectifs(get, set, (o) => ferme || siens.includes(o));
+  s = get();
   if (!cloture) return set({ partyWiped: true });
   const lieux = s.worldMap ? visiblePlaces(s.worldMap, conditionCtxDe(s, bande.compagnie)).map((p) => p.label) : [];
   set({
     pendingChapterRecap: deriveChapterRecap({
       cloture,
       depuis: s.chapitreDepuis,
-      objectifsSoldes: objectifsDeLaBande(s, bande).filter((o) => o.issue === undefined),
+      objectifs: objectifsDeLaBande(s, bande, s.objectifsSoldes).filter((o) => o.issue === undefined)
+        .map(({ texte, porteur }) => ({ texte: dataLabel(texte), ...(porteur && 'heros' in porteur ? { porteur: dataLabel(designeLePorteur(s, porteur).nom) } : {}) })),
       party: bande.compagnie === s.compagnieDuGroupe ? s.party : effectifDeLaCompagnie(s, bande.compagnie),
       lieux,
     }),
@@ -204,7 +214,7 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
         return quitterLaPartie(get, set, terme.bande);
       }
       set((s) => {
-        const montres = terme ? objectifsDeLaBande(s, terme.bande) : objectifsDeLaPartie(s.objectifsSoldes);
+        const montres = terme ? objectifsDeLaBande(s, terme.bande, s.objectifsSoldes) : objectifsDeLaPartie(s.objectifsSoldes);
         return {
           pendingChapterRecap: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !montres.includes(o)),
           ...(terme && !terme.ferme ? { victoiresLues: [...s.victoiresLues, terme.bande.participant] }

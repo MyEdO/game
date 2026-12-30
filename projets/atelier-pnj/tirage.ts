@@ -12,10 +12,10 @@ import {
   tirageDuHasard,
   valeurDuPersonnage,
   type Choix,
-  type Equipe,
   type Scene,
   type SceneEntity,
 } from './atelier';
+import type { CampDeLAtelier } from './mesPnj';
 
 /** Les profils à tirer dans le milieu `milieu` : `candidatsDesMilieux`. */
 export const candidatsDuMilieu = (milieu: string): Candidat[] => candidatsDesMilieux([milieu], catalogue());
@@ -26,9 +26,9 @@ export const milieuxATirer = (): Choix[] =>
 
 /** La valeur du camp `camp` de la rencontre `combat` de la scène `scene` : la somme de celles de ses membres
  *  (`valeurDuPersonnage`), un membre sans valeur ne comptant pas. */
-export function valeurDuCamp(scene: Scene, combat: string | null, camp: Equipe): number {
+export function valeurDuCamp(scene: Scene, combat: string | null, camp: CampDeLAtelier): number {
   const membres = scene.encounters.find((r) => r.id === combat)?.members ?? [];
-  return membres.filter((m) => (m.side ?? 'ennemi') === camp).reduce((somme, m) => {
+  return membres.filter((m) => (m.camp ?? 'ennemis') === camp).reduce((somme, m) => {
     const ent = scene.entities.find((e) => e.id === m.entityId.id);
     return somme + ((ent && valeurDuPersonnage(ent)) ?? 0);
   }, 0);

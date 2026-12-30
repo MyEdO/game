@@ -15,6 +15,23 @@ const DE_LA_GARDE_ROBE = { raison: 'la coupe d’une pièce, les flancs d’un c
 /** Les parties du tronc que couvre le dessin d'une pièce, celles qu'une coupe d'allure redessine. */
 export const LIBELLES_DU_TRONC = { dos: 'Dos', torse: 'Torse', jambes: 'Jambes', epaules: 'Épaules' } as const;
 
+/** La coupe des manches qu'une pièce dessine sur les bras : ajustées sans elle. */
+export const coupeDesManchesSchema = enumNomme({ bouffantes: 'Bouffantes', crevees: 'Bouffantes à crevés', amples: 'Amples, évasées au poignet', retroussees: 'Retroussées au coude', courtes: 'Courtes, déchirées à mi-bras' });
+
+/** Comment le bras libre présente ce que la pièce lui met en main : levé devant lui, bas le long du corps, ou sur une hampe
+ *  posée au sol. */
+export const gesteEnMainSchema = enumNomme({ leve: 'Levé', bas: 'Bas', hampe: 'Hampe au sol', appui: 'Appui sous le bras' });
+
+/** Ce que le dessin d'une variante remplace du corps jusqu'au sol. */
+export const cacheDuCorpsSchema = enumNomme({ pieds: 'Les deux pieds, sous des solerets', 'jambe-gauche': 'Les pieds et la jambe gauche sous le genou, pour un pilon' });
+
+/** Comment la main libre se ferme sur ce qu'elle présente, l'origine du dessin en main au creux de sa prise : le poing autour d'un manche,
+ *  les doigts repliés sur une anse, la paume sous un fond, le pouce devant un bord, ou l'objet à la place de la main. */
+export const priseEnMainSchema = enumNomme({ poing: 'Au poing, autour d’un manche', anse: 'Par l’anse, les doigts repliés dessus', paume: 'Sur la paume, par-dessous', pouce: 'Par le bord, le pouce devant', moignon: 'Au bout de l’avant-bras, à la place de la main' });
+
+/** L'humeur que montre un visage : ce qu'elle change à ses yeux, à ses sourcils et à sa bouche. */
+export const humeurSchema = enumNomme({ crie: 'Crie', harangue: 'Harangue', rit: 'Rit', jubile: 'Rit aux éclats, les yeux ouverts', sourit: 'Sourit', serein: 'Serein, un rien hautain', plaint: 'Se plaint', veille: 'Veille', ruse: 'Rusé', gronde: 'Montre les dents' });
+
 /** Une partie du tronc que redessine une coupe d'allure. */
 const partieDuTroncSchema = enumNomme(LIBELLES_DU_TRONC);
 

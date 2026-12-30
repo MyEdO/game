@@ -5,6 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
+import { degreDuCiel } from './ciel';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type {
@@ -67,8 +68,7 @@ import {
 import {
   talentSlotsUpTo,
   designationsFor,
-  skillSlots,
-  refKey,
+  skillSlots, refKey,
   slotCovers,
   parseRefKey,
   refusDeLaPrise,
@@ -80,7 +80,7 @@ import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './typ
 import { drDesEffets, stacks } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { isTradable } from './disponibilite';
-import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { forageYield, type ProfilDeVoyage, type Weather } from './travelStages';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import { type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -416,7 +416,7 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
  *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
  *  Lustria 83 l.60, l.68 */
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
-  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : weatherCondition(temps, cat);
+  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
   return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id) && (!seules || nommee(seules, id)));
 }
@@ -510,10 +510,8 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
-  // DSLF 119 l.55
-  const sansTest = def.testSiEtat && !stacks(actor, def.testSiEtat.id);
-  // Activité SANS Test (Récupérer) : pas d'étape-jet.
-  if (!voies.length || sansTest) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
+  // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
+  if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
   const lire = (voie: VoieDActivite, refus?: RefusNonTentable) => {
     const { test } = voie;
@@ -701,12 +699,6 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
 /** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
 export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
 
-/** La Difficulté du Test de récupération de qui dort dehors, après les issues `results` de l'Étape : celle d'une Activité qui
- *  la donne (`ActivityDef.recuperationAuCamp`), hors d'un camp reposant. PUR. DSLF 119 l.33 */
-export const recuperationAuCamp = (results: TravelActivityResult[], cat: Catalogue): Difficulty | undefined =>
-  (aggregateActivityOutcomes(results).gates.includes('campReposant')
-    ? undefined : collectionDuCatalogue('activities', cat).find((a) => a.recuperationAuCamp)?.recuperationAuCamp);
-
 /** L'une des Activités aux issues `results` a trouvé un abri aux voyageurs de l'Étape. PUR. Lustria 83 l.72 */
 export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('abri');
 
@@ -752,8 +744,7 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
   return m && !renonce ? m.option.id : null;
 }
 
-/** Les bouches que nourrit la réussite de l'Activité `def` au premier DR qui en nourrit ; 0 hors d'un fourrage. PUR.
- *  LDB 09 l.562-564 ; DSLF 118 l.7 */
+/** Les bouches que nourrit la réussite de l'Activité `def` au premier DR qui en nourrit ; 0 hors d'un fourrage. PUR. LDB 09 l.562-564 ; DSLF 118 l.7 */
 const bouchesNourries = (def: Pick<ActivityDef, 'fourrage' | 'rule'> | undefined, cat: Catalogue): number =>
   (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat, def.rule?.id) || forageYield({ success: true, sl: 1 }, def.fourrage, cat, def.rule?.id) : 0);
 

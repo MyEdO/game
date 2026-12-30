@@ -51,7 +51,7 @@ describe.each([[88, true], [87, false]])('raté à %i', (d100, maladresse) => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const [H, E] = [b.combatants.find((c) => c.kind === 'heros')!, b.combatants.find((c) => c.kind === 'ennemi')!];
+    const [H, E] = [b.combatants.find((c) => c.camp === 'groupe')!, b.combatants.find((c) => c.camp === 'ennemis')!];
     for (const c of b.combatants) { if (c.id !== H.id && c.id !== E.id) c.dead = true; }
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
@@ -70,9 +70,9 @@ describe.each([[88, true], [87, false]])('raté à %i', (d100, maladresse) => {
 
   it('sanction de taverne', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDeTaverne(), desFixes: true });
-    const h = combattantDeTest({ id: 's0', label: 'Siège 0', kind: 'heros', characteristics: { endurance: 20 } });
+    const h = combattantDeTest({ id: 's0', label: 'Siège 0', camp: 'groupe', characteristics: { endurance: 20 } });
     banc.setState({ battle: null, party: [h], pendingCascade: null, sequence: null });
-    banc.getState().jouerALaTaverne(h.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
+    banc.getState().jouerALaTaverne(h.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'humain' });
     const jouee = draineEtapes(banc.getState, 10, (etape, rangee) => (
       etape.kind === 'taverneBoisson' ? d100 : rangee?.id.startsWith('danseur-') ? 1 : 100));
     expect(jouee.some((e) => e.kind === 'taverneBoisson'), 'prémisse : la chope s’ouvre').toBe(true);

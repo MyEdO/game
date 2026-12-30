@@ -29,7 +29,7 @@ describe('le plan conseillé d’un héros en vue (MyEdO/game#5214 D2)', () => {
     const vue = garanti(planEnVue(g(), 'a1'), 'a1', 'plan en vue');
     const etapes = planDuNiveau(lu.heros('a1'), sourceDeLaGraine, selectionDuLieu(g(), 'a1')).map(({ geste: _geste, ...e }) => e);
     expect(etapes.length, 'le plan a des étapes').toBeGreaterThan(0);
-    expect(vue.etapes, 'les étapes du plan, sans leur geste').toEqual(etapes);
+    expect(vue.etapes.map(({ refus: _refus, ...e }) => e), 'les étapes du plan, sans leur geste').toEqual(etapes);
     expect(vue.etapes[0], 'la première : l’Endurance du plan').toMatchObject({ genre: 'carac', id: 'endurance' });
     expect(vue.objets).toEqual([{ ...ARTICLE, refus: null }]);
     expect(vue.suivre).toEqual({ geste: { verbe: 'suivreLePlanDuHeros', args: ['a1'] }, refus: null });

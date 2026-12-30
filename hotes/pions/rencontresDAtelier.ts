@@ -12,7 +12,7 @@ import { dessinsAuxFigures, type FigureDAtelier } from './page';
 import { choix, type ListeDAtelier } from './saisieDAtelier';
 import { outilsDeLAtelier } from './vueDAtelier';
 
-type Camp = 'ennemi' | 'allie';
+type Camp = 'groupe' | 'ennemis';
 export interface LigneDesRencontres { nom: string; terrain: string; camps: Record<Camp, readonly FigureDAtelier[]> }
 /** Ce que dit un combat joué : son issue, et qui reste debout dans chaque camp. */
 export interface BilanDeLaRencontre { issue: string; camps: readonly { titre: string; survivants: readonly { nom: string; etat: string }[] }[] }
@@ -63,8 +63,8 @@ const adversaires = (n: number) => pluriel(n, 'adversaire');
 
 /** Ce que l'écran dit d'un camp : son ajout, et ce qu'il est tant qu'il est vide. */
 const MOTS: Record<Camp, { ajouter: string; vide: string }> = {
-  allie: { ajouter: 'Ajouter un allié…', vide: 'Vos personnages, tout profil du jeu, ou un groupe prêt à jouer.' },
-  ennemi: { ajouter: 'Ajouter un adversaire…', vide: 'Choisissez-les un à un, ou laissez le hasard composer leur bande.' },
+  groupe: { ajouter: 'Ajouter un allié…', vide: 'Vos personnages, tout profil du jeu, ou un groupe prêt à jouer.' },
+  ennemis: { ajouter: 'Ajouter un adversaire…', vide: 'Choisissez-les un à un, ou laissez le hasard composer leur bande.' },
 };
 
 /** Ce que l'hôte tient du terrain : le pion choisi, ce qui se défait, et le refus du dernier déplacement. */
@@ -85,7 +85,7 @@ function camp({ camp: c, titre, main, lignes }: CampOuvert, { offre, tiree }: Re
       moins: `data-a="moinsDUn" data-id="${esc(id)}"`, plus: `data-a="plusDUn" data-id="${esc(id)}"`, compte: `data-a="combienDansLeCamp" data-id="${esc(id)}"`,
     })),
     ajout: choix('', `data-a="ajouterALaRencontre" data-sorte="${c}" data-codex="pnj" aria-label="${MOTS[c].ajouter}"`, offre, undefined, MOTS[c].ajouter),
-    gestes: c === 'ennemi' ? [{ nom: 'Tirer au hasard…', attrs: 'data-a="tirerUneBande"' }, ...(tiree ? [{ nom: 'Tirer à nouveau', attrs: 'data-a="tirerANouveau"' }] : [])]
+    gestes: c === 'ennemis' ? [{ nom: 'Tirer au hasard…', attrs: 'data-a="tirerUneBande"' }, ...(tiree ? [{ nom: 'Tirer à nouveau', attrs: 'data-a="tirerANouveau"' }] : [])]
       : lignes.length ? [] : [{ nom: 'Quatre aventuriers débutants', attrs: 'data-a="groupeDebutant"' }],
   };
 }
@@ -115,7 +115,7 @@ const dernierCombat = ({ bilan, journaux }: RencontreOuverte): ReglageDuCombat[]
 function ouverteEnScene(r: RencontreOuverte, tenu: TerrainTenu): VueDeLaRencontre {
   const { nom, terrain, camps, cadence, refus } = r;
   const regarder = camps.every((c) => c.main === 'ordinateur');
-  const [allies, ennemis] = (['allie', 'ennemi'] as const).map((c) => camp(camps.find((x) => x.camp === c)!, r, tenu.choisi));
+  const [allies, ennemis] = (['groupe', 'ennemis'] as const).map((c) => camp(camps.find((x) => x.camp === c)!, r, tenu.choisi));
   return {
     sorte: 'ouverte', nom: { valeur: nom, nomme: 'Nom de la rencontre', attrs: 'data-a="nomDeLaRencontre"' }, refus: tenu.refus,
     outils: [{ nom: 'Toutes les rencontres', attrs: 'data-a="quitterLaRencontre"' }, { nom: 'Exporter', attrs: 'data-a="exporterLaRencontre"' }, { nom: 'Supprimer', attrs: 'data-a="supprimerLaRencontre"' }],
@@ -138,9 +138,9 @@ export function rencontresEnScene({ liste, ouverte }: PageDesRencontres, tenu: T
   return {
     sorte: 'liste', refus: null, vide: 'Aucune rencontre. Commencez-en une, puis ajoutez-y vos personnages et des adversaires.',
     outils: outilsDeLAtelier('personnages'),
-    rencontres: liste.map(({ nom, camps: { allie, ennemi }, terrain }) => ({
-      nom, attrs: `data-a="voirLaRencontre" data-k="${esc(nom)}"`, camps: [allie.map((f) => f.id), ennemi.map((f) => f.id)],
-      precision: `${ennemi.length || !allie.length ? adversaires(ennemi.length) : ''}${ennemi.length && allie.length ? ', ' : ''}${allie.length ? pluriel(allie.length, 'allié') : ''} · ${terrain}`,
+    rencontres: liste.map(({ nom, camps: { groupe, ennemis }, terrain }) => ({
+      nom, attrs: `data-a="voirLaRencontre" data-k="${esc(nom)}"`, camps: [groupe.map((f) => f.id), ennemis.map((f) => f.id)],
+      precision: `${ennemis.length || !groupe.length ? adversaires(ennemis.length) : ''}${ennemis.length && groupe.length ? ', ' : ''}${groupe.length ? pluriel(groupe.length, 'allié') : ''} · ${terrain}`,
     })),
     appel: { nom: 'Nouvelle rencontre', attrs: 'data-a="nouvelleRencontre"' },
   };
@@ -148,7 +148,7 @@ export function rencontresEnScene({ liste, ouverte }: PageDesRencontres, tenu: T
 
 /** Les dessins de la page, chaque personnage à sa figure ; rien d'une fiche fautive. */
 export const dessinsDesRencontres = ({ liste, ouverte }: PageDesRencontres, dessins: DessinsDeLHote): DessinsDeLHote => dessinsAuxFigures([
-  ...liste.flatMap(({ camps }) => [...camps.allie, ...camps.ennemi]), ...(ouverte?.camps.flatMap((c) => c.lignes.flatMap(({ id, figure }) => (figure ? [{ ...figure, id }] : []))) ?? []),
+  ...liste.flatMap(({ camps }) => [...camps.groupe, ...camps.ennemis]), ...(ouverte?.camps.flatMap((c) => c.lignes.flatMap(({ id, figure }) => (figure ? [{ ...figure, id }] : []))) ?? []),
 ], dessins);
 
 const fermer = 'data-a="fermerDialogue"';

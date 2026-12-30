@@ -37,6 +37,7 @@ import {
   ateliersMorts,
   nomDAtelier,
 } from './partition.mjs'
+import { VARIABLE_PARTAGE } from './partage.mjs'
 import { refusOutillageLocal } from '../outillage-local.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
@@ -109,7 +110,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     attente: { ...configuration.attente, annoncer: (tenant) => console.error('[verrou] ' + tenantEnUneLigne(tenant)) },
   })
   if (verrou.etat !== 'pris') { console.error(verrou.message); return CODE_DIFFERE }
-  const ENV = envEnfant({ ...env, ...verrou.env })
+  const ENV = envEnfant({ ...env, ...verrou.env, [VARIABLE_PARTAGE]: path.join(ATELIER, 'partage') })
   // Mémoire DISPONIBLE, pas totale : ce que ce processus peut encore obtenir au lancement, limite de
   // cgroup et autres processus déjà servis — c'est elle que les workers se partagent (#1801).
   const CAPACITE = capaciteDuLanceur(env, REGIME.regime, fichiersNommes(filtres, (f) => fs.statSync(path.resolve(RACINE, f)).isFile()))

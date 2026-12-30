@@ -22,6 +22,7 @@
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
+import { severiteDExposition, type Ciel } from '../engine/ciel';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
@@ -33,9 +34,8 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers, reposSansReserve } from './clockHooks';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
-import { recuperationAuCamp } from '../engine/activities';
 import { placeDuPorteur } from './compagnies';
-import { trajetDEtape } from './voyageursDuTrajet';
+import { recuperationAuCamp, trajetDEtape } from './voyageursDuTrajet';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
@@ -89,8 +89,7 @@ import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
-import { jouerLaRangee } from './rangeesDeTable';
-import { enjeuDuTirage } from './verdictsDInterlude/tirage';
+import { enjeuDuTirage, jouerLaRangee } from './rangeesDeTable';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
@@ -119,8 +118,6 @@ import {
 } from '../engine/provisions';
 import {
   forageYield,
-  type Weather,
-  severiteDExposition,
 } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
@@ -141,9 +138,9 @@ import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
-import { continueTravelAfterNight } from './travelFlow';
+import { continueTravelAfterNight, faireAttendreLaHalte } from './travelFlow';
 import { expositionDeLaNuit } from './combat/meteo';
-import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
+import { meteoDuLieu, cielSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -402,8 +399,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
 }
 
 /** La nuit des dormeurs du groupe, de ses bêtes et de ses serviteurs (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
- *  dit au journal rendu. `dehors` : ceux qui dorment dehors (`recuperationAuCamp`). `avant` : ce que chacun passe avant sa nuit.
- *  LDB 18 l.296 ; LDB 21 l.95 ; DSLF 119 l.33 ; #4804 */
+ *  dit au journal rendu. `dehors` : qui dort dehors. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.296 ; LDB 21 l.95 ; DSLF 119 l.33 ; #4804 */
 function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], dehors: (h: Combatant) => boolean, avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
   const { party, catalogue } = get();
   const etapes: BuiltCascadeStep[] = [];
@@ -563,17 +559,17 @@ const TABLES_DE_LA_NUIT = {
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
-/** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le temps `temps` qu'il subit (`tempsSubiPar`), étape de
+/** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le `ciel` qu'il subit (`cielSubiPar`), étape de
  *  nuit. LDB 51 l.195 ; EDOC 08 l.82 */
-export function etapeDeMarcheForcee(h: Combatant, temps: Weather | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
+export function etapeDeMarcheForcee(h: Combatant, ciel: Ciel | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' }, temps } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'marcheForcee' }, ciel } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
 export const etapesDeLaMarche = (get: Get, ids: readonly string[]): BuiltCascadeStep[] =>
-  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), get().catalogue) ?? [] : []));
+  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, cielSubiPar(get(), h.id), get().catalogue) ?? [] : []));
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -613,8 +609,7 @@ interface ChaineDuCamp { day: number; difficulte: Difficulty; milieux: string[];
  *  valeur maison `campement-difficulte` sans rudesse. LDB 09 l.554 */
 function difficulteDuCampDuGroupe(get: Get): Difficulty {
   const { catalogue } = get();
-  const { temps } = meteoDuLieu(get());
-  const severite = temps ? severiteDExposition(temps, catalogue) : 'clement';
+  const severite = severiteDExposition(meteoDuLieu(get()), catalogue);
   return severite === 'clement' ? regle('campement-difficulte', catalogue) : severite === 'difficile' ? 'intermediaire' : 'difficile';
 }
 
@@ -1157,9 +1152,10 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Une nuit déjà à régler devient
- *  la halte de voyage demandée, à son endroit (#4123).
+ *  la halte de voyage demandée, à son endroit (#4123) ; celle d'un voyage interrompu l'attend (`faireAttendreLaHalte`).
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 ; CRB 072 l.91 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
+  if (faireAttendreLaHalte(get, set, opts)) return;
   const st = get();
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par

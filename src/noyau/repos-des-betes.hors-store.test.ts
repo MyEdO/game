@@ -33,7 +33,7 @@ const VEHICULE = {
 
 const cat = catalogueDeTest({ ...livreDe(catalogueDeLaBete()), 'planDeBestiaire.json': [ESPECE], 'vehicles.json': [VEHICULE] });
 
-const heros = () => combattantDeTest({ id: 'heros-de-la-fixture', kind: 'heros', label: 'A' });
+const heros = () => combattantDeTest({ id: 'heros-de-la-fixture', camp: 'groupe', label: 'A' });
 const bete = (ownerId: string, extra: Partial<Possession & { nature: 'bete' }> = {}): Possession & { nature: 'bete' } => ({
   ...beteDeTest(ownerId), label: 'Marguerite', blessures: 1, ...extra,
 });
@@ -140,7 +140,7 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
   };
 
   it('une Hémorragie portée coule hors combat comme celle d’un héros (LDB 16 l.105)', () => {
-    const h = combattantDeTest({ id: 'soigneur-de-la-fixture', kind: 'heros', label: 'A', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }] });
+    const h = combattantDeTest({ id: 'soigneur-de-la-fixture', camp: 'groupe', label: 'A', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }] });
     const blessee = bete(h.id, { blessures: 5, corps: { conditions: [{ id: 'hemorragique', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [blessee] } });
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2, banc.getState().gameTime + 2);

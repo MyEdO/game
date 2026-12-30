@@ -24,6 +24,8 @@ import { refDeRegle } from './reglesChiffrees';
 import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import { effetsAgissants, malusTu, parLancement } from './suspension';
 import { tableTotale } from '../lib/tableTotale';
+import { caracteristiqueInexistante, type PorteurDeProfil } from './caracteristiqueInexistante';
+import { liveMorphRef } from './formeDEmprunt';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -43,10 +45,11 @@ export function bonus(value: number): number {
 
 /** La Caractéristique `key` du profil de `c`, le +5 d'un Talent compris (« de départ », LDB 10 l.36 ; CRB 021 l.584) : sa
  *  valeur stockée, les `charMod` de ses Traits en direct (`liveTraits`) et de ses Talents acquis, au niveau borné
- *  (`apportsDesTalents`). Mutations, séquelles, maladies et effets actifs s'y ajoutent dans `effectiveChar`. */
+ *  (`apportsDesTalents`) ; 0 inexistante (`caracteristiqueInexistante`). Mutations, séquelles, maladies et effets actifs s'y ajoutent dans `effectiveChar`. */
 export function caracDeProfil(
-  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'liveTraits' | 'talents'>>, key: CharKey, cat: Catalogue = catalogueDuProcessus(),
+  c: Pick<Combatant, 'characteristics'> & PorteurDeProfil & Partial<Pick<Combatant, 'liveTraits' | 'talents'>>, key: CharKey, cat: Catalogue = catalogueDuProcessus(),
 ): number {
+  if (caracteristiqueInexistante(c, key, cat)) return 0;
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
@@ -82,6 +85,11 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
+/** `c` est-il sans la Caractéristique `key` en ce moment : elle n'existe pas à son profil (`caracteristiqueInexistante`), et
+ *  la forme qu'il emprunte (`liveMorphRef`) ne la lui donne pas ? VDM 11 l.459 */
+export const caracteristiqueAbsente = (c: Combatant, key: CharKey, cat: Catalogue): boolean =>
+  caracteristiqueInexistante(c, key, cat) && typeof entreeDe('creatures', liveMorphRef(c), cat)?.char[key] !== 'number';
+
 interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
@@ -91,6 +99,7 @@ interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?:
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
+  if (caracteristiqueAbsente(c, key, cat)) return [];
   const retenues = volatilesHorsCharge(c, key, retenu, cat, mods);
   if (key !== 'agilite') return retenues;
   const charge = chargeSurLAgilite(c, retenues, cat, mods);
@@ -148,7 +157,7 @@ export function retenirParPool<T extends { value: number; pool?: string; lanceme
 function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): number {
   // Mutations de Corruption (LDB 19) : modifs PERMANENTES de la caractéristique (« +5 Force », « -10
   // Sociabilité »…) — s'ajoutent à la BASE via le collecteur passif unifié (kind `intrinseque`, sommé).
-  const base = c.characteristics[key] + sommeCharModsAdditifs(mods, key);
+  const base = caracteristiqueInexistante(c, key, cat) ? 0 : c.characteristics[key] + sommeCharModsAdditifs(mods, key);
   return volatileCharEntries(c, key, retenu, cat, mods).reduce((s, e) => s + e.value, base);
 }
 
@@ -224,7 +233,7 @@ export function volatileCharLines(c: Combatant, key: CharKey, cat: Catalogue = c
  *  (`characteristics`) : ses passifs additifs (`passiveCharLines`), puis ses contributions volatiles retenues
  *  (`volatileCharLines`) ; leur Σ fait `effectiveChar` moins le profil. MyEdO/game#5815 */
 export function charModLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return [...passiveCharLines(c, key, cat), ...volatileCharLines(c, key, cat)];
+  return [...(caracteristiqueInexistante(c, key, cat) ? [] : passiveCharLines(c, key, cat)), ...volatileCharLines(c, key, cat)];
 }
 
 /** `attaque` : l'arme de l'attaque mitigée, qui retient les PA d'effet réservés à son type ou à sa matière (`apContre`) ; absent, hors
@@ -340,3 +349,10 @@ const pose = (max: number, current: number, ecart: number, perduesSousZero: numb
 const maximumDe = (n: number): MaximumDesBlessures =>
   // eslint-disable-next-line murs/marques -- #1463 : l'unique cast de ce module — forger la marque EST le corps de métier de `blessuresPosees` et `blessuresReconciliees`.
   n as MaximumDesBlessures;
+
+/** Donne à `c` les acquis propres de `modele`, sans ses effets portés : Caractéristiques, Mouvement, Blessures, Compétences,
+ *  Talents et Sorts (`summon.acquis`). ADE3 56 l.65-79 */
+export function prendreLesAcquis(c: Combatant, modele: Combatant): void {
+  const { characteristics, movement, wounds, skills, talents, spells } = modele;
+  Object.assign(c, structuredClone({ characteristics, movement, wounds, skills, talents, spells }));
+}

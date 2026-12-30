@@ -60,6 +60,7 @@ import { CHAR_KEYS } from '../../engine/types';
 import { BORNES_DES_POINTS_LDB } from '../../engine/creation';
 import { bourseOf } from '../../engine/bourse';
 import { rollDice } from '../../engine/dice';
+import { refusDeLaPrise } from '../../engine/acquisitionTalents';
 import { banqueDeNoms } from '../../engine/names';
 import { avecLeNom, avecLePhysique, avecLesFaces, avecLesJets, avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 import { rubriquesDeLaPage } from './vueDeLaCreation';
@@ -600,6 +601,16 @@ describe('culte du Tiléen qui prend Nonne ou Prêtre à la place de Flagellant 
 
   it('Nonne tirée directement : le culte est libre, Béni (Sigmar) garde le bonus', () => {
     expect(xp(tileen, [{ roll: 52, id: 'nonne' }], 'nonne', { id: 'beni', spec: 'sigmar' })).toBe(50);
+  });
+
+  it.each([
+    ['à la place de Flagellant, sans Béni au départ', FLAGELLANT, { id: 'lire-ecrire' }, ['horsDuCulte', undefined, 'horsDuCulte']],
+    ['à la place de Flagellant, avec Béni (Sigmar) et sans le bonus : choisie librement', FLAGELLANT, { id: 'beni', spec: 'sigmar' }, ['talentMax', 'talentMax', undefined]],
+    ['tirée', [{ roll: 52, id: 'nonne' }], { id: 'lire-ecrire' }, [undefined, undefined, undefined]],
+  ] as const)('Nonne %s : le culte borne le Béni et l’Invocation de tout l’avancement', (_, jets, talent, attendu) => {
+    const hero = buildHero(avecLesTalents(withCareerTalent(withCareer({ ...tileen, careerRolls: [...jets] }, 'nonne'), talent), cat), idsDeTest, 'h', cat);
+    const refus = (id: string, spec: string) => refusDeLaPrise(hero, { id, spec }, cat)?.motif;
+    expect([refus('beni', 'sigmar'), refus('beni', 'morr'), refus('invocation', 'sigmar')]).toEqual(attendu);
   });
 
   it('un Reiklander qui tire Flagellant ne prend pas Nonne à sa place : aucun bonus', () => {

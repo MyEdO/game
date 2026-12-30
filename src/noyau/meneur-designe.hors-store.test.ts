@@ -30,7 +30,7 @@ const A = idDuPretire('a');
 const B = idDuPretire('b');
 
 const hero = (id: string, wounds = 12): Combatant =>
-  combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', species: 'humains-reiklander', xp: 0, wounds: blessuresDeBase(12, wounds), conditions: [], movement: 4 });
+  combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', species: 'humains-reiklander', xp: 0, wounds: blessuresDeBase(12, wounds), conditions: [], movement: 4 });
 
 /** `id` à `wounds` Blessures, le reste du groupe inchangé. */
 const blesser = (id: string, wounds: number) =>

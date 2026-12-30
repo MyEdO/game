@@ -1,17 +1,26 @@
-import type { Combatant, ItemInstance, MinuterieDePiece, ShipPoste, Weapon, WeaponLoadout } from './types';
-import type { TraitInstance } from './statEntry';
-
 /**
  * ÉTAT DE CHARGE — module FEUILLE (aucun import runtime) : les LECTEURS purs du cycle de charge.
  * La munition se choisit au chargement, et chaque arme porte la sienne (`docs/plans/2026-08-16-hud-combat.md`, §1).
  * Les ÉCRIVAINS (`loadWeapon`/`unloadWeapon`, engine/items/munitions.ts) sont les seuls à poser/effacer.
  */
+import type { Combatant, ItemInstance, MinuterieDePiece, ShipPoste, Weapon, WeaponLoadout } from './types';
+import type { TraitInstance } from './statEntry';
+
+/** L'état de charge que porte chaque arme (`Weapon`) et chaque objet-arme possédé (`ItemInstance`) : l'objet le garde quand
+ *  `recomputeLoadout` reconstruit les armes du set, qui ne téléporte donc aucun coup chargé. Une pièce servie porte le sien sur
+ *  `ShipPoste`. Le registre d'une arme se résout par `loadRegister`. */
 export interface WeaponLoadState {
+  /** Munition CHOISIE pour le prochain chargement de l'arme (uid d'un ItemInstance `kind 'ammo'`). */
   ammoUid?: string;
+  /** Munition CAPTURÉE dans le coup chargé : posée au chargement, consommée au tir. */
   loadedAmmoUid?: string;
+  /** L'arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
   loaded?: boolean;
+  /** DR cumulés du Test étendu de Projectiles vers son Indice `reload` (pas des Actions). LDB 62 l.335 */
   reloadProgress?: number;
+  /** Les Actions qui dégagent et rechargent l'arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
   degagement?: number;
+  /** À répétition (Indice) : munitions restantes dans le chargeur. LDB 62 l.229, l.231 */
   chambered?: number;
   /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
   atoutEntame?: string;

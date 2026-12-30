@@ -66,21 +66,21 @@ const vif = (id: string): Combatant => garanti(g().battle?.combatants.find((c) =
 
 type Fiche = Parameters<typeof combattantDeTest>[0];
 const porte = (t: { id: string }, times = 1, spec?: string) => ({ talentId: t.id, times, ...(spec ? { spec } : {}) });
-const pion = (id: string, kind: 'heros' | 'ennemi', x: number, over: object = {}): Combatant => combattantDeTest({
-  id, label: id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x, y: 10 },
+const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, over: object = {}): Combatant => combattantDeTest({
+  id, label: id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), weapons: [MELEE], wounds: blessuresDeBase(60), pos: { x, y: 10 },
   characteristics: { intelligence: 60, 'force-mentale': 40, endurance: 30, sociabilite: 40, initiative: 40 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 20 }], ...over,
 } as Fiche);
 
-/** `w`, du camp `kind`, porteur de `talents` et du Momentum `elan`, au Turn devant `e`. */
-function auTour(talents: object[], { kind = 'heros' as 'heros' | 'ennemi', elan = 1, x = 14, ...over }: { kind?: 'heros' | 'ennemi'; elan?: number; x?: number } & Omit<Partial<Combatant>, 'kind' | 'talents' | 'characteristics'> = {}): void {
-  const combatants = [pion('w', kind, 10, { talents, spells: [ASSOURDIR.id, PUISSANT.id], ...over }), pion('e', kind === 'heros' ? 'ennemi' : 'heros', x)];
+/** `w`, du camp `camp`, porteur de `talents` et du Momentum `elan`, au Turn devant `e`. */
+function auTour(talents: object[], { camp = 'groupe' as 'groupe' | 'ennemis', elan = 1, x = 14, ...over }: { camp?: 'groupe' | 'ennemis'; elan?: number; x?: number } & Omit<Partial<Combatant>, 'camp' | 'talents' | 'characteristics'> = {}): void {
+  const combatants = [pion('w', camp, 10, { talents, spells: [ASSOURDIR.id, PUISSANT.id], ...over }), pion('e', camp === 'groupe' ? 'ennemis' : 'groupe', x)];
   const order = ['w', 'e'];
   const battle: BattleState = {
     combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  banc.setState({ mode: 'battle', enSceneDepuis: 0, scene: emptyScene('magie', 40, 40), battle, party: combatants.filter((c) => c.kind === 'heros'), pendingCascade: null });
+  banc.setState({ mode: 'battle', enSceneDepuis: 0, scene: emptyScene('magie', 40, 40), battle, party: combatants.filter((c) => c.camp === 'groupe'), pendingCascade: null });
   poserLElan(vif('w'), elan);
 }
 
@@ -147,7 +147,7 @@ describe('l’Imparfaite lancée deux fois, par prise (CRB 021 l.17)', () => {
 
 describe('les Blessures d’un Miracle (CRB 021 l.316)', () => {
   const perte = (sort: string | undefined, talents: object[] = [porte(ZELE)], amount = 5) => {
-    const [auteur, cible] = [pion('a', 'heros', 1, { talents }), pion('c', 'ennemi', 2)];
+    const [auteur, cible] = [pion('a', 'groupe', 1, { talents }), pion('c', 'ennemis', 2)];
     applyOps(cible, [{ op: 'wounds', amount }] as GameOp[], { idNeuf: idsDeTest, auteurId: auteur.id, caster: auteur, catalogue: g().catalogue, ...(sort ? { sourceSpellId: sort } : {}) } as Parameters<typeof applyOps>[2]);
     return 60 - cible.wounds.current;
   };
@@ -161,7 +161,7 @@ describe('les Blessures d’un Miracle (CRB 021 l.316)', () => {
 describe('ce qu’un Talent ajoute à un Miracle ne se compte qu’une fois par cible (LDB 10 l.554 ; LDB 43 l.121 ; CRB 021 l.316)', () => {
   const DOUBLE_TOUCHE = [{ op: 'wounds', amount: 5 }, { op: 'wounds', amount: 2 }];
   const perte = (talents: object[], liste: object[], sort: string = MIRACLE.id, soi = false) => {
-    const auteur = pion('a', 'heros', 1, { talents }), cible = soi ? auteur : pion('c', 'ennemi', 2);
+    const auteur = pion('a', 'groupe', 1, { talents }), cible = soi ? auteur : pion('c', 'ennemis', 2);
     applyOps(cible, liste as GameOp[], { idNeuf: idsDeTest, auteurId: auteur.id, caster: auteur, catalogue: g().catalogue, sourceSpellId: sort } as Parameters<typeof applyOps>[2]);
     return 60 - cible.wounds.current;
   };
@@ -177,7 +177,7 @@ describe('ce qu’un Talent ajoute à un Miracle ne se compte qu’une fois par 
   });
   it('un Miracle qui est un Projectile magique les ajoute à ses Dégâts', () => {
     const blesse = (talents: object[], sort: typeof TRAIT) => {
-      const [a, c] = [pion('a', 'heros', 1, { talents }), pion('c', 'ennemi', 2)];
+      const [a, c] = [pion('a', 'groupe', 1, { talents }), pion('c', 'ennemis', 2)];
       return evaluateMissile(a, c, sort, jet(3), 'corps', 0, g().catalogue).damage!;
     };
     expect([blesse([porte(HAINE, 2)], TRAIT) - blesse([], TRAIT), blesse([porte(HAINE, 2)], ECLAIR) - blesse([], ECLAIR)]).toEqual([2, 0]);
@@ -264,7 +264,7 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   });
 
   it('l’IA l’incante avant de frapper, et la trace', () => {
-    auTour([porte(GUERRE)], { kind: 'ennemi', x: 11, spells: [ECLAIR.id] });
+    auTour([porte(GUERRE)], { camp: 'ennemis', x: 11, spells: [ECLAIR.id] });
     clearAiTurnLog();
     banc.setState({ battle: { ...g().battle!, order: ['e', 'w'], baseOrder: ['e', 'w'] } });
     jouerLeTourDeLIA(banc, 'e', 'w');
@@ -277,7 +277,7 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
   });
 
   it('l’IA sans Momentum ne la joue pas', () => {
-    auTour([porte(GUERRE)], { kind: 'ennemi', x: 11, elan: 0, spells: [ECLAIR.id] });
+    auTour([porte(GUERRE)], { camp: 'ennemis', x: 11, elan: 0, spells: [ECLAIR.id] });
     clearAiTurnLog();
     jouerLeTourDeLIA(banc, 'e', 'w');
     expect(g().battle!.magieDuTour).not.toBe('libre');
@@ -287,7 +287,7 @@ describe('l’incantation en Action gratuite (CRB 021 l.728)', () => {
 describe('les Compétences de Base d’un Sort instinctif (CRB 021 l.744)', () => {
   const FOCALISATION = (spec: string) => ({ id: 'focalisation', spec });
   it('la Langue (Magick) toujours, la Focalisation du seul Domaine d’un Sort appris', () => {
-    const sans = pion('s', 'heros', 1, { skills: [], talents: [porte(INSTINCT)], spells: [] });
+    const sans = pion('s', 'groupe', 1, { skills: [], talents: [porte(INSTINCT)], spells: [] });
     const avec = { ...sans, spells: [ASSOURDIR.id] };
     const cat = g().catalogue;
     expect([possesses(sans, { id: 'langue', spec: 'magick' }, cat), possesses(sans, FOCALISATION('feu'), cat), possesses(avec, FOCALISATION('feu'), cat), possesses(avec, FOCALISATION('mort'), cat)]).toEqual([true, false, true, false]);
@@ -297,7 +297,7 @@ describe('les Compétences de Base d’un Sort instinctif (CRB 021 l.744)', () =
 
 describe('se défaire d’un Talent (CRB 021 l.35, l.81, l.348, l.746)', () => {
   const interlude = (talents: object[], over: object = {}) => {
-    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [pion('w', 'heros', 1, { talents, xp: 500, progression: '5e', career: 'sorcier', careerLevel: 1, ...over })], screen: 'interlude', bank: [] } as never });
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [pion('w', 'groupe', 1, { talents, xp: 500, progression: '5e', career: 'sorcier', careerLevel: 1, ...over })], screen: 'interlude', bank: [] } as never });
   };
 
   it('le Talent racheté emporte ses Sorts, et eux seuls, contre ses PX', () => {

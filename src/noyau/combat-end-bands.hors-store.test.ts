@@ -55,8 +55,8 @@ function setupCoop(opts: { heros?: number; invites?: number[] } = {}): { H: Comb
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies.slice(0, 1);
   H.forEach((h, i) => (h.pos = { x: 10, y: 10 + i }));
@@ -99,7 +99,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
     c.tookCriticalThisFight = true; // → Infection Mineure (LDB 20 l.90)
     c.diseaseExposure = [{ disease: 'infection-mineure' }] as Combatant['diseaseExposure']; // → Contagion (l.25/l.51)
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const vues = bandes('maladieDeFinDeCombat');
     expect(vues.length, 'DEUX entrées de règle = DEUX fenêtres').toBe(2);
@@ -123,7 +123,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
     const { H } = setupCoop({ heros: 2 });
     for (const h of H) g().battle!.combatants.find((x) => x.id === h.id)!.tookCriticalThisFight = true;
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const vues = bandes('maladieDeFinDeCombat');
     expect(vues.length).toBe(1);
@@ -141,7 +141,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
     a.tookCriticalThisFight = true; // Infection Mineure (LDB 20 l.90)
     b.diseaseExposure = [{ disease: 'infection-mineure' }] as Combatant['diseaseExposure']; // Contagion (l.25/l.51)
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const vues = bandes('maladieDeFinDeCombat');
     expect(vues.length, 'deux entrées de règle = deux fenêtres, même sans collision d’id').toBe(2);
@@ -158,7 +158,7 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.90 ≠ l.25/l.5
     const [a, b] = H.map((h) => g().battle!.combatants.find((x) => x.id === h.id)!);
     a.tookCriticalThisFight = true;
     b.diseaseExposure = [{ disease: 'infection-mineure' }] as Combatant['diseaseExposure'];
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     // Reconstruit les étapes MONO dont les bandes sont issues (une par rangée), telles que la fabrique
     // les reçoit d'`openCombatEndCascade` ou d'une save.
@@ -185,7 +185,7 @@ describe('#1117 L4 (#1262 B7) — la bande d’Exposition à la Corruption est P
     const { H, E } = setupCoop({ heros: 2, invites: [1] });
     E[0].traits = [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const vues = bandes('expositionALaCorruption');
     expect(vues.length, 'l’exposition est GLOBALE (pire Degré affronté) : UNE entrée de règle').toBe(1);
@@ -208,7 +208,7 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une fenêt
     // Au SEUIL pile : l'échec du Test d'Exposition (Mineure → +1 Point) le fait DÉBORDER (l.70).
     for (const c of porteurs) c.corruption = corruptionThreshold(c);
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(bandes('expositionALaCorruption').length).toBe(1);
     jouerBande(false); // les DEUX rangées échouent → +1 Point chacune → deux seuils dus
 
@@ -227,7 +227,7 @@ describe('#1117 L4 — RAFALE de seuils de Corruption (LDB 19 l.70) : une fenêt
     const porteurs = H.map((h) => g().battle!.combatants.find((x) => x.id === h.id)!);
     for (const c of porteurs) { c.corruption = corruptionThreshold(c); c.resilience = 2; }
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     jouerBande(false);
     jouerBande(false);
     for (const h of H) {
@@ -246,7 +246,7 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
     E[0].traits = [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
     const porteur = g().battle!.combatants.find((x) => x.id === H[0].id)!;
     porteur.corruption = 0;
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     poserLaBande(false);
     const rangee = () => jetsEnVue(g()).flatMap((j) => j.lignes).find((l) => l.qui === H[0].id);
     const fait = { genre: 'corruption', cible: H[0].id, camp: 'groupe', valeur: 1, total: 1 } as const;
@@ -272,7 +272,7 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
     E[0].dead = true; // la créature affrontée est tombée : seuls les héros passent leur Test (LDB 19)
     setCadence('rapide'); // aucun jet ne se surface → la bande entière part en résolution d'office
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     expect(g().pendingCascade, 'aucune fenêtre : tout est résolu d’office').toBeNull();
     const lignes = traces();
@@ -299,7 +299,7 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
     setCadence('rapide');
     banc.setState({ journal: [] } as never);
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const iDe = entrees().findIndex((e) => e.sorte === 'jet');
     const iGain = entrees().findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'corruption' && e.fait.valeur > 0);
@@ -330,7 +330,7 @@ describe('#1117 L4 — la pénalité d’ÉTATS pèse sur la rangée, des DEUX c
     for (const c of porteurs) { c.tookCriticalThisFight = true; c.characteristics.endurance = 30; c.skills = []; }
     projeterLesEtats(porteurs[0], [{ id: 'sonne', value: 1 }] as Combatant['conditions']);
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const bande = g().pendingCascade!.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     const row = (id: string) => bande.participants!.find((r) => r.id === id)!;
 

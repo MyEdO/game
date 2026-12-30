@@ -56,7 +56,7 @@ describe('schéma des options d’un Sort', () => {
       { price: [EPUISE], options: [option('a'), option('b', { valeursDuSort: { range: { kind: 'touch' }, damage: 4 } })] },
       { when: AVEUGLE_AU_LANCEUR, echelle: true },
       { options: [option('c', { remplace: true, effects: ops('caster', SOIN) })] },
-    ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
+    ], { effects: ops('target', ECHELLE), missile: true, damage: 0 })).toEqual([]);
   });
 
   it('admet une option gratuite, sous la relation de la cible au lanceur', () => {
@@ -88,7 +88,7 @@ describe('schéma des options d’un Sort', () => {
     refuse(groupe({ kind: 'all', of: [AVEUGLE_AU_LANCEUR, { kind: 'not', of: surLaCible }] }), 'se juge sur le lanceur');
     refuse(groupe({ ...AVEUGLE_AU_LANCEUR, value: { who: 'target', field: 'advantage' } }), 'se juge sur le lanceur');
     refuse(groupe({ kind: 'engaged' }), 'se juge sur le lanceur');
-    refuse(groupe({ kind: 'relation', who: 'caster', is: 'hostile' }), 'se juge sur le lanceur');
+    refuse(groupe({ kind: 'relation', who: 'caster', is: 'ennemis' }), 'se juge sur le lanceur');
   });
 
   it('refuse deux échelles, une échelle sans clause, une clause « de: option » et un cap au choix dans une option', () => {
@@ -161,7 +161,7 @@ describe('schéma des options d’un Sort', () => {
       const PROJECTILE = 'ceux d’un Projectile magique';
       refuse(change({ damage: 4 }), PROJECTILE);
       refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: { indice: 0 } });
-      expect(lire(change({ damage: 4 }), { missile: true })).toEqual([]);
+      expect(lire(change({ damage: 4 }), { missile: true, damage: 0 })).toEqual([]);
     });
 
     it('le camp visé, choisi au lancement', () => {

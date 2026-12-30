@@ -1,4 +1,5 @@
 /** L'exposition aux intempéries en mer. MDG 13 l.185-200 */
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -6,7 +7,6 @@ import { continueSeaDayAfterCascade, continuerLeTempsEnMer } from './voyageEnMer
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { stepPrecision } from './rollSeam';
 import { t } from '../i18n';
@@ -52,7 +52,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
       ...livreDe(b), 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
     });
     const porteur = combattantDeTest({
-      id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },
+      id: get().party[0].id, camp: 'groupe', characteristics: { endurance: 40 },
     });
     const ouvrir = (cat: typeof a) => {
       banc.abandonner();
@@ -115,7 +115,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
    *  jour et tient les suivantes. Rend le nombre de jours d'Exposition joués. */
   function joursGlaciaux(jours: number): number {
     const t0 = get().gameTime;
-    const glace: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
+    const glace: CielEcrit = { precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
     set({ vessel: {
       ...get().vessel!, daysToEvent: 99, meteosImposees: [{ label: 'Glace de fixture', jusqua: t0 + 400 * MINUTES_PER_DAY, meteo: glace }],
       waterLitres: 100_000, provisions: lotsDeCale({ 'ration-nourriture-preservee': 10_000 }, t0),

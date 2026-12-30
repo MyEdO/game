@@ -394,7 +394,7 @@ export function makeZone5() {
     rest: {}, // on ne bivouaque pas dans l'arène
     label: 'Arène — Les Lices',
     desc: 'Le champ de joute de l’arène, sous la pluie — duels montés et lances de cavalerie.',
-    weather: { id: 'pluie' },
+    meteo: { temps: { id: 'pluie' } },
     startMessage: {
       texte: 'LES LICES, sous la pluie battante. Des cavaliers vous attendent — un destrier SELLÉ broute près de la barrière : enfourchez-le ! (Et fouillez le râtelier de lances.)',
     },
@@ -444,7 +444,7 @@ export function makeZone5() {
         id: 'enc-zone5',
         enemies: [
           // 0 : destrier LIBRE côté héros — enfourchable (vitrine du combat monté).
-          { creature: { id: 'cheval' }, pos: { x: 6, y: 11 }, mount: true, side: 'allie', optionals: [{ id: 'dresse-monture' }] },
+          { creature: { id: 'cheval' }, pos: { x: 6, y: 11 }, mount: true, camp: 'groupe', optionals: [{ id: 'dresse-monture' }] },
           // 1-2 : le champion mutant, pré-monté.
           { creature: { id: 'cheval' }, pos: { x: 22, y: 4 }, mount: true, optionals: [{ id: 'dresse-monture' }] },
           { creature: { id: 'mutant' }, pos: { x: 22, y: 4 }, rides: 1 },
@@ -469,7 +469,7 @@ export function makeZone6() {
     rest: {}, // on ne bivouaque pas dans l'arène
     label: 'Arène — Le Marais',
     desc: 'La fondrière au pied des murs — hommes-bêtes et loups y chassent dans la brume.',
-    visibilite: { id: 'brouillard' },
+    meteo: { visibilite: { id: 'brouillard' } },
     startMessage: {
       texte: 'LE MARAIS, noyé de brouillard. La harde chasse en silence et l’eau cache pire encore. Restez groupés — l’embuscade est CERTAINE.',
     },

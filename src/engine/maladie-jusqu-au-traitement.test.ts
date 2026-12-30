@@ -47,7 +47,7 @@ const livre = {
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);
 const contexte = { idNeuf: idsDeTest, auteurId: null, catalogue };
-const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
 const declaree = (id: string): Disease => {
   const dz = maladieAuxDes(id, desDuTest, { incubation: 'instant' }, catalogue)!;
   expect(dz.phase).toBe('active');

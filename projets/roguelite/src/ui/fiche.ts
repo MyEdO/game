@@ -3,6 +3,7 @@
  * utilisent la même projection. MyEdO/game#5236, #5805
  */
 import { avecSigne } from '../../../../src/lib/avecSigne';
+import { valeurOuTiret } from '../../../../src/lib/valeurOuTiret';
 import * as J from '../jeu';
 import {
   apercuDuRenvoyable,
@@ -125,11 +126,12 @@ function caracteristiques(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, toutes:
   return (toutes ? CARACS_DU_PROFIL : o.caracs.map((k) => k.id)).map((k) => {
     const of = parCarac.get(k);
     const { abr, label } = libelleDeCarac(k, e.etat.catalogue);
-    const livre = (augs?: string) => apercuDuRenvoyable(renvoyable('characteristics', k, label, e.etat.catalogue), e.etat.catalogue, [`Valeur ${carac(h.c, k)}`, augs].filter(Boolean).join('\n'));
-    if (!of) return { abr, valeur: carac(h.c, k), apercu: livre() };
+    const valeur = valeurOuTiret(carac(h.c, k));
+    const livre = (augs?: string) => apercuDuRenvoyable(renvoyable('characteristics', k, label, e.etat.catalogue), e.etat.catalogue, [`Valeur ${valeur}`, augs].filter(Boolean).join('\n'));
+    if (!of) return { abr, valeur, apercu: livre() };
     const marque = augmentations(of.points, o.exigence, 'caracteristiques', achats ? pasAAcheter(e, h, { genre: 'carac', id: k }, label) : undefined);
     const augs = marque.objectif !== undefined ? `${label} : +${of.points} sur +${marque.objectif} pour ce niveau` : `${label} : +${of.points}`;
-    return { abr, valeur: carac(h.c, k), apercu: livre(augs), augmentations: marque };
+    return { abr, valeur, apercu: livre(augs), augmentations: marque };
   });
 }
 

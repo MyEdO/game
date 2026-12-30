@@ -9,6 +9,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { arcaneDomainGate } from './careerSlots';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { canCastFromGrimoire, casterTalents, corruptionDuSort, offertsDuTalent, prixDuSort, sortsDuTalent, vautUnePrise } from './grimoire';
+import { applyTalentAcquisition } from './talentEffects';
 import { objetDeTest } from './objetsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
@@ -49,7 +50,7 @@ const CAT = catalogueDeTest({
 } as never as LivreDeTest);
 
 const lanceur = (talents: readonly [string, string?, number?][], spells: readonly string[] = [], plus: object = {}): Combatant => combattantDeTest({
-  id: 'l', label: 'Lanceur', kind: 'heros', characteristics: { intelligence: 42, 'force-mentale': 35 },
+  id: 'l', label: 'Lanceur', camp: 'groupe', characteristics: { intelligence: 42, 'force-mentale': 35 },
   talents: talents.map(([talentId, spec, times = 1]) => ({ talentId, times, ...(spec ? { spec } : {}) })), spells: [...spells], ...plus,
 } as never);
 const donnee = (id: string) => garanti(CAT['spells.json'].find((s) => s.id === id), id, 'sort') as Parameters<typeof prixDuSort>[1];
@@ -125,6 +126,20 @@ it('les Sorts mineurs de la création sont ceux qu’offre le Talent (LDB 10 l.7
   const offerts = (id: string, plus?: object) => { const c = lanceur([[id]], [], plus); return offertsDuTalent(c, casterTalents(c, CAT)[0], CAT); };
   expect([MINEURE, MINEURE_LDB, ARCANES_LDB].map((id) => offerts(id))).toEqual([3, 3, undefined]);
   expect(offerts(MINEURE, { characteristics: { 'force-mentale': 52 } }), 'trois, quel que soit le Bonus').toBe(3);
+});
+
+it('les Sorts qu’offre Magie mineure se comptent à l’acquisition du Talent, pas au Bonus du jour (LDB 10 l.715)', () => {
+  const acquis = (fm: number) => {
+    const c = lanceur([[MINEURE_LDB]], [], { characteristics: { 'force-mentale': fm } });
+    applyTalentAcquisition(c, MINEURE_LDB, undefined, CAT);
+    return c;
+  };
+  const prix = (c: Combatant, connus: number) => prixDuSort(c, donnee(MINEURS[connus]), MINEURS.slice(0, connus), CAT);
+  const heros = acquis(25);
+  expect([prix(heros, 1), prix(heros, 2)]).toEqual([0, 50]);
+  heros.characteristics['force-mentale'] = 35;
+  expect([prix(heros, 1), prix(heros, 2)], 'un Bonus gagné ensuite n’offre aucun Sort de plus').toEqual([0, 50]);
+  expect(prix(acquis(5), 0), 'un Bonus de 0 n’en offre aucun').toBe(50);
 });
 
 it('les Sorts d’un Talent sont ceux qu’il ouvre, un Sort commun au Domaine qui le lance', () => {

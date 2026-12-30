@@ -1,6 +1,9 @@
 /** Borne du vieil espace V8 d'un worker de la suite, en Mo — paramètre de BANC documenté dans
  *  `partition.mjs`. */
 export const TAS_WORKER_MO: number;
+/** Tas, en Mo, à partir duquel un worker de la suite cède la place à un neuf — paramètre de BANC documenté dans
+ *  `partition.mjs`. */
+export const TAS_DE_RENOUVELLEMENT_MO: number;
 /** Moitié du jeune espace V8 d'un worker de la suite, en Mo — paramètre de BANC documenté dans `partition.mjs`. */
 export const JEUNE_ESPACE_MO: number;
 /** Délai d'un test Vitest, en ms — paramètre de BANC documenté dans `partition.mjs`. */

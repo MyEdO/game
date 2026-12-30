@@ -238,18 +238,6 @@ export function navalNavTestModLines(traits: NavalTraitRef[] | undefined, cat: C
   });
 }
 
-/** Somme des `navalNavTestModLines`. PUR. */
-export function navalNavTestMod(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return navalNavTestModLines(traits, cat).reduce((n, m) => n + m.value, 0);
-}
-
-/** Le même modificateur CONVERTI en DR de Test d'équipage de manœuvre (MDG 14) : le Test de Navigation pour
- *  diriger est remplacé par le Test d'équipage dont le total est en DR ; LDB (jets) 10 points = 1 DR → ÷10.
- *  Consommé UNE FOIS par `shipManeuverParams` (manœuvre tactique). PUR. */
-export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.trunc(navalNavTestMod(traits, cat) / 10);
-}
-
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle. `bord` : celles qui
  *  n'abritent que ce bord d'un véhicule (`bordCouvert`), au lieu de tout le pont. EW 20 l.54, l.58 ;
@@ -265,10 +253,11 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 }
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
- *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
- *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
-export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`), un Sabord (`ouvreLeMot`) ne couvrant que qui se tient `auSabord`, et la Pénalité de Couvert propre à son
+ *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
+export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus(), auSabord = true): CoverClass {
   const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
-  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
+  const traits = hullNavalTraits(hull, cat).filter(({ id }) => auSabord || !entreeDe('navalTraits', id, cat)?.ouvreLeMot);
+  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(traits, cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
   return sources.reduce(couvertLePlusProtecteur);
 }

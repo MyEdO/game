@@ -46,13 +46,13 @@ export const rangeeDe = (etape: CascadeStep | undefined, id: string): BatchParti
 export const totalDEquipage = (etape: CascadeStep, cat: Catalogue = catalogueDuProcessus()): number => aggregateBatchStep(etape, cat).sl;
 
 /** Une cogue sans Critique ni équipage. */
-const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue' });
+const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue' });
 
 /** La rangée du rôle `roleId` que tient `marin` à la manœuvre de `coque` ; `cumul` : il est engagé dans un autre Test d'équipage
  *  du Round. MDG 14 l.13, l.53 */
 export function rangeeDuRole(get: Get, marin: Combatant, roleId: string, { cumul = false, coque = COGUE }: { cumul?: boolean; coque?: Combatant } = {}): BatchParticipant {
   const { rows: [rangee] } = rangeesDEquipage(get, coque, {
-    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, pont: ({ envPrecipitation }) => envPrecipitation, difficulte: () => difficulteDuRole(cumul),
+    type: 'manoeuvre', titulaires: [{ crew: marin, roleId }], aBord: [marin], avaries: coque, ciel: ({ ciel }) => ciel, difficulte: () => difficulteDuRole(cumul),
   });
   return { ...rangee, interactive: true };
 }

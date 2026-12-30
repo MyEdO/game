@@ -7,12 +7,8 @@
       "id": "amibe"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "araignee-geante",
@@ -842,12 +838,8 @@
       "id": "jabberslythe"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "quadrupede",
+    "maison": "corps de crapaud : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
   },
   {
     "id": "le-dechiqueteur-de-cadavres",
@@ -896,6 +888,21 @@
     "label": "Loup",
     "corps": {
       "id": "loup"
+    },
+    "echelle": 0.82,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "loup-funeste",
+    "type": "planDeBestiaire",
+    "label": "Loup funeste",
+    "corps": {
+      "id": "loup-funeste"
     },
     "echelle": 0.82,
     "localisations": "quadrupede",
@@ -1063,11 +1070,11 @@
       "id": "pieuvre"
     },
     "echelle": 1.05,
-    "localisations": "humanoide",
+    "localisations": "tentacules",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -1243,12 +1250,8 @@
       "id": "sirene"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "des bras et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "skaven",
@@ -1348,12 +1351,8 @@
       "id": "squig"
     },
     "echelle": 0.85,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "bipede",
+    "maison": "deux jambes et aucun bras : les rangées des Bras vont au Corps"
   },
   {
     "id": "stegadon",
@@ -1509,12 +1508,8 @@
       "id": "incendiaire"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "des bras et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "charognard",
@@ -1580,7 +1575,7 @@
       "id": "culchan"
     },
     "echelle": 1.1,
-    "localisations": "humanoide",
+    "localisations": "oiseau",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -1700,7 +1695,7 @@
       "id": "horreur-de-la-couvee"
     },
     "echelle": 1.6,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -1715,12 +1710,8 @@
       "id": "abomination-de-malefosse"
     },
     "echelle": 2.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "araignee",
+    "maison": "masse aux nombreux membres : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "mere-rat",
@@ -1760,12 +1751,8 @@
       "id": "ronce-de-sang"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "plante enracinée, ses branches aux Bras (LDB 76 l.21) et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "doppelganger",
@@ -1943,12 +1930,8 @@
       "id": "nuee"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "homme-arbre",
@@ -1973,11 +1956,11 @@
       "id": "zoat"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2025,11 +2008,11 @@
       "id": "bete-de-slaanesh"
     },
     "echelle": 1.2,
-    "localisations": "quadrupede",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2051,12 +2034,8 @@
       "id": "monture-de-slaanesh"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "bipede",
+    "maison": "deux jambes et aucun bras : les rangées des Bras vont au Corps"
   },
   {
     "id": "armure-animee",
@@ -2096,7 +2075,7 @@
       "id": "charogneur"
     },
     "echelle": 1,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -2111,11 +2090,11 @@
       "id": "taureau-centaure"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2137,11 +2116,11 @@
       "id": "centigor"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2167,11 +2146,11 @@
       "id": "dragon-ogre"
     },
     "echelle": 1.3,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2238,12 +2217,8 @@
       "id": "grignoteur"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "ostrix",
@@ -2268,7 +2243,7 @@
       "id": "monstre-de-la-pourriture"
     },
     "echelle": 1,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -2344,6 +2319,2241 @@
       "book": "temple-of-spite",
       "page": 120,
       "note": "TOS 41 l.7-13"
+    }
+  },
+  {
+    "id": "leviathan-noir",
+    "type": "planDeBestiaire",
+    "label": "Léviathan noir",
+    "corps": {
+      "id": "leviathan-noir"
+    },
+    "echelle": 1.6,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "vautour",
+    "type": "planDeBestiaire",
+    "label": "Vautour",
+    "corps": {
+      "id": "vautour"
+    },
+    "echelle": 0.55,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "enfant-d-ulric",
+    "type": "planDeBestiaire",
+    "label": "Enfant d’Ulric",
+    "corps": {
+      "id": "enfant-d-ulric"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "kharibde",
+    "type": "planDeBestiaire",
+    "label": "Kharibde",
+    "corps": {
+      "id": "kharibde"
+    },
+    "echelle": 1.4,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "syrene-bleue",
+    "type": "planDeBestiaire",
+    "label": "Syrène bleue",
+    "corps": {
+      "id": "syrene-bleue"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "baudroye",
+    "type": "planDeBestiaire",
+    "label": "Baudroye",
+    "corps": {
+      "id": "baudroye"
+    },
+    "echelle": 1.2,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "saurien-de-l-effroi",
+    "type": "planDeBestiaire",
+    "label": "Saurien de l’effroi",
+    "corps": {
+      "id": "saurien-de-l-effroi"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "phenix-de-flamme",
+    "type": "planDeBestiaire",
+    "label": "Phénix de flamme",
+    "corps": {
+      "id": "phenix-de-flamme"
+    },
+    "echelle": 1.15,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "phenix-de-givre",
+    "type": "planDeBestiaire",
+    "label": "Phénix de givre",
+    "corps": {
+      "id": "phenix-de-givre"
+    },
+    "echelle": 1.2,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "rhinox",
+    "type": "planDeBestiaire",
+    "label": "Rhinox",
+    "corps": {
+      "id": "rhinox"
+    },
+    "echelle": 1.25,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "razorgor",
+    "type": "planDeBestiaire",
+    "label": "Razorgor",
+    "corps": {
+      "id": "razorgor"
+    },
+    "echelle": 1.15,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gueule-d-effroi",
+    "type": "planDeBestiaire",
+    "label": "Gueule d’effroi",
+    "corps": {
+      "id": "gueule-d-effroi"
+    },
+    "echelle": 1.2,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "amphisbaena",
+    "type": "planDeBestiaire",
+    "label": "Amphisbaena",
+    "corps": {
+      "id": "amphisbaena"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "ver-des-marais",
+    "type": "planDeBestiaire",
+    "label": "Ver des marais",
+    "corps": {
+      "id": "ver-des-marais"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "wyrm-des-mers",
+    "type": "planDeBestiaire",
+    "label": "Wyrm des mers",
+    "corps": {
+      "id": "wyrm-des-mers"
+    },
+    "echelle": 1.35,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gargantuan",
+    "type": "planDeBestiaire",
+    "label": "Gargantuan",
+    "corps": {
+      "id": "gargantuan"
+    },
+    "echelle": 1.6,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "anguille-du-reik",
+    "type": "planDeBestiaire",
+    "label": "Anguille du Reik",
+    "corps": {
+      "id": "anguille-du-reik"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "hydre-d-os",
+    "type": "planDeBestiaire",
+    "label": "Hydre d’os",
+    "corps": {
+      "id": "hydre-d-os"
+    },
+    "echelle": 1.3,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "epouvantail",
+    "type": "planDeBestiaire",
+    "label": "Épouvantail",
+    "corps": {
+      "id": "epouvantail"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mule",
+    "type": "planDeBestiaire",
+    "label": "Mule",
+    "corps": {
+      "id": "mule"
+    },
+    "echelle": 0.84,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "ane",
+    "type": "planDeBestiaire",
+    "label": "Âne",
+    "corps": {
+      "id": "ane"
+    },
+    "echelle": 0.74,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "poney",
+    "type": "planDeBestiaire",
+    "label": "Poney",
+    "corps": {
+      "id": "poney"
+    },
+    "echelle": 0.76,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "coursier-demoniaque",
+    "type": "planDeBestiaire",
+    "label": "Coursier démoniaque",
+    "corps": {
+      "id": "coursier-demoniaque"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "cauchemar",
+    "type": "planDeBestiaire",
+    "label": "Cauchemar",
+    "corps": {
+      "id": "cauchemar"
+    },
+    "echelle": 0.95,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "destrier-du-chaos",
+    "type": "planDeBestiaire",
+    "label": "Destrier du Chaos",
+    "corps": {
+      "id": "destrier-du-chaos"
+    },
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "coursier-noir",
+    "type": "planDeBestiaire",
+    "label": "Coursier noir",
+    "corps": {
+      "id": "coursier-noir"
+    },
+    "echelle": 0.92,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "cheval-squelette",
+    "type": "planDeBestiaire",
+    "label": "Cheval squelette",
+    "corps": {
+      "id": "cheval-squelette"
+    },
+    "echelle": 0.92,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "pegase-noir",
+    "type": "planDeBestiaire",
+    "label": "Pégase noir",
+    "corps": {
+      "id": "pegase-noir"
+    },
+    "echelle": 1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "licorne",
+    "type": "planDeBestiaire",
+    "label": "Licorne",
+    "corps": {
+      "id": "licorne"
+    },
+    "echelle": 0.95,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "pliodon",
+    "type": "planDeBestiaire",
+    "label": "Pliodon",
+    "corps": {
+      "id": "pliodon"
+    },
+    "echelle": 1.35,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "arcanadon",
+    "type": "planDeBestiaire",
+    "label": "Arcanadon",
+    "corps": {
+      "id": "arcanadon"
+    },
+    "echelle": 1.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dragon-de-magma",
+    "type": "planDeBestiaire",
+    "label": "Dragon de magma",
+    "corps": {
+      "id": "dragon-de-magma"
+    },
+    "echelle": 1.35,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "razordon",
+    "type": "planDeBestiaire",
+    "label": "Razordon",
+    "corps": {
+      "id": "razordon"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "serpents-de-sotek",
+    "type": "planDeBestiaire",
+    "label": "Serpents de Sotek",
+    "corps": {
+      "id": "serpents-de-sotek"
+    },
+    "echelle": 0.9,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "xirat-p",
+    "type": "planDeBestiaire",
+    "label": "Xirat’p",
+    "corps": {
+      "id": "xirat-p"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "stylet",
+    "type": "planDeBestiaire",
+    "label": "Stylet",
+    "corps": {
+      "id": "stylet"
+    },
+    "echelle": 0.9,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "poisson-volant-geant",
+    "type": "planDeBestiaire",
+    "label": "Poisson volant géant",
+    "corps": {
+      "id": "poisson-volant-geant"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "leviathan-phare",
+    "type": "planDeBestiaire",
+    "label": "Léviathan-phare",
+    "corps": {
+      "id": "leviathan-phare"
+    },
+    "echelle": 1.5,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "anguille-macheprise",
+    "type": "planDeBestiaire",
+    "label": "Anguille mâcheprise",
+    "corps": {
+      "id": "anguille-macheprise"
+    },
+    "echelle": 0.9,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "lezard-piranha",
+    "type": "planDeBestiaire",
+    "label": "Lézard-piranha",
+    "corps": {
+      "id": "lezard-piranha"
+    },
+    "echelle": 0.8,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "reptilion-a-criniere-d-ecailles",
+    "type": "planDeBestiaire",
+    "label": "Reptilion à crinière d’écailles",
+    "corps": {
+      "id": "reptilion-a-criniere-d-ecailles"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "hyenadon",
+    "type": "planDeBestiaire",
+    "label": "Hyénadon",
+    "corps": {
+      "id": "hyenadon"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "tiguana",
+    "type": "planDeBestiaire",
+    "label": "Tiguana",
+    "corps": {
+      "id": "tiguana"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "python-des-marais",
+    "type": "planDeBestiaire",
+    "label": "Python des marais",
+    "corps": {
+      "id": "python-des-marais"
+    },
+    "echelle": 1.15,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "coatl",
+    "type": "planDeBestiaire",
+    "label": "Coatl",
+    "corps": {
+      "id": "coatl"
+    },
+    "echelle": 1.2,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "tlat-l",
+    "type": "planDeBestiaire",
+    "label": "Tlat’l",
+    "corps": {
+      "id": "tlat-l"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "ripperdactyle",
+    "type": "planDeBestiaire",
+    "label": "Ripperdactyle",
+    "corps": {
+      "id": "ripperdactyle"
+    },
+    "echelle": 1.1,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "bastiladon",
+    "type": "planDeBestiaire",
+    "label": "Bastiladon",
+    "corps": {
+      "id": "bastiladon"
+    },
+    "echelle": 1.3,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "vivaneau-carnivore",
+    "type": "planDeBestiaire",
+    "label": "Vivaneau carnivore",
+    "corps": {
+      "id": "vivaneau-carnivore"
+    },
+    "echelle": 0.8,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "aspic-a-anneaux-bleus",
+    "type": "planDeBestiaire",
+    "label": "Aspic à anneaux bleus",
+    "corps": {
+      "id": "aspic-a-anneaux-bleus"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "serpent-foreur",
+    "type": "planDeBestiaire",
+    "label": "Serpent foreur",
+    "corps": {
+      "id": "serpent-foreur"
+    },
+    "echelle": 0.9,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "jaguar",
+    "type": "planDeBestiaire",
+    "label": "Jaguar",
+    "corps": {
+      "id": "jaguar"
+    },
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "tigre-a-dents-de-sabre",
+    "type": "planDeBestiaire",
+    "label": "Tigre à dents de sabre",
+    "corps": {
+      "id": "tigre-a-dents-de-sabre"
+    },
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "bison",
+    "type": "planDeBestiaire",
+    "label": "Bison",
+    "corps": {
+      "id": "bison"
+    },
+    "echelle": 1.15,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gorille",
+    "type": "planDeBestiaire",
+    "label": "Gorille",
+    "corps": {
+      "id": "gorille"
+    },
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "chien-du-chaos",
+    "type": "planDeBestiaire",
+    "label": "Chien du Chaos",
+    "corps": {
+      "id": "chien-du-chaos"
+    },
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "molosse-a-trois-tetes",
+    "type": "planDeBestiaire",
+    "label": "Molosse à trois têtes",
+    "corps": {
+      "id": "molosse-a-trois-tetes"
+    },
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "chien-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Chien de Khorne",
+    "corps": {
+      "id": "chien-de-khorne"
+    },
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "drakenhund",
+    "type": "planDeBestiaire",
+    "label": "Drakenhund",
+    "corps": {
+      "id": "drakenhund"
+    },
+    "echelle": 1,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "chien-d-ombre",
+    "type": "planDeBestiaire",
+    "label": "Chien d’ombre",
+    "corps": {
+      "id": "chien-d-ombre"
+    },
+    "echelle": 0.95,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "fourmi-necrophage",
+    "type": "planDeBestiaire",
+    "label": "Fourmi nécrophage",
+    "corps": {
+      "id": "fourmi-necrophage"
+    },
+    "echelle": 0.85,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "guepe-sanguine",
+    "type": "planDeBestiaire",
+    "label": "Guêpe sanguine",
+    "corps": {
+      "id": "guepe-sanguine"
+    },
+    "echelle": 0.85,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "mille-pattes-chasseur",
+    "type": "planDeBestiaire",
+    "label": "Mille-pattes chasseur",
+    "corps": {
+      "id": "mille-pattes-chasseur"
+    },
+    "echelle": 1,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "sangsue-de-feu",
+    "type": "planDeBestiaire",
+    "label": "Sangsue de feu",
+    "corps": {
+      "id": "sangsue-de-feu"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "larve-d-itxi",
+    "type": "planDeBestiaire",
+    "label": "Larve d’Itxi",
+    "corps": {
+      "id": "larve-d-itxi"
+    },
+    "echelle": 0.8,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "douve-cerebrale",
+    "type": "planDeBestiaire",
+    "label": "Douve cérébrale",
+    "corps": {
+      "id": "douve-cerebrale"
+    },
+    "echelle": 0.6,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "asticot-sanguin",
+    "type": "planDeBestiaire",
+    "label": "Asticot sanguin",
+    "corps": {
+      "id": "asticot-sanguin"
+    },
+    "echelle": 0.6,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "ver-aveugle-blafard",
+    "type": "planDeBestiaire",
+    "label": "Ver aveugle blafard",
+    "corps": {
+      "id": "ver-aveugle-blafard"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "vers-lanternes",
+    "type": "planDeBestiaire",
+    "label": "Vers-lanternes",
+    "corps": {
+      "id": "vers-lanternes"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "ver-d-ambre",
+    "type": "planDeBestiaire",
+    "label": "Ver d’ambre",
+    "corps": {
+      "id": "ver-d-ambre"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "vers-vegetaux",
+    "type": "planDeBestiaire",
+    "label": "Vers végétaux",
+    "corps": {
+      "id": "vers-vegetaux"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "nuage-de-spores",
+    "type": "planDeBestiaire",
+    "label": "Nuage de spores",
+    "corps": {
+      "id": "nuage-de-spores"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "liane-vipere",
+    "type": "planDeBestiaire",
+    "label": "Liane vipère",
+    "corps": {
+      "id": "liane-vipere"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "liane-etrangleuse",
+    "type": "planDeBestiaire",
+    "label": "Liane étrangleuse",
+    "corps": {
+      "id": "liane-etrangleuse"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "epineuse-empaleuse",
+    "type": "planDeBestiaire",
+    "label": "Épineuse empaleuse",
+    "corps": {
+      "id": "epineuse-empaleuse"
+    },
+    "echelle": 1.1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "treekin",
+    "type": "planDeBestiaire",
+    "label": "Treekin",
+    "corps": {
+      "id": "treekin"
+    },
+    "echelle": 1.3,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "chene",
+    "type": "planDeBestiaire",
+    "label": "Chêne",
+    "corps": {
+      "id": "chene"
+    },
+    "echelle": 1.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "diligence-animee",
+    "type": "planDeBestiaire",
+    "label": "Diligence animée",
+    "corps": {
+      "id": "diligence-animee"
+    },
+    "echelle": 1.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-meuble",
+    "type": "planDeBestiaire",
+    "label": "Grand meuble",
+    "corps": {
+      "id": "grand-meuble"
+    },
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "meuble-moyen",
+    "type": "planDeBestiaire",
+    "label": "Meuble moyen",
+    "corps": {
+      "id": "meuble-moyen"
+    },
+    "echelle": 0.9,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "petit-meuble",
+    "type": "planDeBestiaire",
+    "label": "Petit meuble",
+    "corps": {
+      "id": "petit-meuble"
+    },
+    "echelle": 0.6,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "charrette-a-cadavres",
+    "type": "planDeBestiaire",
+    "label": "Charrette à cadavres",
+    "corps": {
+      "id": "charrette-a-cadavres"
+    },
+    "echelle": 1.4,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mains-de-karkora",
+    "type": "planDeBestiaire",
+    "label": "Mains de Karkora",
+    "corps": {
+      "id": "mains-de-karkora"
+    },
+    "echelle": 1,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "esprit-astral",
+    "type": "planDeBestiaire",
+    "label": "Esprit astral",
+    "corps": {
+      "id": "esprit-astral"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "oeil-invisible",
+    "type": "planDeBestiaire",
+    "label": "Œil invisible",
+    "corps": {
+      "id": "oeil-invisible"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "ombre-errante",
+    "type": "planDeBestiaire",
+    "label": "Ombre errante",
+    "corps": {
+      "id": "ombre-errante"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "epee-sanguine",
+    "type": "planDeBestiaire",
+    "label": "Épée sanguine",
+    "corps": {
+      "id": "epee-sanguine"
+    },
+    "echelle": 1,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "demon-de-choc",
+    "type": "planDeBestiaire",
+    "label": "Démon de choc",
+    "corps": {
+      "id": "demon-de-choc"
+    },
+    "echelle": 1.2,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "verminarque",
+    "type": "planDeBestiaire",
+    "label": "Verminarque",
+    "corps": {
+      "id": "verminarque"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mournfang",
+    "type": "planDeBestiaire",
+    "label": "Mournfang",
+    "corps": {
+      "id": "mournfang"
+    },
+    "echelle": 1.25,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "albatros",
+    "type": "planDeBestiaire",
+    "label": "Albatros",
+    "corps": {
+      "id": "albatros"
+    },
+    "echelle": 0.7,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "horreurs-du-soufre",
+    "type": "planDeBestiaire",
+    "label": "Horreurs du soufre",
+    "corps": {
+      "id": "horreurs-du-soufre"
+    },
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "elementaire-de-l-atre",
+    "type": "planDeBestiaire",
+    "label": "Élémentaire de l’âtre",
+    "corps": {
+      "id": "elementaire-de-l-atre"
+    },
+    "echelle": 0.9,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "idole-sauvage",
+    "type": "planDeBestiaire",
+    "label": "Idole sauvage",
+    "corps": {
+      "id": "idole-sauvage"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dragon-des-mers",
+    "type": "planDeBestiaire",
+    "label": "Dragon des mers",
+    "corps": {
+      "id": "dragon-des-mers"
+    },
+    "echelle": 1.35,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "drake-infernal",
+    "type": "planDeBestiaire",
+    "label": "Drake infernal",
+    "corps": {
+      "id": "drake-infernal"
+    },
+    "echelle": 1.2,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "dragon-zombie",
+    "type": "planDeBestiaire",
+    "label": "Dragon zombie",
+    "corps": {
+      "id": "dragon-zombie"
+    },
+    "echelle": 1.3,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "terreur-abyssale",
+    "type": "planDeBestiaire",
+    "label": "Terreur abyssale",
+    "corps": {
+      "id": "terreur-abyssale"
+    },
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "terreur-des-cavernes",
+    "type": "planDeBestiaire",
+    "label": "Terreur des cavernes",
+    "corps": {
+      "id": "terreur-des-cavernes"
+    },
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "carcasse-de-vache",
+    "type": "planDeBestiaire",
+    "label": "Carcasse de vache",
+    "corps": {
+      "id": "carcasse-de-vache"
+    },
+    "echelle": 1.06,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "carcasse-de-porc",
+    "type": "planDeBestiaire",
+    "label": "Carcasse de porc",
+    "corps": {
+      "id": "carcasse-de-porc"
+    },
+    "echelle": 0.8,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "carcasse-de-mouton",
+    "type": "planDeBestiaire",
+    "label": "Carcasse de mouton",
+    "corps": {
+      "id": "carcasse-de-mouton"
+    },
+    "echelle": 0.7,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dragon-barbele",
+    "type": "planDeBestiaire",
+    "label": "Dragon barbelé",
+    "corps": {
+      "id": "dragon-barbele"
+    },
+    "echelle": 1.3,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "bete-de-l-oblast",
+    "type": "planDeBestiaire",
+    "label": "Bête de l’Oblast",
+    "corps": {
+      "id": "bete-de-l-oblast"
+    },
+    "echelle": 1.35,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "araignee-de-la-drakwald",
+    "type": "planDeBestiaire",
+    "label": "Araignée de la Drakwald",
+    "corps": {
+      "id": "araignee-de-la-drakwald"
+    },
+    "echelle": 1.1,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "arachnarok",
+    "type": "planDeBestiaire",
+    "label": "Arachnarok",
+    "corps": {
+      "id": "arachnarok"
+    },
+    "echelle": 1.7,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "araignee-crane-pourpre",
+    "type": "planDeBestiaire",
+    "label": "Araignée crâne-pourpre",
+    "corps": {
+      "id": "araignee-crane-pourpre"
+    },
+    "echelle": 0.5,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "chasseresse-des-ombres",
+    "type": "planDeBestiaire",
+    "label": "Chasseresse des ombres",
+    "corps": {
+      "id": "chasseresse-des-ombres"
+    },
+    "echelle": 1.2,
+    "localisations": "araignee",
+    "maison": "arthropode : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
+  },
+  {
+    "id": "crane-volant",
+    "type": "planDeBestiaire",
+    "label": "Crâne volant",
+    "corps": {
+      "id": "crane-volant"
+    },
+    "echelle": 0.7,
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
+  },
+  {
+    "id": "sang-froid",
+    "type": "planDeBestiaire",
+    "label": "Sang-froid",
+    "corps": {
+      "id": "sang-froid"
+    },
+    "echelle": 1.05,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "possede",
+    "type": "planDeBestiaire",
+    "label": "Possédé",
+    "corps": {
+      "id": "possede"
+    },
+    "echelle": 0.86,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "sanguinaire-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Sanguinaire de Khorne",
+    "corps": {
+      "id": "sanguinaire-de-khorne"
+    },
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Khorne",
+    "corps": {
+      "id": "heraut-de-khorne"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "buveur-de-sang-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Buveur de sang de Khorne",
+    "corps": {
+      "id": "buveur-de-sang-de-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gardien-des-secrets-de-slaanesh",
+    "type": "planDeBestiaire",
+    "label": "Gardien des secrets de Slaanesh",
+    "corps": {
+      "id": "gardien-des-secrets-de-slaanesh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "nurglings",
+    "type": "planDeBestiaire",
+    "label": "Nurglings",
+    "corps": {
+      "id": "nurglings"
+    },
+    "echelle": 0.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "porte-peste-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Porte-peste de Nurgle",
+    "corps": {
+      "id": "porte-peste-de-nurgle"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Nurgle",
+    "corps": {
+      "id": "heraut-de-nurgle"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-immonde-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Grand Immonde de Nurgle",
+    "corps": {
+      "id": "grand-immonde-de-nurgle"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Héraut de Tzeentch",
+    "corps": {
+      "id": "heraut-de-tzeentch"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "changelin-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Changelin de Tzeentch",
+    "corps": {
+      "id": "changelin-de-tzeentch"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "seigneur-du-changement-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Seigneur du changement de Tzeentch",
+    "corps": {
+      "id": "seigneur-du-changement-de-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "diablotins",
+    "type": "planDeBestiaire",
+    "label": "Diablotins",
+    "corps": {
+      "id": "diablotins"
+    },
+    "echelle": 0.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "baalrukh",
+    "type": "planDeBestiaire",
+    "label": "Baalrukh",
+    "corps": {
+      "id": "baalrukh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mabrothrax",
+    "type": "planDeBestiaire",
+    "label": "Mabrothrax",
+    "corps": {
+      "id": "mabrothrax"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mardagg",
+    "type": "planDeBestiaire",
+    "label": "Mardagg",
+    "corps": {
+      "id": "mardagg"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "viydagg",
+    "type": "planDeBestiaire",
+    "label": "Viydagg",
+    "corps": {
+      "id": "viydagg"
+    },
+    "echelle": 1.5,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "uthl-kritchnaak",
+    "type": "planDeBestiaire",
+    "label": "Uthl’kritchnaak",
+    "corps": {
+      "id": "uthl-kritchnaak"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "tzaangor",
+    "type": "planDeBestiaire",
+    "label": "Tzaangor",
+    "corps": {
+      "id": "tzaangor"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "homme-bete-a-tete-de-renard",
+    "type": "planDeBestiaire",
+    "label": "Homme-bête à tête de renard",
+    "corps": {
+      "id": "homme-bete-a-tete-de-renard"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "momie",
+    "type": "planDeBestiaire",
+    "label": "Momie",
+    "corps": {
+      "id": "momie"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "momie-des-tourbieres",
+    "type": "planDeBestiaire",
+    "label": "Momie des tourbières",
+    "corps": {
+      "id": "momie-des-tourbieres"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "liche-des-tourbieres",
+    "type": "planDeBestiaire",
+    "label": "Liche des tourbières",
+    "corps": {
+      "id": "liche-des-tourbieres"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "mourngul",
+    "type": "planDeBestiaire",
+    "label": "Mourngul",
+    "corps": {
+      "id": "mourngul"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "horreur-des-cryptes",
+    "type": "planDeBestiaire",
+    "label": "Horreur des cryptes",
+    "corps": {
+      "id": "horreur-des-cryptes"
+    },
+    "echelle": 1.35,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "ettin-maudit",
+    "type": "planDeBestiaire",
+    "label": "Ettin maudit",
+    "corps": {
+      "id": "ettin-maudit"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "engloutisseur",
+    "type": "planDeBestiaire",
+    "label": "Engloutisseur",
+    "corps": {
+      "id": "engloutisseur"
+    },
+    "echelle": 1.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "zombie-fongique",
+    "type": "planDeBestiaire",
+    "label": "Zombie fongique",
+    "corps": {
+      "id": "zombie-fongique"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dryade",
+    "type": "planDeBestiaire",
+    "label": "Dryade",
+    "corps": {
+      "id": "dryade"
+    },
+    "echelle": 1.05,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "kraken",
+    "type": "planDeBestiaire",
+    "label": "Kraken",
+    "corps": {
+      "id": "kraken"
+    },
+    "echelle": 1.4,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "dragon-de-la-foret",
+    "type": "planDeBestiaire",
+    "label": "Dragon de la forêt",
+    "corps": {
+      "id": "dragon-de-la-foret"
+    },
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "caledair",
+    "type": "planDeBestiaire",
+    "label": "Caledair, la Faux de Feu",
+    "corps": {
+      "id": "caledair"
+    },
+    "echelle": 1.25,
+    "localisations": "oiseau",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "le-fantasma",
+    "type": "planDeBestiaire",
+    "label": "Le Fantasma",
+    "corps": {
+      "id": "le-fantasma"
+    },
+    "echelle": 1.3,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "troglodon",
+    "type": "planDeBestiaire",
+    "label": "Troglodon",
+    "corps": {
+      "id": "troglodon"
+    },
+    "echelle": 1.2,
+    "localisations": "quadrupede",
+    "maison": "théropode : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
+  },
+  {
+    "id": "crapaud-tache",
+    "type": "planDeBestiaire",
+    "label": "Crapaud tacheté",
+    "corps": {
+      "id": "crapaud-tache"
+    },
+    "echelle": 0.7,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "rainette-lustrienne",
+    "type": "planDeBestiaire",
+    "label": "Rainette lustrienne",
+    "corps": {
+      "id": "rainette-lustrienne"
+    },
+    "echelle": 0.5,
+    "localisations": "quadrupede",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "elementaire-de-terre",
+    "type": "planDeBestiaire",
+    "label": "Élémentaire de terre",
+    "corps": {
+      "id": "elementaire-de-terre"
+    },
+    "echelle": 1.3,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-geant",
+    "type": "planDeBestiaire",
+    "label": "Géant",
+    "corps": {
+      "id": "grand-geant"
+    },
+    "echelle": 1.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "l-abominable-halagrundsor",
+    "type": "planDeBestiaire",
+    "label": "« L’abominable » Halagrundsor",
+    "corps": {
+      "id": "l-abominable-halagrundsor"
+    },
+    "echelle": 1.7,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "horde-de-zombies",
+    "type": "planDeBestiaire",
+    "label": "Horde de zombies",
+    "corps": {
+      "id": "horde-de-zombies"
+    },
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "porteurs-de-pavois",
+    "type": "planDeBestiaire",
+    "label": "Porteurs de pavois",
+    "corps": {
+      "id": "porteurs-de-pavois"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "nuee-de-snotlings",
+    "type": "planDeBestiaire",
+    "label": "Nuée de snotlings",
+    "corps": {
+      "id": "nuee-de-snotlings"
+    },
+    "echelle": 0.8,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Khorne",
+    "corps": {
+      "id": "heraut-exalte-de-khorne"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "buveur-de-sang-exalte-de-khorne",
+    "type": "planDeBestiaire",
+    "label": "Buveur de Sang Exalté de Khorne",
+    "corps": {
+      "id": "buveur-de-sang-exalte-de-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "fiddlespasm-axehacker-khorne",
+    "type": "planDeBestiaire",
+    "label": "Fiddlespasm Axehacker (Khorne)",
+    "corps": {
+      "id": "fiddlespasm-axehacker-khorne"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "gardien-des-secrets-exalte-de-slaanesh",
+    "type": "planDeBestiaire",
+    "label": "Gardien des Secrets Exalté de Slaanesh",
+    "corps": {
+      "id": "gardien-des-secrets-exalte-de-slaanesh"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Nurgle",
+    "corps": {
+      "id": "heraut-exalte-de-nurgle"
+    },
+    "echelle": 1.15,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "grand-immonde-exalte-de-nurgle",
+    "type": "planDeBestiaire",
+    "label": "Grand Immonde Exalté de Nurgle",
+    "corps": {
+      "id": "grand-immonde-exalte-de-nurgle"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "heraut-exalte-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Héraut Exalté de Tzeentch",
+    "corps": {
+      "id": "heraut-exalte-de-tzeentch"
+    },
+    "echelle": 1.1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "seigneur-du-changement-exalte-de-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Seigneur du Changement Exalté de Tzeentch",
+    "corps": {
+      "id": "seigneur-du-changement-exalte-de-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
+    }
+  },
+  {
+    "id": "fleexgore-glutwarp-tzeentch",
+    "type": "planDeBestiaire",
+    "label": "Fleexgore Glutwarp (Tzeentch)",
+    "corps": {
+      "id": "fleexgore-glutwarp-tzeentch"
+    },
+    "echelle": 1.6,
+    "localisations": "humanoide",
+    "source": {
+      "book": "livre-de-base",
+      "page": 310,
+      "note": "LDB 76 l.15-29"
     }
   }
 ]

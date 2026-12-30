@@ -5,10 +5,13 @@ import type { Visite } from '../immersion';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
 import { type AffaireOuverte, type LancementDePartie, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import type { IssueDeLaSemaineZero } from '../../../src/hote/guide';
 import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencontre';
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
 import { type JeuQuiRelitSesSauvegardes, avisDesRetraits } from '../../../src/hote/sauvegardes';
 import type { Stockage, avecLaMemoire } from '../../../src/lib/stockage';
+import type { TenueAuCommerce } from '../../../src/hote/commerce';
+import type { BataillesEnFond } from '../../../src/hote/bataillesEnFond';
 import type { RosterDuJeu } from '../../../src/hote/roster';
 import { musique } from '../musique';
 import type { dessinsDeLaPage, installerLaPage } from '../page';
@@ -18,10 +21,11 @@ import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
 import type { RoutePrise } from '../../../src/hote/bilanDeLaRoute';
-import { semaineAuJournal } from '../../../src/hote/bilanDeLaSemaine';
+import { semaineAuJournal, tourDUneSemaine } from '../../../src/hote/bilanDeLaSemaine';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../../src/hote/elements';
 import type { EcranDeLaCarte, EcranDeLaCarteOuvert } from '../ecranDeLaCarte';
 import type { monterLaGestion } from '../pageDeGestion';
+import type { PageDuDomaine } from '../partieDeGestion';
 import type { monterLeVoile } from '../voile';
 import type { monterLEcranDeScene } from '../ecranDeScene';
 import { fouilleDuTourJoue } from '../../../src/hote/gainsEnScene';
@@ -87,13 +91,25 @@ export interface Campagne {
   poser: ReturnType<typeof installerLaPage>;
   decor: readonly string[];
   page: AbortSignal;
-  commandes: MotsDesCommandes | null;
+  commandes: MotsDesCommandes;
   promenade?: Promenade;
   /** Où le jeu garde les personnages du joueur, d'une partie à l'autre. */
   roster?: RosterDuJeu;
+  /** Les batailles que personne ne voit, jouées hors du fil de la page. MyEdO/game#7989 */
+  fond?: BataillesEnFond;
   /** Un jeu qui se joue en scène y met ses combats, leur pause réglant ces règles. */
-  reglesEnScene?: JeuQuiRelitSesSauvegardes['composition']['regles'];
   motDuRetour: string;
+}
+
+/** Ce que la séance tient d'une partie neuve dont le jeu a un guide (`Guide`), de la faction choisie à la bande qui se fonde : la vraie campagne, d'où elle s'ouvre, sa faction, sa
+ *  graine et son cœur ; la semaine 0 en cours (`restes` : la troupe prêtée telle qu'elle en est, `finir` : ce qui l'arrête), comment elle a fini et qui en revient. MyEdO/game#5215 */
+export interface SemaineZero extends Pick<Campagne, 'campagne' | 'roster' | 'fond'> {
+  faction: string;
+  graine: number;
+  coeur: ReturnType<PartieDuJoueur['coeur']>;
+  enCours: { restes: ReturnType<PartieDuJoueur['preter']>; finir: () => void } | null;
+  issue: IssueDeLaSemaineZero | null;
+  pretes: ReturnType<ReturnType<PartieDuJoueur['preter']>> | undefined;
 }
 
 /** Ce que la séance tient de sa partie et de ce que le joueur y regarde. */
@@ -103,6 +119,9 @@ export interface EtatDeSeance {
   retour: Retour;
   sortie: Sortie;
   tableEnLigne?: TableDeLaSession;
+  semaineZero: SemaineZero | null;
+  /** Le niveau (`Guide.niveaux`) que le joueur tient à l'écran qui les offre ; `null` : il n'est pas ouvert. */
+  niveauTenu: string | null;
   joueur: PartieDuJoueur;
   o: PartieDuJoueur['o'];
   /** La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée. */
@@ -123,8 +142,11 @@ export interface EtatDeSeance {
   metiersVus?: readonly string[];
   /** Qui a parlé en dernier au groupe, et ce qu'il disait en dernier. */
   parole: { id: string; nom: string; dit: string } | null;
-  /** `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | 'pistes' | null;
+  /** `domaine` : une page du domaine du groupe (`domaine`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre ;
+   *  `visite` : les établissements d'un lieu qui offre plus que son pied n'a de touches. */
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'domaine' | 'pistes' | null;
+  /** La page du domaine ouverte, et ce que le joueur y prépare. */
+  domaine: { page: PageDuDomaine; tenue: TenueAuCommerce } | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
@@ -153,6 +175,8 @@ export interface EtatDeSeance {
   tourVecu: number | null;
   /** Combien des moments de cette semaine le joueur a lus, avant son bilan. */
   momentsLus: number;
+  /** La bande est entrée dans le quartier qu'elle vient de prendre : ce qui reste de sa semaine et son bilan attendent qu'elle en revienne. */
+  auQuartierPris: boolean;
   /** Ce que le journal a dit depuis le dernier geste du joueur, que la scène montre. */
   depuis: number;
   /** Où commence au journal le voyage en cours, que la carte raconte. */
@@ -199,6 +223,8 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
   controle: AbortController;
   vie: AbortSignal;
   dessins: ReturnType<typeof dessinsDeLaPage>;
+  /** Le personnage que la page montre hors de la partie : un chef prêt, un héros du roster, un figurant, un membre de la bande avant sa semaine. */
+  horsPartie: NonNullable<Parameters<typeof dessinsDeLaPage>[1]>;
   barre: HTMLElement;
   route: HTMLElement;
   voile: ReturnType<typeof monterLeVoile>;
@@ -206,18 +232,23 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
 }
 export type Seance = Campagne & EtatDeSeance & Page;
 
+/** La partie joueur que la séance ouvre au `lancement`, son roster et ses batailles en fond compris. */
+export const joueurDe = ({ campagne, roster, fond }: Pick<Campagne, 'campagne' | 'roster' | 'fond'>, lancement: LancementDePartie) => ouvrirLaPartieJoueur(campagne, lancement, roster, fond);
+
 /** L'état d'une séance à l'ouverture de `lancement`. */
-export function etatDeDepart({ campagne, projet, stockage, roster }: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
+export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
+  const { projet, stockage } = jeu;
   const { depart, reprise } = lancement;
-  const joueur = ouvrirLaPartieJoueur(campagne, lancement, roster);
+  const joueur = joueurDe(jeu, lancement);
   const { o } = joueur;
   const etat = o.partie.etat();
+  if (etat.tourDeCampagne) jeu.fond?.preparer();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
-    depart, reprise, retour, sortie, tableEnLigne, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
+    ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
-    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, depuis: 0, voyageDepuis: 0, routeDepuis: null,
+    semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],
     recus: tableEnLigne?.sorte === 'semaine' ? [{ issue: 'appliquee', evenements: [], journal: fouilleDuTourJoue(etat) }] : [], recusDits: false,
     engagee: !!reprise, regarde: '', abandon: false, lecture: null, retirees: avisDesRetraits(stockage, projet), fermerLeLieu: null,
@@ -230,14 +261,18 @@ export const table = (seance: Pick<EtatDeSeance, 'visite' | 'o'>) => seance.visi
 export const etat = (seance: Pick<EtatDeSeance, 'visite' | 'o'>) => table(seance).partie.etat();
 /** La bande telle que sa semaine l'a prise : ses pages montrent encore qui la quitte ou meurt pendant qu'elle se joue. */
 export const retenirLaBande = (seance: Seance) => { seance.bandeDeLaSemaine = new Map(etat(seance).party.map((h) => [h.id, h])); };
+/** Le niveau où se joue la partie, celui que le guide conseille d'abord si elle n'en a pas. */
+export const niveauDe = (seance: Seance): string => etat(seance).niveau ?? seance.campagne.guide!.conseiller(null).niveau;
 // La campagne a des origines à choisir au départ. MyEdO/game#7827
 export const enHistoire = (seance: Seance) => !!etat(seance).campaignNarratif?.origines.length;
 // La partie se joue en scène : le lieu en plein écran, d'où s'ouvrent la carte, le carnet et la compagnie, un seul à
 // la fois ; jamais ce que le joueur relit, ses ordres donnés. MyEdO/game#7827 ; MyEdO/game#7875
-export const seJoueEnScene = (seance: Seance) => seance.commandes !== null && commencee(seance) && !seance.lecture;
+export const seJoueEnScene = (seance: Seance) => commencee(seance) && !seance.lecture;
 // Le temps se déroule de lui-même, le groupe rendu à la main où il arrive : sans tour de campagne, ou sous un tour qui la lui rend ; sans quoi le joueur donne les ordres du tour
 // depuis la carte, puis le finit. MyEdO/game#7827
 export const auJourLeJour = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && (!etat(seance).tourDeCampagne || !!etat(seance).reglageDuTour?.rendLaMain);
+/** Un tour de la partie dure-t-il des semaines, et non des heures ? */
+export const aLaSemaine = (seance: Seance) => tourDUneSemaine(etat(seance));
 /** Les dés du monde tombent-ils sans fenêtre (`ReglageDuTour.desDuMondeDOffice`), celle d'un autre siège exceptée ? MyEdO/game#7875 */
 export const desDuMondeDOffice = (seance: Seance) => seJoueEnScene(seance) && !seance.visite && !!etat(seance).reglageDuTour?.desDuMondeDOffice && seance.joueur.siegeDeLaFenetre() === null;
 /** Ce qu'une fenêtre dit en scène. */

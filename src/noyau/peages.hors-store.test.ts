@@ -34,7 +34,7 @@ const carte = (over: Record<string, object> = {}): WorldMap => ({
 
 let banc: Banc;
 const poser = (brass: number, worldMap = carte()) => {
-  const heros = (id: string, argent: number): Combatant => withBourseMoney(combattantDeTest({ id, kind: 'heros' }), { gold: 0, silver: 0, brass: argent }, idsDeTest);
+  const heros = (id: string, argent: number): Combatant => withBourseMoney(combattantDeTest({ id, camp: 'groupe' }), { gold: 0, silver: 0, brass: argent }, idsDeTest);
   banc.setState({ party: [heros('a', brass), heros('b', 0)], worldMap, gameTime: 8 * 60 });
 };
 const devis = (route: number, de = A) => devisDeTrajet(banc.getState(), 'groupe', banc.getState().worldMap!.routes[route], de, 'pied');
@@ -47,6 +47,7 @@ beforeEach(() => {
     'reseau-routier.json': [
       sorte('barriere-de-fixture', { espacementKmMin: 20, espacementKmMax: 30, tarifBrassMin: 1, tarifBrassMax: 3 }),
       sorte('chenal-de-fixture', { espacementKmMin: 50, espacementKmMax: 50, tarifBrassParMetre: 10 }),
+      sorte('ecluse-de-fixture', { tarifBrassParBateau: 480 }),
       sorte('porte-de-fixture', { tarifBrassMin: 2, tarifBrassMax: 4 }),
     ],
   }, { regles: regles ?? {} }) });
@@ -76,6 +77,13 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     const du = (passage: boolean, coque: Combatant | null) => peagesDuTrajet(s, route, A, 'pied', { voyageurs: s.party, coque, passage, faction: undefined });
     expect(du(true, null)).toEqual({ postes: 0, octrois: 12 });
     expect(du(false, combattantDeTest({ id: 'coque', creatureId: bateau.id })), '3 passages').toEqual({ postes: 3 * 10 * metres, octrois: 12 });
+  });
+
+  it('sans espacement, seules les écluses de la route se paient, au forfait du bateau (MSR 06 l.42)', () => {
+    const [route] = carte({ r1: { peage: { id: 'ecluse-de-fixture' }, ecluses: 2 } }).routes;
+    const s = banc.getState();
+    const bateau = s.catalogue['vehicles.json'].find((v) => v.ship?.longueurM && v.hull)!;
+    expect(peagesDuTrajet(s, route, A, 'pied', { voyageurs: s.party, coque: combattantDeTest({ id: 'coque', creatureId: bateau.id }), passage: false, faction: undefined }).postes).toBe(960);
   });
 
   it('qui n’a pas de quoi paie l’octroi de ce qu’il a, sans quitter la route ; s’il en contourne les postes, l’octroi reste dû', () => {

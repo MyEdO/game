@@ -38,7 +38,7 @@ const documents = {
 const catalogue = composer(documents, { coeur: '5e', regles: { 'combat-mort-subite': 'off', 'exposition-dissipation-heures': 24 } });
 const resistance = cibleDuTest(30, undefined, 0, getTestPolicy(catalogue));
 const solde = (h: Combatant, characteristic: CharKey) => avantageDuTest(h, { characteristic }, 19, resistance, catalogue)?.solde ?? 0;
-const heros = () => blesseDeTest(4, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30, intelligence: 40 } });
+const heros = () => blesseDeTest(4, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30, intelligence: 40 } });
 const armure = (equipped: boolean): ItemInstance => ({ uid: 'a', label: 'Armure de test', kind: 'armor', pa: 8, enc: 3, qualities: [], equipped });
 
 function installer(h: Combatant) {
@@ -68,9 +68,9 @@ describe('Exposition et privations au cœur 5e', () => {
   it.each([1, 100])('le camp tente son abri avant la mort par le froid, d100 = %i', (de) => {
     const cat = catalogueDuJeu5e();
     const h = heros();
-    const compagnon = blesseDeTest(10, { id: 'a', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 40, intelligence: 70 } });
+    const compagnon = blesseDeTest(10, { id: 'a', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 40, intelligence: 70 } });
     const scene = emptyScene('scene-test', 10, 10);
-    scene.weather = { id: 'neige' };
+    scene.meteo = { temps: { id: 'neige' } };
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ scene, party: [compagnon, h], battle: null, gameTime: 22 * 60 });
     for (const rang of [1, 2, 3]) applyExposureFailure(h, rang, d10(deMax), 'froid', get().gameTime, cat, perteSansCritique(cat));

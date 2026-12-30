@@ -350,7 +350,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
   piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
-  dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
+  dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', decalageDeSite: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
   agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', porteDuDecor: 'horsCombat',
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
@@ -528,8 +528,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   tantQue: (op, m) => (m.tient(op.when) ? m.desPassifs(op.passive) : 0),
   effetDurable: (op, m) => (op.passive ? m.desPassifs(op.passive) : 0),
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
-  // Une échéance d'horloge tombe après le combat, ou au terme d'une prière qui y coûte chaque Action.
-  delayed: () => 0,
+  // Une échéance d'horloge tombe après le combat ; ce que rend une prière se partage entre les Actions qu'elle prend. LDB 43 l.97
+  delayed: (op, m) => (op.afterRounds === undefined ? 0 : m.desOps(op.ops) / (op.interruptible === 'priere' ? Math.max(1, m.attendu(op.afterRounds)) : 1)),
   atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,

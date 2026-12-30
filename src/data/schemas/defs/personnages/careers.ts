@@ -43,6 +43,8 @@ const doc = document(
     races: z.array(z.union([idDe('race'), idDe('planDeBestiaire')], {
       error: (iss) => `race « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
     })).optional(),
+    /** MyEdO/game#5215 */
+    factions: refs('faction').optional(),
     /** ADE I 07 l.11-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
     aLaPlaceDe: ref('career').optional(),
     /** Middenheim 09 l.57 ; AA 05 l.135 ; ADE I 07 l.11 */
@@ -88,6 +90,7 @@ const doc = document(
     class: { label: 'Classe', inverseCodex: true },
     grantGroups: { label: 'Groupes accordés' },
     races: { label: 'Races', hint: 'Présentes : seules ces races la tirent au second lancer ou la prennent à la place d’une carrière tirée au Tableau des Classes et Carrières aléatoires ; la carrière s’ouvre au choix de ces races et de celles dont le Tableau la porte. Absentes : au choix des seules races dont le Tableau la porte. Une espèce du plan de bestiaire la réserve aux animaux de cette espèce nés en Personnage' },
+    factions: { label: 'Factions', hint: 'Présentes : seul un membre de ces factions prend la carrière, à la création comme en changeant de carrière' },
     aLaPlaceDe: { label: 'À la place de', hint: 'Présente : qui tire cette carrière au Tableau peut choisir celle-ci à la place' },
     especesALaPlaceDe: {
       label: 'Espèces de la substitution',

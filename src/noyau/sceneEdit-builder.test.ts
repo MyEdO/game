@@ -58,10 +58,10 @@ describe('édition de scène — scalaires de scène', () => {
 
   it('setSceneScalaires pose puis retire chaque scalaire, sans muter la scène — survit à un aller-retour JSON (#841 FU-A)', () => {
     const s = emptyScene('scene-test', 4, 4, CAT);
-    const pose = setSceneScalaires(s, { metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
-    expect(JSON.parse(JSON.stringify(pose))).toMatchObject({ metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
-    const retire = setSceneScalaires(pose, { metresPerTile: undefined, ambientLight: undefined, environment: undefined, weather: undefined, visibilite: undefined, integrite: undefined });
-    for (const k of ['metresPerTile', 'ambientLight', 'environment', 'weather', 'visibilite', 'integrite'] as const) expect(k in retire, `${k} retiré du document`).toBe(false);
+    const pose = setSceneScalaires(s, { metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
+    expect(JSON.parse(JSON.stringify(pose))).toMatchObject({ metresPerTile: 10, ambientLight: 'jour', environment: 'sauvage', meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } }, integrite: { rule: { id: 'souterrain' }, score: 10 } });
+    const retire = setSceneScalaires(pose, { metresPerTile: undefined, ambientLight: undefined, environment: undefined, meteo: undefined, integrite: undefined });
+    for (const k of ['metresPerTile', 'ambientLight', 'environment', 'meteo', 'integrite'] as const) expect(k in retire, `${k} retiré du document`).toBe(false);
     expect(s.metresPerTile).toBe(2); // immuable — défaut d'origine inchangé
     expect(s.ambientLight).toBe('auto');
   });

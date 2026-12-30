@@ -22,9 +22,9 @@ const scene = () =>
 const getFn = (battle: unknown, scn: unknown) => () => ({ ...etatInitialDuJeu(), battle, scene: scn } as never);
 
 const broken = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', aiControlled: true, label: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: { 'force-mentale': 90 }, wounds: blessuresDeBase(10), ...over });
+  combattantDeTest({ id: 'h', camp: 'groupe', aiControlled: true, label: 'H', pos: { x: 1, y: 1 }, conditions: [{ id: 'brise', value: 2 }], characteristics: { 'force-mentale': 90 }, wounds: blessuresDeBase(10), ...over });
 const foe = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', label: 'E', pos: { x: 9, y: 9 }, wounds: blessuresDeBase(10), ...over });
+  combattantDeTest({ id: 'e', camp: 'ennemis', label: 'E', pos: { x: 9, y: 9 }, wounds: blessuresDeBase(10), ...over });
 
 describe('Récupération du Brisé en fin de Round (LDB 16 l.54-58) — data-driven', () => {
   it('non Engagé, ennemi loin, Calme réussi → retire ≥ 1 État Brisé', () => {

@@ -125,7 +125,7 @@ scenes.push(scene({
     "L'automne rend la Mer des Griffes mauvaise et le fret précieux. Le baron Ludolf Köhler attend sur le quai, " +
     "à côté du Grimm amarré. Frère Aldo bénit les départs ; Dame Kramer surveille le chargement de son fret ; " +
     "Griet accorde son luth.",
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -379,7 +379,7 @@ scenes.push(scene({
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15
@@ -420,15 +420,15 @@ scenes.push(scene({
       // à 50 % de ses Blessures ou moins — la victoire se déclenche à la reddition, pas au naufrage.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: { id: 'grimm' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'aldo-crew' }, side: 'allie' },
-        { entityId: { id: 'griet-crew' }, side: 'allie' },
-        { entityId: { id: 'cogue' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-1' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-2' }, side: 'ennemi' },
-        { entityId: { id: 'chef-cogue' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
+        { entityId: { id: 'grimm' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'aldo-crew' }, camp: 'groupe' },
+        { entityId: { id: 'griet-crew' }, camp: 'groupe' },
+        { entityId: { id: 'cogue' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-1' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-2' }, camp: 'ennemis' },
+        { entityId: { id: 'chef-cogue' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-helm' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-gun' }, camp: 'ennemis' },
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
@@ -456,7 +456,7 @@ scenes.push(scene({
   desc:
     "Erengrad (Taille 4, Richesse 4, surplus Laine +1). Négoce, rumeurs, et une nuit où " +
     "le chat du bord tombe malade.",
-  weather: { id: 'neige' },
+  meteo: { temps: { id: 'neige' } },
   base: 'sable',
   legend: { '~': 'eau', '=': 'planches' },
   rows: [
@@ -559,6 +559,8 @@ scenes.push(scene({
   desc:
     "Au petit matin, le langskip d'Olg Blóðsalt fond sur le Grimm chargé de laine. Poursuite, feu de chasse, " +
     "collision, abordage — le morceau de bravoure de la traversée.",
+  // MDG 13 l.162-170
+  meteo: { precipitations: { id: 'tres-abondantes' }, temperature: { id: 'froide' }, visibilite: { id: 'brume' }, vent: { id: 'vent-violent' } },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case) : duel de coques NAVIRE-UNITÉ. Le langskip d'Olg (rapide, M6 aux avirons) FOND sur le
@@ -599,15 +601,15 @@ scenes.push(scene({
       // pas le naufrage. `targetId` référence la coque ENNEMIE réelle enrôlée dans cette scène.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'serpent-de-sel' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: { id: 'grimm2' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'aldo-crew-2' }, side: 'allie' },
-        { entityId: { id: 'griet-crew-2' }, side: 'allie' },
-        { entityId: { id: 'serpent-de-sel' }, side: 'ennemi' },
-        { entityId: { id: 'norse-1' }, side: 'ennemi' },
-        { entityId: { id: 'norse-2' }, side: 'ennemi' },
-        { entityId: { id: 'olg' }, side: 'ennemi' },
-        { entityId: { id: 'serpent-helm' }, side: 'ennemi' },
-        { entityId: { id: 'serpent-gun' }, side: 'ennemi' },
+        { entityId: { id: 'grimm2' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'aldo-crew-2' }, camp: 'groupe' },
+        { entityId: { id: 'griet-crew-2' }, camp: 'groupe' },
+        { entityId: { id: 'serpent-de-sel' }, camp: 'ennemis' },
+        { entityId: { id: 'norse-1' }, camp: 'ennemis' },
+        { entityId: { id: 'norse-2' }, camp: 'ennemis' },
+        { entityId: { id: 'olg' }, camp: 'ennemis' },
+        { entityId: { id: 'serpent-helm' }, camp: 'ennemis' },
+        { entityId: { id: 'serpent-gun' }, camp: 'ennemis' },
       ],
       threat: { camp: 'ennemis', tier: 'dangereuse' },
       onVictory: flowOf([

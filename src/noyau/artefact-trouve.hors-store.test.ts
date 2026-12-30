@@ -23,7 +23,7 @@ function salle() {
   const scene = emptyScene('salle-du-coffre', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   scene.entities.push({ id: 'coffre', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 1, y: 0 }, label: 'Coffre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([TIRER]) }] } });
-  banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', kind: 'heros', wounds: blessuresDeBase(12), items: [] })] });
+  banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', camp: 'groupe', wounds: blessuresDeBase(12), items: [] })] });
   return { banc, scene };
 }
 const embrasee = (objets: ItemInstance[] | undefined) => {

@@ -66,7 +66,7 @@ function sousCatalogue<T>(jouer: (banc: Banc, cat: Catalogue) => T): T[] {
     return [a, b, a].map((cat) => {
       banc.recomposer(cat);
       const porteur = combattantDeTest({
-        id: 'h', kind: 'heros', career: carriere, fate: 2, fortune: 0,
+        id: 'h', camp: 'groupe', career: carriere, fate: 2, fortune: 0,
         characteristics: { force: 2, endurance: 31 }, wounds: blessuresDeBase(200),
         psychState: [{ type: immunite }],
       });

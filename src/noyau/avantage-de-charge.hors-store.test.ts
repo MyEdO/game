@@ -10,8 +10,8 @@ import { emptyScene } from './monde/scene';
 const apresLaCharge = (traits: { id: string }[], adv: number) => {
   const banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { coeur: '4e', regles: {} }) });
   const combatants = [
-    combattantDeTest({ id: 'chargeur', kind: 'ennemi', traits, pos: { x: 3, y: 4 } }),
-    combattantDeTest({ id: 'cible', kind: 'heros', pos: { x: 4, y: 4 } }),
+    combattantDeTest({ id: 'chargeur', camp: 'ennemis', traits, pos: { x: 3, y: 4 } }),
+    combattantDeTest({ id: 'cible', camp: 'groupe', pos: { x: 4, y: 4 } }),
   ];
   const order = combatants.map((c) => c.id);
   banc.setState({

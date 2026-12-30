@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { applyTravelActivityResult, recuperationAuCamp, travelActivitySpecs, type TravelActivityResult } from '../engine/activities';
+import { applyTravelActivityResult, travelActivitySpecs, type TravelActivityResult } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { toBrass, toMoney } from '../engine/money';
@@ -18,6 +18,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { buildStageSteps, dispenseParLePleinAir } from './travelPostes';
+import { recuperationAuCamp } from './voyageursDuTrajet';
 
 const sous = (ouverte: boolean) => catalogueAvec({}, { coeur: '4e', regles: { 'activites-de-voyage-deft-steps': ouverte } });
 const DSLF = sous(true);
@@ -31,7 +32,7 @@ const rendement = (id: string) => {
 /** L'issue de l'Activité `id`, tenue sur un jet posé. */
 const issue = (id: string, { roll, sl, success }: { roll: number; sl: number; success: boolean }): TravelActivityResult => {
   const def = activite(id);
-  const spec = garanti(travelActivitySpecs(combattantDeTest({ id: 'h', kind: 'heros' }), def, {}, DSLF)[0], id, 'spec');
+  const spec = garanti(travelActivitySpecs(combattantDeTest({ id: 'h', camp: 'groupe' }), def, {}, DSLF)[0], id, 'spec');
   return applyTravelActivityResult(spec, def, { roll, target: 40, sl: drFixe(sl), success: verdictFixe(success) }, DSLF);
 };
 
@@ -57,8 +58,8 @@ describe('le fourrage par DR (DSLF 118 l.7, l.17 ; DSLF 119 l.47)', () => {
 describe('le guetteur (DSLF 119 l.55)', () => {
   it('ne fait de Test qu’Exténué', () => {
     const cible = (c: Combatant) => travelActivitySpecs(c, activite('rester-aux-aguets'), {}, DSLF)[0]?.target;
-    const frais = combattantDeTest({ id: 'h', kind: 'heros' });
-    const las = combattantDeTest({ id: 'l', kind: 'heros' });
+    const frais = combattantDeTest({ id: 'h', camp: 'groupe' });
+    const las = combattantDeTest({ id: 'l', camp: 'groupe' });
     poserLEtat(las, 'extenue', 1, DSLF);
     expect(cible(frais)).toBeNull();
     expect(cible(las)).toBeGreaterThan(0);
@@ -69,7 +70,7 @@ describe('la carte (DSLF 118 l.57)', () => {
   const prix = (sl: number, etapes: number) => {
     const banc = ouvrirLeBanc({ catalogue: DSLF });
     banc.setState({
-      party: [combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] })],
+      party: [combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] })],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes, postes: { h: { activityId: 'etablir-cartes' } }, ...(etapes > 1 ? { extendedProgress: etapes - 1 } : {}) } as never,
     });
@@ -101,7 +102,7 @@ describe('le camp (DSLF 119 l.33)', () => {
 
   it('sans la règle, dormir dehors ne change pas le Test de récupération (LDB 18 l.296)', () => {
     expect(recuperationAuCamp([], EDOC)).toBeUndefined();
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     expect([testDeRecuperation(c, 1).difficulty, testDeRecuperation(c, 1, 'intermediaire').difficulty]).toEqual(['accessible', 'intermediaire']);
   });
 });

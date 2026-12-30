@@ -25,8 +25,8 @@ const lu = (id: string): Combatant => banc.getState().battle!.combatants.find((c
 function auDernierTour(preparer: (h: Combatant, adverse: Combatant, cat: Catalogue) => void): void {
   const cat = catalogueAvec({}, { regles: {}, coeur: '4e' });
   banc.recomposer(cat);
-  const [h, a, e, f] = [['heros', 'heros'], ['compagnon', 'heros'], ['adverse', 'ennemi'], ['second', 'ennemi']]
-    .map(([id, kind]) => combattantDeTest({ id, kind: kind as Combatant['kind'], fate: 2, characteristics: { endurance: 10 }, wounds: blessuresDeBase(30, id === 'heros' ? 0 : 30) }));
+  const [h, a, e, f] = [['heros', 'groupe'], ['compagnon', 'groupe'], ['adverse', 'ennemis'], ['second', 'ennemis']]
+    .map(([id, camp]) => combattantDeTest({ id, camp: camp as Combatant['camp'], fate: 2, characteristics: { endurance: 10 }, wounds: blessuresDeBase(30, id === 'heros' ? 0 : 30) }));
   preparer(h, e, cat);
   const order = [e.id, f.id, a.id, h.id];
   banc.setState({

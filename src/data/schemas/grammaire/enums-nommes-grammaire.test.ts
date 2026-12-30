@@ -28,7 +28,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
     winds: 'Vents de magie', cultBlessings: 'Bénédictions (dieux)',
     cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin', careers: 'Carrières',
-    ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
+    ciblesPsy: 'Cibles psychologiques (Groupes, personnes)', vices: 'Vices',
     diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
@@ -53,7 +53,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
-    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', hostile: 'hostile (ennemi)',
+    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis',
   }],
   ['Condition armeAdverse.is', armeAdverseSchema, {
     corps: 'contact du corps', metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau',

@@ -59,7 +59,7 @@ let banc: Banc;
 const g = () => banc.getState();
 /** Le tenant de l'établissement `etablissement` du bourg, tel que le lit tout lecteur (`tenantDe`). */
 const tenant = (etablissement: typeof PREMIERE) => tenantDe(g(), { lieu: BOURG, etablissement });
-const heros = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', mentions: [mention()] });
+const heros = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', mentions: [mention()] });
 
 /** Le projet ouvert sur la carte à `reservees` maisons réservées, le groupe `party` fixé avant. */
 function ouvrir(reservees: number, party = [heros('h1')]): void {
@@ -79,7 +79,7 @@ describe('#5484 — à l’ouverture du projet, la mention d’un héros tient u
   });
 
   it('une mention qui compte deux biens tient deux maisons réservées', () => {
-    ouvrir(2, [combattantDeTest({ id: 'h1', label: 'h1', kind: 'heros', mentions: [{ ...mention(), nombre: 2 }] })]);
+    ouvrir(2, [combattantDeTest({ id: 'h1', label: 'h1', camp: 'groupe', mentions: [{ ...mention(), nombre: 2 }] })]);
     expect([tenant(LIBRE), tenant(PREMIERE), tenant(SECONDE)]).toEqual([null, { heros: { id: 'h1' } }, { heros: { id: 'h1' } }]);
   });
 

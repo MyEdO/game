@@ -14,7 +14,7 @@ const cat = catalogueDuBanc();
 
 function panique() {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(12) });
+  const c = combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(12) });
   poserLEtat(c, 'panique', 1, cat);
   banc.setState({ party: [c], battle: null });
   return { banc, c };
@@ -40,7 +40,7 @@ describe('Paniqué (EER 084 l.77-85)', () => {
     expect(jouer(seul)).toMatchObject([perdu('panique', { tous: true })]);
     expect(seul.conditions).toEqual([]);
     expect(opSansObjet(seul, retrait, { catalogue: cat })).toEqual({ op: 'removeCondition', etat: 'brise' });
-    const lesDeux = combattantDeTest({ id: 'deux', kind: 'heros', wounds: blessuresDeBase(12) });
+    const lesDeux = combattantDeTest({ id: 'deux', camp: 'groupe', wounds: blessuresDeBase(12) });
     poserLEtat(lesDeux, 'brise', 2, cat);
     poserLEtat(lesDeux, 'panique', 1, cat);
     expect(jouer(lesDeux)).toMatchObject([perdu('brise', {}), perdu('panique', { tous: true })]);

@@ -75,18 +75,18 @@ const homme = (id: string, x: number, y: number, station?: Station): SceneEntity
   statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 60, initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, dexterite: 40 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', value: 60 }, { id: 'metier', spec: 'ingenieur', value: 55 }, { id: 'conduite-d-attelage', value: 50 }] },
 });
 const QUATRE: Station[] = ['locomotion', 'chaudiere', 'tir', 'tir'];
-interface Mise { type?: string; heros?: Station[]; gens?: SceneEntity[]; pieces?: { engin: string; prix: number }[]; camp?: 'allie' | 'ennemi'; plus?: Partial<MapSpec>; adversaire?: [number, number] }
+interface Mise { type?: string; heros?: Station[]; gens?: SceneEntity[]; pieces?: { engin: string; prix: number }[]; camp?: 'groupe' | 'ennemis'; plus?: Partial<MapSpec>; adversaire?: [number, number] }
 /** Le combat, l'engin en (5, 10) cap à l'est, à 2 m la case, sa réserve à `n` ; le héros `h0` au premier poste, au tour. */
-function lancer(n: number, { type = 'tank-de-test', heros = ['locomotion'], gens = [], pieces = [], camp = 'allie', plus = {}, adversaire = [36, 22] }: Mise = {}): void {
+function lancer(n: number, { type = 'tank-de-test', heros = ['locomotion'], gens = [], pieces = [], camp = 'groupe', plus = {}, adversaire = [36, 22] }: Mise = {}): void {
   const party: Combatant[] = heros.map((station, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, station,
     skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }, { id: 'metier', spec: 'ingenieur', characteristic: 'intelligence', advances: 40 }, { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 20 }] }));
   banc.setState({ party });
-  const cote = camp === 'allie' ? { side: 'allie' as const } : {};
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'allie' ? party.map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)],
+  const cote = camp === 'groupe' ? { camp: 'groupe' as const } : {};
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'groupe' ? party.map((h) => h.id) : []), ...gens.filter((x) => 'station' in x).map((x) => x.id)],
     postes: pieces.map(({ engin, prix }) => ({ engin: { id: engin }, loaded: true, munitions: { [MUNITION]: 9 }, station: { id: 'tir' }, unParRound: true, cout: { en: { id: VAPEUR }, points: prix } })) };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], metresPerTile: 2, terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', ...adversaire), ...gens],
-    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...cote }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...(x.station ? cote : { side: 'allie' as const }) }))] }],
+    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...cote }, { entityId: { id: 'adversaire' } }, ...gens.map((x) => ({ entityId: { id: x.id }, ...(x.station ? cote : { camp: 'groupe' as const }) }))] }],
     ...plus,
   }, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
@@ -291,7 +291,7 @@ it('un second engin, sa jauge, ses distances et son virage, sans code', () => {
 });
 
 describe('la machine mène son engin (EW 18 l.31-35)', () => {
-  const MACHINE = (plus: Mise = {}): Mise => ({ camp: 'ennemi', heros: ['tir'], gens: [homme('pilote', 5, 10, 'locomotion'), ...(plus.gens ?? [])], ...plus, ...(plus.gens ? { gens: [homme('pilote', 5, 10, 'locomotion'), ...plus.gens] } : {}) });
+  const MACHINE = (plus: Mise = {}): Mise => ({ camp: 'ennemis', heros: ['tir'], gens: [homme('pilote', 5, 10, 'locomotion'), ...(plus.gens ?? [])], ...plus, ...(plus.gens ? { gens: [homme('pilote', 5, 10, 'locomotion'), ...plus.gens] } : {}) });
   /** Le tour de la machine, `h0` posé hors de l'engin en `vers`. */
   const jouer = (n: number, vers: [number, number], mise: Mise = {}): void => {
     lancer(n, MACHINE(mise));

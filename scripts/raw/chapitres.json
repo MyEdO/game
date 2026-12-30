@@ -213,11 +213,6 @@
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 9,
-      "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
-    },
-    {
-      "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 10,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
@@ -2155,11 +2150,6 @@
     },
     {
       "book": "deft-steps-light-fingers",
-      "ch": 28,
-      "catalogue": "carrieres"
-    },
-    {
-      "book": "deft-steps-light-fingers",
       "ch": 22,
       "catalogue": "divin"
     },
@@ -2182,6 +2172,11 @@
       "book": "deft-steps-light-fingers",
       "ch": 27,
       "catalogue": "divers"
+    },
+    {
+      "book": "deft-steps-light-fingers",
+      "ch": 28,
+      "catalogue": "carrieres"
     },
     {
       "book": "deft-steps-light-fingers",
@@ -2296,13 +2291,13 @@
     },
     {
       "book": "deft-steps-light-fingers",
-      "ch": 80,
-      "catalogue": "carrieres"
+      "ch": 79,
+      "catalogue": "divin"
     },
     {
       "book": "deft-steps-light-fingers",
-      "ch": 79,
-      "catalogue": "divin"
+      "ch": 80,
+      "catalogue": "carrieres"
     },
     {
       "book": "deft-steps-light-fingers",
@@ -2837,19 +2832,19 @@
     },
     {
       "book": "pouvoir-derriere-le-trone-compagnon",
-      "ch": 78,
-      "catalogue": "creatures",
-      "from": "Les crânes volants",
-      "to": "Kurt Schulz, Champion zombie",
-      "title": "Crânes volants"
-    },
-    {
-      "book": "pouvoir-derriere-le-trone-compagnon",
       "ch": 76,
       "catalogue": "sorts",
       "from": "NOUVEAU SORT : MOUCHARD",
       "to": "GROGNARD : OÙ EST PASSÉ KURT ?",
       "title": "Mouchard"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": 78,
+      "catalogue": "creatures",
+      "from": "Les crânes volants",
+      "to": "Kurt Schulz, Champion zombie",
+      "title": "Crânes volants"
     },
     {
       "book": "rat-cornu-compagnon",
@@ -3225,6 +3220,13 @@
       "book": "skeleton-crew",
       "ch": 23,
       "catalogue": "equipement"
+    },
+    {
+      "book": "nuit-de-sang",
+      "ch": 4,
+      "catalogue": "creatures",
+      "from": "folio:4",
+      "title": "Mutants du Chaos"
     },
     {
       "book": "ennemi-dans-l-ombre",

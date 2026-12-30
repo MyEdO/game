@@ -2891,7 +2891,13 @@
       ]
     },
     "kind": "physique",
-    "note": "Gagne une Attaque gratuite (octroi conditionnel d'une attaque supplémentaire — à modéliser via grantFreeAttack).",
+    "passive": [
+      {
+        "op": "grantFreeAttack",
+        "weapon": "held",
+        "when": "available"
+      }
+    ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -3080,9 +3086,21 @@
       {
         "op": "ap",
         "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": "interdite"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "pointes",
+          "value": 4
+        }
       }
     ],
-    "note": "Ne peut pas porter d'armure. Gagne une attaque gratuite (Trait de créature Arme +4) en faisant une Charge (effet conditionnel à la Charge — à modéliser via grantFreeAttack / effects onCharge).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67

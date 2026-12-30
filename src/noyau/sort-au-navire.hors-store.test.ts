@@ -85,10 +85,10 @@ const allure = (c: Combatant) => {
 beforeEach(() => { banc = ouvrirLeBanc(); g().ensemencerLeTirage(7); embarquer(); });
 
 describe('Cible « navire »', () => {
-  const batir = (id: string, creatureId: string, x: number): Combatant => combattantDeTest({ id, label: id, kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x, y: 0 }, conditions: [], weapons: [] });
+  const batir = (id: string, creatureId: string, x: number): Combatant => combattantDeTest({ id, label: id, camp: 'ennemis', bodyShape: 'vehicule', creatureId, pos: { x, y: 0 }, conditions: [], weapons: [] });
   it('en combat : la coque à portée, jamais un corps, ni une coque hors de portée', () => {
     const lanceur = { ...g().party[0], pos: { x: 0, y: 0 } };
-    const corps = combattantDeTest({ id: 'corps', label: 'corps', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const corps = combattantDeTest({ id: 'corps', label: 'corps', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const [pres, loin] = [batir('pres', 'cogue', 3), batir('loin', 'cogue', 200)];
     banc.setState({ battle: { combatants: [lanceur, corps, pres, loin], order: [lanceur.id], turn: 0, log: [], zones: [] } as never, scene: null as never });
     const refus = (c: Combatant): { motif: string } | undefined => castTargetBlock(g, lanceur, entreeDe('spells', COURANTS.id, g().catalogue)!, c)?.refus;
@@ -164,7 +164,7 @@ describe('Vent sur la coque', () => {
 
   it('en combat, le vent du jour se prend au cap de la coque ; oblique, de côté', () => {
     embarquer('vent-modere');
-    const ennemi = combattantDeTest({ id: 'ennemi', label: 'ennemi', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 1, y: 1 }, conditions: [], weapons: [] });
+    const ennemi = combattantDeTest({ id: 'ennemi', label: 'ennemi', camp: 'ennemis', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 1, y: 1 }, conditions: [], weapons: [] });
     const au = (cap: string) => {
       banc.setState({ battle: { combatants: [ennemi], order: ['ennemi'], turn: 0, log: [] } as never, facing: { ennemi: cap } as never, scene: null as never });
       return ventSurLaCoque(g(), ennemi)?.pctSail;

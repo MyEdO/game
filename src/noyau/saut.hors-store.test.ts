@@ -44,8 +44,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 50, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const [L, H, BORD] = [20, 7, 5];
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 3, z: 1, h: 4 }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 3, z: 1, h: 4 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(30), advantage: elanFixe(0), engagedWith: [], psychState: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
 }) as unknown as Combatant);
@@ -72,13 +72,13 @@ function champ(coeur: Coeur, combattants: Combatant[], scene: Scene): Champ {
   return { banc, cat, b, ici: (id) => b().combatants.find((c) => c.id === id)! };
 }
 /** Le héros `h` au bord d'un gouffre de `largeur` colonnes, un ennemi `e` loin derrière. */
-const auBord = (coeur: Coeur, largeur: number, over: object = {}, scene = gouffre(largeur)): Champ => champ(coeur, [C('heros', 'h', BORD, over), C('ennemi', 'e', L - 1)], scene);
+const auBord = (coeur: Coeur, largeur: number, over: object = {}, scene = gouffre(largeur)): Champ => champ(coeur, [C('groupe', 'h', BORD, over), C('ennemis', 'e', L - 1)], scene);
 /** Le cavalier `h` d'une monture `cheval` au bord du gouffre. */
 function enSelle(coeur: Coeur, largeur: number, monture: object = {}): Champ {
-  const h = C('heros', 'h', BORD);
-  const cheval = C('heros', 'cheval', BORD, { movement: 8, mountable: true, ...monture });
+  const h = C('groupe', 'h', BORD);
+  const cheval = C('groupe', 'cheval', BORD, { movement: 8, mountable: true, ...monture });
   mountUp(h, cheval, []);
-  return champ(coeur, [h, cheval, C('ennemi', 'e', L - 1)], gouffre(largeur));
+  return champ(coeur, [h, cheval, C('ennemis', 'e', L - 1)], gouffre(largeur));
 }
 const offre = (c: Champ) => actionGate('saut', { active: c.ici('h'), battle: c.b(), scene: c.banc.getState().scene, gameTime: 0, catalogue: c.cat });
 const zone = (c: Champ) => Object.fromEntries(computeLeapReach(c.banc.getState as never));
@@ -162,14 +162,14 @@ describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà
 describe('ce que la case d’arrivée et le Tour refusent', () => {
   const cases = [['5e', 4], ['4e', 6]] as const;
   it.each(cases)('au %s : l’arrivée occupée', (coeur, movement) => {
-    const c = champ(coeur, [C('heros', 'h', BORD, { movement }), C('ennemi', 'e', BORD + 2)], gouffre(1));
+    const c = champ(coeur, [C('groupe', 'h', BORD, { movement }), C('ennemis', 'e', BORD + 2)], gouffre(1));
     expect(offre(c)).toEqual({ ok: false, reason: { motif: 'arriveeOccupee', qui: 'h' } });
     expect(zone(c)).toEqual({});
   });
 
   it.each(cases)('au %s : un gouffre jusqu’au bord du plateau, ou sans fond, n’est pas à franchir', (coeur, movement) => {
     for (const scene of [gouffre(Infinity), gouffre(1, true)]) {
-      const c = champ(coeur, [C('heros', 'h', BORD, { movement })], scene);
+      const c = champ(coeur, [C('groupe', 'h', BORD, { movement })], scene);
       expect(offre(c)).toEqual({ ok: false, reason: { motif: 'aucunGouffre' } });
       sauter(c, BORD + 2);
       expect(c.ici('h').pos!.x).toBe(BORD);
@@ -183,9 +183,9 @@ describe('ce que la case d’arrivée et le Tour refusent', () => {
   });
 
   it.each(cases)('au %s : Engagé, il ne saute pas ; loin du bord, le saut n’est pas offert', (coeur, movement) => {
-    const engage = champ(coeur, [C('heros', 'h', BORD, { movement, engagedWith: ['e'] }), C('ennemi', 'e', BORD - 1, { engagedWith: ['h'] })], gouffre(1));
+    const engage = champ(coeur, [C('groupe', 'h', BORD, { movement, engagedWith: ['e'] }), C('ennemis', 'e', BORD - 1, { engagedWith: ['h'] })], gouffre(1));
     expect(offre(engage)).toEqual({ ok: false, reason: { motif: 'alreadyEngaged' } });
-    const loin = champ(coeur, [C('heros', 'h', BORD - 2, { movement })], gouffre(1));
+    const loin = champ(coeur, [C('groupe', 'h', BORD - 2, { movement })], gouffre(1));
     expect(offre(loin)).toEqual({ ok: false, reason: { motif: 'aucunGouffre' } });
   });
 
@@ -266,7 +266,7 @@ describe('en exploration', () => {
   const depart: Pt = { x: BORD, y: 3, z: 1 };
   function groupe(coeur: Coeur, movement: number, scene: Scene): Banc {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES[coeur], desFixes: true });
-    banc.setState({ mode: 'exploration', scene, party: [C('heros', 'h', BORD, { movement })], partyPos: depart, dialogue: null, battle: null } as never);
+    banc.setState({ mode: 'exploration', scene, party: [C('groupe', 'h', BORD, { movement })], partyPos: depart, dialogue: null, battle: null } as never);
     return banc;
   }
 
@@ -288,7 +288,7 @@ describe('en exploration', () => {
 
   it('5e : un passage à pied se prend avant le saut ; sans lui, le chemin saute ; sans fond, il n’y en a pas', () => {
     const but = { ...depart, x: BORD + 2 };
-    const chemin = (scene: Scene) => cheminsDuGroupe(scene, depart, [C('heros', 'h', BORD)], CATALOGUES['5e']).vers(but);
+    const chemin = (scene: Scene) => cheminsDuGroupe(scene, depart, [C('groupe', 'h', BORD)], CATALOGUES['5e']).vers(but);
     const pont = gouffre(1);
     pont.layers[1].tiles[BORD + 1] = 'plancher';
     pont.layers[1].height![BORD + 1] = 4;
@@ -302,7 +302,7 @@ describe('l’IA saute par le geste du joueur', () => {
   /** Le tour de l'ennemi `e`, en `x`, le héros `h` loin de l'autre côté d'un gouffre d'une case : `e` à son premier geste,
    *  puis où il finit. */
   function tour(coeur: Coeur, over: object, x = BORD, scene = gouffre(1)) {
-    const c = champ(coeur, [C('ennemi', 'e', x, over), C('heros', 'h', L - 1, { aiControlled: true })], scene);
+    const c = champ(coeur, [C('ennemis', 'e', x, over), C('groupe', 'h', L - 1, { aiControlled: true })], scene);
     c.banc.setState({ facing: { h: 'O' } });
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
     const premier = { x: c.ici('e').pos!.x, acted: c.b().acted };

@@ -80,7 +80,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
       uid: 'pos-1', ownerId: 'h1', nature: 'vehicule', vehicleId: 'chariot-leger', location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     banc.setState({ party: [hero], possessions: [existing], flags: {}, gameTime: 0 });
-    seedStartingPossessions(banc.getState, banc.setState);
+    seedStartingPossessions(banc.getState, banc.setState, banc.getState().party);
     expect(banc.getState().possessions).toHaveLength(1); // toujours 1 : aucun 2e semis pour ce héros
   });
 });

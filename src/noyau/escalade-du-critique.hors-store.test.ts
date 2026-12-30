@@ -24,7 +24,7 @@ const catalogue = composer({
 
 function mainOuverte() {
   const { getState: get, setState: set, recomposer } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
-  const c = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 30 }, criticalWounds: 3 });
+  const c = combattantDeTest({ id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 30 }, criticalWounds: 3 });
   const rng = makeRNG(12);
   const poses: SequelleNeuve[] = [];
   stampCriticalEscalation(poses, { perRound: {
@@ -68,7 +68,7 @@ it('une Aide médicale après le premier Round empêche la perte suivante', () =
 
 it('le délai de la plaie au pied résout la séquelle dans le catalogue de la partie', () => {
   const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
-  const c = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e' });
+  const c = combattantDeTest({ id: 'h', camp: 'groupe', progression: '5e' });
   poserLesSequelles(c, [{ label: 'Pied écrasé', location: 'jambeG', needsSurgery: true, amputateAfterDays: 1, amputateSequel: 'pied-du-temoin' }]);
   set({ party: [c], scene: null, battle: null, gameTime: 1439, lastUpkeepDay: 0, derniereAubeDeLaReserve: 0 });
   get().avancerLeTemps(1);
@@ -93,7 +93,7 @@ it('hors combat sous AA, seule la Main ouverte CRB poursuit son escalade', () =>
 // CRB 038 l.144+272. Le seuil appartient à la séquelle, y compris au regroupement.
 it.each([true, false])('sous AA, le seuil de perte de la main suit la rangée CRB %s', (crb) => {
   const cat = composer(bibliothequeDe(catalogue), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
-  const c = combattantDeTest({ kind: 'heros' });
+  const c = combattantDeTest({ camp: 'groupe' });
   const critiqueId = ouvrirLeCritique(c, 'rang', crb ? 'crb' : 'aa');
   const contexte = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, critiqueId };
   const perdre = (unites: number) => applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites, localisation: 'brasG' }], contexte);

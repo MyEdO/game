@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import type { CharKey } from './types';
 import type { PosteDeRecompense } from './modeleDeProgression';
 
 /** Ce qu'une donnée d'auteur porte de fautif, en données : ses champs citent les ids et les valeurs écrits, sans libellé
@@ -16,6 +17,7 @@ export type FauteDeDonnee =
   | { motif: 'ficheEspeceInconnue'; espece: string }
   | { motif: 'ficheVarianteNonOfferte'; variante: string }
   | { motif: 'ficheOptionNonOfferte'; option: string }
+  | { motif: 'ficheCaracteristiqueInexistante'; ref: CharKey }
   | { motif: 'ficheTalentAuDelaDuMaxi' | 'ficheTalentInterditALEspece' | 'ficheTalentIncompatible'; ref: string }
   | { motif: 'baremePosteFixe'; poste: PosteDeRecompense; px: number }
   | { motif: 'baremeHorsFourchette'; poste: PosteDeRecompense; min: number; max: number };

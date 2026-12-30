@@ -54,7 +54,7 @@ import { gabaritDObjet } from '../../engine/items/gabarit';
 import { profilDArmeDuGabarit } from '../../engine/items/lots';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible, retirerLEtat, stacks, COND, isActionLocked, removeActiveEffects } from '../../engine/conditions';
-import { attaquesNaturelles, attaqueNaturelle } from '../../engine/creatureAttacks';
+import { attaquesNaturelles, attaqueNaturelle, chargeOuvre } from '../../engine/creatureAttacks';
 import type { AttackKind } from '../../engine/creatureAttacks';
 import { peutDepenserLaChance } from '../../engine/fortune';
 import { effectiveWeapon, armeSousLaConsequence, supplementDeLaFrappe } from '../../engine/weaponDamage';
@@ -308,7 +308,7 @@ export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Comba
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
     : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat);
   const servie = armeSousLaConsequence(arme, supplementDeLaFrappe(op, actor, cat));
-  return op.nue ? { ...servie, resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : servie;
+  return { ...servie, horsDeLAction: 'attaqueSupplementaire', ...(op.nue ? { resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : {}) };
 }
 
 /** Pose `mover` à la case la moins chère d'où il est au contact de `target`, sans borne de Mouvement ; déjà au contact, ou sans
@@ -597,18 +597,18 @@ export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combat
 /** La file des attaques gratuites ouvertes (`refusDeLaManoeuvre`) d'une créature, par l'id de leur manœuvre, telle que son tour la pose (`aiCreatureFreeAttacks`) :
  *  - `zone` : ses attaques de ZONE/spéciales, dans l'ordre Souffle → Vomi → Langue → Hurlement, jouées d'abord ; une
  *    manœuvre de zone qui touche des HÉROS ouvre une cascade de défense INFLUENÇABLE (elle SUSPEND) ;
- *  - `melee` : Cornes quand sa Charge de ce tour lui a rapporté l'Avantage (LDB 85 l.83), puis une entrée par gratuite de MÊLÉE RESTANTE de ses
- *    traits (`gratuitesRestantes`, même plafond que le héros), dans l'ordre de `attaquesNaturelles`.
+ *  - `melee` : une entrée par gratuite de MÊLÉE RESTANTE de ses traits (`gratuitesRestantes`, même plafond que le héros),
+ *    celles qu'ouvre sa Charge de ce tour (`chargeOuvre`) d'abord, dans l'ordre de `attaquesNaturelles`.
  *  LDB 85 l.237 ; LDB 85 l.47 ; LDB 85 l.405 */
 export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battle: BattleState }, enemy: Combatant, cat: Catalogue = catalogueDuProcessus()): { zone: string[]; melee: string[] } {
   const atks = attaquesNaturelles(traitsPortes(enemy, cat), cat).filter((a) => a.trigger !== 'action' && !refusDeLaManoeuvre(scene, battle, enemy, a.def, cat));
   const idsDe = (k: AttackKind): string[] => [...new Set(atks.filter((a) => a.kind === k).map((a) => a.def.id))];
-  const traits = atks
-    .filter((a) => a.trigger === 'free' && MELEE_MANEUVER_KINDS.includes(a.kind))
+  const melee = (ouvre: true | null) => atks
+    .filter((a) => chargeOuvre(enemy, a.trigger) === ouvre && MELEE_MANEUVER_KINDS.includes(a.kind))
     .flatMap((a) => Array.from({ length: gratuitesRestantes(enemy, a, cat) }, () => a.def.id));
   return {
     zone: (['souffle', 'vomi', 'langue', 'hurlement'] as const).flatMap(idsDe),
-    melee: [...(enemy.chargeAvecAvantage ? idsDe('cornes') : []), ...traits],
+    melee: [...melee(true), ...melee(null)],
   };
 }
 
@@ -616,7 +616,6 @@ export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battl
  *  `aiCreatureFreeAttacks`, qui saute son initialisation et enchaîne l'unité suivante. */
 export function poserLaFileDesGratuites(get: Get, moi: Combatant): void {
   const file = fileDesGratuites({ scene: get().scene, battle: get().battle! }, moi, get().catalogue);
-  moi.chargedThisTurn = false; // consommée
   moi.pendingFreeAttacks = [...file.zone, ...file.melee];
 }
 

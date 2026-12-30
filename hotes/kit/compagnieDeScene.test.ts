@@ -40,12 +40,13 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     expect([eclaires(page), eclaires(lire({ choisi: 's2' }))]).toEqual([['Rat géant'], ['Skaven']]);
   });
 
-  it('sous le nom, le rang ou la blessure de qui en a un ; son rang expliqué à son panneau ; ses PX à dépenser après son nom', () => {
+  it('sous le nom, le rang ou la blessure de qui en a un ; son rang expliqué au survol de son panneau ; ses PX à dépenser après son nom', () => {
     const membres = [homme('chef', null, [12, 12], 'chef'), homme('b', null, [3, 12], 'lieutenant'), { ...homme('s', 'Skaven'), px: 40 }];
     const page = lire({ membres, rangDansLaBande: puce('rang-de-bande/chef', 'Chef', null, 'Il mène la bande.') });
     expect([...page.querySelectorAll('.gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure)')].map((e) => e.textContent)).toEqual(['Votre chef', 'Blessé', 'Skaven']);
     expect([...page.querySelectorAll('.gs-px')].map((e) => [e.textContent, e.closest<HTMLElement>('[data-membre-en-scene]')!.dataset.membreEnScene])).toEqual([['40 PX', 's']]);
-    expect(page.querySelector('.gs-panneau .gs-ligne')!.textContent).toBe('ChefIl mène la bande.');
+    const rang = page.querySelector<HTMLElement>('.gs-panneau .gs-ligne')!;
+    expect([rang.textContent, rang.dataset.bulle]).toEqual(['Chef', 'Il mène la bande.']);
   });
 
   it('l’Encombrement de chacun sous ses Blessures : rouge et ce qu’il coûte quand il déborde, en bulle sinon ; une troupe additionne et compte qui porte trop', () => {

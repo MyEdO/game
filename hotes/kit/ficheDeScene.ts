@@ -9,10 +9,10 @@ import type { FicheEnScene } from '../../src/hote/ficheEnScene';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait, Puce, Saisie } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
-import { esc, picto } from './kit';
-import { enLigne, prose } from './pages';
+import { esc } from './kit';
+import { prose, type LecteurDeTable } from './pages';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type GesteDeScene, type PuceDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
@@ -74,19 +74,19 @@ const formulaire = (f: Formulaire): string => `<form class="gs-formulaire" ${des
   f.refus === null ? `<button type="button" class="gs-outil" data-a="formulaire">${esc(f.libelle)}</button>` : ligneDeScene({ nom: f.libelle, fermee: f.refus })}</form>`;
 
 /** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, une liste repliée sous son nom. */
-export function aLaSuite(els: readonly Element[]): string {
+export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): string {
   const rendus: string[] = [];
   let file: Puce[] = [];
   const vider = () => { rendus.push(pucesDeScene(file.map(puceDe))); file = []; };
   for (const e of els) {
     if (e.type === 'puce') { file.push(e); continue; }
     vider();
-    if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : `<p>${enLigne(e.texte)}</p>`);
+    if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table }));
     else if (e.type === 'jauge') rendus.push(mesure(e.libelle, e.courant, e.max, e.texte));
     else if (e.type === 'bouton') rendus.push(ligneDuBouton(e));
     else if (e.type === 'choix') rendus.push(h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
     else if (e.type === 'liste') rendus.push(familleDeScene({ groupe: 'choix', nom: e.libelle, combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false }));
-    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements));
+    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, table));
     else if (e.type === 'formulaire') rendus.push(formulaire(e));
   }
   vider();
@@ -196,8 +196,8 @@ function auxSorts({ section }: Lue): Page {
   return { tete: '', corps: partie(MOTS.sorts, section('sorts')) + partie('Foi et prières', section('prieres')) };
 }
 
-function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): Page {
-  const parcours = section('parcours');
+function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
+  const parcours = section('parcours'), desc = elementDe(section('desc'), 'ligne', 'desc');
   const etre = puces(porteur.elements).filter((p) => ['espece', 'carriere', 'conscience'].includes(p.id));
   const carriere = etre.some((p) => p.id === 'carriere') ? elementDe(parcours, 'entite', 'carriere') : undefined;
   const passage = carriere && elementDe(carriere.elements, 'entite', 'passage');
@@ -216,7 +216,7 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): 
   return {
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
       <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
-    corps: achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
+    corps: (desc ? prose([desc.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
       + aLaSuite(partage) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
       + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s]) : ''; }).join('') + aLaSuite(zones['fiche.source']),
   };
@@ -264,9 +264,9 @@ function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton 
   for (const g of gestes) if (g !== principal && g.refus !== null) raisons.set(g.refus, [...raisons.get(g.refus) ?? [], g.libelle]);
   return {
     enTete: choisi ? h3(choisi.libelle) + choisi.valeurs.map((v) => ligneDuBouton(v, choisi.id === 'donner' ? chargeDuReceveur(v, bande) : undefined)).join('') : '',
-    fermes: raisons.size ? h3(MOTS.ferme) + [...raisons].map(([raison, noms]) => ligneDeScene({ nom: noms.join(', '), fermee: raison })).join('') : '',
+    fermes: raisons.size ? h3(MOTS.ferme) + [...raisons].map(([raison, noms]) => ligneDeScene({ nom: noms.join(', '), precision: raison })).join('') : '',
     pied: outilsDeScene(ouverts.map((g) => (g.type === 'bouton' ? gesteDe(g, touche(g.id)) : { nom: g.libelle, touche: touche(g.id), attrs: presse(g, g === choisi) })))
-      + (principal ? appelDeScene({ ...gesteDe(principal, touchePrincipale), precision: principal.detail ?? undefined }) : ''),
+      + (principal ? appelDeScene(gesteDe(principal, touchePrincipale)) : ''),
   };
 }
 
@@ -319,11 +319,11 @@ function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): strin
   const cle = `${bien.id}/${contenu?.id}/${contenu?.nom}`;
   return auxPlaces({
     cle, replier: '', appel: '',
-    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? picto(d.icone(dessin.icone)) : ''}</span>`,
+    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? peinture(dessin.icone, d) : ''}</span>`,
     mesures: jauges.map((j) => (j.id === 'blessures' ? mesureDeScene({ nom: j.libelle, valeur: j.texte, barre: vieDeScene([j.courant, j.max]) }) : mesure(j.libelle, j.courant, j.max, j.texte))).join('')
       + scoresDeScene(puces(partie('profil')?.elements ?? []).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle })), 7),
     onglets: ongletsDeScene(boutons(partie('volets')?.elements ?? []).map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse }))),
-    page: { tete: '', corps: aLaSuite(contenu?.elements ?? []) },
+    page: { tete: '', corps: aLaSuite(contenu?.elements ?? [], d.table) },
     panneau: panneauDeScene({
       titre: bien.nom, sousTitre: [modele === bien.nom ? null : modele, elementDe(infos, 'puce', 'nature')?.libelle].filter(Boolean).join(' · '), cle: `${cle}/${deroule}`, pied,
       corps: enTete + faits(puces(infos).filter((p) => !['modele', 'nature'].includes(p.id)).map((p) => (p.valeur === null ? { ...p, libelle: '', valeur: p.libelle } : p))) + aLaSuite([...infos.filter((e) => e.type === 'ligne'), ...gestes.filter((e) => e.type === 'formulaire')]) + fermes,

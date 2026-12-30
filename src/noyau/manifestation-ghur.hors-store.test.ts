@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const mob = (id: string, p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind: 'creature',
+    id, label: id, camp: 'creature',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 30, sociabilite: 20 },
     wounds: blessuresDeBase(25), advantage: elanFixe(0), conditions: [], skills: [], talents: [], traits: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -69,7 +69,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
 
   it('un Sort du Domaine de la Bête N’applique AUCUN effet au porteur de Manifestation de Ghur', () => {
     const immune = mob('ghur', { traits: [{ id: 'manifestation-de-ghur' }] });
-    const caster = mob('mage', { kind: 'heros' });
+    const caster = mob('mage', { camp: 'groupe' });
     banc.setState({ party: [immune] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, caster, [immune], spell('bete'), ok, false);
     expect(hasCondition(immune, 'aveugle')).toBe(false);
@@ -79,7 +79,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
 
   it('le MÊME Sort de la Bête mord bien une créature normale (preuve que le sort est offensif)', () => {
     const normal = mob('orc');
-    const caster = mob('mage', { kind: 'heros' });
+    const caster = mob('mage', { camp: 'groupe' });
     banc.setState({ party: [normal] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, caster, [normal], spell('bete'), ok, false);
     expect(hasCondition(normal, 'aveugle')).toBe(true);
@@ -88,7 +88,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
 
   it('un Sort d’un AUTRE Domaine (Feu) applique bien ses effets au porteur de Manifestation de Ghur', () => {
     const immune = mob('ghur', { traits: [{ id: 'manifestation-de-ghur' }] });
-    const caster = mob('mage', { kind: 'heros' });
+    const caster = mob('mage', { camp: 'groupe' });
     banc.setState({ party: [immune] as Combatant[] });
     applyCast(banc.getState, banc.setState, PASSE, caster, [immune], spell('feu'), ok, false);
     expect(hasCondition(immune, 'aveugle')).toBe(true);

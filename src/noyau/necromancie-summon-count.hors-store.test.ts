@@ -29,9 +29,9 @@ const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: ver
 /** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 10 l.87) + N adversaires DANS la zone posée. */
 function setup(foes: number): Combatant {
   const necro = spawnEnemy({ ref: 'babrakkos' }, 'necro', { x: 5, y: 5 }, sourceDeLaGraine);
-  necro.kind = 'ennemi';
+  necro.camp = 'ennemis';
   const others = Array.from({ length: foes }, (_, i) =>
-    Object.assign(spawnEnemy({ ref: 'humain' }, `foe${i}`, { x: 8 + i, y: 5 }, sourceDeLaGraine), { kind: 'heros' as const }),
+    Object.assign(spawnEnemy({ ref: 'humain' }, `foe${i}`, { x: 8 + i, y: 5 }, sourceDeLaGraine), { camp: 'groupe' as const }),
   );
   const combatants = [necro, ...others];
   const ids = combatants.map((c) => c.id);

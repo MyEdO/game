@@ -10,7 +10,7 @@
  * sections (data), pas un composant.
  */
 import { type MsgKey, t as tr } from '../../i18n';
-import { type CodexCategorySpec, type CodexGroup, type CodexItem, type CodexRow, type CodexSection, chips, idRefRow, sections } from './fiche';
+import { type CodexCategorySpec, type CodexGroup, type CodexItem, type CodexRow, type CodexSection, aLaLecture, chips, idRefRow, sections } from './fiche';
 import type { CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { type BibliothequeDuCodex, type ContexteDuCodex, type PaireDuCodex, memoDuCodex, paireDuCodex } from './relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -26,10 +26,12 @@ import type { NomDIndividu } from '../../engine/psych/ciblage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { charAbr, skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
-import { caracDeProfil, effectiveChar } from '../../engine/characteristics';
+import { caracteristiqueAbsente, effectiveChar } from '../../engine/characteristics';
+import { valeurOuTiret } from '../../lib/valeurOuTiret';
 import { SIZE_LABEL, effectiveSize } from '../../engine/size';
 import { skillBaseValue } from '../../engine/skills';
 import { damageString } from '../../engine/items/arme';
+import { modeleSu } from '../../engine/items/connaissance';
 import { groupeDeSiege } from '../../data/schemas/catalogue/objets';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 
@@ -107,7 +109,7 @@ function projectionDeCategorie(key: CleCodex, bibliotheque: BibliothequeDuCodex,
   const projections = projectionsDuCouple(bibliotheque, cat);
   let projection = projections.get(key);
   if (!projection) {
-    const items = specsDuCodex[key].build(bibliotheque, cat, libelleDeCategorie);
+    const items = specsDuCodex[key].build(bibliotheque, cat, libelleDeCategorie).map(aLaLecture);
     projection = { items, facets: deriveFacets(key, items) };
     projections.set(key, projection);
   }
@@ -247,17 +249,17 @@ const ARMOUR_LOCS: readonly HitLocation[] = [tete, corps, brasG, brasD, jambeG, 
 export function combatantSections(c: Combatant, nomDIndividu: NomDIndividu | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexSection[] {
   const charRows: CodexRow[] = [
     { t: 'kv', k: 'M', v: String(effectiveMovement(c, cat)), kref: { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') } },
-    ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: caracDeProfil(c, k, cat) > 0 || c.kind === 'heros' ? String(effectiveChar(c, k, cat)) : '–', kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
+    ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: valeurOuTiret(caracteristiqueAbsente(c, k, cat) ? null : effectiveChar(c, k, cat)), kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
     { t: 'kv', k: tr('codex.fiche.taille'), v: SIZE_LABEL[effectiveSize(c.size)] }, // Taille : pas une caractéristique → pas de lien Codex
   ];
   const skillRows: CodexRow[] = (c.skills ?? []).map((s) =>
     idRefRow('skills', s.id, s.spec, `${skillInstanceLabel(s, cat)} ${skillBaseValue(c, { skill: s }, cat)}`, cat),
   );
-  // Arme liée par son identité de catalogue (`trappingId`, sinon `builtinId`, `engine/types.ts`
+  // Arme liée par son identité de catalogue (`modeleSu`, sinon `builtinId`, `engine/types.ts`
   // `Weapon`) ; sans elle, pastille nue. Dégâts en badge (`damageString`).
   const weaponRows: CodexRow[] = (c.weapons ?? []).map((w) => {
     const badge = damageString(w.damage);
-    const id = w.trappingId ?? w.builtinId;
+    const id = modeleSu(w) ?? w.builtinId;
     const category = groupeDeSiege(w.subType, cat) ? 'siegeEngines' : 'trappings';
     return id ? { ...idRefRow(category, id, undefined, w.label, cat), badge } : { t: 'chip', label: w.label, badge };
   });

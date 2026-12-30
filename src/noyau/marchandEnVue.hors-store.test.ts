@@ -14,7 +14,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 function echoppe(deTrop: ItemInstance[] = []) {
   const dague = itemFromTrappingById('dague', idsDeTest)!;
   const bibelot = customTrapping('Bibelot', idsDeTest);
-  const { get, ouvrir } = armurierDuRelais(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [dague, bibelot, ...deTrop] }));
+  const { get, ouvrir } = armurierDuRelais(combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [dague, bibelot, ...deTrop] }));
   ouvrir();
   return { get, dague, bibelot };
 }

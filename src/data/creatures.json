@@ -235,7 +235,10 @@
       "note": "LDB 77 l.19"
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "habit": {
+        "id": "robe-de-voyage-naine"
+      }
     },
     "grantGroups": [
       "nain"
@@ -440,7 +443,10 @@
       "note": "LDB 77 l.31"
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "habit": {
+        "id": "habit-de-halfling"
+      }
     },
     "grantGroups": [
       "halfling"
@@ -636,7 +642,15 @@
       "note": "LDB 77 l.41"
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blonds"
+        }
+      },
+      "habit": {
+        "id": "habit-de-seigneur-elfe"
+      }
     },
     "grantGroups": [
       "elfe"
@@ -3903,7 +3917,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Divers"
+        "arg": "un au choix"
       },
       {
         "id": "limicole"
@@ -4165,7 +4179,7 @@
       "page": 320
     },
     "appearance": {
-      "species": "geant"
+      "species": "grand-geant"
     },
     "harvest": {
       "rarity": "rare",
@@ -6432,7 +6446,6 @@
     },
     "appearance": {
       "species": "orc",
-      "tenue": "mendiant",
       "armurePortee": true
     },
     "grantGroups": [
@@ -6674,7 +6687,6 @@
     },
     "appearance": {
       "species": "gobelin",
-      "tenue": "mendiant",
       "armurePortee": true
     },
     "grantGroups": [
@@ -7167,7 +7179,7 @@
       "species": "orc",
       "armurePortee": true,
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "armure-d-orc-noir"
       }
     },
     "grantGroups": [
@@ -7234,7 +7246,10 @@
       "note": "TT 03 l.252-258"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-hobgobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -7307,7 +7322,15 @@
       "note": "TT 03 l.146-152 ; À distance : TT 03 l.108"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-gnoblar"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-vert-vif"
+        }
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -8391,11 +8414,8 @@
       "page": 328
     },
     "appearance": {
-      "species": "loup",
+      "species": "loup-funeste",
       "couleurs": {
-        "yeux": {
-          "id": "yeux-rouges"
-        },
         "fourrure": {
           "id": "fourrure-grise"
         }
@@ -9023,7 +9043,11 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Mort ou Nécromancie"
+        "arg": "mort"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "necromancie"
       },
       {
         "id": "perturbant"
@@ -9368,7 +9392,7 @@
     },
     "appearance": {
       "species": "zombie",
-      "tenue": "mendiant"
+      "tenue": "nu"
     },
     "grantGroups": [
       "mort-vivant",
@@ -9531,7 +9555,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Bêtes, n’importe laquelle du Chaos, Mort ou Ombres"
+        "arg": "un au choix",
+        "maison": "Choix que le livre borne à Bête, à un Domaine du Chaos, à Mort ou à Ombres (LDB 83 l.21), #6044."
       },
       {
         "id": "rage"
@@ -9626,7 +9651,7 @@
         "id": "arme",
         "value": 7,
         "shape": {
-          "id": "hache"
+          "id": "grande_hache"
         },
         "matiere": "metal",
         "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
@@ -9759,7 +9784,7 @@
             "id": "arme",
             "value": 7,
             "shape": {
-              "id": "hache"
+              "id": "grande_hache"
             },
             "matiere": "metal",
             "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
@@ -10346,7 +10371,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       },
       {
         "id": "mutation"
@@ -10376,7 +10409,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -10575,13 +10611,6 @@
     "grantGroups": [
       "cultiste"
     ],
-    "alsoIn": [
-      {
-        "book": "nuit-de-sang",
-        "page": 4,
-        "quote": "MUTANTS DU CHAOS"
-      }
-    ],
     "milieux": [
       "foret"
     ],
@@ -10697,6 +10726,216 @@
     ]
   },
   {
+    "id": "mutant-aux-yeux-pedoncules",
+    "type": "creatures",
+    "label": "Mutant aux yeux pédonculés",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 40,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague",
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "oeil-pedoncule",
+        "maison": "Le profil décrit cette marque du Chaos sans Trait (NDS 04 l.33), #6114."
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
+    "id": "mutant-aux-tentacules",
+    "type": "creatures",
+    "label": "Mutant aux tentacules",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague",
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "tentacules",
+        "value": 6,
+        "count": 2
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
+    "id": "mutant-a-fourrure",
+    "type": "creatures",
+    "label": "Mutant à fourrure",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "massue"
+        },
+        "maison": "« Deux des mutants sont armés de dagues et les deux autres tiennent des massues » (NDS 04 l.31), sans dire lesquels : les deux à fourrure tiennent les massues, #6114."
+      },
+      {
+        "id": "armure",
+        "value": 1
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "fourrure",
+        "maison": "Le profil décrit cette marque du Chaos sans Trait (NDS 04 l.33), #6114."
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 4,
+      "note": "NDS 04 l.24-33"
+    },
+    "appearance": {
+      "species": "humain",
+      "rendu": {
+        "id": "mutant"
+      }
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "foret"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "nuit-de-sang",
+        "page": 3,
+        "note": "NDS 04 l.5"
+      }
+    }
+  },
+  {
     "id": "guerrier-du-chaos",
     "type": "creatures",
     "label": "Guerrier du Chaos",
@@ -10750,7 +10989,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       },
       {
         "id": "maladie"
@@ -11201,7 +11448,7 @@
       "page": 335
     },
     "appearance": {
-      "species": "demon"
+      "species": "sanguinaire-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -11725,7 +11972,7 @@
     "optionals": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "langue-prehensile",
@@ -11844,7 +12091,7 @@
     "optionals": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "langue-prehensile",
@@ -12071,7 +12318,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Slaanesh"
+        "arg": "slaanesh"
       },
       {
         "id": "perturbant"
@@ -12167,7 +12414,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "maladie",
@@ -12292,7 +12539,15 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-guerrier-des-clans"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -12513,6 +12768,12 @@
             "value": 40
           }
         ]
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 7
       }
     ]
   },
@@ -13201,6 +13462,12 @@
           }
         ]
       }
+    ],
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 7
+      }
     ]
   },
   {
@@ -13700,7 +13967,7 @@
       "page": 10
     },
     "appearance": {
-      "species": "cheval"
+      "species": "grand-cerf"
     },
     "harvest": {
       "rarity": "unique",
@@ -13817,7 +14084,7 @@
       "page": 12
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "arachnarok"
     },
     "harvest": {
       "rarity": "limitee",
@@ -13968,7 +14235,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "araignee-de-la-drakwald"
     },
     "harvest": {
       "rarity": "limitee",
@@ -14079,7 +14346,10 @@
       "page": 15
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-gobelin-des-forets"
+      }
     },
     "milieux": [
       "foret"
@@ -14194,7 +14464,10 @@
       "page": 15
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chamane-des-forets"
+      }
     },
     "milieux": [
       "foret"
@@ -14536,7 +14809,7 @@
       "page": 18
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "razorgor"
     },
     "harvest": {
       "rarity": "limitee",
@@ -14657,7 +14930,15 @@
       "page": 19
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "sanglier",
+      "couleurs": {
+        "fourrure": {
+          "id": "peau-olive-terne"
+        },
+        "corps": {
+          "id": "peau-vert-de-gris"
+        }
+      }
     },
     "harvest": {
       "rarity": "unique",
@@ -14789,7 +15070,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "serpent"
+      "species": "gueule-d-effroi"
     },
     "harvest": {
       "rarity": "exotique",
@@ -14900,7 +15181,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "ours"
+      "species": "rhinox"
     },
     "harvest": {
       "rarity": "limitee",
@@ -15029,7 +15310,7 @@
       "page": 25
     },
     "appearance": {
-      "species": "ours"
+      "species": "rhinox"
     },
     "harvest": {
       "rarity": "unique",
@@ -15243,7 +15524,10 @@
       "page": 28
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-gobelin-de-la-nuit"
+      }
     },
     "milieux": [
       "souterrain",
@@ -15595,7 +15879,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Jade"
+        "arg": "vie"
       },
       {
         "id": "magique"
@@ -15654,7 +15938,7 @@
       "page": 30
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-de-la-foret"
     },
     "harvest": {
       "rarity": "exotique",
@@ -15812,7 +16096,7 @@
       "page": 31
     },
     "appearance": {
-      "species": "dragon"
+      "species": "caledair"
     },
     "harvest": {
       "rarity": "unique",
@@ -15831,7 +16115,7 @@
       "id": "geant"
     },
     "appearance": {
-      "species": "geant"
+      "species": "l-abominable-halagrundsor"
     },
     "char": {
       "M": 6,
@@ -16508,7 +16792,10 @@
       "page": 41
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-meute"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -17848,7 +18135,7 @@
       "page": 46
     },
     "appearance": {
-      "species": "serpent"
+      "species": "amphisbaena"
     },
     "harvest": {
       "rarity": "exotique",
@@ -18516,7 +18803,7 @@
       "page": 56
     },
     "appearance": {
-      "species": "pegase"
+      "species": "pegase-noir"
     },
     "harvest": {
       "rarity": "exotique",
@@ -19731,7 +20018,7 @@
     "named": true,
     "folder": "Zoo Impérial",
     "appearance": {
-      "species": "chimere"
+      "species": "bete-de-l-oblast"
     },
     "char": {
       "M": 6,
@@ -20037,7 +20324,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-cultiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -20658,7 +20948,7 @@
       "page": 52
     },
     "appearance": {
-      "species": "serpent"
+      "species": "ver-des-marais"
     },
     "harvest": {
       "rarity": "rare",
@@ -22684,7 +22974,7 @@
       "page": 88
     },
     "appearance": {
-      "species": "serpent"
+      "species": "wyrm-des-mers"
     },
     "harvest": {
       "rarity": "exotique",
@@ -22823,7 +23113,7 @@
       "page": 90
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-barbele"
     },
     "harvest": {
       "rarity": "exotique",
@@ -22966,7 +23256,7 @@
       "page": 91
     },
     "appearance": {
-      "species": "dragon"
+      "species": "le-fantasma"
     },
     "harvest": {
       "rarity": "unique",
@@ -22982,7 +23272,10 @@
     "folder": "Zoo Impérial",
     "appearance": {
       "species": "squelette",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-revenant"
+      }
     },
     "char": {
       "M": 4,
@@ -23212,7 +23505,10 @@
       "page": 95
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-technomage-skryre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -23579,8 +23875,7 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain",
-      "armurePortee": true
+      "species": "enfant-d-ulric"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -23647,7 +23942,8 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "frere-loup"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -24041,7 +24337,10 @@
     },
     "appearance": {
       "species": "ogre",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "atours-d-isrogdal"
+      }
     },
     "grantGroups": [
       "ogre"
@@ -24246,7 +24545,11 @@
     },
     "appearance": {
       "species": "ogre",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "atours-d-ugrik"
+      },
+      "sex": "F"
     },
     "grantGroups": [
       "hors-la-loi",
@@ -24399,7 +24702,11 @@
       "page": 26
     },
     "appearance": {
-      "species": "ogre"
+      "species": "ogre",
+      "habit": {
+        "id": "habit-de-nazzaalta"
+      },
+      "sex": "F"
     },
     "grantGroups": [
       "ogre"
@@ -24572,7 +24879,10 @@
       "page": 26
     },
     "appearance": {
-      "species": "ogre"
+      "species": "ogre",
+      "habit": {
+        "id": "habit-d-artur"
+      }
     },
     "grantGroups": [
       "ogre"
@@ -25024,7 +25334,10 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-gnawretch"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -25163,7 +25476,10 @@
       "page": 110
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-kanker-flett"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -25317,7 +25633,16 @@
       "page": 110
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-skree"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      },
+      "build": 1
     },
     "grantGroups": [
       "skaven"
@@ -27664,7 +27989,14 @@
     },
     "appearance": {
       "species": "halfling",
-      "tenue": "artisan"
+      "habit": {
+        "id": "manteau-aux-clefs"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "halfling"
@@ -27817,7 +28149,14 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "receleur"
+      "habit": {
+        "id": "robe-d-alfric"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "nain"
@@ -28058,7 +28397,10 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "emissaire"
+      "sex": "F",
+      "habit": {
+        "id": "robe-d-agna"
+      }
     },
     "grantGroups": [
       "nain"
@@ -30787,7 +31129,7 @@
       "page": 140
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "baudroye"
     },
     "grantGroups": [
       "bete",
@@ -31007,7 +31349,7 @@
       "page": 141
     },
     "appearance": {
-      "species": "serpent"
+      "species": "anguille-macheprise"
     },
     "grantGroups": [
       "bete",
@@ -31118,7 +31460,7 @@
       "page": 141
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "stylet"
     },
     "grantGroups": [
       "bete"
@@ -31173,7 +31515,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Ghyran"
+        "arg": "vie"
       },
       {
         "id": "lanceur-de-sorts-instinctif"
@@ -31239,7 +31581,7 @@
       "page": 142
     },
     "appearance": {
-      "species": "amibe"
+      "species": "elementaire"
     },
     "milieux": [
       "mer"
@@ -31347,7 +31689,7 @@
       "page": 143
     },
     "appearance": {
-      "species": "serpent"
+      "species": "gargantuan"
     },
     "grantGroups": [
       "bete",
@@ -31483,7 +31825,7 @@
       "page": 144
     },
     "appearance": {
-      "species": "amibe"
+      "species": "kharibde"
     },
     "grantGroups": [
       "bete",
@@ -31711,7 +32053,7 @@
       "page": 145
     },
     "appearance": {
-      "species": "banshee"
+      "species": "syrene-bleue"
     },
     "milieux": [
       "mer"
@@ -31827,7 +32169,7 @@
       "page": 146
     },
     "appearance": {
-      "species": "hydre"
+      "species": "hydre-d-os"
     },
     "grantGroups": [
       "bete",
@@ -32053,7 +32395,7 @@
       "page": 147
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "leviathan-phare"
     },
     "grantGroups": [
       "bete",
@@ -32167,7 +32509,7 @@
       "page": 147
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "leviathan-noir"
     },
     "grantGroups": [
       "bete",
@@ -33166,7 +33508,9 @@
     },
     "appearance": {
       "species": "nain",
-      "tenue": "marin"
+      "habit": {
+        "id": "habit-de-long-drong"
+      }
     },
     "grantGroups": [
       "nain"
@@ -33509,7 +33853,10 @@
     ],
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-champion-norse"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -33884,7 +34231,15 @@
     },
     "appearance": {
       "species": "skaven",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "armure-de-vrisk"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -35376,7 +35731,7 @@
       "page": 86
     },
     "appearance": {
-      "species": "serpent"
+      "species": "anguille-du-reik"
     },
     "grantGroups": [
       "bete"
@@ -35728,7 +36083,19 @@
       "page": 88
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "couleurs": {
+        "peau": {
+          "id": "ecailles-turquoise"
+        },
+        "cheveux": {
+          "id": "tissu-azur"
+        }
+      },
+      "habit": {
+        "id": "voiles-de-naiade"
+      }
     },
     "milieux": [
       "riviere"
@@ -36292,7 +36659,7 @@
       "note": "DPG 26 l.17-23"
     },
     "appearance": {
-      "species": "nain"
+      "species": "porteurs-de-pavois"
     },
     "grantGroups": [
       "nain"
@@ -36483,7 +36850,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "mule"
     },
     "grantGroups": [
       "bete",
@@ -36588,7 +36955,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "ane"
     },
     "grantGroups": [
       "bete"
@@ -36667,7 +37034,7 @@
       "availability": "commune"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "poney"
     },
     "grantGroups": [
       "bete",
@@ -37918,7 +38285,7 @@
       "page": 212
     },
     "appearance": {
-      "species": "horreur-bleue",
+      "species": "xirat-p",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -38001,7 +38368,7 @@
       "note": "VDM 15 l.159"
     },
     "appearance": {
-      "species": "horreur-bleue",
+      "species": "xirat-p",
       "tenue": "nu"
     },
     "grantGroups": [
@@ -38150,7 +38517,8 @@
       "page": 28
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38328,7 +38696,8 @@
       "page": 29
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -38730,7 +39099,8 @@
       "page": 30
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39184,7 +39554,8 @@
       "page": 31
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "garde"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39347,7 +39718,8 @@
       "page": 34
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39547,7 +39919,8 @@
       "page": 35
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -39781,7 +40154,8 @@
       "page": 36
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40031,7 +40405,8 @@
       "page": 37
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "milicien"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40211,7 +40586,8 @@
       "page": 40
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40407,7 +40783,8 @@
       "page": 41
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40629,7 +41006,8 @@
       "page": 42
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -40873,7 +41251,8 @@
       "page": 43
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-routier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41041,7 +41420,8 @@
       "page": 46
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41240,7 +41620,8 @@
       "page": 47
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41464,7 +41845,8 @@
       "page": 48
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41700,7 +42082,8 @@
       "page": 50
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "patrouilleur-fluvial"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -41845,7 +42228,8 @@
       "page": 53
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42040,7 +42424,8 @@
       "page": 54
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42257,7 +42642,8 @@
       "page": 55
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42504,7 +42890,8 @@
       "page": 56
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "repurgateur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42637,7 +43024,8 @@
       "page": 58
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42790,7 +43178,8 @@
       "page": 59
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -42920,7 +43309,8 @@
       "page": 60
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43072,7 +43462,8 @@
       "page": 61
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "juriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43250,7 +43641,8 @@
       "page": 62
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43475,7 +43867,8 @@
       "page": 63
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43708,7 +44101,8 @@
       "page": 64
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -43952,7 +44346,8 @@
       "page": 65
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "officier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44110,7 +44505,8 @@
       "page": 67
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44294,7 +44690,8 @@
       "page": 68
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44502,7 +44899,8 @@
       "page": 69
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44730,7 +45128,8 @@
       "page": 70
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "conseiller"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -44857,10 +45256,6 @@
         "value": 30
       },
       {
-        "id": "marchandage",
-        "value": 40
-      },
-      {
         "id": "corps-a-corps",
         "value": 30,
         "spec": "base"
@@ -44890,7 +45285,8 @@
       "page": 73
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45030,10 +45426,6 @@
         "value": 35
       },
       {
-        "id": "marchandage",
-        "value": 55
-      },
-      {
         "id": "corps-a-corps",
         "value": 35,
         "spec": "base"
@@ -45076,7 +45468,8 @@
       "page": 74
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "apothicaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45233,7 +45626,8 @@
       "page": 75
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "medecin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45409,7 +45803,8 @@
       "page": 76
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "medecin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45498,10 +45893,6 @@
         "value": 30
       },
       {
-        "id": "calme",
-        "value": 40
-      },
-      {
         "id": "intuition",
         "value": 30
       },
@@ -45531,7 +45922,11 @@
       "page": 77
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-shallya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45691,7 +46086,11 @@
       "page": 78
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-shallya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -45877,7 +46276,8 @@
       }
     ],
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "artisan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46084,7 +46484,8 @@
       }
     ],
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "artisan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46262,7 +46663,8 @@
       "page": 82
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46455,7 +46857,8 @@
       "page": 83
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand-aventurier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46590,7 +46993,8 @@
       "page": 84
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46753,7 +47157,8 @@
       "page": 85
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -46906,7 +47311,8 @@
       "page": 86
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "enqueteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47083,7 +47489,8 @@
       "page": 87
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "enqueteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47229,7 +47636,10 @@
       "page": 88
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47428,7 +47838,10 @@
       "page": 89
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47575,7 +47988,10 @@
       "page": 91
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-d-ulric"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47778,7 +48194,10 @@
       "page": 92
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-d-ulric"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -47925,7 +48344,11 @@
       "page": 94
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-verena"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48129,7 +48552,11 @@
       "page": 95
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-de-verena"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48246,7 +48673,8 @@
       "page": 99
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48389,7 +48817,8 @@
       "page": 100
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48559,7 +48988,8 @@
       "page": 101
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -48909,7 +49339,8 @@
       "page": 102
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49092,7 +49523,8 @@
       "page": 103
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49263,7 +49695,8 @@
       "page": 104
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "spadassin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49463,7 +49896,8 @@
       "page": 105
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "spadassin"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49637,7 +50071,8 @@
       "page": 106
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49840,7 +50275,8 @@
       "page": 107
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -49994,7 +50430,8 @@
       "page": 108
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50383,7 +50820,8 @@
       "page": 109
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50543,7 +50981,8 @@
       "page": 110
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "faussaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -50903,7 +51342,8 @@
       "page": 111
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "faussaire"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51058,7 +51498,8 @@
       "page": 112
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51239,7 +51680,8 @@
       "page": 113
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51399,7 +51841,8 @@
       "page": 114
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pilleur-de-tombes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51587,7 +52030,8 @@
       "page": 115
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pilleur-de-tombes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51755,7 +52199,8 @@
       "page": 116
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -51942,7 +52387,8 @@
       "page": 118
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-voleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52115,7 +52561,8 @@
       "page": 122
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52307,7 +52754,8 @@
       "page": 123
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52515,7 +52963,8 @@
       "page": 124
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52744,7 +53193,8 @@
       "page": 125
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -52939,7 +53389,8 @@
       "page": 130
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "colporteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53150,7 +53601,8 @@
       "page": 131
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "marchand-aventurier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53321,7 +53773,8 @@
       "page": 132
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "batelier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53522,7 +53975,8 @@
       "page": 133
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "nautonier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53736,7 +54190,8 @@
       "page": 134
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "femme-du-fleuve"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -53960,7 +54415,8 @@
       "page": 135
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "femme-du-fleuve"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54136,7 +54592,8 @@
       "page": 137
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "herboriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54336,7 +54793,8 @@
       "page": 138
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "herboriste"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54536,7 +54994,8 @@
       "page": 139
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "sorcier-de-village"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54765,7 +55224,8 @@
       "page": 141
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "sorcier-de-village"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -54931,7 +55391,9 @@
       "page": 144
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55127,7 +55589,9 @@
       "page": 146
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "sorcier-dissident"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55297,7 +55761,8 @@
       "page": 149
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "druide"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55494,7 +55959,8 @@
       "page": 150
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "druide"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55639,7 +56105,11 @@
       "page": 152
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55811,7 +56281,11 @@
       "page": 153
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -55983,7 +56457,11 @@
       "page": 154
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -56189,7 +56667,11 @@
       "page": 155
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "habit": {
+        "id": "robe-de-pretre-du-culte-de-rhya"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -56363,7 +56845,10 @@
       "page": 157
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -56555,7 +57040,10 @@
       "page": 158
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -56753,7 +57241,8 @@
       "page": 159
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-rodeur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -56985,7 +57474,8 @@
       "page": 161
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "pretre-rodeur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -57119,7 +57609,8 @@
       "page": 164
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -57300,7 +57791,8 @@
       "page": 165
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -57509,7 +58001,8 @@
       "page": 166
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -57742,7 +58235,8 @@
       "page": 167
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -57882,7 +58376,8 @@
       "page": 169
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -58059,7 +58554,8 @@
       "page": 170
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -58259,7 +58755,8 @@
       "page": 171
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -58485,7 +58982,8 @@
       "page": 172
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -58634,7 +59132,8 @@
       "page": 174
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -58813,7 +59312,8 @@
       "page": 175
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -59020,7 +59520,8 @@
       "page": 176
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -59247,7 +59748,8 @@
       "page": 177
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -60493,10 +60995,6 @@
       {
         "id": "discretion",
         "choix": true,
-        "value": 25
-      },
-      {
-        "id": "intuition",
         "value": 25
       },
       {
@@ -61868,7 +62366,7 @@
       "page": 205
     },
     "appearance": {
-      "species": "ours"
+      "species": "terreur-des-cavernes"
     },
     "milieux": [
       "foret",
@@ -64001,7 +64499,7 @@
       "page": 226
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "chasseresse-des-ombres"
     },
     "milieux": [
       "foret",
@@ -64626,7 +65124,15 @@
       "page": 233
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-d-eclaireur-gor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -64799,7 +65305,10 @@
       "page": 234
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chasseur-gor"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -64978,7 +65487,10 @@
       "page": 235
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-combattant-gor"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -65168,7 +65680,15 @@
       "page": 236
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete",
+      "habit": {
+        "id": "habit-de-combattant-bestigor"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -65357,7 +65877,15 @@
       "page": 238
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chef-de-harde"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -65804,7 +66332,15 @@
       "page": 242
     },
     "appearance": {
-      "species": "gor"
+      "species": "gor",
+      "habit": {
+        "id": "habit-de-chef-de-guerre-gor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -66058,7 +66594,18 @@
       "page": 244
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete",
+      "habit": {
+        "id": "habit-de-chef-bestigor"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        },
+        "yeux": {
+          "id": "yeux-rouges"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -66874,7 +67421,10 @@
       "page": 256
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -67080,7 +67630,10 @@
       "page": 257
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -67310,7 +67863,10 @@
       "page": 259
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-maraudeur-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -67514,7 +68070,10 @@
       "page": 262
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-guerrier-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -67740,7 +68299,10 @@
       "page": 263
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-chef-de-bande-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -67984,7 +68546,10 @@
       "page": 265
     },
     "appearance": {
-      "species": "guerrier-du-chaos"
+      "species": "guerrier-du-chaos",
+      "habit": {
+        "id": "armure-de-chef-de-guerre-du-chaos"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -68948,7 +69513,7 @@
       "page": 278
     },
     "appearance": {
-      "species": "demon"
+      "species": "sanguinaire-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -69085,7 +69650,7 @@
       "page": 279
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -69225,7 +69790,7 @@
       "page": 280
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -69374,7 +69939,7 @@
       "page": 281
     },
     "appearance": {
-      "species": "demon"
+      "species": "buveur-de-sang-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -69526,7 +70091,7 @@
       "page": 283
     },
     "appearance": {
-      "species": "demon"
+      "species": "buveur-de-sang-exalte-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -70168,7 +70733,7 @@
       "page": 291
     },
     "appearance": {
-      "species": "demon"
+      "species": "gardien-des-secrets-de-slaanesh"
     },
     "grantGroups": [
       "demon",
@@ -70344,7 +70909,7 @@
       "page": 295
     },
     "appearance": {
-      "species": "demon"
+      "species": "gardien-des-secrets-exalte-de-slaanesh"
     },
     "grantGroups": [
       "demon",
@@ -70455,7 +71020,7 @@
       "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
-      "species": "demon"
+      "species": "nurglings"
     },
     "grantGroups": [
       "demon",
@@ -70564,7 +71129,7 @@
       "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
-      "species": "demon"
+      "species": "nurglings"
     },
     "grantGroups": [
       "demon",
@@ -70692,7 +71257,7 @@
       "note": "Trait Maladie : LRCC 65 l.62-65"
     },
     "appearance": {
-      "species": "demon"
+      "species": "porte-peste-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -70842,7 +71407,7 @@
       "page": 302
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -71002,7 +71567,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -71173,7 +71738,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "grand-immonde-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -71344,7 +71909,7 @@
       "note": "Écart du guide au RAW : sorts du Domaine de la Peste, réservé aux skavens (LRCC 23 l.15, l.281) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "demon"
+      "species": "grand-immonde-exalte-de-nurgle"
     },
     "grantGroups": [
       "demon",
@@ -72085,7 +72650,7 @@
       "page": 323
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -72251,7 +72816,7 @@
       "page": 325
     },
     "appearance": {
-      "species": "demon"
+      "species": "heraut-exalte-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -72414,7 +72979,7 @@
       "page": 328
     },
     "appearance": {
-      "species": "demon"
+      "species": "seigneur-du-changement-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -72578,7 +73143,7 @@
       "page": 332
     },
     "appearance": {
-      "species": "demon"
+      "species": "seigneur-du-changement-exalte-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -72740,7 +73305,15 @@
       "page": 337
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "loques-d-esclave-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -72911,7 +73484,15 @@
       "page": 338
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "fers-de-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -73098,7 +73679,15 @@
       "page": 339
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-kapo"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-chatains"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -73301,7 +73890,10 @@
       "page": 341
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-garde-chiourme"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -73462,7 +74054,15 @@
       "page": 343
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "haillons-de-jeune-skaven"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-bruns"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -73883,7 +74483,10 @@
       "page": 345
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-portee"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -74122,7 +74725,10 @@
       "page": 347
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-chef-de-clan-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -75256,7 +75862,10 @@
       "page": 358
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-apprenti-technomage"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -75482,7 +76091,10 @@
       "page": 360
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-technomage"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -75941,7 +76553,10 @@
       "page": 363
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-technomage-experimente"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -76208,7 +76823,15 @@
       "page": 366
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-d-architechnomage"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -76609,7 +77232,7 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-de-coureur-d-egouts"
       }
     },
     "grantGroups": [
@@ -76879,7 +77502,7 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-d-assassin-eshin"
       }
     },
     "grantGroups": [
@@ -77179,7 +77802,12 @@
     "appearance": {
       "species": "skaven",
       "habit": {
-        "id": "habit-d-eshin"
+        "id": "habit-de-maitre-assassin"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
       }
     },
     "grantGroups": [
@@ -77530,7 +78158,10 @@
       "page": 385
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "bure-de-moine-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -77743,7 +78374,10 @@
       "page": 388
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "bure-de-grand-moine-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -77975,7 +78609,15 @@
       "page": 391
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-predicateur-de-la-peste"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven",
@@ -78150,7 +78792,10 @@
       "page": 396
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-jeune-contremaitre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -78367,7 +79012,10 @@
       "page": 398
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-contremaitre"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -78617,7 +79265,15 @@
       "page": 400
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-maitre-des-hybrides"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-chatains"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -78887,7 +79543,15 @@
       "page": 402
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-grand-maitre-des-hybrides"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -79884,7 +80548,15 @@
       "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.144-154) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-prophete-gris"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-gris"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -80178,7 +80850,15 @@
       "note": "Écart du guide au RAW : sorts des trois Domaines skavens, LRCC 23 l.19 en ouvre un (étalon LRCC 10 l.144-154) ; MyEdO/game#5884"
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-prophete-gris-ancien"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      }
     },
     "grantGroups": [
       "skaven"
@@ -80345,7 +81025,10 @@
       "page": 427
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-jeune-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80709,7 +81392,10 @@
       "page": 431
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-d-eclaireur-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -80894,7 +81580,10 @@
       "page": 433
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-d-archer-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -81078,7 +81767,10 @@
       "page": 435
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-guerrier-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -81289,7 +81981,10 @@
       "page": 437
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-quadrilleur-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -81371,7 +82066,10 @@
       "note": "EERC 035 l.27"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-plongeur"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -81651,7 +82349,10 @@
       "page": 441
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-fanatique-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -81883,7 +82584,10 @@
       "page": 443
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chef-de-clan-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82159,7 +82863,10 @@
       "page": 445
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chef-de-guerre-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82349,7 +83056,10 @@
       "page": 447
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-chamane-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82580,7 +83290,10 @@
       "page": 450
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-grand-chamane-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82830,7 +83543,10 @@
       "page": 453
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-de-fongus-de-mork"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -82889,7 +83605,7 @@
       "page": 457
     },
     "appearance": {
-      "species": "snotling"
+      "species": "nuee-de-snotlings"
     },
     "grantGroups": [
       "peau-verte",
@@ -83241,7 +83957,11 @@
       "page": 460
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-jeune-orc"
+      },
+      "build": 0
     },
     "grantGroups": [
       "peau-verte",
@@ -83431,7 +84151,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-d-archer-orc"
+        "id": "habit-d-eclaireur-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-rouges"
+        }
       }
     },
     "grantGroups": [
@@ -83809,6 +84534,11 @@
       "species": "orc",
       "habit": {
         "id": "habit-de-guerrier-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-rouges"
+        }
       }
     },
     "grantGroups": [
@@ -84048,7 +84778,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "habit-de-chef-de-clan-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
       }
     },
     "grantGroups": [
@@ -84327,7 +85062,7 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-guerrier-orc"
+        "id": "habit-de-chef-de-guerre-orc"
       }
     },
     "grantGroups": [
@@ -84757,7 +85492,12 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-chamane-orc"
+        "id": "habit-de-grand-chamane-orc"
+      },
+      "couleurs": {
+        "yeux": {
+          "id": "yeux-or"
+        }
       }
     },
     "grantGroups": [
@@ -85004,7 +85744,10 @@
       "page": 478
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-fongus-de-gork"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -87897,7 +88640,10 @@
       "page": 521
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -88171,7 +88917,10 @@
       "page": 527
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "haillons-de-goule"
+      }
     },
     "milieux": [
       "cimetiere"
@@ -88346,7 +89095,15 @@
       "page": 528
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "habit-de-necrophage"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-cireuse"
+        }
+      }
     },
     "milieux": [
       "cimetiere"
@@ -88558,7 +89315,10 @@
       "page": 529
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "atours-de-reine-des-cryptes"
+      }
     },
     "milieux": [
       "cimetiere"
@@ -88948,7 +89708,7 @@
       "page": 533
     },
     "appearance": {
-      "species": "zombie"
+      "species": "horde-de-zombies"
     },
     "milieux": [
       "cimetiere",
@@ -89085,7 +89845,10 @@
       "page": 535
     },
     "appearance": {
-      "species": "zombie"
+      "species": "zombie",
+      "habit": {
+        "id": "loques-de-garde-mort"
+      }
     },
     "milieux": [
       "cimetiere",
@@ -89696,7 +90459,10 @@
       "page": 540
     },
     "appearance": {
-      "species": "squelette"
+      "species": "squelette",
+      "habit": {
+        "id": "armure-de-chevalier-des-tombes"
+      }
     },
     "milieux": [
       "cimetiere",
@@ -90743,7 +91509,7 @@
       "page": 555
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "grantGroups": [
       "mort-vivant"
@@ -90875,10 +91641,6 @@
         "value": 15
       },
       {
-        "id": "intuition",
-        "value": 15
-      },
-      {
         "id": "natation",
         "value": 65
       },
@@ -90928,7 +91690,7 @@
       "page": 557
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "provenanceDesMilieux": {
       "maison": "Monture morte-vivante menée par son cavalier : jamais rencontrée au hasard."
@@ -92565,7 +93327,7 @@
       "page": 12
     },
     "appearance": {
-      "species": "serpent"
+      "species": "coatl"
     },
     "grantGroups": [
       "bete",
@@ -93266,7 +94028,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "chat-sauvage"
+      "species": "jaguar"
     },
     "grantGroups": [
       "bete",
@@ -93646,7 +94408,7 @@
       "page": 13
     },
     "appearance": {
-      "species": "chat-sauvage"
+      "species": "tigre-a-dents-de-sabre"
     },
     "grantGroups": [
       "bete",
@@ -96397,7 +97159,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos"
+        "arg": "peste",
+        "maison": "« Chaos » du bestiaire : le Domaine des prêtres de la Peste (LRCC 23 l.281-287), #6044."
       },
       {
         "id": "arme",
@@ -96429,7 +97192,10 @@
       "page": 16
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-pretre-de-la-peste"
+      }
     },
     "grantGroups": [
       "skaven",
@@ -96600,7 +97366,10 @@
       "page": 17
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "habit-de-tirailleur-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -96693,7 +97462,7 @@
       "page": 17
     },
     "appearance": {
-      "species": "rat-ogre"
+      "species": "demon-de-choc"
     },
     "grantGroups": [
       "skaven",
@@ -96788,7 +97557,10 @@
       "page": 18
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "armure-de-seigneur-skaven"
+      }
     },
     "grantGroups": [
       "skaven"
@@ -97232,7 +98004,7 @@
       "page": 20
     },
     "appearance": {
-      "species": "brochet-du-stir"
+      "species": "vivaneau-carnivore"
     },
     "grantGroups": [
       "bete",
@@ -97582,7 +98354,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -97649,7 +98421,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -97716,7 +98488,7 @@
       "page": 21
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -97783,7 +98555,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -97849,7 +98621,7 @@
       "page": 22
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-terre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire invoqué par un lanceur de sorts (VDM 13 l.13) : jamais rencontré au hasard."
@@ -98249,7 +99021,7 @@
       "page": 23
     },
     "appearance": {
-      "species": "boeuf"
+      "species": "bison"
     },
     "grantGroups": [
       "bete"
@@ -98310,7 +99082,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "vers"
+      "species": "vers-vegetaux"
     },
     "grantGroups": [
       "monstres"
@@ -98481,7 +99253,7 @@
       "page": 24
     },
     "appearance": {
-      "species": "zombie"
+      "species": "momie"
     },
     "grantGroups": [
       "mort-vivant"
@@ -99852,7 +100624,7 @@
       "page": 27
     },
     "appearance": {
-      "species": "cheval"
+      "species": "licorne"
     },
     "grantGroups": [
       "bete",
@@ -99962,7 +100734,12 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Ambre, Vie ou Sauvage"
+        "arg": "bete"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "vie",
+        "maison": "Le troisième Domaine que le bestiaire offre, « Sauvage », vient du Grimoire non officiel et n’est pas au catalogue, #6044."
       },
       {
         "id": "studieux-bno"
@@ -100090,7 +100867,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "chien"
+      "species": "chien-du-chaos"
     },
     "grantGroups": [
       "demon"
@@ -100181,7 +100958,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "cheval"
+      "species": "coursier-demoniaque"
     },
     "grantGroups": [
       "demon",
@@ -100271,7 +101048,15 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Domaine du chaos"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
       }
     ],
     "skills": [],
@@ -100283,7 +101068,7 @@
       "page": 29
     },
     "appearance": {
-      "species": "demon"
+      "species": "diablotins"
     },
     "grantGroups": [
       "demon"
@@ -100666,7 +101451,7 @@
       "page": 31
     },
     "appearance": {
-      "species": "chien"
+      "species": "chien-de-khorne"
     },
     "grantGroups": [
       "demon",
@@ -101129,7 +101914,7 @@
       "page": 33
     },
     "appearance": {
-      "species": "horreur-bleue"
+      "species": "horreurs-du-soufre"
     },
     "grantGroups": [
       "demon",
@@ -101237,7 +102022,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "fiddlespasm-axehacker-khorne"
     },
     "grantGroups": [
       "demon",
@@ -101312,7 +102097,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "attaque-caudale",
@@ -101343,7 +102128,7 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "fleexgore-glutwarp-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -101439,7 +102224,19 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Chaos ou Démonologie"
+        "arg": "nurgle"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "tzeentch"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "demonologie"
       },
       {
         "id": "tentacules"
@@ -101454,7 +102251,10 @@
       "page": 34
     },
     "appearance": {
-      "species": "demon"
+      "species": "demon",
+      "habit": {
+        "id": "armure-de-demon-majeur"
+      }
     },
     "grantGroups": [
       "demon"
@@ -101522,7 +102322,8 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Warp"
+        "arg": "un au choix",
+        "maison": "« Warp » du bestiaire : l’un des trois Domaines skavens, Ruine, Peste ou Ruse (LRCC 23 l.19), #6044."
       },
       {
         "id": "attaque-caudale",
@@ -101559,7 +102360,7 @@
       "page": 35
     },
     "appearance": {
-      "species": "rat-ogre"
+      "species": "verminarque"
     },
     "grantGroups": [
       "demon",
@@ -101657,7 +102458,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "baalrukh"
     },
     "grantGroups": [
       "demon"
@@ -101751,7 +102552,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "mabrothrax"
     },
     "grantGroups": [
       "demon"
@@ -101848,7 +102649,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "mardagg"
     },
     "grantGroups": [
       "demon"
@@ -101940,7 +102741,7 @@
       "page": 36
     },
     "appearance": {
-      "species": "demon"
+      "species": "viydagg"
     },
     "grantGroups": [
       "demon"
@@ -102002,7 +102803,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       }
     ],
     "skills": [],
@@ -102014,7 +102815,8 @@
       "page": 37
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "magus-du-culte-de-tzeentch"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -102117,7 +102919,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "arme",
@@ -102134,7 +102936,7 @@
       "page": 37
     },
     "appearance": {
-      "species": "gor"
+      "species": "tzaangor"
     },
     "grantGroups": [
       "homme-bete",
@@ -102426,7 +103228,7 @@
       "page": 38
     },
     "appearance": {
-      "species": "singe"
+      "species": "gorille"
     },
     "grantGroups": [
       "bete"
@@ -103001,7 +103803,7 @@
       "page": 39
     },
     "appearance": {
-      "species": "choses-du-bois-mort"
+      "species": "dryade"
     },
     "grantGroups": [
       "monstres",
@@ -103616,7 +104418,7 @@
       "page": 41
     },
     "appearance": {
-      "species": "vers"
+      "species": "vers-lanternes"
     },
     "grantGroups": [
       "bete",
@@ -103823,7 +104625,7 @@
       "page": 42
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cauchemar"
     },
     "grantGroups": [
       "mort-vivant"
@@ -104563,7 +105365,7 @@
       "page": 44
     },
     "appearance": {
-      "species": "zombie"
+      "species": "zombie-fongique"
     },
     "milieux": [
       "souterrain"
@@ -104658,7 +105460,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "homme-arbre"
+      "species": "treekin"
     },
     "grantGroups": [
       "monstres"
@@ -104742,7 +105544,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "charognard"
+      "species": "vautour"
     },
     "grantGroups": [
       "bete"
@@ -104842,7 +105644,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Divers"
+        "arg": "un au choix"
       },
       {
         "id": "territorial"
@@ -104860,7 +105662,7 @@
       "page": 45
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-zombie"
     },
     "grantGroups": [
       "mort-vivant",
@@ -104937,7 +105739,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "nuage-de-spores"
     },
     "grantGroups": [
       "monstres"
@@ -105036,7 +105838,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "liane-vipere"
     },
     "grantGroups": [
       "monstres",
@@ -105147,7 +105949,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "liane-etrangleuse"
     },
     "grantGroups": [
       "monstres",
@@ -105254,7 +106056,7 @@
       ]
     },
     "appearance": {
-      "species": "ronce-de-sang"
+      "species": "epineuse-empaleuse"
     },
     "grantGroups": [
       "monstres"
@@ -105351,7 +106153,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "larve-d-itxi"
     },
     "grantGroups": [
       "bete"
@@ -105449,7 +106251,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "douve-cerebrale"
     },
     "grantGroups": [
       "bete"
@@ -105553,7 +106355,7 @@
       ]
     },
     "appearance": {
-      "species": "sangsue-geante"
+      "species": "sangsue-de-feu"
     },
     "grantGroups": [
       "bete"
@@ -105653,7 +106455,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "asticot-sanguin"
     },
     "grantGroups": [
       "bete"
@@ -105747,7 +106549,7 @@
       ]
     },
     "appearance": {
-      "species": "vers"
+      "species": "ver-aveugle-blafard"
     },
     "grantGroups": [
       "bete"
@@ -105850,7 +106652,7 @@
       ]
     },
     "appearance": {
-      "species": "scarabee-geant"
+      "species": "fourmi-necrophage"
     },
     "grantGroups": [
       "bete"
@@ -105962,7 +106764,7 @@
       ]
     },
     "appearance": {
-      "species": "scarabee-geant"
+      "species": "guepe-sanguine"
     },
     "grantGroups": [
       "bete"
@@ -106070,7 +106872,7 @@
       ]
     },
     "appearance": {
-      "species": "scorpion-geant"
+      "species": "mille-pattes-chasseur"
     },
     "grantGroups": [
       "bete"
@@ -106176,7 +106978,7 @@
       ]
     },
     "appearance": {
-      "species": "grenouille"
+      "species": "crapaud-tache"
     },
     "grantGroups": [
       "bete"
@@ -106275,7 +107077,7 @@
       ]
     },
     "appearance": {
-      "species": "grenouille"
+      "species": "rainette-lustrienne"
     },
     "grantGroups": [
       "bete"
@@ -106381,7 +107183,7 @@
       ]
     },
     "appearance": {
-      "species": "crocodile"
+      "species": "lezard-piranha"
     },
     "grantGroups": [
       "bete"
@@ -106494,7 +107296,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "reptilion-a-criniere-d-ecailles"
     },
     "grantGroups": [
       "bete"
@@ -106598,7 +107400,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "hyenadon"
     },
     "grantGroups": [
       "bete"
@@ -106705,7 +107507,7 @@
       ]
     },
     "appearance": {
-      "species": "geckomandre"
+      "species": "tiguana"
     },
     "grantGroups": [
       "bete"
@@ -106823,7 +107625,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "python-des-marais"
     },
     "grantGroups": [
       "bete",
@@ -106931,7 +107733,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "aspic-a-anneaux-bleus"
     },
     "grantGroups": [
       "bete",
@@ -107042,7 +107844,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpent-foreur"
     },
     "grantGroups": [
       "bete",
@@ -107278,7 +108080,7 @@
       ]
     },
     "appearance": {
-      "species": "salamandre"
+      "species": "razordon"
     },
     "grantGroups": [
       "bete",
@@ -107389,7 +108191,7 @@
       ]
     },
     "appearance": {
-      "species": "terradon"
+      "species": "ripperdactyle"
     },
     "grantGroups": [
       "bete",
@@ -107508,7 +108310,7 @@
       ]
     },
     "appearance": {
-      "species": "stegadon"
+      "species": "arcanadon"
     },
     "grantGroups": [
       "bete",
@@ -107629,7 +108431,7 @@
       ]
     },
     "appearance": {
-      "species": "stegadon"
+      "species": "bastiladon"
     },
     "grantGroups": [
       "bete",
@@ -107760,7 +108562,7 @@
       ]
     },
     "appearance": {
-      "species": "crocodile"
+      "species": "pliodon"
     },
     "grantGroups": [
       "bete",
@@ -107897,7 +108699,7 @@
       ]
     },
     "appearance": {
-      "species": "troglodyte"
+      "species": "troglodon"
     },
     "grantGroups": [
       "bete",
@@ -108035,7 +108837,7 @@
       ]
     },
     "appearance": {
-      "species": "carnosaure"
+      "species": "saurien-de-l-effroi"
     },
     "grantGroups": [
       "bete",
@@ -108156,7 +108958,10 @@
       ]
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-d-orc-sauvage"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -108304,7 +109109,10 @@
       "note": "Lustria 78 l.35"
     },
     "appearance": {
-      "species": "orc"
+      "species": "orc",
+      "habit": {
+        "id": "habit-de-chef-orc-sauvage"
+      }
     },
     "grantGroups": [
       "peau-verte"
@@ -108451,7 +109259,7 @@
     "appearance": {
       "species": "orc",
       "habit": {
-        "id": "habit-de-chamane-orc"
+        "id": "habit-de-chamane-orc-sauvage"
       }
     },
     "grantGroups": [
@@ -108561,7 +109369,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "grantGroups": [
       "bete",
@@ -111250,7 +112058,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111418,7 +112227,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-pretre-de-morr"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111611,7 +112423,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "charlatan"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111797,7 +112611,10 @@
       ]
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "habit": {
+        "id": "habit-de-bouffon"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -111974,7 +112791,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "cavalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -112160,7 +112978,10 @@
       "note": "DSLF 032 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "armure-de-garde-noir-de-morr"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -112339,7 +113160,8 @@
       "note": "DSLF 046 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "entremetteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -112531,7 +113353,8 @@
       "note": "DSLF 047 l.3"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "ranconneur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -112751,7 +113574,8 @@
       "note": "DSLF 100 l.36-50"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113002,7 +113826,8 @@
       "note": "DSLF 100 l.52-66"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113182,7 +114007,8 @@
       "note": "DSLF 048 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113405,7 +114231,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "receleur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113669,7 +114496,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-pretre-de-taal"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -113877,7 +114707,8 @@
       "note": "DSLF 104 l.55"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114173,12 +115004,14 @@
         "id": "bottes"
       },
       {
-        "label": "Cheval de guerre léger « Fiend »",
-        "nature": "bete"
+        "id": "cheval-de-guerre-leger",
+        "type": "creature",
+        "label": "Cheval de guerre léger « Fiend »"
       },
       {
-        "label": "Cheval de trait « Paychest »",
-        "nature": "bete"
+        "id": "cheval-de-trait",
+        "type": "creature",
+        "label": "Cheval de trait « Paychest »"
       },
       {
         "id": "sac-de-couchage"
@@ -114231,7 +115064,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "chasseur-de-primes"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114262,11 +115096,11 @@
     "traits": [
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "lanceur-de-sorts",
@@ -114461,7 +115295,10 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "peaux-de-vitki"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114515,11 +115352,11 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "lanceur-de-sorts",
@@ -114728,7 +115565,10 @@
       ]
     },
     "appearance": {
-      "species": "skaven"
+      "species": "skaven",
+      "habit": {
+        "id": "robe-de-lord-skrolk"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -114776,7 +115616,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
@@ -115029,7 +115869,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       },
       {
         "id": "lanceur-de-sorts",
@@ -115453,7 +116293,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "grantGroups": [
       "bete",
@@ -115542,7 +116382,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Nurgle"
+        "arg": "nurgle"
       },
       {
         "id": "territorial"
@@ -115591,7 +116431,7 @@
       ]
     },
     "appearance": {
-      "species": "demon"
+      "species": "uthl-kritchnaak"
     },
     "grantGroups": [
       "demon",
@@ -115995,7 +116835,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "noble"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116250,7 +117092,16 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "sex": "F",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-roux"
+        }
+      },
+      "habit": {
+        "id": "armure-d-adella"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -116408,7 +117259,10 @@
       ]
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "robe-de-black-jens"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117102,7 +117956,8 @@
       ]
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "tenue": "maitre-des-epees"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117365,7 +118220,15 @@
       ]
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-de-lokhir"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -117800,7 +118663,7 @@
       ]
     },
     "appearance": {
-      "species": "serpent"
+      "species": "tlat-l"
     },
     "grantGroups": [
       "monstres",
@@ -118260,7 +119123,7 @@
       "note": "TT 03 l.607-613"
     },
     "appearance": {
-      "species": "sanglier"
+      "species": "mournfang"
     },
     "grantGroups": [
       "bete"
@@ -118398,7 +119261,8 @@
       "note": "MSRC 14 l.112"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -118560,7 +119424,8 @@
       "note": "MSRC 14 l.131"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "naufrageur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -118612,7 +119477,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Tzeentch"
+        "arg": "tzeentch"
       },
       {
         "id": "perturbant"
@@ -118640,7 +119505,7 @@
       }
     ],
     "appearance": {
-      "species": "demon"
+      "species": "changelin-de-tzeentch"
     },
     "grantGroups": [
       "demon",
@@ -118736,7 +119601,7 @@
       "note": "EERC 077 l.9"
     },
     "appearance": {
-      "species": "goule"
+      "species": "mourngul"
     },
     "grantGroups": [
       "monstres"
@@ -118847,7 +119712,7 @@
       "note": "EERC 078 l.17"
     },
     "appearance": {
-      "species": "geant"
+      "species": "ettin-maudit"
     },
     "grantGroups": [
       "bete",
@@ -119004,7 +119869,7 @@
       }
     ],
     "appearance": {
-      "species": "squelette"
+      "species": "crane-volant"
     },
     "grantGroups": [
       "mort-vivant"
@@ -119324,7 +120189,7 @@
       "note": "EERC 125 l.7"
     },
     "appearance": {
-      "species": "charognard"
+      "species": "terreur-abyssale"
     },
     "grantGroups": [
       "mort-vivant"
@@ -119497,7 +120362,10 @@
       "note": "EERC 034 l.9"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "habit-du-tintamarre-vert"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -119567,7 +120435,7 @@
       "note": "EERC 028 l.9"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "diligence-animee"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -119629,7 +120497,7 @@
       "note": "EERC 029 l.11"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "grand-meuble"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -119690,7 +120558,7 @@
       "note": "EERC 029 l.23"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "meuble-moyen"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -119755,7 +120623,7 @@
       "note": "EERC 029 l.35"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "petit-meuble"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -119846,7 +120714,7 @@
       "note": "EERC 030 l.7"
     },
     "appearance": {
-      "species": "boeuf"
+      "species": "carcasse-de-vache"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -119941,7 +120809,7 @@
       "note": "EERC 030 l.21"
     },
     "appearance": {
-      "species": "mouton"
+      "species": "carcasse-de-mouton"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -120039,7 +120907,7 @@
       "note": "EERC 030 l.35"
     },
     "appearance": {
-      "species": "cochon"
+      "species": "carcasse-de-porc"
     },
     "provenanceDesMilieux": {
       "maison": "Objet ou carcasse que la magie anime, présent là où on l’a posé : jamais rencontré au hasard."
@@ -120292,7 +121160,7 @@
       "note": "EER 084 l.17"
     },
     "appearance": {
-      "species": "chien"
+      "species": "molosse-a-trois-tetes"
     },
     "grantGroups": [
       "bete",
@@ -120368,7 +121236,7 @@
       "note": "EER 084 l.212"
     },
     "appearance": {
-      "species": "serpent"
+      "species": "serpents-de-sotek"
     },
     "provenanceDesMilieux": {
       "maison": "Serpents d’une caverne du Chaos, propres à leur lieu : jamais rencontrés au hasard."
@@ -120538,7 +121406,7 @@
       "note": "EER 090 l.47"
     },
     "appearance": {
-      "species": "homme-bete"
+      "species": "homme-bete-a-tete-de-renard"
     },
     "grantGroups": [
       "homme-bete"
@@ -120667,7 +121535,10 @@
       "note": "EER 079 l.263"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-chamane-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -120818,7 +121689,10 @@
     },
     "appearance": {
       "species": "gobelin",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "robe-de-gobalafre-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -120947,7 +121821,10 @@
       "note": "EER 079 l.315"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-fanatique-jabo-fou"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -121032,7 +121909,10 @@
       "note": "EER 079 l.335"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-gobelin-de-la-nuit"
+      }
     },
     "genre": {
       "id": "gobelin-de-la-nuit"
@@ -121202,106 +122082,6 @@
     }
   },
   {
-    "id": "cultiste-du-croc-jaune",
-    "type": "creatures",
-    "label": "Cultiste du Croc Jaune",
-    "titre": null,
-    "folder": "Bestiaire du Rat Cornu",
-    "char": {
-      "M": 4,
-      "capacite-de-combat": 30,
-      "capacite-de-tir": 30,
-      "force": 30,
-      "endurance": 30,
-      "initiative": 30,
-      "agilite": 30,
-      "dexterite": 30,
-      "intelligence": 30,
-      "force-mentale": 30,
-      "sociabilite": 30,
-      "B": 12
-    },
-    "traits": [
-      {
-        "id": "arme",
-        "value": 5,
-        "arg": "dague"
-      },
-      {
-        "id": "armure",
-        "value": 1
-      }
-    ],
-    "skills": [
-      {
-        "id": "corps-a-corps",
-        "spec": "base",
-        "value": 45
-      },
-      {
-        "id": "esquive",
-        "value": 40
-      },
-      {
-        "id": "savoir",
-        "spec": "skavens",
-        "value": 40
-      }
-    ],
-    "trappings": [
-      {
-        "id": "veste-de-cuir"
-      },
-      {
-        "id": "dague"
-      },
-      {
-        "label": "Fiole de musc skaven",
-        "nature": "intangible"
-      }
-    ],
-    "source": {
-      "book": "rat-cornu",
-      "page": 9,
-      "note": "LRC 009 l.31-45"
-    },
-    "appearance": {
-      "species": "humain",
-      "armurePortee": true
-    },
-    "followsCharacterRules": true,
-    "grantGroups": [
-      "cultiste"
-    ],
-    "milieux": [
-      "egouts"
-    ],
-    "provenanceDesMilieux": {
-      "source": {
-        "book": "rat-cornu",
-        "page": 9,
-        "note": "LRC 009 l.31"
-      }
-    },
-    "optionals": [],
-    "talents": [],
-    "spells": [],
-    "descRef": {
-      "book": "rat-cornu",
-      "ch": "009",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "cultiste-de-la-main-pourpre",
-          "secOcc": 1,
-          "b0": 3,
-          "b1": 3,
-          "sum": "3d2142cdf6771f48"
-        }
-      ]
-    }
-  },
-  {
     "id": "fanatique-religieux",
     "type": "creatures",
     "label": "Fanatique religieux",
@@ -121390,7 +122170,10 @@
       "note": "EER 010 l.39"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-fanatique-de-sigmar"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -121482,7 +122265,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "villageois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -121561,7 +122345,8 @@
       "note": "EER 010 l.63"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -121656,7 +122441,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "intendant"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -121809,7 +122595,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -121922,7 +122709,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "chevalier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122073,7 +122861,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122222,7 +123011,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122308,7 +123098,8 @@
       "note": "EERC 026 l.17"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "bourgeois"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122467,7 +123258,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122544,7 +123336,9 @@
     },
     "appearance": {
       "species": "zombie",
-      "tenue": "mendiant"
+      "habit": {
+        "id": "linceul-de-zombie"
+      }
     },
     "genre": {
       "id": "zombie"
@@ -122698,7 +123492,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "espion"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -122811,7 +123606,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "hallebardier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123048,7 +123844,8 @@
       "note": "EER 042 l.19"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "erudit"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123225,7 +124022,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "soldat"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123532,7 +124330,8 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123801,7 +124600,9 @@
       ]
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "sex": "F",
+      "tenue": "contrebandier"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -123916,7 +124717,10 @@
       "note": "TAV 12 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124077,7 +124881,10 @@
       "note": "TAV 12 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124283,7 +125090,10 @@
       "note": "TAV 12 l.35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124511,7 +125321,10 @@
       "note": "TAV 12 l.49"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-d-aubergiste"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124628,7 +125441,8 @@
       "note": "TAV 13 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124770,7 +125584,8 @@
       "note": "TAV 13 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "serviteur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -124890,7 +125705,10 @@
       "note": "TAV 14 l.7"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -125025,7 +125843,10 @@
       "note": "TAV 14 l.21"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -125175,7 +125996,10 @@
       "note": "TAV 14 l.35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "habit-de-cuisinier"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -125305,7 +126129,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -125467,7 +126294,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -125643,7 +126473,10 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "habit": {
+        "id": "habit-de-videur"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -126382,7 +127215,10 @@
       "note": "CRB 104 l.245"
     },
     "appearance": {
-      "species": "halfling"
+      "species": "halfling",
+      "habit": {
+        "id": "habit-de-voleur-halfling"
+      }
     },
     "grantGroups": [
       "criminel",
@@ -126498,7 +127334,10 @@
       "note": "CRB 104 l.287"
     },
     "appearance": {
-      "species": "gnome"
+      "species": "gnome",
+      "habit": {
+        "id": "habit-de-gnome"
+      }
     },
     "grantGroups": [
       "gnome"
@@ -126715,7 +127554,7 @@
       ]
     },
     "appearance": {
-      "species": "ogre"
+      "species": "engloutisseur"
     },
     "grantGroups": [
       "ogre",
@@ -126848,7 +127687,7 @@
       ]
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-de-magma"
     },
     "grantGroups": [
       "bete",
@@ -126964,7 +127803,7 @@
       ]
     },
     "appearance": {
-      "species": "elementaire"
+      "species": "idole-sauvage"
     },
     "grantGroups": [
       "monstres"
@@ -127189,7 +128028,8 @@
       ]
     },
     "appearance": {
-      "species": "nain"
+      "species": "nain",
+      "tenue": "brise-fer"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -127362,7 +128202,10 @@
       }
     ],
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "armure-d-heritier-de-mathlann"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -127599,7 +128442,10 @@
       }
     ],
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "armure-de-sentinelle-de-mathlann"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -127717,7 +128563,7 @@
     },
     "maison": "Aucun livre n’imprime le profil des poissons volants qui tirent les chars des Asurs (SWC 05 l.145) : le squale du bestiaire, plus vif et moins féroce, à la Taille d’une bête de trait.",
     "appearance": {
-      "species": "requin"
+      "species": "poisson-volant-geant"
     },
     "grantGroups": [
       "bete"
@@ -127825,7 +128671,7 @@
       "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.352)."
     },
     "appearance": {
-      "species": "pieuvre-des-tourbieres"
+      "species": "kraken"
     },
     "grantGroups": [
       "bete",
@@ -127869,7 +128715,7 @@
       "maison": "Oiseau géant des cimes, comme le Grand aigle."
     },
     "appearance": {
-      "species": "grand-aigle"
+      "species": "phenix-de-flamme"
     },
     "grantGroups": [
       "bete",
@@ -127986,7 +128832,7 @@
       "maison": "Oiseau géant des cimes, comme le Grand aigle."
     },
     "appearance": {
-      "species": "grand-aigle"
+      "species": "phenix-de-givre"
     },
     "grantGroups": [
       "bete",
@@ -128173,7 +129019,7 @@
       ]
     },
     "appearance": {
-      "species": "cheval"
+      "species": "coursier-noir"
     },
     "grantGroups": [
       "bete",
@@ -128277,7 +129123,7 @@
       "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.383)."
     },
     "appearance": {
-      "species": "carnosaure"
+      "species": "sang-froid"
     },
     "grantGroups": [
       "bete",
@@ -128397,7 +129243,7 @@
       "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
     },
     "appearance": {
-      "species": "dragon"
+      "species": "drake-infernal"
     },
     "grantGroups": [
       "bete",
@@ -128504,7 +129350,7 @@
       }
     ],
     "appearance": {
-      "species": "dragon"
+      "species": "drake-infernal"
     },
     "grantGroups": [
       "bete",
@@ -128612,7 +129458,7 @@
       "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.340)."
     },
     "appearance": {
-      "species": "dragon"
+      "species": "dragon-des-mers"
     },
     "grantGroups": [
       "bete",
@@ -128822,7 +129668,14 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-skrakk"
+      },
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-roux"
+        }
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -128983,7 +129836,9 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "armure-d-ungrakk"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -129134,7 +129989,9 @@
     },
     "appearance": {
       "species": "gor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-chamane-bray"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -129261,7 +130118,9 @@
     },
     "appearance": {
       "species": "ungor",
-      "tenue": "nu"
+      "habit": {
+        "id": "habit-de-guzgog"
+      }
     },
     "grantGroups": [
       "homme-bete"
@@ -129412,7 +130271,7 @@
       "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.370)."
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "charrette-a-cadavres"
     }
   },
   {
@@ -129489,7 +130348,7 @@
       "note": "WBM 07 l.7-15, Chaos Steed"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "destrier-du-chaos"
     },
     "grantGroups": [
       "mutants",
@@ -129531,7 +130390,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -129667,7 +130534,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "robe-de-noble-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -129757,7 +130632,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "habit-de-corsaire-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -129856,7 +130739,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "habit-d-ombre-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -129947,7 +130838,15 @@
       }
     ],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-noirs"
+        }
+      },
+      "habit": {
+        "id": "armure-d-oint-druchii"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -130061,7 +130960,15 @@
     ],
     "optionals": [],
     "appearance": {
-      "species": "elfe-noir"
+      "species": "elfe-noir",
+      "couleurs": {
+        "cheveux": {
+          "id": "cheveux-blancs"
+        }
+      },
+      "habit": {
+        "id": "habit-de-sorcier-des-flammes-funestes"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -130323,7 +131230,8 @@
     },
     "appearance": {
       "species": "haut-elfe",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "garde-maritime"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -130502,7 +131410,10 @@
       "note": "FOH 50 l.63-82, Brother"
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "habit-de-fils-d-asuryan"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -130700,7 +131611,10 @@
       "note": "FOH 50 l.63-82, Patrol Leader"
     },
     "appearance": {
-      "species": "haut-elfe"
+      "species": "haut-elfe",
+      "habit": {
+        "id": "habit-de-fils-d-asuryan"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -130864,7 +131778,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "hors-la-loi"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -131542,7 +132457,8 @@
     },
     "appearance": {
       "species": "humain",
-      "armurePortee": true
+      "armurePortee": true,
+      "tenue": "ingenieur"
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -131622,7 +132538,7 @@
       "note": "RM 32 l.45-51"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-squelette"
     },
     "provenanceDesMilieux": {
       "maison": "Bête d’attelage morte-vivante, menée par son maître : jamais rencontrée au hasard."
@@ -131728,7 +132644,7 @@
       "note": "EW 11 l.53-61"
     },
     "appearance": {
-      "species": "zombie"
+      "species": "momie-des-tourbieres"
     },
     "milieux": [
       "marais"
@@ -131855,7 +132771,7 @@
       "note": "EW 11 l.35-47"
     },
     "appearance": {
-      "species": "zombie"
+      "species": "liche-des-tourbieres"
     },
     "milieux": [
       "marais"
@@ -131977,7 +132893,7 @@
       "note": "FOB 15 l.7-19"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "epouvantail"
     },
     "provenanceDesMilieux": {
       "maison": "Objet que la magie anime, présent là où son maître l’a posé : jamais rencontré au hasard."
@@ -132066,7 +132982,10 @@
       "note": "FOB 19 l.13-17"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "guenilles-d-homme-araignee"
+      }
     },
     "followsCharacterRules": true,
     "grantGroups": [
@@ -132322,7 +133241,15 @@
       "note": "Salzenmund 56 l.33-35"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      },
+      "habit": {
+        "id": "habit-de-revenant"
+      }
     },
     "grantGroups": [
       "mort-vivant"
@@ -132633,7 +133560,10 @@
       "note": "Salzenmund 56 l.17-19 ; Salzenmund 56 l.55-65"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "habit": {
+        "id": "robe-de-necromancien"
+      }
     },
     "grantGroups": [
       "necromancien",
@@ -132792,7 +133722,8 @@
       "note": "Salzenmund 63 l.77-85"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "tenue": "mineur"
     },
     "grantGroups": [
       "humain"
@@ -132948,7 +133879,10 @@
       "note": "Salzenmund 67 l.41-45"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-de-skulka"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -133071,7 +134005,10 @@
       "note": "Salzenmund 67 l.55-57"
     },
     "appearance": {
-      "species": "gobelin"
+      "species": "gobelin",
+      "habit": {
+        "id": "robe-d-avorton-gobelin"
+      }
     },
     "grantGroups": [
       "peau-verte",
@@ -133199,7 +134136,7 @@
       "note": "SYL 19 l.29-39"
     },
     "appearance": {
-      "species": "chien"
+      "species": "drakenhund"
     },
     "grantGroups": [
       "bete",
@@ -133311,7 +134248,10 @@
       "note": "SYL 26 l.161-173"
     },
     "appearance": {
-      "species": "squelette"
+      "species": "squelette",
+      "habit": {
+        "id": "robe-de-sorciere-morte"
+      }
     },
     "grantGroups": [
       "mort-vivant",
@@ -133417,7 +134357,15 @@
       "note": "SYL 35 l.71-81"
     },
     "appearance": {
-      "species": "goule"
+      "species": "goule",
+      "habit": {
+        "id": "bandes-de-bleme"
+      },
+      "couleurs": {
+        "peau": {
+          "id": "peau-livide"
+        }
+      }
     },
     "grantGroups": [],
     "milieux": [
@@ -133522,7 +134470,7 @@
       "note": "SYL 35 l.83-93"
     },
     "appearance": {
-      "species": "goule"
+      "species": "horreur-des-cryptes"
     },
     "grantGroups": [],
     "milieux": [
@@ -133637,7 +134585,15 @@
       "note": "SYL 37 l.81-91"
     },
     "appearance": {
-      "species": "humain"
+      "species": "humain",
+      "couleurs": {
+        "peau": {
+          "id": "peau-cadaverique"
+        }
+      },
+      "habit": {
+        "id": "chairs-d-homme-rapiece"
+      }
     },
     "grantGroups": [
       "mort-vivant"
@@ -133708,7 +134664,7 @@
       "note": "VDM 04 l.483"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "mains-de-karkora"
     },
     "provenanceDesMilieux": {
       "maison": "Mains surgies d’un Sort : jamais rencontrées au hasard."
@@ -133765,7 +134721,7 @@
       "note": "VDM 06 l.484"
     },
     "appearance": {
-      "species": "homme-arbre"
+      "species": "chene"
     },
     "grantGroups": [
       "vegetal"
@@ -133825,7 +134781,7 @@
       "note": "VDM 07 l.453"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "esprit-astral"
     },
     "provenanceDesMilieux": {
       "maison": "Esprit d’un lanceur : jamais rencontré au hasard."
@@ -133874,7 +134830,7 @@
       "note": "HEPG 42 l.171"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "oeil-invisible"
     },
     "provenanceDesMilieux": {
       "maison": "Œil d’un lanceur : jamais rencontré au hasard."
@@ -133935,7 +134891,7 @@
       "note": "VDM 08 l.447"
     },
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "ombre-errante"
     },
     "provenanceDesMilieux": {
       "maison": "Ombre d’un lanceur : jamais rencontrée au hasard."
@@ -133997,7 +134953,7 @@
     },
     "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "chien"
+      "species": "chien-d-ombre"
     },
     "grantGroups": [
       "bete"
@@ -134063,7 +135019,7 @@
     },
     "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "elementaire"
+      "species": "elementaire-de-l-atre"
     },
     "provenanceDesMilieux": {
       "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
@@ -134123,7 +135079,7 @@
     },
     "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "fabrique-par-magie"
+      "species": "epee-sanguine"
     },
     "provenanceDesMilieux": {
       "maison": "Objet né d’un Sort : jamais rencontré au hasard."
@@ -134174,7 +135130,7 @@
     },
     "maison": "Force du livre ; Mouvement, Initiative et Agilité du Ver des marais (`ver-des-marais`), le reste posé. Valeurs maison révisables (#6255).",
     "appearance": {
-      "species": "vers"
+      "species": "ver-d-ambre"
     },
     "grantGroups": [
       "bete"
@@ -134236,7 +135192,7 @@
       "note": "MDG 10 l.250"
     },
     "appearance": {
-      "species": "pigeon"
+      "species": "albatros"
     },
     "grantGroups": [
       "bete"
@@ -134323,7 +135279,7 @@
       ]
     },
     "appearance": {
-      "species": "araignee-geante"
+      "species": "araignee-crane-pourpre"
     },
     "grantGroups": [
       "bete",
@@ -134337,5 +135293,2604 @@
     "provenanceDesMilieux": {
       "maison": "Elle vit auprès des Gobelins des Forêts (TT 11 l.292), en forêt."
     }
+  },
+  {
+    "id": "elias-answell",
+    "type": "creatures",
+    "label": "Elias Answell",
+    "titre": "Négociant et chef de bord humain (Argent 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 41,
+      "initiative": 44,
+      "agilite": 38,
+      "dexterite": 41,
+      "intelligence": 35,
+      "force-mentale": 41,
+      "sociabilite": 49,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 41
+      },
+      {
+        "id": "esquive",
+        "value": 48
+      },
+      {
+        "id": "marchandage",
+        "value": 57
+      },
+      {
+        "id": "natation",
+        "value": 53
+      },
+      {
+        "id": "ramer",
+        "value": 51
+      },
+      {
+        "id": "ragot",
+        "value": 58
+      },
+      {
+        "id": "resistance",
+        "value": 51
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 45
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 66
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "destinee",
+        "prediction": "N'a de maître que la rivière"
+      },
+      {
+        "id": "flairer-les-ennuis"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "boulier"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "ration-nourriture-preservee",
+        "spec": "bocal de poisson vorace mariné",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elias-answell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8d83b87915a8bacc"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 51,
+      "note": "MSRC 10 l.28"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "mia-answell",
+    "type": "creatures",
+    "label": "Mia Answell",
+    "titre": "Canotier humain (Argent 1)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 41,
+      "initiative": 37,
+      "agilite": 33,
+      "dexterite": 38,
+      "intelligence": 26,
+      "force-mentale": 35,
+      "sociabilite": 25,
+      "B": 14
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 36
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 37
+      },
+      {
+        "id": "ragot",
+        "value": 35
+      },
+      {
+        "id": "ramer",
+        "value": 44
+      },
+      {
+        "id": "resistance",
+        "value": 46
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 46
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Tes larmes viendront saler l'eau du Reik"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Fâcheuse tendance à se croire tout permis",
+        "nature": "intangible"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mia-answell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9eda619c09087b21"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 51,
+      "note": "MSRC 10 l.50"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sofia-fischer",
+    "type": "creatures",
+    "label": "Sofia Fischer",
+    "titre": "Alevin humain (Bronze 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 30,
+      "initiative": 44,
+      "agilite": 33,
+      "dexterite": 41,
+      "intelligence": 35,
+      "force-mentale": 41,
+      "sociabilite": 49,
+      "B": 13
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 43
+      },
+      {
+        "id": "esquive",
+        "value": 43
+      },
+      {
+        "id": "natation",
+        "value": 52
+      },
+      {
+        "id": "ragot",
+        "value": 51
+      },
+      {
+        "id": "ramer",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 46
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 46
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 41
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Comme les étoiles dans le ciel"
+      },
+      {
+        "id": "nageur-endurant"
+      },
+      {
+        "id": "pecheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "canne-a-peche"
+      },
+      {
+        "id": "appats"
+      },
+      {
+        "label": "Dette considérable",
+        "nature": "intangible"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "seau"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sofia-fischer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f285f351604f49e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 52,
+      "note": "MSRC 10 l.79"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "uwe-wasserhund",
+    "type": "creatures",
+    "label": "Uwe Wasserhund",
+    "titre": "Héritier humain (Or 1)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 32,
+      "force": 33,
+      "endurance": 34,
+      "initiative": 26,
+      "agilite": 31,
+      "dexterite": 25,
+      "intelligence": 31,
+      "force-mentale": 26,
+      "sociabilite": 28,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "fleuret"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "value": 55
+      },
+      {
+        "id": "intimidation",
+        "value": 34
+      },
+      {
+        "id": "pari",
+        "value": 33
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 41
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "value": 36
+      },
+      {
+        "id": "subornation",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Au milieu des parfums raffinés, il s'étouffa"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "noblesse"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bijoux"
+      },
+      {
+        "id": "fleuret"
+      },
+      {
+        "id": "costume-de-cour"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "uwe-wasserhund",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ac761adc6dc8ff21"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 10 l.104"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "emelia-luneburg",
+    "type": "creatures",
+    "label": "Altgräfin Emelia Luneburg",
+    "titre": "Magnat humain (Or 5)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 46,
+      "force": 24,
+      "endurance": 33,
+      "initiative": 41,
+      "agilite": 32,
+      "dexterite": 36,
+      "intelligence": 28,
+      "force-mentale": 45,
+      "sociabilite": 41,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "tromblon",
+        "range": 20
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 34
+      },
+      {
+        "id": "musicien",
+        "spec": "luth",
+        "value": 37
+      },
+      {
+        "id": "pari",
+        "value": 33
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 63
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 43
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "value": 35
+      },
+      {
+        "id": "subornation",
+        "value": 52
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Poudre et fumée, tu te tords et t'étouffes"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bateau de plaisance",
+        "nature": "vehicule"
+      },
+      {
+        "id": "bijoux"
+      },
+      {
+        "id": "costume-de-cour"
+      },
+      {
+        "id": "tromblon"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 6
+        }
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 200
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "altgrafin-emelia-luneburg",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b16a15f99d3b7b3e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 54,
+      "note": "MSRC 10 l.129"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "simone-l-escalier",
+    "type": "creatures",
+    "label": "Simone L'Escalier",
+    "titre": "Musicien de rues humain (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 33,
+      "force": 26,
+      "endurance": 34,
+      "initiative": 44,
+      "agilite": 35,
+      "dexterite": 38,
+      "intelligence": 29,
+      "force-mentale": 31,
+      "sociabilite": 38,
+      "B": 11
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 46
+      },
+      {
+        "id": "divertissement",
+        "spec": "interpretation",
+        "value": 50
+      },
+      {
+        "id": "escamotage",
+        "value": 48
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 41
+      },
+      {
+        "id": "musicien",
+        "spec": "harpe",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 47
+      }
+    ],
+    "talents": [
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "noblesse"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bol"
+      },
+      {
+        "id": "costume",
+        "spec": "de troubadour"
+      },
+      {
+        "id": "instrument",
+        "spec": "magnifique harpe elfique"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "simone-l-escalier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "481f7a6db96109b6"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 10 l.168"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sigrund-dopplewasser",
+    "type": "creatures",
+    "label": "Sigrund Dopplewasser",
+    "titre": "Filou humain (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 46,
+      "force": 24,
+      "endurance": 33,
+      "initiative": 41,
+      "agilite": 32,
+      "dexterite": 36,
+      "intelligence": 28,
+      "force-mentale": 45,
+      "sociabilite": 41,
+      "B": 12
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 56
+      },
+      {
+        "id": "escamotage",
+        "value": 44
+      },
+      {
+        "id": "marchandage",
+        "value": 53
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "subornation",
+        "value": 56
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Médecin, trompe-toi toi-même"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "rhum-tord-boyaux",
+        "spec": "de Wittgendorf"
+      },
+      {
+        "id": "sac-a-dos",
+        "spec": "rempli de matériel « médical »"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sigrund-dopplewasser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d687276ce6b5d575"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 56,
+      "note": "MSRC 10 l.195"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sven-barbedrue",
+    "type": "creatures",
+    "label": "Sven Barbedrue",
+    "titre": "Ingénieur nain (Argent 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 31,
+      "force": 43,
+      "endurance": 42,
+      "initiative": 32,
+      "agilite": 21,
+      "dexterite": 34,
+      "intelligence": 36,
+      "force-mentale": 52,
+      "sociabilite": 22,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "pistolet",
+        "range": 20
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 43
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid",
+        "value": 56
+      },
+      {
+        "id": "metier",
+        "spec": "ingenieur",
+        "value": 53
+      },
+      {
+        "id": "perception",
+        "value": 37
+      },
+      {
+        "id": "projectiles",
+        "spec": "ingenierie",
+        "value": 43
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 38
+      },
+      {
+        "id": "resistance",
+        "value": 48
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 53
+      },
+      {
+        "id": "savoir",
+        "spec": "ingenierie",
+        "value": 46
+      }
+    ],
+    "talents": [
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "livre-ingenierie",
+        "spec": "Sempiternels labeurs nautiques II"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "ingenieur"
+      },
+      {
+        "id": "pistolet-a-repetition"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sven-barbedrue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7014ba644aab90a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 10 l.226"
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
+    "id": "bella-siffletdecorne",
+    "type": "creatures",
+    "label": "Bella Siffletdecorne",
+    "titre": "Étudiant halfling (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 32,
+      "force": 43,
+      "endurance": 42,
+      "initiative": 32,
+      "agilite": 21,
+      "dexterite": 34,
+      "intelligence": 36,
+      "force-mentale": 33,
+      "sociabilite": 32,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 46
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 49
+      },
+      {
+        "id": "marchandage",
+        "value": 41
+      },
+      {
+        "id": "pari",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 39
+      },
+      {
+        "id": "recherche",
+        "value": 51
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 44
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 51
+      }
+    ],
+    "talents": [
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "resistance",
+        "spec": "chaos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre",
+        "spec": "De l'importance de rester à l'écart"
+      },
+      {
+        "id": "necessaire-d-ecriture"
+      },
+      {
+        "label": "Peur diffuse",
+        "nature": "intangible"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bella-siffletdecorne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b5372c1310c13b2c"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 58,
+      "note": "MSRC 10 l.265"
+    },
+    "appearance": {
+      "species": "halfling"
+    },
+    "grantGroups": [
+      "halfling"
+    ]
+  },
+  {
+    "id": "agrin-losburg",
+    "type": "creatures",
+    "label": "Agrin Losburg",
+    "titre": "Zélote humain (Bronze 0)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 33,
+      "force": 32,
+      "endurance": 51,
+      "initiative": 33,
+      "agilite": 28,
+      "dexterite": 22,
+      "intelligence": 34,
+      "force-mentale": 72,
+      "sociabilite": 36,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "fleau"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau",
+        "value": 52
+      },
+      {
+        "id": "esquive",
+        "value": 34
+      },
+      {
+        "id": "guerison",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 41
+      },
+      {
+        "id": "intuition",
+        "value": 43
+      },
+      {
+        "id": "resistance",
+        "value": 72
+      },
+      {
+        "id": "savoir",
+        "spec": "sigmar",
+        "value": 39
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 53
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Par la foi ta vie prolongée, par le doute ton âme livrée à Morr"
+      },
+      {
+        "id": "frenesie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "fleau"
+      },
+      {
+        "id": "vetements",
+        "spec": "haillons"
+      },
+      {
+        "id": "onguents-apaisants",
+        "spec": "petit bocal soigneusement dissimulé"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pelerins",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "3f723900690e2667"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 59,
+      "note": "MSRC 10 l.294"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "krazold-poignefer",
+    "type": "creatures",
+    "label": "Krazold Poignefer",
+    "titre": "Guide fluvial nain (Bronze 4)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 38,
+      "force": 41,
+      "endurance": 45,
+      "initiative": 33,
+      "agilite": 29,
+      "dexterite": 42,
+      "intelligence": 28,
+      "force-mentale": 42,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "gaffe-2"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "intuition",
+        "value": 38
+      },
+      {
+        "id": "natation",
+        "value": 46
+      },
+      {
+        "id": "perception",
+        "value": 37
+      },
+      {
+        "id": "ragot",
+        "value": 55
+      },
+      {
+        "id": "ramer",
+        "value": 52
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "region",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 45
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "carte",
+        "spec": "de la rivière"
+      },
+      {
+        "label": "Barge échouée « Attention en dessous »",
+        "nature": "vehicule"
+      },
+      {
+        "id": "gaffe-2"
+      },
+      {
+        "id": "lampe-tempete"
+      },
+      {
+        "id": "huile-de-lampe"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "krazold-poignefer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45e06448c8da1079"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 60,
+      "note": "MSRC 10 l.323"
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
+    "id": "bernhardt-dampfer",
+    "type": "creatures",
+    "label": "Bernhardt Dampfer",
+    "titre": "Chef de bord humain (Argent 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 36,
+      "capacite-de-tir": 29,
+      "force": 41,
+      "endurance": 45,
+      "initiative": 33,
+      "agilite": 35,
+      "dexterite": 28,
+      "intelligence": 29,
+      "force-mentale": 38,
+      "sociabilite": 31,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 9,
+        "arg": "arbalete",
+        "range": 60
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 42
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "natation",
+        "value": 55
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete",
+        "value": 34
+      },
+      {
+        "id": "ragot",
+        "value": 36
+      },
+      {
+        "id": "ramer",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 41
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Un bec trempé dans le rouge scelle ton funeste destin"
+      },
+      {
+        "id": "marinier"
+      },
+      {
+        "id": "pecheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "outils-professionnels-charpentier"
+      },
+      {
+        "label": "La Maria Borger",
+        "nature": "vehicule"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 3
+        }
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 17
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 6
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bernhardt-dampfer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e674f82e7461ea5b"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 20,
+      "note": "MSRC 05 l.116"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "canotier-de-la-maria-borger",
+    "type": "creatures",
+    "label": "Canotier de la Maria Borger",
+    "titre": "Canotier humain (Argent 1)",
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 31,
+      "initiative": 34,
+      "agilite": 39,
+      "dexterite": 33,
+      "intelligence": 27,
+      "force-mentale": 25,
+      "sociabilite": 33,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 9,
+        "arg": "arbalete",
+        "range": 60
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 36
+      },
+      {
+        "id": "esquive",
+        "value": 44
+      },
+      {
+        "id": "natation",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 36
+      },
+      {
+        "id": "ramer",
+        "value": 44
+      },
+      {
+        "id": "resistance",
+        "value": 34
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 36
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 42
+      }
+    ],
+    "talents": [
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hans-vollrat-reiner-et-karl-dampfer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ad2121d1077daa5a"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 21,
+      "note": "MSRC 05 l.135"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des rivières."
+    }
+  },
+  {
+    "id": "graf-orlok",
+    "type": "creatures",
+    "label": "« Graf » Orlok",
+    "titre": "Noble vampire",
+    "named": true,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 60,
+      "capacite-de-tir": 40,
+      "force": 50,
+      "endurance": 40,
+      "initiative": 50,
+      "agilite": 70,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 60,
+      "sociabilite": 40,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "morsure",
+        "value": 8
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "vampirique"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "discretion",
+        "choix": "toutes",
+        "value": 80
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "estalien",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "tileen",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "vampires",
+        "value": 75
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "sceau-d-argent",
+        "spec": "sceau de la famille Orlok, en or massif"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "graf-orlok",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed1321c74e9d3b7a"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 21,
+      "note": "MSRC 05 l.161"
+    },
+    "appearance": {
+      "species": "vampire"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "genre": {
+      "id": "vampire"
+    }
+  },
+  {
+    "id": "wolmar-rotte",
+    "type": "creatures",
+    "label": "Wolmar Rotte",
+    "titre": "Charlatan humain (Bronze 5)",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 27,
+      "capacite-de-tir": 41,
+      "force": 29,
+      "endurance": 37,
+      "initiative": 36,
+      "agilite": 49,
+      "dexterite": 28,
+      "intelligence": 39,
+      "force-mentale": 29,
+      "sociabilite": 45,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 3,
+        "arg": "Poings",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "accro-a-l-adrenaline"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 58
+      },
+      {
+        "id": "charme",
+        "value": 59
+      },
+      {
+        "id": "divertissement",
+        "spec": "interpretation",
+        "value": 59
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 54
+      },
+      {
+        "id": "escamotage",
+        "value": 54
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 46
+      },
+      {
+        "id": "marchandage",
+        "value": 54
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 54
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "subornation",
+        "value": 54
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "chanceux",
+        "times": 3
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "maitrise-des-des"
+      },
+      {
+        "id": "tricheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "paquet-de-cartes",
+        "spec": "marqué ou non"
+      },
+      {
+        "id": "des",
+        "spec": "pipés ou non"
+      },
+      {
+        "id": "document-legal",
+        "spec": "faux"
+      },
+      {
+        "id": "vetements",
+        "spec": "à poches secrètes",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "vetements",
+        "spec": "de qualité"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 10,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wolmar-rotte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "884862fda3980482"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 46,
+      "note": "EDOC 11 l.117"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "wilhelm-kind",
+    "type": "creatures",
+    "label": "Wilhelm Kind",
+    "titre": "Bandit humain (Bronze 1)",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 37,
+      "capacite-de-tir": 32,
+      "force": 35,
+      "endurance": 34,
+      "initiative": 39,
+      "agilite": 36,
+      "dexterite": 33,
+      "intelligence": 29,
+      "force-mentale": 32,
+      "sociabilite": 45,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 41
+      },
+      {
+        "id": "calme",
+        "value": 37
+      },
+      {
+        "id": "charme",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 42
+      },
+      {
+        "id": "intimidation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 34
+      },
+      {
+        "id": "resistance",
+        "value": 39
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 39
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 34
+      }
+    ],
+    "talents": [
+      {
+        "id": "affable"
+      },
+      {
+        "id": "nomade"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "boite-a-amadou"
+      },
+      {
+        "label": "Bétail volé",
+        "nature": "bete"
+      },
+      {
+        "id": "arme-simple",
+        "spec": "outils de ferme volés"
+      },
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilhelm-kind",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "948d3df04a0f6b09"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 53,
+      "note": "EDOC 11 l.313"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "cultiste-du-croc-jaune",
+    "type": "creatures",
+    "label": "Cultiste du Croc Jaune",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 34,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 33,
+      "agilite": 32,
+      "dexterite": 35,
+      "intelligence": 28,
+      "force-mentale": 31,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 37
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 44
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 37
+      },
+      {
+        "id": "escalade",
+        "value": 45
+      },
+      {
+        "id": "intimidation",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "savoir",
+        "spec": "skavens",
+        "value": 38
+      }
+    ],
+    "talents": [
+      {
+        "id": "frappe-assommante"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "arme-simple",
+        "spec": "gourdin"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gardes-et-cultistes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "124c601fce2391be"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 97,
+      "note": "PDTC 66 l.53"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 9,
+        "note": "LRC 009 l.31"
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "char": {
+          "M": 4,
+          "capacite-de-combat": 30,
+          "capacite-de-tir": 30,
+          "force": 30,
+          "endurance": 30,
+          "initiative": 30,
+          "agilite": 30,
+          "dexterite": 30,
+          "intelligence": 30,
+          "force-mentale": 30,
+          "sociabilite": 30,
+          "B": 12
+        },
+        "traits": [
+          {
+            "id": "arme",
+            "value": 5,
+            "arg": "dague"
+          },
+          {
+            "id": "armure",
+            "parLocalisation": {
+              "tete": 0,
+              "brasG": 1,
+              "brasD": 1,
+              "corps": 1,
+              "jambeG": 0,
+              "jambeD": 0
+            },
+            "matiere": "leather"
+          }
+        ],
+        "skills": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base",
+            "value": 45
+          },
+          {
+            "id": "esquive",
+            "value": 40
+          },
+          {
+            "id": "savoir",
+            "spec": "skavens",
+            "value": 40
+          }
+        ],
+        "talents": [],
+        "trappings": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "dague"
+          },
+          {
+            "label": "Fiole de musc skaven",
+            "nature": "intangible"
+          }
+        ],
+        "source": {
+          "book": "rat-cornu",
+          "page": 9,
+          "note": "LRC 009 l.31-45"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "009",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cultiste-de-la-main-pourpre",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "3d2142cdf6771f48"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "esclave-skaven",
+    "type": "creatures",
+    "label": "Esclave skaven",
+    "titre": null,
+    "folder": "Les ignobles hommes-rats",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 10,
+      "sociabilite": 10,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 25
+      }
+    ],
+    "talents": [
+      {
+        "id": "rat-d-egout"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee"
+      },
+      {
+        "id": "vetements",
+        "spec": "guenilles"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "008",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guerriers-skavens",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2183ffc7297e9142"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 7,
+      "note": "LRC 008 l.11"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
+    }
+  },
+  {
+    "id": "griffe-kassee",
+    "type": "creatures",
+    "label": "Griffe-Kassée",
+    "titre": "Maître espion du clan Skryre",
+    "named": true,
+    "folder": "Les ignobles hommes-rats",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 58,
+      "capacite-de-tir": 43,
+      "force": 32,
+      "endurance": 38,
+      "initiative": 59,
+      "agilite": 55,
+      "dexterite": 36,
+      "intelligence": 42,
+      "force-mentale": 32,
+      "sociabilite": 29,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "flechette",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "morsure",
+        "value": 5
+      },
+      {
+        "id": "venin",
+        "arg": "complexe"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 67
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "parade",
+        "value": 62
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 52
+      },
+      {
+        "id": "projectiles",
+        "spec": "ingenierie",
+        "value": 51
+      }
+    ],
+    "talents": [
+      {
+        "id": "discret"
+      },
+      {
+        "id": "prevoyant"
+      },
+      {
+        "id": "tir-mortel"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "ingenieur"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "093",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "griffe-kassee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "07124373807986f4"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 141,
+      "note": "LRC 093 l.77"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ]
   }
 ]

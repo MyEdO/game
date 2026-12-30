@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
 import type { Jeu, BattleState, PosteDuBord } from '../etat';
@@ -15,7 +16,7 @@ import type { Applique } from '../../engine/faits';
 import type { AttackResult } from '../../engine/combat';
 import { attackHandGate } from '../../engine/combat';
 import { detourneDe, reachTiles } from '../../engine/engagement';
-import { cibleImposee, hasFreeWeaponAttack } from '../refusDuTour';
+import { cibleImposee, gratuitesDArmeRestantes, hasFreeWeaponAttack } from '../refusDuTour';
 import { auContact } from '../monde/footprint';
 import { qualiteACapacite } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -82,7 +83,7 @@ import { aiCreatureFreeAttacks } from './vueIA';
  * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
  * balayage et la 2ᵉ frappe continuent la MÊME Action. AA 07 l.117 ; DPG 27 l.133
  */
-export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: string, icon: IconId, franchis: readonly 'protection'[] = []): void {
+export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: PlayerText, icon: IconId, franchis: readonly 'protection'[] = []): void {
   const pa = withArmedStance(get, pa0);
   const attacker = actorIn(get(), pa.attackerId);
   const cible = pa.interrupt && !franchis.includes('protection') ? actorIn(get(), pa.targetId) : undefined;
@@ -171,7 +172,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
 
 /** Pose l'étape qui joue l'attaque `pa`, appendue à la séquence de combat ouverte ou dans une séquence neuve
  *  (`openAttackCascade`). La frappe suivante d'un enchaînement se déclare sur l'offre que le coup a poussée (`declarerSurLOffre`). */
-export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: string, icon?: IconId): void {
+export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: PlayerText, icon?: IconId): void {
   // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
   // séquence d'accueil (#1852).
   openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });
@@ -430,8 +431,8 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
 }
 
 /**
- * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles » (Frénésie,
- * LDB 21 l.33) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
+ * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles »
+ * (`gratuitesDArmeRestantes`, LDB 21 l.33 ; EDOC 12 l.110) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
  * code existant (inchangé : le RAW est muet sur l'ordre de N gratuites). UN SEUL appel pour les sites qui
  * chaînaient les deux résolveurs sans lire le verdict du premier (le tour d'IA, la reprise de manœuvre) : la file S'ARRÊTE à la PREMIÈRE fenêtre ouverte, et l'appelant qui
  * reçoit `true` ne reprend NI le tour NI la suite. Les unités NON consommées restent en tête de
@@ -451,6 +452,9 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
   const battle = get().battle;
   const aSonTour = !!battle && activeCombatant(battle)?.id === actor.id;
   if (aSonTour && faireAttaquerLaMonture(get, actor)) return true;
-  if (aSonTour && battle.acted && aiAvailableFreeAttack(get, actor)) return true;
+  const restantes = (): number => gratuitesDArmeRestantes(actor, get().catalogue).length;
+  for (let n = restantes(), avant = Infinity; aSonTour && battle.acted && n < avant; avant = n, n = restantes()) {
+    if (aiAvailableFreeAttack(get, actor)) return true;
+  }
   return aiCreatureFreeAttacks(get, actor);
 }

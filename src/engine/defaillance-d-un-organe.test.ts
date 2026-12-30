@@ -9,7 +9,7 @@ import { drPassifs, type EtatTestCtx } from './conditions';
 
 const cat = catalogueDuProcessus();
 const dr = (malade: boolean, test: EtatTestCtx) => {
-  const c = combattantDeTest({ id: 'h', kind: 'heros' });
+  const c = combattantDeTest({ id: 'h', camp: 'groupe' });
   if (malade) contractDiseaseOnce(c, 'decomposoeil-sanglante', auxDes(deFixe(5), cat), { incubation: 'instant' }, cat);
   return drPassifs(c, test, cat).reduce((n, l) => n + l.dr, 0);
 };

@@ -127,7 +127,7 @@ import { filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { exposeAuxVents, ventsDuLancement, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { apercoit } from '../../engine/perception';
-import { campOf, estUnHeros, effectivelyHostile } from '../../engine/relations';
+import { adverseAuGroupe, campOf, estUnHeros, effectivelyHostile } from '../../engine/relations';
 import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
 import { porteUneFlamme } from '../monde/vision';
@@ -887,7 +887,7 @@ function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): Bui
   return incantationStep({
     id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), actorId: caster.id, label: tr(pc.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter',
     incantation: { ...pc, ...(groupe ? { soutien: groupe.propose.support } : {}) }, ...(groupe ? { candidats: groupe.candidats } : {}),
-    ...(campOf(caster) === 'hostile' && battle && !agitEnHeros(get(), caster) ? { groupOwner: true as const } : {}),
+    ...(adverseAuGroupe(campOf(caster)) && battle && !agitEnHeros(get(), caster) ? { groupOwner: true as const } : {}),
   });
 }
 

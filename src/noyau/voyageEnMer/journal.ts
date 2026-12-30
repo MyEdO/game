@@ -1,19 +1,12 @@
-import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
+import type { CielDeMer } from '../../engine/ciel';
+import type { WindDirection } from '../../engine/navigationAuVent';
 import type { Get, Set } from '../flowTypes';
-import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { SeaVoyageState } from './etat';
 
-/** Précipitations du jour de mer ACTIF (MDG 13 l.185) — la déclaration `pont` d'une ligne de jet
- *  (`ligneDeJet.rollLine`) hors combat, et la source de `Combatant.envPrecipitation` à l'ouverture d'un combat. `undefined` hors
- *  voyage maritime. */
-export function activeSeaPrecipitation(get: () => Pick<Jeu, 'travelPlan'>): string | undefined {
-  return get().travelPlan?.sea?.weather?.precipitations;
-}
-
 /** La météo du jour de mer `sea`, que son aube a tirée. MDG 13 l.164 */
-export const meteoDuJour = (sea: SeaVoyageState): { weather: SeaWeather; windFrom: WindDirection } =>
+export const meteoDuJour = (sea: SeaVoyageState): { weather: CielDeMer; windFrom: WindDirection } =>
   ({ weather: garanti(sea.weather, 'weather', 'météo du jour de mer'), windFrom: garanti(sea.windFrom, 'windFrom', 'vent du jour de mer') });
 
 export const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {

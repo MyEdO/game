@@ -30,7 +30,6 @@ const DATA_DIR = __dirname;
  * couverts par `citation-coverage-guard.test.ts`.
  */
 const RACINE_NUE = [
-  'sea-weather.json',
   'sea-events.json',
   'sea-perils.json',
   'land-cargo.json',

@@ -50,7 +50,7 @@ import { isWeatherWarded, mettreALAbri, perilDExposition } from '../../engine/ex
 import type { Applique } from '../../engine/faits';
 import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
-import { severiteDExposition } from '../../engine/travelStages';
+import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
 import { jouerLesFinsDEffet } from '../combat/triggeredTest';
 import { reunirLesBourses } from '../../engine/bourse';
@@ -211,8 +211,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
-    const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    const meteo = meteoDuLieu(get());
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || ((meteo.temps ?? meteo.temperature) !== undefined && severiteDExposition(meteo, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }

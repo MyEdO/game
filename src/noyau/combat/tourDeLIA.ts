@@ -1,5 +1,6 @@
 /** Le tour d'un combattant que l'ordinateur mène. */
 
+import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
 import type { Combatant } from '../../engine/types';
@@ -45,10 +46,10 @@ import { drainerLesGratuites, openAttackCascade } from './attaque';
 import { castSpell, castZoneSpell, domaineDe } from './incantation';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import { estNavire, isVehicle } from '../../engine/coque';
-import { actionDePlusOfferte, tenirLaReserve } from '../endTurnGuard';
+import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
-import { acheteUneAction, effortDeLIA } from '../depensesDeLIA';
+import { acheteUneAction, effortDeLIA, prendSonActionDePlus } from '../depensesDeLIA';
 import { gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
@@ -100,7 +101,7 @@ import { pieceADesamorcer, posteDeLaBataille } from '../monde/shipPostes';
 import { casesDeLargage } from '../shipManeuver';
 import { commitPlacedZone } from './lancement';
 import { tientSaLigne } from '../grappins';
-import { campOf } from '../../engine/relations';
+import { campOf, seCombattent } from '../../engine/relations';
 import { checkBattleOver } from './finDeCombat';
 import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
@@ -215,7 +216,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
           maybeRunEnemyTurn(get, set);
           return;
         }
-        openAttackCascade(get, set, geste.pa, 'Attaque', 'action/attaquer');
+        openAttackCascade(get, set, geste.pa, t('jet.attaque'), 'action/attaquer');
         maybeRunEnemyTurn(get, set); // le Test avant le coup, joué sur place, a pu y renoncer. AA 07 l.117
         return;
       }
@@ -295,7 +296,7 @@ export function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant)
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
-  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
+  if (prendSonActionDePlus(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {
@@ -488,9 +489,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);
   }
-  // Cible = camp opposé à l'acteur : un ennemi vise les héros, un héros en Auto-combat les ennemis.
-  const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
-  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue));
+  const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue));
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);

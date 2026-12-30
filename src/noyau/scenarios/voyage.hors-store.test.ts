@@ -35,7 +35,7 @@ describe('16-voyage — Scenes produites par buildScene', () => {
   it('village : 14×9, pluie, auberge, départ (3,4), aubergiste + dialogue', () => {
     const v = byId('test-voyage-village');
     expect(v.dimensions).toEqual({ w: 14, h: 9 });
-    expect(v.weather).toEqual({ id: 'pluie' });
+    expect(v.meteo).toEqual({ temps: { id: 'pluie' } });
     expect(v.rest).toEqual({ auberge: true });
     expect(v.entities.find((e) => e.kind === 'heroStart')?.pos).toEqual({ x: 3, y: 4 });
     expect(v.entities.find((e) => e.id === 'aubergiste')?.dialogueId).toEqual({ id: 'dlg-auberge' });
@@ -121,7 +121,7 @@ describe('16-voyage — la piste de Federholz mène à l’embuscade du sous-boi
     naitreDOffice(banc.getState);
     expect(banc.getState().battle).toBeNull();
     poserLeGroupe(banc.getState, banc.setState, { x: 5, y: 4 });
-    const ennemis = banc.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+    const ennemis = banc.getState().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
     expect(ennemis).toEqual(['enemy-enc-vembuscade-0', 'enemy-enc-vembuscade-1']);
   });
 });

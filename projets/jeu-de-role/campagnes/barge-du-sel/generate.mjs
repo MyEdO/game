@@ -153,7 +153,7 @@ scenes.push(scene({
   id: 'barge-du-sel-embuscade',
   label: 'Voile noire à mi-route — une cogue pirate attaque',
   desc: "Une cogue pirate coupe la route de la Louve grise en pleine mer.",
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case, MDG 13 l.361 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin
@@ -194,13 +194,13 @@ scenes.push(scene({
       // son pavillon avant le naufrage complet.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-pirate' }, atOrBelowPercent: 40 },
       members: [
-        { entityId: { id: 'louve-grise' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'cogue-pirate' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-1' }, side: 'ennemi' },
-        { entityId: { id: 'pirate-2' }, side: 'ennemi' },
-        { entityId: { id: 'chef-pirate-1' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
+        { entityId: { id: 'louve-grise' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'cogue-pirate' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-1' }, camp: 'ennemis' },
+        { entityId: { id: 'pirate-2' }, camp: 'ennemis' },
+        { entityId: { id: 'chef-pirate-1' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-helm' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-gun' }, camp: 'ennemis' },
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },

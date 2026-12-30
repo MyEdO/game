@@ -4,9 +4,22 @@
  * refus.
  */
 import { afterEach, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { composerLeJeu } from './catalogue';
-import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import {
+  GROUPE_A_MODIFIER,
+  GROUPE_DU_LIVRE,
+  LIVRE_A_UN_GROUPE,
+  poserLeGroupeAModifier,
+  remettreLaBibliotheque,
+  remettreLaDonnee,
+  renommerLeGroupe,
+} from './catalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { jugementsDuPartage, partageDuDossier } from './partageSurDisque.testkit';
+import { jugementsPartages, partagerLesJugements } from './jugementsPartages';
 
 afterEach(remettreLaBibliotheque);
 
@@ -45,6 +58,30 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
   it('une composition refusée lève en nommant son refus', () => {
     expect(() => composerLeJeu({ regles: {}, modifications: renommerLeGroupe('Groupe absent') }))
       .toThrow(`modification orpheline : aucune entrée « ${GROUPE_A_MODIFIER} » dans weaponGroups`);
+  });
+
+  it('une composition jugée par un autre processus ne se rejuge pas, celle d’une bibliothèque éditée si (#5041)', () => {
+    remettreLaDonnee();
+    const avant = jugementsPartages(), dossier = mkdtempSync(join(tmpdir(), 'jugements-'));
+    const { deja, retenir } = jugementsDuPartage(partageDuDossier(dossier));
+    const vues: boolean[] = [];
+    partagerLesJugements({ deja(cle) {
+        vues.push(deja(cle));
+        return vues[vues.length - 1];
+      }, retenir });
+    try {
+      for (const _ of [1, 2]) composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });
+      expect(vues).toEqual([false, true]);
+      poserLeGroupeAModifier();
+      composerLeJeu({ regles: {}, livre: { ...LIVRE_A_UN_GROUPE } });
+      expect(vues).toHaveLength(2);
+      remettreLaBibliotheque();
+      const refusee = () => composerLeJeu({ regles: {}, modifications: renommerLeGroupe('Groupe absent') });
+      for (const _ of [1, 2]) expect(refusee).toThrow('modification orpheline');
+    } finally {
+      partagerLesJugements(avant);
+      rmSync(dossier, { recursive: true });
+    }
   });
 });
 

@@ -59,7 +59,7 @@ const CATALOGUE = catalogueAvec({
 
 /** Un héros `id` de la carrière `career` au Niveau 1 complété, 1000 PX. LDB 07 l.124 */
 const heros = (id: string, career = BRIGAND): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', species: 'humains-reiklander', career, careerLevel: 1, xp: 1000,
+  id, label: id, camp: 'groupe', species: 'humains-reiklander', career, careerLevel: 1, xp: 1000,
   charAdvances: tableTotale(CARACTERISTIQUES_DU_N1, () => 5),
   skills: COMPETENCES.map((c) => ({ id: c.id, characteristic: skillCharacteristicById(c.id, CATALOGUE), advances: 5 })),
   talents: [{ talentId: 'infatigable', times: 1 }],

@@ -42,8 +42,8 @@ type Site = { milieu?: typeof FORET; ambiance?: 'interieur' | 'exterieur'; taill
  *  aucune carte sans milieu ; sa scène est d'`ambiance`. */
 function auSite({ milieu, ambiance = 'exterieur', taille, enRoute }: Site, traits: { id: string }[] = []): Banc {
   setCadence('manuel');
-  const heros = combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros', characteristics: { agilite: 40 }, traits });
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros, combattantDeTest({ id: 'ami', kind: 'heros', label: 'Ami' })], scene: { ...emptyScene('s', 5, 5), ambiance } } });
+  const heros = combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros', characteristics: { agilite: 40 }, traits });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros, combattantDeTest({ id: 'ami', camp: 'groupe', label: 'Ami' })], scene: { ...emptyScene('s', 5, 5), ambiance } } });
   if (milieu) banc.setState((s) => ({ ...(enRoute ? { travelPlan: { routeId: 'chemin' } as never } : avecLaPosition(s, { lieu: lieuDeTest('halte') })), worldMap: carteEcrite({
     id: 'carte', label: 'Carte', params: { hoursPerDay: 6 },
     routes: [{ id: 'chemin', a: { id: 'halte' }, b: { id: 'relais' }, km: 20, modes: ['pied'], perilDie: 0, region: { id: 'pays' } }],
@@ -69,7 +69,7 @@ describe('l’embuscade d’une créature des bois', () => {
   /** Le DR figé de l'embusqueur d'Agilité 40, au d100 20. */
   const drDeLEmbusqueur = (site: Site, traits: { id: string }[]): number | undefined => {
     const banc = auSite(site);
-    const bete = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bête', characteristics: { agilite: 40 }, traits });
+    const bete = combattantDeTest({ id: 'e', camp: 'ennemis', label: 'Bête', characteristics: { agilite: 40 }, traits });
     banc.setState((s) => ({ battle: { combatants: [...s.party, bete], order: ['h', 'e'], turn: -1, round: 1, log: [], over: null } as never }));
     lesDesA(1, 20, () => applySurprise(banc.getState, banc.setState, 'groupe'));
     return banc.getState().pendingCascade?.participants[0]?.meta?.opposed?.aT.sl;
@@ -107,7 +107,7 @@ describe('le Test de Discrétion que chacun fait', () => {
 
   it('le héros d’une autre compagnie le lit au lieu de la sienne', () => {
     const banc = auSite({ milieu: PRAIRIE });
-    const eclaireur = combattantDeTest({ id: 'eclaireur', kind: 'heros', label: 'Éclaireur', characteristics: { agilite: 40 }, traits: [{ id: DES_BOIS }] });
+    const eclaireur = combattantDeTest({ id: 'eclaireur', camp: 'groupe', label: 'Éclaireur', characteristics: { agilite: 40 }, traits: [{ id: DES_BOIS }] });
     banc.setState((s) => ({
       worldMap: carteEcrite({ ...s.worldMap!, regions: [...s.worldMap!.regions!, { id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: { maison: 'fixture' } }],
         places: [...s.worldMap!.places, { id: 'futaie', label: 'Futaie', pos: { x: 5, y: 5 }, scene: { id: 's' }, region: { id: 'bois' } }] } as never),

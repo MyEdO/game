@@ -92,14 +92,14 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
     /** `de` : le dé que posent les joueurs ; l'allié, tenu par la machine, tire le sien. */
     const jouer = (de: number, enduranceDeLAllie: number, second = false) => {
       const banc = ouvrirLeBanc({ catalogue: cat });
-      const personnage = (id: string, x: number, kind: Combatant['kind'], endurance = 45) => {
-        const c = combattantDeTest({ id, label: id, kind, pos: { x, y: 0 } });
+      const personnage = (id: string, x: number, camp: Combatant['camp'], endurance = 45) => {
+        const c = combattantDeTest({ id, label: id, camp, pos: { x, y: 0 } });
         c.characteristics.endurance = endurance;
         return c;
       };
       const musicien = { ...naitre('tintamarre-vert'), id: 'musicien', pos: { x: 0, y: 0 } };
-      const autres = [...(second ? [{ ...naitre('tintamarre-vert'), id: 'second', pos: { x: 0, y: 0 } }] : []), personnage('heros', 10, 'heros'), personnage('loin', 11, 'heros'), personnage('allie', 5, 'ennemi', enduranceDeLAllie)];
-      banc.setState({ party: autres.filter((c) => c.kind === 'heros') });
+      const autres = [...(second ? [{ ...naitre('tintamarre-vert'), id: 'second', pos: { x: 0, y: 0 } }] : []), personnage('heros', 10, 'groupe'), personnage('loin', 11, 'groupe'), personnage('allie', 5, 'ennemis', enduranceDeLAllie)];
+      banc.setState({ party: autres.filter((c) => c.camp === 'groupe') });
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');
@@ -107,7 +107,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
       const { battle, scene } = banc.getState();
       banc.setState({ scene: { ...scene!, metresPerTile: 1 }, battle: { ...battle!, combatants: [musicien, ...autres], log: [] }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
       banc.getState().ensemencerLeTirage(2);
-      fireRoundStartTriggers(banc.getState, banc.setState, () => {});
+      fireRoundStartTriggers(banc.getState, banc.setState, () => {}, 1);
       for (let n = 0; n < 20 && banc.getState().pendingCascade?.participants.length; n++) avanceEtapeCascade(banc.getState, () => de);
       return banc.getState().battle!.combatants.map((c) => [c.id, stacks(c, 'assourdi', cat)]);
     };
@@ -118,8 +118,9 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
   });
 
   it('le Fanatique du clan Jabo’fou frappe au Boulet et chaîne : Longue, BF+6 et ses quatre Atouts (EER 079 l.307, l.325)', () => {
-    const c = naitre('fanatique-du-clan-jabo-fou');
-    const arme = c.weapons.find((w) => w.label === 'Boulet et chaîne')!;
+    const cat = composerLeJeu({ coeur, regles: { 'profils-empire-en-ruine': true } });
+    const c = spawnEnemy({ presetCreature: entreeDe('creatures', 'fanatique-du-clan-jabo-fou', cat)!, presetId: 'fanatique-du-clan-jabo-fou' }, 'e', undefined, sourceDeLaGraine, {}, cat);
+    const arme = c.weapons.find((w) => w.trappingId === 'boulet')!;
     expect(arme.reach).toBe('Longue');
     expect(arme.qualities.map((q) => q.id).sort()).toEqual(['a-enroulement', 'assommante', 'devastatrice', 'percutante']);
     expect(effectiveWeaponDamage(arme, forceDuPorteur(c, cat), cat)).toBe(bonusDeForce(c, cat) + 6);

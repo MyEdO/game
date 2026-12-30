@@ -59,7 +59,7 @@ const MELEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 
 
 function combatant(p: Partial<Combatant> & { id: string; force: number }): Combatant {
   return blessuresSurLeProfil({
-    label: p.label ?? p.id, kind: p.kind ?? 'heros',
+    label: p.label ?? p.id, camp: p.camp ?? 'groupe',
     characteristics: CHARS(p.force) as never,
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [MELEE], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -78,7 +78,7 @@ function setBattle(activeId: string) {
     conditions: [{ id: 'extenue', value: 1 }] as never,
   });
   const foe = combatant({
-    id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 },
+    id: 'e', label: 'Ronce', camp: 'ennemis', force: 60, pos: { x: 5, y: 5 },
     conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   const order = ['e', 'h'];
@@ -99,7 +99,7 @@ const entrave = () => etape().meta!.opposed as OpposedFreeze;
 /** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur. */
 function ouvrirEnJoueur(): void {
   setBattle('e');
-  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
+  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.camp = 'groupe';
   banc.getState().seRemettre('e', 'empetre');
 }
 

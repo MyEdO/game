@@ -60,7 +60,7 @@ function orienter(banc: Banc): number {
 
 describe('règles intrinsèques des objets d’une campagne jouée', () => {
   it('la Carte marine ne modifie pas les DR d’un Test d’Orientation à terre (MDG 15 l.289)', () => {
-    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
+    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ camp: 'groupe' })] } });
     ouvrir(banc, []);
     const drATerre = orienter(banc);
     expect(donner(banc, 'carte-marine')).toBeDefined();
@@ -77,7 +77,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
         { op: 'light', radiusM: 20, tone: { id: 'lanterne' } },
       ],
     }, CAT);
-    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
+    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ camp: 'groupe' })] } });
     ouvrir(banc, [lampe]);
     const sansLampe = orienter(banc);
     const sac = donner(banc, 'sac-a-dos');
@@ -107,7 +107,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     const outil = objetDeCampagne({
       ...findTrappingById('outils-de-crochetage')!, id: 'rossignols-du-projet', label: 'Rossignols',
     }, CAT);
-    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
+    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ camp: 'groupe' })] } });
     ouvrir(banc, [outil]);
     const sujet = { skill: { id: 'crochetage' } };
     const valeurDuTest = () => testValue(porteur(banc), sujet);
@@ -148,7 +148,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     const crochet = objetDeCampagne({
       ...findTrappingById('crochet')!, id: 'crochet-du-projet',
     }, CAT);
-    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros', xp: 400 })] } });
+    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ camp: 'groupe', xp: 400 })] } });
     ouvrir(banc, [crochet]);
     const { uid } = donner(banc, crochet.id);
     const armeDerivee = () => porteur(banc).weapons.find((arme) => arme.derivedFromItem === uid);
@@ -174,7 +174,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
   ])('Porte-bouclier avec $parade, défense perdue : $perdue, Avantages : $avantage', ({ parade, perdue, avantage }) => {
     const bouclier = objetDeCampagne({ id: 'bouclier-du-projet', label: 'Bouclier du projet', categorie: 'melee', subType: { id: 'base' }, shield: true, enc: 1, reach: 'Très courte', damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }] }, CAT);
     const lame = objetDeCampagne({ id: 'lame-protectrice-du-projet', qualities: [{ id: 'protectrice', value: 2 }] }, CAT);
-    const hero = combattantDeTest({ kind: 'heros', talents: [{ talentId: 'porte-bouclier', times: 2 }] });
+    const hero = combattantDeTest({ camp: 'groupe', talents: [{ talentId: 'porte-bouclier', times: 2 }] });
     const banc = ouvrirLeBanc({ etat: { party: [hero] } });
     ouvrir(banc, [bouclier, lame], testScene());
     const { uid } = donner(banc, (parade === 'bouclier' ? bouclier : lame).id);
