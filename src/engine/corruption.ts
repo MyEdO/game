@@ -14,12 +14,13 @@
  *  - Limites (l.87) : mutations physiques > BE ou mentales > BFM → DAMNÉ (le
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
-import { Combatant, HitLocation, type EffectSource, type LigneDeSource } from './types';
+import { Combatant, HitLocation, locationLabel, type BodyShape, type EffectSource, type LigneDeSource } from './types';
 import { bonusDe, modEntreBornes } from './characteristics';
 import { talentFormule } from './combatFeatures/talents';
 import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
+import { LOCALISATIONS_DE_COUP } from './localisations';
 import {
   entreeDe,
   regle,
@@ -36,7 +37,7 @@ import { grantTrait, grantPsychTrait, removeGrantedTrait, dernierIndex } from '.
 import { traitOctroye } from './psych/opsPsy';
 import { identiteDeCiblage } from './psych/ciblage';
 import { tablesDuTirage, traitsOctroyes } from './traitOctroye';
-import type { TableDeCibles } from '../data/schemas/grammaire/valeurs/enums';
+import type { TableDAttache } from '../data/schemas/grammaire/valeurs/enums';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { effetsAgissants } from './suspension';
@@ -108,6 +109,8 @@ export interface SuiteDeCorruption {
   align?: ChaosAlign;
   natureDeLaMutation?: 'physique' | 'mentale';
   source?: EffectSource;
+  /** Qui a provoqué le gain, un autre que celui qui le reçoit. EDOC 084 l.167 */
+  auteurId?: string;
 }
 
 /** L'ÉTAT d'exécution d'une mutation SUBIE, que l'instance porte en plus de son entrée de catalogue. */
@@ -250,9 +253,35 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
   return { ...fige, mod: modEntreBornes(op.mod, { min }, base) };
 }
 
-/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 084 l.166, l.183 */
-export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] {
-  return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
+/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`, puis celles de ses
+ *  Localisations. EDOC 084 l.27, l.166, l.183 ; LDB 19 l.124, l.131 */
+export function tablesDeCiblesDe(m: Pick<Mutation, 'passive' | 'localisations'>): TableDAttache[] {
+  return [
+    ...(m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : [])),
+    ...Array.from({ length: m.localisations ?? 0 }, () => 'localisations' as const),
+  ];
+}
+
+/** Les Localisations tirées à l'attache de `m`, les dernières de ses `cibles` ; `undefined` pour une mutation qui n'en tire pas. */
+export const localisationsDeLaMutation = (m: Pick<Mutation, 'cibles' | 'localisations'>): HitLocation[] | undefined =>
+  (m.localisations ? (m.cibles ?? []).slice(-m.localisations).flatMap((id) => LOCALISATIONS_DE_COUP.find((l) => l === id) ?? []) : undefined);
+
+/** Le libellé `label` d'une mutation, suivi des Localisations `lieux` qu'elle a tirées, chacune une fois. */
+export const avecSesLocalisations = (label: string, lieux: readonly HitLocation[] | undefined, shape?: BodyShape): string =>
+  (lieux?.length ? `${label} (${[...new Set(lieux)].map((l) => locationLabel(l, shape)).join(', ')})` : label);
+
+/** `cibles`, les Localisations que tire `m` rendues distinctes quand elle le demande (`localisationsDistinctes`) : une déjà prise
+ *  cède la place à la suivante du Tableau des Localisations. EDOC 084 l.27 */
+function avecDesLocalisationsDistinctes(m: Pick<Mutation, 'localisations' | 'localisationsDistinctes'>, cibles: readonly string[]): string[] {
+  if (!m.localisationsDistinctes) return [...cibles];
+  const debut = cibles.length - (m.localisations ?? 0);
+  const prises: string[] = [];
+  for (const tiree of cibles.slice(debut)) {
+    const depart = LOCALISATIONS_DE_COUP.findIndex((l) => l === tiree);
+    const libre = LOCALISATIONS_DE_COUP.map((_, i) => LOCALISATIONS_DE_COUP[(depart + i) % LOCALISATIONS_DE_COUP.length]).find((l) => !prises.includes(l));
+    prises.push(garanti(libre, tiree, 'Localisation libre'));
+  }
+  return [...cibles.slice(0, debut), ...prises];
 }
 
 /** Pose sur `c` les Traits et Traits psychologiques que la mutation attachée `m` accorde, à ses `cibles`, la mutation
@@ -286,7 +315,7 @@ export function attachMutation(
   if (m.passive) m.passive = m.passive.map((op) => resoudrePlancher(c, op, cat));
   const talentsAcquis: RefDesignee[] = [];
   delete m.cibles;
-  if (cibles.length) m.cibles = [...cibles];
+  if (cibles.length) m.cibles = avecDesLocalisationsDistinctes(m, cibles);
   poserLesTraitsDeLaMutation(c, m, cat);
   for (const op of m.passive ?? []) {
     if (op.op === 'grantTalent' && acquerirTalent(c, op.talent, cat)) talentsAcquis.push(op.talent);
@@ -343,13 +372,14 @@ export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMuta
 // Lecture des effets (à la volée, comme les Traumatismes)
 // ---------------------------------------------------------------------------
 
-/** PA de la mutation `m` à `loc` : somme de ses ops `ap` chiffrées (loc absent = toutes les Localisations),
+/** PA de la mutation `m` à `loc` : somme de ses ops `ap` chiffrées (loc absent = toutes les Localisations, ou celles qu'elle a tirées, `localisationsDeLaMutation`),
  *  celles marquées `noDeviation` (EDO 82 l.27) à part, moins son `usure` à `loc`, prise sur les PA
  *  déviables d'abord, bornée à 0. */
 function paDeLaMutation(m: Mutation, loc: HitLocation): { deviables: number; horsDeviation: number } {
   const pa = { deviables: 0, horsDeviation: 0 };
+  const tirees = localisationsDeLaMutation(m);
   for (const op of m.passive ?? []) {
-    if (op.op !== 'ap' || (op.localisation != null && op.localisation !== loc) || typeof op.amount !== 'number') continue;
+    if (op.op !== 'ap' || (op.localisation != null ? op.localisation !== loc : tirees !== undefined && !tirees.includes(loc)) || typeof op.amount !== 'number') continue;
     pa[op.noDeviation === true ? 'horsDeviation' : 'deviables'] += op.amount;
   }
   const usure = m.usure?.[loc] ?? 0;

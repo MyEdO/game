@@ -676,6 +676,28 @@
     "rendu": null
   },
   {
+    "id": "sort-sans-test",
+    "type": "actions",
+    "label": "Lancer sans Test",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "magie-du-tour-ouverte"
+    ],
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "sorts-sans-test",
+    "coutAction": "action",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 66,
+      "note": "EDOC 084 l.36"
+    },
+    "rendu": null
+  },
+  {
     "id": "lecture-de-parchemin",
     "type": "actions",
     "label": "Lire un parchemin",

@@ -2,7 +2,7 @@
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
 import { pluriel, t } from '../../../i18n';
-import { type Catalogue, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
 import {
@@ -213,12 +213,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'cibleEnVue': return t(neg
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
-    case 'regarde': return c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
+    case 'regarde': return c.vers === 'decor' ? t(neg ? 'codex.c.regarde.decor.non' : 'codex.c.regarde.decor', { decors: garanti(c.decors, c.kind, 'décors').map((id) => libelleDe('props', id, cat)).join(t('codex.ou')) }) : c.auContact && c.vers === 'caster' ? t(neg ? 'codex.c.regarde.caster.auContact.non' : 'codex.c.regarde.caster.auContact') : t(c.who ? (neg ? `codex.c.regarde.${c.who}.${c.vers}.non` : `codex.c.regarde.${c.who}.${c.vers}`) : neg ? `codex.c.regarde.${c.vers}.non` : `codex.c.regarde.${c.vers}`) + (c.feuMaxM ? t('codex.c.regarde.feuMaxM', { n: c.feuMaxM }) : '') + (c.auContact ? t('codex.c.regarde.auContact') : '');
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'saison': return t(neg ? 'codex.c.saison.non' : 'codex.c.saison', { saisons: c.parmi.map((id) => valeursSous(saisonSchema, cat)?.[id] ?? id).join(t('codex.ou')) });
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
+    case 'seul': return t(neg ? 'codex.c.seul.non' : 'codex.c.seul');
     case 'calculDHumeur': return t(neg ? 'codex.c.calculDHumeur.non' : 'codex.c.calculDHumeur');
     case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'phenomene': return t(neg ? 'codex.c.phenomene.non' : 'codex.c.phenomene', { est: c.est.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)).join(t('codex.ou')) }) + (c.kmALaRonde === undefined ? '' : t('codex.c.phenomene.aLaRonde', { km: humanizeFormula(c.kmALaRonde, cat) }));

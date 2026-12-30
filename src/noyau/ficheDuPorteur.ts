@@ -7,6 +7,7 @@
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
+import { avecSesLocalisations, localisationsDeLaMutation } from '../engine/corruption';
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
@@ -586,7 +587,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
       ...psychologiesAcquises(c, cat).map((p) => ({ ...instance('psychologies', p.type, libelleDePsy(p.type, p.cible, nom, cat), cat), desc: entreeDe('psychologies', p.type, cat)?.desc ?? null })),
     ],
-    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
+    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, avecSesLocalisations(m.label, localisationsDeLaMutation(m), c.bodyShape), cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,

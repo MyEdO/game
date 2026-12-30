@@ -115,7 +115,8 @@ import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { frappeDe, lectureDe, refusDeLier, runesAFrapper } from '../../engine/lecture';
 import type { ParcheminPorte } from '../../engine/lecture';
 import { refusDInventaire } from '../verrousDeFiche';
-import { sortsDisponibles } from '../../engine/sortsDuPnj';
+import { sortsDisponibles, sortSansTest } from '../../engine/sortsDuPnj';
+import { refusDeLaChance } from '../reserveCommune';
 import { franchiseDuSurmenage } from '../../engine/surmenage';
 import { relancer, cibleDe, reverseRoll } from '../../engine/tests';
 import type { De, Jeteur } from '../../engine/tests';
@@ -470,7 +471,7 @@ function issueDeLIncantation(s: Jeu & CatalogueDeLaPartie, pc: IncantationEnCour
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 53 l.5), Sort sans NI chiffré (VDM 12 l.207, l.260, l.350 ; VDM 98 l.37), composant
  *  que son Domaine exige (`composant.requis`, CRB 072 l.9), sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ, Sort ou
  *  Prière déjà actif (`refusDuSortActif`) ; et la Condition de lancement que le lanceur et le lieu suffisent à juger
- *  (`cibleLue`), sauf d'un Sort qu'il inscrit. */
+ *  (`cibleLue`), sauf d'un Sort qu'il inscrit ; et la Chance que coûte celui qu'un effet lui ouvre sans Test (`sortSansTest`, EDOC 084 l.36). */
 export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLieu>[0], caster: Combatant, spell: SpellData, supportUid?: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const priere = castInfoIsPrayer(spell);
@@ -492,7 +493,10 @@ export function refusDIncanter(s: JeuAvecCatalogue & Parameters<typeof magieDuLi
   const suspendu = talentSuspenduDuSort(caster, spell, cat);
   if (suspendu) return { motif: 'talentSuspendu', qui: nomDe(caster), talent: { id: suspendu } };
   const sinLock = prayerSinLock(caster, spell, cat);
-  if (!priere && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
+  const sansTest = sortSansTest(caster, spell.id, supportUid, cat);
+  const sansChance = sansTest ? refusDeLaChance(s, caster, sansTest.fortune, cat) : null;
+  if (sansChance) return sansChance;
+  if (!priere && !sansTest && supportUid === undefined && estUnHeros(caster) && !composantLie(caster, spell.id) && !(caster.focus?.spell === spell.id && caster.focus.composant)
     && entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.requis) return { motif: 'composantRequis', qui: nomDe(caster), sort: { id: spell.id } };
   if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.famille, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
   const actif = refusDuSortActif(s, caster, spell);
@@ -547,14 +551,17 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
  *  `null` s'il se lance. */
 export function refusDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): RaisonDuRefus | null {
   if (uid === undefined && estUneRune(spell)) return { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } };
+  if (sortSansTest(lanceur, spell.id, uid, catalogueDu(s))) return null;
   if (uid === undefined) return refusDeLireAuGrimoire(lanceur, spell, !!s.battle, catalogueDu(s));
   const lu = supportDuSort(s, lanceur, spell, uid);
   return 'refus' in lu ? lu.refus : null;
 }
 
 /** L'objet où `lanceur` lit `spell`, tel que le pose un lancement que `refusDuSupport` a admis : l'objet `uid`, ou le
- *  grimoire d'un Sort qu'il n'a pas mémorisé (LDB 47 l.21). */
+ *  grimoire d'un Sort qu'il n'a pas mémorisé (LDB 47 l.21) ; aucun à celui qu'un effet lui ouvre sans Test (`sortSansTest`). */
 export function poseDuSupport(s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): Pick<IncantationEnCours, 'support'> {
+  const sansTest = sortSansTest(lanceur, spell.id, uid, catalogueDu(s));
+  if (sansTest) return { support: { sansTest: true, ...sansTest } };
   if (uid === undefined) {
     const grimoire = canCastFromGrimoire(lanceur, spell, catalogueDu(s)) ? carriedGrimoire(lanceur, spell.id) : undefined;
     return grimoire ? { support: { uid: grimoire.uid, grimoire: true } } : {};

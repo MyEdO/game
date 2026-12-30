@@ -140,7 +140,7 @@ import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
-import { sortsDisponibles } from '../engine/sortsDuPnj';
+import { sortsAussiSansTest, sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsSus } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
@@ -957,6 +957,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       return !!spell && sIncanteEnActionGratuite(ctx.active, spell, cat);
     });
   },
+  /** Les Sorts que l'actif connaît et peut aussi lancer sans Test (`sortsAussiSansTest`). EDOC 084 l.36 */
+  'sorts-sans-test': (ctx) => sortsAussiSansTest(ctx.active, catalogueDuSelecteur(ctx)).map((id) => ({ id, label: nomDuSort(ctx.active, id, catalogueDuSelecteur(ctx)) })),
   parchemins: (ctx) => parcheminsSus(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
   /** Les runes que l'actif frappe sur les objets posés à portée de main (`runesAPortee`). DPG 34 l.441-443 */
   'runes-a-frapper': (ctx) => (ctx.state ? runesAPortee({ ...ctx.state, catalogue: catalogueDuSelecteur(ctx) }, ctx.active) : []),

@@ -29,6 +29,7 @@ import * as miscastDef from './schemas/defs/magie/miscast';
 import * as reglesDef from './schemas/defs/regles/regles';
 import * as qualitiesDef from './schemas/defs/objets/qualities';
 import * as etatsDef from './schemas/defs/combat/etats';
+import * as mutationsDef from './schemas/defs/sante/mutations';
 import * as optionsDef from './schemas/defs/regles/reglesOptionnelles';
 import * as psychologyDef from './schemas/defs/sante/psychology';
 import * as skillsDef from './schemas/defs/personnages/skills';
@@ -103,6 +104,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [characteristicsDef.file, [...characteristicsDef.cles]],
   [maladiesDef.file, [...maladiesDef.cles]],
   [symptomsDef.file, [...symptomsDef.cles]],
+  [mutationsDef.file, [...mutationsDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
@@ -341,6 +343,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
   [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
+  [mutationsDef.file, mutationsDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],

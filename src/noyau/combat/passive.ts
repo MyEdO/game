@@ -88,7 +88,7 @@ function armeLacheeParMaladresse(get: Get, set: SetFn, porteur: Combatant, arme:
   if (regleActive('combat-maladresse', cat) !== 'arme-lachee') return false;
   const sol = crochetDuSol(get, set);
   const tenue = porteur.weapons.find((w) => w.uid !== undefined && w.uid === arme.uid);
-  if (!porteur.pos || !tenue || !laisseUnObjet(porteur, tenue) || fixeeALaMain(porteur, tenue, sol.resolveTrapping)) return false;
+  if (!porteur.pos || !tenue || !laisseUnObjet(porteur, tenue) || fixeeALaMain(porteur, tenue, sol.resolveTrapping, cat)) return false;
   const faits = applyOps(porteur, [{ op: 'disarm' }], { ...contexteDeLOups(get().forgerUnId, cat), armeVisee: tenue, ...sol });
   journaliser(get, set, faits, 'information', { actorId: porteur.id, entite: OUPS });
   set(touchActors(get()));

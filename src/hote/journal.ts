@@ -34,6 +34,7 @@ import {
   LIBELLE_DE_GRAVITE,
   libelleDuStatut,
   locationLabel,
+  avecSesLocalisations,
   nomDeSource,
   surUnePieceDArmure,
   libelleDeLaCible,
@@ -1543,7 +1544,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
     case 'maladie': return texteDeMaladie(f, name);
-    case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
+    case 'mutation': return t('journal.mutation', { name, mutation: avecSesLocalisations(refLabel('mutations', { id: f.id }), f.lieux, f.forme), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'chute': return f.table
       ? t('journal.chute.table', { name, m: f.valeur, table: garanti(findFallTable(f.table.id, catalogueDuProcessus()), f.table.id, 'table de chute').label })

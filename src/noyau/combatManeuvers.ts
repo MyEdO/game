@@ -137,7 +137,7 @@ import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated
 import { effectiveSize, sizeGap } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { effetsAgissants, suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
@@ -309,7 +309,7 @@ function acheverLaManoeuvre(
   if (sort) {
     const { id, roll, marge, drDIncantation, ...duLancer } = sort;
     lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
-      issue: issueDeMarge(marge), woundsDealt: Math.max(0, wl), drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
+      issue: issueDeMarge(marge), woundsDealt: Math.max(0, wl), drDIncantation, location: localisationTouchee(reverseRoll(roll), tgt, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);
@@ -1332,7 +1332,7 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
  *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
-    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping)
+    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping, cat)
     : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
     campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));

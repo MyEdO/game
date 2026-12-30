@@ -6,7 +6,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
 import type { Combatant } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
@@ -132,7 +132,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   const cat = catalogueDu(get());
-  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
+  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle, scene }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
 }
 
 /** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
@@ -506,7 +506,7 @@ export function ouvertureDEmpoignade(get: Get, passe: LaissezPasser, actor: Comb
  *  `forceRoll` = jet de Force du VAINQUEUR (Localisation au lancer de Force, l.159). MUTE actor/foe ; ne touche NI
  *  `battle` NI `pending`, que son appelant pose. */
 export function resolveGrappleWin(actor: Combatant, foe: Combatant, mode: IssueDEmpoignade, issue: IssueDeTest, forceRoll: number, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(), crochets: Pick<OpsCtx, 'onPerteHorsCoup' | 'onLacher' | 'martyrDe'> = {}): Applique {
-  const lieu = hitLocationByShape(reverseRoll(forceRoll), foe.bodyShape, cat); // LDB 14 l.161
+  const lieu = localisationTouchee(reverseRoll(forceRoll), foe, cat); // LDB 14 l.161
   const faits = applyOps(mode === 'liberer' ? actor : foe, reglesDEmpoignade(cat).win[mode], {
     ...crochets, idNeuf, caster: actor, auteurId: actor.id, issue, source: GRAPPLE_SOURCE, catalogue: cat,
     location: lieu, weapon: { ...unarmedWeapon(undefined, cat), bypass: 'all' }, jet: { roll: forceRoll, critical: false },
