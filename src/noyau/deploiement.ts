@@ -36,8 +36,9 @@ const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
   !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
-export const combattantsAPlacer = (s: Jeu): string[] =>
-  (estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : []);
+export function combattantsAPlacer(s: Jeu): string[] {
+  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : [];
+}
 
 /** Où `id` peut se placer : les cases libres de la bande de son camp où tient son corps. PUR. */
 export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {

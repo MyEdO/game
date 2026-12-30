@@ -131,7 +131,9 @@ export function refusDAugmentation(
 
 /** La clé d'achat du sort `spellId` retenu sous `domaine` (`SortApprenable`), et son inverse : un sort sans Domaine s'achète
  *  sous le premier que le héros peut lui donner (`retenirLeSort`). HEPG 35 l.27 */
-export const cleDuSortAApprendre = ({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string => refKey(spell.id, domaine);
+export function cleDuSortAApprendre({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string {
+  return refKey(spell.id, domaine);
+}
 export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<'spells'> | undefined; id: string; domaine?: string } {
   const { id, spec } = parseRefKey(cle);
   return { sp: entreeDe('spells', id, cat), id, ...(spec ? { domaine: spec } : {}) };

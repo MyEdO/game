@@ -687,7 +687,7 @@ const worldMap = {
   regions: [
     { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
       milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'le Nordland, grande province de l’Empire' } },
-    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'tout un pays, valeur d’adaptation' } },
+    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'tout un pays, valeur d’adaptation' }, savoir: 'Kislev', provenanceDuSavoir: { maison: 'Erengrad est un port de Kislev.' } },
   ],
   places: [
     {

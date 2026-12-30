@@ -86,21 +86,25 @@ export function reglagesDesElements(fenetre: object | null): Reglage[] {
 }
 
 /** Le réglage d'un choix d'étape de cascade (`options`, `chosen`) par le geste `geste`. */
-export const reglageDuChoix = (geste: GesteDuJeu) => (e: CascadeStep): Reglage => ({
-  geste,
-  libelle: e.label ?? null,
-  courant: e.chosen ?? null,
-  valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, ...(o.rangee ? { rangee: o.rangee } : {}), refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}), ...(o.exige ? { exige: o.exige } : {}) })),
-  bornes: null,
-  note: null,
-});
+export function reglageDuChoix(geste: GesteDuJeu): (e: CascadeStep) => Reglage {
+  return (e) => ({
+    geste,
+    libelle: e.label ?? null,
+    courant: e.chosen ?? null,
+    valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, ...(o.rangee ? { rangee: o.rangee } : {}), refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}), ...(o.exige ? { exige: o.exige } : {}) })),
+    bornes: null,
+    note: null,
+  });
+}
 
 /** Le réglage d'une quantité d'étape de cascade (`quantity`, `amount`) par le geste `geste`. */
-export const reglageDeLaQuantite = (geste: GesteDuJeu) => (e: CascadeStep): Reglage => ({
-  geste,
-  libelle: e.label ?? null,
-  courant: e.amount ?? null,
-  valeurs: null,
-  bornes: e.quantity ? { min: e.quantity.min, max: e.quantity.max, pas: e.quantity.step ?? null } : null,
-  note: e.quantity?.unit ?? null,
-});
+export function reglageDeLaQuantite(geste: GesteDuJeu): (e: CascadeStep) => Reglage {
+  return (e) => ({
+    geste,
+    libelle: e.label ?? null,
+    courant: e.amount ?? null,
+    valeurs: null,
+    bornes: e.quantity ? { min: e.quantity.min, max: e.quantity.max, pas: e.quantity.step ?? null } : null,
+    note: e.quantity?.unit ?? null,
+  });
+}
