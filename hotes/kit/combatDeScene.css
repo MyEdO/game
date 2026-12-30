@@ -226,9 +226,3 @@
 .en-scene .combat-ecran #evenement.survient b { font: 400 26px/1.2 "Grenze Gotisch", serif; color: var(--encre-vive); }
 .en-scene .combat-ecran #evenement.survient span { font-size: 17px; line-height: 1.3; color: var(--encre); text-wrap: balance; }
 @keyframes survient { from { opacity: 0; } }
-
-/* le dé se lit au bord de l'écran : ceux qui se battent restent à côté */
-@media (min-width: 900px) and (orientation: landscape) {
-  .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) { align-items: flex-end; }
-  .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) > .gs-panneau { width: min(44%, calc(760 * var(--u))); }
-}

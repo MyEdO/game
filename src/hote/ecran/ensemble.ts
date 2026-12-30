@@ -160,7 +160,8 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const { proprietaire, etape: etapeDuJeu } = tenue ?? {};
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurParId(etat, parElement.get(e.id)?.rangee ?? proprietaire ?? ''), cat)), (id) => parElement.get(id)?.rangee);
+  const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
+  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat)), (id) => parElement.get(id)?.rangee);
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';

@@ -52,6 +52,7 @@
 @keyframes gs-lecture { from { background-size: 100% 100%; } to { background-size: 0 100%; } }
 .gs-chances > b { display: block; font: 500 calc(84 * var(--u))/.95 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 .gs-issue > b { display: block; max-width: calc(420 * var(--u)); font: 500 calc(62 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-os); }
+.gs-chrome .gs-issue > small { display: block; margin-top: calc(6 * var(--u)); font-size: calc(24 * var(--u)); }
 .gs-issue.reussite > b { color: var(--gs-or); }
 .gs-issue.echec > b { color: var(--gs-perte); }
 .gs-chrome .gs-issues { margin: calc(12 * var(--u)) calc(32 * var(--u)) 0; display: grid; gap: calc(6 * var(--u)); }
@@ -91,15 +92,15 @@
 /* à côté d'un geste qui mène, la valeur retenue se marque sans s'armer */
 .gs-choix > .gs-ligne.tenu { background: var(--gs-choisi); color: var(--gs-os); }
 .gs-choix > .gs-ligne.tenu > small { color: var(--gs-os-2); }
-/* plusieurs choix : ce qu'elle dit à gauche, les choix à droite, le geste qui mène dessous sur toute la largeur */
+/* un jet, ou plusieurs choix : ce qu'elle dit à gauche, les choix à droite, le geste qui mène dessous */
 @media (min-width: 900px) {
-  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) { width: min(100%, calc(1560 * var(--u))); display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(24 * var(--u)); }
-  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) > :is(h2, .gs-sous-titre, .gs-corps) { grid-column: 1; }
-  .gs-fenetre > .gs-panneau:has(> footer .gs-ligne + .gs-ligne) > .gs-corps { min-height: 0; padding-bottom: calc(24 * var(--u)); }
-  .gs-fenetre > .gs-panneau > footer:has(> .gs-ligne + .gs-ligne), .gs-choix:has(> .gs-ligne + .gs-ligne) { grid-area: 1 / 2 / 4; margin-top: 0; }
-  .gs-fenetre > .gs-panneau > footer:has(> .gs-choix > .gs-ligne + .gs-ligne) { display: contents; }
-  .gs-choix:has(> .gs-ligne + .gs-ligne) { min-height: 0; overflow: auto; scrollbar-width: thin; }
-  .gs-choix:has(> .gs-ligne + .gs-ligne) + .gs-appel { grid-column: 1 / -1; margin-bottom: calc(16 * var(--u)); }
+  .gs-fenetre.en-deux > .gs-panneau { width: min(100%, calc(1560 * var(--u))); display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr); column-gap: calc(24 * var(--u)); }
+  .gs-fenetre.en-deux > .gs-panneau > :is(h2, .gs-sous-titre, .gs-corps) { grid-column: 1; }
+  .gs-fenetre.en-deux > .gs-panneau > .gs-corps { min-height: 0; padding-bottom: calc(24 * var(--u)); }
+  .gs-fenetre.en-deux > .gs-panneau > footer { grid-area: 1 / 2 / 4; display: flex; flex-direction: column; margin-top: 0; }
+  .gs-fenetre.en-deux > .gs-panneau > footer > .gs-choix { min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .gs-fenetre.en-deux .gs-issue > b { max-width: calc(270 * var(--u)); }
+  .gs-chrome.gs-fenetre.en-deux > .gs-panneau > footer > .gs-appel { margin-top: auto; }
 }
 /* devant une gravure, elle ne l'assombrit pas */
 .gs-devant.a-gravure { isolation: isolate; background: none; }

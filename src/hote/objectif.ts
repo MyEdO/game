@@ -36,7 +36,6 @@ import {
   type ItemInstance,
   type Jeu,
 } from '../noyau/index';
-import type { PersonneEnBataille } from '../noyau/etat';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomEtNombre, t } from '../i18n';
@@ -133,7 +132,7 @@ const roundsQuiRestent = (round: number, auRound: number): Ligne =>
   ({ ...ligne('objectif/rounds', t('ecran.objectif.fin', { round: auRound }), round < auRound ? undefined : 'alerte'), icone: 'interface/fin-du-tour', reste: Math.max(1, auRound - round + 1) });
 
 /** L'icône de la personne du scénario de la bataille : à délivrer tant qu'on la tient attachée, sinon à ramener. */
-export const iconeDeLaPersonne = ({ lien }: PersonneEnBataille): string => (lien?.tient ? 'action/se-liberer' : 'objet/couronne') satisfies IconId;
+export const iconeDeLaPersonne = ({ scenario }: NonNullable<Jeu['battle']>): string => (scenario!.personne!.lien?.tient ? 'action/se-liberer' : 'objet/couronne') satisfies IconId;
 
 /** La personne du scénario de la bataille, un jeton au bloc qui la mène ou la tient attachée ; attachée, les Rounds qui lui restent. */
 function comptesDeLaPersonne(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): Ligne[] {
@@ -145,7 +144,7 @@ function comptesDeLaPersonne(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts
     : guide ? t(campOf(guide) === blocDuGroupe(etat) ? 'ecran.objectif.personne.avecVous' : 'ecran.objectif.personne.avecEux', { qui, guide: dataLabel(guide.label) })
       : t('ecran.objectif.personne.seule', { qui });
   return [
-    compte('personne', iconeDeLaPersonne(personne), [jetonDuBloc(etat, battle, attacheePar ? blocDuCamp(battle, attacheePar) : escorte, cat)], texte),
+    compte('personne', iconeDeLaPersonne(battle), [jetonDuBloc(etat, battle, attacheePar ? blocDuCamp(battle, attacheePar) : escorte, cat)], texte),
     ...(attacheePar ? [roundsQuiRestent(battle.round, personne.lien!.auRound)] : []),
   ];
 }

@@ -873,8 +873,8 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
 /** L'enseigne de `c` au scénario de `battle` ; `null` d'un combattant que rien n'y met en jeu. */
 function insigneDuScenario(etat: EtatPourLaProjection, battle: NonNullable<Jeu['battle']>, c: Combatant, cat: Catalogue): InsigneDuScenario | null {
   if (estLaPersonneDuScenario(battle, c)) {
-    const personne = battle.scenario!.personne!, { escorte } = personne, guide = escorte ? actorIn(etat, escorte) : undefined;
-    return { icone: iconeDeLaPersonne(personne), nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
+    const { escorte } = battle.scenario!.personne!, guide = escorte ? actorIn(etat, escorte) : undefined;
+    return { icone: iconeDeLaPersonne(battle), nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
   }
   const portes = objetsDuScenarioPortes(battle, c);
   return portes.length ? { icone: iconeDeLObjet(portes[0], cat), nombre: portes.length, meneur: null } : null;
