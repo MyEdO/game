@@ -588,6 +588,7 @@ export const codex = {
   'codex.op.blessures.metal': " (perce l'armure métallique)",
   'codex.op.blessures.nonMagique': " (perce l'armure non magique)",
   'codex.op.soin': 'récupère {n} PB',
+  'codex.op.soin.ouvrage': 'répare {n} PB d’une Structure',
   'codex.op.soin.horsFeu': ' (sauf le feu)',
   'codex.op.soin.exposition': 'récupère {n} PB perdus par Exposition ({volet})',
   'codex.op.phenomene.pose': 'fait naître un phénomène : {phenomene}',

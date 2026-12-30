@@ -640,7 +640,7 @@ const viser: ValeurDuGeste = (x) => {
   const arme = moi.weapons.find((w) => w.type === 'distance' && munitionQuiManque(resolveTrapping, moi, w, cat) === undefined);
   if (!arme || !s.scene) return [];
   const ctx = contexteDesCoups(x.get);
-  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat) }, cat));
+  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat, voileDuLieu(s, tireur)) }, cat));
   const retenues = ciblesDeLaVisee(battle, s.scene, voileDuLieu(s, moi), moi, cat);
   return (retenues ?? adversairesDe(input).slice(0, 1)).map((c) => ({
     cible: c, ...(retenues ? { choix: c.id } : {}), valeur: frappe(c, { ...moi, aiming: retenues ? { cible: c.id } : true }) - frappe(c, moi),
@@ -698,7 +698,7 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   const tir = (opts?: { dansLeTas?: boolean; tirImmobile?: boolean }): number => {
     const crowd = opts?.dansLeTas ? crowdEligible(x.s.scene, x.battle, x.moi, cible, x.cat) : [];
     const exposes = crowd.filter((c) => c.id !== x.moi.id && !effectivelyHostile(x.moi, c)).length / Math.max(1, crowd.length);
-    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
+    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat, voileDuLieu(x.s, x.moi)) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
   };
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
@@ -744,14 +744,14 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
   if (!arme || !foe || chambrePleine(moi, arme)) return [];
   const servi = moi.mannedPoste?.item.uid === weaponUid;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const ctx = contexteDesCoups(x.get);
+  const ctx = contexteDesCoups(x.get), voile = voileDuLieu(s, moi);
   const tir = (choisir: boolean): number => {
     const tireur = structuredClone(moi);
     const arc = garanti(tireur.weapons.find((w) => w.uid === weaponUid), ammoUid ?? '', 'arme à approvisionner');
     const poste = servi ? tireur.mannedPoste : undefined;
     if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
     loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeCombat(s.scene, moi, foe, cat) }, cat));
+    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat, false, voile), { dist: distanceDeCombat(s.scene, moi, foe, cat, voile) }, cat));
   };
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 };

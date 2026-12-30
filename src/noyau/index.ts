@@ -754,7 +754,6 @@ export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
-export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
@@ -786,6 +785,7 @@ export {
   secretAuteur,
   verrousAuteur,
   type Verrou,
+  type WallSeg,
   setDoorOpen,
   setStructureDown,
   startOf,

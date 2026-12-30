@@ -2108,13 +2108,12 @@
     "surface": "situation",
     "gate": [
       "navire",
-      "navire-action",
       "pieces-au-navire"
     ],
     "run": "armerLeMode",
     "armed": true,
     "mode": "bordee",
-    "coutAction": "action",
+    "coutAction": "gratuit",
     "rule": {
       "id": "test-equipage-batterie",
       "type": "regle"

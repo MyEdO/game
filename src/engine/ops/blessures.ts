@@ -138,6 +138,7 @@ export const OPS_DE_BLESSURES = {
   heal: (o, { target, ctx, cat, sujets, absorber, soigner }) => {
     const tire = Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.parDR));
     const dues = o.perdues ? blessuresDExposition(target, o.perdues) : tire;
+    if (o.ouvrage) return void soigner(target, tire, false); // AA 77 l.38-41
     const n = soinMagiqueOperant(target, cat) ? Math.min(tire, dues) : 0; // AA 77 l.41
     const avant = target.wounds.current;
     // LDB 62 l.248 ; LDB 09 l.260

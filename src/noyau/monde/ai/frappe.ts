@@ -10,7 +10,7 @@ import { positionPosee } from '../spawn';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
 import { distanceDeContact } from '../footprint';
-import { distanceDeCombat } from '../lineOfSight';
+import { distanceDeCombat, type VoileDeVue } from '../lineOfSight';
 import { occupants } from '../combatGeometry';
 import {
   combatGeomOfList,
@@ -59,9 +59,9 @@ export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
 }
-/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent. LDB 14 l.173-185 */
-const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue): number =>
-  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat);
+/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent, sous `voile`. LDB 14 l.173-185 */
+const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue, voile?: VoileDeVue): number =>
+  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat, voile);
 /** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
 export const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
@@ -183,7 +183,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
-  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat) } : undefined;
+  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat, input.voile) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */

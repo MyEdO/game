@@ -15,7 +15,7 @@ const { scene } = scenario.construire(idsDeTest, CAT);
 const entite = (id: string) => scene.entities.find((e) => e.id === id)!;
 const sansPreset = () => undefined;
 const nom = () => undefined;
-const fiche = (c: Combatant) => ficheDuCombattant(c, nom)!;
+const fiche = (c: Combatant) => ficheDuCombattant(c, nom);
 
 describe('scénario « PNJ façon PJ et mutations choisies » (#5704)', () => {
   it('la scène passe la porte de validation sans erreur', () => {

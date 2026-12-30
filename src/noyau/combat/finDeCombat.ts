@@ -47,7 +47,8 @@ import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
 import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isInanimate } from '../../engine/structures';
+import { isEngin, isInanimate } from '../../engine/structures';
+import { retirerLePoste } from '../../engine/items/lacher';
 import {
   actorIn,
   apresLeReport,
@@ -110,7 +111,7 @@ import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeu
 import { toBrass, fromBrass } from '../../engine/money';
 import { perdreUnHomme } from '../marques';
 import { partyMoneyTotal, condCtx } from '../bourseFlow';
-import type { Scene, VictoryCondition } from '../monde/scene';
+import { usurerLesStructures, type Scene, type VictoryCondition } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -359,6 +360,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
+    if (battle && isEngin(c) && isOutOfAction(c, catalogue)) for (const poste of c.postes ?? []) retirerLePoste(c, poste, battle.combatants, catalogue);
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
@@ -929,6 +931,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
+  const { scene: apres } = get();
+  if (!apres) return;
+  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
+  if (usee !== apres) set({ scene: usee });
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une

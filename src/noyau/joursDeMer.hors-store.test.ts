@@ -12,6 +12,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { NavalTraitRef } from '../engine/types';
+import type { CampaignVessel } from './etat';
 import { cargoTotalEnc, type CargoLot } from '../engine/cargo';
 import { findVehicleById } from '../data';
 import { dureeDeTraversee } from './voyageEnMer/traversee';
@@ -33,7 +34,7 @@ const carte: WorldMap = {
   routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: KM, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
-interface Navire { vehicleId: string; upgrades?: NavalTraitRef[]; cargo?: CargoLot[] }
+interface Navire { vehicleId: string; upgrades?: NavalTraitRef[]; cargo?: CargoLot[]; crew?: CampaignVessel['crew'] }
 
 /** Appareille en traversée rapide par le geste `partirEnVoyage` et rend les jours que le noyau a posés
  *  (`undefined` : aucun départ). */
@@ -56,9 +57,12 @@ function joursDeLaTraverseeRapide(navire: Navire, regles: Readonly<Record<string
   }
 }
 
-const COGUE: Navire = { vehicleId: 'cogue' };
-const COGUE_LISSEE: Navire = { vehicleId: 'cogue', upgrades: [{ id: 'lissage' }] };
+/** Une cogue (Équipage 15, É 8) aux trois héros et à `n` inscrits. */
+const cogueA = (n: number): Navire => ({ vehicleId: 'cogue', crew: [{ role: 'timonier', count: n }] });
+const COGUE = cogueA(12);
+const COGUE_LISSEE: Navire = { ...COGUE, upgrades: [{ id: 'lissage' }] };
 const CORACLE_IMMOBILE: Navire = { vehicleId: 'coracle', upgrades: [{ id: 'bouteur' }, { id: 'bouteur' }, { id: 'bouteur' }] };
+const joursDuLangskip = (deNuit: boolean) => dureeDeTraversee(KM, mDeCroisiere({ vehicleId: 'langskip' }), deNuit);
 /** Cogue chargée au double de sa Contenance, au-delà du plafond dur. */
 const COGUE_SURCHARGEE: Navire = { vehicleId: 'cogue', cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 2 * findVehicleById('cogue')!.ship!.capacity, basePriceGold: 10 }] };
 
@@ -69,6 +73,11 @@ describe('#3059 — jours de mer : une seule durée pour la carte et le noyau', 
 
   it('sans voguer de nuit : la distance du jour est divisée par deux, 550 milles en 13 jours', () => {
     expect(joursDeLaTraverseeRapide(COGUE, { 'mer-voguer-de-nuit': false })).toBe(13);
+  });
+
+  it('sans assez de bras pour deux bordées de son minimum requis, elle ne vogue que de jour, au plus son Équipage exigé (MDG 54 l.41-43 ; MDG 78 l.75 ; #1595)', () => {
+    expect([12, 11, 5].map((n) => joursDeLaTraverseeRapide(cogueA(n)))).toEqual([7, 13, 13]);
+    expect([5, 4].map((n) => joursDeLaTraverseeRapide({ ...cogueA(n), vehicleId: 'langskip' })), 'É 4 à la voile, Équipage 32 : huit bras').toEqual([joursDuLangskip(true), joursDuLangskip(false)]);
   });
 
   it('cogue au Lissage (M 6) : 550 milles en 6 jours', () => {
@@ -86,7 +95,7 @@ describe('#3059 — jours de mer : une seule durée pour la carte et le noyau', 
   it("l'estimation de la carte lit le M de croisière et le refus d'appareiller du noyau", () => {
     for (const navire of [COGUE, COGUE_LISSEE]) {
       expect(refusDAppareiller(navire, 0)).toBeNull();
-      expect(dureeDeTraversee(KM, mDeCroisiere(navire))).toBe(joursDeLaTraverseeRapide(navire));
+      expect(dureeDeTraversee(KM, mDeCroisiere(navire), true)).toBe(joursDeLaTraverseeRapide(navire));
     }
     expect(refusDAppareiller(CORACLE_IMMOBILE, 0)).toEqual({ motif: 'immobile' });
     expect(refusDAppareiller(COGUE_SURCHARGEE, cargoTotalEnc(COGUE_SURCHARGEE.cargo ?? []))).toEqual({ motif: 'caleSurchargee', pct: 200 });

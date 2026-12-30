@@ -182,7 +182,7 @@ export function ecrite(racine: HTMLElement): SceneEntity {
 export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
   const c = ficheEditee(ent, emptyNarratif(), catalogue());
   expect(c, `fiche de ${JSON.stringify(ent)} : ${JSON.stringify(fautesDeLEntite(ent, catalogue()))}`).toBeDefined();
-  return ficheDuCombattant(c!, () => undefined)!;
+  return ficheDuCombattant(c!, () => undefined);
 }
 
 /** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */

@@ -26,7 +26,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
 const source = { book: 'livre-de-base', page: 1 } as const;
 const GROUPE = idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, catalogueDeTest({}));
 const engin = (id: string, label: string, famille?: 'canon' | 'pierrier') => ({
-  id, type: 'siege-engines' as const, label, categorie: 'distance' as const, subType: { id: GROUPE }, ...(famille ? { famille } : {}),
+  id, type: 'siege-engines' as const, carcasse: { id: 'charrette' as const }, label, categorie: 'distance' as const, subType: { id: GROUPE }, ...(famille ? { famille } : {}),
   qualities: [], availability: 'rare' as const, price: { gold: 1, silver: 0, brass: 0 }, source,
 });
 const cat = catalogueDeTest({
