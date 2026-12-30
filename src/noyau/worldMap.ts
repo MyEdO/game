@@ -272,7 +272,7 @@ export interface WorldMap {
 /** Un porteur `T` dont l'`id` s'écrit en texte, avant le parse qui le marque. */
 type IdEcrit<T> = T extends unknown ? Omit<T, 'id'> & { id: string } : never;
 /** Une route dont les extrémités s'écrivent en texte. */
-type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from' | 'region'> & { a: { id: string }; b: { id: string }; from?: { id: string }; region?: { id: string } } : never) : never;
+type RouteEcrite = MapRoute extends infer R ? (R extends unknown ? Omit<R, 'a' | 'b' | 'from' | 'aval' | 'region'> & { a: { id: string }; b: { id: string }; from?: { id: string }; aval?: { id: string }; region?: { id: string } } : never) : never;
 /** Un lieu écrit en TypeScript (scénario de test) : son id, ceux de ses établissements et de sa région en texte. */
 type LieuEcrit = Omit<MapPlace, 'id' | 'services' | 'region'> & { id: string; services?: IdEcrit<PlaceService>[]; region?: { id: string } };
 /** Une région écrite en TypeScript (scénario de test), son id et celui de son parent en texte. */
@@ -299,7 +299,7 @@ export function carteEcrite(c: CarteEcrite): WorldMap {
   const { regions, depart, ...carte } = c;
   return {
     ...carte, places: c.places.map(lieuEcrit),
-    routes: c.routes.map(({ a, b, from, region, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}), ...regionEcrite(region) })),
+    routes: c.routes.map(({ a, b, from, aval, region, ...r }) => ({ ...r, a: lieu(a), b: lieu(b), ...(from ? { from: lieu(from) } : {}), ...(aval ? { aval: lieu(aval) } : {}), ...regionEcrite(region) })),
     ...(regions ? { regions: regions.map(({ parent, ...r }) => ({ ...r, id: idDeRegionSchema.parse(r.id), ...(parent ? { parent: { id: idDeRegionSchema.parse(parent.id) } } : {}) })) } : {}),
     ...(depart ? { depart: lieu(depart) } : {}),
   };

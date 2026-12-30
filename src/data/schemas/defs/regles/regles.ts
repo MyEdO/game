@@ -25,6 +25,7 @@ import { desarconnementSchema } from '../../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema, traineSchema } from '../../grammaire/enSelle';
 import { integriteSchema } from '../../grammaire/integrite';
 import { faveurDuPacteSchema } from '../../grammaire/pacte';
+import { courantSchema } from '../../grammaire/courant';
 import { nageSchema } from '../../grammaire/nage';
 import { mouvementForceSchema } from '../../grammaire/rame';
 import { sautAuMouvementSchema } from '../../grammaire/saut';
@@ -154,7 +155,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'courant', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
@@ -204,6 +205,8 @@ const doc = document(
     sautAuMouvement: sautAuMouvementSchema.optional(),
     /** LDB 09 l.372-376 ; CRB 032 l.45-49 */
     nage: nageSchema.optional(),
+    /** LDB 51 l.197 ; CRB 032 l.69 ; CRB 076 l.175 */
+    courant: courantSchema.optional(),
     /** CRB 032 l.69 */
     mouvementForce: mouvementForceSchema.optional(),
     /** AA 09 l.114, l.124-136 ; CRB 032 l.53 */
@@ -345,6 +348,7 @@ const doc = document(
     chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule ou une monture en marche, ou perd sa selle à qui l’y rejoint' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
     nage: { label: 'Nage', hint: 'Les eaux où l’on nage, ce que la nage y remplace et le sauvetage ; vide : l’eau n’est pas praticable' },
+    courant: { label: 'Courant d’une rivière', hint: 'Ce que l’eau donne et prend à la vitesse d’un bateau' },
     mouvementForce: { label: 'Mouvement forcé', hint: 'Ce que le Test de rame ajoute au Mouvement de l’embarcation et ce qu’il coûte au rameur' },
     desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
     traine: { label: 'Traîné au sol', hint: 'Ce que subit le cavalier tombé le pied pris dans l’étrier' },

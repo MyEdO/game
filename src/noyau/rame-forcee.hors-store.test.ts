@@ -96,7 +96,7 @@ describe('la rame forcée au départ (CRB 032 l.69)', () => {
     const km = (kmForces: number | undefined, forceDrift: boolean) => {
       journee('5e', 'barque-fluviale', false);
       const { travelPlan } = get();
-      set({ travelPlan: { ...travelPlan!, km: 999, river: { ...travelPlan!.river!, day: { baseKm: 20, pourcentageDuVent: 0, forceDrift, kmForces } } } });
+      set({ travelPlan: { ...travelPlan!, km: 999, river: { ...travelPlan!.river!, day: { baseKm: 20, kmDeDerive: 5, pourcentageDuVent: 0, forceDrift, kmForces } } } });
       continueRiverDayAfterCascade(get, set);
       return get().travelPlan!.log!.slice(-1)[0].kmTo;
     };

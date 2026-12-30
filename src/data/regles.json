@@ -6656,6 +6656,66 @@
     ]
   },
   {
+    "id": "courant-des-rivieres",
+    "type": "regles",
+    "label": "Courant des rivières",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "temps-de-voyage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9f0e595e92f0c265"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 262,
+      "note": "LDB 51 l.197"
+    },
+    "courant": {
+      "aval": 30,
+      "amont": 30,
+      "maison": "Le livre dit « jusqu’à 30 % », si l’on juge que c’est approprié (LDB 51 l.197) : le jeu prend tout le taux sur une rivière, et rien sur une eau sans courant."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "076",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "travel-times",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "adcff9e248bdc903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 269,
+          "note": "CRB 076 l.175 ; CRB 032 l.69"
+        },
+        "courant": {
+          "aval": 35,
+          "amont": 48,
+          "maison": "Le livre donne à la barge 40 milles par jour vers l’aval et 15 au plus vers l’amont (CRB 076 l.175), et à la barque « as much as half » en moins ou en plus (CRB 032 l.69) : ces taux mènent la barge, 48 km par jour en eau morte, à 65 et 25 km."
+        }
+      }
+    ]
+  },
+  {
     "id": "forcer-la-rame",
     "type": "regles",
     "label": "Forcer la rame",

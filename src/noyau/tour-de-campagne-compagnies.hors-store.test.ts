@@ -351,7 +351,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
         { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
         { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
       ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: [BATEAU], voie: { id: 'fluvial' }, ambush: COMBAT_DE_ROUTE }],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: [BATEAU], voie: { id: 'fluvial' }, sansCourant: true, provenances: { courant: { maison: 'Eau morte de fixture.' } }, ambush: COMBAT_DE_ROUTE }],
     };
     const o = lancerSur(carte);
     const c = poser(o, 'Guilde', 'ga', P, GUILDE);

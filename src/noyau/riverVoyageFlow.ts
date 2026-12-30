@@ -32,6 +32,7 @@ import { formatDice } from '../engine/dice';
 import { effectTargets } from './effets/cibles';
 import { etapesDExpositionHydrique } from './effets/exposition';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
+import { auCourant, sensDuCourant } from './courantDeRiviere';
 import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
@@ -195,10 +196,13 @@ export interface RiverRecapChrome {
 
 /** Entrées de VITESSE d'une journée fluviale, figées au build de la cascade du jour (vent) et
  *  complétées par les appliers (dérive de perte de contrôle, louvoyage manqué → pourcentageDuVent annulé).
- *  Le km final = `riverDayKm(baseKm + kmForces, pourcentageDuVent, agilityFactor)` ou `riverDriftKm(baseKm)` si dérive —
+ *  Le km final = `riverDayKm(baseKm + kmForces, pourcentageDuVent, agilityFactor)` ou `kmDeDerive` si dérive —
  *  EXACTEMENT le calcul de l'ancien `resolveRiverDay`. */
 export interface RiverDayContext {
   baseKm: number;
+  /** Les km d'une journée à la dérive, au quart de la vitesse sans courant ; négatifs quand le trajet remonte la rivière, que
+   *  la dérive redescend. MSRC 07 l.38 */
+  kmDeDerive: number;
   /** Les km que la rame forcée ajoute à `baseKm`, hors dérive. CRB 032 l.69 */
   kmForces?: number;
   /** % de vitesse du vent (Tableau des vents) — annulé par un louvoyage manqué (`fleuveVirementDeBord`). */
@@ -525,14 +529,15 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const eff: RiverWindEffect = propulsion.vent ? riverWindEffect(vent.force, vent.direction, catalogue) : {};
   logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', ...vent }));
 
-  const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
+  const vitesse = vitesseDeDescente(route, plan.mode, coque, catalogue), heures = baseHoursPerDay(worldMap);
+  const baseKm = auCourant(vitesse, route, plan.fromPlaceId, catalogue) * heures, kmDeDerive = riverDriftKm(vitesse * heures, catalogue);
   const competence = barreDuJour(get).test.skill;
 
   // MSRC 07 l.38, l.41, l.78-82 ; MDG 13 l.713-716, l.749-754
   const aReparer = etatsAReparer(coque, catalogue).length > 0;
   const horsDeControle = hasCondition(coque, HORS_DE_CONTROLE, catalogue);
   const dayCtx: RiverDayContext = {
-    baseKm, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || avarie.bloque,
+    baseKm, kmDeDerive: sensDuCourant(route, plan.fromPlaceId) === 'amont' ? -kmDeDerive : kmDeDerive, pourcentageDuVent: eff.pourcentage ?? 0, forceDrift: !!eff.derive || horsDeControle || avarie.bloque,
     louvoyage: !!eff.louvoyage,
   };
   set({ travelPlan: { ...get().travelPlan!, river: { ...river, day: dayCtx } } });
@@ -565,7 +570,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const navigation = etapeDeBarre(get, {
     id: 'fleuve-navigation', kind: 'fleuveNavigation', label: composeRollLabel(undefined, t('step.navigation'), { skill: competence }, catalogue),
     icon: 'voyage/navire-a-voile', difficulty: navBaseDifficulty(catalogue), surLaCible: navPenaltyMods({ derive: navDerive, horsDeControle }, catalogue),
-    stake: stakeRef('voyage', 'fleuve-navigation', { values: { driftKm: Math.round(riverDriftKm(baseKm, catalogue)), driftPct: driftPctOfSpeed(catalogue) } }, catalogue),
+    stake: stakeRef('voyage', 'fleuve-navigation', { values: { driftKm: Math.round(kmDeDerive), driftPct: driftPctOfSpeed(catalogue) } }, catalogue),
   });
   if (navigation) steps.push(navigation);
   else {
@@ -636,7 +641,7 @@ function partDuJour(get: Get): number {
 
 /** Les kilomètres que la journée au contexte `ctx` fait descendre : à la dérive, ou au vent et à la barre. MSRC 07 l.11-41 */
 const kmDuJour = (get: Get, ctx: RiverDayContext | undefined): number => (ctx?.forceDrift
-  ? riverDriftKm(ctx.baseKm, get().catalogue) * partDuJour(get)
+  ? ctx.kmDeDerive * partDuJour(get)
   : riverDayKm((ctx?.baseKm ?? 0) + (ctx?.kmForces ?? 0), ctx?.pourcentageDuVent ?? 0, partDuJour(get)));
 
 /** Le bateau du trajet passe hors de contrôle. MSRC 07 l.41 */
@@ -674,7 +679,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const panne = plan.arretDuJour && !sunk && !echoue && !ctx?.forceDrift && perdus > 0 ? { minutes: Math.round(plan.arretDuJour.minutes), perdus } : undefined;
 
   const jour: TravelRecapDay = {
-    kmFrom: plan.kmDone, kmTo: Math.min(plan.km, plan.kmDone + kmDay), hours: 24, lines: lignesDuJour(done),
+    kmFrom: plan.kmDone, kmTo: Math.max(0, Math.min(plan.km, plan.kmDone + kmDay)), hours: 24, lines: lignesDuJour(done),
     river: {
       vent: ventDuJour(river), pourcentageDuVent: ctx?.pourcentageDuVent ?? 0, derive: !!ctx?.forceDrift,
       ...(ctx?.sansBarreur ? { sansBarreur: true } : {}), ...(ctx?.sansReparateur ? { sansReparateur: true } : {}),
@@ -708,6 +713,13 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
   if (aCoule(get())) return cloreLeTrajetPerdu(get, set, naufrage);
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
+  // MSRC 07 l.38
+  const quitte = jour.river?.derive && plan.kmDone <= 0 && sensDuCourant(route, plan.fromPlaceId) === 'amont' ? placeById(get().worldMap!, plan.fromPlaceId) : undefined;
+  if (quitte) {
+    set({ travelPlan: { ...get().travelPlan!, toPlaceId: quitte.id } });
+    accosterLeTrajet(get, set, quitte, [jour], 'fleuve');
+    return;
+  }
 
   // MDG 03 l.71
   const places = { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(get().vessel ? { bord: true } : {}) };

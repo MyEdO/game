@@ -99148,12 +99148,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "chateau-wittgenstein"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99178,12 +99184,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "achern"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99208,12 +99220,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "altdorf"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99238,12 +99256,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "walfen"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99268,6 +99292,7 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99275,6 +99300,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal de Weissbruck : un canal n’a pas de courant (LDB 53 l.21), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99299,12 +99327,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "chateau-reikguard"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99329,12 +99363,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "badenborn"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99359,12 +99399,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "badenborn"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99389,12 +99435,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99419,12 +99469,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.7), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99449,6 +99503,7 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99456,6 +99511,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.7), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99480,12 +99538,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "carroburg"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99510,12 +99574,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "prie"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99540,12 +99610,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99570,12 +99644,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99600,12 +99678,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "prieze"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99630,12 +99714,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "kemperbad"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99660,12 +99750,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "chateau-wittgenstein"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99690,12 +99786,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "diesdorf"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99720,12 +99822,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "lengern"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99750,12 +99858,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal d’Ober-Stimmigen, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99780,12 +99892,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "holthusen"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La Schilder est un affluent du Reik (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99810,12 +99928,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "schilderheim"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99840,12 +99964,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "essel"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99870,6 +100000,9 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "fielbach"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99877,6 +100010,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99901,12 +100037,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "walfen"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99931,12 +100073,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99961,12 +100107,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99991,12 +100141,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "grissenwald-hameau"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100021,12 +100177,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "stirgau"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100051,12 +100213,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "schilderheim"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La Schilder est un affluent du Reik (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100081,12 +100249,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100111,12 +100283,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "lechheim"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100141,12 +100319,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "worlin"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100171,12 +100355,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "lengern"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La rivière qui passe à Oberönl est un affluent du Reik, qu’elle rejoint à Lengern (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100201,12 +100391,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "onling"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100231,12 +100427,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "monastere-de-la-parole-sacree"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100261,12 +100463,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "schadelheim"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100291,12 +100499,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "ohlhofen"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100321,12 +100535,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "worlin"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100351,12 +100571,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "schadelheim"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100381,12 +100607,18 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "uhland"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Route sur deux eaux : de Schädelheim, le Reik vers la mer (LDB 52 l.102), le plus long tronçon, puis la Westerfluss remontée jusqu’à Uhland (LDB 53 l.54) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100411,12 +100643,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de l’Hagercryb : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100441,12 +100677,16 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
      }
     },
     "ambush": {
