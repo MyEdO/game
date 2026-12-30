@@ -1,7 +1,7 @@
 import { lotOuvert } from './cargaison.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { estDisponibiliteTestee } from '../engine/disponibilite';

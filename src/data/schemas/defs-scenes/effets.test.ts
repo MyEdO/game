@@ -27,11 +27,18 @@ import { CORPUS_DU_COMMUN, paquetsDuCommun } from '../../../../scripts/guards/li
 import type { z } from 'zod';
 import { noeudDuChamp } from '../validate';
 import {
-  effectSchema, sceneFlowSchema, setFlagSchema, setObjectiveSchema, delayedEffectSchema,
-  petitePriereSchema, setTimeSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema,
-  crewHireSchema,
-  type Effect, type DelayedEffect, type PetitePriere, type FlowDeScene, type TestDeScene,
+  effectSchema,
+  sceneFlowSchema,
+  setObjectiveSchema,
+  delayedEffectSchema,
+  petitePriereSchema,
+  type Effect,
+  type DelayedEffect,
+  type PetitePriere,
+  type FlowDeScene,
+  type TestDeScene,
 } from './effets';
+import { setFlagSchema, setTimeSchema, startPursuitSchema, livingRefSchema, massBattleSpecSchema, crewHireSchema } from './variantesDEffet';
 import type { testDeSceneSchema } from '../grammaire/mecanique/tests';
 import type { Flow } from '../../../engine/flowCore';
 import type { PursuitSpec } from '../../../noyau/pursuitFlow';

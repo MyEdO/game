@@ -190,7 +190,8 @@ import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
 import { estUnAeronef } from '../engine/airNavigation';
-import { buildAirPlan, devisDeVol, refusDePrendreLAir, runAirDays, volDeNuit } from './airVoyageFlow';
+import { buildAirPlan, devisDeVol, refusDePrendreLAir, volDeNuit } from './airVoyageFlow';
+import { runAirDays } from './altitudeDuVol';
 import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 

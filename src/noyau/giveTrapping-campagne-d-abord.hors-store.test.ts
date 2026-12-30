@@ -7,7 +7,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';

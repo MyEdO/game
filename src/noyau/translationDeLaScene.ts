@@ -9,7 +9,7 @@ import { coDescendre, estConteneur } from '../data/schemas/grammaire/descente';
 import { architectureEdgeRefSchema, rectSchema, sceneSchema, zoneAreaSchema } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ptSchema } from '../data/schemas/defs-scenes/communs';
-import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { ajoutDEmpriseSchema, drapSchema, tourelleDeToitSchema } from '../data/schemas/grammaire/bati';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { cell2Schema, pointDuPlanSchema, rectDeCasesSchema } from '../data/schemas/grammaire/valeurs/plan';

@@ -8,9 +8,8 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
-import {
-  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
-} from '../engine/disease';
+import { contractDiseaseOnce, epreuveAuDe, tempsALEntretien, type OuvreurDeTemps } from '../engine/disease';
+import { differerLeTestDeFinTire, poserLeTemps } from '../engine/cycleDesMaladies';
 import type { Applique } from '../engine/faits';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { poserLeTempsDeLaFiche, repondreAuDestinDeLaFiche } from '../engine/rest';

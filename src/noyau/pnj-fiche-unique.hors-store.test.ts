@@ -17,7 +17,7 @@ import { activeSequence } from './sequenceCore';
 import { applyEffects } from './effets/effets';
 import type { Combatant } from '../engine/types';
 import { EFFECT_HANDLERS } from './effets/effets';
-import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/effets';
+import { startPursuitSchema, givePossessionSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { validateScene } from './validateScene';

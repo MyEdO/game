@@ -54,7 +54,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { navigationAerienne } from '../engine/airNavigation';
-import { brulerAuCombat, tientLeVentDeTempete, tomberDuCiel } from './airVoyageFlow';
+import { brulerAuCombat, tientLeVentDeTempete } from './airVoyageFlow';
+import { tomberDuCiel } from './altitudeDuVol';
 import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques, tetesDeLOp } from './critiqueDeNavire';
 import type { FragmentDeTables } from './tablesPosees';

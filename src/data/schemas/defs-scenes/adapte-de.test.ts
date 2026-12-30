@@ -8,7 +8,7 @@ import type { z } from 'zod';
 import { documentNarratifSchema, indiceStadeSchema, presetPnjSchema } from './narratif';
 import { ouvertureSchema } from '../grammaire/campagne';
 import { dialogueNodeSchema } from './scene';
-import { journalSchema } from './effets';
+import { journalSchema } from './variantesDEffet';
 import { projetSchema } from './projet';
 import { coDescendre, type PointDeDonnee } from '../grammaire/descente';
 import { sourceHeritee } from '../grammaire/prose';

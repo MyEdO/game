@@ -16,12 +16,12 @@ import {
   diseasePassiveOps,
   diseasePsychTraits,
   applyContraction,
-  applyDiseasePersist,
   symptomOnTick,
   diseaseTestModLines,
   contractionSansObjet,
   localiserLaMaladie,
 } from './disease';
+import { applyDiseasePersist } from './cycleDesMaladies';
 import { expositionSansObjet } from './expositionDeMaladie';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';

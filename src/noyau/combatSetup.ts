@@ -11,7 +11,7 @@ import { strikesLast } from '../engine/qualities/dispatch';
 import { isInanimate } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
 import { isPassengerInBattle } from './monde/shipPostes';
-import { estMeneeParSonPilote } from './airVoyageFlow';
+import { estMeneeParSonPilote } from './altitudeDuVol';
 import { sansTourPropre } from './mount';
 
 /** Ce que l'Initiative de combat d'un combattant demande : un d10 et son modificateur, un Test dont le DR classe et ce que

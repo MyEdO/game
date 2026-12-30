@@ -13,7 +13,7 @@ import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isMerScene } from '../monde/scene';
 import { insertByInitiative } from '../combatSetup';
-import { estMeneeParSonPilote } from '../airVoyageFlow';
+import { estMeneeParSonPilote } from '../altitudeDuVol';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { jouerLesFinsDEffet } from './triggeredTest';
 

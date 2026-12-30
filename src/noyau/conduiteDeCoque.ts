@@ -50,7 +50,7 @@ import { payerDeLaReserve } from './effets/ops';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { removeEntities } from './combatPlacement';
-import { piloteQuiSOppose } from './airVoyageFlow';
+import { piloteQuiSOppose } from './altitudeDuVol';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';

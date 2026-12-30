@@ -3,16 +3,8 @@ import { EFFET_D_IVRESSE, boire, retirerLIvresse } from '../drunkenness';
 import { slBonus } from '../formule';
 import { blessDiseaseDuration, cureDiseases, maladieABenir } from '../rest';
 import { nomDeSource, sourceDuLot } from '../faits';
-import {
-  aggravateDiseaseSymptom,
-  attenuateDiseaseSymptom,
-  contractDiseaseOnce,
-  grantDiseaseSymptom,
-  muerLaMaladie,
-  prendreLeRemede,
-  revenirParPalier,
-  suspendSymptom,
-} from '../disease';
+import { aggravateDiseaseSymptom, attenuateDiseaseSymptom, contractDiseaseOnce, grantDiseaseSymptom, revenirParPalier, suspendSymptom } from '../disease';
+import { muerLaMaladie, prendreLeRemede } from '../cycleDesMaladies';
 import { exposeeParSaSource, exposerALaMaladie } from '../expositionDeMaladie';
 import { desDeclaresDe } from '../faitsDOp';
 import { abregerLaConvalescence, lesionAAbreger } from '../trauma';

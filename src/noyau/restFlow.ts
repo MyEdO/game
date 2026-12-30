@@ -51,17 +51,8 @@ import {
   journeesDeRepos,
   seDelasser,
 } from '../engine/rest';
-import {
-  compterLaPerteLocalisee,
-  difficulteDeContraction,
-  dansLaMaladie,
-  localiserLaMaladie,
-  tempsALEntretien,
-  infectionsActives,
-  issueDeLaPlaie,
-  issueDeLInfection,
-  protegerDeLaMaladie,
-} from '../engine/disease';
+import { compterLaPerteLocalisee, difficulteDeContraction, dansLaMaladie, localiserLaMaladie, tempsALEntretien, protegerDeLaMaladie } from '../engine/disease';
+import { infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/cycleDesMaladies';
 import { expositionDue } from '../engine/expositionDeMaladie';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';

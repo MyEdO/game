@@ -30,7 +30,7 @@ import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type JetDeTest, t
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { bus, EVT } from '../bus';
 import { annulerLEtapeCourante } from '../cascade';
 import { ev, prolonger } from '../combatLog';

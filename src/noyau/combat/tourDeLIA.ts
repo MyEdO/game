@@ -105,7 +105,7 @@ import { campOf, seCombattent } from '../../engine/relations';
 import { checkBattleOver } from './finDeCombat';
 import { arretVoulu, marcheVoulue, secoursVoulu } from './equipage';
 import { isMerScene } from '../monde/scene';
-import { appareilAuxCommandes } from '../airVoyageFlow';
+import { appareilAuxCommandes } from '../altitudeDuVol';
 import { machineSansEmploi } from '../siegePush';
 import { panoplieDeLIA } from './pieces';
 

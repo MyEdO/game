@@ -49,7 +49,7 @@ import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
 import type { NatureDeMotif } from '../../data/schemas/motifs/types';
 import { newEffect, newOp, valeurNeuveDe, variantesAChoisir } from '../valeursNeuves';
-import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
+import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/variantesDEffet';
 import { entree as entreeDePossession } from '../../data/schemas/defs/objets/trappings';
 import {
   ariteDuNoeud,

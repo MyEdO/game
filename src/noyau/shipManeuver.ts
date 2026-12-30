@@ -44,7 +44,7 @@ import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import type { ActionCtx } from './actionRegistry';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
-import { altitudePerdue } from './airVoyageFlow';
+import { altitudePerdue } from './altitudeDuVol';
 import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './voyageEnMer/reparationTemporaire';
 import { refuserGeste } from './refusVisible';

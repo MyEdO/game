@@ -24,7 +24,8 @@ import {
 } from './conditions';
 import type { OpsCtx } from './ops/contexte';
 import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
+import { applyContraction, type OuvreurDeTemps, maladieATraiter, symptomeAInciser } from './disease';
+import { infectionsActives } from './cycleDesMaladies';
 import { isAstoundingFailure } from './paliersDeTest';
 import { isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';

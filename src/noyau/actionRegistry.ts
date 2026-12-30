@@ -45,7 +45,7 @@ import type {
   IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
-import { appareilAuxCommandes } from './airVoyageFlow';
+import { appareilAuxCommandes } from './altitudeDuVol';
 import { altitudeDuMouvement, appareilAManoeuvre, navireServi } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
 import { estUnAeronef } from '../engine/airNavigation';

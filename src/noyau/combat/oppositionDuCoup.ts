@@ -26,7 +26,7 @@ import { bumpSL, estJete, sommeDesDRComptes, type TestResult } from '../../engin
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { etapeEnAttente } from '../cascade';
 import type { Jeu } from '../etat';
 import { designeGaranti } from '../ligneDeJet';

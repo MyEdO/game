@@ -9,7 +9,8 @@ import {
   rationCount,
   rationsDuSac,
 } from '../../engine/provisions';
-import { type CycleDeFiche, tempsALEntretien } from '../../engine/disease';
+import { type CycleDeFiche } from '../../engine/cycleDesMaladies';
+import { tempsALEntretien } from '../../engine/disease';
 import type { Compagnie, Jeu, MembreDeLaReserve } from '../etat';
 import type { Get } from '../flowTypes';
 import { heuresDuJour, trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';

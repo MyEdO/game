@@ -28,7 +28,7 @@ import { distanceDeLAttaque, feinteDuCoupEnAttente, defenseEnv, tirImposeEnAtten
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
 import { faitsAuJet, opposantDuCoup } from './combat/critique';
 import { defenseDeMelee } from './combatManeuvers';
-import { defenseDuPilote } from './airVoyageFlow';
+import { defenseDuPilote } from './altitudeDuVol';
 import { quiDefend } from './conduiteDeCoque';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';

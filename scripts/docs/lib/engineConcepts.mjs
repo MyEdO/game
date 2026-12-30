@@ -93,6 +93,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/decisionDuTest.ts', "Décision d'un Test de Flow : joué ou non, Difficulté effective"],
   ['src/engine/defautDeRune.ts', "Défaut d'une rune naine : révélation, issues, usure, caprice"],
   ['src/engine/dice.ts', 'Dés : tirage, expressions'],
+  ['src/engine/cycleDesMaladies.ts', 'Maladies : cycle quotidien, mue, fin, infection d’une plaie'],
   ['src/engine/disease.ts', 'Maladies : contraction, symptômes, guérison'],
   ['src/engine/expositionDeMaladie.ts', 'Maladies : exposition, contagion'],
   ['src/engine/suspension.ts', "Suspension d'une source passive (à durée)"],

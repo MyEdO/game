@@ -17,7 +17,7 @@ import type { Combatant, Difficulty } from '../../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { t as tr } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { prendreLeMouvementDuPilote } from '../airVoyageFlow';
+import { prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { bus, EVT } from '../bus';
 import { poserLaCourante, reposerLaCourante } from '../cascade';

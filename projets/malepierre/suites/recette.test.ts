@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { garanti } from '../../../src/lib/garanti';
 import { testValue } from '../../../src/engine/skills';
-import { infectionsActives } from '../../../src/engine/disease';
+import { infectionsActives } from '../../../src/engine/cycleDesMaladies';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, RICHESSE_DU_BANC } from '../partie';
 import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';

@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { withBourseMoney } from '../engine/bourse';
 import type { MerchantState } from './merchantFlow';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from '../engine/apparenceNaissance.testkit';

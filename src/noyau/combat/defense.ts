@@ -47,7 +47,7 @@ import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Echelle } from '../../geometry/grid';
 import { mountMovement } from '../mount';
 import { vehiculeDeBord, motifDeSeparation } from '../monde/shipPostes';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { quiDefend } from '../conduiteDeCoque';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { defenseSurfaced } from '../netOwnership';

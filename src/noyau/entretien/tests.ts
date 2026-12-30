@@ -24,7 +24,7 @@ import { nightBands } from '../nightBands';
 import { deferredUpkeepSteps } from '../restFlow';
 import { compteurDeSequence } from '../cascade';
 import { type ContagionSpec, etapesDeContagion } from '../contagion';
-import { aggravationDeLInfection, infectionsActives } from '../../engine/disease';
+import { aggravationDeLInfection, infectionsActives } from '../../engine/cycleDesMaladies';
 import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';
 
 

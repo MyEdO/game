@@ -24,7 +24,8 @@ import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine
 import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { avecLesDus } from './maladiesALaPorte';
-import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
+import { inciserLeSymptome } from '../engine/cycleDesMaladies';
+import { traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import {

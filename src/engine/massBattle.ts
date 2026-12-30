@@ -161,7 +161,7 @@ export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
 }
 
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */
-export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').massBattleSpecSchema>;
+export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/variantesDEffet').massBattleSpecSchema>;
 
 /** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 29 l.28-36, l.110-116 */
 export const estUneSceneDeCombat = (scene: Pick<EntreeDuDataset<'activities'>, 'sceneKind'>): boolean => scene.sceneKind === 'combat' || scene.sceneKind === 'threat';

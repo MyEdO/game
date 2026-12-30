@@ -49,7 +49,7 @@ export type PossessionLocation =
   | { kind: 'embarquee'; hostUid: string };
 
 /** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
-export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
+export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/variantesDEffet').livingRefSchema>;
 
 /** L'Entreprise dont une possession ou un objet est le bien : la clé de nœud de son établissement (`cleDuNoeud`), et le
  *  niveau dont un aménagement l'a livré, qui l'emporte avec lui (sans lui, l'Entreprise seule). ADE3 06 l.42 ; ADE3 09 l.11, l.131 */

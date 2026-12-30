@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { pretire } from '../data/pregens';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';

@@ -40,7 +40,7 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { altitudePerdue, perdreDeLAltitude } from './airVoyageFlow';
+import { altitudePerdue, perdreDeLAltitude } from './altitudeDuVol';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';

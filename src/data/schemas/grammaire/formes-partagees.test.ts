@@ -41,7 +41,7 @@ import reglesOptionnelles from '../../reglesOptionnelles.json';
 import vehicles from '../../vehicles.json';
 import classesDuDisque from '../../classes.json';
 import traits from '../../traits.json';
-import { corruptionExposureSchema } from '../defs-scenes/effets';
+import { corruptionExposureSchema } from '../defs-scenes/variantesDEffet';
 import { menaceIds } from '../../../engine/menace';
 import { dotationsDuHeros, resolveTrappingChoices } from '../../../engine/trappingChoices';
 import { adresseDeCreation } from '../../../engine/adresseDeCreation';

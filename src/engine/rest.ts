@@ -37,27 +37,29 @@ import { type Applique } from './faits';
 import {
   activeSymptoms,
   contractDiseaseOnce,
-  cycleDeFiche,
-  cycleDuSymptome,
   diseaseBlesseCount,
-  applyDiseasePersist,
   entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
-  journeeDesMaladies,
   maladieDeclaree,
-  poserLeTemps,
   regagnerLesCaracteristiques,
   dureJusquALaMort,
-  rejouerLAttente,
-  repondreParLeDestin,
   sansEcheance,
-  vivreLesMaladies,
-  type CycleDeFiche,
   type Disease,
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import {
+  cycleDeFiche,
+  cycleDuSymptome,
+  applyDiseasePersist,
+  journeeDesMaladies,
+  poserLeTemps,
+  rejouerLAttente,
+  repondreParLeDestin,
+  vivreLesMaladies,
+  type CycleDeFiche,
+} from './cycleDesMaladies';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
 import { momentDeLaRecuperation } from './regimeDesBlessures';

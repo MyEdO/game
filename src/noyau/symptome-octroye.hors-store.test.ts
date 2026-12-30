@@ -17,7 +17,7 @@ import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { infectionsActives, issueDeLInfection } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/cycleDesMaladies';
 import { auxDes, enJours } from '../engine/maladie.testkit';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

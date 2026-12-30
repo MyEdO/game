@@ -42,7 +42,8 @@ import {
   mouvementEnVol,
   viragesAdmis,
 } from '../shipManeuver';
-import { altitudeDuDecollage, perteSansDanger, prendreLeMouvementDuPilote } from '../airVoyageFlow';
+import { altitudeDuDecollage } from '../airVoyageFlow';
+import { perteSansDanger, prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { porteeDeLaPiece } from '../../engine/volley';
 import { seLargue } from '../../engine/weaponGroup';

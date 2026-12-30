@@ -6,7 +6,7 @@ import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
 import { continueRestNights } from '../restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
-import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../airVoyageFlow';
+import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../altitudeDuVol';
 import {
   continueSeaDayAfterCascade,
   suspendreLaJourneeDeMer,

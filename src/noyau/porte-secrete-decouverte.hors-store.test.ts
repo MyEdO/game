@@ -10,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
-import { setDoorSchema } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeTriggerDePorte, triggersDePortesSecretes } from './monde/decouvertePorteSecrete';
 import { t } from '../i18n';

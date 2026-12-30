@@ -22,7 +22,7 @@ import { reposEnVue } from './reposEnVue';
 import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { addRestZone } from './sceneEdit/zonesDEffet';
-import { restSchema } from '../data/schemas/defs-scenes/effets';
+import { restSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';

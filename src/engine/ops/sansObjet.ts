@@ -48,7 +48,7 @@ import { traitsAccordesPar } from '../grantedTraits';
 import { t } from '../../i18n';
 import { porteurDIvresse } from '../drunkenness';
 import { peutEtreRanime } from '../fortune';
-import { infectionsActives, maladieSansRemede } from '../disease';
+import { infectionsActives, maladieSansRemede } from '../cycleDesMaladies';
 import { occurrenceARegenerer } from '../regeneration';
 import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../trauma';
 import { ouvrageAAmeliorer } from '../activities';

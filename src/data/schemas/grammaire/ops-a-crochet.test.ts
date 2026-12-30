@@ -24,7 +24,8 @@
 import { describe, expect, it } from 'vitest';
 import { executeesDe, flowSchema, gameOpSchema, passifsDe } from './mecanique/opsRecursives';
 import { fenetreDeDeterminationSchema } from './mecanique/valeursDOp';
-import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
+import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
 import { rangee, schema as tablesSchema } from '../defs/regles/tables';
 import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';

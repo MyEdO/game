@@ -16,7 +16,8 @@ import {
   type WallSeg,
 } from './monde/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
-import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { type Effect } from '../data/schemas/defs-scenes/effets';
 import { roomPortals } from './monde/roomPortals';
 import { buildScene } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

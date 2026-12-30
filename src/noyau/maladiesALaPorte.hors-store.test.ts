@@ -5,7 +5,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
+import { contractDisease, declareDisease, sujetDeContraction } from '../engine/disease';
+import { poserLeTemps } from '../engine/cycleDesMaladies';
 import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
