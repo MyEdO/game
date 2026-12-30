@@ -587,14 +587,14 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
 export const jetDeLOpposition = (step: Pick<CascadeStep, 'base' | 'decidee'>, jet: CascadeRoll, cat: Catalogue): TestResult =>
   ({ ...hydrateTR({ ...jet, base: step.base }, cat), ...(step.decidee ? { dOffice: true as const } : {}) });
 
-/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`) : le juge
- *  (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
-export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue) {
+/** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`), l'attaque à l'initiative
+ *  ou sans initiateur (`initiateur`) : le juge (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
+export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue, initiateur: 'attaquant' | null = 'attaquant') {
   const [a, d] = [attaque, defense].map((etape) => {
     const r = issueEntiere(etape);
     return jetDeLOpposition(etape, garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), cat);
   });
-  return { ...resolveOpposed(a, d, getTestPolicy(cat), 'attaquant'), a, d };
+  return { ...resolveOpposed(a, d, getTestPolicy(cat), initiateur), a, d };
 }
 
 /** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux

@@ -54,10 +54,10 @@ export type IssuesDuTour = readonly (IssueDuCamp | 'impasse')[];
  *  séquence qui attend (`visiterOuAttendre`), à son lieu, la minute où elle commence, et le rang de son fait `arrivee` ou `expedition-partie`
  *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`), ce que
  *  chaque camp a lu de son scénario (`introductions`, `introductionsDesCamps`) et l'issue de chacun (`issues`) ; une rencontre que plusieurs camps se
- *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`). MyEdO/game#5210
+ *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`), et si ceux qui restent se sont déjà battus entre eux (`auxPrises`). MyEdO/game#5210
  *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. MyEdO/game#7467 */
 export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number }) & {
-  camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][];
+  camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][]; auxPrises?: boolean;
 })
   | { visite: IdDeCompagnie; lieu: RefDeLieu; minute: number; fait: number };
 

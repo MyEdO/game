@@ -830,8 +830,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   banRanged: z.boolean().optional(),
   /** Rencontre de SIÈGE — #1680, commentaire 5546039260 du 2026-09-04 : « Structures ciblables en
    *  siège seul », puis, à la question de ce qui fait d'un combat un siège, « Un drapeau de RENCONTRE,
-   *  éditable ». Le camp ASSAILLANT : les STRUCTURES destructibles de la scène (porte, mur) entrent dans
-   *  le choix de cible de son IA. Absent = pas de siège, AUCUNE dérivation depuis un autre champ (une
+   *  éditable ». Le camp ASSAILLANT, face à l'autre des deux premiers, qui défend : les STRUCTURES destructibles
+   *  de la scène (porte, mur) entrent dans le choix de cible de son IA et de tout camp qui combat le défenseur (`assautDuCamp`). Absent = pas de siège, AUCUNE dérivation depuis un autre champ (une
    *  rencontre `victoryCondition: destroyStructure` ne l'active pas d'elle-même). Résolu par
    *  `assiege` (SEUL point), consommé par `buildAiInput`. Le champ ne change ni les dégâts ni l'immunité
    *  (`structureImmune`), ni le ciblage JOUEUR. HOMONYMES sans rapport : `siegesRequis` (sièges de

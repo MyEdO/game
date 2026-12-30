@@ -32,7 +32,7 @@ import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 export const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
 export const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
 const VILLE = regionDeTest('ville-gardee');
-const ENCEINTE = 'scene-enceinte';
+export const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
 /** Pose, pour toute la suite, la bibliothèque aux factions de fixture, sinon celles de `factions`. */

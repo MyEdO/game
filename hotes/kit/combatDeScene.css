@@ -28,8 +28,8 @@
 .gs-combat .etat-porte .sceau { width: 16px; height: 16px; }
 /* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
 .en-scene .pion.camp-groupe .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.groupe) .gs-jauge > i { background: var(--gs-vive); }
-/* ce que le combat demande */
-.gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; max-width: min(440px, 40%); font: 500 16px/21px Alegreya, serif; }
+/* ce que le combat demande, jusqu'à la chronique */
+.gs-combat .gs-objectif { position: absolute; left: 0; top: 70px; max-width: calc(100% - 180px); font: 500 16px/21px Alegreya, serif; }
 
 /* la chronique : son bouton au rang du menu, ses deux dernières lignes dessous ; ouverte, sa feuille */
 .gs-combat .gs-journal { position: absolute; right: 16px; top: 12px; width: 320px; pointer-events: none; }
@@ -102,6 +102,7 @@
 .gs-combat > #apercu-cible, .gs-combat > #apercu-cible * { pointer-events: none; }
 .gs-combat > #apercu-cible .apercu { position: static; }
 .gs-combat > #apercu-cible .apercu::before { display: none; }
+.gs-combat > #apercu-cible .tete .nom-propre { height: auto; }
 /* ce qui vient de se passer, sous l'objectif */
 .en-scene .combat-ecran .annonce-du-coup { top: 142px; max-width: calc(100% - 32px); }
 
@@ -112,8 +113,9 @@
 /* sur un téléphone droit : la console en trois rangs, à la largeur du pouce */
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-tete-du-combat { flex-wrap: wrap; right: 16px; gap: 4px 12px; }
-  .gs-combat #round { flex: 0 0 100%; font-size: 24px; line-height: 52px; }
-  .gs-combat .gs-objectif { left: 96px; right: 124px; top: 12px; max-width: none; display: flex; align-items: center; min-height: 52px; font-size: 15px; line-height: 17px; }
+  .gs-combat #round { font-size: 24px; line-height: 52px; }
+  .gs-combat .gs-ordre { flex: 0 0 100%; }
+  .gs-combat .gs-objectif { position: static; flex: 1 1 0; max-width: none; margin-right: 108px; display: flex; align-items: center; min-height: 52px; font-size: 15px; line-height: 17px; }
   .gs-combat .gs-journal { width: auto; }
   .gs-combat .gs-journal > p { display: none; }
   .gs-combat > .gs-chronique { inset: 66px 12px auto; width: auto; max-height: calc(100% - 350px); }
@@ -146,7 +148,7 @@
   .gs-actif > h2 { font-size: 20px; white-space: normal; }
   .gs-actif > .gs-reste { gap: 0 10px; font-size: 13px; line-height: 15px; }
   .gs-combat > .gs-chronique { bottom: 92px; }
-  .gs-combat .gs-objectif { top: 80px; }
+  .gs-combat .gs-objectif { top: 68px; max-width: calc(100% + 140px); }
   .gs-combat > .gs-liste:has(.gs-autres) { left: 12px; width: calc(100% - 88px); transform: none; }
   .gs-combat > .gs-liste { bottom: 92px; max-height: calc(100% - 110px); }
   .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 92px; }

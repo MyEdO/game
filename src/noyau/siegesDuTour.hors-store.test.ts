@@ -5,12 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
-import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { ouvrirLaRencontre } from '../hote/tour';
+import { garanti } from '../lib/garanti';
+import { BELLIGERANTE, FACTIONS_DES_CRANS, factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import type { ConditionDeReddition, VivresDUnePlace } from '../engine/siegeDUnePlace';
 import { dayIndex } from '../engine/clock';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import {
+  ENCEINTE,
   SEMAINE,
   auLieu,
   deJours,
@@ -40,11 +43,15 @@ import { pourraitAffamer, conduiteDuSiege, refusDuSiege } from './placeAssiegee'
 import { refusDuService } from './lieuFlow';
 import { refusDeRendre, refusDeSommer } from './siegesDuTour';
 import { ordreDeLIA } from './tourDeCampagne/forces';
+import { membresDe, plateauDeLaRencontre } from './tourDeCampagne/rencontre';
 import { villeDe } from './villes';
 import { A, B, CONQUERANTS, D, E, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
-sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'rancon' }, { ...LA_LIGUE, captifs: 'rancon' }, ...FACTIONS_DES_CRANS]);
+/** Une faction hostile à la guilde et à la ligue. */
+const TIERCE = factionDeTest('tierce-de-fixture');
+const LA_TIERCE = { type: 'factions', id: TIERCE, label: 'La tierce', source: { book: 'livre-de-base', page: 1 }, relations: [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'hostile' })) } as const;
+sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'rancon' }, { ...LA_LIGUE, captifs: 'rancon' }, ...FACTIONS_DES_CRANS, LA_TIERCE]);
 
 const JOUR = deJours(1);
 const etat = (o: PartieAuGroupe) => o.partie.etat();
@@ -152,6 +159,51 @@ describe('l’assaut, la sortie et les secours (AA 04 l.319-321 ; EER 071 l.13-1
         expect(camp.length, `${dedans} dedans`).toBe(gardeSort ? 2 : 1);
       });
     }
+  });
+
+  describe('deux camps rivaux assiègent la même place (MyEdO/game#5210)', () => {
+    /** La ligue et la tierce, hostiles l'une à l'autre, devant A gardée de trois hommes ; le groupe est de la faction `faction` ; les ordres d'assaut à `assaillants` ;
+     *  ce que `lire` rend de la partie, le tour résolu. */
+    const auxPortes = <T>(faction: string, assaillants: readonly ('groupe' | 'ligue' | 'tierce')[], lire: (o: PartieAuGroupe, nom: (id: string) => string) => T): T => {
+      const o = partie({ [A]: garnison(3) }, { sous: JOUR, enceintes: [A], party: ['meneur', 'second', 'troisieme'].map((id) => heros(id, 40, [])) });
+      const { compagnieDuGroupe: groupe } = etat(o);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupe }, vers: { lieu: { id: A } } } as never, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: faction } } as never);
+      const ids: Record<string, string> = { groupe, ...(faction === LIGUE ? {} : { ligue: poserSous(o, 'Ligue', ['l'], A, LIGUE, undefined) }), tierce: poserSous(o, 'Tierce', noms(3, 't'), A, TIERCE, undefined) };
+      return fermer(o, () => {
+        for (const [nom, id] of Object.entries(ids)) expect(ordonnerAuSiege(o, id, { verbe: assaillants.includes(nom as never) ? 'assaillir' : 'tenir' }).issue).toBe('appliquee');
+        etat(o).ouvrirLeLieu();
+        tour(o);
+        return lire(o, (id) => Object.keys(ids).find((n) => ids[n] === id) ?? 'garde');
+      });
+    };
+    const rivaux = (faction: string, assaillants: Parameters<typeof auxPortes>[1]) => auxPortes(faction, assaillants, (o, nom) =>
+      etat(o).tourDeCampagne!.rencontres.flatMap((r) => ('camps' in r && 'lieu' in r ? [{ camps: r.camps.map((camp) => camp.map(nom)), ...(r.rase ? { rase: true } : {}), plateau: plateauDeLaRencontre(etat(o), r) }] : [])));
+    const assaut = (camp: 'groupe' | 'ennemis') => ({ scene: ENCEINTE, rencontre: `assaut-${camp}` });
+
+    it('les deux l’assaillent : trois camps devant l’enceinte, la garde au premier rang ennemi, où elle a sa place dans les murs', () => {
+      expect(rivaux(LIGUE, ['groupe', 'tierce'])).toEqual([{ camps: [['groupe'], ['garde'], ['tierce']], plateau: assaut('groupe') }]);
+    });
+
+    it('le groupe défend la place contre les deux : il la tient au premier rang, avec sa garde', () => {
+      expect(rivaux(GUILDE, ['ligue', 'tierce'])).toEqual([{ camps: [['groupe', 'garde'], ['ligue'], ['tierce']], plateau: assaut('ennemis') }]);
+    });
+
+    it.each([[LIGUE, ['groupe', 'tierce'], ['camp-3', 'groupe']], [GUILDE, ['ligue', 'tierce'], ['camp-3']]] as const)('chaque assaillant amène ses béliers, le défenseur laisse les siens (%s)', (faction, assaillants, attendu) => {
+      const camps = auxPortes(faction, assaillants, (o) => {
+        for (const c of etat(o).compagnies.filter(({ faction: f }) => f === TIERCE || f === faction)) {
+          etat(o).ajouterLaPossession({ nature: 'engin', trappingId: 'belier-ade2', ownerId: garanti(membresDe(etat(o), [c.id]).values().next().value, c.id, 'chef'), location: { kind: 'avec-son-proprietaire' }, items: [] });
+        }
+        const derivee = ouvrirLaRencontre(o, JOUR)!;
+        return fermer(derivee, () => garanti(etat(derivee).battle, A, 'bataille').combatants.filter((c) => c.postes?.length).map((c) => c.camp).sort());
+      });
+      expect(camps).toEqual(attendu);
+    });
+
+    it('un seul l’assaille : l’autre regarde ; nul ne l’assaille : les deux rivaux se la disputent en rase campagne', () => {
+      expect(rivaux(LIGUE, ['groupe'])).toEqual([{ camps: [['groupe'], ['garde']], plateau: assaut('groupe') }]);
+      const [dispute] = rivaux(LIGUE, []);
+      expect([dispute.camps, dispute.rase, dispute.plateau?.scene === ENCEINTE]).toEqual([[['groupe'], ['tierce']], true, false]);
+    });
   });
 
   it('des secours qui arrivent livrent bataille à l’assiégeant', () => {

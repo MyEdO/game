@@ -66,8 +66,7 @@ export function teteDeScene(z: Zones, d: DessinsDeLHote, { pressee }: { pressee?
   const rangs = (z['combat.ordre'] ?? []).filter((r): r is Entite => r.type === 'entite' && !r.id.startsWith('suite/')).reverse();
   const titre = z['journal.titre']?.[0], lignes = z['journal.lignes'] ?? [], ouvert = titre !== undefined && pressee === titre.id;
   return `<div class="gs-chrome gs-combat">
-    <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
-    ${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}
+    <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
     ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinte(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
     ${fin(z, false, d)}${ouvert ? journalEntier(titre.nom, lignes, d) : ''}</div>`;
 }

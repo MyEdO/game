@@ -4,6 +4,7 @@
  *  grimpant et d'un saut (MyEdO/game#5217). */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../../../src/engine/grid';
+import { CAMPS_ADVERSES } from '../../../src/engine/relations';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
 import { franchissementsDeLaScene } from '../../../src/noyau/aretes';
@@ -87,16 +88,16 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     expect(Math.min(...est.map((c) => c.x)) - Math.max(...ouest.map((c) => c.x)), 'le terrain entre les deux bandes').toBeGreaterThan(10);
   });
 
-  it('trois et quatre bandes se déploient chacune à son départ, hors de portée l’une de l’autre, chaque membre sur une case à lui (MyEdO/game#5210)', () => {
+  it.each([[4, 4], [CAMPS_ADVERSES.length, 2]])('%i bandes de dix se déploient chacune à son départ, à %i cases l’une de l’autre au moins, chaque membre sur une case à lui (MyEdO/game#5210)', (nombre, ecart) => {
     const prises = new Set<string>();
-    const bandes = departsDesCamps(scene, scene.encounters[0]!, depart, 4).map((d) => {
+    const bandes = departsDesCamps(scene, scene.encounters[0]!, depart, nombre).map((d) => {
       const cases = formationDeCombat(scene, d.depart, BANDE_MOYENNE, prises, capDeLaFormation(d.depart, d.cibles, 'S'), undefined, d.serre);
       for (const c of cases) prises.add(cle(c));
       return cases;
     });
-    expect([prises.size, bandes.flat().filter((c) => !isWalkable(scene, c.x, c.y))]).toEqual([4 * BANDE_MOYENNE, []]);
+    expect([prises.size, bandes.flat().filter((c) => !isWalkable(scene, c.x, c.y))]).toEqual([nombre * BANDE_MOYENNE, []]);
     const ecarts = bandes.flatMap((a, i) => bandes.slice(i + 1).map((b) => Math.min(...a.flatMap((p) => b.map((q) => chebyshev(p, q))))));
-    expect(Math.min(...ecarts), `${ecarts}`).toBeGreaterThan(3);
+    expect(Math.min(...ecarts), `${ecarts}`).toBeGreaterThanOrEqual(ecart);
     const atteintes = atteintesParTousLesGestes(scene, depart);
     expect(bandes.flat().filter((c) => !atteintes.has(cleALEtage(c)))).toEqual([]);
   });
@@ -131,7 +132,7 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     const toutes = cases.flat().map(cleALEtage);
     expect(new Set(toutes).size).toBe(toutes.length);
     const enJeu = sceneEnJeu(scene, CATALOGUE);
-    const bords = bordsDuDeploiement(scene, scene.encounters[0]!).slice(0, 2);
+    const bords = bordsDuDeploiement(scene, scene.encounters[0]!, 2).map(({ bord }) => bord);
     const [parLOuest, parLEst] = [ouest, est].map((bande) => atteintesParTousLesGestes(scene, bande[0]!));
     for (const [i, zone] of cases.entries()) {
       const nom = lieux[i]!.label;
