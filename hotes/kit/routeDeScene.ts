@@ -13,6 +13,7 @@ import { gesteDe } from './elementsDeScene';
 import { choixDe, de, ligneDe, texteDe } from './epreuve';
 import { fenetreDeScene } from './fenetreDeScene';
 import { apercuDe, esc } from './kit';
+import { enLigne } from './pages';
 import { PAYSAGE_DU_SOIR } from './paysage';
 import { gravureDeScene, jaugeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pucesDeScene } from './piecesDeScene';
 import { fondPeint, pleinEcranDeScene } from './pleinEcranDeScene';
@@ -21,9 +22,6 @@ type Corps = readonly Element[];
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 /** `duJet` : les zones du jet qui tient la main, aux places de l'hôte (`fenetreDuCombat`). */
 export interface VueDeLaRoute { zones: Zones; duJet?: Zones | null; disposition: string; refus: string | null }
-
-/** Le gabarit de la route. */
-export const ROUTE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-route' } as const;
 
 /** Ce que le kit écrit lui-même à la route. */
 const MOTS = { avant: 'avant', postes: 'Postes de bord', distance: 'Distance' };
@@ -69,12 +67,12 @@ export function quandEnRoute(corps: Corps): string {
   return dits.length ? `<p>${dits.map((l) => `<span${apercuDe(l.apercu)}${l.id === 'scene/moment' && temps ? ` data-bulle="${esc(temps)}"` : ''}>${esc(l.texte)}</span>`).join(' · ')}</p>` : '';
 }
 
-/** Le dernier événement de la route, son dé au survol. */
+/** Le dernier événement de la route, son dé au survol ; son texte sans le titre en gras qui l'ouvre. */
 function evenement(corps: Corps): string {
   const dernier = de(corps, 'ligne').filter((l) => l.evenement).pop();
   if (!dernier?.evenement) return '';
   const { titre, de: tire } = dernier.evenement, texte = texteDe(corps, `${dernier.id}/texte`);
-  return `<div class="gs-evenement"><h2${tire ? ` data-bulle="${esc(dernier.texte)}"` : ''}>${esc(titre)}</h2>${texte ? `<p>${esc(texte)}</p>` : ''}</div>`;
+  return `<div class="gs-evenement"><h2${tire ? ` data-bulle="${esc(dernier.texte)}"` : ''}>${esc(titre)}</h2>${texte ? `<p>${enLigne(texte.replace(/^\*\*(.+?)\.?\*\*\s*/, (tete, gras: string) => (gras === titre ? '' : tete)))}</p>` : ''}</div>`;
 }
 
 /** L'en-tête de la route : où l'on va, quand, la frise, le navire, la cadence et ce que le groupe ouvre du trajet. */
@@ -85,7 +83,7 @@ function enTete(z: Zones): EnTete {
   const outils = [...(z['exploration.gestes'] ?? []).map((b) => gesteDe(b)), ...(corps.some((e) => e.id === 'bord/navire') ? [{ nom: MOTS.postes, attrs: 'data-bord="postes"' }] : [])];
   const titre = course ? course.course.nom : texteDe(corps, 'voyage/titre');
   return {
-    titre, sous: course ? `<p>${esc(`${course.course.role} · ${course.libelle}`)}</p>` : quandEnRoute(corps), suite: course ? '' : evenement(corps),
+    titre, sous: course ? `<p>${esc([course.course.role, course.libelle].filter((x) => x !== course.course.nom).join(' · '))}</p>` : quandEnRoute(corps), suite: course ? '' : evenement(corps),
     milieu: course ? frise({ part: course.courant / Math.max(1, course.max), bornes: course.course.issues, reste: `${MOTS.distance} ${course.courant} sur ${course.max}`, danger: true }) : friseDuTrajet(corps),
     droite: (navire ? navireDeScene(navire) : '') + outilsDeScene(outils) + (cadence
       ? `<div aria-label="${esc(cadence.libelle)}" role="group">${modesDeScene(cadence.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse })))}</div>` : ''),
@@ -112,7 +110,7 @@ function arrivee(corps: Corps, { zones, refus }: VueDeLaRoute, d: DessinsDeLHote
   const route = [texteDe(corps, 'recit/route'), texteDe(corps, 'recit/duree')].filter(Boolean).join(' · ');
   const dits = lieu ? de(lieu.elements, 'ligne') : de(corps, 'ligne').filter((l) => l.id === 'recit/suite');
   const surPlace: Puce[] = [...services.map((s): Puce => ({ type: 'puce', id: s.id, ton: 'neutre', libelle: s.nom, valeur: null, detail: null, jeu: null })), ...departs];
-  return ecran(fond, { titre: lieu?.nom ?? texteDe(corps, 'recit/issue'), sous: `<p>${esc(route)}</p>` },
+  return ecran(fond, { classe: lieu ? 'gs-arrivee' : '', titre: lieu?.nom ?? texteDe(corps, 'recit/issue'), sous: `<p>${esc(route)}</p>` },
     { ...zones, 'groupe.heros': [], 'fenetre.titre': (zones['fenetre.titre'] ?? []), 'fenetre.corps': [...dits, ...surPlace, ...jours] }, refus, d);
 }
 

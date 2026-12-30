@@ -16,7 +16,7 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 /* sur un grand écran, la colonne suit la largeur */
 @media (min-width: 1500px) {
   main[data-theme="gestion"] { max-width: 90vw; }
-  main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein)), .navigation-colonie, .tableau-colonie) { zoom: var(--grandeur); }
+  main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein, .en-scene, .grande-scene)), .navigation-colonie, .tableau-colonie) { zoom: var(--grandeur); }
 }
 /* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
 @media (min-width: 1500px) { main[data-theme="gestion"] { --grandeur: 1.2; } }

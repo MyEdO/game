@@ -216,6 +216,8 @@ describe('la pose d’un écran', () => {
     const rond = '<button data-geste="menu"></button>';
     poserLEcran(racine, annonce('Kurt'), { coin: rond });
     expect(racine.querySelectorAll('.scene-fixe > [data-primitive="coins"] > [data-geste="menu"]')).toHaveLength(1);
+    poserLEcran(racine, monterLeGabarit('lieuDeScene', { zones: {}, nouvelles: [], volet: 'surPlace', surface: '', refus: null }, DESSINS), { coin: rond });
+    expect(racine.querySelectorAll('.gs-en-route > header > .gs-du-trajet > [data-geste="menu"]'), 'en scène, à droite de l’en-tête').toHaveLength(1);
     const seule = monterLeGabarit('enTeteDuGroupe', { texte: 'En route' }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
     poserLEcran(racine, seule, { coin: rond });
     expect([racine.textContent, racine.querySelector('[data-geste]')], 'sans scène, aucun coin').toEqual(['En route', null]);

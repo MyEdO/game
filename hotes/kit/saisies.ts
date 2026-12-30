@@ -20,12 +20,6 @@ export const pasAPas = (lue: string, { avant, apres, attrs = '' }: { avant?: str
 /** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
  *  la valeur tenue. */
 export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }
-/** Les valeurs d'un réglage, pas à pas. */
-export function valeursDuReglage({ a, valeurs, tenue }: ReglageDePage, d: { icone: (id: string) => DessinDIcone }): string {
-  const rang = valeurs.findIndex(([k]) => k === tenue);
-  const pas = (v: readonly [string, string] | undefined) => v && `data-a="${esc(a)}" data-k="${esc(v[0])}" aria-label="${esc(v[1])}"`;
-  return pasAPas(esc(valeurs[rang]?.[1] ?? ''), { avant: pas(valeurs[rang - 1]), apres: pas(valeurs[rang + 1]) }, d);
-}
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état

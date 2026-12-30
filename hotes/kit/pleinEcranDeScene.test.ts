@@ -46,7 +46,7 @@ describe('les soins', () => {
       'soins.compte': [puce('aPayer', 'À payer', '5/–'), puce('bourse', 'Bourse de Greta', '1 CO 3/–')],
     });
     expect([textes(page, '.gs-vers > p'), textes(page, '.gs-panneau > h2')]).toEqual([['Le docteur · Guérison 62'], ['Qui soigner', 'Greta']]);
-    expect([...page.querySelectorAll('.gs-membre')].map((m) => [m.getAttribute('aria-pressed'), jeuDuClic(m)])).toEqual([
+    expect([...page.querySelectorAll('.gs-panneau:first-child [data-jeu]')].map((m) => [m.getAttribute('aria-pressed'), jeuDuClic(m)])).toEqual([
       ['false', { type: 'fenetreChoisir', args: ['infirmerie', 'patient', 'aldric'] }], ['true', { type: 'fenetreChoisir', args: ['infirmerie', 'patient', 'greta'] }],
     ]);
     expect(textes(page, '.gs-panneau:last-child .gs-ligne')).toEqual([expect.stringMatching(/Panser.*5\/–/), expect.stringMatching(/Recoudre.*15\/–/)]);
@@ -82,7 +82,7 @@ describe('le chapitre', () => {
     const page = montrer({ 'fenetre.titre': [ligne('titre', 'Fin de chapitre')], 'fenetre.corps': [
       ligne('chapitre/titre', 'À quai'), ligne('chapitre/px', '12 PX'), ligne('chapitre/chronique', 'Chronique'), ligne('chapitre/objectif/0', 'Passe franchie'), ligne('chapitre/tombes', 'Tombés'), ligne('chapitre/sansPerte', 'Aucune perte'), ligne('chapitre/lieux', 'Lieux'), ligne('chapitre/lieu/0', 'Altdorf'),
     ] });
-    expect([textes(page, 'h1'), textes(page, '.gs-panneau > h2'), textes(page, '.gs-lignes > li'), textes(page, '.gs-corps p')]).toEqual([['Fin de chapitre'], ['À quai', '12 PX'], ['Passe franchie', 'Altdorf'], ['Aucune perte']]);
+    expect([textes(page, 'h1'), textes(page, '.gs-panneau > h2'), textes(page, '.gs-puces > *'), textes(page, '.gs-corps p')]).toEqual([['Fin de chapitre'], ['À quai', '12 PX'], ['Passe franchie', 'Altdorf'], ['Aucune perte']]);
   });
   it('une autre fenêtre ne pose rien', () => {
     expect(montrer({ 'fenetre.corps': [ligne('butin', 'Une bourse')] }).innerHTML).toBe('');

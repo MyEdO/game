@@ -104,7 +104,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     // Un écran plein couvre l'en-tête : le menu de la partie porte alors les pages du comptoir.
     const menuDe = (couvert: boolean) => menuDeLaPage(stockage, config.jeu, etat, enPause(etat), couvert ? pages : []);
     const enTete = (etape: boolean) => {
-      if (etape && racineDeLaVue.querySelector('.ecran-plein')) return barre.replaceChildren();
+      if (etape && racineDeLaVue.querySelector('.ecran-plein, .en-scene, .grande-scene')) return barre.replaceChildren();
       poserLEcran(barre, monterLeGabarit('enTeteDuComptoir', {
         titre: config.titre, fondee, accueil, journal: page === 'journal', objectif, etape,
         regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),

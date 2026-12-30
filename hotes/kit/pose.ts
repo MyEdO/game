@@ -154,7 +154,9 @@ function parRepere<E extends HTMLElement>(racine: ParentNode, selecteur: string)
 
 /** L'état où chaque `details` a été dessiné : s'il en diffère, l'utilisateur l'a changé. */
 const dessines = new WeakMap<HTMLDetailsElement, boolean>();
-const DEFILES = '.ecran-plein, .fond, .defile, .dialogue > .corps, .gs-corps[data-cle], .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes';
+/** Le corps d'un panneau de scène, à la clé de ce qu'il montre. */
+const A_SA_CLE = '.gs-corps[data-cle]';
+const DEFILES = `.ecran-plein, .fond, .defile, .dialogue > .corps, ${A_SA_CLE}, .gs-lecture, .gs-page, .gs-rayons, .gs-ecran, .gs-galerie, .gs-toutes`;
 
 // ───────── le remplacement
 
@@ -225,7 +227,7 @@ function dUnBloc(faire: () => void): void {
 }
 
 /** Remplace le contenu de `el` par `html`. `memes` : il montre la même chose qu'avant, et garde ce que l'utilisateur y a
- *  déroulé et ouvert ; sinon il repart de son haut. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
+ *  déroulé et ouvert ; sinon il repart de son haut, sauf un corps à la même clé. L'appel d'une scène qui a changé d'objet passe le clavier au suivant de sa famille. */
 function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: OptionsDePose['apres']): void {
   const neuf = fragment(html);
   const actif = el.contains(document.activeElement) ? document.activeElement : null;
@@ -233,7 +235,7 @@ function remplacer(el: HTMLElement, html: string, memes: boolean, apres?: Option
   const champ = estUnChamp(actif) ? actif : undefined;
   const frappe = champ && tientUneFrappe(champ) ? saisieDe(champ) : undefined;
   const changes = memes ? [...parRepere<HTMLDetailsElement>(el, 'details')].filter(([, d]) => d.open !== (dessines.get(d) ?? d.open)).map(([r, d]) => [r, d.open] as const) : [];
-  const defiles = memes ? [['', el] as const, ...parRepere(el, DEFILES)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const) : [];
+  const defiles = [...(memes ? [['', el] as const] : []), ...parRepere(el, memes ? DEFILES : A_SA_CLE)].map(([r, d]) => [r, d.scrollLeft, d.scrollTop] as const);
 
   if (!champ || !remplacerAutour(el, neuf, champ)) el.replaceChildren(neuf);
 
@@ -275,6 +277,12 @@ function fragment(html: string): DocumentFragment {
 function avecLesRonds(ecran: string, coin: string): string {
   const modele = document.createElement('template');
   modele.innerHTML = ecran;
+  const tete = modele.content.querySelector('.gs-en-route > header');
+  if (tete) {
+    const droite = tete.querySelector(':scope > .gs-du-trajet');
+    (droite ?? tete).append(fragment(droite ? coin : `<div class="gs-du-trajet">${coin}</div>`));
+    return modele.innerHTML;
+  }
   const scene = modele.content.querySelector('.ecran-plein > .scene-fixe');
   const pile = scene?.querySelector(':scope > [data-primitive="coins"]');
   (pile ?? scene)?.append(fragment(pile ? coin : coins(coin, 'data-piece="coins"')));

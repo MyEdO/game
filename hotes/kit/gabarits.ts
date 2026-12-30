@@ -23,7 +23,6 @@ import {
   gesteDuBouton,
   rangDeLEntite,
   type DessinsDeLHote,
-  type GesteDePage,
 } from './elements';
 import { options } from './jet';
 import { cadre, esc, picto, plaque, type GesteEnRond } from './kit';
@@ -58,7 +57,6 @@ import { CHAPITRE_DE_SCENE, chapitreDeScene, type VueDuChapitre } from './chapit
 import { COMMERCE_DE_SCENE, commerceDeScene, type VueDuCommerce } from './commerceDeScene';
 import { LIEU_DE_SCENE, lieuDeScene, type VueDuLieu } from './lieuDeScene';
 import { SOINS_DE_SCENE, soinsDeScene, type VueDesSoins } from './soinsDeScene';
-import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene';
 import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene';
 import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
@@ -94,7 +92,6 @@ import { fondationDeScene, type VueDeLaFondation } from './fondationDeScene';
 import { FICHE, ficheDuHeros } from './fiche';
 import { compendiumDeScene, type VueDuCompendium } from './compendiumDeScene';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
-import type { ReglageDePage } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
@@ -136,7 +133,6 @@ export interface Gabarit {
  *  `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte.
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
- *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
@@ -144,7 +140,6 @@ const GABARITS_PAR_ZONES = {
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
   carnet: CARNET,
-  exploration: EXPLORATION,
   panneaux: PANNEAUX,
   etape: ETAPE,
   parcours: {
@@ -349,7 +344,7 @@ export type EcranMonte = string & { readonly [monte]: true };
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { page?: ReglageDePage; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & { sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape };
+type Options = { fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; tire?: string; garde?: true; garniture?: Entite; disposition?: string; coin?: string; decor?: string; sortie?: GesteEnRond } & { dessus?: string; etape?: TenueDeLEtape };
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -424,7 +419,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
-  if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'panneaux') return panneaux(lues, d);
   if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];

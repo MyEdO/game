@@ -86,7 +86,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .page-de-campagne[data-theme="gestion"] { height: 100dvh; overflow-y: auto; }
 .joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
-.joueur-de-campagne:has(.ecran-plein) > header { display: none; }
+.joueur-de-campagne:has(> .vue :is(.ecran-plein, .en-scene, .grande-scene)) > header { display: none; }
 .joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg { display: block; width: 100%; height: auto; }
 .joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-id] > text {
   font: 1.55px "Fell SC", serif; letter-spacing: .06px; text-anchor: middle;

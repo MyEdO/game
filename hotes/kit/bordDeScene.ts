@@ -16,9 +16,6 @@ import { navireDeScene } from './routeDeScene';
 /** Ce que l'écran montre : les `zones` de l'hôte, et le `membre` du bord dont on règle le service. */
 export interface VueDuBord { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; membre: string; refus: string | null }
 
-/** Le gabarit du bord. */
-export const BORD_DE_SCENE = { cadres: [], socle: [], classe: 'gs-bord' } as const;
-
 /** Ce que le kit écrit lui-même du bord. */
 const MOTS = { postes: 'Postes de bord', equipage: 'À bord', poste: 'Poste', station: 'Station', jouera: 'Ce que la journée jouera', revenir: 'Revenir au voyage' };
 
@@ -34,7 +31,7 @@ export function bordDeScene({ zones: z, membre, refus }: VueDuBord, d: DessinsDe
   if (!navire || !choisi) return '';
   const semaine = boutonsDe(choisi, 'activite/').length > 0;
   const rangee = (b: Bouton): string => ligneDeScene({
-    nom: b.libelle, precision: [b.exige, b.apercu ? null : b.detail].filter(Boolean).join(' · '), tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), apercu: apercuDe(b.apercu), fermee: b.refus,
+    nom: b.libelle, precision: b.exige, dit: b.apercu ? null : b.detail, tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu) + apercuDe(b.apercu), fermee: b.refus,
     marques: esc(membres.filter((e) => e !== choisi && !b.id.endsWith('/libre') && tenuPar(e, `${b.id.split('/')[0]}/`)?.id === b.id).map((e) => e.nom).join(', ')),
   });
   const groupes = ([[null, 'activite/'], [MOTS.poste, 'poste/'], [MOTS.station, 'station/']] as const).map(([titre, base]) => [titre, boutonsDe(choisi, base).map(rangee).join('')] as const).filter(([, lignes]) => lignes);

@@ -164,38 +164,38 @@ function ecran(o: PartieDeLHote) {
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
   it('au lieu, le journal s’ouvre et se referme ; celui de l’interlude ne l’y laisse pas ouvert, et sans ligne le lieu montre ce qu’on y fait (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    const zone = () => racine.querySelector<HTMLElement>('.sur-place')?.dataset.zone;
+    const zone = () => racine.querySelector('.gs-au-lieu [data-volet][aria-pressed="true"]')?.textContent;
     const presser = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
     page.afficher({ type: 'lieu', refus: null, zones: { ...lieu().zones, 'fenetre.corps': [] } });
     presser('[data-service="journal"]');
     page.afficher(lieu());
-    expect(zone(), 'après le journal de l’interlude').toBe('fenetre.corps');
+    expect(zone(), 'après le journal de l’interlude').toBe('Sur place');
     presser('[data-volet="journal"]');
-    expect(zone()).toBe('journal.lignes');
+    expect(zone()).toBe('Journal');
     page.afficher(lieu({ 'journal.lignes': [] }));
-    expect(zone(), 'un journal vide').toBe('fenetre.corps');
+    expect(racine.querySelector('.gs-au-lieu .gs-panneau > h2')!.textContent, 'un journal vide').toBe('Sur place');
     page.afficher(lieu());
-    presser('[data-volet="journal"]');
-    expect(zone(), 'refermé').toBe('fenetre.corps');
+    presser('[data-volet="surPlace"]');
+    expect(zone(), 'refermé').toBe('Sur place');
   });
 
   it('au lieu, une entrée neuve du carnet se dit une fois ; celles d’une autre partie ne se disent pas, et son carnet ne reste pas ouvert (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    const note = () => racine.querySelector('.lieu-ouvert .avis')?.textContent ?? null;
+    const note = () => racine.querySelector('.gs-au-lieu [data-a="carnet"][data-id]')?.closest('.gs-panneau')?.textContent ?? null;
     const tenu = { 'carnet.titre': [entite('carnet', 'Carnet', [])], 'carnet.affaires': [entite('objectif/chasse', 'La chasse', [])] };
     page.afficher(lieu());
     page.afficher(lieu(tenu));
     expect(note()).toContain('La chasse');
-    racine.querySelector<HTMLElement>('.avis [data-a="carnet"]')!.click();
-    expect(racine.querySelector('.lieu-ouvert'), 'le carnet couvre le lieu').toBeNull();
+    racine.querySelector<HTMLElement>('[data-a="carnet"][data-id]')!.click();
+    expect(racine.querySelector('.gs-au-lieu'), 'le carnet couvre le lieu').toBeNull();
     page.afficher({ type: 'repos', refus: null });
     page.afficher(lieu(tenu));
-    expect([!!racine.querySelector('.lieu-ouvert'), note()], 'une autre partie ouverte').toEqual([true, null]);
+    expect([!!racine.querySelector('.gs-au-lieu'), note()], 'une autre partie ouverte').toEqual([true, null]);
   });
 
   it('au lieu, une étape franchie puis l’Ambition accomplie se disent une fois chacune, « Lire » ouvre leur page ; une vue sans lieu ni carnet, entre deux, ne les redit pas (MyEdO/game#7459)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    const notes = () => [...racine.querySelectorAll('.lieu-ouvert .avis')].map((e) => e.querySelector('.etiquette')!.textContent + ' ' + e.querySelector('.nom-propre')!.textContent);
+    const notes = () => [...racine.querySelectorAll('.gs-au-lieu [data-a="carnet"][data-id]')].map((e) => { const dit = e.parentElement!.previousElementSibling!; return `${dit.previousElementSibling!.textContent} ${dit.textContent}`; });
     const carnet = (...elements: Entite['elements']) => lieu({ 'carnet.titre': [entite('carnet', 'Carnet', [])], 'carnet.affaires': [entite('objectif/decouvreur', 'Découvreur', elements)] });
     const etapes = [entite('etape/a', 'Trouver la cité', [puce('franchie', 'Franchie', null)]), entite('etape/b', 'La cartographier', [])];
     page.afficher(carnet(entite('etape/a', 'Trouver la cité', []), etapes[1]));
@@ -207,13 +207,13 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(notes(), 'après un Test joué au lieu').toEqual([]);
     page.afficher(carnet(...etapes, puce('accomplie', 'Accomplie', null)));
     expect(notes()).toEqual(['Ambition accomplie Découvreur']);
-    racine.querySelector<HTMLElement>('.avis [data-a="carnet"]')!.click();
+    racine.querySelector<HTMLElement>('[data-a="carnet"][data-id]')!.click();
     expect(racine.querySelector('[data-id="objectif/decouvreur"]')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('au lieu, le panneau garde son défilement d’un dessin à l’autre ; il repart du haut à un autre volet et à un autre lieu (MyEdO/game#7392)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    const panneau = () => racine.querySelector<HTMLElement>('.sur-place > .fond')!;
+    const panneau = () => racine.querySelector<HTMLElement>('.gs-a-deux > .gs-panneau:first-child > .gs-corps')!;
     const haut = (dessiner: () => void) => {
       const avant = panneau();
       avant.scrollTop = 120;

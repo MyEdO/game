@@ -1,5 +1,5 @@
 /* La route en scène (`routeDeScene.ts`, MyEdO/game#7801) : le pays en plein écran, ce que l'en-tête en dit au-dessus de la fenêtre. */
-.gs-route { position: absolute; inset: 0; overflow: hidden; isolation: isolate; color: var(--gs-os); display: flex; flex-direction: column; }
+.gs-route { position: fixed; inset: 0; z-index: 20; overflow: hidden; isolation: isolate; color: var(--gs-os); display: flex; flex-direction: column; }
 .gs-route > .gs-gravure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(var(--gs-fond), .8), rgba(var(--gs-fond), .22) 24%, transparent 40%, transparent 64%, rgba(var(--gs-fond), .5)); }
 .gs-route > .gs-devant { position: static; flex: 1; min-height: 0; padding-top: 0; }
 .gs-route > .gs-devant.gs-fenetre > .gs-refus { flex: none; }
@@ -19,6 +19,7 @@
 .gs-frise.danger > b:first-of-type { color: var(--gs-perte); }
 .gs-du-trajet { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: calc(12 * var(--u)); grid-column: 3; }
 .gs-du-trajet .gs-outils { justify-content: flex-end; }
+.gs-du-trajet > .coin-de-partie { position: static; }
 .gs-navire { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: calc(8 * var(--u)) calc(22 * var(--u)); font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; }
 .gs-navire > b { font: 500 calc(32 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); }
 .gs-navire > .gs-mesure { width: calc(150 * var(--u)); min-width: 104px; }
@@ -29,6 +30,7 @@
 /* deux panneaux que le pays sépare : qui, et quoi */
 .gs-route > .gs-a-deux { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(24 * var(--u)) calc(120 * var(--u)); align-items: end; padding: 0 calc(48 * var(--u)) calc(42 * var(--u)); }
 .gs-a-deux > .gs-panneau { max-height: 100%; }
+.gs-a-deux .gs-corps > .gs-reglage { margin: 0 calc(32 * var(--u)); padding-inline: 0; border: 0; background: none; }
 .gs-a-deux .gs-corps > section > :is(h3, p) { margin: calc(16 * var(--u)) calc(32 * var(--u)) calc(4 * var(--u)); }
 .gs-a-deux .gs-corps .gs-outils { margin: calc(8 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-a-deux .gs-corps > section > p { margin-top: 0; font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
@@ -39,16 +41,20 @@
 .gs-note.manque { color: var(--gs-perte); }
 /* la bataille : les deux armées en tête, et face à face quand elles se heurtent */
 .gs-armees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(32 * var(--u)); padding-top: calc(12 * var(--u)); }
-.gs-face-a-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gs-face-a-face { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(32 * var(--u)); padding: calc(16 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-face-a-face .gs-chiffre { text-align: left; font-size: max(34px, calc(62 * var(--u))); }
+.gs-face-a-face .gs-chiffre > small { max-width: none; }
+.gs-face-a-face .gs-note { padding-inline: 0; }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-chrome.gs-en-route { padding: calc(26 * var(--u)) calc(28 * var(--u)) calc(14 * var(--u)); }
   .gs-en-route > header { grid-template-columns: minmax(0, 1fr); gap: calc(14 * var(--u)); }
   .gs-frise { padding-top: calc(8 * var(--u)); }
-  .gs-route > .gs-a-deux { grid-template-columns: minmax(0, 1fr); align-content: safe end; overflow: auto; padding: 0 0 env(safe-area-inset-bottom); gap: calc(14 * var(--u)); }
-  .gs-a-deux > .gs-panneau { max-height: none; }
+  .gs-route > .gs-a-deux { grid-template: minmax(0, 1fr) fit-content(62%) / minmax(0, 1fr); padding: 0 0 env(safe-area-inset-bottom); gap: calc(14 * var(--u)); }
   .gs-dormeurs > li { grid-template-columns: minmax(0, 1fr); }
   .gs-armees { gap: calc(16 * var(--u)); }
   .gs-du-trajet { grid-column: 1; }
+  .gs-du-trajet > .coin-de-partie { position: absolute; top: 12px; right: 12px; }
+  .gs-vers:has(~ .gs-du-trajet > .coin-de-partie) { padding-right: 60px; }
   :is(.gs-du-trajet, .gs-du-trajet .gs-outils, .gs-navire) { justify-content: flex-start; }
 }
 @media (max-height: 500px) and (orientation: landscape) {

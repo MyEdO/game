@@ -27,9 +27,6 @@ import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 /** Ce que l'écran montre : les `zones` de l'hôte et la Scène `ouverte` dont on règle les postes. */
 export interface VueDeLaBataille { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; ouverte: string; refus: string | null }
 
-/** Le gabarit de la bataille rangée. */
-export const BATAILLE_DE_SCENE = { cadres: [], socle: [], classe: 'gs-bataille' } as const;
-
 /** Ce que le kit écrit lui-même de la bataille. */
 const MOTS = { scenes: 'Le Round', groupe: 'Tout le groupe', personne: 'Personne n’y est posté', jouee: 'Jouée', choc: 'Test spectaculaire de Puissance', ote: 'ôte', contre: 'contre', fuite: 'Le côté adverse doit fuir, sous peine d’être détruit.' };
 
@@ -56,8 +53,8 @@ const sceneDuRound = (sc: Entite, tenue: boolean, d: DessinsDeLHote): string => 
 function sceneReglee(sc: Entite, refus: string, d: DessinsDeLHote): string {
   const engager = engagerDe(sc), effet = puceDeLa(sc, 'effet');
   return panneauDeScene({
-    titre: sc.nom, sousTitre: effet?.libelle, cle: sc.id,
-    corps: `${refus}${effet?.detail ? `<p class="gs-prose">${esc(effet.detail)}</p>` : ''}${(postesDe(sc)?.valeurs ?? []).map((b) =>
+    titre: sc.nom, dit: effet?.detail ?? undefined, sousTitre: effet?.libelle, cle: sc.id,
+    corps: `${refus}${(postesDe(sc)?.valeurs ?? []).map((b) =>
       membreDeScene({ id: b.sur ?? '', nom: b.libelle, dits: b.exige ? [b.exige] : [], mal: b.refus, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenu: b.presse, fermee: b.refus !== null }, d)).join('')}`,
     pied: engager ? appelDeScene({ nom: engager.libelle, designe: designe('bouton', engager.id), attrs: joue(engager.jeu), fermee: engager.refus }) : '',
   }, d);
@@ -72,7 +69,7 @@ function faceAFace(armees: readonly [Entite, Entite], corps: readonly Element[],
       <p class="gs-note">${esc([jet.verdict, jet.dr, `${MOTS.ote} ${a.choc?.ote ?? ''}`].filter(Boolean).join(' · '))}</p>` : p ? mesureDeScene({ nom: p.libelle, valeur: p.texte, barre: jaugeDeScene(p.courant, p.max) }) : ''}</div>`;
   };
   const fuite = issue && issue.ton !== 'neutre' && armees.every((a) => (puissanceDe(a)?.courant ?? 0) > 0);
-  return `<div class="gs-devant gs-chrome">${panneauDeScene({
+  return `<div class="gs-devant gs-chrome gs-fenetre">${panneauDeScene({
     titre: issue?.texte ?? MOTS.choc, sousTitre: issue ? issue.detail : armees.map((a) => puissanceDe(a)?.courant).join(` ${MOTS.contre} `), corps: `<div class="gs-face-a-face">${armees.map(cote).join('')}</div>${fuite ? `<p class="gs-prose">${esc(MOTS.fuite)}</p>` : ''}`, pied,
   }, d)}</div>`;
 }
@@ -84,7 +81,8 @@ export function batailleDeScene({ zones: z, ouverte, refus }: VueDeLaBataille, d
   const scenes = entites.filter((e) => e.id.startsWith('scene/')), issue = ligneDe(corps, 'bataille/issue'), engageable = (sc: Entite) => engagerDe(sc)?.refus === null;
   const reglee = scenes.find((sc) => sc.id === ouverte) ?? scenes.find((sc) => engageable(sc) && tenants(sc).length) ?? scenes.find(engageable) ?? scenes.find((sc) => sc.ton !== 'reussite');
   const boutons = de(corps, 'bouton'), nommer = (b: Bouton): string => (b.sur ? `${b.libelle} : ${z['groupe.heros']?.find((h) => h.id === `heros/${b.sur}`)?.nom ?? ''}` : b.libelle);
-  const gestes = boutons.filter((b) => b.id.startsWith('bataille/geste/')).map((b) => ({ ...gesteDe(b), nom: nommer(b) })), [suite, ...autres] = gestes;
+  const duRoundAuHeros = boutons.filter((b) => b.id.startsWith('bataille/geste/')).sort((a, b) => Number(!!a.sur) - Number(!!b.sur));
+  const [suite, ...autres] = duRoundAuHeros.map((b) => ({ ...gesteDe(b), nom: nommer(b) }));
   const sortie = de(z['fenetre.gestes'] ?? [], 'bouton').find((b) => b.id.startsWith('fenetreFermer')), dejaDits = /^bataille\/(round|terrain|issue|geste)/;
   const duRound = corps.filter((e) => e.type !== 'entite' && e.id.startsWith('bataille/') && !dejaDits.test(e.id));
   const pied = suite ? outilsDeScene(autres) + appelDeScene({ ...suite, touche: 'Entrée' }) : issue && sortie ? appelDeScene({ ...gesteDe(sortie), touche: 'Entrée' }) : '';

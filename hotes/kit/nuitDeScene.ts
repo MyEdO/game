@@ -18,9 +18,6 @@ import { friseDuTrajet, quandEnRoute } from './routeDeScene';
 type Corps = readonly Element[];
 export interface VueDeLaNuit { zones: Partial<ZonesDeLEcran & ZonesDeLaSuite>; refus: string | null }
 
-/** Le gabarit de la nuit. */
-export const NUIT_DE_SCENE = { cadres: [], socle: [], classe: 'gs-nuit' } as const;
-
 /** Ce que le kit écrit lui-même de la nuit. */
 const MOTS = { dormeurs: 'Qui dort où', nuit: 'La nuit' };
 
@@ -35,9 +32,12 @@ function fond(corps: Corps, d: DessinsDeLHote): string {
 /** Un dormeur : sa vie, ce qui l'attend cette nuit, puis ce qu'il règle de la sienne. */
 function dormeur(h: Entite, d: DessinsDeLHote): string {
   const vie = de(h.elements, 'jauge').find((j) => j.id === 'blessures'), siens = h.elements.filter((e) => !dansLaCarte(e));
-  const reglages = siens.filter((e) => e.type !== 'puce'), alertes = de(siens, 'puce');
+  // Une seule place offerte n'est pas un choix : elle se dit avec les États.
+  const placeSeule = (e: Element) => (e.type === 'liste' && e.valeurs.length === 1 ? e.valeurs[0].libelle : null);
+  const dites = [...de(siens, 'puce').map(puceDe), ...siens.flatMap((e) => { const nom = placeSeule(e); return nom === null ? [] : [{ nom, tenue: true }]; })];
+  const reglages = siens.filter((e) => e.type !== 'puce' && placeSeule(e) === null);
   return `<li>${membreDeScene({ id: de(h.elements, 'portrait')[0]?.combattant ?? '', nom: h.nom, dits: vie?.texte ? [vie.texte] : [], mesure: vie ? vieDeScene([vie.courant, vie.max]) : '' }, d)}
-    <div>${pucesDeScene(alertes.map(puceDe))}${reglages.map((e) => (e.type === 'liste' && e.valeurs.length === 1 ? pucesDeScene([{ nom: e.valeurs[0].libelle, tenue: true }]) : aLaSuite([e], d))).join('')}</div></li>`;
+    <div>${pucesDeScene(dites)}${aLaSuite(reglages, d)}</div></li>`;
 }
 
 export function nuitDeScene({ zones: z, refus }: VueDeLaNuit, d: DessinsDeLHote): string {
