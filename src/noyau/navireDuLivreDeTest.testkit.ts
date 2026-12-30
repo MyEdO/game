@@ -63,7 +63,7 @@ type LivreDuPlatBord = Pick<LivreDeTest, 'structures.json' | 'naval-traits.json'
  *  franchissable par une allège d'un mètre. */
 export const platBordDuLivreDeTest = (): Required<{ [F in keyof LivreDuPlatBord]: NonNullable<LivreDuPlatBord[F]> }> => ({
   'structures.json': [{
-    id: PLAT_BORD, type: 'structures', label: 'Plat-bord de test', kind: 'mur', char: { BE: 4, B: 10 }, traits: [], couvertPenalty: 'difficile',
+    id: PLAT_BORD, type: 'structures', label: 'Plat-bord de test', kind: 'mur', char: { BE: 4, B: 10 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, couvertPenalty: 'difficile',
     occulte: false, size: 'moyenne', source: { book: 'livre-du-navire-de-test', page: 1 }, maison: 'Opacité et Taille de test.',
   }],
   'naval-traits.json': [{

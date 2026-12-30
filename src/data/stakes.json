@@ -2618,7 +2618,7 @@
     "type": "stakes",
     "label": "Réparations au port",
     "cascade": "voyage",
-    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine.",
+    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine ; les Critiques prennent ensuite leurs heures.",
     "form": "descripteur",
     "rule": {
       "id": "reparer-les-navires",
@@ -2627,7 +2627,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 69 l.5-7"
+      "note": "MDG 69 l.5-7, MDG 70 l.41"
     }
   },
   {
@@ -7572,6 +7572,23 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 27,
       "note": "MSRC 25 l.35-45"
+    }
+  },
+  {
+    "id": "reparation-de-structure",
+    "type": "stakes",
+    "label": "Réparer une Structure",
+    "cascade": "flux",
+    "template": "Réussite : la Structure regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-structure",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 122,
+      "note": "AA 77 l.39"
     }
   }
 ]

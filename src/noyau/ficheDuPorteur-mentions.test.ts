@@ -15,7 +15,7 @@ describe('ficheDuCombattant — les mentions, une rubrique par nature', () => {
   it('l’Agitateur de Niveau 4 montre ses Pamphlétaires et son Mécène sous « Personnes », comptés', () => {
     const c = combattantDeTest({ id: 'tribun' });
     porterAuParcours(c, { carrieres: { agitateur: 4 } }, sourceDeLaGraine, cat);
-    const fiche = ficheDuCombattant(c, () => undefined, cat)!;
+    const fiche = ficheDuCombattant(c, () => undefined, cat);
     expect(fiche.mentions.find((m) => m.nature === 'personne')).toEqual({
       nature: 'personne',
       titre: 'Personnes',
@@ -35,6 +35,6 @@ it('affiche l’espèce du catalogue de la fiche en entrelaçant deux compositio
   const b = sous('Humain du Sud');
   const c = combattantDeTest({ species: espece.id });
 
-  const libelle = (catalogue: typeof cat) => ficheDuCombattant(c, () => undefined, catalogue)?.espece?.libelle;
+  const libelle = (catalogue: typeof cat) => ficheDuCombattant(c, () => undefined, catalogue).espece?.libelle;
   expect([libelle(a), libelle(b), libelle(a)]).toEqual(['Humain du Nord', 'Humain du Sud', 'Humain du Nord']);
 });

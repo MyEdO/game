@@ -40,17 +40,19 @@ type Manifeste = {
   surfaces: ModeleServi['surfaces'];
 });
 
-/** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. */
+/** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. Le site les range une fois pour
+ *  toutes ses pages, au dossier que dit leur `<meta name="communs">` (`scripts/web/communs.mjs`) ; une page seule les porte. */
 async function servis(signal?: AbortSignal): Promise<Servis> {
+  const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
-    lire<Record<string, unknown>>('textures/provenance.json', signal),
+    lire<Record<string, unknown>>(`${communs}textures/provenance.json`, signal),
     lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
   const corps = new Map<string, BaseServie>();
   for (const [modele, m] of Object.entries(listage.manifestes)) {
-    const servi = { modele, fichier: `modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces ?? [], clips: m.clips };
+    const servi = { modele, fichier: `${communs}modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces ?? [], clips: m.clips };
     if ('porteur' in m) {
       corps.set(m.base, { ...servi, porteur: m.porteur });
       continue;
@@ -59,7 +61,7 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
-  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules, corps };
+  return { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules, corps };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */

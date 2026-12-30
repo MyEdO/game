@@ -294,7 +294,7 @@ export function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, 
 
 /** Les Conditions du lieu où se tient un corps, et de qui il est, que la projection des passifs juge à chaque transition
  *  (`passifsProjetesSuivis`, `src/noyau/transitionDuJeu.ts`). */
-export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
+export const KINDS_DU_TANT_QUE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'seul', 'milieu', 'astreVisible', 'effetDurable', 'has', 'compare', 'all', 'any', 'not']);
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */

@@ -76,6 +76,7 @@ export function navigationDuJour(j: Recit['journees'][number], meteoSeule = fals
             : t(p.vent === 1 ? 'recap.mer.cause.affale.arriere' : p.vent === 0 ? 'recap.mer.cause.affale.lateral' : 'recap.mer.cause.affale.face', { derive: p.derive }))
           : t(p.cause === 'test' ? 'recap.mer.cause.test' : p.cause === 'remorque' ? 'recap.mer.cause.remorque' : p.cause === 'manqueDeBras' ? 'recap.mer.cause.manqueDeBras' : p.cause === 'avaries' ? 'recap.mer.cause.avaries' : 'recap.mer.cause.echoue');
       navigation.push(ligne('mer/progression', cause, p.cause === 'avaries' || p.cause === 'echoue' ? 'alerte' : 'neutre'));
+      if ('deJour' in p && p.deJour) navigation.push(ligne('mer/de-jour', t('recap.mer.deJour'), 'alerte'));
     }
     if (mer.panne) navigation.push(ligne('mer/panne', t('recap.mer.panne', mer.panne), 'alerte'));
     navigation.push(

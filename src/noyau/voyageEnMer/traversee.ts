@@ -4,7 +4,7 @@ import { designeLeLieu } from '../worldMap';
 import type { WorldMap, MapRoute } from '../worldMap';
 import type { TravelPlan } from '../travelFlow';
 import { varierLaJaugeDuNavire } from '../shipCrew';
-import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -60,25 +60,25 @@ export function buildSeaPlan(
 
 // ── LONGS VOYAGES TRÈS RAPIDES (MDG 78 l.21-37) ──────────────────────────────────────────────────
 
-/** Milles d'un jour de CROISIÈRE au M `m` (hors vent, événement et Test de Progression).
- *  MDG 78 l.56-69, l.75. Source unique de la carte du monde et du noyau (#3059). */
-export function millesDeCroisiere(m: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return seaMilesPerDay(m, regle('mer-voguer-de-nuit', cat), 0, cat);
+/** Milles d'un jour de CROISIÈRE au M `m`, de nuit comme de jour sous `deNuit` (`vogueDeNuit`), hors vent, événement et Test de
+ *  Progression. MDG 78 l.56-69, l.75. Source unique de la carte du monde et du noyau (#3059). */
+export function millesDeCroisiere(m: number, deNuit: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  return seaMilesPerDay(m, deNuit, 0, cat);
 }
 
 export const JOURS_DE_MER_INESTIMABLES = -1;
 
 /** Jours de mer pour couvrir `milles` au M de croisière `m`, sous les milles par jour du `courant` ;
  *  `JOURS_DE_MER_INESTIMABLES` : le navire n'avance pas. MDG 67 l.43 ; MDG 78 l.25. */
-export function joursDeMer(milles: number, m: number, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
+export function joursDeMer(milles: number, m: number, deNuit: boolean, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
   if (milles <= 0) return 0;
-  const parJour = m <= 0 ? 0 : millesDeCroisiere(m, cat) + courant;
+  const parJour = m <= 0 ? 0 : millesDeCroisiere(m, deNuit, cat) + courant;
   return parJour <= 0 ? JOURS_DE_MER_INESTIMABLES : Math.ceil(milles / parJour);
 }
 
 /** Durée d'une traversée de `km` milles au M de croisière `m`, un jour au moins, sinon comme `joursDeMer`. MDG 78 l.25. */
-export function dureeDeTraversee(km: number, m: number, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
-  const jours = joursDeMer(km, m, cat, courant);
+export function dureeDeTraversee(km: number, m: number, deNuit: boolean, cat: Catalogue = catalogueDuProcessus(), courant = 0): number {
+  const jours = joursDeMer(km, m, deNuit, cat, courant);
   return jours === JOURS_DE_MER_INESTIMABLES ? jours : Math.max(1, jours);
 }
 

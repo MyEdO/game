@@ -174,8 +174,8 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
       Object.assign(e.loadouts![0], { main: undefined, secondaire: uid });
       recomputeLoadout(e, CAT);
       expect(armeADesarmer(e, trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
-      expect(armeDeLaParadeOuDeLaMain(e, undefined, trappingDuCatalogue(CAT))).toBeUndefined();
-      expect(armeDeLaParadeOuDeLaMain(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT))?.uid).toBe(uid);
+      expect(armeDeLaParadeOuDeLaMain(e, undefined, trappingDuCatalogue(CAT), CAT)).toBeUndefined();
+      expect(armeDeLaParadeOuDeLaMain(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
       expect(offre()?.gate).toEqual({ ok: true });
     });
 

@@ -7,7 +7,7 @@
  * fin de Round si aucune attaque échangée. Tout vient de la Source (aucune invention).
  */
 import type { ActiveEffect, Combatant, Weapon } from './types';
-import { REACH_IDS, reachIdOf, reachRankOf } from './items/arme';
+import { REACH_IDS, reachRankOf } from './items/arme';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';
@@ -21,7 +21,8 @@ import { estLEffet } from './cibleDesignee';
 /** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.161-162 ; CRB 086 l.42-43 ; LDB 15 l.12 */
 export function reachTiles(weapon: Weapon | null | undefined, echelle: Echelle): number {
-  const id = weapon?.type === 'melee' ? reachIdOf(weapon.reach) : null;
+  const rang = weapon?.type === 'melee' ? rangAuBenefice(weapon) : null;
+  const id = rang === null ? null : REACH_IDS[rang];
   return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, echelle);
 }
 
@@ -32,12 +33,18 @@ export function meleeReachRank(weapon: Weapon | null | undefined): number | null
   return weapon.type === 'melee' ? reachRankOf(weapon.reach) : null;
 }
 
-/** `longue` a-t-elle une Allonge supérieure à `courte` ? Faux dès qu'un rang est `null` (`meleeReachRank`).
- *  LDB 62 l.170, l.174 ; CRB 086 l.47 */
+/** Le rang d'Allonge de `weapon` là où il sert son porteur (`Weapon.allongeEnPlus`) : sa portée et la comparaison des armes. EDOC 084 l.34 */
+function rangAuBenefice(weapon: Weapon | null | undefined): number | null {
+  const rang = meleeReachRank(weapon);
+  return rang === null ? null : Math.min(rang + (weapon?.allongeEnPlus ?? 0), REACH_IDS.length - 1);
+}
+
+/** `longue` a-t-elle une Allonge supérieure à `courte`, ou égale quand elle seule prime à égalité (`allongeAEgalite`) ? Faux dès qu'un
+ *  rang est `null` (`meleeReachRank`). LDB 62 l.170, l.174 ; CRB 086 l.47 ; EDOC 084 l.56 */
 export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon | null | undefined): boolean {
-  const a = meleeReachRank(longue);
-  const b = meleeReachRank(courte);
-  return a !== null && b !== null && a > b;
+  const a = rangAuBenefice(longue);
+  const b = rangAuBenefice(courte);
+  return a !== null && b !== null && (a > b || (a === b && !!longue?.allongeAEgalite && !courte?.allongeAEgalite));
 }
 
 /** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`auContactEligible`) et la transformation

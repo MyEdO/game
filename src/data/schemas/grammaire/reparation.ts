@@ -1,5 +1,6 @@
 /** Les réparations : l'artisan d'un établissement qui rafistole un véhicule (`lieux-services.json`), et celle d'un objet abîmé par un héros, que portent un Groupe d'armure (`weaponGroups.json`) et la règle des armes
  *  (`regles.json`). LDB 62 l.133 ; LDB 63 l.64 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21.
+ *  Celle d'une Structure (`regles.json`). AA 77 l.38-41.
  *  L'Amélioration qu'il pose à un véhicule (`naval-traits.json`). EW 20 */
 import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
@@ -7,6 +8,7 @@ import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps } from './meta';
 import { refOuSpec } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
+import { tirageSchema } from './valeurs/des';
 import { maisonSchema } from './valeurs/source';
 
 /** L'atelier que demande un objet qui a subi plus de `auDela` points de Dégâts. LDB 62 l.133 ; CRB 031 l.17 */
@@ -54,6 +56,17 @@ export const poseParLeGroupeSchema = nommerChamps(z.strictObject({
   partout: { label: 'Hors d’une ville aussi', hint: 'Le groupe y a ses outils de Métier' },
   maison: { label: 'Arbitrage maison' },
 });
+
+/** Réparer une Structure par le Métier de sa matière (`structures.json › metier`) : au calme, un Test, puis des heures de travail ; dans le
+ *  feu du combat, un Test étendu. AA 77 l.38-41 */
+export const travauxSurStructureSchema = nommerChamps(z.strictObject({
+  auCalme: nommerChamps(z.strictObject({ difficulty: difficultySchema, heures: tirageSchema, blessures: tirageSchema }), {
+    difficulty: { label: 'Difficulté du Test' }, heures: { label: 'heures de travail' }, blessures: { label: 'Blessures rendues' },
+  }),
+  auCombat: nommerChamps(z.strictObject({ difficulty: difficultySchema, dr: z.number().int().positive(), blessures: tirageSchema }), {
+    difficulty: { label: 'Difficulté du Test étendu' }, dr: { label: 'DR à atteindre' }, blessures: { label: 'Blessures rendues' },
+  }),
+}), { auCalme: { label: 'au calme' }, auCombat: { label: 'dans le feu du combat' } });
 
 /** Qui rafistole un véhicule dans un établissement : son Métier, sa valeur, et son prix en couronnes par heure de travail. EDOC 047 l.46 */
 export const rafistoleurSchema = nommerChamps(z.strictObject({

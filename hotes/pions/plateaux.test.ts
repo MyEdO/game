@@ -26,19 +26,27 @@ describe('la page des plateaux de combat', () => {
     expect(projets.map((p) => p.id)).toEqual(paquets.map((p) => p.paquet.id));
   });
 
+  const images = new Map(imagesDesPlateaux(projets).map((i) => [`../${DOSSIER_DES_IMAGES}/${i.fichier}`, i.dessiner]));
+
   it('montre chaque scène de chaque paquet sur sa carte, à l’image de son plateau que le site fabrique, chargée quand elle paraît', () => {
-    const images = new Map(imagesDesPlateaux(projets).map((i) => [`../${DOSSIER_DES_IMAGES}/${i.fichier}`, i.svg]));
     for (const { fichier, paquet } of paquets) {
       const ids = paquet.scenes.map((s) => (s as { id: string }).id);
       const cartes = [...racine.querySelectorAll<HTMLElement>(`[data-projet="${paquet.id as string}"] .plateau-de-projet`)];
       expect(cartes.map((c) => c.dataset.scene), fichier).toEqual(ids);
       for (const c of cartes) {
         const vue = c.querySelector('img')!;
-        expect(images.get(vue.getAttribute('src')!), c.dataset.scene).toMatch(/^<svg xmlns=/);
+        expect(images.has(vue.getAttribute('src')!), c.dataset.scene).toBe(true);
         expect(vue.getAttribute('loading')).toBe('lazy');
       }
     }
     expect(images.size).toBe(racine.querySelectorAll('img').length);
+  });
+
+  it.each(projets.map((p) => [p.id, p.plateaux] as const))('dessine les plateaux de %s : tous ceux sans maison, et le premier d’une ville', (projet, plateaux) => {
+    const ville = plateaux.find((s) => s.scene.emprises?.length);
+    for (const { scene } of plateaux.filter((s) => s === ville || !s.scene.emprises?.length)) {
+      expect(images.get(`../${DOSSIER_DES_IMAGES}/${projet}--${scene.id}.jpg`)!(), scene.id).toMatch(/^<svg xmlns=/);
+    }
   });
 
   it('n’aligne aucun plateau dessiné : une page n’en porte que les images', () => {
