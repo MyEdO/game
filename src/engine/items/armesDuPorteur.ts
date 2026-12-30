@@ -260,13 +260,15 @@ export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, c
 }
 
 /** Le refus que `c` oppose à la protection `it` : sa voie lui interdit armure et bouclier (`voieSansProtection`), ou un
- *  statut porté lui interdit toute armure (`gating.armure`). DPG 20 l.231-237 ; EDOC 12 l.121 */
+ *  statut porté lui interdit toute armure ou celle des Localisations de la pièce (`gating.armure`). DPG 20 l.231-237 ; EDOC 12 l.115, l.121 */
 export function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
   const armure = estUneArmureDuPorteur(it);
   const par = armure || isShieldItem(it) ? voieSansProtection(c, cat) : undefined;
   if (par) return { motif: 'protectionInterdite', qui: nomDe(c), par };
-  const source = armure ? conditionGating(c, cat).armureInterdite : undefined;
-  return source ? { motif: 'armureInterdite', qui: nomDe(c), source } : null;
+  const interdite = armure ? conditionGating(c, cat).armuresInterdites.find(({ lieux }) => !lieux || lieux.some((l) => it.locs?.includes(l))) : undefined;
+  if (!interdite) return null;
+  const { lieux, source } = interdite;
+  return lieux ? { motif: 'armureInterditeLa', qui: nomDe(c), lieux: [...lieux], source } : { motif: 'armureInterdite', qui: nomDe(c), source };
 }
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet

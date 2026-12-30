@@ -500,14 +500,30 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
+            "on": "target",
             "ops": [
               {
-                "op": "charDamage",
-                "characteristic": "sociabilite",
-                "amount": 1
+                "op": "poserLaSequelle",
+                "trauma": {
+                  "id": "cicatrice-de-demangeaisons-a-la-tete"
+                }
               }
-            ],
-            "on": "target"
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "poserLaSequelle",
+                "trauma": {
+                  "id": "cicatrice-de-demangeaisons"
+                }
+              }
+            ]
           }
         }
       }
@@ -611,14 +627,30 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
+                "on": "target",
                 "ops": [
                   {
-                    "op": "charDamage",
-                    "characteristic": "sociabilite",
-                    "amount": 1
+                    "op": "poserLaSequelle",
+                    "trauma": {
+                      "id": "cicatrice-de-demangeaisons-a-la-tete"
+                    }
                   }
-                ],
-                "on": "target"
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "poserLaSequelle",
+                    "trauma": {
+                      "id": "cicatrice-de-demangeaisons"
+                    }
+                  }
+                ]
               }
             }
           }

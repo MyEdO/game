@@ -16,8 +16,9 @@ export interface PendingMutationStep extends SuiteDeCorruption {
   /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   tableId?: string;
-  /** La rangée de la mutation atteinte, quand ses Cibles se tirent avant l'attache. EDOC 12 l.217, l.234 */
-  ligne?: { id: string; roll: number };
+  /** La mutation atteinte et le dé de sa rangée, aucun quand elle vient sans dé, quand ses Cibles se tirent avant l'attache.
+   *  EDOC 12 l.217, l.234 ; SYL 35 l.97 */
+  ligne?: { id: string; roll?: number };
   /** Les Cibles déjà tirées pour cette mutation (`tablesDeCiblesDe`). EDOC 12 l.217, l.234 */
   cibles?: string[];
 }

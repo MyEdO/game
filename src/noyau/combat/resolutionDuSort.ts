@@ -100,6 +100,7 @@ import { nomDe } from '../../engine/nom';
 import { regimeDuSort, useSpellComponent } from './gratuites';
 import { payerLUsage, runConsumable } from '../consumableFlow';
 import { effetsDeLaLecture } from '../../engine/lecture';
+import { depenserLaChance } from '../corruptionFlow';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { cibleBrute, evaluateTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
@@ -337,15 +338,16 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
   }
 }
 
-/** Le lanceur emploie son composant, la malepierre qu'il porte et le parchemin qu'il lit ; rend `true` quand un composant a servi.
- *  LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69 */
+/** Le lanceur emploie son composant, la malepierre qu'il porte, le parchemin qu'il lit et la Chance que coûte un Sort sans Test ; rend `true` quand un composant a servi.
+ *  EDOC 12 l.87 ; LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, lignes }: Lancement): boolean {
   const composant = isSort && (spell.lecture !== undefined || composantEngage || useSpellComponent(caster, spell.id, lignes, cat, get()));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);
   if (malepierre && !maitriseLaMalepierre(caster, cat)) runConsumable(get, set, caster, malepierre);
-  const parchemin = spell.lecture && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
+  if (spell.lecture && 'fortune' in spell.lecture) depenserLaChance(caster, get, set, (depense) => depense(), spell.lecture.fortune);
+  const parchemin = spell.lecture?.uid !== undefined && (res.cast || res.dispelled) ? caster.items?.find((i) => i.uid === spell.lecture!.uid) : undefined;
   if (parchemin) {
     const { perdu, suites } = payerLUsage(get, set, caster, parchemin);
     lignes.push(...perdu, ...suites);

@@ -327,7 +327,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur en DR sans contexte (HEPG 16 l.42 ; TNP 23 l.27)', () => {
+  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur sans contexte (HEPG 16 l.42 ; TNP 23 l.27 ; LDB 19 l.163)', () => {
     const admis = (champs: object) => parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -1, ...champs }, catalogueDuProcessus()).success;
     expect(admis({ unite: 'dr', contexte: 'incantation', domains: ['feu'] })).toBe(true);
     expect(admis({ unite: 'dr', saufContexte: 'incantation' })).toBe(true);
@@ -336,7 +336,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(admis({ unite: 'dr', contexte: 'course', domains: ['feu'] }), 'Domaines d’un autre contexte').toBe(false);
     expect(admis({ unite: 'dr', contexte: 'course', saufContexte: 'incantation' }), 'les deux contextes').toBe(false);
     expect(admis({ contexte: 'incantation', domains: ['necromancie'] }), 'Incantation en pourcentage').toBe(true);
-    expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(false);
+    expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(true);
   });
 
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {

@@ -4,7 +4,7 @@
 import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CibleEnVue, CodexTarget } from './ruleRefs';
-import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
+import { volatilsDeCarac, passiveCharLines, caracteristiqueTenueANul, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
@@ -99,7 +99,7 @@ interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?:
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
-  if (caracteristiqueAbsente(c, key, cat)) return [];
+  if (caracteristiqueAbsente(c, key, cat) || caracteristiqueTenueANul(mods, key)) return [];
   const retenues = volatilesHorsCharge(c, key, retenu, cat, mods);
   if (key !== 'agilite') return retenues;
   const charge = chargeSurLAgilite(c, retenues, cat, mods);
@@ -123,7 +123,7 @@ function chargeSurLAgilite(c: Combatant, horsCharge: readonly VolatileEntry[], c
   if (palierAtteint(c, cat) === 0) return 0;
   const { agilityPenalty, agilityFloor } = encumbrancePenalties(c, cat);
   if (!agilityPenalty || agilityFloor == null) return agilityPenalty;
-  const sansCharge = horsCharge.reduce((s, e) => s + e.value, c.characteristics.agilite + sommeCharModsAdditifs(mods, 'agilite'));
+  const sansCharge = horsCharge.reduce((s, e) => s + e.value, c.characteristics.agilite + sommeCharModsAdditifs(c, mods, 'agilite'));
   return malusAuPlancher(agilityPenalty, agilityFloor, sansCharge);
 }
 
@@ -157,7 +157,7 @@ export function retenirParPool<T extends { value: number; pool?: string; lanceme
 function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): number {
   // Mutations de Corruption (LDB 19) : modifs PERMANENTES de la caractéristique (« +5 Force », « -10
   // Sociabilité »…) — s'ajoutent à la BASE via le collecteur passif unifié (kind `intrinseque`, sommé).
-  const base = caracteristiqueInexistante(c, key, cat) ? 0 : c.characteristics[key] + sommeCharModsAdditifs(mods, key);
+  const base = caracteristiqueInexistante(c, key, cat) ? 0 : c.characteristics[key] + sommeCharModsAdditifs(c, mods, key);
   return volatileCharEntries(c, key, retenu, cat, mods).reduce((s, e) => s + e.value, base);
 }
 

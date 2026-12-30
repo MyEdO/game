@@ -556,7 +556,7 @@ export const OPS_DES_OBJETS = {
     const tenue = visee
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)
       : armeDeLaMain(target, mainDuBras(o.localisation ?? ctx.location) ?? (declares.length ? MAINS[lecteurDe(rang, declares)('main') - 1] : 'main'));
-    if (tenue && fixeeALaMain(target, tenue, resoudreTrapping)) {
+    if (tenue && fixeeALaMain(target, tenue, resoudreTrapping, cat)) {
       // ADE II 02 l.735.
       sortie.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
     } else if (!tenue) {

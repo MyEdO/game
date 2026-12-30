@@ -5,12 +5,13 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { gainDeLaCompetence } from '../engine/skillCombatApps';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
-import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet, hitLocation } from '../engine/combat';
+import { armeADesarmer, armeDeLaParadeOuDeLaMain, combatValue, coupSansJet } from '../engine/combat';
 import { armeLeModeDeTouche, distraireDe } from '../engine/combatFeatures/dispatch';
 import {
   canTakeAction,
@@ -656,7 +657,7 @@ const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.s
  *  LDB 62 l.272-274 */
 const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => number> = {
   desarmement: (x, c) => {
-    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat)) : undefined;
+    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat), x.cat) : undefined;
     return arme ? -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansLArme(arme.uid)) : 0;
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
@@ -723,7 +724,7 @@ function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
   if (!arme) return 0;
   const touche = Math.round(100 * hitProbability(foe, c, arme, { kind: 'melee' }, x.cat));
   const degats = effectiveWeaponDamage(arme, forceDuPorteur(foe, x.cat), x.cat);
-  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => hitLocation(reverseRoll(de), x.cat) === 'tete')
+  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => localisationTouchee(reverseRoll(de), c, x.cat) === 'tete')
     .reduce((n, de) => n + coupSansJet(arme, foe, c, 'tete', degats, { roll: de, critical: false }, x.cat).blessures, 0) / 100;
 }
 
@@ -903,6 +904,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'sortie-du-combat': LECTURE,
   incantation: LECTURE,
   'incantation-gratuite': { decision: 'incantationLibreVoulue' },
+  'sort-sans-test': LECTURE,
   'lecture-de-parchemin': LECTURE,
   'frappe-de-rune': LECTURE,
   focalisation: LECTURE,

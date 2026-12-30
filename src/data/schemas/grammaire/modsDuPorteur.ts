@@ -68,8 +68,8 @@ export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.
 export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', skill: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
- *  `plancher`. DPG 21 l.109 */
-export const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number(), plancher: z.number().int().min(0).optional() }), { ...metaDuModDeMouvement, plancher: { label: 'Mouvement plancher' } });
+ *  `plancher`, et sous `sansHausse` le ferme à toute augmentation. DPG 21 l.109 ; EDOC 12 l.103 */
+export const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number(), plancher: z.number().int().min(0).optional(), sansHausse: z.literal(true).optional() }), { ...metaDuModDeMouvement, sansHausse: { label: 'ne peut être augmenté' }, plancher: { label: 'Mouvement plancher' } });
 
 /** Les environnements de Scène où l'op joue, tous sans eux. ADE II 04 l.504 */
 export const champsDuMilieu = { environments: z.array(environnementDeSceneSchema).min(1).optional() };

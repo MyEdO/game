@@ -516,6 +516,7 @@ export const ecran = {
   'ecran.offre.usage-objet': 'Objet',
   'ecran.vehicule.etat.rounds': 'Encore {n} Round{s}.',
   'ecran.offre.incantation': 'Sort',
+  'ecran.offre.sort-sans-test': 'Sans Test',
   'ecran.offre.lecture-de-parchemin': 'Parchemin',
   'ecran.offre.frappe-de-rune': 'Rune',
   'ecran.offre.incantation-gratuite': 'Sort gratuit',

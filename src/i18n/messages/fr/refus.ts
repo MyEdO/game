@@ -226,6 +226,7 @@ export const refus = {
   'refus.mainInutilisable': 'La main nécessaire à cette prise est inutilisable.',
   'refus.offHandIneligible': 'Inéligible : seules une arme de mêlée à une main ou un pistolet vont en seconde main.',
   'refus.offHandTwoHanded': 'Arme à deux mains — pas de seconde main.',
+  'refus.armureInterditeLa': '{qui} ne peut rien porter là ({lieux}) : {source}.',
   'refus.armureInterdite': '{qui} ne peut porter aucune armure : {source}.',
   'refus.protectionInterdite': 'La voie de {qui}, {par}, interdit armure et bouclier.',
   'refus.sangleIncompatible': 'Ce bouclier sanglé est incompatible avec les armes de cette panoplie.',

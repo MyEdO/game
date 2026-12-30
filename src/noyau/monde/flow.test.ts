@@ -89,7 +89,7 @@ describe('evalCondition — géométrie d’arène + capacités (récupération 
     expect([2, 5, Infinity].map((nearestFoeDist) => evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, sur({ nearestFoeDist })))).toEqual([true, false, false]);
   });
   it('un contexte sans les faits du lieu LÈVE, la Condition nommée, sous une négation aussi', () => {
-    const lues = [{ kind: 'hiddenFromFoes' }, { kind: 'engaged' }, { kind: 'foeInLoS' }, { kind: 'enEspaceClos' }, { kind: 'nearestFoe', op: '<=', value: 3 }, { kind: 'pleinAir' },
+    const lues = [{ kind: 'hiddenFromFoes' }, { kind: 'engaged' }, { kind: 'foeInLoS' }, { kind: 'enEspaceClos' }, { kind: 'nearestFoe', op: '<=', value: 3 }, { kind: 'pleinAir' }, { kind: 'seul' },
       { kind: 'eclairage', who: 'target', est: ['noir'] }, { kind: 'terrain', who: 'target', est: ['eau'] }, { kind: 'milieu', est: ['marais'] }, { kind: 'astreVisible', astre: { id: 'soleil' } }] as Condition[];
     for (const cond of lues) expect(() => evalCondition({ kind: 'not', of: cond }, base), cond.kind).toThrow(`Condition « ${cond.kind} » : aucun fait du lieu`);
   });
