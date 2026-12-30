@@ -6,6 +6,7 @@ import type { AttackResult } from '../../engine/combat';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { OrigineCritique } from '../../engine/critical';
 import type { Maladresse } from '../../engine/oups';
+import type { Pt } from '../monde/path';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import type { AmortiParTest } from '../../engine/mitigation';
@@ -16,7 +17,7 @@ import type { BladeTrapFreeze } from './gels';
 import type { ToucheSansJet } from './critique';
 
 /** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.78-97 */
-export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
+export interface EtapeDeVortex { zoneId: string; cap?: Dir8; mene?: true }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
  *  contre la cible, l'issue de chaque camp, le Sort qu'elle délivre, et la sauvegarde, le Destin et l'absorption de la cible déjà décidés à
@@ -113,6 +114,8 @@ export interface QueueDuCoup {
   elanAvantLaTouche?: true;
   /** Ceux de l'échange qui l'ont évité par le Destin : leur Maladresse ne se joue pas. LDB 17 l.32 */
   evitePar?: readonly string[];
+  /** La case que vise un pilonnage, à la place de sa cible. AA 10 l.169 */
+  centre?: Pt;
   /** Le choix d'annuler la Maladresse du temps `depuis` est fait (`maladresseAAnnuler`). DPG 34 l.383 */
   maladresseDecidee?: true;
 }

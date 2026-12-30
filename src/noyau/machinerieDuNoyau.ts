@@ -113,6 +113,8 @@ export interface MachinerieDuNoyau {
    *  le scénario tiré pour elles (`poserLeScenario`, MyEdO/game#5215) ; `opts.convoi`, la cargaison du convoi y est en jeu (`Jeu.cargoRaid`, #327). Il attend
    *  les naissances de la scène (`confierAuxNaissances`, #7589). */
   lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite; scenario?: PoseDuScenario; convoi?: boolean }) => void;
+  /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qui n'y sont pas. MyEdO/game#5211 */
+  faireEntrerLaRencontre: (encounterId: string) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante, ou, avant d'y entrer, cette défense levée de toute visite. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
@@ -124,7 +126,8 @@ export interface MachinerieDuNoyau {
   ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound' | 'maladresse'> & Partial<Pick<TestEtendu, 'total'>>) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; verrou?: string }) => void;
-  orienterLesCombattants: () => void;
+  /** Le cap à l'entrée en combat des combattants `ids`, tous sans eux. */
+  orienterLesCombattants: (ids?: readonly string[]) => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
   orienterVers: (qui: Combatant, autre: Combatant) => void;
   // ── Le clic du champ en combat : `cliquerLaCase` les joue, et un geste différé s'y relance ──

@@ -1,19 +1,12 @@
-import type {
-  CharKey,
-  LigneDeDR,
-  LigneDeModificateur,
-} from './types';
+import type { LigneDeDR } from './types';
+import { degreDuCiel, refDuDegre } from './ciel';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import {
-  collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
-} from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { methodeDeFourrageSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import type { ExposureSeverity } from './exposure';
 import {
   fromDate,
   periodeALaDate,
@@ -21,8 +14,6 @@ import {
   dansLeCreneau,
 } from './clock';
 import { garanti } from '../lib/garanti';
-import { ligneDeRegle } from './reglesChiffrees';
-import { estRegleAUneRangee, RANGEES_DE_REGLE, type CibleEnVue } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
@@ -66,30 +57,6 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
 /** EDOC 08 l.50-59 */
 export type Weather = Id<'weatherCondition'>;
 
-export function weatherRef(w: Weather): CibleEnVue {
-  return { category: 'weatherConditions', id: w };
-}
-
-type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
-
-/** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
- *  EDOC 08 l.52-59, l.230 ; LDB 40 l.86 ; MDG 15 l.174 */
-export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
-  return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
-}
-
-/** EDOC 08 l.52-59 */
-export function weatherDie(seasonId: string, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
-  const saison = entreeDe('weather', seasonId, cat);
-  if (!saison) throw new Error(`weatherDie : aucune saison « ${seasonId} » dans weather.json.`);
-  return deDeLaTableTiree(saison);
-}
-
-/** EDOC 08 l.52-59 */
-export function weatherFromRoll(roll: number, seasonId: string, cat: Catalogue = catalogueDuProcessus()): Weather {
-  return findTableEntry(weatherRanges(seasonId, cat), roll).weather.id;
-}
-
 /** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 08 l.25 */
 export interface GroupeEnRoute {
   mouvementMin: number;
@@ -118,59 +85,31 @@ export function stageCount(
   return Math.max(1, modifie);
 }
 
-/** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */
-type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
-
-/** MDG 13 l.202-224 ; EDOC 08 l.90 */
-export function temperatureDef(id: string, cat: Catalogue): TemperatureDef {
-  return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
-}
-
-/** La sévérité d'Exposition du temps `w`, dérivée de la cadence de Test de sa température. LDB 18 l.328 ; EDOC 08 l.90 */
-export function severiteDExposition(w: Weather, cat: Catalogue = catalogueDuProcessus()): ExposureSeverity {
-  const temperature = weatherCondition(w, cat).temperature;
-  const heures = temperature && temperatureDef(temperature.id, cat).testEveryHours;
-  if (!heures) return 'clement';
-  return heures <= 2 ? 'extreme' : 'difficile';
-}
-
-export type WeatherCondition = EntreeDuDataset<'weatherConditions'>;
-
-/** EDOC 08 l.76, l.82, l.86, l.127 */
-export function weatherCondition(w: Weather, cat: Catalogue = catalogueDuProcessus()): WeatherCondition {
-  const found = entreeDe('weatherConditions', w, cat);
-  if (!found) {
-    const ids = collectionDuCatalogue('weatherConditions', cat).map((c) => c.id).join(', ');
-    throw new Error(`weatherCondition : météo « ${w} » absente de weather.json (ids : ${ids}).`);
-  }
-  return found;
-}
-
 /** EDOC 08 l.127 */
 export function weatherRangedUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!weatherCondition(w, cat).rangedUseless;
+  return !!degreDuCiel('temps', w, cat).rangedUseless;
 }
 
 /** EDOC 08 l.82 */
 export function weatherPowderUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!weatherCondition(w, cat).powderUseless;
+  return !!degreDuCiel('temps', w, cat).powderUseless;
 }
 
 /** EDOC 08 l.76, l.82, l.86, l.127 */
 export function weatherVisibiliteM(w: Weather, cat: Catalogue): number | undefined {
-  return weatherCondition(w, cat).visibiliteM;
+  return degreDuCiel('temps', w, cat).visibiliteM;
 }
 
 /** EDOC 08 l.86, l.127 */
 export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
-  return !!weatherCondition(w, cat).movementWalkOnly;
+  return !!degreDuCiel('temps', w, cat).movementWalkOnly;
 }
 
 /** Les lignes qu'ajoute le temps `w` au Test pour éviter une maladie, sur la cible ou au DR, nommées par lui. Lustria 83 l.52, l.56 */
 export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogue): { mods: ModLine[]; modsDR: LigneDeDR[] } {
   if (!w) return { mods: [], modsDR: [] };
-  const { label, contraction } = weatherCondition(w, cat);
-  const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: weatherRef(w) } as const;
+  const { label, contraction } = degreDuCiel('temps', w, cat);
+  const ligne = { label: t('tp.modWeather', { weather: label }), famille: 'circonstance', ref: refDuDegre('temps', w) } as const;
   return {
     mods: contraction?.target === undefined ? [] : [{ ...ligne, value: contraction.target }],
     modsDR: contraction?.dr === undefined ? [] : [{ ...ligne, dr: contraction.dr }],
@@ -179,25 +118,13 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
 
 /** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
 export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
-  const { creneau } = weatherCondition(w, cat);
+  const { creneau } = degreDuCiel('temps', w, cat);
   return !creneau || dansLeCreneau(gameTime, creneau, cat);
-}
-
-/** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;
- *  CRB 036 l.160 */
-export function weatherAttackLine(w: Weather, canal: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {
-  const regle = weatherCondition(w, cat).attaque?.id;
-  return regle !== undefined && estRegleAUneRangee(regle) ? ligneDeRegle(regle, RANGEES_DE_REGLE[regle][0], { canal }, cat) : null;
 }
 
 /** EDOC 08 l.82 */
 export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!weatherCondition(w, cat).lightningNervous;
-}
-
-/** EDOC 08 l.82 */
-export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
-  return cat['weather.json']?.physicalTestChars.includes(char) ?? false;
+  return !!degreDuCiel('temps', w, cat).lightningNervous;
 }
 
 /** LDB 09 l.562-564 */

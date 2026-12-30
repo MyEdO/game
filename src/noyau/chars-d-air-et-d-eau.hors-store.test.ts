@@ -125,7 +125,7 @@ function combattre(type: string, creature: string, n = 1, { altitude, terrain = 
   const adversaire: SceneEntity = { id: 'adversaire', kind: 'personnage', label: 'adversaire', pos: { x: 38, y: 22 }, statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 40, initiative: 30, endurance: 30, force: 30, agilite: 30 } } };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 24], terrain, heroStart: { x: 3, y: 20 }, entities: [...siens, adversaire],
-    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, side: 'allie' as const, ...(e.id === 'char' ? navire : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, camp: 'groupe' as const, ...(e.id === 'char' ? navire : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as Parameters<typeof buildScene>[0], g().catalogue));
   if (navire.navireDeCampagne) banc.setState({ vessel: { uid: 'char', vehicleId: type, jauges: {} } });
   g().lancerLeCombat('e', undefined, { noSurprise: true });

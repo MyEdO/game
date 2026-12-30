@@ -174,9 +174,9 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       vif(E[1]).skills = [...vif(E[1]).skills, { id: 'calme', characteristic: 'force-mentale', advances: -20 }];
       banc.getState().tenterDIntimider('intimider');
       const choix = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'cibleDIntimidation')!;
-      expect(choix.options!.map((o) => o.key), 'chaque adversaire, puis la bande').toEqual([E[0].id, E[1].id, 'bande:hostile']);
+      expect(choix.options!.map((o) => o.key), 'chaque adversaire, puis la bande').toEqual([E[0].id, E[1].id, 'bande:ennemis']);
       imposerLesD100(96, 1);
-      banc.getState().jetRegler('cascade', 'choix', 'bande:hostile', choix.id);
+      banc.getState().jetRegler('cascade', 'choix', 'bande:ennemis', choix.id);
       banc.getState().jetValider('cascade');
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       expect([etape.difficulty, etape.meta?.opposed?.attackerId]).toEqual(['difficile', E[1].id]);

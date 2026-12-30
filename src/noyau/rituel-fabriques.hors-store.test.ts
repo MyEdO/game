@@ -59,7 +59,7 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
     drainer(banc, 1, 99);
     const [creature] = invoquees(banc);
     expect(creature?.summon).toMatchObject({ byId: id, spellId: sort });
-    expect([banc.getState().battle?.over, creature!.activeEffects?.some((e) => e.allegeance)]).toEqual(['victoire', true]);
+    expect([banc.getState().battle?.over, creature!.activeEffects?.some((e) => e.allegeance)]).toEqual([{ groupe: 'victoire', ennemis: 'defaite' }, true]);
     const fin = creature!.summon!.expiresAtTime!;
     expect(fin - debut).toBe(9 * 1440);
     quitterLeCombat(banc);
@@ -89,7 +89,7 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
     imposerLesD100(...Array.from({ length: 12 }, () => 50));
     incanter(banc, REUSSI, MORT);
     const [creature] = invoquees(banc);
-    expect([campOf(creature!), gestesDesEffets(heros(banc)), JSON.stringify(creature!.activeEffects)]).toEqual(['hostile', [], expect.stringContaining('"parmi":"tous"')]);
+    expect([campOf(creature!), gestesDesEffets(heros(banc)), JSON.stringify(creature!.activeEffects)]).toEqual(['ennemis', [], expect.stringContaining('"parmi":"tous"')]);
   });
 
   const ECHECS: [string, (c: Combatant) => unknown, unknown][] = [
@@ -245,7 +245,7 @@ describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02
     draineCascade(banc.getState);
     const vivants = invoquees(banc).filter((c) => !c.dead);
     const lu = vivants.map((c) => [campOf(c), JSON.stringify(c.activeEffects ?? []).includes('"parmi":"tous"')]);
-    expect(lu).toEqual({ parti: [], attaque: [['hostile', true]], obeit: [['groupe', false]] }[issue]);
+    expect(lu).toEqual({ parti: [], attaque: [['ennemis', true]], obeit: [['groupe', false]] }[issue]);
   });
 
   it('le marais-vivant : son lieu, son cœur et sa matière exigés ; il sert, dure le double en Saturation Extrême, et se congédie', () => {

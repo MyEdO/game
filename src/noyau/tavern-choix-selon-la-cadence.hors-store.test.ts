@@ -36,7 +36,7 @@ function attabler(cas: Cas, cadence: Cadence, graine: number): Banc {
   creditBourse(banc.getState, banc.setState, heros.id, { gold: 100, silver: 0, brass: 0 });
   seedBattleRng(graine);
   banc.getState().jouerALaTaverne(heros.id, {
-    gameId: cas.jeu, opponent: { kind: 'profil', id: 'humain' }, stakeBrass: cas.mise ?? 0, ...(cas.jeu === 'middenball' ? { allyProfil: 'humain' } : {}),
+    gameId: cas.jeu, opponent: { nature: 'profil', id: 'humain' }, stakeBrass: cas.mise ?? 0, ...(cas.jeu === 'middenball' ? { allyProfil: 'humain' } : {}),
   });
   return banc;
 }

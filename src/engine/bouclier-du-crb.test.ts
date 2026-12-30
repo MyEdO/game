@@ -198,7 +198,7 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('Défensive tenue, cœu
 
 describe('Tirs contre un bouclier (CRB 087 l.36 ; LDB 62 l.296)', () => {
   const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] };
-  const archer = combattantDeTest({ id: 'archer', label: 'archer', kind: 'ennemi' });
+  const archer = combattantDeTest({ id: 'archer', label: 'archer', camp: 'ennemis' });
   const modes = (b: Weapon, los: boolean, cat: Catalogue) =>
     rangedDefenseModes((id) => entreeDe('trappings', id, cat), archer, defenseur([b]), ARC, 40, los, 2, undefined, cat);
 

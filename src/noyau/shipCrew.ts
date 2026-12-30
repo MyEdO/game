@@ -4,7 +4,7 @@
  * `CrewAssignment[]` que la manœuvre attend. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { cielAlentour, tempsSubiPar } from './meteoDuLieu';
+import { cielAlentour, cielSubiPar, type EtatDeLaMeteo, meteoDuLieu } from './meteoDuLieu';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -19,7 +19,7 @@ import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   crewRoleValue,
   competencesDuRole,
@@ -58,7 +58,6 @@ import {
   type BattleState,
   type CampaignVessel,
   type Compagnie,
-  type EtatDeJeu,
   type EtatObserve,
   type Jeu,
   type PosteDInscrit,
@@ -79,7 +78,7 @@ import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } fr
 import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
-import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
+import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell, VENT_DOMINANT } from '../engine/navigationAuVent';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, type SujetContextualise } from '../engine/skills';
 import { augmenterLaCompetence } from '../engine/character';
@@ -105,7 +104,7 @@ import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, ship
 import { catalogueDu } from '../engine/catalogueDu';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
-import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -117,12 +116,14 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
+import { bandeDe } from '../engine/relations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
-import { freeTilesNear, inscrireEnBataille } from './summonFlow';
-import { faireEntrerLaReserve } from './entreeDesHeros';
+import { freeTilesNear, prendrePart } from './summonFlow';
+import { aFuiLeCombat } from './objectifDeBataille';
+import type { RenfortsEntres } from './entreeDesHeros';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
@@ -212,13 +213,13 @@ export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom 
 /** L'effet d'un vent de force `duJour` et d'allure `aspect` sur la coque `hull`, à son gréement et sous ses effets actifs (op `vent`) :
  *  les crans changent la force du jour, une force imposée la remplace, un vent favorable ne retranche rien.
  *  MDG 13 l.261-285 ; MDG 11 l.225 ; LDB 42 l.60. PUR. */
-function effetDuVentSur(hull: Combatant, duJour: string | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
+function effetDuVentSur(hull: Combatant, duJour: Id<'forceDeVent'> | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
   const traits = hullNavalTraits(hull, cat);
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
   const vents = ventsDesEffets(hull, cat);
   const forces = windForces(cat);
   const crans = vents.reduce((n, o) => n + (o.cran ?? 0), 0);
-  const force = vents.reduce<string | undefined>((id, o) => o.force?.id ?? id, undefined)
+  const force = vents.reduce<Id<'forceDeVent'> | undefined>((id, o) => o.force?.id ?? id, undefined)
     ?? (duJour === undefined ? undefined : forces[Math.min(forces.length - 1, Math.max(0, forces.indexOf(duJour) + crans))]);
   const cell = force === undefined ? {} : windEffect(force, aspect, rigging, cat);
   return vents.some((o) => o.favorable) ? { pctSail: Math.max(0, cell.pctSail ?? 0), pctOther: Math.max(0, cell.pctOther ?? 0) } : cell;
@@ -229,21 +230,20 @@ const ventsDesEffets = (hull: Combatant, cat: Catalogue) => navalPassiveOps(hull
 /** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 13 l.261-269 */
 const CAP_AU_VENT: Partial<Record<Dir8, WindDirection>> = { N: 'nord', S: 'sud', E: 'est', O: 'ouest' };
 
-/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du jour de mer autour d'elle (`cielAlentour`), à son cap de la rencontre ou du trajet, un cap
- *  oblique le prenant de côté (valeur maison) ; sans jour de mer, celui que ses effets actifs lui donnent, `undefined`
- *  sans eux. MDG 13 l.261-285 ; HEPG 46 l.135. PUR. */
+/** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du lieu (`meteoDuLieu`) autour d'elle (`cielAlentour`), à son cap de la rencontre ou du
+ *  trajet, un cap oblique le prenant de côté (valeur maison), le vent dominant hors d'un jour de mer ; sans vent ni cap, celui que ses
+ *  effets actifs lui donnent, `undefined` sans eux. MDG 13 l.252-285 ; HEPG 46 l.135. PUR. */
 export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell | undefined {
   const { travelPlan, catalogue: cat } = s;
-  const { weather: duJour, windFrom, heading } = travelPlan?.sea ?? {};
-  if (!duJour || !windFrom || !heading) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
-  const weather = { ...duJour, vent: cielAlentour(s, ship, 'vent', duJour.vent) };
-  if (!inBattleId(s.battle ?? null, ship.id)) return effetDuVentDuJour(ship, { heading, weather, windFrom }, cat);
-  const cap = capEnCombat(s, ship.id);
+  const { windFrom = VENT_DOMINANT, heading } = travelPlan?.sea ?? {};
+  const { vent } = meteoDuLieu(s);
+  const cap = inBattleId(s.battle ?? null, ship.id) && capEnCombat(s, ship.id);
   const auVent = cap ? CAP_AU_VENT[cap] : heading;
-  return effetDuVentSur(ship, weather.vent, auVent ? windAspect(auVent, windFrom) : 'lateral', cat);
+  if (!vent || (!cap && !heading)) return ventsDesEffets(ship, cat).length ? effetDuVentSur(ship, undefined, 'arriere', cat) : undefined;
+  return effetDuVentSur(ship, cielAlentour(s, ship, 'vent', vent), auVent ? windAspect(auVent, windFrom) : 'lateral', cat);
 }
 
-type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'scene' | 'facing'>>;
+export type EtatDuVent = EtatDeLaMeteo & Pick<JeuDuNoyau, 'catalogue'> & Partial<Pick<JeuDuNoyau, 'battle' | 'facing'>>;
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
@@ -358,7 +358,7 @@ export function shipMoraleScore(get: Get, ship: Combatant): number {
 export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string): number {
   const { vessel, catalogue } = get();
   const jauges = vessel && estLeNavireDeCampagne(ship, vessel) ? passifsDesJauges('navire', vessel.jauges, catalogue) : [];
-  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
+  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId, catalogue);
 }
 
 /** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
@@ -415,12 +415,12 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`tempsSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps qu'il subit dans `s` (`cielSubiPar`) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
 const porteurAFiche = (h: Combatant, ecrire: () => void, s: Jeu & CatalogueDeLaPartie): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, tempsSubiPar(s, h.id), s.catalogue, sujet) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cielSubiPar(s, h.id), s.catalogue, sujet) }),
   ecrire,
 });
 
@@ -457,7 +457,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
-  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
+  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
@@ -555,9 +555,6 @@ export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Cata
     .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
 
-/** Préfixe d'identité des effets de chanson (retrait ciblé à l'interruption — MDG 09 l.38). */
-const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label });
-
 /** MDG 09 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
@@ -569,7 +566,7 @@ export function dureeDeChanson(sl: number): number {
 /** LE titulaire du rôle `roleId` parmi l'équipage `crew` du navire `ship`, hors de tout Test : le meilleur (`crewRoleValue`)
  *  de ceux qui le tiennent (`shipDefaultRoles`) au type de Test dont il est le rôle essentiel, à défaut au premier type
  *  qui l'admet. MDG 14 l.11, l.17-32 */
-export function titulaireDuRole(get: Get<Pick<EtatDeJeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie>, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
+export function titulaireDuRole(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant, crew: Combatant[], roleId: string): Combatant | undefined {
   const { catalogue } = get();
   const role = entreeDe('crewRoles', roleId, catalogue);
   const types = collectionDuCatalogue('crewTestTypes', catalogue);
@@ -630,35 +627,18 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const { catalogue } = get();
   const shanty = entreeDe('seaShanties', shantyId, catalogue);
   if (!shanty) return [];
-  const label = SHANTY_LABEL(shanty.label);
+  const chant = { label: dataLabel(shanty.label), source: { kind: 'chansonDeMarin', id: shantyId } } as const;
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
-  singer.singingShanty = { shantyId, label };
+  singer.singingShanty = { shantyId };
   return lines;
-}
-
-/** FIN DE CHANT (MDG 09 l.38 : « Si le Personnage subit des Dégâts ou rate un Test opposé, sa Chanson de
- *  marin prend fin ») : retire l'effet de la chanson de TOUS les combattants (retrait par IDENTITÉ
- *  d'`effectId` = `shantyId` stable, ≠ libellé FR ; même chemin que l'expiration — `removeActiveEffects`).
- *  Rend, par porteur, la fin de chaque effet de chant puis ses États portés. */
-export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
-  const song = singer.singingShanty;
-  if (!song) return [];
-  delete singer.singingShanty;
-  const sortie: EntreeDuJournal[] = [];
-  for (const c of get().battle?.combatants ?? get().party) {
-    const local: Applique = [];
-    const echus = removeActiveEffects(c, (e) => e.effectId === song.shantyId, local, get().catalogue);
-    sortie.push(...echus.map((e) => finDEffet(c, e)), ...local);
-  }
-  return sortie;
 }
 
 /**
@@ -700,29 +680,26 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
   return lines;
 }
 
-/** Fait entrer les renforts de la bataille : les vagues d'abordage (`monterLesVagues`), puis la réserve du scénario
- *  (`faireEntrerLaReserve`), à partir de son Round. Appelé par `checkBattleOver`. */
-export const faireEntrerLesRenforts = (get: Get, battle: BattleState, scene: Scene): EntreeDuJournal[] =>
-  [...monterLesVagues(battle, scene, get().catalogue), ...(battle.round >= (battle.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, battle) : [])];
-
 /**
  * VAGUES D'ABORDAGE : une coque dont tout l'équipage exposé (`crewIds`) est hors de combat et qui garde des
- * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
- * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
- * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
+ * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, sauf si son camp a fui (`aFuiLeCombat`), placée
+ * près d'elle (`freeTilesNear`), sur ses ponts quand la scène les pose (`provenanceDesNavires`), inscrite à la bataille (`prendrePart`) et rattachée à son
+ * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, rend les marins montés et le journal.
  * MDG 15 l.141, l.147
  */
-function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): EntreeDuJournal[] {
+export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleState, scene: Scene): RenfortsEntres {
+  const { catalogue: cat } = s;
   const lines: EntreeDuJournal[] = [];
+  const entrants: string[] = [];
   const { cases: ponts } = provenanceDesNavires(scene, cat);
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
-    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull)) continue;
+    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c) || tireLaCoque(c, cat); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
       const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);
-      c.kind = hull.kind;
+      c.camp = hull.camp;
       return c;
     };
     const premier = marin(0);
@@ -733,17 +710,18 @@ function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): Ent
       return c;
     });
     if (!montes.length) continue;
-    for (const c of montes) inscrireEnBataille(battle, c, hull.id);
+    prendrePart(battle, montes);
+    entrants.push(...montes.map((c) => c.id));
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     poserLAltitude(battle.combatants, hull, hull.altitude ?? 0);
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
     const navire = nomDe(hull);
     lines.push(
-      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      ...montes.map((c) => entreeEnPresence(c, 'abordage', { libelle: navire })),
       entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
     );
   }
-  return lines;
+  return { entrants, journal: lines };
 }
 
 /** La jauge `jauge` du navire de campagne `ship` varie de `delta` : son fait `jauge`, et le palier atteint quand il change,

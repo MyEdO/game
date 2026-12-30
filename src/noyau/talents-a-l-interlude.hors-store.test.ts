@@ -74,7 +74,7 @@ const COURONNE = toBrass({ gold: 1, silver: 0, brass: 0 });
 function ouvert(talents: readonly (string | { id: string; spec: string })[], { career = ORDINAIRE, semaines = 1, plus = {} }: { career?: string; semaines?: number; plus?: Partial<Combatant> } = {}): Banc {
   const competence = (id: string, characteristic: 'sociabilite' | 'intelligence' | 'dexterite', spec?: string) => ({ id, characteristic, advances: 20, ...(spec ? { spec } : {}) });
   const lui = outiller(withBourseMoney(combattantDeTest({
-    id: LUI, label: 'Lui', kind: 'heros', progression: '5e', career, careerLevel: 1, xp: 1000, characteristics: { sociabilite: 40, intelligence: 40, dexterite: 40, force: 40, endurance: 40 },
+    id: LUI, label: 'Lui', camp: 'groupe', progression: '5e', career, careerLevel: 1, xp: 1000, characteristics: { sociabilite: 40, intelligence: 40, dexterite: 40, force: 40, endurance: 40 },
     skills: [competence('charme', 'sociabilite'), competence('evaluation', 'intelligence'), competence('metier', 'dexterite', 'apothicaire')],
     talents: talents.map((x) => (typeof x === 'string' ? { talentId: x, times: 1 } : { talentId: x.id, spec: x.spec, times: 1 })), ...plus,
   } as never), { gold: 10, silver: 0, brass: 0 }, idsDeTest, CAT));

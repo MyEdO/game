@@ -151,7 +151,7 @@ describe('Les Faux croisées (VDM 02 l.565-583)', () => {
     jouer(banc, 'renoncer');
     draineCascade(banc.getState);
     jouerLesAppelsEnAttente(banc.getState, banc.setState);
-    expect(banc.getState().battle?.combatants.map((c) => [c.id, campOf(c)])).toContainEqual(['zombie-0', 'hostile']);
+    expect(banc.getState().battle?.combatants.map((c) => [c.id, campOf(c)])).toContainEqual(['zombie-0', 'ennemis']);
   });
 
   it('réussi, la gravure reste, passe la sauvegarde, et arrête hors du combat qui rate son Test : Exténué jusqu’à l’aube, ou des Blessures à un Fabriqué', () => {

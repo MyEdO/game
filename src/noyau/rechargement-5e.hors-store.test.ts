@@ -43,9 +43,9 @@ const arme = (indice: number, over: Partial<Weapon> = {}): Weapon => ({
   qualities: [{ id: 'recharge', value: indice }], ...over,
 });
 
-function tireur(id: string, kind: 'heros' | 'ennemi', weapons: Weapon[], over: Partial<Combatant> = {}): Combatant {
+function tireur(id: string, camp: 'groupe' | 'ennemis', weapons: Weapon[], over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    id, label: id, camp, characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne', weapons, items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
   }) as unknown as Combatant;
@@ -77,8 +77,8 @@ const tourSuivant = (banc: Banc) => banc.setState({ battle: { ...banc.getState()
 
 describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Test (CRB 086 l.296)', () => {
   it('Recharge 2 : deux gestes, deux Actions, chargée au second, sans jet ni étape ; la visée levée', () => {
-    const H = tireur('h', 'heros', [arme(2, { loaded: false })], { aiming: true });
-    const banc = auTour(CAT_5E, H, tireur('e', 'ennemi', [EPEE]));
+    const H = tireur('h', 'groupe', [arme(2, { loaded: false })], { aiming: true });
+    const banc = auTour(CAT_5E, H, tireur('e', 'ennemis', [EPEE]));
     banc.getState().rechargerLArme();
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(true);
@@ -97,22 +97,22 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   });
 
   it('Rapid Reload (`reduitLaRecharge`) : Recharge 2 en un geste (CRB 021 l.498)', () => {
-    const H = tireur('h', 'heros', [arme(2, { loaded: false })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
-    const banc = auTour(CAT_5E, H, tireur('e', 'ennemi', [EPEE]));
+    const H = tireur('h', 'groupe', [arme(2, { loaded: false })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const banc = auTour(CAT_5E, H, tireur('e', 'ennemis', [EPEE]));
     banc.getState().rechargerLArme();
     expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
     expect(recharges(banc)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 1 }]);
   });
 
   it('Recharge 1 et Rapid Reload : toujours prête, deux tirs sur deux tours sans recharger ; sans le talent, déchargée', () => {
-    const avec = tireur('h', 'heros', [arme(1, { loaded: true })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
-    const banc = auTour(CAT_5E, avec, tireur('e', 'ennemi', [EPEE]));
+    const avec = tireur('h', 'groupe', [arme(1, { loaded: true })], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const banc = auTour(CAT_5E, avec, tireur('e', 'ennemis', [EPEE]));
     for (let tir = 0; tir < 2; tir++) {
       applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'h'), enJeu(banc, 'e'), enJeu(banc, 'h').weapons[0], TOUCHE, { suite: { passe: PASSE } });
       expect(weaponLoaded(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0])).toBe(true);
       tourSuivant(banc);
     }
-    const sans = auTour(CAT_5E, tireur('h', 'heros', [arme(1, { loaded: true })]), tireur('e', 'ennemi', [EPEE]));
+    const sans = auTour(CAT_5E, tireur('h', 'groupe', [arme(1, { loaded: true })]), tireur('e', 'ennemis', [EPEE]));
     applyAttackResult(sans.getState, sans.setState, enJeu(sans, 'h'), enJeu(sans, 'e'), enJeu(sans, 'h').weapons[0], TOUCHE, { suite: { passe: PASSE } });
     expect(weaponLoaded(enJeu(sans, 'h'), enJeu(sans, 'h').weapons[0])).toBe(false);
   });
@@ -121,7 +121,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const munition = (uid: string): ItemInstance => ({ uid, kind: 'ammo', label: uid, subType: 'groupe-de-test', qty: 5, qualities: [], enc: 0, equipped: false });
     const chargee = () => arme(1, { subType: 'groupe-de-test', loaded: true, ammoUid: 'am1', loadedAmmoUid: 'am1' });
     const bascule = (talents: Combatant['talents']) => {
-      const banc = auTour(CAT_5E, tireur('h', 'heros', [chargee()], { talents, items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemi', [EPEE]));
+      const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, skills: [{ id: 'projectiles', spec: 'groupe-de-test', characteristic: 'capacite-de-tir', advances: 0 }], items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
       banc.getState().approvisionnerLArme('am2', 'w-arb');
       const h = enJeu(banc, 'h');
       return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, null, undefined, CAT_5E)?.arme.uid };
@@ -132,17 +132,17 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
 
   it('Repeater à coups restants : offert, une Action de moins (CRB 086 l.264-266, l.296) ; au 4e, rien à recharger', () => {
     const repetition = (): Weapon => arme(4, { qualities: [{ id: 'recharge', value: 4 }, { id: 'a-repetition', value: 4 }], loaded: true, chambered: 2 });
-    const banc5 = auTour(CAT_5E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
+    const banc5 = auTour(CAT_5E, tireur('h', 'groupe', [repetition()]), tireur('e', 'ennemis', [EPEE]));
     expect(rechargeDuTour(objetDuNarratif(null, CAT_5E), enJeu(banc5, 'h'), banc5.getState().battle!, null, undefined, CAT_5E)?.arme.uid).toBe('w-arb');
     banc5.getState().rechargerLArme();
     expect(recharges(banc5)).toEqual([{ sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 3 }]);
-    const banc4 = auTour(CAT_4E, tireur('h', 'heros', [repetition()]), tireur('e', 'ennemi', [EPEE]));
+    const banc4 = auTour(CAT_4E, tireur('h', 'groupe', [repetition()]), tireur('e', 'ennemis', [EPEE]));
     expect(rechargeDuTour(objetDuNarratif(null, CAT_4E), enJeu(banc4, 'h'), banc4.getState().battle!, null, undefined, CAT_4E)).toBeUndefined();
   });
 
   it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.335)', () => {
     const cumulApresLaBlessure = (cat: Catalogue): number => {
-      const banc = auTour(cat, tireur('e', 'ennemi', [EPEE]), tireur('h', 'heros', [arme(3, { loaded: false, reloadProgress: 1 })]));
+      const banc = auTour(cat, tireur('e', 'ennemis', [EPEE]), tireur('h', 'groupe', [arme(3, { loaded: false, reloadProgress: 1 })]));
       applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'e'), enJeu(banc, 'h'), EPEE, TOUCHE, { suite: { passe: PASSE } });
       return reloadProgressOf(enJeu(banc, 'h'), enJeu(banc, 'h').weapons[0]);
     };
@@ -152,8 +152,8 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
 
   it('Arme d’équipe 2 doublée en sous-effectif, Rapid Reload avant le doublement (AA 10 l.236-241, maison)', () => {
     const baliste: Weapon = arme(3, { qualities: [{ id: 'recharge', value: 3 }, { id: 'arme-d-equipe', value: 2 }] });
-    const rr = tireur('h', 'heros', [baliste], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
-    const nu = tireur('n', 'heros', [baliste]);
+    const rr = tireur('h', 'groupe', [baliste], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
+    const nu = tireur('n', 'groupe', [baliste]);
     expect(actionsDeRecharge(rr, baliste, undefined, CAT_5E)).toBe(4);
     expect(actionsDeRecharge(rr, baliste, 1, CAT_5E)).toBe(4);
     expect(actionsDeRecharge(rr, baliste, 2, CAT_5E)).toBe(2);
@@ -161,7 +161,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   });
 
   it('pièce de navire : le chef sans tour paie par son engagement, les servants engagés, doublée en sous-effectif (MDG 14 l.37, l.53)', () => {
-    const marin = (id: string, pos: { x: number; y: number }): Combatant => combattantDeTest({ id, label: id, kind: 'heros',
+    const marin = (id: string, pos: { x: number; y: number }): Combatant => combattantDeTest({ id, label: id, camp: 'groupe',
       characteristics: { ...CHARS, 'capacite-de-tir': 70 }, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos });
@@ -170,7 +170,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       const poste = { side: 'tribord', loaded: false, reloadProgress: 0, crewIds: equipage.map((c) => c.id), ammo: [BOULETS],
         item: { uid: 'canon', label: 'Canon', kind: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', damage: { flat: 14, plusBF: false }, range: 75,
           qualities: [{ id: 'recharge', value: 2 }, { id: 'arme-d-equipe', value: 2 }] } } as unknown as ShipPoste;
-      const navire = combattantDeTest({ id: 'ship', label: 'Frégate', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
+      const navire = combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
         crewIds: poste.crewIds, postes: [poste], pos: { x: 5, y: 5 }, conditions: [], weapons: [] });
       const banc = ouvrirLeBanc({ catalogue: CAT_5E });
       const tous = [navire, ...equipage];
@@ -191,7 +191,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
   });
 
   it('l’IA recharge par le même geste : sans étape ni jet, son Action payée', () => {
-    const banc = auTour(CAT_5E, tireur('e', 'ennemi', [arme(2, { loaded: false })]), tireur('h', 'heros', [EPEE]));
+    const banc = auTour(CAT_5E, tireur('e', 'ennemis', [arme(2, { loaded: false })]), tireur('h', 'groupe', [EPEE]));
     runEnemyAI(banc.getState, banc.setState, 'e');
     expect(banc.getState().pendingCascade).toBeNull();
     expect(banc.getState().battle!.acted).toBe(true);

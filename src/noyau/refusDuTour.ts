@@ -6,7 +6,8 @@
  * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
 import { vehiculeDeBord } from './monde/shipPostes';
-import type { Combatant, EffectSource } from '../engine/types';
+import { sourceDuCodex, type Combatant, type EffectSource } from '../engine/types';
+import { passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { BattleState, Jeu } from './etat';
@@ -129,24 +130,24 @@ export function refusDeTransmettreLElan(battle: Parameters<typeof spendableAdvan
   return spendableAdvantage(battle, c) > 0 ? null : { motif: 'elanInsuffisant', qui: nomDe(c), cout: 1, avantage: 0 };
 }
 
-/** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
- *  plafonnées à 1 /Round chacune : les États PSY, seuls passifs que la grammaire ouvre à l'attaque gratuite
- *  (`defs/sante/psychology.ts`). L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME
- *  donnée ; le frappeur la joue par l'offre `arme`. */
+/** Les sources des attaques d'Arme gratuites « proposées » de `c` sur son tour (`grantFreeAttack when:'available'` en passif,
+ *  `passiveMods`), une attaque chacune ; un effet peut lui ôter celles de ses États psychologiques (`gratuitesPerdues`).
+ *  LDB 21 l.33 ; EDOC 12 l.110 ; CRB 067 l.436 */
 export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSource[] {
-  if (conditionGating(c, cat).gratuitesPerdues) return []; // CRB 067 l.436
-  const out: EffectSource[] = [];
-  for (const p of c.psychState ?? [])
-    for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
-      if (op.op === 'grantFreeAttack' && op.when === 'available')
-        out.push({ kind: 'psychologie', id: p.type });
-  return out;
+  const { gratuitesPerdues } = conditionGating(c, cat);
+  return passiveMods(c, cat).flatMap(({ op, src }) => {
+    const source = op.op === 'grantFreeAttack' && op.when === 'available' && src ? sourceDuCodex(src) : undefined;
+    return source && !(gratuitesPerdues && source.kind === 'psychologie') ? [source] : [];
+  });
 }
 
-/** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
- *  ['arme']` sous le plafond de 1 d'une source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
+/** Celles de ces sources que `c` n'a pas encore jouées ce Round (compteur partagé `freeAttacksThisTurn['arme']`), la prochaine en
+ *  tête. */
+export const gratuitesDArmeRestantes = (c: Combatant, cat: Catalogue): EffectSource[] =>
+  sourcesDesGratuitesDArme(c, cat).slice(c.freeAttacksThisTurn?.['arme'] ?? 0);
+
+/** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? */
+export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => gratuitesDArmeRestantes(c, cat).length > 0;
 
 /** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */

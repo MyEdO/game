@@ -65,7 +65,7 @@ import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from '../voyageursDuTrajet';
 import { t } from '../../i18n';
-import { campAdvantageHooks, creditOpposingAdvantage } from '../combat/advantagePool';
+import { campAdvantageHooks } from '../combat/advantagePool';
 import { placeDuHeros } from '../compagnies';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { MAIN_RENDUE } from './marche';
@@ -219,12 +219,6 @@ export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onC
     }), revealPurpose('sequence', false));
     return true;
   };
-}
-
-/** REFUS NOMMÉ d'un contexte que la reprise ne saurait pas rebâtir (#1508) : `onOpposingAdvantage` se rebâtit sur le
- *  porteur ; porté sans lui, il lève ICI plutôt que de s'appliquer plus tard AMPUTÉ. */
-function refuserSiNonRebatissable(ctx: OpsCtx): void {
-  if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
 /** Pousse l'étape à DÉ NU `spec` dans la séquence de `purpose` ; la séquence qu'elle ouvre hors combat et qu'aucun siège ne
@@ -448,12 +442,10 @@ export function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: Casc
 /** PORTE l'`OpsCtx` d'une feuille jusqu'à sa reprise (`OpsCtxPorte`) — pendant d'écriture de `ctxRepris`.
  *  Un contexte non rebâtissable lève ici (`refuserSiNonRebatissable`). */
 export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
-  refuserSiNonRebatissable(ctx);
   return {
     gele: gelerOpsCtx(ctx),
     ...(ctx.caster ? { casterId: ctx.caster.id } : {}),
     ...(ctx.victime ? { victimeId: ctx.victime.id } : {}),
-    ...(ctx.onOpposingAdvantage ? { creditAdverse: true as const } : {}),
     ...(ctx.hull ? { hullId: ctx.hull.id } : {}),
     ...(ctx.crew ? { crewIds: ctx.crew.map((m) => m.id) } : {}),
   };
@@ -464,7 +456,7 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
  * `personneChoisie`, clôture `reprendreFlowDeCombat`) — lecture UNIQUE de la partition totale d'`OpsCtx`
  * (`engine/ops`) : la part GELÉE revient verbatim, les Combattants sont retrouvés par ID, et ce qui ne se
  * sérialise pas se REBÂTIT par un chemin nommé (le catalogue de la partie, les hooks de Corruption et de gain
- * d'Avantage branchés sur l'état, `onOpposingAdvantage` sur le porteur, cf. `OPS_CTX_REBATIS`).
+ * d'Avantage branchés sur l'état, cf. `OPS_CTX_REBATIS`).
  * `des` est monté par l'applier depuis les étapes sœurs, jamais recopié.
  *
  * Rend `null` quand la COQUE déclarée a disparu entre le mint et la résolution (voyage clos, cascade
@@ -498,7 +490,6 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
-    ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
     ...(victime ? { victime } : {}),

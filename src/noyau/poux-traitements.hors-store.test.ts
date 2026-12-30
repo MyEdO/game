@@ -51,8 +51,8 @@ function partie(objet: string, patient: string, diseases: Disease[]): Banc {
   const item = { ...garanti(itemFromTrappingById(objet, idsDeTest, undefined, undefined, CAT), objet, 'objet du catalogue'), uid: OBJET };
   return ouvrirLeBanc({ catalogue: CAT, etat: {
     party: [
-      combattantDeTest({ id: 'soigneur', kind: 'heros', items: [item], diseases: du('soigneur') }),
-      combattantDeTest({ id: 'allie', kind: 'heros', diseases: du('allie') }),
+      combattantDeTest({ id: 'soigneur', camp: 'groupe', items: [item], diseases: du('soigneur') }),
+      combattantDeTest({ id: 'allie', camp: 'groupe', diseases: du('allie') }),
     ],
     possessions: [chien],
   } });

@@ -87,11 +87,11 @@ poserLesSorts(...SORTS);
 
 const jauge = (score: number) => ({ [CLARTE]: { score } });
 const lanceur = (champs: SurchargeDeCombattant = {}) => combattantDeTest({
-  id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
+  id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
   spells: SORTS.map((s) => s.id), ...champs,
 });
-const pion = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 6 }, wounds: blessuresDeBase(60) });
+const pion = (id: string, x: number) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 6 }, wounds: blessuresDeBase(60) });
 
 function combattre(...combatants: Combatant[]) {
   const order = combatants.map((c) => c.id);
@@ -100,7 +100,7 @@ function combattre(...combatants: Combatant[]) {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('pretres-elfes'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('pretres-elfes'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 } });
   return { banc, acteur: (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)! };
 }
 function viser(banc: Banc, s: EntreeVivante<SpellData>, cible: string) {
@@ -114,7 +114,7 @@ describe('Option réservée à un sacrifice (HEPG 45 l.55)', () => {
   const cle = `spells:${RESERVE.id}:percer`;
   const poserSurSoi = (op: object) => (banc: Banc, c: Combatant) => runCombatFlow({ get: banc.getState, set: banc.setState, target: c, caster: c, label: 'Fixture' }, ops('target', op) as never);
   const offrir = poserSurSoi({ op: 'effetDurable', effet: OFFRANDE, durationHours: 5 });
-  const saveugler = poserSurSoi({ op: 'poserLaSequelle', trauma: { id: 'cecite' } });
+  const saveugler = poserSurSoi({ op: 'amputer', sequels: ['oeil-perdu'], unites: 2, localisation: 'tete', cicatrisee: true });
 
   it.each([
     ['trouble et sans sacrifice', 0, undefined, false], ['clair sans sacrifice', 1, undefined, false], ['trouble, son offrande faite', 0, offrir, false],
@@ -217,7 +217,7 @@ it('le Statut tombe tant que le porteur sait un Sort du Domaine avant ceux de so
   const cat = composer({ ...BIBLIOTHEQUE, 'careers.json': (BIBLIOTHEQUE['careers.json'] as { id: string }[]).map((c) => (c.id === 'soldat' ? { ...c, statutSous: {
     when: { kind: 'all', of: [{ kind: 'not', of: { kind: 'sorts', spells: ['dard'], min: 1 } }, { kind: 'sorts', domain: { id: 'feu' }, hors: ['dard'], min: 1 }] }, statut: { tier: 'bronze', standing: 0 },
   } } : c)) } as never, { regles: {}, coeur: '4e' });
-  const statut = (...spells: string[]) => statutTenu(combattantDeTest({ kind: 'heros', career: 'soldat', careerLevel: 2, spells }), cat);
+  const statut = (...spells: string[]) => statutTenu(combattantDeTest({ camp: 'groupe', career: 'soldat', careerLevel: 2, spells }), cat);
   const plein = statut();
   expect(plein).not.toEqual({ tier: 'bronze', standing: 0 });
   expect([statut('mur-de-feu'), statut('mur-de-feu', 'dard'), statut('dard')]).toEqual([{ tier: 'bronze', standing: 0 }, plein, plein]);
@@ -303,7 +303,7 @@ describe('Offres d’un héros (HEPG 44 l.195 ; HEPG 45 l.55, l.69)', () => {
 });
 
 describe('Sort sur un navire (HEPG 46 l.133, l.149, l.187)', () => {
-  const coque = (x: number) => combattantDeTest({ id: 'coque', label: 'Coque', kind: 'ennemi', creatureId: 'cogue', bodyShape: 'vehicule', pos: { x, y: 6 }, wounds: blessuresDeBase(60) });
+  const coque = (x: number) => combattantDeTest({ id: 'coque', label: 'Coque', camp: 'ennemis', creatureId: 'cogue', bodyShape: 'vehicule', pos: { x, y: 6 }, wounds: blessuresDeBase(60) });
 
   const juger = (banc: Banc, cible: string) => {
     const [l, c] = ['lanceur', cible].map((id) => banc.getState().battle!.combatants.find((x) => x.id === id)!);
@@ -375,7 +375,7 @@ describe('Chant qui envoûte (HEPG 46 l.205-209)', () => {
     condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'sourd-au-chant' } }, alors: ops('target', { op: 'effetDurable', effet: 'envoute', durationRounds: 1, passive: [{ op: 'sansDefense' }] }, { op: 'loseTurn' }, { op: 'push', metres: { surLaCible: { movement: true } }, direction: 'lanceur' }) } }] } as unknown as (typeof livre)[number]]);
 
   it('l’envoûté avance vers la voix, Sans défense, son tour perdu ; le sourd et le lointain restent', () => {
-    const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', kind: 'ennemi', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);
+    const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', camp: 'ennemis', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);
     const { banc, acteur } = combattre(chanteuse, lanceur({ movement: 4, activeEffects: [] }), { ...pion('sourd', 9), activeEffects: [{ label: 'Sourd', effectId: 'sourd-au-chant', bonus: 0, duration: { scale: 'rounds', left: 3 } }] }, pion('loin', 14));
     fireTriggers(banc.getState, acteur('chanteuse'), 'onRoundStart', { set: banc.setState });
     draineEtapes(banc.getState, 40);
@@ -385,7 +385,7 @@ describe('Chant qui envoûte (HEPG 46 l.205-209)', () => {
   });
 
   it('tout près, il s’arrête au contact de la voix', () => {
-    const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', kind: 'ennemi', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);
+    const chanteuse = combattantDeTest({ id: 'chanteuse', label: 'Chanteuse', camp: 'ennemis', pos: { x: 2, y: 6 }, wounds: blessuresDeBase(60), traits: [{ id: CHANT }], movement: 1 } as SurchargeDeCombattant);
     const { banc, acteur } = combattre(chanteuse, lanceur({ movement: 4, activeEffects: [], pos: { x: 4, y: 6 } }));
     fireTriggers(banc.getState, acteur('chanteuse'), 'onRoundStart', { set: banc.setState });
     draineEtapes(banc.getState, 40);

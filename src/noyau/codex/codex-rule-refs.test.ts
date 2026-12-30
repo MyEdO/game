@@ -8,8 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
 import { IDS_PAR_ESPACE } from '../../data/_ids.generated';
-import { weatherRef } from '../../engine/travelStages';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { AXES_DU_CIEL, degresDeLAxe, refDuDegre } from '../../engine/ciel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { windsModLine, windsModFromRoll } from '../../engine/windsOfMagic';
 import { codexLookupById } from './registry';
@@ -30,12 +29,12 @@ describe('RULE_REF — la référence pointe une fiche Codex réelle', () => {
    * muette à l'écran sans qu'aucun test ne bronche. Chaque producteur dynamique est donc énuméré
    * sur son DOMAINE COMPLET.
    */
-  it('les refs PRODUITES résolvent au Codex — météo : chaque météo que tire une saison, force des Vents : les 10 faces du d10', () => {
-    // DOMAINE COMPLET dérivé de la DONNÉE (`weather.json › saisons[].entries[].weather`) : une météo qu'une saison
-    // ajoutée tire entre ici toute seule — une liste recopiée aurait laissé le trou en silence.
-    for (const w of new Set(collectionDuCatalogue('weather', catalogueDuProcessus()).flatMap((s) => s.entries.map((e) => e.weather.id)))) {
-      const ref = weatherRef(w);
-      expect(codexLookupById(ref.category, ref.id), `weatherRef('${w}') → ${ref.category}/${ref.id} introuvable au Codex`).toBeTruthy();
+  it('les refs PRODUITES résolvent au Codex — ciel : chaque degré de chaque axe, force des Vents : les 10 faces du d10', () => {
+    // DOMAINE COMPLET dérivé de la DONNÉE (`weather.json`) : un axe ou un degré ajouté entre ici tout seul,
+    // une liste recopiée aurait laissé le trou en silence.
+    for (const axe of AXES_DU_CIEL) for (const { id } of degresDeLAxe(axe, catalogueDuProcessus())) {
+      const ref = refDuDegre(axe, id);
+      expect(codexLookupById(ref.category, ref.id), `refDuDegre('${axe}', '${id}') → ${ref.category}/${ref.id} introuvable au Codex`).toBeTruthy();
     }
     for (let roll = 1; roll <= 10; roll++) {
       const mod = windsModFromRoll(roll);

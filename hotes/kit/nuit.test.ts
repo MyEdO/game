@@ -70,7 +70,7 @@ it('chaque qualité de salle a son décor', () => {
   expect(new Set([...decors, nuitDuPanneau(zones('halte-feu', ['a'], ligne('repos/qualite/normale', 'Hôte')), dessins, 'repos', '')]).size).toBe(4);
 });
 
-const reglage = { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } };
+const reglage = { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } };
 const table = (jeu: string, ...joueurs: string[]): Entite => entite(`taverne/jeu/${jeu}`, `Les ${jeu}`, joueurs.map((id) => ({
   type: 'formulaire' as const, verbe: 'jouerALaTaverne' as const, id: `${jeu}/${id}`, libelle: 'Jouer', refus: null, focus: false, champs: [
     { type: 'fixe' as const, nom: 'heroId', id: 'heros', optionnel: false, valeur: id },

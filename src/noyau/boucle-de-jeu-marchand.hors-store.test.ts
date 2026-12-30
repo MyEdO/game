@@ -24,7 +24,7 @@ function seedBourse(m: Money, id = 'h') {
 }
 
 describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => {
-  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: {}, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [], characteristics: {}, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
@@ -241,7 +241,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(toBrass(partyMoneyTotal(banc.getState))).toBeLessThan(before); // débité
   });
 
-  const negotiator = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: { sociabilite: 40 }, skills: [], talents: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const negotiator = (): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [], characteristics: { sociabilite: 40 }, skills: [], talents: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
   it('marchand.marchander : ouvre l’étape de Marchandage du négociateur, opposée au bargainSkill de l’archétype (#2c ; LDB 59 l.43)', () => {
     banc.setState({ party: [negotiator()], scene: merchantScene() });
@@ -330,7 +330,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(buyAt(1.5)).toBeGreaterThan(buyAt(1)); // +50 % → coûte plus cher
   });
 
-  const appraiser = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', characteristics: { intelligence: 30 }, skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }], talents: [], items: [{ uid: 'm', label: 'Épée', kind: 'melee', qualities: [{ id: 'de-plaies-atroces' }], enc: 1, equipped: false, identified: false }], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const appraiser = (): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', characteristics: { intelligence: 30 }, skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }], talents: [], items: [{ uid: 'm', label: 'Épée', kind: 'melee', qualities: [{ id: 'de-plaies-atroces' }], enc: 1, equipped: false, identified: false }], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
   it('evaluerLObjet : ouvre l’étape d’Évaluation de l’objet non identifié (#2e)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
@@ -401,7 +401,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
 });
 
 describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () => {
-  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });

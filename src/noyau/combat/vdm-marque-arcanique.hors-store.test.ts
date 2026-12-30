@@ -73,7 +73,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
     H.wounds = blessuresDeBase(400, 400, H);
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return H;
@@ -326,7 +326,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
   it('l’éclat trahit l’embusqueur devant des guetteurs qui voient, pas devant des Aveuglés (VDM 05 l.148)', () => {
     const embuscade = (aveugle: boolean, marque: boolean) => {
       const H = setup();
-      if (marque) for (const c of banc.getState().battle!.combatants) if (c.kind !== 'heros') marquer(c, 'metal', 3);
+      if (marque) for (const c of banc.getState().battle!.combatants) if (c.camp !== 'groupe') marquer(c, 'metal', 3);
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === H.id ? { ...c, conditions: aveugle ? [{ id: 'aveugle', value: 1 }] : [] } : c)) } });
       seedBattleRng(5);
@@ -473,7 +473,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const defendre = (creature: string, de?: number) => {
       const H = setup();
       marquer(H, 'bete', 1);
-      const E = banc.getState().battle!.combatants.find((c) => c.kind !== 'heros')!;
+      const E = banc.getState().battle!.combatants.find((c) => c.camp !== 'groupe')!;
       const b = banc.getState().battle!;
       banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? { ...c, creatureId: creature, pos: { ...live(H.id).pos!, x: live(H.id).pos!.x + 1 } } : c)) } });
       expect(ouvrirLaDefense(banc.getState, banc.setState, live(E.id), live(H.id), live(E.id).weapons.find((w) => w.type === 'melee')!, { passe: PASSE })).toBe(true);
@@ -494,8 +494,8 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       const H = setup();
       marquer(H, 'bete', 1);
       const { battle } = banc.getState();
-      const pnj = { ...live(H.id), id: 'pnj-marque', kind: 'ennemi' as const, characteristics: { ...live(H.id).characteristics, 'force-mentale': fm } };
-      return defenseDeLaFenetre(banc.getState(), { ...battle!.combatants.find((c) => c.kind !== 'heros')!, creatureId }, pnj, pnj, undefined).competenceSubstituee;
+      const pnj = { ...live(H.id), id: 'pnj-marque', camp: 'ennemis' as const, characteristics: { ...live(H.id).characteristics, 'force-mentale': fm } };
+      return defenseDeLaFenetre(banc.getState(), { ...battle!.combatants.find((c) => c.camp !== 'groupe')!, creatureId }, pnj, pnj, undefined).competenceSubstituee;
     };
     expect([doffice('loup', 95), doffice('loup', 1), doffice('mutant', 95)]).toEqual([{ characteristic: 'force-mentale' }, undefined, undefined]);
   });
@@ -525,7 +525,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const vue = (metres: number) => {
       const M = setup();
       marquer(M, 'ombres', 8);
-      const b = banc.getState().battle!, E = b.combatants.find((c) => c.kind !== 'heros')!, { pos } = live(M.id);
+      const b = banc.getState().battle!, E = b.combatants.find((c) => c.camp !== 'groupe')!, { pos } = live(M.id);
       const corps = b.combatants.map((c) => (c.id === E.id ? { ...c, items: [{ ...lanterne, equipped: true }], pos: { ...pos!, x: pos!.x + metres / sceneMetresPerTile(banc.getState().scene) } } : c));
       banc.setState({ battle: { ...b, combatants: corps } });
       return offresDesGestesOfferts(banc.getState(), M.id).map((o) => o.geste.args[2] === E.id);
@@ -559,7 +559,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const rendues = ({ parId, etat = 'extenue', taille, trait }: { parId?: string; etat?: 'extenue' | 'aveugle'; taille?: string; trait?: string }) => {
       const H = setup();
       marquer(H, 'mort', 9);
-      const E = banc.getState().battle!.combatants.find((c) => c.kind !== 'heros')!;
+      const E = banc.getState().battle!.combatants.find((c) => c.camp !== 'groupe')!;
       live(H.id).wounds.current = 10;
       if (taille) live(E.id).size = taille as never;
       if (trait) live(E.id).traits = [...(live(E.id).traits ?? []), { id: trait } as never];
@@ -607,7 +607,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       banc.setState((s) => ({ battle: null, pendingCascade: null, scene: { ...s.scene!, environment }, party: [live(H.id), { ...sain, id: 'compagnon', label: 'Compagnon' }] }));
       banc.setState({ pendingCascade: cascadeDuTest({ sujet: { skill: { id: skill } }, actorId: 'compagnon', target: 50, roll, sl: drFixe(sl), success: verdictFixe(false) }) });
       draineCascade(banc.getState);
-      return (banc.getState().battle?.combatants ?? []).filter((c) => c.kind !== 'heros').map((c) => c.porteurDeFiche?.ref ?? c.label);
+      return (banc.getState().battle?.combatants ?? []).filter((c) => c.camp !== 'groupe').map((c) => c.porteurDeFiche?.ref ?? c.label);
     };
     const bete = (H: Combatant) => marquer(H, 'bete', 9), mort = (H: Combatant) => marquer(H, 'mort', 6);
     expect([rater(bete), rater(bete, { roll: 98 }), rater(bete, { skill: 'athletisme' }), rater(() => {})]).toEqual([['ecureuil'], [], [], []]);

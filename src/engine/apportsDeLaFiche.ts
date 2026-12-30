@@ -1,5 +1,5 @@
 /** Ce que la fiche d'un porteur ajoute à son jet neuf, sans l'état de la partie. CRB 024 l.50-63 */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDeForceOpposee } from './combatFeatures/talents';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
@@ -11,11 +11,12 @@ import {
 import { sequellesDuTest } from './sequellesDuTest';
 import type { ConditionCtx } from './flowCore';
 import { getTestPolicy } from './testPolicy';
-import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from './skills';
+import { caracteristiqueAbsente } from './characteristics';
+import { effectiveSkillCharKey, reussiteDOfficeDe, skillBaseValue, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
-import { niveauxAuDR, type JugeDesConditions } from './talentsPossedes';
+import { niveauxAuDR, sujetDuJet, type JugeDesConditions } from './talentsPossedes';
 import { avecPlafond, avecSource, sommeDesDRComptes, type Cible, type JetDeTest, type ModulationDuJet } from './tests';
-import type { Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types';
+import type { CharKey, Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types';
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */
 export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly teste: TestDesigne };
@@ -54,12 +55,12 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'cadre' | 'composeSonDR'>, combat: boolean,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'autrePartie' | 'cadre' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
-  const { teste, contexte, psych, domaine, chaosMagic, menace, vsGroups, vsStatus } = jet;
-  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus, activite: jet.cadre?.activite };
+  const { teste, contexte, psych, domaine, chaosMagic, menace, vsGroups, vsStatus, autrePartie } = jet;
+  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus, autrePartie, activite: jet.cadre?.activite };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
@@ -70,9 +71,14 @@ export function drDuPorteur(
     ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, chaosMagic, contexte, psych, milieux, surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
   ];
   const toute = [...nus, ...bonus(false), ...offTerrainTestDRLines(c, cat)];
-  const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...drPassifs(c, ctx, cat, milieux, true), ...aLaReussite];
+  const reussite = [...niveauxAuDR(c, sujetDuJet(jet), whenHolds, cat), ...bonus(true), ...drPassifs(c, ctx, cat, milieux, true), ...aLaReussite];
   return dansLaCible ? { toute: [...toute, ...reussite], reussite: [] } : { toute, reussite };
 }
+
+/** `c` rate-t-il d'office le Test `teste` : la Caractéristique `carac` qu'il emploie lui manque (`caracteristiqueAbsente`),
+ *  aucune Compétence ne la supplée, sous la règle `test-caracteristique-inexistante`. MyEdO/game#5912 */
+const echecSansCaracteristique = (c: Combatant, teste: TestDesigne, carac: CharKey, cat: Catalogue): boolean =>
+  caracteristiqueAbsente(c, carac, cat) && skillBaseValue(c, teste, cat) <= 0 && regle('test-caracteristique-inexistante', cat);
 
 /** Ce que la fiche d'un porteur ajoute à une cible : la cible qu'elle change, le Test que lisent ses jetons (`q`), ses DR à
  *  toute issue (`dr`, dont `malus` la part négative) et à la seule réussite, le DR de sa réussite d'office (`reussiteDOfficeDe`, `null` sans elle ou sous un échec imposé), ou
@@ -85,20 +91,21 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
  *  (`drCompte`) ; la cible prend aussi son plafond de DR (`plafondDeDR`).
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
-  const { teste, contexte, psych, menace } = jet;
+  const { teste, psych } = jet;
   const { monture = [], incantationAdverse = [], whenHolds = () => false, monde, requete } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const q = testDesJetons(jet, requete);
-  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, undefined, monde),
+  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...sujetDuJet(jet), psych }, whenHolds, cat), ...issuesDuTest(c, jet, cat, undefined, monde),
     ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);
   const sourcee = sources.reduce(avecSource, cible);
+  const office = sequelles?.echec ? null : reussiteDOfficeDe(c, teste, cat);
   return {
-    cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec,
+    cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec || (office === null && echecSansCaracteristique(c, teste, lecture.carac, cat)),
     dr: sommeDesDRComptes(cible, toute), malus: toute.reduce((n, { dr }) => n + Math.min(0, dr), 0), reussite: sommeDesDRComptes(cible, reussite),
-    office: sequelles?.echec ? null : reussiteDOfficeDe(c, teste, cat),
+    office,
   };
 }
 

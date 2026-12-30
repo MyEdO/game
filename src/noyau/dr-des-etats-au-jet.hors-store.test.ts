@@ -14,7 +14,7 @@ const etat = (id: string) => ({ id, type: 'etats', label: id, desc: id, marqueCo
 const cat = catalogueAvec({ 'etats.json': [etat('fourbu-de-fixture'), etat('etourdi-de-fixture')] } as never, JEU_DE_TEST_5E.composition);
 
 it('deux États à −1 DR ôtent un DR au Test de Force, une fois', () => {
-  const h = combattantDeTest({ id: 'temoin', kind: 'heros' });
+  const h = combattantDeTest({ id: 'temoin', camp: 'groupe' });
   ouvrirLeBanc({ catalogue: cat }).setState({ battle: null, party: [h] });
   const policy = getTestPolicy(cat);
   const jet = () => jeterLeDe({ porteur: h.id, teste: { characteristic: 'force' } }, 42, cibleDuTest(50, 'intermediaire', 0, policy), undefined, policy, cat).sl;

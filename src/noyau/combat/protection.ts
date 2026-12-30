@@ -21,7 +21,7 @@ import { porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { decelableEnEmbuscade } from '../../engine/perception';
-import { campOf } from '../../engine/relations';
+import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
 import { hasCondition, isOutOfAction, COND } from '../../engine/conditions';
 import { atteinteDuSens } from '../../engine/sequellesDuTest';
 import { idsDuNoeud } from '../../engine/disease';
@@ -87,7 +87,10 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
   return lignes;
 }
 
-/** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
+/** Le camp qui tend l'embuscade où tombe `surpris` : `embuscade` quand la rencontre le nomme. MyEdO/game#5210 */
+export const campEmbusque = (surpris: CampDeLaRencontre, embuscade?: CampDeLaRencontre): CampDeLaRencontre => embuscade ?? (surpris === 'groupe' ? 'ennemis' : 'groupe');
+
+/** Surprise au début du combat (LDB 13 l.52-81) : le camp `surpris`, pris dans l'embuscade d'`embusque`, subit UN
  *  Test opposé de Discrétion/Perception (l.77) — la Discrétion la plus FAIBLE des embusqueurs, jetée UNE
  *  fois, contre TOUS les guetteurs ; celui qui ne peut repérer aucun embusqueur (`decelableEnEmbuscade`) est surpris sans Test (ADE3 71 l.83). Ce jet unique (`rollFrozenOpposedAttacker`) est le FREEZE partagé par
  *  les deux voies : les guetteurs pilotés par un humain forment UNE bande (étape BATCH `testDeclencheEnBande`,
@@ -99,12 +102,11 @@ export function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Ap
  *  Test n'est appendu à la cascade que pour le porteur concerné. Appelée APRÈS la pose du `battle` (sujet
  *  HORS-TOUR : Round 1 pas encore commencé) ; à la fermeture de la cascade, `resumeSuspendedAI` est un no-op
  *  (turn -1 = aucun acteur). Les lignes inline partent dans la file différée → drainées ici. */
-export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'ennemis'): void {
+export function applySurprise(get: Get, set: SetFn, surpris: CampDeLaRencontre, embusque: CampDeLaRencontre = campEmbusque(surpris)): void {
   const { battle, catalogue: cat } = get();
   if (!battle) return;
-  const groupeSurpris = surprisedSide === 'groupe';
-  const surprised = battle.combatants.filter((c) => (campOf(c) === 'groupe') === groupeSurpris && !isOutOfAction(c, cat));
-  const ambushers = battle.combatants.filter((c) => (campOf(c) === 'groupe') !== groupeSurpris && !isOutOfAction(c, cat));
+  const surprised = battle.combatants.filter((c) => bandeDe(c) === surpris && !isOutOfAction(c, cat));
+  const ambushers = battle.combatants.filter((c) => bandeDe(c) === embusque && !isOutOfAction(c, cat));
   if (!surprised.length || !ambushers.length) return;
   // DPG 34 l.271, l.295
   const signal = signalDUnRodeur(ambushers, cat);

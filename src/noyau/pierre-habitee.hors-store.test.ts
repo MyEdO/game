@@ -59,12 +59,12 @@ it('par un Sort qui détruit un objet magique, dans la mêlée (HEPG 42 l.35)', 
     jouer('fenetreValider', 'debutDuRound');
     drainer(p, 5);
     lier(p);
-    const esprits = () => p.etat().battle!.combatants.filter((c) => c.creatureId === ESPRIT).map((c) => c.kind);
+    const esprits = () => p.etat().battle!.combatants.filter((c) => c.creatureId === ESPRIT).map((c) => c.camp);
     jouer('incanterLeSort', lui(p).id, SORT, lui(p).id);
     if (p.etat().battle!.action === 'incantation') jouer('cliquerLaCase', lui(p).pos, lui(p).id);
     expect([etape(p)?.kind, esprits()]).toEqual(['incantation', []]);
     lesDesA(5, 2, () => drainer(p, 2));
-    expect([pierre(p).destroyed, pierre(p).etat, esprits()]).toEqual([true, undefined, ['heros']]);
+    expect([pierre(p).destroyed, pierre(p).etat, esprits()]).toEqual([true, undefined, ['groupe']]);
   });
 });
 
@@ -72,12 +72,12 @@ it('par un Rituel échoué qui la visait (VDM 02 l.408)', () => {
   avec(mage(RITUEL, garanti(findSpellById(RITUEL)!.ritual?.domains, RITUEL, 'Domaines du Rituel')[0]!), (p, jouer) => {
     drainer(p, 5);
     lier(p);
-    const esprits = () => p.etat().fichesDesPnj.filter(({ fiche }) => fiche.creatureId === ESPRIT).map(({ fiche }) => fiche.kind);
+    const esprits = () => p.etat().fichesDesPnj.filter(({ fiche }) => fiche.creatureId === ESPRIT).map(({ fiche }) => fiche.camp);
     jouer('focaliserLeSort', lui(p).id, RITUEL);
     while (etape(p) && etape(p)!.kind !== 'tourDuRituel') avancer(p, 5, etape(p)!.kind === 'objetDuRituel' ? pierre(p).uid : undefined);
     expect([etape(p)?.kind, pierre(p).destroyed, esprits()]).toEqual(['tourDuRituel', undefined, []]);
     avancer(p, 5, 'renoncer');
     drainer(p, 5);
-    expect([pierre(p).destroyed, pierre(p).etat, esprits()]).toEqual([true, undefined, ['heros']]);
+    expect([pierre(p).destroyed, pierre(p).etat, esprits()]).toEqual([true, undefined, ['groupe']]);
   });
 });

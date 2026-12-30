@@ -16,7 +16,7 @@ const cat = catalogueAvec({
     capabilities: { castingChar: 'force-mentale', castingSkill: PRIERE },
   }] as never,
 });
-const porteur = (...traits: object[]) => combattantDeTest({ id: 'e', kind: 'ennemi', traits: traits as Combatant['traits'] });
+const porteur = (...traits: object[]) => combattantDeTest({ id: 'e', camp: 'ennemis', traits: traits as Combatant['traits'] });
 
 it('le Trait ouvre son Miracle, sous sa divinité, sans Talent d’Invocation', () => {
   const lu = (c: Combatant) => [prayerTalentMissing(c, MIRACLE, cat), diviniteDeLaPriere(c, MIRACLE.id, cat), sortsDisponibles(c, cat).includes(MIRACLE.id)];

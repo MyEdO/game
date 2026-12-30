@@ -54,8 +54,8 @@ poserLesSorts(GOUTER, EXHUMER, GIROUETTE, DORER, TERNIR, RANGER, SONDER, TOUT_DI
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
-const pion = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant => {
-  const c = combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...over });
+const pion = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant => {
+  const c = combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...over });
   if (c.items?.length) recomputeLoadout(c, catalogueDuJeu5e());
   return c;
 };
@@ -67,7 +67,7 @@ function ouvrir(tous: Combatant[], enCombat = false, scene: Partial<Scene> = {})
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 40, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], pendingCascade: null, partyPos: { x: 0, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: !enCombat ? null : {
       combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
     } as never,
@@ -93,17 +93,17 @@ const auSol = (banc: Banc): ItemInstance[] => Object.values(banc.getState().obje
 
 describe('`prixFeint` et `horsDuMonde`, sur l’objet que vise le sort', () => {
   it.each([true, false])('l’objet paraît valoir cinq fois son prix pour l’heure du sort, ou rien à jamais (combat %s)', (enCombat) => {
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, { items: [objet('dague'), objet('hallebarde')] })], enCombat);
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1, { items: [objet('dague'), objet('hallebarde')] })], enCombat);
     lancer(banc, lu(banc, 'a'), DORER, 'dague');
     lancer(banc, lu(banc, 'a'), TERNIR, 'hallebarde');
     expect(lu(banc, 'a').items!.map((i) => [i.uid, i.prixFeint])).toEqual([['dague', { facteur: 5, jusquA: 780 }], ['hallebarde', { facteur: 0 }]]);
   });
   it.each([true, false])('l’objet rangé quitte la main avec son contenu, puis se perd à l’échéance (combat %s)', (enCombat) => {
-    const a = pion('a', 'heros', 1, { items: [objet('epee'), objet('sac-a-dos', { equipped: true }), objet('dague', { inside: 'sac-a-dos' })] });
+    const a = pion('a', 'groupe', 1, { items: [objet('epee'), objet('sac-a-dos', { equipped: true }), objet('dague', { inside: 'sac-a-dos' })] });
     a.loadouts = [{ id: 'l', main: 'epee' }] as never;
     a.activeLoadoutId = 'l';
     recomputeLoadout(a, catalogueDuJeu5e());
-    const banc = ouvrir([pion('mage', 'heros', 0), a], enCombat);
+    const banc = ouvrir([pion('mage', 'groupe', 0), a], enCombat);
     lancer(banc, lu(banc, 'a'), RANGER, 'sac-a-dos');
     lancer(banc, lu(banc, 'a'), RANGER, 'epee');
     expect(lu(banc, 'a').items!.map((i) => [i.uid, i.equipped, i.horsDuMonde])).toEqual(
@@ -118,7 +118,7 @@ describe('`prixFeint` et `horsDuMonde`, sur l’objet que vise le sort', () => {
 
 describe('un objet au sol, à portée du lanceur qui se prend pour cible', () => {
   const pose = (enCombat: boolean): Banc => {
-    const banc = ouvrir([pion('mage', 'heros', 0, { items: [objet('dague')] }), pion('a', 'heros', 1)], enCombat);
+    const banc = ouvrir([pion('mage', 'groupe', 0, { items: [objet('dague')] }), pion('a', 'groupe', 1)], enCombat);
     poserLObjet(banc.getState, banc.setState, 'dague');
     expect(auSol(banc).map((i) => i.uid)).toEqual(['dague']);
     return banc;
@@ -156,7 +156,7 @@ describe('un objet au sol, à portée du lanceur qui se prend pour cible', () =>
 describe('`reveler` un objet', () => {
   it.each([true, false])('l’objet inconnu s’identifie, sa malédiction intacte ; connu, le journal dit qu’il ne cache rien (combat %s)', (enCombat) => {
     const maudit = objet('dague', { identified: false, suspectedQualities: ['x'], qualities: [{ id: 'laid' }] as never });
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, { items: [maudit] })], enCombat);
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1, { items: [maudit] })], enCombat);
     lancer(banc, lu(banc, 'a'), SONDER, 'dague');
     const { identified: _, suspectedQualities: __, ...reste } = maudit;
     expect(item(banc, 'a', 'dague')).toEqual(reste);
@@ -171,9 +171,9 @@ describe('`reveler` une personne', () => {
     t('journal.revelation.corruption', { nom: fixtureText('b'), points: 3, s: 's' }), t('journal.revelation.motivation.aucune', { nom: fixtureText('b') }),
     t('journal.revelation.destinee', { nom: fixtureText('b'), prediction: fixtureText('Le feu.') }), t('journal.revelation.intention.hostile', { nom: fixtureText('b') }),
   ];
-  const cache = () => pion('b', 'ennemi', 1, { corruption: 3, destinee: { nature: 'convenue', texte: 'Le feu.' } });
+  const cache = () => pion('b', 'ennemis', 1, { corruption: 3, destinee: { nature: 'convenue', texte: 'Le feu.' } });
   it('dit ce que l’état porte au seul siège du lanceur, et ne change pas la cible', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 0), cache()], true);
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 0), cache()], true);
     banc.setState({ net: { ...netDuTest('hote', 0, 'mage'), gmSeat: undefined } });
     const avant = structuredClone(lu(banc, 'b'));
     lancer(banc, lu(banc, 'b'), TOUT_DIRE);
@@ -182,7 +182,7 @@ describe('`reveler` une personne', () => {
     expect(lu(banc, 'b')).toEqual(avant);
   });
   it('en jeu local, tout se lit ; un lanceur ennemi ne dit rien au joueur', () => {
-    const banc = ouvrir([pion('mage', 'ennemi', 0), pion('a', 'heros', 1, { corruption: 2 })], true);
+    const banc = ouvrir([pion('mage', 'ennemis', 0), pion('a', 'groupe', 1, { corruption: 2 })], true);
     lancer(banc, lu(banc, 'a'), TOUT_DIRE);
     const s = banc.getState();
     const revelations = [...s.journal, ...s.battle!.log.map((e) => e.entree)].filter((e) => e.sorte === 'revelation');
@@ -191,7 +191,7 @@ describe('`reveler` une personne', () => {
   });
   const DIALOGUE = { id: 'd', start: 'n', nodes: { n: { id: 'n', texte: 'Halte.', choix: [{ label: 'Non.', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'e' } } } }] } } };
   it.each([[true, 'journal.revelation.intention.attaque'], [false, 'journal.revelation.intention.rien']] as const)('hors combat, un PNJ de la scène dont le dialogue mène au combat (%s) le trahit', (mene, cle) => {
-    const banc = ouvrir([pion('mage', 'heros', 0, { spells: [TOUT_DIRE.id] })], false, { dialogues: [DIALOGUE] as never, entities: [habitant('garde', 1, mene ? { dialogueId: { id: 'd' } } : {})] });
+    const banc = ouvrir([pion('mage', 'groupe', 0, { spells: [TOUT_DIRE.id] })], false, { dialogues: [DIALOGUE] as never, entities: [habitant('garde', 1, mene ? { dialogueId: { id: 'd' } } : {})] });
     expect(gesteDIncantation(banc.getState(), 'mage', TOUT_DIRE.id, 'garde')?.refus).toBeNull();
     banc.getState().incanterLeSort('mage' as never, TOUT_DIRE.id as never, 'garde' as never);
     const pc = incantationEnCours(banc.getState())!;
@@ -205,7 +205,7 @@ describe('`reveler` une personne', () => {
     expect([banc.getState().battle, banc.getState().pnjsHeberges]).toEqual([null, []]);
   });
   it('un autre sort ne vise pas le PNJ de la scène', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0, { spells: [PISTER.id] })], false, { entities: [habitant('garde', 1)] });
+    const banc = ouvrir([pion('mage', 'groupe', 0, { spells: [PISTER.id] })], false, { entities: [habitant('garde', 1)] });
     expect(gesteDIncantation(banc.getState(), 'mage', PISTER.id, 'garde')?.refus).toMatchObject({ motif: 'cibleAbsente' });
   });
 });
@@ -213,7 +213,7 @@ describe('`reveler` une personne', () => {
 describe('`reveler` les présences', () => {
   const embusque = () => ({ entities: [habitant('embusque', 4, { combat: { hiddenUntilCombat: true } }), habitant('loin', 20), habitant('tapi', 5)] });
   it.each([true, false])('l’embusqué se dit et se montre au plateau sans que l’embuscade se déclenche, le temps du sort (combat %s)', (enCombat) => {
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1), pion('e', 'ennemi', 38)], enCombat, embusque());
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1), pion('e', 'ennemis', 38)], enCombat, embusque());
     const scene = structuredClone(banc.getState().scene);
     lancer(banc, lu(banc, 'mage'), VEILLER);
     const vues = () => presencesRevelees(banc.getState()).map((p) => p.id).sort();
@@ -227,7 +227,7 @@ describe('`reveler` les présences', () => {
     expect(vues()).toEqual([]);
   });
   it('la marque suit le lanceur, et ne se montre qu’à son siège', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1), pion('e', 'ennemi', 38)], true, embusque());
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1), pion('e', 'ennemis', 38)], true, embusque());
     banc.setState({ net: { ...netDuTest('hote', 0, 'mage'), gmSeat: undefined } });
     lancer(banc, lu(banc, 'mage'), VEILLER);
     const auSiege = (mySeat: number) => presencesRevelees({ ...banc.getState(), net: { ...banc.getState().net, mySeat } }).map((p) => p.id).sort();
@@ -236,7 +236,7 @@ describe('`reveler` les présences', () => {
     expect(auSiege(1)).toEqual(['loin']);
   });
   it('`parmi` ne retient que les siens ; aucun : le journal le dit', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0), pion('bete', 'ennemi', 3, { traits: [{ id: 'bestial' }] as never }), pion('b', 'ennemi', 4)], true);
+    const banc = ouvrir([pion('mage', 'groupe', 0), pion('bete', 'ennemis', 3, { traits: [{ id: 'bestial' }] as never }), pion('b', 'ennemis', 4)], true);
     lancer(banc, lu(banc, 'mage'), VEILLER_LES_BETES);
     const s = banc.getState();
     const noms = () => [...s.journal, ...s.battle!.log.map((e) => e.entree)].flatMap((e) => (e.sorte === 'revelation' && e.revele.quoi === 'presences' ? [e.revele.noms.length] : []));
@@ -252,7 +252,7 @@ describe('`reveler` un indice', () => {
   const INDICES = ['un', 'deux'].map((id) => ({ id, titre: `Indice ${id}`, stades: [{ id: 's', prose: 'Texte.' }] }));
   const parle = (indiceId: string) => ({ id: `t-${indiceId}`, flow: { kind: 'effet', effet: { type: 'revealClue', indiceId } } });
   it('le premier inconnu de la scène, puis le suivant, puis plus rien', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0)], false, { triggers: [parle('un'), parle('deux')] as never });
+    const banc = ouvrir([pion('mage', 'groupe', 0)], false, { triggers: [parle('un'), parle('deux')] as never });
     banc.setState({ campaignNarratif: { ...banc.getState().campaignNarratif, indices: INDICES } as never, clues: {} });
     lancer(banc, lu(banc, 'mage'), PISTER);
     expect(Object.keys(banc.getState().clues)).toEqual(['un']);
@@ -268,9 +268,9 @@ describe('`reveler` un indice', () => {
 describe('`mort` et `meteo` : ADE II 02 l.826 ; VDM 09 l.464 ; ISS 12 l.33-35', () => {
   const MOIS = 40 * 24 * 60;
   const defunt = (id: string, x: number, a: number, over: Partial<Combatant> = {}) =>
-    pion(id, 'ennemi', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });
+    pion(id, 'ennemis', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });
   it('la cause et la date du mort touché ; un vivant n’en a pas', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0), defunt('feu', 1, 600), pion('tueur', 'ennemi', 3)], true);
+    const banc = ouvrir([pion('mage', 'groupe', 0), defunt('feu', 1, 600), pion('tueur', 'ennemis', 3)], true);
     banc.setState({ net: { ...netDuTest('hote', 1, 'mage'), gmSeat: undefined } });
     lancer(banc, lu(banc, 'feu'), GOUTER);
     lancer(banc, lu(banc, 'tueur'), GOUTER);
@@ -279,14 +279,14 @@ describe('`mort` et `meteo` : ADE II 02 l.826 ; VDM 09 l.464 ; ISS 12 l.33-35', 
     expect(dites(banc, 0).some((l) => l.includes(cause))).toBe(false);
   });
   it('les morts du rayon, tombés dans le mois, à leur espèce et leur date, sans leur nom', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0), defunt('proche', 3, 10 * MOIS), defunt('ancien', 4, 7 * MOIS), defunt('loin', 20, 10 * MOIS)], true);
+    const banc = ouvrir([pion('mage', 'groupe', 0), defunt('proche', 3, 10 * MOIS), defunt('ancien', 4, 7 * MOIS), defunt('loin', 20, 10 * MOIS)], true);
     banc.setState({ gameTime: 10 * MOIS + 60 });
     lancer(banc, lu(banc, 'mage'), EXHUMER);
     const dit = dites(banc).find((l) => l.toLowerCase().includes('nain')) ?? '';
     expect([dit.includes('(1)'), dit.toLowerCase().includes('nain'), dit.includes('proche')]).toEqual([true, true, false]);
   });
   it('sans trajet par Étapes, aucun temps à prévoir', () => {
-    const banc = ouvrir([pion('mage', 'heros', 0)]);
+    const banc = ouvrir([pion('mage', 'groupe', 0)]);
     lancer(banc, lu(banc, 'mage'), GIROUETTE);
     expect(dites(banc)).toContain(t('journal.revelation.aucuneMeteo'));
   });

@@ -55,6 +55,8 @@ export function payerALEtal(actions: ActionsDuNoyau, get: Get, achats: readonly 
     if (refuse) return refuse;
     actions.fenetreChoisir('marchand', 'payeur', payeur);
   }
+  const impayable = refusDuChoixNomme(get(), 'marchand', 'payer', true);
+  if (impayable) return impayable;
   actions.fenetreChoisir('marchand', 'payer', true);
   const lignes = get().merchant?.pendingDistribution ?? [];
   const parArticle = [...new Set(pris.map((p) => p.article))].flatMap((article) => pris.filter((p) => p.article === article));

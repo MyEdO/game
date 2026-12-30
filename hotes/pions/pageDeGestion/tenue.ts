@@ -2,7 +2,6 @@
 import type { TenueAuCommerce } from '../../../src/hote/commerce';
 import type { Appel, Jeu } from '../../../src/hote/elements';
 import type { TenueDeLaCarte } from '../../kit/carteDuMonde';
-import type { TenueDeLaCompagnie } from '../../kit/compagnie';
 import type { TenueDuCompendium } from '../../kit/compendium';
 import type { RepitEnVue } from '../../kit/decision';
 import { ajusterLaScene } from '../../kit/ecran';
@@ -14,7 +13,7 @@ import type { installerLaPage } from '../page';
 import { poserLeMenu, repriseDuMenu, type Menu, type OptionsTenues } from '../pause';
 import { ouvrirLaPauseDeScene, type PageDeLaPause } from '../pauseDeScene';
 import type { NouvelleDuCarnet } from './nouvelles';
-import type { PageDuLieu, Panneau, Vue, ZonesDuPanneau } from './vue';
+import type { Panneau, Vue, ZonesDuPanneau } from './vue';
 
 /** Le commerce montré. */
 export interface Negoce {
@@ -49,7 +48,6 @@ export interface Gestion {
   regler: (reglage: Appel) => void;
   negoce?: Negoce;
   /** La page du lieu ouverte, et ce qu'on y tient : elle se retrouve telle quelle après un jet. MyEdO/game#7672 */
-  pageDuLieu?: { nom: PageDuLieu; tenue: TenueAuCommerce };
   escale?: Panneau;
   bord: { postes: boolean; membre: string; station: boolean };
   /** La disposition du dernier trajet, bord, nuit ou bataille dessiné, dont l'écran garde son défilement. */
@@ -63,8 +61,6 @@ export interface Gestion {
   /** La table de jeu ouverte à la taverne et celui qui y joue. */
   tableDeJeu: TenueDeLaNuit;
   selection: { membre?: string; service?: string };
-  /** Ce que la compagnie à composer tient ouvert. */
-  salle: TenueDeLaCompagnie;
   /** L'interlude montré, que la fenêtre d'un jet ou d'une décision garde derrière elle. */
   repit?: RepitEnVue;
   /** La fiche montrée, sa section pressée, la chose qui y est ouverte et l'élément que tient pressé le dossier qu'elle montre. */
@@ -93,7 +89,7 @@ export const ouvrirLaGestion = (racine: HTMLElement, dessins: DessinsDeLHote, po
   taille: typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720)),
   regler: () => undefined,
   bord: { postes: false, membre: '', station: false },
-  trajetMontre: '', scene: '', tableDeJeu: {}, selection: {}, salle: {},
+  trajetMontre: '', scene: '', tableDeJeu: {}, selection: {},
   carnet: { ouvert: false, pressee: '' }, volet: 'surPlace', panneauDuLieu: '', neuves: [],
 });
 

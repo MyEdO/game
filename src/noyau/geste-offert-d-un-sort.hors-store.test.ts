@@ -58,9 +58,9 @@ const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().b
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
   poser(banc, [
-    combattantDeTest({ id: 'mage', label: 'Mage', kind: 'heros', pos: { x: 1, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
-    combattantDeTest({ id: 'pres', label: 'Près', kind: 'ennemi', pos: { x: 6, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
-    combattantDeTest({ id: 'loin', label: 'Loin', kind: 'ennemi', pos: { x: 9, y: 6 }, movement: 4, wounds: blessuresDeBase(20) }),
+    combattantDeTest({ id: 'mage', label: 'Mage', camp: 'groupe', pos: { x: 1, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
+    combattantDeTest({ id: 'pres', label: 'Près', camp: 'ennemis', pos: { x: 6, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
+    combattantDeTest({ id: 'loin', label: 'Loin', camp: 'ennemis', pos: { x: 9, y: 6 }, movement: 4, wounds: blessuresDeBase(20) }),
   ], 'mage');
   g().battle!.combatants.forEach((c) => { c.wounds.current = 10; });
 });
@@ -148,8 +148,8 @@ describe('le geste offert pendant les Rounds du Sort', () => {
 describe('l’IA prend le geste offert quand il vaut mieux que ses autres gestes', () => {
   const mageEnnemi = (champs: NonNullable<Parameters<typeof combattantDeTest>[0]> = {}, ...sorts: SpellData[]): Combatant => {
     poser(banc, [
-      combattantDeTest({ id: 'heros', label: 'Héros', kind: 'heros', pos: { x: 1, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
-      combattantDeTest({ id: 'mage', label: 'Mage', kind: 'ennemi', pos: { x: 7, y: 1 }, movement: 4, wounds: blessuresDeBase(20), weapons: [EPEE], ...champs }),
+      combattantDeTest({ id: 'heros', label: 'Héros', camp: 'groupe', pos: { x: 1, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
+      combattantDeTest({ id: 'mage', label: 'Mage', camp: 'ennemis', pos: { x: 7, y: 1 }, movement: 4, wounds: blessuresDeBase(20), weapons: [EPEE], ...champs }),
     ], 'mage');
     for (const s of sorts) lancer('mage', s);
     return lu('mage');

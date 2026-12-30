@@ -34,7 +34,7 @@ const actor = (o: { id: string; camp: Camp; talents?: { id: string; spec?: strin
 /** Le lanceur : héros, donc camp `party` (`campOf`, `src/engine/relations.ts`). */
 const CASTER = actor({ id: 'lanceur', camp: 'groupe' });
 const ALLY = actor({ id: 'allie', camp: 'groupe' });
-const FOE = actor({ id: 'ennemi', camp: 'hostile' });
+const FOE = actor({ id: 'ennemi', camp: 'ennemis' });
 const NEUTRAL = actor({ id: 'neutre', camp: 'neutre' });
 
 /** Le candidat entre-t-il en zone ? — MÊME appel que `castCommitZone` : `target` = le candidat. */
@@ -120,7 +120,7 @@ describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
   it("waaagh : « all Orcs, Goblins, and Related Creatures within range — not just allies » (TT 11 l.438)", () => {
     const area = areaOf('waaagh');
     const orc = (camp: Camp): ActorView => ({ ...actor({ id: 'orc', camp }), groups: ['orcs'] });
-    expect([retient(area.affects, orc('groupe')), retient(area.affects, orc('hostile')), retient(area.affects, ALLY)]).toEqual([true, true, false]);
+    expect([retient(area.affects, orc('groupe')), retient(area.affects, orc('ennemis')), retient(area.affects, ALLY)]).toEqual([true, true, false]);
   });
 
   it("regiment-monstrueux-de-merciw : « Ce Sort ne vous affecte pas » garde son `excludesCaster`", () => {

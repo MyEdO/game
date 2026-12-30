@@ -107,7 +107,7 @@ function walkCascadeAbriFails(): { kind: string; rows: number }[] {
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', label: 'Hilda', kind: 'heros',
+    id: 'h1', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12, 8), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -164,7 +164,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
 
   it('campement sous la pluie sans tente : chaque campeur rate son Test du camp → l’Exposition est INSÉRÉE (2 VAGUES, 2 campeurs par vague)', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = { id: 'pluie' }; // difficile → 2 Tests/nuit si pas d'abri
+    sc.meteo = { temps: { id: 'pluie' } }; // difficile → 2 Tests/nuit si pas d'abri
     banc.setState({ scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
@@ -183,7 +183,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
   /** Une nuit au camp sous le temps `temps`, sans pitance, les Tests du camp de `h1` puis `h2` aux d100 `camp`, tout autre dé
    *  réussi : les étapes du camp et de l'Exposition jouées, chacune avec ses rangées et sa Difficulté. */
   const nuitAuCamp = (temps: 'beau' | 'pluie' | 'pluie-diluvienne', camp: Record<string, number>) => {
-    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), weather: { id: temps } } });
+    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), meteo: { temps: { id: temps } } } });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     for (const id of ['h1', 'h2']) banc.getState().fenetreChoisir('repos', 'pitance', 'rien', id);
     banc.getState().fenetreValider('repos');
@@ -193,7 +193,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
   };
 
   it('le camp : les campeurs désignent qui cherche, l’un d’eux étant proposé (LDB 12 l.189)', () => {
-    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), weather: { id: 'beau' } } });
+    banc.setState({ scene: { ...emptyScene('scene-test', 10, 10), meteo: { temps: { id: 'beau' } } } });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     avanceEtapeCascade(banc.getState);
@@ -233,7 +233,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { source: { kind: 'maladie', id: 'pneumonie' }, symptom: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
-    ], { title: 'Entretien', purpose: 'night' });
+    ], { title: fixtureText('Entretien'), purpose: 'night' });
 
     banc.setState({ pendingCascade: bande('bande-dz1') });
     banc.getState().jetValider('cascade');
@@ -254,7 +254,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
       { id: 'bande-m1', kind, label: fixtureText('Bande de nuit'), aggregate: 'none',
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40,
           result: reussi ? { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: 40, sl: drFixe(-4), success: verdictFixe(false) } }] },
-    ], { title: 'Nuit', purpose: 'night' }) });
+    ], { title: fixtureText('Nuit'), purpose: 'night' }) });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade).toBeNull();
     return banc.getState().journal.slice(avant).filter((e) => e.sorte === 'fait');
@@ -274,7 +274,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
 
   it('avec une TENTE dans le paquetage : pas d’Exposition par nuit difficile (le geste du groupe qui la monte, au journal)', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = { id: 'pluie' };
+    sc.meteo = { temps: { id: 'pluie' } };
     banc.setState({ scene: sc });
     const { party, catalogue } = banc.getState();
     party[1].items!.push({ ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false });
@@ -323,7 +323,7 @@ describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
 
   it('nuit à bord sous le blizzard : ABRITÉ (aucune étape d’Exposition), la récupération a bien lieu', () => {
     const sc = emptyScene('scene-test', 10, 10);
-    sc.weather = { id: 'blizzard' }; // extrême à terre — mais on est à bord (hamacs, abrité)
+    sc.meteo = { temps: { id: 'blizzard' } }; // extrême à terre — mais on est à bord (hamacs, abrité)
     banc.setState({ scene: sc });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { bord: true } });
     expect(banc.getState().pendingRest!.perHero['h1'].lodging).toBe('bord'); // défaut = à bord

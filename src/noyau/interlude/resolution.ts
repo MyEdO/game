@@ -13,7 +13,7 @@ import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import { drainPendingLog } from '../effets/journal';
 import { jouerDesOps } from '../effets/ops';
-import { resoudreLeDressage } from '../dressageDInterlude';
+import { resoudreLeDressage } from '../dressage';
 import { chantierDe, cumulerLOuvrage, depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import type { Cloture, SoupconDObjet } from '../pendings/cloture';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';

@@ -20,7 +20,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../../engi
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import { avancerLaFileDuDestin, laisserTomberLeCoup, relierDAvantLeCoup } from './critique';
 import { mirrorPools } from '../../engine/advantagePool';
-import { varierLaReserve } from '../../engine/talentEffects';
+import { varierLIndice } from '../../engine/talentEffects';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { freeActFirst } from '../turnEconomy';
@@ -181,8 +181,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const reserves = get().battle?.advantagePools;
         if (reserves) mirrorPools(reserves, [hero]); // AA 11 l.11-13
       }
-      const sacrifice = varierLaReserve(hero, 'fate', -1);
-      journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
+      const sacrifice = varierLIndice(hero, 'fate', -1, get().catalogue);
+      journaliser(get, set, sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
       reprendreApresLeChoix(p, 'eviter', avancerLaFileDuDestin(get, set));
@@ -569,7 +569,7 @@ export function validationsDuCombat(get: Get, set: Set) {
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 05 l.315 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 15 l.218). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  aboutit (VDM 05 l.317 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 15 l.218). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();

@@ -123,7 +123,7 @@ describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
     expect(b.getState().battle).toBeNull();
     b.actions.avancerLeTemps(promis!.executeAt - b.getState().gameTime);
     draineCascade(b.getState);
-    expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(['chef-de-patrouille-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan']);
+    expect(b.getState().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.creatureId)).toEqual(['chef-de-patrouille-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan']);
   });
 });
 
@@ -170,7 +170,7 @@ describe('Isoler ou atténuer une pierre peut attirer Saphery (VDM 02 l.560)', (
     b.actions.avancerLeTemps(minutes);
     draineCascade(b.getState, 200, (e) => (e.de ? de : undefined));
     jouerLesAppelsEnAttente(b.getState, b.setState);
-    expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').length ?? 0).toBe(venus);
+    expect(b.getState().battle?.combatants.filter((c) => c.camp === 'ennemis').length ?? 0).toBe(venus);
   });
 });
 

@@ -442,9 +442,9 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
         draineCascade(banc.getState);
         const venus = [...invocationsEnScene(banc.getState()), ...(banc.getState().battle?.combatants.filter((c) => c.summon) ?? [])];
         const attendus = banc.getState().party.find((c) => c.id === id)!.appelsEnAttente?.length;
-        vus.add(venus[0] ? campOf(venus[0]) : attendus ? 'hostile' : 'aucun');
+        vus.add(venus[0] ? campOf(venus[0]) : attendus ? 'ennemis' : 'aucun');
       }
-      expect([...vus].sort()).toEqual(['aucun', 'groupe', 'hostile']);
+      expect([...vus].sort()).toEqual(['aucun', 'ennemis', 'groupe']);
     });
   });
 });

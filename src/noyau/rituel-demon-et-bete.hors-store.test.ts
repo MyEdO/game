@@ -148,7 +148,7 @@ describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
       drainer(banc, invocateur, creature);
       return [invoquees(banc).map((c) => [c.creatureId, campOf(c)]), [...banc.getState().pnjsHeberges, ...banc.getState().fichesDesPnj].filter((h) => h.fiche.id.startsWith('offensee')).length];
     };
-    expect(essai(95, 1)).toEqual([[[venu, 'hostile']], 0]);
+    expect(essai(95, 1)).toEqual([[[venu, 'ennemis']], 0]);
     expect(essai(1, 95)).toEqual([[], 0]);
   });
 
@@ -216,12 +216,12 @@ describe('« Lier une bête monstrueuse » (VDM 02 l.716-732)', () => {
     banc.actions.avancerLeTemps(9 * 1440);
     draineCascade(banc.getState);
     jouerLesAppelsEnAttente(banc.getState, banc.setState);
-    expect([banc.getState().battle?.combatants.find((c) => c.id === GRIFFON)?.kind, campOf(fiche(banc)!)]).toEqual(['ennemi', 'hostile']);
+    expect([banc.getState().battle?.combatants.find((c) => c.id === GRIFFON)?.camp, campOf(fiche(banc)!)]).toEqual(['ennemis', 'ennemis']);
   });
 
   it.each([['le Test opposé perdu', () => lier(95, 1).banc], ['le Rituel manqué', () => { const { banc, id } = pret(); banc.actions.focaliserLeSort(id, LIER); jouer(banc, 'renoncer'); draineCascade(banc.getState); jouerLesAppelsEnAttente(banc.getState, banc.setState); return banc; }]])('%s, elle attaque le lanceur', (_quoi, jouerLe) => {
     const banc = jouerLe();
-    expect([banc.getState().battle?.combatants.some((c) => c.id === GRIFFON), campOf(fiche(banc)!)]).toEqual([true, 'hostile']);
+    expect([banc.getState().battle?.combatants.some((c) => c.id === GRIFFON), campOf(fiche(banc)!)]).toEqual([true, 'ennemis']);
   });
 
   it('l’épreuve du Round manquée exténue le lanceur', () => {

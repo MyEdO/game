@@ -49,8 +49,8 @@ const bataille = (...combatants: Combatant[]): EtatDeJeu['battle'] => {
   const order = combatants.map((c) => c.id);
   return { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as EtatDeJeu['battle'];
 };
-const corps = (id: string, x: number, champs: Partial<Combatant> = {}, kind: Combatant['kind'] = 'heros', y = 5): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y }, ...champs } as never);
+const corps = (id: string, x: number, champs: Partial<Combatant> = {}, camp: Combatant['camp'] = 'groupe', y = 5): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y }, ...champs } as never);
 /** Un mur du nord au sud, sur le bord ouest de la colonne `x`. */
 const mur = (x: number): Scene['walls'] => Array.from({ length: 16 }, (_, y) => ({ x: x - 1, y, side: 'E' as const }));
 const dehors = (champs: Partial<Scene> = {}): Scene => ({ ...emptyScene('scene-de-la-vue'), ambiance: 'exterieur', ...champs });
@@ -77,7 +77,7 @@ describe('la Condition `regarde`', () => {
   const VERS: Condition = { kind: 'regarde', vers: 'caster' };
   /** Le sort à `affects` touche-t-il la cible, posée à l'est du mage au cap `cap` ? */
   function touche(affects: Condition, cap: Dir8, scene = dehors(), champs: Partial<Combatant> = {}): boolean {
-    const banc = enCombat({ scene, facing: { cible: cap } }, [corps('mage', 5), corps('cible', 8, champs, 'ennemi')],
+    const banc = enCombat({ scene, facing: { cible: cap } }, [corps('mage', 5), corps('cible', 8, champs, 'ennemis')],
       sort({ target: { kind: 'area', span: 'radius', metres: 20, affects }, effects: feuille('target', FORCE) }));
     const force = () => effectiveChar(lu(banc, 'cible'), 'force', banc.getState().catalogue);
     const avant = force();
@@ -96,7 +96,7 @@ describe('la Condition `regarde`', () => {
     expect([touche(sauf, 'O'), touche(sauf, 'O', dehors(), { talents: [{ talentId: 'vision-nocturne', times: 1 }] as never })]).toEqual([true, false]);
   });
   it('ne regarde pas vers un lanceur invisible, ni vers un point dans son dos', () => {
-    const banc = enCombat({ facing: { cible: 'O' } }, [corps('mage', 5), corps('cible', 8, {}, 'ennemi')]);
+    const banc = enCombat({ facing: { cible: 'O' } }, [corps('mage', 5), corps('cible', 8, {}, 'ennemis')]);
     const regarde = (point?: { x: number; y: number }) => {
       const faits = faitsDuLieu(banc.getState).duCorps(lu(banc, 'cible'), { lanceur: lu(banc, 'mage'), point });
       return [faits.regarde({ vers: 'caster' }), faits.regarde({ vers: 'point' })];
@@ -112,7 +112,7 @@ describe('`zone.lumiere`', () => {
     target: { kind: 'area', span: 'radius', metres: 4 }, effects: feuille('caster', { op: 'zone', shape: 'disc', lumiere } as GameOp),
   });
   it('éclaire de son centre, sans porteur, le rayon résolu sur le lanceur', () => {
-    const banc = enCombat({ lightLevel: 0 }, [corps('mage', 2), corps('cible', 3, {}, 'ennemi')], zoneDe({ radiusM: { bonusOf: 'force-mentale' }, tone: { id: 'chandelle' } }));
+    const banc = enCombat({ lightLevel: 0 }, [corps('mage', 2), corps('cible', 3, {}, 'ennemis')], zoneDe({ radiusM: { bonusOf: 'force-mentale' }, tone: { id: 'chandelle' } }));
     expect(eclairage(banc, 12)).toBe('noir');
     lancer(banc, { pose: { centre: { x: 12, y: 5 }, cases: [{ x: 12, y: 5 }] } } as never);
     const rayon = Math.floor(lu(banc, 'mage').characteristics['force-mentale'] / 10);
@@ -127,7 +127,7 @@ describe('`zone.lumiere`', () => {
   it('des ténèbres noircissent leurs cases, au grand jour et sous une lanterne, sauf pour qui voit dans le noir', () => {
     const cases = [7, 8, 9].map((x) => ({ x, y: 5 }));
     for (const lightLevel of [0, 1]) {
-      const banc = enCombat({ lightLevel }, [corps('h', 6, LANTERNE), corps('nyctalope', 5, { traits: [{ id: 'infravision' }] } as never), corps('e', 8, {}, 'ennemi')]);
+      const banc = enCombat({ lightLevel }, [corps('h', 6, LANTERNE), corps('nyctalope', 5, { traits: [{ id: 'infravision' }] } as never), corps('e', 8, {}, 'ennemis')]);
       const vues = (id: string) => ['8,5,0', '10,5,0'].map((k) => perceivedTiles(banc.getState(), lu(banc, id)).has(k));
       expect([eclairage(banc, 8), vues('h')]).toEqual(['plein', [true, true]]);
       banc.setState({ battle: { ...banc.getState().battle!, zones: [{ ...TENEBRES, tiles: cases } as BattleZone] } });
@@ -162,7 +162,7 @@ describe('op `feuDuDecor`', () => {
     target: { kind: 'area', span: 'radius', metres: 10 }, effects: feuille('caster', { op: 'feuDuDecor', geste, ...(max ? { max } : {}) }),
   });
   const POSE = { pose: { centre: { x: 11, y: 5 }, cases: [9, 10, 11, 12].map((x) => ({ x, y: 5 })) } } as never;
-  const ouvrir = (entities: SceneEntity[], cat = gestes('eteindre')) => enCombat({ lightLevel: 0, scene: dehors({ entities }) }, [corps('mage', 2), corps('cible', 3, {}, 'ennemi')], cat);
+  const ouvrir = (entities: SceneEntity[], cat = gestes('eteindre')) => enCombat({ lightLevel: 0, scene: dehors({ entities }) }, [corps('mage', 2), corps('cible', 3, {}, 'ennemis')], cat);
   it('éteindre un feu de camp change la vue et survit à la sauvegarde ; il se rallume', () => {
     const banc = ouvrir([FEU]);
     const vu = () => [eclairage(banc, 10), computeStateVisible(banc.getState()).has('10,5,0')];
@@ -198,7 +198,7 @@ describe('op `regardDepuis`', () => {
   /** `h` est muré à l'ouest ; `œil`, à l'est du mur, voit `e`. */
   const scene = dehors({ walls: mur(6) });
   const vues = (banc: Banc) => ['3,5,0', '9,5,0'].map((k) => perceivedTiles(banc.getState(), lu(banc, 'h')).has(k));
-  const ouvrir = (oeil: Partial<Combatant> = {}) => enCombat({ scene }, [corps('h', 4), corps('oeil', 8, oeil, 'ennemi'), corps('e', 10, {}, 'ennemi')]);
+  const ouvrir = (oeil: Partial<Combatant> = {}) => enCombat({ scene }, [corps('h', 4), corps('oeil', 8, oeil, 'ennemis'), corps('e', 10, {}, 'ennemis')]);
   it('voit par les yeux du lanceur, et vise un sort par eux, sans s’y tenir', () => {
     const banc = ouvrir();
     const FLECHE = entreeDe('spells', 'carreau', banc.getState().catalogue)! as SpellData;

@@ -102,7 +102,7 @@ describe('lumiereDeLaScene', () => {
 
   it('la pluie voile le soleil et teinte le ciel', () => {
     const clair = lumiereDeLaScene(etat(emptyScene('scene-test', 4, 4, CAT), MIDI), 'immersion', CAT);
-    const pluie = lumiereDeLaScene(etat({ ...emptyScene('scene-test', 4, 4, CAT), weather: { id: 'pluie' } }, MIDI), 'immersion', CAT);
+    const pluie = lumiereDeLaScene(etat({ ...emptyScene('scene-test', 4, 4, CAT), meteo: { temps: { id: 'pluie' } } }, MIDI), 'immersion', CAT);
     expect(pluie.soleil!.energie).toBeLessThan(clair.soleil!.energie);
     expect(pluie.ciel!.zenith).not.toBe(clair.ciel!.zenith);
   });
@@ -111,7 +111,7 @@ describe('lumiereDeLaScene', () => {
     const scene = emptyScene('scene-test', 4, 4, CAT);
     const clair = lumiereDeLaScene(etat(scene, MIDI), 'immersion', CAT);
     const pluie = lumiereDeLaScene(etat(scene, MIDI, null, voyageSous('pluie') as TravelPlan), 'immersion', CAT);
-    const pluieEtBrouillard = lumiereDeLaScene(etat({ ...scene, visibilite: { id: 'brouillard' } }, MIDI, null, voyageSous('pluie') as TravelPlan), 'immersion', CAT);
+    const pluieEtBrouillard = lumiereDeLaScene(etat({ ...scene, meteo: { visibilite: { id: 'brouillard' } } }, MIDI, null, voyageSous('pluie') as TravelPlan), 'immersion', CAT);
     expect(pluie.soleil!.energie).toBeLessThan(clair.soleil!.energie);
     expect(pluieEtBrouillard.soleil!.energie).toBeLessThan(pluie.soleil!.energie);
   });
@@ -125,7 +125,7 @@ describe('lumiereDeLaScene', () => {
 
   it('en immersion, la brume part de l’œil et la brume de la météo la resserre', () => {
     const clair = emptyScene('scene-test', 4, 4, CAT);
-    const brouillard: Scene = { ...clair, visibilite: { id: 'brouillard' } };
+    const brouillard: Scene = { ...clair, meteo: { visibilite: { id: 'brouillard' } } };
     const tactique = lumiereDeLaScene(etat(brouillard, MIDI), 'tactique', CAT);
     const immersion = lumiereDeLaScene(etat(brouillard, MIDI), 'immersion', CAT);
     expect(tactique.brume.depuisLOeil).toBe(false);
@@ -136,7 +136,7 @@ describe('lumiereDeLaScene', () => {
   });
 
   it('en immersion sous un toit, la brume d’intérieur, que la météo ne resserre pas', () => {
-    const s: Scene = { ...emptyScene('scene-test', 8, 8, CAT), visibilite: { id: 'brouillard' } };
+    const s: Scene = { ...emptyScene('scene-test', 8, 8, CAT), meteo: { visibilite: { id: 'brouillard' } } };
     s.architecture = [{ id: 'maison', label: 'Maison', style: { id: 'maison' }, storeys: [], facades: [], masses: [{ id: 'toit', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 3 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }];
     const dessous = lumiereDeLaScene({ ...etat(s, MIDI), partyPos: { x: 3, y: 3 } }, 'immersion', CAT);
     const dehors = lumiereDeLaScene({ ...etat(s, MIDI), partyPos: { x: 6, y: 6 } }, 'immersion', CAT);
@@ -165,7 +165,7 @@ describe('lumiereDeLaScene', () => {
   });
 
   it('une source portée porte la clé de son porteur, `portee/<id>` (#3811)', () => {
-    const porteur = { id: 'mage', kind: 'heros', pos: { x: 1, y: 1 }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [], activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant;
+    const porteur = { id: 'mage', camp: 'groupe', pos: { x: 1, y: 1 }, wounds: { current: 10, max: 10 }, conditions: [], traits: [], talents: [], activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant;
     const { sources } = lumiereDeLaScene({ ...etat(emptyScene('scene-test', 4, 4, CAT), MIDI), party: [porteur] }, 'tactique', CAT);
     expect(sources.map((source) => source.cle)).toEqual(['portee/mage']);
   });

@@ -47,10 +47,10 @@ const catalogueDe = (coeur: Coeur): Catalogue => composer({
 function combat(coeur: Coeur, poser: (h: Combatant, cat: Catalogue) => void) {
   const catalogue = catalogueDe(coeur);
   const { getState, setState } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
-  const h = blesseDeTest(5, { id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, ...(coeur === '5e' ? { progression: '5e', fortune: 1 } : { resolve: 1 }) });
+  const h = blesseDeTest(5, { id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, ...(coeur === '5e' ? { progression: '5e', fortune: 1 } : { resolve: 1 }) });
   poser(h, catalogue);
-  const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
-  const e = blesseDeTest(10, { id: 'e', kind: 'ennemi', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST });
+  const autre = combattantDeTest({ id: 'autre', camp: 'groupe', pos: { x: 4, y: 3 } });
+  const e = blesseDeTest(10, { id: 'e', camp: 'ennemis', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST });
   const order = [h.id, autre.id, e.id];
   setState({
     party: [h, autre], mode: 'battle', scene: emptyScene('fortune-et-inconscient'),

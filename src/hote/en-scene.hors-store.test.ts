@@ -29,6 +29,8 @@ import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
+import { mondeEnVue } from '../noyau/carteEnVue';
+import { carteEnScene, lieuxVoisins } from './carteEnScene';
 import { enScene, groupeEnScene } from './enScene';
 import { preparatifsEnScene } from './preparatifsEnScene';
 import { departEnVue } from '../noyau/preparerLeDepart';
@@ -123,12 +125,48 @@ describe('ce que le groupe voit et peut aborder', () => {
     expect([porteursEnVue(partie(banc)), enScene(partie(banc))]).toEqual([[], null]);
   });
 
+  it('une chose à plusieurs gestes, abordée à portée, les offre au choix ; un seul se joue sans demander ; hors de portée, rien', () => {
+    const MALLE = (y: number, ids: readonly string[]) => (port: Scene) => {
+      port.entities.push({ id: 'malle', kind: 'prop', pos: { x: 2, y }, label: 'La malle', usable: { actions: ids.map((id) => ({
+        id, label: `Geste ${id}`, ...(id === 'forcer' ? { when: { kind: 'flag', expr: 'jamais' }, refus: { texte: 'Le bois tient bon.' } } : {}), flow: effet(drapeau(id)),
+      })) } } as unknown as SceneEntity);
+    };
+    const abordee = (y: number, ids: readonly string[]) => enScene(partie(auPort(['h1'], MALLE(y, ids))), 'malle')!.conversation;
+    expect(abordee(3, ['ouvrir', 'forcer'])).toEqual({
+      orateur: { id: 'malle', nom: 'La malle', visage: false }, replique: t('ecran.enScene.queFaire'),
+      reponses: [
+        { id: 'ouvrir', texte: 'Geste ouvrir', marques: [], note: null, refus: null, jeu: { type: 'jouerAction', args: ['malle', 'ouvrir'] } },
+        { id: 'forcer', texte: 'Geste forcer', marques: [], note: null, refus: 'Le bois tient bon.', jeu: { type: 'jouerAction', args: ['malle', 'forcer'] } },
+        { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { suite: [] } },
+      ],
+    });
+    expect([abordee(3, ['ouvrir']), abordee(7, ['ouvrir', 'forcer']), enScene(partie(auPort(['h1'], MALLE(3, ['ouvrir', 'forcer']))))!.conversation]).toEqual([null, null, null]);
+  });
+
+  it('on parle à quelqu’un ; une voiture et une bête s’approchent', () => {
+    const gesteVers = (qui: object) => {
+      const banc = auPort(['h1'], (port) => { port.entities[1] = { id: 'ada', kind: 'personnage', pos: { x: 4, y: 2 }, label: 'Ada', dialogueId: { id: 'causer' }, ...qui } as unknown as SceneEntity; });
+      jouer(banc, { type: 'setObjective', id: 'la-voir', titre: 'Voir Ada', desc: 'Elle attend.', vers: { lieu: { id: PORT }, who: 'ada' } } as Effect);
+      return enScene(partie(banc))!.but!.aborder!.geste;
+    };
+    for (const vue of [{}, { combat: { hiddenUntilCombat: true } }]) {
+      expect([{ creature: { id: 'humain' } }, { vehicule: { id: 'diligence' } }, { creature: { id: 'cheval-de-trait' } }].map((qui) => gesteVers({ ...qui, ...vue })))
+        .toEqual([t('ecran.enScene.parler', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' })]);
+    }
+  });
+
   it('le plateau pose le meneur à la case du groupe et chaque compagnon à une case libre voisine', () => {
     const banc = auPort(['h1', 'h2', 'h3']);
     const places = plateauEnVue(partie(banc) as never).map((c) => [c.id, c.pos]);
     expect(places.map(([id]) => id)).toEqual(['h1', 'ada', 'h2', 'h3']);
     expect(places[0][1]).toEqual([2, 2, 0]);
     expect(new Set(places.map(([, pos]) => String(pos))).size, 'une case chacun').toBe(4);
+  });
+
+  it('un habitant n’est l’ennemi de personne ; seul l’adversaire d’une rencontre de la scène l’est', () => {
+    const campDAda = (members: { entityId: { id: string }; camp?: 'groupe' }[]) =>
+      plateauEnVue(partie(auPort(['h1'], (port) => { port.encounters = [{ id: 'rixe', members }] as never; })) as never).find((c) => c.id === 'ada')!.camp;
+    expect([campDAda([]), campDAda([{ entityId: { id: 'ada' }, camp: 'groupe' }]), campDAda([{ entityId: { id: 'ada' } }])]).toEqual(['neutre', 'neutre', 'ennemis']);
   });
 });
 
@@ -159,6 +197,30 @@ describe('les sorties de la scène', () => {
     expect(banc.getState().scene!.id).toBe('ruine');
     const [{ pos }] = sorties(banc);
     expect([pos.x, banc.getState().partyPos.x], 'la sortie vers l’ouest, et trois pas au-delà').toEqual([1, 4]);
+  });
+});
+
+describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
+  const carte = (banc: Banc, choisi?: string) => carteEnScene(partie(banc), mondeEnVue(partie(banc))!, choisi)!;
+  const gestes = (vue: ReturnType<typeof carte>) => vue.choisi.gestes.map((g) => g.id);
+
+  it('marque le lieu du groupe et celui qu’une route y relie, ses jours dessous ; les autres restent au loin', () => {
+    const banc = auPort();
+    expect([...lieuxVoisins(partie(banc))]).toEqual([RUINE]);
+    const etats = Object.fromEntries(carte(banc).lieux.map((l) => [l.nom, [l.etat, l.dessous]]));
+    const { jours } = departVers(partie(banc), RUINE)!;
+    expect(etats['Le Port']).toEqual(['camp', t('ecran.voyage.ici')]);
+    expect(etats['La Ruine']).toEqual(['offert', t('ecran.carte.jours', { n: jours, s: 's' })]);
+    expect(etats['La Ville haute']?.[0] ?? 'loin').toBe('loin');
+  });
+
+  it('s’ouvre au lieu du groupe, sinon à celui de l’objectif voisin ; un lieu choisi se rejoint une fois, au plus court', () => {
+    const banc = auPort();
+    expect([carte(banc).choisi.titre, gestes(carte(banc))], 'de son lieu, que la carte marque, on choisit où aller').toEqual([t('ecran.voyage.ouAller'), []]);
+    const ruine = carte(banc).lieux.find((l) => l.nom === 'La Ruine')!.id;
+    expect([carte(banc, ruine).choisi.titre, gestes(carte(banc, ruine))]).toEqual(['La Ruine', ['partir']]);
+    jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
+    expect(carte(banc).choisi.titre).toBe('La Ruine');
   });
 });
 

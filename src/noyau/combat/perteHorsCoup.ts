@@ -3,8 +3,8 @@
  * compris, qui ne connaît aucun module de domaine (patron `campAdvantageHooks`, `./advantagePool`) : le Projectile qu'un Flow émet ; la perte hors coup ;
  * celui qui reçoit les Dégâts à la place de leur cible ; la Blessure critique qu'une règle impose ; la magie
  * qu'une op dissipe ; le Test qu'une op impose ; le dé d'une pièce d'armure menacée ; la coque qui prend feu ; la chute que
- * son porteur rattrape.
- * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68
+ * son porteur rattrape ; l'appui qu'une cible perd.
+ * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68 ; AA 10 l.125
  */
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
@@ -26,6 +26,7 @@ import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../effets/chute';
+import { quitterSonAppui } from '../combatPlacement';
 import { revealPurpose } from '../effets/journal';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { martyrGuardOf } from './hitModifiers';
@@ -33,7 +34,7 @@ import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
 /** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle, ou avant le coup qui l'inflige (`coupDeLaPerte`) ; celle d'une touche, `porterUneTouche` ;
  *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
-export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onProjectile' | 'onPerteHorsCoup' | 'martyrDe' | 'onBlessureCritique' | 'onDissiper' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie' | 'onCoqueEnFlammes' | 'onRemontee'>> {
+export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onProjectile' | 'onPerteHorsCoup' | 'martyrDe' | 'onBlessureCritique' | 'onDissiper' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onPerteDAppui' | 'onTempsDeMaladie' | 'onCoqueEnFlammes' | 'onRemontee'>> {
   return {
     ...crochetDuProjectile(get, set),
     onPerteHorsCoup: (cible, perte, sortie) => ouvrirAuSlotLibre(get, set, () => (perte.touche
@@ -62,5 +63,6 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onCoqueEnFlammes: (coque, n, ctx) => prendreFeu(get, coque, n, ctx),
     onRemontee: (coque) => forcerLaRemontee(get, set, coque),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),
+    onPerteDAppui: (cible) => quitterSonAppui(get, cible),
   };
 }

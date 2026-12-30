@@ -11,7 +11,7 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 function mk(opts: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [],
+    id: 'c', label: 'c', camp: 'ennemis', advantage: elanFixe(0), conditions: [],
     characteristics: {} as never, size: 'moyenne', psychState: [], groups: [],
     weapons: [], armour: {} as never, skills: [], talents: [], movement: 4,
     wounds: blessuresDeBase(10), ...opts,
@@ -24,26 +24,26 @@ function mk(opts: Partial<Combatant>): Combatant {
  */
 describe('combatOpening — type d’ouverture dérivé de l’État Surpris', () => {
   it('un héros surpris → embuscade (on nous tombe dessus)', () => {
-    const hero = mk({ id: 'h', kind: 'heros', conditions: [{ id: COND.surpris, value: 1 }] });
-    const enemy = mk({ id: 'e', kind: 'ennemi' });
+    const hero = mk({ id: 'h', camp: 'groupe', conditions: [{ id: COND.surpris, value: 1 }] });
+    const enemy = mk({ id: 'e', camp: 'ennemis' });
     expect(combatOpening([hero, enemy], cat)).toBe('ambush');
   });
 
   it('un ennemi surpris, aucun héros surpris → assaut (on les prend par surprise)', () => {
-    const hero = mk({ id: 'h', kind: 'heros' });
-    const enemy = mk({ id: 'e', kind: 'ennemi', conditions: [{ id: COND.surpris, value: 1 }] });
+    const hero = mk({ id: 'h', camp: 'groupe' });
+    const enemy = mk({ id: 'e', camp: 'ennemis', conditions: [{ id: COND.surpris, value: 1 }] });
     expect(combatOpening([hero, enemy], cat)).toBe('assault');
   });
 
   it('personne surpris → combat ordinaire', () => {
-    const hero = mk({ id: 'h', kind: 'heros' });
-    const enemy = mk({ id: 'e', kind: 'ennemi' });
+    const hero = mk({ id: 'h', camp: 'groupe' });
+    const enemy = mk({ id: 'e', camp: 'ennemis' });
     expect(combatOpening([hero, enemy], cat)).toBe('combat');
   });
 
   it('héros ET ennemi surpris → l’embuscade prime', () => {
-    const hero = mk({ id: 'h', kind: 'heros', conditions: [{ id: COND.surpris, value: 1 }] });
-    const enemy = mk({ id: 'e', kind: 'ennemi', conditions: [{ id: COND.surpris, value: 1 }] });
+    const hero = mk({ id: 'h', camp: 'groupe', conditions: [{ id: COND.surpris, value: 1 }] });
+    const enemy = mk({ id: 'e', camp: 'ennemis', conditions: [{ id: COND.surpris, value: 1 }] });
     expect(combatOpening([hero, enemy], cat)).toBe('ambush');
   });
 });

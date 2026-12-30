@@ -14,6 +14,7 @@ import {
   classeSemee,
   contactSeme,
   croissanceSemee,
+  jaugeDeCampagneSemee,
   dieuSeme,
   factionSemee,
   objetSeme,
@@ -120,18 +121,22 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'legitimeDefense': return { kind };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
+    case 'derniereEtape': return { kind: 'derniereEtape' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
       const id = actionSemee(cat);
       return id === undefined ? undefined : { kind, action: { id } };
     }
+    case 'activiteDEtape':
     case 'testDActivite': {
       if (cond.kind === kind) return cond;
       const id = activiteSemee(cat);
       return id === undefined ? undefined : { kind, activite: { id } };
     }
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
+    case 'forceDuCamp': return cond.kind === kind ? cond : { kind, camp: 'ennemis', atOrBelowPercent: 50 };
+    case 'lieuTenu': return cond.kind === kind ? cond : { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'surLesEaux': return cond.kind === kind ? cond : { kind };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };
@@ -189,6 +194,12 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = croissanceSemee(cat);
       return id === undefined ? undefined : { kind, croissance: { id } };
+    }
+    case 'jaugeDeCampagne': {
+      if (cond.kind === kind) return cond;
+      const jauge = jaugeDeCampagneSemee(cat);
+      const palier = jauge?.paliers?.[0]?.id;
+      return jauge && palier !== undefined ? { kind, jauge: { id: jauge.id }, paliers: [palier] } : undefined;
     }
     case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };

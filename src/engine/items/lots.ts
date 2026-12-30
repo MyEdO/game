@@ -42,21 +42,6 @@ export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'items' | 'bou
   return sangle && !bouclierQuiAFrappe(c, sangle) ? sangle : undefined;
 };
 
-/** Libellé AUTO d'un set d'armes, DÉRIVÉ de son CONTENU (façon Dragon Age / Pillars) : nom de l'arme
- *  `main` (+ « + » nom de l'`secondaire` quand il y en a une), ou « Mains nues » si le set est vide. Les noms sont
- *  lus dans l'inventaire du combattant (`c.items`). Remplace l'affichage du champ `name` (« Set I/II »). PUR. */
-export function loadoutLabel(lo: WeaponLoadout, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string {
-  const items = c.items ?? [];
-  const nameOf = (uid?: string) => {
-    const it = uid ? items.find((i) => i.uid === uid) : undefined;
-    return it ? itemLabel(it, cat) : undefined;
-  };
-  const main = nameOf(lo.main);
-  const off = nameOf(lo.secondaire);
-  if (main && off) return `${main} + ${off}`;
-  return main ?? off ?? 'Mains nues';
-}
-
 /** Loadout actif d'un combattant, ou null si le combattant n'a aucun set (cas traité par ensureDefaultLoadout dans recomputeLoadout). */
 export function activeLoadout(c: Combatant): WeaponLoadout | null {
   if (!c.loadouts?.length) return null;
@@ -110,7 +95,7 @@ function projeterLArmeDeLObjet(
   const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
-    label: itemLabel(it, cat), ...(it.nomTu === undefined ? {} : { nomTu: it.nomTu }), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
+    label: itemLabel(it, cat), nomTu: it.nomTu, trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
     // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },

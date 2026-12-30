@@ -12,12 +12,14 @@ import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDuComptoirDeScene } from '../kit/comptoirDeScene';
 import type { VueDeLaCreation } from '../kit/creationDeScene';
 import type { VueDuDepart } from '../kit/departDeScene';
+import type { VueDuDomaine } from '../kit/domaineDeScene';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import type { VueDeLaFondation } from '../kit/fondationDeScene';
 import { monterLeGabarit, type EcranMonte } from '../kit/gabarits';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
 import type { VueDuMoment } from '../kit/momentDeScene';
+import type { VueDuNiveau } from '../kit/niveauDeScene';
 import type { VueDeLaComposition, VueDesOrigines, VueDesPersonnages } from '../kit/origines';
 import type { VueDuRecrutement } from '../kit/recrutementDeScene';
 import type { VueDeLaSemaine } from '../kit/semaineDeScene';
@@ -31,15 +33,16 @@ import { peindreLeSol, poserUnDecor } from './ecranDeScene/sol';
 
 /** Une page du groupe, un moment de sa semaine, un comptoir ou une fenêtre (`null`), devant la scène assombrie. */
 type EnFond = { fiche: VueDeLaFiche } | { compagnie: VueDeLaCompagnie } | { recrutement: VueDuRecrutement } | { depart: VueDuDepart } | { fondation: VueDeLaFondation }
-  | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null;
+  | { domaine: VueDuDomaine } | { semaine: VueDeLaSemaine } | { moment: VueDuMoment } | { bilan: VueDuBilan } | { comptoir: VueDuComptoirDeScene } | { creation: VueDeLaCreation } | null;
 
 /** Le choix d'un personnage ou d'une origine, ou la bande qui se fonde, devant la scène où l'histoire commence. */
-type AuDepart = { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition } | { fondation: VueDeLaFondation } | { creation: VueDeLaCreation };
+type AuDepart = { personnages: VueDesPersonnages } | { origines: VueDesOrigines } | { composition: VueDeLaComposition } | { fondation: VueDeLaFondation } | { niveau: VueDuNiveau } | { creation: VueDeLaCreation };
 
 function pageEnFond(ecran: EnFond, d: DessinsDeLHote): EcranMonte {
   if (!ecran) return monterLeGabarit('fondDeScene', null, d);
   if ('fiche' in ecran) return monterLeGabarit('ficheDeScene', ecran.fiche, d);
   if ('compagnie' in ecran) return monterLeGabarit('compagnieDeScene', ecran.compagnie, d);
+  if ('domaine' in ecran) return monterLeGabarit('domaineDeScene', ecran.domaine, d);
   if ('semaine' in ecran) return monterLeGabarit('semaineDeScene', ecran.semaine, d);
   if ('moment' in ecran) return monterLeGabarit('momentDeScene', ecran.moment, d);
   if ('bilan' in ecran) return monterLeGabarit('bilanDeScene', ecran.bilan, d);
@@ -52,7 +55,7 @@ function pageEnFond(ecran: EnFond, d: DessinsDeLHote): EcranMonte {
 const pageDeFondation = (ecran: { fondation: VueDeLaFondation } | { creation: VueDeLaCreation }, d: DessinsDeLHote): EcranMonte =>
   ('fondation' in ecran ? monterLeGabarit('fondationDeScene', ecran.fondation, d) : monterLeGabarit('creationDeScene', ecran.creation, d));
 
-function pageDuDepart(ecran: Exclude<AuDepart, { fondation: unknown } | { creation: unknown }>, d: DessinsDeLHote): EcranMonte {
+function pageDuDepart(ecran: Exclude<AuDepart, { fondation: unknown } | { niveau: unknown } | { creation: unknown }>, d: DessinsDeLHote): EcranMonte {
   if ('origines' in ecran) return monterLeGabarit('origines', ecran.origines, d);
   return 'composition' in ecran ? monterLeGabarit('composition', ecran.composition, d) : monterLeGabarit('personnages', ecran.personnages, d);
 }
@@ -74,6 +77,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     enFond(ecran: EnFond, arrivee: { decor: Decor; catalogue: Etat['catalogue'] } | null = null): void {
       if (arrivee) poserUnDecor(s, arrivee.decor, arrivee.catalogue);
       if (s.sol || ecran) poserDevant(s, pageEnFond(ecran, dessins), { moment: momentTenu(), au: 'fond' });
+      for (const tenu of racine.querySelectorAll('.gs-domaine [aria-pressed=true]')) tenu.scrollIntoView?.({ block: 'nearest', inline: 'center' });
       if (!arrivee) return;
       recadrer(s);
       void peindreLeSol(s, arrivee.decor.id);
@@ -89,7 +93,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     /** Montre `ecran` devant la scène `scene` où l'histoire commence. */
     montrerLeDepart(etat: Etat, ecran: AuDepart, scene: string): void {
       poserUnDecor(s, garanti(etat.campaignDoc?.scenes.find((x) => x.id === scene), scene, 'scène d’une origine'), etat.catalogue);
-      const [page, au] = 'fondation' in ecran || 'creation' in ecran ? [pageDeFondation(ecran, dessins), 'fond'] as const : [pageDuDepart(ecran, dessins), 'depart'] as const;
+      const [page, au] = 'niveau' in ecran ? [monterLeGabarit('niveauDeScene', ecran.niveau, dessins), 'fond'] as const : 'fondation' in ecran || 'creation' in ecran ? [pageDeFondation(ecran, dessins), 'fond'] as const : [pageDuDepart(ecran, dessins), 'depart'] as const;
       poserDevant(s, page, { moment: 'soir', au });
       recadrer(s);
       void peindreLeSol(s, scene);

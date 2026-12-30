@@ -42,7 +42,6 @@ import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
-  profilsDeVoyage,
   rangeesNommees,
   findEffectTableById,
   spells,
@@ -54,7 +53,7 @@ import {
 import { avecLEtablissement } from './lieuFlow';
 import { avecLePorteurDeLOffre } from './interactionsDExploration';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
-import { consequenceDeLaRangee } from './verdictsDInterlude/tirage';
+import { consequenceDeLaRangee } from './rangeesDeTable';
 import { flowDeLActivite } from './verdictsDInterlude/cibles';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -62,6 +61,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
+import { epreuveDesOccupants } from './combat/critiqueDeStructure';
 import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
 import { regleDuBrassage } from '../engine/brassage';
@@ -75,7 +75,6 @@ import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemIns
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 const catalogueNaval = catalogueDuBanc();
-const evenementsMaritimes = catalogueNaval['sea-events.json'];
 
 /** Chaque table que tire une potion bue qui a tourné, celles de ses rangées comprises, et une potion qui la tire. VDM 12 l.185-328 */
 const TABLES_DE_LA_BOISSON = new Map<string, string>();
@@ -112,32 +111,28 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // Coup aux gens d'un véhicule accidenté : le foyer est la RANGÉE de la table des Problèmes.
   'problemes-vehicule.json': () => catalogueNaval['problemes-vehicule.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) =>
     (v.test ? [{ entryId: id, stake: coupDeRangee(v, { category: 'problemesVehicule', id }, 'vehicule-coup-aux-siens', catalogueNaval).test?.test.stake }] : []))),
-  // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
-  // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
-  'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
+  // Coup aux occupants d'une Structure frappée : le foyer est la RANGÉE du Critique de Structure.
+  'structure-criticals.json': () => catalogueNaval['structure-criticals.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) => {
+    const epreuve = epreuveDesOccupants(v, id, catalogueNaval);
+    return epreuve ? [{ entryId: id, stake: epreuve.test.stake }] : [];
+  })),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
   // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171) ; celui d'une Marque
   // arcanique, à sa rangée, que son porteur garde (VDM 02 l.238).
   'tables.json': () => [
-    ...rangeesNommees().filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...rangeesNommees().filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => testsJouesPar(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
     ...collectionDuCatalogue('domains', catalogueDuProcessus()).flatMap((d) => (d.tables?.arcaneMark ? findEffectTableById(d.tables.arcaneMark)?.entries ?? [] : [])).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[])
       .map((n) => ({ entryId: r.id!, stake: withDerivedStake(n.test, { kind: 'rangee', id: r.id! }).stake }))),
+    // La table que tire un Trait se joue au Trait, source de sa suite (`detournerLeSort.puis`). VDM 15 l.218-230
+    ...collectionDuCatalogue('traits', catalogueDuProcessus()).flatMap((trait) => tablesTireesPar(trait).flatMap((id) => testsSous(findEffectTableById(id)?.entries))
+      .map((test) => ({ entryId: trait.id, stake: withDerivedStake(test, { kind: 'trait', id: trait.id }).stake }))),
     // Une rangée de détérioration se joue à la potion bue, source de ses suites (`runConsumable`). VDM 12 l.185-328
     ...[...TABLES_DE_LA_BOISSON].flatMap(([table, potion]) => testsSous(findEffectTableById(table)?.entries)
       .map((test) => ({ entryId: potion, stake: withDerivedStake(test, { kind: 'objet', id: potion }).stake }))),
   ],
-  // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
-  // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
-  'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `siForcee.price` d'une séquelle de monte (EDOC 07 l.159) : le foyer est l'INCIDENT, que l'enjeu authoré nomme ;
-  // `payerLePrixDuJour` (`journeeEnSelle.ts`) le passe tel quel à `routeTriggeredTest`.
-  'incidents-monture.json': () => catalogueNaval['incidents-monture.json'].entries.flatMap((i) => noeudsTestDe(i.mount?.siForcee?.price).map((n) => ({ entryId: i.id, stake: n.test.stake }))),
-  // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
-  // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
-  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
@@ -217,12 +212,14 @@ interface TableauDIvresseLu {
 }
 
 /** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
-function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
-  return f.kind === 'effet' && f.effet.type === 'ops' ? testsDesOps(f.effet.ops as GameOp[]) : [];
-}
+const testsArmesPar = (f: Flow | undefined): NoeudTest[] =>
+  noeudsDe(f).flatMap((n) => (n.kind === 'effet' && n.effet.type === 'ops' ? testsDesOps(n.effet.ops as GameOp[]) : []));
+
+/** Les nœuds `test` d'un Flow, et ceux qu'il arme pour plus tard. */
+const testsJouesPar = (f: Flow | undefined): NoeudTest[] => [...noeudsTestDe(f), ...testsArmesPar(f)];
 
 /** Les nœuds `test` des effets déclenchés et des gestes que `ops` posent. */
-const testsDesOps = (ops: readonly GameOp[]): Extract<Flow, { kind: 'test' }>[] =>
+const testsDesOps = (ops: readonly GameOp[]): NoeudTest[] =>
   ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : o.op === 'gesteOffert' ? noeudsTestDe(o.flow) : []));
 
 /** Les ids des tables que tire une op `rollTable` sous `o`. */
@@ -233,21 +230,26 @@ function tablesTireesPar(o: unknown): string[] {
   return [...(op === 'rollTable' && table ? [table.id] : []), ...Object.values(o).flatMap(tablesTireesPar)];
 }
 
-/** Les nœuds `test` d'un Flow, dans l'ordre. */
-function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
+type NoeudTest = Extract<Flow, { kind: 'test' }>;
+
+/** Les nœuds d'un Flow, dans l'ordre. */
+function noeudsDe(f: Flow | undefined): Flow[] {
   if (!f) return [];
   switch (f.kind) {
-    case 'sequence': return f.etapes.flatMap(noeudsTestDe);
-    case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
-    case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
-    case 'choix': return f.options.flatMap((o) => noeudsTestDe(o.flow));
-    case 'repartition': return noeudsTestDe(f.effects);
+    case 'sequence': return [f, ...f.etapes.flatMap(noeudsDe)];
+    case 'si': return [f, ...noeudsDe(f.alors), ...noeudsDe(f.sinon)];
+    case 'test': return [f, ...noeudsDe(f.reussite), ...noeudsDe(f.echec)];
+    case 'choix': return [f, ...f.options.flatMap((o) => noeudsDe(o.flow))];
+    case 'repartition': return [f, ...noeudsDe(f.effects)];
     case 'pourChaque':
-    case 'repeter': return noeudsTestDe(f.faire);
-    case 'quantite': return noeudsTestDe(f.puis);
-    case 'effet': return [];
+    case 'repeter': return [f, ...noeudsDe(f.faire)];
+    case 'quantite': return [f, ...noeudsDe(f.puis)];
+    case 'effet': return [f];
   }
 }
+
+/** Les nœuds `test` d'un Flow, dans l'ordre. */
+const noeudsTestDe = (f: Flow | undefined): NoeudTest[] => noeudsDe(f).filter((n): n is NoeudTest => n.kind === 'test');
 
 /** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
  *  coque : un par rangée portant un coup à l'équipage ou à qui grimpe À ÉPREUVE (un coup CERTAIN — `ops`,
@@ -302,10 +304,10 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, compagnie: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], dansLaBrume: false, saturation: undefined, enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
+const LIEU_NU = { monde: undefined, compagnie: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, gameTime: 0, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], dansLaBrume: false, saturation: undefined, enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
-  id: 'H1', label: 'Sonde', kind: 'heros',
+  id: 'H1', label: 'Sonde', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [], talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
@@ -322,30 +324,33 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
 
   it('chaque famille porteuse de `FlowTest` a sa NATURE de source déclarée (ou son producteur)', () => {
     const orphelines = [...new Set(noeuds.map((n) => n.fichier))]
-      .filter((f) => !KIND_PAR_FICHIER[f] && !ENJEU_AU_PRODUCTEUR[f]);
+      .filter((f) => !KIND_PAR_FICHIER[f] && !ENJEU_AU_PRODUCTEUR[f] && noeuds.some((n) => n.fichier === f && !n.ft.stake));
     expect(orphelines, 'famille de données porteuse d’un jet sans nature de source : son enjeu ne pourrait pas se dériver').toEqual([]);
   });
 
   /** MÊME contrat positif que la dérivation, sur les familles dont le producteur pose l'enjeu : chaque
    *  nœud dit ce qui se joue, et le renvoi Codex descend à LA RANGÉE qui exige le jet (jamais au
    *  document-table, jamais au foyer générique du `kind`). Mesuré sur la production, pas sur une liste. */
-  it('enjeu POSÉ PAR LE PRODUCTEUR : chaque nœud renvoie à la fiche de SA rangée', () => {
+  it('enjeu POSÉ PAR LE PRODUCTEUR ou par l’auteur : chaque nœud renvoie à la fiche de SA rangée', () => {
     const muets: string[] = [];
     let mesures = 0;
-    for (const [fichier, produire] of Object.entries(ENJEU_AU_PRODUCTEUR)) {
-      const poses = produire();
+    const poses = Object.entries(ENJEU_AU_PRODUCTEUR).flatMap(([fichier, produire]) => {
+      const enjeux = produire();
       const attendus = noeuds.filter((n) => n.fichier === fichier).length;
-      expect(poses.length, `${fichier} : ${poses.length} enjeu(x) pour ${attendus} nœud(s) — la sonde a glissé`).toBe(attendus);
-      for (const { entryId, stake } of poses) {
-        mesures++;
-        if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
-        const resolu = resolveStake(stake);
-        if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
-        // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
-        // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
-        // comparaison attrape, sans jamais avoir à lister les catégories ici.
-        else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
-      }
+      expect(enjeux.length, `${fichier} : ${enjeux.length} enjeu(x) pour ${attendus} nœud(s) — la sonde a glissé`).toBe(attendus);
+      return enjeux.map((e) => ({ fichier, ...e }));
+    });
+    // Un enjeu authoré, hors nature et hors producteur, passe tel quel à la porte du Test : son foyer est la rangée qui le porte.
+    const authores = noeuds.filter((n) => !KIND_PAR_FICHIER[n.fichier] && !ENJEU_AU_PRODUCTEUR[n.fichier]).map((n) => ({ fichier: n.fichier, entryId: n.rangeeId, stake: n.ft.stake }));
+    for (const { fichier, entryId, stake } of [...poses, ...authores]) {
+      mesures++;
+      if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
+      const resolu = resolveStake(stake);
+      if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
+      // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
+      // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
+      // comparaison attrape, sans jamais avoir à lister les catégories ici.
+      else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
     }
     expect(mesures, 'la sonde du producteur n’a rien mesuré').toBeGreaterThanOrEqual(70);
     expect(muets, ['Jet de donnée MUET — chaque nœud posé par son producteur dit ce qui se joue :', ...muets].join('\n')).toEqual([]);

@@ -343,7 +343,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
     for (const effet of porteur.activeEffects ?? []) {
       const lanceurId = lancerDe(effet)?.casterId ?? porteur.id;
       const lanceur = acteursEnJeu(s).find((c) => c.id === lanceurId) ?? porteur;
-      if (lanceur.kind !== 'heros' || !ownsLocal(s, lanceurId)) continue;
+      if (lanceur.camp !== 'groupe' || !ownsLocal(s, lanceurId)) continue;
       for (const op of effet.passive ?? []) {
         if (op.op !== 'reveler' || typeof op.radiusM !== 'number') continue;
         const trouves = op.quoi === 'presences' ? [...presencesAutour(s, porteur, lanceur, op.radiusM, op), ...(op.champs ? [] : objetsHabitesAutour(s, porteur, op.radiusM, op.parmi))] : op.cibleObjet ? objetsAutour(s, porteur, op.radiusM, objetsDuFiltre(s, op.cibleObjet)) : [];
@@ -389,7 +389,7 @@ function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, c
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
   const dialogue = connu !== undefined && !loin ? undefined : dialogueDe({ scene }, id);
-  if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.kind === 'heros') {
+  if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.camp === 'groupe') {
     set({ dialogue: ouvrirDialogue(s, dialogue, id, loin && loin.scene.id !== s.scene?.id ? loin.scene.id : undefined) });
     return { quoi: 'parole', nom };
   }
@@ -425,7 +425,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
     onRevelation: (cible, op, quantite, ctx) => {
       const lanceur = ctx.caster ?? cible;
       const lecteur = op.a === 'cible' ? cible : lanceur;
-      const auSiege = op.a === 'groupe' ? {} : lecteur.kind === 'heros' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
+      const auSiege = op.a === 'groupe' ? {} : lecteur.camp === 'groupe' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
       const dire = (revele: FaitRevele): EntreeDuJournal => ({ sorte: 'revelation', revele, ...auSiege });
       const s: EtatLu = get(), nombre = op.count === undefined ? undefined : Number(op.count);
       if (nombre === 0) return [];

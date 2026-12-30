@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SuiteDeCoup } from './pendings/coup';
@@ -39,7 +40,7 @@ export function etapeDeDefense(due: DueDeTest, def: CascadeRoll | null = null, i
 
 /** La séquence de la défense `due` au curseur (`etapeDeDefense`). */
 export const defensePosee = (due: DueDeTest, def: CascadeRoll | null = null): { pendingCascade: PendingCascade } =>
-  ({ pendingCascade: cascadeDeTest([etapeDeDefense(due, def)], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }) });
+  ({ pendingCascade: cascadeDeTest([etapeDeDefense(due, def)], { title: t('step.defense'), icon: 'action/se-defendre', purpose: 'combat' }) });
 
 /** Pose la défense `due`, à jeter, montée comme la porte la monte (`reglerLaDefense`). */
 export function monterLaDefense(get: Get, set: SetFn, due: DueDeTest): void {

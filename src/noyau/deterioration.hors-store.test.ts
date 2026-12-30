@@ -49,7 +49,7 @@ const fiche = (cat = catalogueDuProcessus()) => (id: string) => entreeDe('trappi
 /** Le héros boit la potion `id`, sur les dés secrets `faces`. */
 function boire(id: string, faces: number[], { potion = {}, catalogue, heros = {} }: { potion?: Partial<ItemInstance>; catalogue?: Catalogue; heros?: Partial<Combatant> } = {}): Banc {
   const item = { ...garanti(itemFromTrappingById(id, idsDeTest, fiche(catalogue)), id, 'potion'), uid: 'potion', ...potion };
-  const h = { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', items: [item] }), ...heros };
+  const h = { ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', items: [item] }), ...heros };
   const banc = ouvrirLeBanc({ ...(catalogue ? { catalogue } : {}), etat: { party: [h], gameTime: MAINTENANT } });
   forcer(...faces);
   banc.getState().utiliserLObjet('potion');
@@ -109,7 +109,7 @@ describe('le risque, contre l’âge, les DR et la voie de la cuvée (VDM 12 l.1
 
   it('une préparation appliquée ne se détériore pas, une préparation bue si', () => {
     const item = garanti(itemFromTrappingById('fiole-d-essai', idsDeTest, fiche(ESSAI)), 'fiole-d-essai', 'potion');
-    const prise = { buveur: combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }), maintenant: MAINTENANT, lancer: () => 1, cat: ESSAI };
+    const prise = { buveur: combattantDeTest({ id: 'A', label: 'A', camp: 'groupe' }), maintenant: MAINTENANT, lancer: () => 1, cat: ESSAI };
     expect(deteriorationDe(item, 'onguent', prise)).toBeUndefined();
     expect(deteriorationDe(item, 'infusion', prise)?.effetVoulu).toBe('perdu');
     expect(deteriorationDe({ ...item, trappingId: 'belladone' }, undefined, prise)).toBeUndefined();
@@ -290,7 +290,7 @@ describe('la Localisation touchée, et l’Endurance amoindrie (VDM 12 l.279, l.
   });
 
   it('l’Hémodilution ne laisse que la moitié du Bonus d’Endurance, arrondie au supérieur, contre les Dégâts', () => {
-    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }).characteristics, endurance: 50 };
+    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe' }).characteristics, endurance: 50 };
     const sain = lui(subir('mineure', 1, { heros: { characteristics } }));
     const dilue = lui(subir('majeure', 13, { heros: { characteristics } }));
     const pris = (c: Combatant) => attenuationsSubies(c, 'degats').reduce((n, { op }) => n + resolveFormula(op.amount, c), 0);
@@ -298,7 +298,7 @@ describe('la Localisation touchée, et l’Endurance amoindrie (VDM 12 l.279, l.
   });
 
   it('un même coup coûte deux Blessures de plus au buveur dilué, d’Endurance 50', () => {
-    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros' }).characteristics, endurance: 50 };
+    const characteristics = { ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe' }).characteristics, endurance: 50 };
     const perdues = (banc: Banc) => woundsFromHit(mainsNuesDe(lui(banc), catalogueDuProcessus()), lui(banc), 'corps', 9, 0, 1, undefined);
     expect([perdues(subir('mineure', 29, { heros: { characteristics } })), perdues(subir('majeure', 13, { heros: { characteristics } }))]).toEqual([4, 6]);
   });
@@ -389,7 +389,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   it('la Lotion s’applique sans risque, ou s’avale et la potion peut tourner', () => {
     const avaler = (faces: number[]) => {
       const item = { ...garanti(itemFromTrappingById('lotion-capillaire', idsDeTest), 'lotion-capillaire', 'potion'), uid: 'potion' };
-      const banc = ouvrirLeBanc({ etat: { party: [{ ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', items: [item] }) }], gameTime: MAINTENANT } });
+      const banc = ouvrirLeBanc({ etat: { party: [{ ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', items: [item] }) }], gameTime: MAINTENANT } });
       forcer(...faces);
       banc.getState().utiliserLObjet('potion', 'potion' as never);
       return banc;
@@ -464,9 +464,9 @@ describe('ce que la potion fait au buveur, par le geste de boire', () => {
 
   it('bue en combat, elle s’épuise, et le mal frappe dans le combat', () => {
     const item = { ...garanti(itemFromTrappingById('musc-de-sanglier', idsDeTest), 'musc-de-sanglier', 'potion'), uid: 'potion' };
-    const combattant = (id: string, kind: 'heros' | 'ennemi', x: number) => ({ ...combattantDeTest({ id, label: id, kind, items: kind === 'heros' ? [item] : [] }), pos: { x, y: 5 } });
+    const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number) => ({ ...combattantDeTest({ id, label: id, camp, items: camp === 'groupe' ? [item] : [] }), pos: { x, y: 5 } });
     const banc = ouvrirLeBanc({ etat: { gameTime: MAINTENANT } });
-    poser(banc, [combattant('A', 'heros', 2), combattant('B', 'ennemi', 9)], 'A');
+    poser(banc, [combattant('A', 'groupe', 2), combattant('B', 'ennemis', 9)], 'A');
     forcer(1, 77);
     banc.getState().utiliserLObjet('potion');
     draineCascade(banc.getState, 50, () => 5);

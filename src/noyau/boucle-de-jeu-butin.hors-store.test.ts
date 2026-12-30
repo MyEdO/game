@@ -23,11 +23,12 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { banc, jeterLEvaluation, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 poserLeBancDeJeu();
 
 describe('Fouille / butin par objet cherchable (store)', () => {
-  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
+  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
 
   it('fouiller un prop interactif applique les Effets, laisse le corps en place, et ne se refait pas', () => {
     const scene = emptyScene('scene-test', 6, 6);
@@ -72,7 +73,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
     scene.entities.push({ id: 'bourse', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Bourse oubliée',
       usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 3 })]) }] } });
-    banc.setState({ party: [looter(), combattantDeTest({ id: 'b', label: 'B', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
+    banc.setState({ party: [looter(), combattantDeTest({ id: 'b', label: 'B', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos: { x: 0, y: 0 }, journal: [] });
 
@@ -132,7 +133,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
       combattantDeTest({
         id: 'a',
         label: 'A',
-        kind: 'heros',
+        camp: 'groupe',
         characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
         wounds: blessuresDeBase(12),
         advantage: elanFixe(0),
@@ -368,7 +369,7 @@ describe('Déplacement-puis-fouille (move-to-interact, P5)', () => {
 
 describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation', () => {
   const looter = (over: Partial<Combatant> = {}): Combatant =>
-    combattantDeTest({ id: 'a', label: 'A', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [],
+    combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', xp: 0, wounds: blessuresDeBase(12), conditions: [],
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 40, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
       weapons: [], items: [], skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 5 }], talents: [], movement: 4, ...over });
 
@@ -406,7 +407,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 
   it('giveTrapping AVEC heroId (don d’auteur ciblé) : direct sur le héros, pas de fenêtre', () => {
     lootScene();
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' }, heroId: 'a' }], 'Test');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' }, heroId: 'a' }], fixtureText('Test'));
     const st = banc.getState();
     expect(st.pendingLoot).toBeNull();
     expect((st.party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);
@@ -415,7 +416,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('en combat : applyEffectsLoot passe en direct (pas de fenêtre — Ramasser/victoire ont leurs flux)', () => {
     lootScene();
     banc.setState({ battle: { combatants: [] } as unknown as BattleState });
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Test');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Test'));
     expect(banc.getState().pendingLoot).toBeNull();
     expect((banc.getState().party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);
   });
@@ -469,7 +470,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('Détection sur un objet NON magique : « aucune aura », tentative du détecteur consommée', () => {
     lootScene();
     banc.setState({ party: [looter({ talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>)] });
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Sac'));
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid, 'detection');
     jeterLEvaluation(5);
     const line = banc.getState().pendingLoot!.gear[0];
@@ -495,7 +496,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
   it('fenêtres successives : le butin s’AJOUTE à la fenêtre ouverte (pas d’écrasement)', () => {
     lootScene();
     banc.getState().interagirAvecLEntite('coffre');
-    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], 'Sac oublié');
+    applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'dague' } }], fixtureText('Sac oublié'));
     const pl = banc.getState().pendingLoot!;
     expect(pl.title).toBe('Coffre de la garnison'); // la 1re fenêtre garde son titre
     expect(pl.gear.map((g) => g.label)).toEqual(['Épée', 'Dague']);

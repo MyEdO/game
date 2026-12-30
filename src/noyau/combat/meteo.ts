@@ -1,14 +1,13 @@
+import { degreDuCiel, severiteDExposition, temperatureDuCiel } from '../../engine/ciel';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, Difficulty, ShipPoste, ItemInstance } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { enJet } from '../../engine/combat';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { garanti } from '../../lib/garanti';
 import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -22,13 +21,11 @@ import {
   weatherRangedUseless,
   weatherPowderUseless,
   weatherLightningNervous,
-  severiteDExposition,
-  weatherCondition,
-  temperatureDef,
 } from '../../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
+import { inBattleId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { effrayerDuBruit } from './entreeDansLAura';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -39,36 +36,30 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du temps du lieu
- *  (`meteoDuLieu`), la Tente qui l'abrite et le nombre de Tests qu'elle laisse. #2533 c.6071899887 ; LDB 18 l.328 */
+/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du lieu (`meteoDuLieu`), la Tente qui
+ *  l'abrite et le nombre de Tests qu'elle laisse ; en mer, la journée les a joués (`jouerLaTemperatureDuJour`).
+ *  #2533 c.6071899887 ; LDB 18 l.328 ; MDG 13 l.202-224 */
 export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
 } {
   const catalogue = catalogueDu(get());
   const tente = exposureShelterFromTent(get().party, catalogue);
-  const { temps } = meteoDuLieu(get());
-  const severite = temps && !nuitDispenseeParPleinAir(get) ? severiteDExposition(temps, catalogue) : 'clement';
-  if (!temps || severite === 'clement') return { severite, tente, tests: 0 };
-  const id = garanti(weatherCondition(temps, catalogue).temperature, temps, 'température du temps').id;
-  const def = temperatureDef(id, catalogue);
+  const id = get().travelPlan?.sea || nuitDispenseeParPleinAir(get) ? undefined : temperatureDuCiel(meteoDuLieu(get()), catalogue);
+  const severite = severiteDExposition({ temperature: id }, catalogue);
+  if (!id || severite === 'clement') return { severite, tente, tests: 0 };
+  const def = degreDuCiel('temperature', id, catalogue);
   return {
     severite, tente, tests: exposureTestCount(severite, tente, catalogue),
     temperature: def.exposure && { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
   };
 }
 
-/** Estampille le temps que subit le lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
- *  `Combatant.envWeather` (canal `weatherTestMods`, #341) et de
- *  `Combatant.envPrecipitation` (`activeSeaPrecipitation`, canal `precipitationTestMods`, MDG 13 l.185),
- *  lus par attack/defenseModifiers/baseTestMods et les Tests d'équipage. Un lieu sans temps laisse les
- *  champs vides (aucune pénalité). No-op si pas de combat. */
-export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
+/** Pose sur chaque combattant de `entrants`, à son entrée en combat, le ciel que subit le lieu (`meteoDuLieu`), source de
+ *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 08 l.82 ; MDG 13 l.185 */
+export function estamperLeCiel(get: Get, set: SetFn, entrants: readonly string[]): void {
   const battle = get().battle;
-  if (!battle) return;
-  const w = meteoDuLieu(get()).subi;
-  const p = activeSeaPrecipitation(get);
-  if (!w && !p) return;
-  set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
+  const ciel = meteoDuLieu(get()).subi;
+  if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => (entrants.includes(c.id) ? { ...c, ciel } : c)) } });
 }
 
 /** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 08 l.82 ; ISS 14 l.19 */
@@ -89,22 +80,22 @@ export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['sid
   return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, p.item, cat));
 }
 
-/** À l'ouverture d'un combat, le temps du lieu gâte la poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
+/** À l'entrée en combat de `entrants`, le temps du lieu gâte leur poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
  *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 08 l.82 ; Lustria 83 l.56 */
-export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn): void {
+export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn, entrants: readonly string[]): void {
   const { battle, campaignNarratif } = get();
   const cat = catalogueDu(get());
   const { temps } = meteoDuLieu(get());
   if (!battle || !temps || !weatherPowderUseless(temps, cat)) return;
   const lignes: { entree: EntreeDuJournal; id: string }[] = [];
-  for (const c of battle.combatants) for (const arme of c.weapons ?? []) {
+  for (const c of battle.combatants) for (const arme of entrants.includes(c.id) ? c.weapons ?? [] : []) {
     if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme) || !poudreGateeParLeTemps(temps, objetSourceDeLArme(c, arme), cat)) continue;
     const coups = loadRegister(c, arme).chambered ?? 1;
     const charge = loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat);
     unloadWeapon(c, arme);
     if (!charge) continue;
     const perdue: EntreeDuJournal[] = [];
-    for (let n = 0; n < coups; n++) consumeAmmo(c, charge, perdue, { libelle: dataLabel(weatherCondition(temps, cat).label) }, cat);
+    for (let n = 0; n < coups; n++) consumeAmmo(c, charge, perdue, { libelle: dataLabel(degreDuCiel('temps', temps, cat).label) }, cat);
     lignes.push(...perdue.map((entree) => ({ entree, id: c.id })));
   }
   set({ battle: { ...battle, log: prolonger(get(), battle.log, lignes.map(({ entree, id }) => ev('etat', entree, id))) } });
@@ -136,12 +127,12 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  * #1411 P2-D : survol « Intermédiaire (+0) », modale « Accessible (+20) »).
  *
  * Substitution PAR ID, à l'identité près : quand l'attaquant EST déjà l'objet du combat, le `battle`
- * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place).
+ * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place). Sa monture, qui
+ * partage sa case, l'y suit. LDB 14 l.179
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
-  const i = battle.combatants.findIndex((c) => c.id === attacker.id);
-  if (i < 0 || battle.combatants[i] === attacker) return battle;
-  const combatants = battle.combatants.slice();
-  combatants[i] = attacker;
-  return { ...battle, combatants };
+  const actuel = inBattleId(battle, attacker.id);
+  if (!actuel || actuel === attacker) return battle;
+  const deplace = (c: Combatant): Combatant => (c.id === attacker.id ? attacker : c.id === attacker.mountId ? { ...c, pos: attacker.pos } : c);
+  return { ...battle, combatants: battle.combatants.map(deplace) };
 }

@@ -54,6 +54,7 @@ const FORMULA_FIELDS = [
  *  son porteur paramètre — un template n'est légitime que là où le paramètre existe :
  *  - `traits.json` : `$arg` (arg d'instance, « Venin (Difficile) ») ET `$indice` sous `effects` — un Trait porte les deux.
  *  - `qualities.json` : `$arg` et `$indice` sous `effects`, `passive` (`effectSourcesOf`, `resolveQualities`) et `magieSi` (`magieDesObjets`).
+ *  - `psychology.json` : `$arg` SEUL sous `effects` — le Groupe que vise l'affliction (`sourcesPsychologiques`).
  *  - `trappings.json` : `$arg` SEUL sous `consumable` et `passive` — la spécialisation de l'objet (`consommableDe`, `passifsDeFicheDesObjets`).
  *  - `spells.json`, `activities.json` : `$arg` SEUL sous `options` — l'entrée d'une source (`parmi`, `deployerLesOptions`).
  *  - `spells.json` : `$arg` SEUL sous `esprit` et `creature.id` — la créature que prend un Rituel (`ritual.creature`, `sousLeRituel`). VDM 02 l.451, l.738
@@ -61,6 +62,7 @@ const FORMULA_FIELDS = [
 const TEMPLATES_PAR_FICHIER: Record<string, { readonly templates: readonly string[]; readonly sous: readonly string[] }> = {
   'traits.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects'] },
   'qualities.json': { templates: [ARG_TEMPLATE, INDICE_TEMPLATE], sous: ['effects', 'passive', 'magieSi'] },
+  'psychology.json': { templates: [ARG_TEMPLATE], sous: ['effects'] },
   'trappings.json': { templates: [ARG_TEMPLATE], sous: ['consumable', 'passive'] },
   'spells.json': { templates: [ARG_TEMPLATE], sous: ['options', 'esprit', 'creature.id'] },
   'activities.json': { templates: [ARG_TEMPLATE], sous: ['options'] },

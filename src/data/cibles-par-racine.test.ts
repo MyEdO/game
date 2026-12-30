@@ -15,14 +15,20 @@ import type { EffectOp } from '../engine/flowCore';
  */
 const DATA = __dirname;
 
-/** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
-const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
+/** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 04 l.168 */
+const TABLES_DE_MARQUES = new Set<unknown>((JSON.parse(readFileSync(join(DATA, 'domains.json'), 'utf8')) as { tables?: { arcaneMark?: string } }[]).map((d) => d.tables?.arcaneMark));
+
+/** Le champ porteur, et l'entrée quand elle en décide (`selon`) → sa racine. L'ordre compte : le plus spécifique d'abord. */
+const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string; selon?: (entree: { id?: unknown; nature?: unknown }) => boolean }[] = [
+  { racine: 'consommable', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json', selon: (e) => e.nature === 'deterioration' },
+  { racine: 'declenche', champ: /^\.entries\[\d+\]\.consequence[.[]/, fichier: 'tables.json', selon: (e) => TABLES_DE_MARQUES.has(e.id) },
   { racine: 'declenche', champ: /\.(ops|passive)\[\d+\]\.effects\[\d+\]\.flow[.[]/ },
-  { racine: 'declenche', champ: /\.ops\[\d+\]\.(retour|siLanceurMort)[.[]/ },
+  { racine: 'declenche', champ: /\.ops\[\d+\]\.(retour|siLanceurMort|puis)[.[]/ },
   { racine: 'critiqueDeCoque', champ: /\.(crewHit|aLaMontee\.coup|victimes\[\d+\])\.test[.[]/ },
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|persistance|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
   { racine: 'consommable', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'miscast.json' },
+  { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.incidentDeTir\.table\.entries\[\d+\]\.souffles\[\d+\]\.flow[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.lecture\.effects[.[]/, fichier: 'trappings.json' },
   { racine: 'consommable', champ: /^\.repas[.[]/, fichier: 'etats-d-objet.json' },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.(sacrifice|chaqueRound|sortes\[\d+\]\.effects))[.[]/, fichier: 'spells.json' },
@@ -47,7 +53,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.(boardEvents|portEvents|fastVoyage)\.entries\[\d+\]\.consequence[.[]/, fichier: 'sea-events.json' },
   { racine: 'consequenceDeRangee', champ: /^\.entries\[\d+\](\.enGeole)?\.consequence[.[]/, fichier: 'tables.json' },
   { racine: 'consequenceDeRangee', champ: /^\.evenements\[\d+\]\.consequence[.[]/, fichier: 'lieux-services.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
+  { racine: 'consequenceDeRangee', champ: /^\.(orientation|arrivee)[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(conditions|temperatures)\[\d+\]\.(consequence|epreuve)[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
   { racine: 'consequenceDeRangee', champ: /^\.issues\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
@@ -67,19 +73,19 @@ type Feuille = { site: string; racine?: RacineDeCatalogue; on?: string; blocs: {
 /** Toutes les feuilles `ops` d'un document de donnée, avec la racine que leur champ porteur désigne. */
 function feuillesDeCatalogue(fichier: string, json: unknown): Feuille[] {
   const out: Feuille[] = [];
-  const walk = (n: unknown, id: string, chemin: string, blocs: Feuille['blocs']): void => {
-    if (Array.isArray(n)) { n.forEach((v, i) => walk(v, id, `${chemin}[${i}]`, blocs)); return; }
+  const walk = (n: unknown, entree: { id?: unknown; nature?: unknown }, chemin: string, blocs: Feuille['blocs']): void => {
+    if (Array.isArray(n)) { n.forEach((v, i) => walk(v, entree, `${chemin}[${i}]`, blocs)); return; }
     if (!n || typeof n !== 'object') return;
     const o = n as Record<string, unknown>;
     if (o.type === 'ops' && Array.isArray(o.ops)) {
-      const racine = RACINE_PAR_CHAMP.find((r) => (!r.fichier || r.fichier === fichier) && r.champ.test(chemin))?.racine;
-      out.push({ site: `${fichier} ${id}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
+      const racine = RACINE_PAR_CHAMP.find((r) => (!r.fichier || r.fichier === fichier) && r.champ.test(chemin) && (!r.selon || r.selon(entree)))?.racine;
+      out.push({ site: `${fichier} ${String(entree.id ?? '?')}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
     }
     const sous = typeof o.kind === 'string' ? [...blocs, { kind: o.kind, chemin }] : blocs;
-    for (const [k, v] of Object.entries(o)) walk(v, id, `${chemin}.${k}`, sous);
+    for (const [k, v] of Object.entries(o)) walk(v, entree, `${chemin}.${k}`, sous);
   };
   for (const entree of Array.isArray(json) ? json : [json]) {
-    walk(entree, String((entree as { id?: unknown })?.id ?? '?'), '', []);
+    walk(entree, (entree ?? {}) as { id?: unknown }, '', []);
   }
   return out;
 }

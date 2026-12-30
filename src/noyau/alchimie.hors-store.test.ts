@@ -50,7 +50,7 @@ const VENDRE = 'trouver-un-client';
 const objet = (id: string, qty = 1): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'objet'), qty });
 const alchimiste = (talents: string[] = [], items: ItemInstance[] = [objet('laboratoire-alchimique')]): Combatant =>
   withBourseMoney({
-    ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', skills: [{ id: 'metier', spec: 'alchimiste', characteristic: 'dexterite', advances: 20 }], items }),
+    ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', skills: [{ id: 'metier', spec: 'alchimiste', characteristic: 'dexterite', advances: 20 }], items }),
     talents: talents.map((id) => ({ talentId: id, times: 1 })),
   }, { gold: 50, silver: 0, brass: 0 }, idsDeTest);
 
@@ -176,7 +176,7 @@ describe('le brassage d’une potion (VDM 12 l.341-433)', () => {
   const brasseur = (voie: string, items: ItemInstance[] = MATERIEL(), talents: string[] = []): Combatant => {
     const [id, spec] = SAVOIRS[PAR_VOIE[voie]];
     return withBourseMoney({
-      ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', skills: [{ id, ...(spec ? { spec } : {}), characteristic: 'dexterite', advances: 20 }], items }), talents: talents.map((x) => ({ talentId: x, times: 1 })),
+      ...combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', skills: [{ id, ...(spec ? { spec } : {}), characteristic: 'dexterite', advances: 20 }], items }), talents: talents.map((x) => ({ talentId: x, times: 1 })),
     }, { gold: 50, silver: 0, brass: 0 }, idsDeTest);
   };
   /** Brasse par le geste du siège, pose l'issue du Test, puis chaque dé qui s'ouvre à `faces`, le dernier répété. */

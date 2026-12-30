@@ -15,23 +15,24 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, hand: 'main', uid: 'arc', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
 const DAGUE: Weapon = { ...MELEE, label: 'Dague', uid: 'dague', hand: 'secondaire' };
 
-/** `kind` frappé au contact, armé de `weapons` ; l'attaque de l'adversaire est ouverte et jetée. */
-function frapper(kind: 'heros' | 'ennemi', weapons: Weapon[]) {
+/** `camp` frappé au contact, armé de `weapons` ; l'attaque de l'adversaire est ouverte et jetée. */
+function frapper(camp: 'groupe' | 'ennemis', weapons: Weapon[]) {
   const banc = ouvrirLeBanc();
-  const camp = kind === 'heros' ? 'ennemi' : 'heros';
-  const frappeur = combattantDeTest({ id: 'frappeur', kind: camp, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 }, weapons: [{ ...EPEE, uid: 'lame' }] });
+  const adverse = camp === 'groupe' ? 'ennemis' : 'groupe';
+  const frappeur = combattantDeTest({ id: 'frappeur', camp: adverse, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 }, weapons: [{ ...EPEE, uid: 'lame' }] });
   const defenseur: Combatant = combattantDeTest({
-    id: 'defenseur', kind, porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, weapons, wounds: blessuresDeBase(60), characteristics: { 'capacite-de-combat': 60, agilite: 5 },
+    id: 'defenseur', camp, porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, weapons, wounds: blessuresDeBase(60), characteristics: { 'capacite-de-combat': 60, agilite: 5 },
   });
   poser(banc, [frappeur, defenseur], frappeur.id);
   imposerLesD100(20, 40);
-  openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, 'Attaque', 'action/attaquer');
-  if (camp === 'heros') lancerLAttaque(banc.getState());
+  openAttackCascade(banc.getState, banc.setState, { attackerId: frappeur.id, targetId: defenseur.id, location: null, result: null, weaponUid: 'lame' }, fixtureText('Attaque'), 'action/attaquer');
+  if (adverse === 'groupe') lancerLAttaque(banc.getState());
   return banc;
 }
 
@@ -39,13 +40,13 @@ describe('arme de parade par défaut', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it('un défenseur conduit par la machine, l’arc en première arme, pare de son épée', () => {
-    const res = attaqueEnCours(frapper('ennemi', [ARC, EPEE]).getState())!.result!;
+    const res = attaqueEnCours(frapper('ennemis', [ARC, EPEE]).getState())!.result!;
     expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
     expect(res.parryWeapon?.uid).toBe('epee');
   });
 
   it('sans arme de mêlée, il pare à Mains nues', () => {
-    const res = attaqueEnCours(frapper('ennemi', [ARC]).getState())!.result!;
+    const res = attaqueEnCours(frapper('ennemis', [ARC]).getState())!.result!;
     expect(res.defenderDetail?.mode, 'prémisse : il pare').toBe('parade');
     expect(isUnarmed(res.parryWeapon!)).toBe(true);
   });
@@ -57,7 +58,7 @@ describe('arme de parade par défaut', () => {
   });
 
   it('la fenêtre de défense offre les seules armes de mêlée, la première choisie', () => {
-    const banc = frapper('heros', [ARC, EPEE, DAGUE]);
+    const banc = frapper('groupe', [ARC, EPEE, DAGUE]);
     banc.getState().jetRegler('cascade', 'reaction', 'parade', idDeLaDefense(banc.getState()));
     const { armeDeParade, parade } = fenetreDeDefense(banc.getState())!;
     expect(armeDeParade?.options.map((o) => o.valeur)).toEqual(['epee', 'dague']);
@@ -66,7 +67,7 @@ describe('arme de parade par défaut', () => {
   });
 
   it('la Maladresse d’une Esquive porte sur l’arme principale tenue, fût-elle à distance (LDB 14 l.13)', () => {
-    const banc = frapper('heros', [ARC, EPEE]);
+    const banc = frapper('groupe', [ARC, EPEE]);
     banc.getState().jetRegler('cascade', 'reaction', 'esquive', idDeLaDefense(banc.getState()));
     imposerLesD100(99);
     jouerLaDefense(banc.getState);

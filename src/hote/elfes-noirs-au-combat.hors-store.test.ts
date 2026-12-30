@@ -24,7 +24,7 @@ function combat(id: string, jeu: JeuOuvert, groupe?: Combatant[]) {
   }, () => {});
   try {
     const { battle, scene, catalogue } = o.partie.etat();
-    const ennemis = new Map(battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => [c.id, c]));
+    const ennemis = new Map(battle!.combatants.filter((c) => c.camp === 'ennemis').map((c) => [c.id, c]));
     const aBord = provenanceDesNavires(scene!, catalogue).cases;
     const pas = jouerLeCombat(o, [o.lancement]).pas;
     const coups = pas.flatMap((p) => p.coups);

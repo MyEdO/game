@@ -131,6 +131,10 @@ export interface CritiqueDeStructureDu {
   coup?: { ctx: DeviationCtx; lieu: HitLocation; origine: OrigineCritique };
 }
 
+/** Le coup de rang `rang` que la rangée `rangee` du Critique de la Structure `structureId` inflige à un Personnage au hasard.
+ *  AA 10 l.120 */
+export interface DebrisDus { structureId: string; rangee: string; rang: number; auteurId: string | null }
+
 /** Tirs d'une bordée dont le coup reste à faire naître, dans l'ordre des pièces (MDG 14 l.128) : l'issue de chacun, et son
  *  dé `de` une fois tombé ; un tir manqué n'en a pas. `actedAvant` : l'`acted` du
  *  navire avant la bordée, rendu après chaque coup — la bordée est une tâche d'équipage (MDG 14 l.37). */

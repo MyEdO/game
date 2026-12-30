@@ -3,14 +3,14 @@ import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { retirerLEtat } from '../../engine/conditions';
+import { daterLesDurees, retirerLEtat } from '../../engine/conditions';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../banc.testkit';
 import type { Get } from '../flowTypes';
 
 const mk = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', name: 'C', kind: 'ennemi', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
+  (blessuresSurLeProfil({ id: 'c', name: 'C', camp: 'ennemis', conditions: [], skills: [], characteristics: { force: 40, agilite: 35 } as never,
      wounds: blessuresDeBase(10), ...over }) as unknown as Combatant);
 
 const source = { book: 'livre-de-base', page: 167 } as const;
@@ -126,7 +126,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   let courant = sansSortie;
   const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
   const jouer = () => {
-    const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
+    const porteur = combattantDeTest({ id: 'c', camp: 'groupe', conditions: [{ id, value: 2 }] });
     const faits = faitsDe(appliquerLaRecuperation(get, () => {}, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
     return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
   };
@@ -157,7 +157,7 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.3
       { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' }, { ...etat, id: suivant, label: 'Suivant' },
     ],
   });
-  const porteur = (value: number) => combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value }, { id: emportee, value: 3 }] });
+  const porteur = (value: number) => combattantDeTest({ id: 'c', camp: 'groupe', conditions: [{ id, value }, { id: emportee, value: 3 }] });
   const portes = (c: Combatant) => c.conditions.map(({ id: e, value }) => [e, value]);
 
   it('le Test qui le lève joue sa sortie, puis ses suites au DR du Test', () => {
@@ -166,13 +166,15 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.3
     expect(portes(c)).toEqual([[suite, 1], [suivant, 4]]);
   });
 
-  it('la suite de sortie à durée d’horloge porte son échéance', () => {
+  it('la suite de sortie à durée d’horloge se date à la prochaine avance d’horloge', () => {
     const datee = catalogueDeTest({
       'reglesOptionnelles.json': REGLES_DES_FLUX,
       'etats.json': [{ ...etat, id, label: 'Sorti', aLaSortie: [{ op: 'condition', id: { id: suite }, durationMinutes: 5 }] }, { ...etat, id: suite, label: 'Trace' }],
     });
     const [banc, c] = [ouvrirLeBanc({ catalogue: datee, etat: { gameTime: 100 } }), porteur(1)];
     appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 0 }, { kind: 'action', id: 'liberation' });
+    expect(c.conditions).toContainEqual({ id: suite, value: 1, pionsLies: [{ rang: 1, minutesADater: 5 }] });
+    daterLesDurees(c, 100);
     expect(c.conditions).toContainEqual({ id: suite, value: 1, pionsLies: [{ rang: 1, jusquA: 105 }] });
   });
 

@@ -74,7 +74,7 @@ describe('Bête indomptée : un animal domestique, ou un humain à +4 DR (VDM 11
   });
 
   it('un familier n’en est jamais perdu (VDM 13 l.185)', () => {
-    const combat = auCombat({ id: 'c', x: 3, plus: { ...fiche('chat-familier'), kind: 'heros' } });
+    const combat = auCombat({ id: 'c', x: 3, plus: { ...fiche('chat-familier'), camp: 'groupe' } });
     const { getState, setState } = combat.banc;
     setState({ possessions: [{ uid: 'c', nature: 'bete', ownerId: 'l', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chat-familier' } }], party: getState().party.filter((h) => h.id !== 'c') });
     lancer(combat, 'bete-indomptee', 'c');
@@ -199,7 +199,7 @@ describe('Le malus à l’Incantation épargne Contre-sort et dissipation', () =
     return [...drDesEffets(c, plus, CAT), ...toute, ...reussite].map((l) => l.dr).filter((dr) => dr < 0);
   };
   it.each([['silence', -3], ['refraction-prismatique-de-habermas', -1]])('%s : %i DR à l’Incantation de chacun, aucun à la dissipation (VDM 02 l.351 ; VDM 05 l.499)', (id, malus) => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' });
     combat.qui('l').characteristics['force-mentale'] = 60;
     lancer(combat, id, 'l');
     for (const qui of ['l', 'c']) {
@@ -233,7 +233,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['devotion-de-la-vierge-guerriere', 'sans-peur', 'bete', undefined, 'c', 'ennemi/bete'],
   ])('%s : %s %s', (id, talentId, spec, reponse, porteur = 'l', effet) => {
     const niveau = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } });
+      const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { groups: ['humain', 'myrmidien'] } });
       if (deja) (combat.qui(porteur).talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
       lancer(combat, id, porteur, undefined, combat.qui(porteur).pos!.x, effet);
       if (reponse) repondre(combat.banc, reponse);
@@ -248,7 +248,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['instincts-animaux', 'sens-aiguise', 3, 'odorat', 'sens/odorat'],
   ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.119)', (id, talentId, x, spec, reponse, effet) => {
     const deuxFois = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
+      const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { groups: ['humain', 'myrmidien'] } }, { id: 'm', x: 2, camp: 'groupe' }, { id: 'e', x: 15 });
       const { qui, banc: { getState, setState } } = combat;
       const { characteristics, skills, talents, spells } = structuredClone(qui('l'));
       Object.assign(qui('m'), { characteristics, skills, talents, spells, pos: { x: 2, y: 5 } });
@@ -275,7 +275,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
   });
   it('Cœurs ardents : Sans peur s’ajoute à celui d’un Ennemi, et vaut contre tous (LDB 48 l.229 ; LDB 10 l.1051)', () => {
     const rangs = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+      const combat = auCombat({ id: 'c', x: 3, camp: 'groupe' });
       if (deja) combat.qui('c').talents = [{ talentId: 'sans-peur', spec: 'bete', times: 1 }];
       lancer(combat, 'coeurs-ardents', 'c');
       return ['bete', 'peau-verte'].map((spec) => effectiveTalents(combat.qui('c'), CAT)
@@ -287,7 +287,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
 
 describe('Caresse de Rhya : dix minutes à se manifester (LDB 43 l.20)', () => {
   const caresser = () => {
-    const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
+    const combat = auCombat({ id: 'c', x: 3, camp: 'groupe', plus: { characteristics: { sociabilite: 90 } as Combatant['characteristics'], wounds: { ...blessuresDeBase(60), current: 10 }, diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] } as Partial<Combatant> }, { id: 'e', x: 7 });
     incanter(combat, 'caresse-de-rhya', 'c', 'blessures');
     prendre(combat.banc, 'caresse-de-rhya', 'effet');
     valider(combat.banc);

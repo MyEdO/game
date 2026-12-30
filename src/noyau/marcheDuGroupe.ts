@@ -1,5 +1,11 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
-import { basculerLaPorteBatie, setDoorOpen, toggleDoorIn, type Scene } from './monde/scene';
+import {
+  basculerLaPorteBatie,
+  setDoorOpen,
+  toggleDoorIn,
+  type Scene,
+  basculerLesVolets,
+} from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, inBattleId } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
@@ -23,7 +29,15 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
-import { portalsForParty, portesBatiesAuContact, sceneAuxPortesOuvertes, type PorteBatie, type RoomPortal } from './monde/roomPortals';
+import {
+  portalsForParty,
+  portesBatiesAuContact,
+  sceneAuxPortesOuvertes,
+  type PorteBatie,
+  type RoomPortal,
+  voletsAuContact,
+  type VoletsAuContact,
+} from './monde/roomPortals';
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
@@ -32,7 +46,9 @@ import { eprouverLeSeuil } from './entree';
 import { barrierePassee, zonesEnJeu, type PoseDeZone } from './monde/zones';
 import { reperesDuReleve } from './monde/reperesDuReleve';
 import { activeCombatant } from './combat/arme';
-import { aUneActionADonner } from './combat/etapes';
+import { aUneActionADonner, payerLesActions } from './combat/etapes';
+import { refusActionIndisponible, refusPriereImposee } from './refusDuTour';
+import { refusVerrouDAction } from '../engine/conditions';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
@@ -85,6 +101,8 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
     if (!target) set({ pendingInteract: null });
     else if (memeCase(pt, pi.at)) {
       set({ pendingInteract: null });
+      // Ce que l'arrivée a ouvert (`checkTriggers`) tient la main : l'interaction armée tombe.
+      if (!marcheOuverte(get())) return true;
       // L'offre VISÉE au clic si le décor n'en portait qu'une ; sinon l'arbitrage de proximité
       // (relevage, unique offre recalculée à l'arrivée) — à N offres, la pastille les sert.
       if (pi.actionId) get().jouerAction(pi.id, pi.actionId);
@@ -149,16 +167,16 @@ export function marcherLeChemin(get: Get, chemin: readonly Pt[]): void {
 }
 
 /** L'accès s'actionne-t-il ? En combat tout battant (un passage n'en a pas), en exploration la porte fermée seule, un
- *  accès ouvert se franchissant en marchant ; une porte du bâti s'ouvre et se ferme dans les deux. */
-export const porteActionnable = (mode: Jeu['mode'], portail: Pick<RoomPortal, 'kind' | 'edge'> | PorteBatie): boolean =>
+ *  accès ouvert se franchissant en marchant ; une porte du bâti et des volets s'ouvrent et se ferment dans les deux. */
+export const porteActionnable = (mode: Jeu['mode'], portail: Pick<RoomPortal, 'kind' | 'edge'> | PorteBatie | VoletsAuContact): boolean =>
   mode === 'battle' ? portail.kind !== 'passage' : mode === 'exploration' && (!('edge' in portail) || portail.kind === 'door-closed');
 
-/** Les accès que le mobile du monde emprunte (`portalsForParty`, `portesBatiesAuContact`) : depuis la case du groupe, en
- *  combat depuis celle de l'actif. */
-export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>): (RoomPortal | PorteBatie)[] {
+/** Les accès que le mobile du monde emprunte (`portalsForParty`, `portesBatiesAuContact`), et les volets qu'il touche
+ *  (`voletsAuContact`) : depuis la case du groupe, en combat depuis celle de l'actif. */
+export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>): (RoomPortal | PorteBatie | VoletsAuContact)[] {
   const mains = s.mode === 'battle' ? [(s.battle && activeCombatant(s.battle)) ?? []].flat() : s.party;
   const depuis = s.mode === 'battle' ? (s.battle && activeCombatant(s.battle))?.pos : s.partyPos;
-  return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s), Math.max(0, ...mains.map((c) => allongeDeLaPrise(c, 0, catalogueDu(s)))))] : [];
+  return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s), Math.max(0, ...mains.map((c) => allongeDeLaPrise(c, 0, catalogueDu(s))))), ...voletsAuContact(s.scene, depuis)] : [];
 }
 
 /** Un accès du groupe : son genre, la place de son seuil que tient une zone, et les corps qu'il sépare du groupe. */
@@ -174,6 +192,7 @@ export function accesVers(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle' 
   const longueur = (chemin: readonly Pt[]): number => chemin.reduce((n, p, i) => (i ? n + Math.hypot(p.x - chemin[i - 1].x, p.y - chemin[i - 1].y) : 0), 0);
   const la = (a: Pt, b: Pt): boolean => a.x === b.x && a.y === b.y && (a.z ?? 0) === (b.z ?? 0);
   return portesDuMobile(s).flatMap((acces): AccesVers[] => {
+    if ('volets' in acces) return [];
     const { id, kind, verrous } = acces;
     if ('edge' in acces) {
       const { edge, from, to, z } = acces;
@@ -204,6 +223,12 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
   return 'refus' in tour ? refusDuTour(tour) : null;
 }
 
+/** Ce qui défend au mobile du monde de manier des volets : en combat, une Action qu'il n'a plus à donner. MDG 12 l.364 */
+export function refusDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
+  const actif = s.battle && activeCombatant(s.battle);
+  return actif ? refusActionIndisponible(s.battle!, actif, catalogueDu(s)) ?? refusVerrouDAction(actif, catalogueDu(s)) ?? refusPriereImposee(actif) : null;
+}
+
 /** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
  *  la bataille ne tient pas. */
 export function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
@@ -225,12 +250,12 @@ export const gesteDeLaPorte = (id: IdDePorte, moyen?: MoyenDOuverture) => ({ ver
 const ouvreursDuGroupe = (s: Jeu): readonly Combatant[] => {
   if (!s.battle) return s.party;
   const actif = activeCombatant(s.battle);
-  return actif?.kind === 'heros' ? [actif] : [];
+  return actif?.camp === 'groupe' ? [actif] : [];
 };
 
 /** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis : en combat, l'Action de l'actif
  *  prise ne laisse que la clé et la rune de son graveur. LDB 09 l.168 ; LDB 13 l.106 ; DPG 34 l.301 */
-export function moyensDeLaPorte(s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] {
+export function moyensDeLaPorte(s: Jeu & Partial<CatalogueDeLaPartie>, portail: Pick<RoomPortal, 'verrous'>): MoyenDOuverture[] {
   if (!s.scene || !portail.verrous) return [];
   const { battle } = s, ouvreurs = ouvreursDuGroupe(s);
   const moyens = moyensDOuverture(s.scene, portail.verrous, ouvreurs, !!battle, catalogueDu(s));
@@ -325,7 +350,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       return false;
     },
     actionnerLaPorte: (porte, moyen) => {
-      const { scene, mode, dialogue, catalogue } = get();
+      const { scene, battle, mode, dialogue, catalogue } = get();
       if (dialogue || !scene) return false;
       const refus = refusDeLaPorte(get());
       if (refus) { refuserGeste(get, set, refus); return false; }
@@ -334,6 +359,15 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (!porteActionnable(mode, portail)) {
         if (mode === 'exploration') refuserGeste(get, set, { motif: 'accesDejaOuvert' });
         return false;
+      }
+      if ('volets' in portail) {
+        const empeche = refusDesVolets(get());
+        if (empeche) { refuserGeste(get, set, empeche); return false; }
+        set({ scene: basculerLesVolets(scene, portail.volets) });
+        const actif = battle && activeCombatant(battle);
+        if (actif) payerLesActions(get, set, [actif.id], undefined);
+        bus.emit(EVT.SCENE_DIRTY);
+        return true;
       }
       if (portail.verrous || moyen) {
         if (!portail.verrous || !moyen || !moyensDeLaPorte(get(), portail).includes(moyen)) {

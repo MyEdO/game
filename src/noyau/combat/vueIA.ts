@@ -34,8 +34,9 @@ import {
 import { evalCondition, spellOps, flowPorteUneOp } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
+import { prieresTenues } from '../effets/soins';
 import { opsDeLUsage } from '../verdictDeConsommation';
-import { effetsDeLaLecture, parcheminsDe } from '../../engine/lecture';
+import { effetsDeLaLecture, parcheminsSus } from '../../engine/lecture';
 import { sortsDisponibles } from '../../engine/sortsDuPnj';
 import { cibleDuTest } from '../../engine/tests';
 import type { JetDeTest } from '../../engine/tests';
@@ -46,7 +47,7 @@ import { butDeLIA } from '../objectifDeBataille';
 import { filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { roundsDeFocalisationAttendus } from '../progresEtendu';
-import { campOf, effectivelyHostile } from '../../engine/relations';
+import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
@@ -146,7 +147,8 @@ import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } fro
 import { arriveeEsperee, estDisparu } from './crochets';
 import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
-import { firedAttackBlock } from './environnement';
+import { attackEnv, firedAttackBlock } from './environnement';
+import type { ContexteDeLaFrappe } from '../monde/ai/frappe';
 
 /** L'IA enchaîne ses attaques gratuites de créature après l'attaque principale (chacune 1 Avantage,
  *  OPPOSÉE). File initialisée au 1er appel (Morsure/Attaque caudale des traits, PUIS Piétinement de
@@ -276,13 +278,19 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
  *  VDM 08 l.548 */
 export function ciblesInterdites(get: Get, c: Combatant): ReadonlySet<string> {
   const { battle, gameTime, catalogue: cat } = get();
-  const campAdverse = campOf(c) === 'hostile' ? 'groupe' : 'hostile';
-  const adversaires = (battle?.combatants ?? []).filter((x) => campOf(x) === campAdverse && !isOutOfAction(x, cat));
+  const adversaires = (battle?.combatants ?? []).filter((x) => seCombattent(campOf(c), campOf(x)) && !isOutOfAction(x, cat));
   const imposee = cibleImposee(get(), () => voileDuLieu(get(), c), c, cat);
   const libres = adversaires.filter((x) => x.id !== imposee?.id);
   const reprouvees = libres.filter((x) => enfreint(c, [agressionDe(x)], gameTime, cat));
   return new Set([...(reprouvees.length < adversaires.length ? reprouvees : []), ...libres.filter((x) => refusDuPrudent(get, c, { cible: x }))].map((x) => x.id));
 }
+
+/** Ce que lit l'estimation d'un coup de la partie en cours : l'environnement que lirait sa résolution (`attackEnv`) sous les
+ *  `opts` du geste. */
+export const contexteDesCoups = (get: Get, opts?: Parameters<typeof attackEnv>[4]): Required<ContexteDeLaFrappe> => ({
+  combattants: get().battle?.combatants ?? [], scene: get().scene, resolveTrapping: objetDuNarratif(get().campaignNarratif, get().catalogue),
+  environ: (attaquant, cible, arme) => attackEnv(get, attaquant, cible, arme, opts),
+});
 
 export const buildAiInput = (enemy: Combatant, get: Get): EntreeDeLIA => surFichesFigees([enemy, ...get().battle!.combatants], () => entreeDeLIA(enemy, get));
 
@@ -292,8 +300,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   const battle = get().battle!;
   const scene = get().scene!;
-  const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
-  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue) && !motifDeSeparation(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
+  const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue) && !motifDeSeparation(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
@@ -327,7 +334,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const perceived = (altitude?: number) => perceivedTiles(get(), enemy, altitude);
   // Aucune source ne vient du sort : la cible du Test n'apporte rien à la modulation de son porteur.
   const modulationMagique = (jet: { teste: TestDesigne } & Partial<Pick<JetDeTest, 'contexte' | 'domaine'>>, sources: readonly LigneDeSource[] = []) => modulationDuJet(get(), { porteur: enemy.id, ...jet, composeSonDR: true }, { ...cibleDuTest(0), sources });
-  // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsDe`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
+  // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsSus`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const lieu = magieDuLieu(get(), enemy);
   const vusPourUnSort = new Map<string, boolean>();
   const voitPourSonSort = (c: Combatant): boolean => {
@@ -344,7 +351,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const spells: CastableSpell[] = [];
   const lances: { id: string; supportUid?: string; prixDeLaLecture?: number; pose?: PoseDeZone['centre'] }[] = [
     ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
-    ...parcheminsDe(enemy, resolveTrapping).map(({ item, sort }) => {
+    ...parcheminsSus(enemy, resolveTrapping).map(({ item, sort }) => {
       const effets = effetsDeLaLecture(item, resolveTrapping, get().catalogue);
       return { id: sort, supportUid: item.uid, prixDeLaLecture: harmOfOps(enemy, enemy, (effets && opsDeLUsage(get(), enemy, effets, 'toutes')) ?? [], get().catalogue, faitsDuLieu(get)) };
     }),
@@ -418,7 +425,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    zones: zonesEnJeu(get()),
+    zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
@@ -445,6 +452,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
     losMemo: makeLosMemo(scene, voile, get().catalogue),
     memoDeLaDecision: nouveauMemoDeLaDecision(),
+    environDuCoup: contexteDesCoups(get).environ,
     // « Servir cette pièce » (MDG 12) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !poste.station && !equipeComplete(poste, battle.combatants, get().catalogue)

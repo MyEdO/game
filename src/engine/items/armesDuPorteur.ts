@@ -36,11 +36,13 @@ import type { TraitInstance } from '../statEntry';
 import { armeSuspendue } from '../suspension';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from '../creatureEquip';
 import { synchroniserLesTraitsConferes } from '../traitsConferes';
-import { finDEffet, removeActiveEffects } from '../conditions';
+import { conditionGating, finDEffet, removeActiveEffects } from '../conditions';
+import type { RaisonDuRefus } from '../journal';
+import { nomDe } from '../nom';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
 import { campOf } from '../relations';
-import { carriereSansProtection } from '../advancement';
+import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
@@ -246,7 +248,7 @@ export function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): We
   if (!ops.length) return armes;
   const valeur = (f: Formula): number => evaluer<unknown>(f, caracDuCombattant(c, cat), () => 0, undefined, undefined, undefined, undefined, cat);
   return armes.map((w) => applyEnchants(w, ops
-    .filter((o) => (!o.arme || o.arme.id === weaponIdentity(w)) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
+    .filter((o) => (!o.armes || o.armes.some((id) => id === weaponIdentity(w))) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === w.shape?.id)))
     .map(({ damage, damageBonus, severiteDesCritiques, ...o }) => ({ ...o, ...(damage != null ? { damage: valeur(damage) } : {}), ...(damageBonus != null ? { damageBonus: valeur(damageBonus) } : {}), ...(severiteDesCritiques != null ? { severiteDesCritiques: valeur(severiteDesCritiques) } : {}) }))));
 }
 
@@ -255,12 +257,18 @@ export function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): We
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
+  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !refusDeProtection(c, i, cat));
 }
 
-/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
-export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
-  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
+/** Le refus que `c` oppose à la protection `it` : sa voie lui interdit armure et bouclier (`voieSansProtection`), ou un
+ *  statut porté lui interdit toute armure (`gating.armure`). DPG 20 l.231-237 ; EDOC 12 l.121 */
+export function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
+  const armure = estUneArmureDuPorteur(it);
+  const par = armure || isShieldItem(it) ? voieSansProtection(c, cat) : undefined;
+  if (par) return { motif: 'protectionInterdite', qui: nomDe(c), par };
+  const source = armure ? conditionGating(c, cat).armureInterdite : undefined;
+  return source ? { motif: 'armureInterdite', qui: nomDe(c), source } : null;
+}
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */
@@ -361,7 +369,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       return !uid || portees.has(uid);
     });
   }
-  for (const i of items) if (i.equipped && protectionInterdite(c, i, cat)) i.equipped = false;
+  for (const i of items) if (i.equipped && refusDeProtection(c, i, cat)) i.equipped = false;
   const armesDeFiche = armesDeFicheDe(c);
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);
@@ -463,13 +471,12 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
 }
 
 /** Génère les DEUX sets d'armes par défaut d'un héros qui n'en a pas, parmi ses objets qui peuvent occuper
- *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
+ *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, un bouclier à défaut de toute autre, et sous une arme à 1 main un
  *  bouclier en secondaire, sinon une arme éligible (`isOffHandEligible`) Défensive, ou toute autre s'il attaque de ses
  *  deux armes (`attackModesFor`) ; le 2nd = 1re arme à distance (sinon vide) et, sous elle éligible à la paire et tenue
  *  à 1 main, une autre arme à distance éligible en secondaire à la même condition. Sans aucune arme, un seul set, vide.
  *  LDB 14 l.136-140 ; LDB 10 l.767-773
- *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
- *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
+ *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent. */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.loadouts?.length) return;
   const set1: WeaponLoadout = { id: newLoadoutId(c) };
@@ -481,7 +488,8 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
   const deSesDeuxArmes = attackModesFor(c, cat).includes('dual-wield');
 
   if (melee.length) {
-    const main = [...melee].sort((a, b) => damageScore(objetAuProfilEffectif(b, cat).damage) - damageScore(objetAuProfilEffectif(a, cat).damage))[0];
+    const horsBouclier = melee.filter((i) => !isShieldItem(i));
+    const main = (horsBouclier.length ? horsBouclier : [...melee]).sort((a, b) => damageScore(objetAuProfilEffectif(b, cat).damage) - damageScore(objetAuProfilEffectif(a, cat).damage))[0];
     set1.main = main.uid;
     if (mainsDuPorteur(c, main, undefined, cat) === 1) {
       const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i, cat, sangle));

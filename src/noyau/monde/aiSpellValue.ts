@@ -17,6 +17,7 @@ import {
   Combatant,
   Weapon,
   sommeDesModificateursDR,
+  type LigneDeModificateur,
   type HitLocation,
   type EffectSource,
   DIFFICULTE_PAR_DEFAUT,
@@ -199,6 +200,7 @@ import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
+import { sourcesDesGratuitesDArme } from '../refusDuTour';
 import {
   AVG_DR,
   uneFoisParFiche,
@@ -207,6 +209,7 @@ import {
   chancesDeToucher,
   chanceDePasserLesSauvegardes,
   chanceEnMelee,
+  hitProbability,
   blessuresDUneTouche,
   type OptionsDeLaFrappe,
 } from './chanceDeToucher';
@@ -219,6 +222,9 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 export const FRIENDLY_FIRE_AVERSION = 2;
+
+/** Ce que pèse pour `auteur` un mal fait à `c` : un gain chez l'ennemi, `FRIENDLY_FIRE_AVERSION` fois sa perte chez les autres. */
+export const poidsDuMal = (auteur: Combatant, c: Combatant): number => (effectivelyHostile(auteur, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
 
 /**
  * Espérance de Blessures d'une attaque d'arme `attacker → target` (PUR, sans dé) : probabilité de
@@ -239,9 +245,27 @@ const coupAttendu = (attacker: Combatant, target: Combatant, weapon: Weapon, opt
 function mesurerLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean): number {
   const attaque = attaqueAttendue(attacker, target, weapon, opts, cat);
   if (!attaque) return NaN;
-  const chance = (opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat) : chancesDeToucher(attaque, cat)) * chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
-  const blessures = blessuresDUneTouche(attacker, target, weapon, attaque.modulation?.solde ?? 0, cat, opts.gratuite, opts.kind === 'melee' ? 0 : attaque.cible.dr);
-  return chance * (blessures + (nu || !chance ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
+  const chance = opts.kind === 'melee' ? chanceEnMelee(attacker, target, weapon, attaque, cat) : chancesDeToucher(attaque, cat);
+  return chance && chance * uneTouche(attacker, target, weapon, opts, cat, nu, attaque.modulation?.solde ?? 0, opts.kind === 'melee' ? 0 : attaque.cible.dr);
+}
+
+/** Ce que vaut une touche acquise (`blessuresDUneTouche`, `malALaTouche`), les sauvegardes de `target` comptées. */
+function uneTouche(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue, nu: boolean, solde: number, drAccorde: number): number {
+  const passe = chanceDePasserLesSauvegardes(attacker, target, weapon, cat);
+  if (!passe) return 0;
+  const blessures = blessuresDUneTouche(attacker, target, weapon, solde, cat, opts.gratuite, drAccorde);
+  return passe * (blessures + (nu ? 0 : malALaTouche(attacker, target, weapon, blessures, opts, cat)));
+}
+
+/** Ce que vaut pour `attacker` le tir égaré de son tir dans la mêlée sur `target` (`AttackEnv.tirDansLaMelee`) : la chance que
+ *  lui ôte la seule `ligne`, partagée entre les `exposes`, chacun à son poids (`poidsDuMal`) et au DR du jet d'origine. LDB 14 l.116 ; CRB 036 l.203 */
+export function tirEgareAttendu(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, { ligne, exposes }: { ligne: LigneDeModificateur; exposes: readonly Combatant[] }, cat: Catalogue): number {
+  if (!exposes.length) return 0;
+  const origine = attaqueAttendue(attacker, target, weapon, { ...opts, env: opts.env?.filter((l) => l !== ligne) }, cat);
+  if (!origine) return 0;
+  const egare = chancesDeToucher(origine, cat) - hitProbability(attacker, target, weapon, opts, cat);
+  const touche = (c: Combatant) => uneTouche(attacker, c, weapon, opts, cat, false, origine.modulation?.solde ?? 0, origine.cible.dr);
+  return (egare / exposes.length) * exposes.reduce((n, c) => n + poidsDuMal(attacker, c) * finite(touche(c), 0), 0);
 }
 
 /** Le mal attendu des effets à la touche de l'arme et de la fiche de `attacker` sur `target` qui perd `blessures`, mesurés au coup
@@ -539,9 +563,11 @@ export function cloneSousLesOps(
   return clone;
 }
 
-/** Les attaques gratuites d'un Round que `c` tire de la Frénésie où il est, ou peut entrer. LDB 21 l.31-33 */
-const attaquesDeFrenesie = (c: Combatant, cat: Catalogue): number =>
-  (isFrenzied(c) || isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
+/** Les attaques d'Arme gratuites d'un Round de `c` (`sourcesDesGratuitesDArme`), celles de la Frénésie où il peut entrer comprises.
+ *  LDB 21 l.31-33 ; EDOC 12 l.110 */
+const gratuitesDArmeParRound = (c: Combatant, cat: Catalogue): number =>
+  sourcesDesGratuitesDArme(c, cat).length
+  + (!isFrenzied(c) && isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
 
 /** Le poids par Round d'une incantation sûre de réussir : `POIDS_DE_LINCANTATION` la compte à une chance sur deux. */
 const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
@@ -572,13 +598,13 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
   const { interdit } = conditionGating(c, cat);
   const furieux = isFrenzied(c);
   const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((s) => !interdit.has(s) && (!sorte || s === sorte)).map((s) => meilleurCoup(c, adverse, cat, { sorte: s, nu })));
-  return (1 + attaquesDeFrenesie(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
+  return (1 + gratuitesDArmeParRound(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
 }
 
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.
  *  MDG 13 l.68-75, l.261-297 */
 function mouvementDeLaCoque(c: Combatant, lieu: Lieu | undefined, cat: Catalogue): number {
-  const etat = { travelPlan: null, vessel: null, ...lieu?.voyage, catalogue: cat };
+  const etat = { travelPlan: null, vessel: null, scene: null, gameTime: 0, ...lieu?.voyage, catalogue: cat };
   const allure = shipManeuverParams(c, voieEnVigueur(c, undefined, cat), cat, propulsionEnJeu(() => etat, c).propulsion.id, ventSurLaCoque(etat, c));
   return allure.propulsionBloquee || isOutOfAction(c, cat) ? 0 : allure.baseM * allure.facteurDeVitesse;
 }
@@ -1394,11 +1420,10 @@ function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant 
 /** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
  *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.340, l.509 */
 function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue, lieu?: Lieu): number {
-  const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
   if (spell.voisins) for (const v of suites.voisins ?? []) {
     const sort = sortDesVoisins(spell, spell.voisins);
-    total += signe(v) * uneFoisParDecision([caster, v], ['mal', sort], { lieu }, () => spellTargetHarm(caster, v, sort, cat, undefined, lieu));
+    total += poidsDuMal(caster, v) * uneFoisParDecision([caster, v], ['mal', sort], { lieu }, () => spellTargetHarm(caster, v, sort, cat, undefined, lieu));
   }
   const chaine = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'chain' }> => o.op === 'chain');
   if (!chaine || !suites.rebond) return total;
@@ -1411,7 +1436,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: valeurSansTirage(sort.damage ?? 0, caster, cat) + (chaine.degatsParSaut ?? 0) };
-    total += signe(suivante) * expectedSpellOutput(caster, suivante, sort, cat);
+    total += poidsDuMal(caster, suivante) * expectedSpellOutput(caster, suivante, sort, cat);
     touchees.push(suivante.id);
     de = suivante;
   }

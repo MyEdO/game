@@ -8,13 +8,13 @@
 .portrait svg{display:block;width:100%;height:100%;fill:var(--buste)}
 .portrait .s{fill:var(--chevelure)}
 .portrait .c{fill:var(--creme)}
-.portrait.ennemi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir)}
-.portrait.ennemi>div{background:radial-gradient(90% 80% at 50% 28%,var(--ennemi-clair),var(--ennemi) 60%,var(--ennemi-sombre))}
-.portrait.ennemi svg{fill:var(--buste-ennemi)}
-.portrait.pnj>div{background:radial-gradient(90% 80% at 50% 28%,var(--pnj-clair),var(--pnj) 62%,var(--pnj-sombre))}
-.portrait.pnj svg{fill:var(--buste-pnj)}
+.portrait.ennemis{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir)}
+.portrait.ennemis>div{background:radial-gradient(90% 80% at 50% 28%,var(--ennemi-clair),var(--ennemi) 60%,var(--ennemi-sombre))}
+.portrait.ennemis svg{fill:var(--buste-ennemi)}
+.portrait.neutre>div{background:radial-gradient(90% 80% at 50% 28%,var(--pnj-clair),var(--pnj) 62%,var(--pnj-sombre))}
+.portrait.neutre svg{fill:var(--buste-pnj)}
 .portrait.choisi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour),0 0 18px var(--halo-vif)}
-.portrait.ennemi.choisi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir),0 0 18px var(--halo-ennemi)}
+.portrait.ennemis.choisi{box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--noir),0 0 18px var(--halo-ennemi)}
 .portrait.menu{width:26px;height:32px;padding:2px}
 .portrait.petit{width:38px;height:46px;padding:3px}
 .portrait.moyen{width:48px;height:58px;padding:3px}

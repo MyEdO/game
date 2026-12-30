@@ -217,8 +217,8 @@ export function indiceDePeur(p: PsychAffliction): number | undefined {
  *  d'un tir n'est donc pas rendue agressive envers son tireur.
  *  Pur : ne lit que les camps, l'Engagement et les attaques du Round. */
 export function agressifEnvers(
-  source: Pick<Combatant, 'id' | 'kind' | 'engagedWith' | 'attackedThisRound'>,
-  cible: Pick<Combatant, 'id' | 'kind' | 'engagedWith'>,
+  source: Pick<Combatant, 'id' | 'camp' | 'engagedWith' | 'attackedThisRound'>,
+  cible: Pick<Combatant, 'id' | 'camp' | 'engagedWith'>,
 ): boolean {
   if (source.id === cible.id) return false;
   const [cs, cc] = [campOf(source), campOf(cible)];
@@ -311,9 +311,11 @@ export function isAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogu
   return sousPeur(p);
 }
 
-/** LDB 21 l.33 */
+/** Une affliction agit-elle ? Active (`isAfflictionActive`), ou sans Cible ni Test qui la règle (`resolution`) : tant qu'elle est
+ *  portée. LDB 21 l.33 */
 export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return p.type === PSY.frenesie || isAfflictionActive(p, cat);
+  const d = entreeDe('psychologies', p.type, cat);
+  return isAfflictionActive(p, cat) || (!!d && !d.resolution && !estCibleType(p.type, cat));
 }
 
 /** SIÈGE UNIQUE des immunités psy portées par une affliction ACTIVE de `self`, pour un CANAL donné —

@@ -17,7 +17,7 @@ import { document } from '../../grammaire/document';
 import { autreSortieSchema, exigenceDeSortieSchema, META_DE_L_EXIGENCE } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { executeesDe, mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
-import { jetSchema, refuserLesDes, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
+import { jetSchema, refuserHorsDUneSortie, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -154,7 +154,7 @@ const doc = document(
     aStabiliserAvantLeRepos: { label: 'À stabiliser avant le repos', hint: 'Son porteur ne tire rien d’une nuit de repos' },
     renduParLeRepos: { label: 'Rendu par le repos', hint: 'Une nuit de repos en retire tous les pions qu’aucune autre cause ne tient' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
+    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé ni créer d’objet' },
     aLEcheance: { label: 'À l’échéance', hint: 'Effets joués quand la durée en Rounds de l’État s’achève, et elle seule ; demande un État qui ne se cumule pas' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     delitDeLeFrapper: { label: 'Le frapper est un délit', hint: 'Attaquer un porteur de l’État est un délit de l’attaquant et de l’auteur de l’État' },
@@ -174,10 +174,10 @@ const doc = document(
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const e = v as { aLEcheance?: unknown; nonCumulable?: boolean; aLaSortie?: readonly unknown[]; variants?: readonly { aLaSortie?: readonly unknown[] | null; when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
-      refuserLesDes(e.aLaSortie, ctx, 'aLaSortie');
+      refuserHorsDUneSortie(e.aLaSortie, ctx, 'aLaSortie');
       if (e.aLEcheance && !e.nonCumulable) ctx.addIssue({ code: 'custom', path: ['aLEcheance'], message: 'Un État à échéance porte une seule durée : « nonCumulable » manque.' });
       (e.variants ?? []).forEach((variante, i) => {
-        refuserLesDes(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
+        refuserHorsDUneSortie(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
         const coeur = variante.when?.coeur;
         if (!coeur || POLITIQUES_DU_COEUR[coeur].echelle !== 'dr') return;
         (variante.passive ?? []).forEach((op, j) => {

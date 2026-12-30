@@ -42,7 +42,7 @@ describe('evalCondition — algèbre close (flags/time/all/any/not)', () => {
 });
 
 /** Un groupe dont chaque membre ne dit que ce que la Condition jugée en lit. */
-const groupe = (...membres: object[]): Combatant[] => membres.map((m, i) => combattantDeTest({ id: `h${i}`, label: `h${i}`, kind: 'heros', ...m }));
+const groupe = (...membres: object[]): Combatant[] => membres.map((m, i) => combattantDeTest({ id: `h${i}`, label: `h${i}`, camp: 'groupe', ...m }));
 
 describe('evalCondition — état VIVANT du groupe (hasItem / money / partyDead)', () => {
   const base = { flags: {}, gameTime: 0 };

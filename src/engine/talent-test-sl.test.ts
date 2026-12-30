@@ -10,7 +10,7 @@ import { talentTestSLBonus } from './drDuPorteur.testkit';
  * `when` (Condition, couche state) sont injectés par `whenHolds` → le moteur reste pur.
  */
 const c = (talents: { talentId: string; times: number; spec?: string }[]): Combatant =>
-  ({ id: 't', name: 'T', kind: 'heros', characteristics: {}, skills: [], talents, traits: [], conditions: [] } as unknown as Combatant);
+  ({ id: 't', name: 'T', camp: 'groupe', characteristics: {}, skills: [], talents, traits: [], conditions: [] } as unknown as Combatant);
 
 describe('talentTestSLBonus — règle LDB 10 universelle (matcher structuré test.matches)', () => {
   it('compétence pure : Grimpeur ×2 → +2 DR sur un Test d’Escalade, 0 ailleurs', () => {

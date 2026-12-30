@@ -10,14 +10,14 @@ import type { EnemyAction, EnemyTurnInput } from '../monde/ai/contrat';
 import { moveEnv } from '../monde/combatGeometry';
 
 /** L'incantation que l'IA joue en Action gratuite avant l'`action` décidée : la meilleure de celles que le verdict du joueur
- *  ouvre (`refusDIncantationLibre`), sauf quand son Action est elle-même une magie que la gratuite lui fermerait ; `null`
+ *  ouvre (`refusDIncantationLibre`), sauf quand son Action est elle-même une magie que la gratuite lui fermerait, ou une prière qu'elle romprait ; `null`
  *  sans elle. Politique maison. CRB 021 l.728 */
 export function incantationLibreVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, action: EnemyAction): Extract<EnemyAction, { kind: 'incantation' | 'incantationDeZone' }> | null {
   const { catalogue: cat } = get();
   const battle = get().battle!;
   const spells = input.spells.filter((sp) => sp.supportUid === undefined && !refusDIncantationLibre(battle, enemy, sp.data, cat));
   if (!spells.length) return null;
-  if (action.kind === 'focalisation' || ((action.kind === 'incantation' || action.kind === 'incantationDeZone') && !spells.some((sp) => sp.id === action.spell))) return null;
+  if (action.kind === 'focalisation' || action.kind === 'prier' || ((action.kind === 'incantation' || action.kind === 'incantationDeZone') && !spells.some((sp) => sp.id === action.spell))) return null;
   const voulue = chooseEnemyAction({ ...input, spells, sansAction: false, incantationSeule: true, memoDeLaDecision: nouveauMemoDeLaDecision() });
   return voulue.kind === 'incantation' || voulue.kind === 'incantationDeZone' ? voulue : null;
 }

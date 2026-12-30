@@ -38,7 +38,7 @@ describe('Cadence Rapide — auto-résolution des cascades par le driver', () =>
 
   it('manuel (défaut) : le driver ne touche PAS la cascade', () => {
     const h = hero();
-    startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
     tickCombatAuto(banc.getState, banc.setState);
     expect(applied).toHaveLength(0); // rien auto-résolu
     expect(banc.getState().pendingCascade!.cursor).toBe(0);
@@ -48,7 +48,7 @@ describe('Cadence Rapide — auto-résolution des cascades par le driver', () =>
     banc.getState().ensemencerLeTirage(3);
     setCadence('rapide');
     const h = hero();
-    startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'test', steps: [step('s1', h.id), step('s2', h.id)] });
     tickCombatAuto(banc.getState, banc.setState);
     expect(applied).toEqual(['s1', 's2']); // toutes les conséquences appliquées d'office
     // BILAN voyage/nuit : on s'arrête au RÉSUMÉ (curseur en fin), pas de fermeture auto (« on voit le résultat »).
@@ -77,7 +77,7 @@ describe('Auto-combat — choix de cascade tranché par le défaut authoré', ()
   it('choix AVEC défaut → auto-tranché sur le défaut (pas de hang)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [h] });
-    startCascade(banc.getState, banc.setState, { title: 'C', purpose: 'combat', steps: [choix('dev', h.id, true)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('C'), purpose: 'combat', steps: [choix('dev', h.id, true)] });
     tickCombatAuto(banc.getState, banc.setState);
     expect(chosen).toEqual(['devier']);                 // tranché via defaultChoice
     expect(banc.getState().pendingCascade).toBeNull(); // l'étape unique se ferme
@@ -86,7 +86,7 @@ describe('Auto-combat — choix de cascade tranché par le défaut authoré', ()
   it('choix SANS défaut → NON auto-résolu (décision au joueur, la modale reste)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [h] });
-    startCascade(banc.getState, banc.setState, { title: 'C', purpose: 'combat', steps: [choix('dev', h.id, false)] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('C'), purpose: 'combat', steps: [choix('dev', h.id, false)] });
     tickCombatAuto(banc.getState, banc.setState);
     expect(chosen).toHaveLength(0);                      // rien tranché
     expect(banc.getState().pendingCascade!.cursor).toBe(0); // reste sur le choix (visible)

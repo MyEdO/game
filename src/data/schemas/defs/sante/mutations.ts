@@ -18,7 +18,7 @@ const doc = document(
   famille,
   {
     kind: mutationKindSchema,
-    passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp).optional(),
+    passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis', attaquesGratuites: 'admis' }).gameOp).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
     note: z.string().optional(),
     /** Elle échappe au regard sous une tenue portée au corps. VDM 04 l.546 */

@@ -19,7 +19,7 @@ import { opsAuxDes } from './opsAuxDes.testkit';
 const EPEE: ItemInstance = { uid: 'epee-738', label: 'Épée de fixture', kind: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], enc: 1, equipped: false };
 const TIRAGE: GameOp = { op: 'rollTable', table: { id: 'particularites-et-maledictions' } };
 const porteur = (...qualities: QualityInstance[]): Combatant =>
-  combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, uid: 'autre-738' }, { ...EPEE, qualities }] });
+  combattantDeTest({ id: 'cobaye', camp: 'groupe', items: [{ ...EPEE, uid: 'autre-738' }, { ...EPEE, qualities }] });
 /** Tire la table sur le dé `jet` pour l'épée de `c`. */
 const tirer = (c: Combatant, jet: number, objet: string | undefined = EPEE.uid, ...suite: number[]) =>
   opsAuxDes(c, [TIRAGE], { auteurId: null, idNeuf: idsDeTest, label: 'Tirage', objet }, desEnSuite([jet, ...suite]));
@@ -76,7 +76,7 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     expect(qualitesDe(c)!.map((q) => q.id)).toEqual(['raffine', offertes[0][0]]);
   });
   it('l’objet non identifié reçoit ses Qualités sans que le journal les nomme (ADE II 04 l.154)', () => {
-    const c = combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, identified: false }] });
+    const c = combattantDeTest({ id: 'cobaye', camp: 'groupe', items: [{ ...EPEE, identified: false }] });
     const [fait] = faitsDe(tirer(c, 72));
     expect(qualitesDe(c)!.map((q) => q.id)).toEqual(['laid']);
     expect(fait).toMatchObject({ genre: 'effet', op: { op: 'poserDesQualites', qualities: [] } });
@@ -127,7 +127,7 @@ describe('poserDesQualites : maudire et lever (VDM 02 l.410, l.700-714 ; VDM 12 
   const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid };
   const offertes = (kind: ItemInstance['kind'], auChoix: 'bienfait' | 'mefait', trappingId?: string): string[] => {
     const lues: string[] = [];
-    const c = combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, kind, ...(trappingId ? { trappingId } : {}) }] });
+    const c = combattantDeTest({ id: 'cobaye', camp: 'groupe', items: [{ ...EPEE, kind, ...(trappingId ? { trappingId } : {}) }] });
     applyOps(c, [{ op: 'poserDesQualites', auChoix }], { ...ctx, onChoixDOp: (_c, _o, options) => { lues.push(...options.map((o) => o.key)); return true; } });
     return lues;
   };

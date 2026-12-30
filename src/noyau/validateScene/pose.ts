@@ -86,7 +86,7 @@ export function validerLesReperes({ p, s, signaler }: SceneValidee): void {
   for (const defaut of seatAssignmentDefects(s, p.cat)) signaler('error', 'entity', defaut.at, defaut.message);
 }
 
-/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint à pied depuis lui (`noyau/mapQC`). */
+/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint depuis lui (`noyau/mapQC`). */
 export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneValidee): void {
   const depart = startOf(s), entite = s.entities.find((e) => e.kind === 'heroStart');
   // Hors de la zone jouable, l'erreur de pose (`aUnRoleEnJeu`) est le seul défaut du départ.
@@ -97,5 +97,5 @@ export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneVali
   // Les pièces des ponts d'un navire viennent de son plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
   const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
   for (const zone of unreachableDescriptiveZones(vue, depart, p.cat))
-    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);
+    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable, à pied comme en grimpant, depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier, une rampe ou une échelle.`);
 }

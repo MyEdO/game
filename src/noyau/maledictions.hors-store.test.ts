@@ -81,8 +81,8 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     for (const c of [H, E]) c.wounds = blessuresDeBase(40, 40, c);
     H.items = [porte];
@@ -303,7 +303,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     battle().combatants.push(allie);
     const cible = () => cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), null), acteur(H.id), cat())?.id;
     expect(cible()).toBe(E.id);
-    for (const c of battle().combatants) if (c.kind === 'ennemi') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
+    for (const c of battle().combatants) if (c.camp === 'ennemis') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
     expect(cible()).toBe('allie');
     expect(ciblesDeLAcharne(acteur(H.id), battle().combatants, cat()).map((c) => c.id)).toEqual(['allie']);
     expect(checkBattleOver(banc.getState, banc.setState), 'un être conscient reste').toBe(false);
@@ -316,8 +316,8 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     const pistolet = objet('pistolet-de-solitude-involontaire');
     const { H, E } = setup(pistolet);
     H.pos = { x: 4, y: 4 };
-    battle().combatants.forEach((c, i) => { if (c.kind === 'ennemi') c.pos = { x: 30, y: 20 + i }; });
-    const [nez, sansNez] = battle().combatants.filter((c) => c.kind === 'ennemi');
+    battle().combatants.forEach((c, i) => { if (c.camp === 'ennemis') c.pos = { x: 30, y: 20 + i }; });
+    const [nez, sansNez] = battle().combatants.filter((c) => c.camp === 'ennemis');
     nez!.talents = [...nez!.talents, { talentId: 'sens-aiguise', spec: 'odorat', times: 1 }];
     const soc = () => testValue(acteur(H.id), { characteristic: 'sociabilite' }, undefined, cat());
     const avant = soc();
@@ -377,7 +377,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     E.summon = { byId: 'parti' };
     expect(erre()).toBe('errer');
     delete E.summon;
-    const sorcier = battle().combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const sorcier = battle().combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     sorcier.talents = [...sorcier.talents, { talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }];
     expect(erre()).toBeUndefined();
     sorcier.dead = true;
@@ -516,7 +516,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
 
   it('au terme de son service, la bête s’en va seule : l’autre, liée du même Sort, reste (VDM 02 l.732)', () => {
     const { H } = setup(objet('epee'));
-    const [une, autre] = battle().combatants.filter((c) => c.kind === 'ennemi');
+    const [une, autre] = battle().combatants.filter((c) => c.camp === 'ennemis');
     for (const c of [une!, autre!]) c.summon = { byId: H.id, spellId: 'lier-une-bete-monstrueuse' } as Combatant['summon'];
     applyOps(une!, [{ op: 'dissiper', service: true }], { catalogue: cat(), auteurId: H.id, idNeuf: idsDeTest, ...crochetsDeBlessure(banc.getState, banc.setState) });
     expect([une!, autre!].map((c) => !!battle().combatants.some((x) => x.id === c.id))).toEqual([false, true]);

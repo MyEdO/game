@@ -29,7 +29,7 @@ const etat = (id: string, quoi: string) => relu(id).conditions.find((c) => c.id 
 
 /** `bete` face au héros « h », en combat. */
 function combat(bete: Combatant): Combatant {
-  const heros = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 3, y: 1 }, characteristics: { endurance: 30, force: 30, agilite: 1 }, wounds: blessuresDeBase(60) });
+  const heros = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 3, y: 1 }, characteristics: { endurance: 30, force: 30, agilite: 1 }, wounds: blessuresDeBase(60) });
   const tous = [bete, heros];
   banc.setState({
     scene: SCENE, party: [heros], pendingLogQueue: [],
@@ -38,7 +38,7 @@ function combat(bete: Combatant): Combatant {
   get().ensemencerLeTirage(3);
   return relu(bete.id);
 }
-const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { kind: 'ennemi' as const });
+const nee = (ref: string) => Object.assign(spawnEnemy({ ref }, 'b', { x: 1, y: 1 }, sourceDeLaGraine), { camp: 'ennemis' as const });
 const frapper = (bete: Combatant, cle: string) => {
   appliquerLaManoeuvreSurCible(get, banc.setState, { attackerId: bete.id, targetId: 'h', def: attaqueDeCle(bete.traits!, cle, CAT)!.def, indice: 12, issues: { attaquant: issueDeMarge(2), cible: issueDeMarge(-2) } });
   draineEtapes(get, 10);
@@ -56,7 +56,7 @@ describe('Engloutisseur (LSS 53 l.23-37)', () => {
 describe('Souffle de feu de soufre (LSS 54 l.29-33)', () => {
   it('la cible touchée brûle, est aveuglée et deux fois empoisonnée', () => {
     const souffle: TraitInstance[] = [{ id: 'souffle', value: 17, arg: 'soufre' }];
-    frapper(combat(combattantDeTest({ id: 'b', kind: 'ennemi', pos: { x: 1, y: 1 }, traits: souffle })), 'souffle');
+    frapper(combat(combattantDeTest({ id: 'b', camp: 'ennemis', pos: { x: 1, y: 1 }, traits: souffle })), 'souffle');
     expect(['en-flammes', 'aveugle', 'empoisonne'].map((e) => etat('h', e)?.value)).toEqual([1, 1, 2]);
   });
 });

@@ -24,7 +24,7 @@ import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } 
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
 import { tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../items/usure';
-import { campOf } from '../relations';
+import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
 import type { JoueursDOps } from './application';
 
@@ -278,7 +278,7 @@ export const OPS_DE_L_ESPRIT = {
     }
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: !o.contre ? campOf(ctx.caster) : campOf(ctx.caster) === 'groupe' ? 'hostile' : 'groupe', ...(o.contre ? { contre: o.contre } : {}), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { ...(o.contre ? { camp: campOf(ctx.caster) === 'groupe' ? 'ennemis' : 'groupe', contre: o.contre } : { camp: bandeDe(ctx.caster), ...(campOf(ctx.caster) === bandeDe(ctx.caster) ? {} : { bloc: campOf(ctx.caster) }) }), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
     if (o.contre) delete target.summon;
     if (o.service) target.summon ??= { byId: ctx.caster.id, label: nomDeSource(ctx), ...(ctx.sourceSpellId ? { spellId: ctx.sourceSpellId } : {}) };

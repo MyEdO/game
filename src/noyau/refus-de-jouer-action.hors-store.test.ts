@@ -49,7 +49,7 @@ const soeur = (chirurgienne: boolean): SceneEntity => ({
 }) as SceneEntity;
 
 const heros = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12), conditions: [], ...over });
+  combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', wounds: blessuresDeBase(12), conditions: [], ...over });
 
 /** La sœur offre l'action « Se faire soigner », `unique` par défaut, qui joue `flow`, au groupe posé à son contact. */
 function poser(flow: Flow, party: Combatant[], porteur: SceneEntity = soeur(true), etat: Partial<Jeu> = {}, unique = true): void {

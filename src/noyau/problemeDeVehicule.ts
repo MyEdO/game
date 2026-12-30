@@ -8,16 +8,17 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etatAZeroTenu } from '../engine/shipBuild';
-import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { hasCondition, isOutOfAction, retirerLEtat, tickDurations } from '../engine/conditions';
 import { estVoieTerrestre, isVehicle, seDeplace } from '../engine/coque';
-import type { FlowTestNode } from '../engine/flowCore';
+import { spellOps, type FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
+import { maxBy } from '../engine/pick';
 import { rangeesDeRegle } from '../engine/reglesChiffrees';
 import { applyCrewHit, coupDeRangee } from '../engine/shipCritical';
-import type { TestDesigne } from '../engine/skills';
+import { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { findTableEntry } from '../engine/tables';
 import { vehicleProblemDie } from '../engine/travelTables';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -26,7 +27,8 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
+import { MAIN_RENDUE } from './effets/marche';
+import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { ctxRepris, jouerDesOps, porterOpsCtx } from './effets/ops';
 import { drainPendingLog, enfilerAuJournal, entreesDe } from './effets/journal';
 import { emitCombatEvent } from './combatEvents';
@@ -42,11 +44,16 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { TravelPlan } from './travelFlow';
 
 const VEHICULE_ENDOMMAGE = 'vehicule-endommage';
+const VEHICULE_FORCE = 'vehicule-force';
 const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
 
 /** Le véhicule du trajet `plan` ne roule qu'au pas. EDOC 07 l.274 */
 export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
   !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
+
+/** Le véhicule du trajet `plan`, endommagé, a dépassé le pas : son délai court. EDOC 07 l.280 */
+export const vehiculeForce = (plan: TravelPlan, cat: Catalogue): boolean =>
+  !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_FORCE, cat);
 
 /** `vehicule` est hors d'usage, ou une épave. EDOC 07 l.268, l.274 ; SWC 05 l.95 ; EW 19 l.122 */
 const vehiculeCasse = (vehicule: Combatant, cat: Catalogue): boolean =>
@@ -56,6 +63,12 @@ const vehiculeCasse = (vehicule: Combatant, cat: Catalogue): boolean =>
 export const vehiculeHorsDUsage = (vehicule: Combatant | undefined, cat: Catalogue): boolean =>
   !!vehicule && (vehiculeCasse(vehicule, cat)
     || (vehicule.wounds.current <= 0 && !!entreeDe('vehicles', vehicule.creatureId, cat)?.voies.some(({ voie }) => estVoieTerrestre(voie.id, cat))));
+
+/** Un Round de plus pour les délais de `vehicule` : ce qu'ils en disent, et le problème que leur fin lui fait subir. EDOC 07 l.280 */
+export function userLesDelais(vehicule: Combatant, cat: Catalogue): { journal: EntreeDuJournal[]; probleme?: string } {
+  const { journal, echus } = tickDurations(vehicule, cat);
+  return { journal, probleme: echus.flatMap(({ flowAtExpiry }) => spellOps(flowAtExpiry, 'target')).flatMap((o) => (o.op === 'subirUnProbleme' && o.id ? [o.id.id] : []))[0] };
+}
 
 /** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
 export const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';
@@ -168,12 +181,28 @@ function subirLaRangee(get: Get, set: Set, coque: Combatant, combatants: readonl
   return infligerLeProbleme(get, set, coque, gensDuVehicule(combatants, coque), enGarde ? id : subie, enGarde || nonMaitrise ? [] : dites);
 }
 
+/** Le véhicule du trajet, `coque`, subit entre deux rencontres la rangée `id`, mené au pas : le plus apte à la Conduite
+ *  d'attelage y tient les rênes, et le groupe finit à pied s'il ne se conduit plus. EDOC 07 l.274-280 */
+function subirEnRoute(get: Get, set: Set, coque: Combatant, id: string): boolean {
+  const { party, catalogue: cat } = get();
+  const avant = comptePorteursDeSuite(get());
+  const gens = party.filter((h) => !h.dead && !h.outOfRencontre);
+  const conducteur = maxBy(gens.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
+  const { subie, dites } = suiteDuProbleme(get, coque, id, true);
+  enfilerAuJournal(get, set, infligerLeProbleme(get, set, coque, gens, subie, dites, conducteur), coque.id);
+  const attend = comptePorteursDeSuite(get()) > avant;
+  cloturer(get, set, attend ? MAIN_RENDUE : undefined, [{ verbe: 'finirAPied' }]);
+  return attend;
+}
+
 /** Le véhicule de `unit`, ou `unit` s'il en est un, subit la rangée que nomme l'op `subirUnProbleme`, ou en tire une ; hors
- *  d'usage, il n'en subit plus, et à l'arrêt, il n'y a rien à reprendre (`nonMaitrise`) ; rend `true` quand un dé ou une épreuve
- *  attend à la porte. SWC 05 l.95, l.171-174 ; EDOC 07 l.274-286 */
+ *  d'usage, il n'en subit plus, et à l'arrêt, il n'y a rien à reprendre (`nonMaitrise`) ; hors du combat, seul le véhicule du
+ *  trajet en subit un, nommé (`subirEnRoute`) ; rend `true` quand un dé ou une épreuve attend à la porte.
+ *  SWC 05 l.95, l.171-174 ; EDOC 07 l.274-286 */
 export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract<GameOp, { op: 'subirUnProbleme' }>): boolean {
-  const { battle, catalogue: cat } = get();
-  const coque = battle && (isVehicle(unit) ? unit : vehiculeDeBord(battle.combatants, unit, cat));
+  const { battle, travelPlan, catalogue: cat } = get();
+  if (!battle) return op.id !== undefined && unit.id === travelPlan?.vehicle?.id && !vehiculeCasse(unit, cat) && subirEnRoute(get, set, unit, op.id.id);
+  const coque = (isVehicle(unit) ? unit : vehiculeDeBord(battle.combatants, unit, cat));
   if (!coque || vehiculeCasse(coque, cat) || (op.nonMaitrise && !seDeplace(coque))) return false;
   const avant = comptePorteursDeSuite(get());
   if (op.id) enfilerAuJournal(get, set, subirLaRangee(get, set, coque, battle.combatants, op.id.id, op.nonMaitrise), coque.id);
@@ -216,7 +245,7 @@ export const GENRES_D_ETAPE = ['problemeDeVehicule'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
-  clotures: { eprouverLesVictimes, eprouverLaConduite },
+  clotures: { eprouverLesVictimes, eprouverLaConduite, finirAPied },
   appliers: {
     /** EDOC 07 l.259-286 */
     problemeDeVehicule: (get, set, step) => {

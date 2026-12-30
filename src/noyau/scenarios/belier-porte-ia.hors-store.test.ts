@@ -134,7 +134,7 @@ describe('Bélier — porte (#4226)', () => {
 
   it("poursuit l'objectif de brèche après la mort du dernier adversaire", () => {
     const { banc, chef, poste, porte, battle } = ouvrirLeSiege(true);
-    const defenseur = battle.combatants.find((acteur) => acteur.kind === 'ennemi' && !acteur.inert)!;
+    const defenseur = battle.combatants.find((acteur) => acteur.camp === 'ennemis' && !acteur.inert)!;
     defenseur.dead = true;
     const blessuresAvant = porte.wounds.current;
 

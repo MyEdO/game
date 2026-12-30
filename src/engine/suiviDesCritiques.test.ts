@@ -27,7 +27,7 @@ const livre = {
 const cat = composer(livre, { coeur: '5e', regles: {} });
 const jeu = jeuDeCritique(false, cat);
 const ctx = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Blessure' };
-const blesse = () => combattantDeTest({ kind: 'heros', criticalWounds: 4, roundsAvantMortParCritiques: 2 });
+const blesse = () => combattantDeTest({ camp: 'groupe', criticalWounds: 4, roundsAvantMortParCritiques: 2 });
 
 describe('Guérison par occurrence de Blessure critique', () => {
   it('attend la fin de la résolution et conserve le solde de la sauvegarde sans attribution', () => {

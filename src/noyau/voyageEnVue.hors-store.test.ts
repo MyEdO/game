@@ -6,7 +6,7 @@ import type { AirRecapChrome } from './airVoyageFlow';
 import type { RecapEvent, RecapLine } from './recapLine';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TABLES_D_ETAPE, rangeeDeFixture, tablesDEtapeDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
-import { weatherCondition } from '../engine/travelStages';
+import { degreDuCiel } from '../engine/ciel';
 import { scenario } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
@@ -19,7 +19,7 @@ describe('la voie d’un trajet en vue', () => {
     const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const voie = (mode: string) => {
       const route = carte.routes.find((r) => r.modes.includes(mode))!;
-      banc.setState({ worldMap: carte, travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode, departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 12, interrupted: false } });
+      banc.setState({ worldMap: carte, travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode, departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 12, diseasesAtStart: [], interrupted: false } });
       return voyageEnVue(banc.getState())!.voie;
     };
     expect([voie('barge-fluviale'), voie('pied')]).toEqual(['fluvial', 'terrestre']);
@@ -32,7 +32,7 @@ describe('la distance d’un trajet en vue', () => {
     const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({ worldMap: carte, travelPlan: {
-      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, interrupted: false,
+      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, diseasesAtStart: [], interrupted: false,
     } });
     expect(voyageEnVue(banc.getState())).toMatchObject({ unite: 'km', km: 30, fait: 24.5, mode: { id: 'pied', nom: 'À pied' } });
   });
@@ -50,11 +50,11 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     };
     const ligne: RecapLine = { entree: entreeDeNarration(fixtureText('Le groupe force l’allure.')), phase: 'route' };
     banc.setState({ worldMap: carte, travelPlan: {
-      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, interrupted: false,
+      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, diseasesAtStart: [], interrupted: false,
       log: [{ kmFrom: 0, kmTo: 12.5, hours: 6.5, lines: [ligne], weather: { id: 'pluie', roll: 77 }, events: [evenement] }],
     } });
     expect(voyageEnVue(banc.getState())!.journees).toEqual([{
-      depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: weatherCondition('pluie').label },
+      depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: degreDuCiel('temps', 'pluie').label },
       lignes: [ligne], evenements: [{ ...evenement, de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
     }]);
   });
@@ -65,7 +65,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     const air: AirRecapChrome = { tranches: [{ debut: 360, minutes: 360, vent: { force: 'fort', direction: 'arriere' }, km: 40 }], altitude: 100 };
     banc.setState({ worldMap: carte, travelPlan: {
-      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 24, km: 90, kmDone: 40, interrupted: false,
+      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 24, km: 90, kmDone: 40, diseasesAtStart: [], interrupted: false,
       log: [{ kmFrom: 0, kmTo: 40, hours: 6, lines: [], air }],
     } });
     expect(voyageEnVue(banc.getState())!.journees).toMatchObject([{ mer: null, fleuve: null, air }]);
@@ -81,7 +81,7 @@ describe('la cadence d’un trajet en vue', () => {
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
       worldMap: carte, net: { ...banc.getState().net, mode },
-      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 0, interrupted: false, ...(orders ? { orders } : {}) },
+      travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 0, diseasesAtStart: [], interrupted: false, ...(orders ? { orders } : {}) },
     });
     const v = voyageEnVue(banc.getState())!;
     return { joue: v.cadence, gestes: v.cadences };

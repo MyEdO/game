@@ -2176,6 +2176,8 @@ Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États
   - **Intermédiaire (+0)** sinon (sans élan suffisant).
   - Sur un **succès** : chaque DR ajoute **30 cm** à la longueur du saut. Avec **DR 0**, on ne gagne que **15 cm** de plus.
 
+**Lecture maison révisable** (#6021) : le livre ne borne pas la distance qu'on tente ; le jeu offre un saut jusqu'à 2 m au-delà du saut libre, soit 7 DR au plus. Un saut trop court pour ses DR tombe dans le gouffre, comme un échec.
+
 Note (LDB 15 l.72) : dans la plupart des cas un simple Test d'**Athlétisme** (ou **Représentation (Acrobatie)**) suffit ; le calcul précis n'est utile que pour mesurer la hauteur/distance ou les conséquences d'une chute.
 
 ### Chute
@@ -3867,7 +3869,7 @@ Chaque entrée de créature suit ce gabarit (`LDB 76 l.38-45`) :
 
 - **Nom :** le nom de la créature.
 - **Description :** texte de présentation.
-- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; un Test requis sur une caractéristique absente est traité selon le Trait qui régit la créature (cf. *Décérébré*, *Fabriqué*).
+- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; le livre ne dit pas ce que devient un Test requis sur elle, hors des Traits qui le règlent (*Fabriqué*, *Décérébré*) : règle maison `test-caracteristique-inexistante`, il échoue d'office.
 - **Traits :** les Traits de créature que la créature **possède presque toujours** (ses Traits fixes).
 - **Facultatif :** Traits de créature courants que l'on **peut ajouter** si l'on crée sa propre version.
 
@@ -7714,10 +7716,24 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 > « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
 
+**Le piège des cavaliers** : une sortie attire l'ennemi sous les canons cachés [EERC 106 l.13-15]. Un Test étendu de Commandement Complexe (–10), sur quatre Rounds, que le MJ ajuste selon les actions des héros [EERC 106 l.17]. Le total de DR donne les Points de Victoire [EERC 106 l.21-28] :
+
+| Total de DR | Points de Victoire |
+|---|---|
+| 4 ou moins | 10 à la Couronne Rouge |
+| 5 à 7 | 4 à la Couronne Rouge |
+| 8 ou 9 | 1 à la Couronne Rouge |
+| 10 ou 11 | 2 à Diesdorf |
+| 12 ou 13 | 4 à Diesdorf |
+| 14 et plus | 6 à Diesdorf |
+
+**Les Points de Victoire** décident du siège : on ôte ceux de Diesdorf [EERC 109 l.36-54] de ceux de la Couronne Rouge [EERC 109 l.13-34], qui part de 50 [EERC 109 l.17], et la différence se lit au résultat du siège [EERC 109 l.56-64]. De 40 à 49 points, la ville tient si une seule porte n'a pas été scellée, et tombe si deux ou plus ne l'ont pas été [EERC 109 l.62]. La différence est la jauge `siege-de-diesdorf` (`src/data/jauges.json`), chaque évènement chiffré un de ses facteurs ; Ghal-Maraz et les autres actions des Personnages, au nombre variable [EERC 109 l.52-53], la déplacent d'un `delta`. Les deux dénouements de 40 à 49 points se départagent par un drapeau de la campagne. « Une seule porte » s'y compte parmi celles que la ville peut bloquer, les portes Nord et Sud [EERC 103 l.11-13] : la ville tient si l'une des deux est scellée (valeur maison, révisable, #7486).
+
 **Sources RAW** :
 - `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
 - `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
 - `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 106 l.13-28` — le piège des cavaliers et ses Points de Victoire.
 - `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
 - `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
 - `EERC 128 l.9-27` — les troupes mobilisées et leur encadrement.
@@ -8464,7 +8480,7 @@ Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
 ### Schéma de profil et Traits standard de créature ⚠
 - Elfe Facultatif (LDB 77 l.46) : la source écrit « Résistance magique » mais le document normalise en « Résistance à la Magie » (nom canonique du trait dans LDB 85). Harmonisation défendable mais la LDB 77 dit bien « Résistance magique ».
 - Section 10 — lignes de profil abrégées : Horreur Rose, Horreur Bleue et Fhluger'Dagh ne montrent qu'une partie des 12 caractéristiques (ex. Horreur Rose : « M4 CC49 CT39 F49 E39 I69 Ag59 B17 » — Dex39 Int49 FM69 Soc19 omis). Les valeurs affichées sont exactes, mais les profils sont incomplets.
-- Note éditoriale sur le tiret (–) de caractéristique absente : l'affirmation « un Test requis sur une caractéristique absente est traité selon le Trait qui régit la créature (cf. Décérébré, Fabriqué) » est une inférence éditoriale — LDB 76 n'énonce pas cette règle sur la notation tiret ; elle découle de la lecture de Fabriqué (réussite auto) et Décérébré (jamais testé) pris séparément. Plausible, non inventé, mais non directement cité en LDB 76.
+- Tiret (–) de caractéristique absente : LDB 76 n'énonce rien du Test requis sur elle ; *Fabriqué* (réussite d'office) et *Décérébré* (jamais testé) règlent le leur. Le reste tient à la règle maison `test-caracteristique-inexistante` (MyEdO/game#5912).
 
 ### Traits d'attaque naturelle des créatures ❌
 - VENIN — mécanique inventée : le document décrit Venin comme «cible qui perd des PB → Test pour résister, sinon État Empoisonné» (tableau) et «La cible tente un Test (Résistance / Endurance) de Difficulté indiquée ; défaut = Intermédiaire (+0) ; en cas d'échec → État Empoisonné» (texte intégral). Le RAW (LDB 85 l.389-389) dit : «Quand elle inflige des Points de Blessure avec ses Attaques venimeuses, son adversaire subit un État Empoisonné. Si aucune Difficulté n'est indiquée pour résister au Venin, le Test est considéré comme Intermédiaire.» — l'État Empoisonné est infligé DIRECTEMENT ; la Difficulté gouverne le Test de Résistance de FIN DE ROUND pour retirer l'état (confirmé par AU1 04 l.24 : «qui nécessitent un Test de Résistance Intermédiaire (+0) pour les éliminer à la fin de chaque Round»). Aucun test de résistance initial n'existe dans le RAW.

@@ -35,6 +35,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['arme', 'arme dérivée au spawn (weaponsFromTraits)'],
   ['attaque-caudale', 'attaque gratuite (creatureAttacks.ts)'],
   ['cornes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
+  ['pointes', 'attaque gratuite à la Charge (creatureAttacks.ts)'],
   ['morsure', 'attaque gratuite (creatureAttacks.ts)'],
   ['souffle', 'attaque de zone (creatureAttacks.ts + combat/vueIA)'],
   ['tentacules', 'attaques gratuites par tentacule, count× à coût 0 (creatureAttacks.ts + aiCreatureFreeAttacks)'],
@@ -90,6 +91,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['amour', 'trait psy ciblé (parsePsychTraits)'],
   ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
   ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['vice', 'trait psy ciblé (parsePsychTraits) + manque quotidien — `effects` AUTHORÉ du trait (onHorloge)'],
   ['longue-barbe', '+10 aux Tests qui évitent ou retirent un État (op `testMod`, contexte `etat`) ; Standing +1, Or 1 au moins, auprès des Nains (op `statusMod`)'],
   ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts
@@ -207,11 +209,7 @@ const DISPATCH = new Set<string>([
   // Redoutable (ZI) : Avantage min = Indice au début du tour — effet `onTurnStart` en donnée (op
   // topUpAdvantage, indice baké via withArg, gardé Empêtré/Surpris). Dispatché comme tout `effects`.
   'redoutable',
-  // Incantateur hasardeux (VDM 15 folio 214) : `effects` onRoundStart → op `rollTable` sur la table
-  // référencée `vdm-incantateur-hasardeux-domaine` (tables.json). Dispatché comme tout `effects`. Le
-  // gate RAW « lorsqu'il est attaqué » n'a pas de Trigger (aucun `onAttacked`) : la cadence retenue est
-  // « une fois par Round », l'autre moitié de la phrase reste en desc. Aucun op ne LANCE un sort du
-  // Domaine tiré → les rangées de la table sont narratives.
+  // Incantateur hasardeux : VDM 15 l.191-192
   'incantateur-hasardeux',
   // Mauvais œil (VDM 15 folio 217) : `passive` = `grantTalent` (Seconde vue) + `skillDRBonus` ×5
   // (Pistage/Orientation/Perception +2 DR, Langue (Magick)/Focalisation +1 DR). Dispatché (passive en

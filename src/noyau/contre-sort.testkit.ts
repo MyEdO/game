@@ -33,7 +33,7 @@ export function armerLeCarreau(banc: Banc, scene: Scene, creerSorcier: () => Com
   draineEtapes(get);
   get().fenetreValider('debutDuRound');
   const b = get().battle!;
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   ennemi.characteristics.intelligence = 50;
   poserLElan(ennemi, 1);

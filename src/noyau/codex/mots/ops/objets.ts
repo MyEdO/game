@@ -52,9 +52,10 @@ export const MOTS_DES_OBJETS = {
       ...retraitsDits(o, cat),
       ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
       ...(o.fragile ? [t('op.frag.fragile')] : []),
+      ...(o.exemplaires !== undefined ? [t('codex.op.armeAugmentee.nombre', { n: humanizeFormula(o.exemplaires, cat) })] : []),
       ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
     ];
-    return `${t('codex.op.armeAugmentee', { arme: o.arme ? t('codex.op.armeAugmentee.visee', { nom: refLabel('trappings', o.arme, undefined, cat) }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' })}${echeance(o, cat)}`;
+    return `${t('codex.op.armeAugmentee', { arme: o.armes ? t('codex.op.armeAugmentee.visee', { nom: o.armes.map((id) => refLabel('trappings', { id }, undefined, cat)).join(', ') }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' })}${echeance(o, cat)}`;
   },
   damageArmour: (o, cat) => o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
     : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat) })

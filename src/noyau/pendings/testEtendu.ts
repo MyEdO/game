@@ -59,6 +59,15 @@ export interface TestEtendu {
   critiquesIgnorees?: true;
 }
 
+/** Le Test étendu que chacun jette à son tour, au `meta` de son issue (`testDeChacun`) : celui de `heros`, qu'attendent les héros
+ *  `reste`, après l'échec d'`echoue`. LRC 093 l.61 */
+export interface TestDeChacun {
+  op: Extract<GameOp, { op: 'testEtenduDeChacun' }>;
+  heros: string;
+  reste: string[];
+  echoue?: string;
+}
+
 /** Un Test étendu clos, tel que son issue de domaine le lit : son dernier Round compris. */
 export interface TestEtenduClos extends TestEtendu {
   label: PlayerText;

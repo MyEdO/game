@@ -47,8 +47,6 @@ import { refuserGeste } from './refusVisible';
 import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { applyZoneCrossings } from './combatPlacement';
-import { memeCase } from './monde/seating';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
@@ -106,7 +104,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
         rows: rangeesDuTestEtendu(jet, { extendedDrTarget: drCible, extendedDrDone: total }),
         meta: { differeLaSuite: true, testEtendu: { ...reste, drCible, total, round: 1, rates: [], impliques: [] } },
       });
-      if (etape) openSequence(get, set, { title: label, icon: 'interface/cle', purpose: 'test', steps: [etape] });
+      if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'interface/cle', purpose: 'test', steps: [etape] });
     },
     enfoncerLaPorte: ({ label, heroIds, ...porte }) => {
       const etape = buildBand(get, { ...bandeDeLaPorte(get, dataLabel(label), { ...porte, armes: {} }, heroIds, { differeLaSuite: true }), id: `${idDansLaSequence(get, 'enfoncer-la-porte', 'combat')}-1` });
@@ -202,10 +200,8 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {
-    const depart = { ...garanti(grimpeur.pos, grimpeur.id, 'case du grimpeur') };
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
-    if (grimpeur.pos && !memeCase(grimpeur.pos, depart)) applyZoneCrossings(get, set, grimpeur, depart, [grimpeur.pos]);
   }
   return undefined;
 }

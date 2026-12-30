@@ -110,7 +110,7 @@ const sorte = (id: string) => idDeFixtureSousCatalogue('serviceDeLieu', id, unde
 
 /** Un colon au niveau `niveau` de la carrière de fixture (1 : Bronze 1 ; 2 : Or 1), `or` couronnes en bourse. */
 export function colon(id: string, or = 50, niveau = 1): Combatant {
-  return withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', career: CARRIERE, careerLevel: niveau }), { gold: or, silver: 0, brass: 0 }, idsDeTest, DES_IDS);
+  return withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', career: CARRIERE, careerLevel: niveau }), { gold: or, silver: 0, brass: 0 }, idsDeTest, DES_IDS);
 }
 
 /** Le banc : le comptoir aux établissements `sortes`, dans une région au Nouveau Monde quand `nouveauMonde`, de Taille

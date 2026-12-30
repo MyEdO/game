@@ -59,7 +59,8 @@ const doc = document(
   {
     kind: attackKindSchema,
     ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
-    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
+    /** LDB 85 l.83 ; CRB 115 l.130 */
+    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge', chargeAvecAvantage: 'À la Charge qui a donné l’Avantage' }),
     coutEnAvantage: z.number(),
     /** EW 16 l.17-31 */
     cout: coutEnReserveSchema.optional(),
@@ -90,8 +91,6 @@ const doc = document(
     /** LDB 85 l.318 */
     trajet: z.literal(true).optional(),
     magic: z.boolean().optional(),
-    /** LDB 85 l.329 */
-    fumee: z.boolean().optional(),
     /** LDB 85 l.387 */
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
@@ -126,7 +125,6 @@ const doc = document(
     rayonDeLaCible: { label: 'Rayon de la cible', hint: 'Le bonus qui mesure la zone est celui de la cible visée, pas celui de l’attaquant' },
     trajet: { label: 'Entre l’attaquant et la cible', hint: 'La zone touche aussi les créatures entre l’attaquant et la cible visée' },
     magic: { label: 'Magique' },
-    fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
     subType: { label: 'Groupe d’armes', hint: 'Spécialisation de Corps à corps du jet d’attaque' },
     damage: { label: 'Dégâts', hint: 'Dégâts de l’attaque, à défaut l’Indice du trait qui l’octroie' },

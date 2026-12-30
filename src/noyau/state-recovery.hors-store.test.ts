@@ -46,7 +46,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros',
+    id: 'h1', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -56,7 +56,7 @@ function hero(p: Partial<Combatant>): Combatant {
 }
 
 function enemy(p: Partial<Combatant>): Combatant {
-  return { ...hero({ kind: 'ennemi', label: 'Bête', skills: [], ...p }) } as Combatant;
+  return { ...hero({ camp: 'ennemis', label: 'Bête', skills: [], ...p }) } as Combatant;
 }
 
 /** Le combat de `combatants` sur une scène où le groupe les voit, comme tout combat du jeu (`lancerLeCombat`). */
@@ -313,8 +313,8 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
   it('recharge de l’invité : la cascade la roule sans fenêtre (`surfaceOf`, cadence globale #1264), son jet a une seule trace', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
-    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false }];
+    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'arbalete', reload: 1, loaded: false }];
+    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false }];
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ graine: 7699 }); });
 /** Katarina et son bouton, en main ou au fond du sac. */
 function porteur(equipped = true): Combatant {
   const h = combattantDeTest({
-    id: 'katarina', label: 'Katarina', kind: 'heros', wounds: blessuresDeBase(20), pos: { x: 4, y: 4 }, characteristics: { 'capacite-de-combat': 55, force: 45 } as Combatant['characteristics'],
+    id: 'katarina', label: 'Katarina', camp: 'groupe', wounds: blessuresDeBase(20), pos: { x: 4, y: 4 }, characteristics: { 'capacite-de-combat': 55, force: 45 } as Combatant['characteristics'],
     skills: [{ id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 40 } as SkillInstance], items: [{ ...itemFromTrappingById(BOUTON, idsDeTest)!, equipped }],
   });
   if (equipped) recomputeLoadout(h);
@@ -36,7 +36,7 @@ function porteur(equipped = true): Combatant {
 
 describe('le Bouton Brûlant (ACE 11 l.100)', () => {
   it('touche par un Test opposé de Corps à corps (Bagarre) : un État En flammes, aucune Blessure', () => {
-    const [h, e] = [porteur(), combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', important: true, wounds: blessuresDeBase(20), pos: { x: 5, y: 4 }, characteristics: { 'capacite-de-combat': 5, agilite: 5, endurance: 30 } as Combatant['characteristics'] })];
+    const [h, e] = [porteur(), combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', important: true, wounds: blessuresDeBase(20), pos: { x: 5, y: 4 }, characteristics: { 'capacite-de-combat': 5, agilite: 5, endurance: 30 } as Combatant['characteristics'] })];
     const arme = h.weapons.find((w) => w.trappingId === BOUTON) ?? h.weapons[0];
     expect(attackTestOf(h, arme, 'melee', { cat: catalogueDuProcessus() })).toMatchObject({ skill: { id: 'corps-a-corps', spec: 'bagarre' } });
     banc.setState({ battle: { combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState, mode: 'battle', scene: emptyScene('s', 10, 10), party: [h] });

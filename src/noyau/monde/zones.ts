@@ -40,7 +40,17 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeur
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, poserLesSols, structureAt, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import {
+  isDescriptiveZone,
+  poserLesSols,
+  structureAt,
+  type Scene,
+  type SceneDeLaPartie,
+  type SolPose,
+  type Trigger,
+  type ZoneArea,
+  type SceneEffectZone,
+} from './scene';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -94,6 +104,8 @@ export interface BattleZone {
   /** L'allure au-delà de laquelle `onCross` prend (`franchieAuDela`). VDM 06 l.329-340 */
   franchitAuDelaDe?: OpDeZone['franchitAuDelaDe'];
   perRound?: Flow;
+  /** Le Round de combat avant lequel `perRound` ne joue pas. LRCC 23 l.347 */
+  parRoundDes?: number;
   /** Flow joué une fois par Round au nom du lanceur, autour de la zone ; Flow joué par Round sur chaque combattant qui la voit.
    *  EDOC 13 l.321-325 */
   duLanceur?: Flow;
@@ -187,7 +199,8 @@ export interface ImpactEnAttente {
 
 /** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
- *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.535 */
+ *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement ; `libreAu` : le Round où son
+ *  lanceur n'en a plus la conduite (`dirige.pendantRounds`). VDM 02 l.70-97 ; VDM 10 l.535 ; LRCC 23 l.171 */
 export interface VortexDeZone {
   centre: Pt;
   rayon: number;
@@ -197,6 +210,7 @@ export interface VortexDeZone {
   touches?: string[];
   touchesAuCoeur?: string[];
   ephemere?: true;
+  libreAu?: number;
 }
 
 /** Le point à `n` unités de `depart` vers `cap`, à son étage : des pas sur une grille, la distance réelle à une échelle continue. */
@@ -460,6 +474,11 @@ export function zoneAreaTiles(area: ZoneArea, z?: number): Pt[] {
       })();
   return z ? tiles.map((t) => ({ ...t, z })) : tiles;
 }
+
+/** Les parts du rectangle `rect` de `scene` : ses cases, ou, au déplacement libre, sa forme exacte. */
+export const partsDuRectangle = ({ z, ...rect }: Trigger['rect'], scene: Pick<Scene, 'metresPerTile' | 'deplacement'>): PartDeZone[] => (estContinue(echelleDe(scene))
+  ? [{ ...ancreDePart({ x: rect.x - 0.5, y: rect.y + (rect.h - 1) / 2 }, z), forme: { kind: 'ligne', longueur: rect.w, largeur: rect.h }, vers: { x: rect.x + rect.w - 0.5, y: rect.y + (rect.h - 1) / 2 } }]
+  : zoneAreaTiles({ kind: 'rect', ...rect }, z));
 
 /** Cases d'une zone AUTHORÉE : son EMPRISE EXACTE (`tiles`, pièce en L découpée) si elle en porte une,
  *  sinon toute son aire (`rect`/`disc`) portée à son étage. */

@@ -50,7 +50,7 @@ const carte = (perils: { label: string; chance: number; effects: Effect[] }[]): 
 });
 
 const poser = ({ sa = {}, sb = {}, perils = [] }: { sa?: Partial<Scene>; sb?: Partial<Scene>; perils?: Parameters<typeof carte>[0] } = {}): void => {
-  banc.setState({ party: [combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 }], items: [1, 2, 3].map((n) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `r${n}`, enc: 0 })) })] });
+  banc.setState({ party: [combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 200 }], items: [1, 2, 3].map((n) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `r${n}`, enc: 0 })) })] });
   get().chargerLeProjet({ scenes: [scene('sa', sa), scene('sb', sb)], entryId: 'sa', worldMap: carte(perils), projet: null });
   get().ensemencerLeTirage(1);
 };
@@ -197,7 +197,7 @@ describe('un changement de scène laisse au joueur ce qui l’attend (#4123)', (
   ]) it(`une victoire qui ${nom} : le jour de route attend sous le second combat, et se clôt après lui`, () => {
     const gagner = (): void => {
       draineCascade(banc.getState);
-      banc.setState((s) => ({ pendingRoundStart: null, battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => c.kind === 'heros' ? c : { ...c, dead: true, wounds: { ...c.wounds, current: 0 } }) } }));
+      banc.setState((s) => ({ pendingRoundStart: null, battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => c.camp === 'groupe' ? c : { ...c, dead: true, wounds: { ...c.wounds, current: 0 } }) } }));
       checkBattleOver(banc.getState, banc.setState);
       draineCascade(banc.getState);
       expect(get().pendingVictory, 'prémisse : le combat est gagné').not.toBeNull();

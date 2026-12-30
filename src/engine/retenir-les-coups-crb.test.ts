@@ -21,7 +21,7 @@ const arme: Weapon = {
 };
 
 it('la retenue ignore les critiques du dépassement sans réduire la perte ordinaire', () => {
-  const cible = blesseDeTest(1, { kind: 'heros' });
+  const cible = blesseDeTest(1, { camp: 'groupe' });
   const coup: AttackResult = {
     hit: true, attackerRoll: 44, netSL: 1, critical: false, location: 'corps', woundsLost: 4,
     advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,

@@ -4,6 +4,7 @@
  * (combat/) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
  * équipage. MDG 13 l.489, l.586, l.674
  */
+import type { Ciel } from '../../engine/ciel';
 import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type ConditionInstance, type Difficulty, type EffectSource, type Entrave } from '../../engine/types';
 import {
@@ -221,11 +222,11 @@ export interface CollectifDuBord { hommes: number; valeurDe: (test: TestDesigne)
 
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
  *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
- *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
+ *  pour un véhicule, sous son `ciel`, un Test chacun, et un pour le `collectif` des membres sans fiche, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
  *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.489, l.674 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta'> & { annulable?: BandeAnnulable },
-  { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; pont?: string; collectif?: CollectifDuBord }; autrement?: boolean } = {},
+  { acteur = porteur, equipage, autrement = false }: { acteur?: Combatant; equipage?: { membres: readonly Combatant[]; ciel?: (membre: Combatant) => Ciel | undefined; collectif?: CollectifDuBord }; autrement?: boolean } = {},
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
@@ -234,18 +235,18 @@ export function etapeDeRecuperation(
   const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
   if (equipage) {
     const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
-    const { pont } = equipage;
+    const { ciel } = equipage;
     const collectif = cible === undefined && equipage.collectif?.hommes ? equipage.collectif : undefined;
     if (!testeurs.length && !collectif) return undefined;
     const commun = { ...carte, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat), meta: { ...carte.meta, etat, hullId: porteur.id } };
-    const ligneDe = (actor: Combatant) => ({ test: rt.teste, pont, surLeDR: lignesDuJeteur({ ...rt.teste, difficulty: rt.difficulty }, actor, combatConditionCtx(actor, { catalogue: cat }), cat, battle).surLeDR });
+    const ligneDe = (actor: Combatant) => ({ test: rt.teste, ciel: ciel?.(actor), surLeDR: lignesDuJeteur({ ...rt.teste, difficulty: rt.difficulty }, actor, combatConditionCtx(actor, { catalogue: cat }), cat, battle).surLeDR });
     if (testeurs.length === 1 && !collectif) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: ligneDe(testeurs[0]) }, cat);
     return cible === undefined
       ? buildBand(get, { ...commun, porteurs: [
         ...testeurs.map((actor) => ({ actor, ligne: ligneDe(actor) })),
         ...(collectif ? [{ monde: t('crew.lEquipage'), ligne: { test: rt.teste, valeur: collectif.valeurDe(rt.teste) }, meta: { hommes: collectif.hommes } }] : []),
       ] })
-      : monoStep({ ...commun, ...etendu, groupe: { membres: testeurs }, test: rt.teste, ligne: { pont } }, cat);
+      : monoStep({ ...commun, ...etendu, groupe: { membres: testeurs }, test: rt.teste, ligne: { ciel } }, cat);
   }
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;

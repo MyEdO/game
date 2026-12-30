@@ -12,7 +12,7 @@ export function jouerLEssai(page: HTMLElement, plateau: HTMLElement, s: Paramete
   const essai = partieDeLEssai(s, graineDEntropie());
   if (!essai.ok) return essai.refus;
   const { theme } = page.dataset;
-  const joueur = joueurDeCampagne(essai.campagne, JEU_DE_L_ESSAI, null, poser, graineDEntropie, [], VIE_DE_LA_PAGE, {});
+  const joueur = joueurDeCampagne(essai.campagne, JEU_DE_L_ESSAI, null, poser, graineDEntropie, [], VIE_DE_LA_PAGE);
   const jouer = (reprise: typeof essai.reprise) => {
     const section = page.appendChild(Object.assign(document.createElement('section'), { className: 'joueur-de-campagne' }));
     joueur.lancer(section, undefined, reprise, (autre) => {

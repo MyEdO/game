@@ -74,7 +74,7 @@ describe('Purification (LDB 48 l.296)', () => {
 
 describe('Purge, au cœur 5e (CRB 071 l.209-213)', () => {
   it('consume l’Influence corruptrice, et sa demi-heure tenue épuise le lanceur qui rate son Test, puis cesse', () => {
-    const b = ouvrir('5e', [mage({ characteristics: { 'force-mentale': 80 } as never }), pion('e', 'ennemi', 12, { items: [objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] })] }), loin()]);
+    const b = ouvrir('5e', [mage({ characteristics: { 'force-mentale': 80 } as never }), pion('e', 'ennemis', 12, { items: [objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] })] }), loin()]);
     lancerEn(b, 'purification', { sur: ['e'], centre: { x: 12, y: 5 } });
     for (let i = 0; i < 2; i++) finDuRound(b, { de: 99 });
     expect(lu(b, 'e').items![0].destroyed).toBe(true);
@@ -99,7 +99,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
   };
 
   it('la barrière de flammes brûle qui en passe le bord, pour entrer comme pour sortir', () => {
-    const b = forge('barriere-de-flammes', pion('e', 'ennemi', 9));
+    const b = forge('barriere-de-flammes', pion('e', 'ennemis', 9));
     const brule = () => lu(b, 'e').wounds.max - lu(b, 'e').wounds.current;
     expect(brule()).toBe(0);
     mener(b, 'e', 14, 99);
@@ -111,7 +111,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
 
   it('la garde métallique fond un objet de métal de qui passe, sans toucher l’allié', () => {
     const armure = () => ({ items: [objet('plastron', 'fer', { equipped: true })] });
-    const b = forge('garde-metallique', pion('e', 'ennemi', 14, armure()), pion('ami', 'heros', 15, armure()));
+    const b = forge('garde-metallique', pion('e', 'ennemis', 14, armure()), pion('ami', 'groupe', 15, armure()));
     mener(b, 'ami', 10, 99);
     mener(b, 'e', 9, 99);
     const plastron = (id: string) => lu(b, id).items?.some((i) => i.trappingId === 'plastron' && !i.destroyed);
@@ -120,7 +120,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
 
   it('à +2 DR, la barrière brûle l’allié comme l’ennemi, la garde métallique ne fond que l’armure de l’ennemi', () => {
     const armure = () => ({ items: [objet('plastron', 'fer', { equipped: true })] });
-    const b = forge('barriere-de-flammes-et-garde-metallique', pion('e', 'ennemi', 14, armure()), pion('ami', 'heros', 15, armure()));
+    const b = forge('barriere-de-flammes-et-garde-metallique', pion('e', 'ennemis', 14, armure()), pion('ami', 'groupe', 15, armure()));
     mener(b, 'ami', 10, 99);
     mener(b, 'e', 9, 99);
     const subi = (id: string) => [stacks(lu(b, id), COND.enFlammes, cat(b)) > 0, !!lu(b, id).items?.some((i) => i.trappingId === 'plastron' && !i.destroyed)];
@@ -164,8 +164,8 @@ describe('Mistral de la stratosphère (VDM 07 l.415-417)', () => {
     expect(poses()).toBeGreaterThan(0);
     const total = () => (c.qui('e').activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
     const avant = total();
-    c.banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => (x.id === 'e' ? { ...x, kind: 'heros' as const } : x)) } }));
-    c.banc.setState((s) => ({ party: s.battle!.combatants.filter((x) => x.kind === 'heros'), battle: null, mode: 'exploration' }));
+    c.banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => (x.id === 'e' ? { ...x, camp: 'groupe' as const } : x)) } }));
+    c.banc.setState((s) => ({ party: s.battle!.combatants.filter((x) => x.camp === 'groupe'), battle: null, mode: 'exploration' }));
     const lu = () => c.banc.getState().party.find((x) => x.id === 'e')!;
     const reste = () => (lu().activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
     const heure = () => lesDesA(RATE, RATE, () => { c.banc.getState().avancerLeTemps(60); draineCascade(c.banc.getState, 40); });
@@ -194,7 +194,7 @@ describe('Orbe de Hysh (VDM 04 l.520)', () => {
     const x = c.qui('l');
     c.banc.setState((s) => ({ scene: { ...s.scene!, entities: s.scene!.entities.map((d) => ({ ...d, pos: { ...x.pos! } })) } }));
     fireTurnStartTriggers(c.banc.getState, c.banc.setState, x);
-    openCombatEndCascade(c.banc.getState, c.banc.setState, 'victoire');
+    openCombatEndCascade(c.banc.getState, c.banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const tests = (c.banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'expositionALaCorruption');
     expect(tests.map((s) => s.difficulty ?? s.participants?.map((p) => p.difficulty))).toEqual([[difficulte]]);
   });
@@ -213,7 +213,7 @@ describe('Orbe de Hysh (VDM 04 l.520)', () => {
 describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.415)', () => {
   const maudits = (h: Combatant) => (h.traumas ?? []).filter((t) => t.passagere).length;
   const enterrer = () => {
-    const c = auBonus(4, E('h', 3, {}, 'heros'), E('mort', 4, { dead: true, items: [objet('corde', 'a'), objet('corde', 'b')] } as Partial<Combatant>), E('vif', 15));
+    const c = auBonus(4, E('h', 3, {}, 'groupe'), E('mort', 4, { dead: true, items: [objet('corde', 'a'), objet('corde', 'b')] } as Partial<Combatant>), E('vif', 15));
     lancer(c, 'membre-fletri', { cible: 'mort', choix: 'sepulture' });
     return c;
   };
@@ -231,7 +231,7 @@ describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.415)', (
     expect(maudits(getState().party.find((x) => x.id === 'l')!)).toBe(0);
   });
   it('frappe le compagnon qui prend sur un héros mort', () => {
-    const c = auBonus(4, E('h', 3, { dead: true, items: [objet('corde', 'a')] } as Partial<Combatant>, 'heros'), E('vif', 15)), { getState, setState } = c.banc;
+    const c = auBonus(4, E('h', 3, { dead: true, items: [objet('corde', 'a')] } as Partial<Combatant>, 'groupe'), E('vif', 15)), { getState, setState } = c.banc;
     lancer(c, 'membre-fletri', { cible: 'h', choix: 'sepulture' });
     setState({ battle: null, mode: 'exploration' });
     lesDesA(1, 1, () => { transmettreLObjet(getState, setState, 'a', 'l'); draineCascade(getState, 20); });

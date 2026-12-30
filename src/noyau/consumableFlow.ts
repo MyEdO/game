@@ -234,22 +234,26 @@ export function runConsumable(
 /** Le nom de la valeur liée qu'est la durée d'un usage. */
 const DUREE_DE_L_USAGE = 'duree-de-l-usage';
 
-/** Joue l'usage `c` une fois sa durée liée : elle court de cet instant. LDB 71 l.20-35 ; LDB 72 l.22-30 */
+/** Joue l'usage `c` une fois sa durée liée : elle court de cet instant ; l'objet dont il use l'affronte ensuite
+ *  (`affronterLObjetUtilise`). LDB 71 l.20-35 ; LDB 72 l.22-30 ; ADE II 02 l.269 */
 function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue, suites }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
-  const avant = comptePorteursDeSuite(get());
   const porteur = garanti(porteurParId(get(), heroId), heroId, 'porteur de l’usage');
+  const avant = comptePorteursDeSuite(get());
   jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur), label, source, ...(issue ? { issue } : {}) });
   jouerLesSuites(get, set, { heroId, ...(suites ? { suites } : {}), ...(source ? { source } : {}) }, avant);
 }
 
 /** Joue ce que la potion détériorée fait de plus à `heroId` : une suite après l'autre, une fois rendue la main qu'un Test ouvert
- *  depuis `avant` tient (`comptePorteursDeSuite`) ; celle à venir se programme. VDM 12 l.167, l.189 */
+ *  depuis `avant` tient (`comptePorteursDeSuite`) ; celle à venir se programme, et l'objet s'affronte à la fin (`affronterLObjetUtilise`). VDM 12 l.167, l.189 ; ADE II 02 l.269 */
 function jouerLesSuites(get: Get, set: SetFn, { heroId, suites = [], source }: Pick<Extract<Cloture, { verbe: 'jouerLUsage' }>, 'heroId' | 'suites' | 'source'>, avant = comptePorteursDeSuite(get())): void {
   const [suite, ...reste] = suites.filter((x) => x.apres === undefined);
   const { gameTime } = get();
   const plusTard = suites.flatMap(({ apres, flow, label }) => (apres === undefined ? [] : [{ executeAt: gameTime + apres, flow: bakeConsumableFlow(flow, heroId, undefined, label, source) }]));
   if (plusTard.length) set((s) => ({ scheduledEffects: [...s.scheduledEffects, ...plusTard] }));
-  if (suite) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'jouerLUsage', heroId, flow: suite.flow, label: suite.label, ...(source ? { source } : {}), ...(reste.length ? { suites: reste } : {}) }]);
+  const apres: Cloture[] = suite
+    ? [{ verbe: 'jouerLUsage', heroId, flow: suite.flow, label: suite.label, ...(source ? { source } : {}), ...(reste.length ? { suites: reste } : {}) }]
+    : source?.kind === 'objet' ? [{ verbe: 'affronterLObjetUtilise', heroId, objet: source.id }] : [];
+  if (apres.length) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, apres);
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

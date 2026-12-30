@@ -292,5 +292,62 @@
       "page": 161,
       "note": "VDM 12 l.431"
     }
+  },
+  {
+    "id": "putrefie",
+    "type": "etats-d-objet",
+    "label": "Putréfié",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "courante-galopante"
+            }
+          }
+        ]
+      }
+    },
+    "neNourritPas": true,
+    "empeche": [
+      "sain",
+      "gate",
+      "epice",
+      "conserve",
+      "nourrissant"
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.375"
+    }
+  },
+  {
+    "id": "infecte-par-la-peste-noire",
+    "type": "etats-d-objet",
+    "label": "Infecté par la Peste noire",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "peste-noire"
+            }
+          }
+        ]
+      }
+    },
+    "passager": true,
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.399"
+    }
   }
 ]

@@ -35,22 +35,23 @@ import { fichesGardees } from '../monde/sceneNpc';
 import { coquesHorsBataille } from '../clockHooks';
 import { persistHullWounds } from '../voyageEnMer/coque';
 import {
+  daterLesDurees,
   differerReveilDuDormeur,
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
   finDEffet,
-  pionLieEchu,
   purgerLesEtats,
   removeActiveEffects,
   suivreLaSuspension,
   syncDerivedConditions,
 } from '../../engine/conditions';
+import { pionLieEchu } from '../../engine/dureeDesEtats';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../../engine/exposure';
 import type { Applique } from '../../engine/faits';
 import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
-import { severiteDExposition } from '../../engine/travelStages';
+import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
 import { jouerLesFinsDEffet } from '../combat/triggeredTest';
 import { reunirLesBourses } from '../../engine/bourse';
@@ -90,6 +91,12 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
   });
   ecrireLesLignes(get, expiredLog);
   return expiredLog;
+}
+
+/** Date à l'heure courante, avant qu'elle avance, les durées d'horloge que les porteurs ont reçues sans elle (`daterLesDurees`). */
+export function daterLesPosesSansHeure(get: Get, set: Set): void {
+  const { gameTime } = get();
+  surLesPorteursDHorloge(get, set, (h) => daterLesDurees(h, gameTime));
 }
 
 /** Ajoute à l'âge de chaque porteur vivant les Nouvel An passés depuis la minute `depuis` (règle
@@ -213,8 +220,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
-    const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    const meteo = meteoDuLieu(get());
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || ((meteo.temps ?? meteo.temperature) !== undefined && severiteDExposition(meteo, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }

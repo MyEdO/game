@@ -10,14 +10,16 @@ import {
   poserUnPorteur,
   sansDuree,
   sourceDuCtx,
+  type OpsCtx,
 } from './contexte';
+import { groupAdvantage } from '../advantagePool';
 import { completerLElan, elanDe, faitDElan, gagnerLElan, perdreLElan } from '../elan';
 import { crediterLaReserve } from '../magic';
 import { viseLeGroupe } from '../faitsDOp';
 import { vapeursPercees } from '../perception';
 import { entreeSansObjet, etatARetirer, estDesSymptomes } from './sansObjet';
 import { clearGrapple, empoigner, peutEtreEmpoigne } from '../grapple';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { typeAttenueA } from '../typesDeDegats';
 import {
   type PoseDEtat,
@@ -41,13 +43,15 @@ import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
 import type { JoueursDOps } from './application';
 
+/** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même. */
+const gagnerParLeContexte = (target: Combatant, n: number, ctx: OpsCtx, cat: Catalogue): void =>
+  void (ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat));
+
 /** Les États, l'Avantage, le tour et l'Action. */
 export const OPS_DES_ETATS = {
   gainAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
-    const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
     const avant = elanDe(target);
-    if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
-    else gagnerLElan(target, n, 'contenu', cat);
+    gagnerParLeContexte(target, Math.max(0, formuleDuCtx(o.amount, sujets, ctx)), ctx, cat);
     const gagne = elanDe(target) - avant;
     if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
     if (o.tantQuAuPoste && gagne > 0) target.elanDePoste = (target.elanDePoste ?? 0) + gagne;
@@ -57,18 +61,14 @@ export const OPS_DES_ETATS = {
     if (!crediterLaReserve(target, n, ctx.sourceSpellId, cat)) return;
     appliquer({ ...o, amount: n });
   },
-  topUpAdvantage: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
-    // MDG 16 l.11
+  topUpAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
+    // MDG 16 l.11 ; en Avantage de groupe, MDG 16 l.13
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
     const avant = elanDe(target);
-    completerLElan(target, want, cat);
+    if (groupAdvantage(cat)) gagnerParLeContexte(target, want, ctx, cat);
+    else completerLElan(target, want, cat);
     const gagne = elanDe(target) - avant;
     if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat, true));
-    // Clause AA Redoutable (MDG 16 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
-    // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
-    // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
-    // Garde HÉRITÉE par le feed de groupe : arbitrage user 2026-07-16 (#536).
-    if (o.feedOpposingPool) sortie.push(...(ctx.onOpposingAdvantage?.(want) ?? []));
   },
   condition: (o, { target, ctx, cat, sujets, auteur, sortie, emettre, sur, subiDeMagie, blesseParMagie, absorber }) => {
     const id = o.id.id;
@@ -145,8 +145,8 @@ export const OPS_DES_ETATS = {
       emettre(target, { genre: 'etat', ...sur(target), id, valeur: 0, duree: { parRound: v } });
     } else if (clockMin != null) {
       // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
-      // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
+      // résolue depuis `ctx.now`, à défaut depuis la prochaine avance d'horloge (`daterLesDurees`), purgée par purgeClockEffects (patron castPenalty.minutes).
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: { depuis: ctx.now, minutes: clockMin } }));
     } else if (rounds != null) {
       absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, malgreLImmunite: o.malgreLImmunite, duree: { roundsLeft: rounds } }));
     } else {
@@ -174,7 +174,7 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs', ctx));
+    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },

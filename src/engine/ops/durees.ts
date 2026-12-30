@@ -298,7 +298,7 @@ export const OPS_DE_LA_DUREE = {
     }
     const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
-    const pose = (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && memeFin(e.duration));
+    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && memeFin(e.duration));
     if (duration.scale === 'permanent' && pose.length && !o.surPlace) return;
     const remplaces: Applique = [];
     removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
@@ -307,7 +307,7 @@ export const OPS_DE_LA_DUREE = {
       duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
     applyActiveEffect(target, {
       ...(mutation ? { grantedMutation: mutation } : {}),
-      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
+      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.groupe ? { groupe: o.groupe.id } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
       ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
     }, remplaces, cat);
     absorber(remplaces);
@@ -327,7 +327,7 @@ export const OPS_DE_LA_DUREE = {
     const premier = o.spell && target.activeEffects?.find((e) => !e.enchantRef && vise(e)); // LRCC 23 l.361
     const leves = removeActiveEffects(target, o.spell ? (e) => e === premier : vise, portes, cat);
     for (const e of leves) sortie.push(o.effet
-      ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
+      ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}), ...(o.groupe ? { groupe: o.groupe } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
       : finDEffet(target, e));
     const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
     if (contrecoups.length) {

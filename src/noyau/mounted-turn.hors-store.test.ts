@@ -25,7 +25,7 @@ function setup() {
   horse.traits = [{ id: 'nerveux' }, { id: 'taille', arg: 'Grande' }, { id: 'dresse-monture' }] as never; // LDB 14 l.182 ; AA 09 l.23
   horse.size = 'grande';
   horse.mountable = true;
-  horse.kind = 'heros'; // monture ALLIÉE (on n'enfourche que sa propre équipe)
+  horse.camp = 'groupe'; // monture ALLIÉE (on n'enfourche que sa propre équipe)
   horse.initiative = 30;
   const other = spawnEnemy({ ref: 'humain' }, 'other', { x: 1, y: 1 }, sourceDeLaGraine);
   other.initiative = 40;

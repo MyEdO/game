@@ -27,7 +27,7 @@ const NET0 = initialNet();
 
 /** Héros dont le seuil BFM+BE vaut 0 : le moindre gain le franchit. */
 function heroAuSeuil(): Combatant {
-  const h = combattantDeTest({ id: 'heros-de-fixture', kind: 'heros' });
+  const h = combattantDeTest({ id: 'heros-de-fixture', camp: 'groupe' });
   h.characteristics.endurance = 1;
   h.characteristics['force-mentale'] = 1;
   h.corruption = 10;

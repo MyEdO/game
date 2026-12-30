@@ -62,7 +62,7 @@ const zones = ({ banc }: Combat) => zonesEnJeu(banc.getState());
 const lever = ({ banc, qui }: Combat, id: string) => lesDesA(50, 50, () => { leverLeSort(banc.getState, banc.setState, banc.getState().battle!.combatants, { spellId: id, casterId: qui('l').id }, false); draineCascade(banc.getState); });
 const couvre = (c: Combat, x: number) => casesCouvrent(zones(c)[0].tiles, { pos: { x, y: 4 } }, c.banc.getState().scene, CAT);
 const hauteur = ({ banc }: Combat, x: number, y: number) => heightAt(banc.getState().scene!, x, y);
-const E = (id: string, x: number, plus: Partial<Combatant> = {}, kind: Combatant['kind'] = 'ennemi') => ({ id, x, kind, plus });
+const E = (id: string, x: number, plus: Partial<Combatant> = {}, camp: Combatant['camp'] = 'ennemis') => ({ id, x, camp, plus });
 const narrees = (id: string) => JSON.stringify([sort(id).effects, sort(id).surincantation]).match(/"op":"narrative"/g)?.length ?? 0;
 
 describe('Hysh, le Domaine de la Lumière', () => {
@@ -120,7 +120,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
   });
 
   it.each([['une bougie', 'bougie', 10], ['une lanterne', 'lanterne', 20], ['un brasero', 'brasero', 40]] as const)('Halo purificateur : %s, et qui est dans sa lumière résiste aux maladies (VDM 04 l.429)', (_, choix, m) => {
-    const c = lancer(auCombat(E('dedans', 4, {}, 'heros'), E('dehors', 3 + m / 2 + 3, {}, 'heros')), 'halo-purificateur', { choix, cible: 'l' });
+    const c = lancer(auCombat(E('dedans', 4, {}, 'groupe'), E('dehors', 3 + m / 2 + 3, {}, 'groupe')), 'halo-purificateur', { choix, cible: 'l' });
     const resiste = (id: string) => hasTalent(c.qui(id), 'resistance', CAT);
     expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
   });
@@ -221,7 +221,7 @@ describe('Chamon, le Domaine du Métal', () => {
   });
 
   it('Bouclier en acier doré : qui s’y abrite, lanceur ou non, y gagne ; le lanceur au loin, rien (VDM 05 l.282)', () => {
-    const combat = auCombat(E('a', 5, {}, 'heros'), E('c', 20));
+    const combat = auCombat(E('a', 5, {}, 'groupe'), E('c', 20));
     combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
     lancer(combat, 'bouclier-en-acier-dore', { en: { x: 5, y: 4 } });
     const abri = (id: string) => [corruptionEaseSteps(combat.qui(id), CAT), drContreLeSortQuiVise(combat.qui(id), CAT).reduce((n, l) => n + l.dr, 0)];
@@ -274,7 +274,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
   const vivant = (combat: Combat) => [!combat.qui('c').dead, combat.qui('c').wounds.current];
 
   it.each([['à l’instant', 1, [true, 1], 2], ['depuis trop longtemps', 2, [false, 0], 0]] as const)('Apothéose verdoyante : le mort %s, exposé à la Corruption s’il revient (VDM 06 l.270)', (_, minutes, attendu, corruption) => {
-    const combat = lancer(auCombat(mort(minutes), E('v', 5, {}, 'heros')), 'apotheose-verdoyante', { en: { x: 4, y: 4 }, de: RATE });
+    const combat = lancer(auCombat(mort(minutes), E('v', 5, {}, 'groupe')), 'apotheose-verdoyante', { en: { x: 4, y: 4 }, de: RATE });
     expect(vivant(combat)).toEqual(attendu);
     expect([combat.qui('c').corruption ?? 0, combat.qui('v').corruption ?? 0]).toEqual([corruption, 0]);
   });
@@ -326,7 +326,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
 
   it('Escalier en colimaçon : un autre sorcier qui connaît le Sort gravit l’escalier, son Test réussi, et en redescend avec lui (VDM 06 l.391)', () => {
     const monte = (de: number) => {
-      const c = lancer(auCombat(E('v', 4, { spells: ['escalier-en-colimacon'], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 20 }] }, 'heros'), E('h', 5, {}, 'heros'), E('loin', 20, { spells: ['escalier-en-colimacon'] }, 'heros'), E('e', 3, { spells: ['escalier-en-colimacon'] })), 'escalier-en-colimacon');
+      const c = lancer(auCombat(E('v', 4, { spells: ['escalier-en-colimacon'], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 20 }] }, 'groupe'), E('h', 5, {}, 'groupe'), E('loin', 20, { spells: ['escalier-en-colimacon'] }, 'groupe'), E('e', 3, { spells: ['escalier-en-colimacon'] })), 'escalier-en-colimacon');
       const gestes = (id: string) => gestesDesEffets(c.qui(id)).map((g) => g.id);
       expect(['l', 'v', 'h', 'loin', 'e'].map((id) => gestes(id).length)).toEqual([0, 1, 0, 0, 0]);
       jouerLeGeste(c, 'escalier-en-colimacon', 'v', de);

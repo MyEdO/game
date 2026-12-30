@@ -82,6 +82,7 @@ import {
   porteeDuSort,
   poserApresLeLancer,
   poserLaZoneDuSort,
+  detruireLesHordesVoisines,
   voisinsDeLaZone,
 } from './incantation';
 import { combatConditionCtx, projectileFrappe } from './flowEval';
@@ -115,7 +116,7 @@ import { isOutOfAction } from '../../engine/conditions';
 import { emitCombatEvent } from '../combatEvents';
 import type { RebondDeChaine } from '../pendings/critique';
 import { inBattleId } from '../monde/combatants';
-import { collapseStructure } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { EVT, bus } from '../bus';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../effets/journal';
@@ -437,8 +438,9 @@ function frapperAuProjectile(l: Lancement, t: Combatant, touche: ToucheDeProject
 }
 
 /** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.252 ; CRB 071 l.207 */
-function toucherLesVoisins({ porte, spell, voisins }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
+function toucherLesVoisins({ get, set, caster, porte, spell, voisins, centreDirect, reglages, lignes }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
   if (!porte || !spell.voisins) return;
+  lignes.push(...detruireLesHordesVoisines(get, set, caster, spell, centreDirect ?? reglages.pose?.centre, reglages.overcastZoneSteps ?? 0));
   const sort = sortDesVoisins(spell, spell.voisins);
   for (const t of voisins) toucher(t, sort);
 }

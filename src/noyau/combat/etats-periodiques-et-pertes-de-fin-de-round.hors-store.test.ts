@@ -32,7 +32,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function porteur(cat: Catalogue, ...etats: string[]): Combatant {
   banc.recomposer(cat);
-  const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(30) });
+  const c = combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(30) });
   for (const id of etats) poserLEtat(c, id, 1, cat, { auteur: null });
   return c;
 }
@@ -93,7 +93,7 @@ describe('le dé d’une perte de fin de Round tombe à la porte des jets (#7587
   /** Le combat du porteur des États `etats`, au dernier tour du Round 1. */
   const enCombat = (coeur: Coeur, ...etats: string[]) => {
     const c = porteur(catalogue(coeur), ...etats);
-    const e = combattantDeTest({ id: 'adverse', kind: 'ennemi', wounds: blessuresDeBase(30) });
+    const e = combattantDeTest({ id: 'adverse', camp: 'ennemis', wounds: blessuresDeBase(30) });
     const order = [e.id, c.id];
     banc.setState({
       party: [c], mode: 'battle', scene: emptyScene('fin-de-round'),

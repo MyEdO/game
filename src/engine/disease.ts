@@ -63,7 +63,7 @@ import { valeurDeLaReserve } from './talentEffects';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { perteSansCritique, poserLEtat } from './conditions';
 import { opsDuPorteur } from './trauma';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import { groupMatch } from './groups';
 import { suspendSource, effetsAgissants, facteurDeTemps } from './suspension';
 import { traitCapability } from './traits/dispatch';
@@ -237,7 +237,7 @@ export interface RegimeDeBord {
 export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'maladiesSurvecues' | 'protectionsDeMaladie' | 'finsDeSymptome' | 'regimeDeBord'>;
 
 /** Le porteur d'une maladie, nommé par `nomDe` (#4017) : un combattant, ou l'équipage collectif à son id de monde. */
-export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'kind'>;
+export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'camp'>;
 
 const indexDesMaladies = memoParIdentite((cat: Catalogue): Record<string, EntreeDuDataset<'maladies'>> => Object.fromEntries(
   collectionDuCatalogue('maladies', cat).map((m) => [m.id, m]),
@@ -256,7 +256,7 @@ export const dureJusquALaMort = (id: string, cat: Catalogue = catalogueDuProcess
 
 /** `p` a-t-il un Point de Destin à dépenser contre la maladie `id` ? LRCC 65 l.84 */
 const aUnDestinContre = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
-  !!entreeDe('maladies', id, cat)?.destin && p.kind === 'heros' && 'fate' in p && valeurDeLaReserve(p as Combatant, 'fate') > 0;
+  !!entreeDe('maladies', id, cat)?.destin && 'fate' in p && estUnHeros(p as Combatant) && valeurDeLaReserve(p as Combatant, 'fate') > 0;
 
 export function diseaseDefs(cat: Catalogue = catalogueDuProcessus()): Record<string, EntreeDuDataset<'maladies'>> {
   return indexDesMaladies(cat);

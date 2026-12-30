@@ -141,7 +141,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     banc.actions.lancerLeCombat('enc-mutants');
     draineCascade(banc.getState);
     const { combatants } = banc.getState().battle!;
-    expect(combatants.filter((c) => c.creatureId === 'chasseur-de-primes-dslf').map((c) => c.kind)).toEqual(['ennemi']);
+    expect(combatants.filter((c) => c.creatureId === 'chasseur-de-primes-dslf').map((c) => c.camp)).toEqual(['ennemis']);
     expect(combatants.find((c) => c.id === lui(banc).id)!.activeEffects?.some((e) => e.effectId === 'chasseur-aux-trousses') ?? false).toBe(false);
   }, 60_000);
 });
@@ -165,7 +165,7 @@ describe('la bande d’un héros sur les routes (MyEdO/game#7728)', () => {
 
 describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
   it('guettent une route et y tendent une embuscade à qui passe', () => {
-    const o = ouvrirAuDepartRetenu(partie)(6);
+    const o = ouvrirAuDepartRetenu(partie)(5);
     try {
       const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
       for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);

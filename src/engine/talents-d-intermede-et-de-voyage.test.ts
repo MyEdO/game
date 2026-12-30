@@ -51,7 +51,7 @@ const livre = (combat: Combat, { coeur = '5e', autre, plus = {} }: { coeur?: Coe
   }))),
 } as never, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'porteur', kind: 'heros', characteristics: { force: 40, endurance: 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
+  id: 'porteur', camp: 'groupe', characteristics: { force: 40, endurance: 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
 });
 const PRISES: Combat = { parPrise: [{ encumbranceBonus: 1, forceOpposee: 1 }, { encumbranceBonus: 3, forceOpposee: 3 }] };
 

@@ -6,7 +6,8 @@ import { resetRule, setRule, type RegleOptionnelleId } from '../engine/policy';
 import type { ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { jeuBranche, type Branchement } from './branchement';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
+import type { ProfilDeVoyage } from '../engine/travelStages';
+import { avecLArrivee, avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import { garanti } from '../lib/garanti';
 
 /** Le catalogue `catalogue` posé dans l'état de la partie branchée `b`, comme `Partie.recomposer` le pose. */
@@ -35,4 +36,10 @@ export function allumerLesEtapes(): void {
   reglerLaPartie('voyage-etapes', true);
   const b = garanti(jeuBranche(), 'voyage-etapes', 'partie branchée');
   recomposer(b, avecLesProfils(b.get().catalogue));
+}
+
+/** Pose la Phase d'arrivée `arrivee` à chaque profil de voyage de la partie branchée (`avecLArrivee`). */
+export function poserLArrivee(arrivee: ProfilDeVoyage['arrivee']): void {
+  const b = garanti(jeuBranche(), 'voyage-etapes', 'partie branchée');
+  recomposer(b, avecLArrivee(b.get().catalogue, arrivee));
 }

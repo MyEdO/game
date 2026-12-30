@@ -68,7 +68,7 @@ const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[]
   const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { ventsDeMagie: vents } : {}) } satisfies GameOp] } });
   return [{ id: `${src.category}/${src.id}`, ref: src, effet: {
     label: libelleDeLaCible(src, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
-    gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test, echec: EMPTY_FLOW, reussite: suite.length
+    gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test: op.champs.includes('sorcier') ? { ...test, contexte: 'sorcier' } : test, echec: EMPTY_FLOW, reussite: suite.length
       ? { kind: 'sequence', etapes: [dire([premier]), { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: seuil }, alors: dire(suite) }] } : dire([premier]) } },
   } }];
 });

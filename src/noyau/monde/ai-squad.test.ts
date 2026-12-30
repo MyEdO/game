@@ -31,9 +31,9 @@ const SHORTBOW: Weapon = { label: 'Fronde', type: 'distance', damage: { plusBF: 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 const ARMOUR = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
-function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
+function mk(id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, pos,
+    id, label: id, camp, pos,
     wounds: blessuresDeBase(12), weapons: [MELEE],
     characteristics: { ...CHARS }, advantage: elanFixe(0), conditions: [], armour: { ...ARMOUR },
     skills: [], talents: [], movement: 4,
@@ -56,11 +56,11 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
     { situation: 'engagé à une case', x: 12, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
     { situation: 'engagé à deux cases avec une Lance', x: 13, engageAvecLaCible: true, cible: 'flanked', gain: 1 },
   ])('l’IA évalue le Surnombre : $situation (LDB 14 l.110)', ({ x, engageAvecLaCible, cible, gain }) => {
-    const e = mk('e', 'ennemi', { x: 10, y: 10 });
-    const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
-    const alone = mk('alone', 'heros', { x: 9, y: 10 });
+    const e = mk('e', 'ennemis', { x: 10, y: 10 });
+    const flanked = mk('flanked', 'groupe', { x: 11, y: 10 });
+    const alone = mk('alone', 'groupe', { x: 9, y: 10 });
     const lance = weaponFromItem(itemFromTrappingById('lance', idsDeTest)!);
-    const ally = mk('ally', 'ennemi', { x, y: 10 }, { weapons: [lance] });
+    const ally = mk('ally', 'ennemis', { x, y: 10 }, { weapons: [lance] });
     if (engageAvecLaCible) engage(ally, flanked);
     setAiTrace(true);
     try {
@@ -79,19 +79,19 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
   it('sans escouade, les deux cibles équivalentes restent départagées comme au Lot 3 (PAS « flanked »)', () => {
     // Contrôle : SANS `squad`, aucun surnombre → les cibles sont équivalentes ; le tie-break déterministe
     // (id de cible ↑) choisit « alone » (a < f). Le test (a) ci-dessus DÉVIE bien ce choix grâce à l'escouade.
-    const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE] });
-    const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
-    const alone = mk('alone', 'heros', { x: 9, y: 10 });
+    const e = mk('e', 'ennemis', { x: 10, y: 10 }, { weapons: [MELEE] });
+    const flanked = mk('flanked', 'groupe', { x: 11, y: 10 });
+    const alone = mk('alone', 'groupe', { x: 9, y: 10 });
     const a = chooseEnemyAction(input(e, [flanked, alone]));
     expect(a.kind).toBe('melee');
     expect(tidOf(a)).toBe('alone'); // tie-break par id (≠ « flanked ») → l'escouade est bien la cause de (a)
   });
 
   it('un défenseur Engagé, hors de la perception de l’IA, compte dans l’estimation', () => {
-    const e = mk('e', 'ennemi', { x: 10, y: 10 });
-    const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
-    const masque = mk('masque', 'heros', { x: 10, y: 9 });
-    const ally = mk('ally', 'ennemi', { x: 12, y: 10 });
+    const e = mk('e', 'ennemis', { x: 10, y: 10 });
+    const flanked = mk('flanked', 'groupe', { x: 11, y: 10 });
+    const masque = mk('masque', 'groupe', { x: 10, y: 9 });
+    const ally = mk('ally', 'ennemis', { x: 12, y: 10 });
     engage(ally, flanked);
     const estimation = () => frappeEsperee(input(e, [flanked, masque], {
       squad: [ally], combatants: [e, flanked, masque, ally],
@@ -103,10 +103,10 @@ describe('Lot 4 — FEU CONCENTRÉ (surnombre RAW)', () => {
   });
 
   it('une Barque reliée à la cible ne compte pas (LDB 14 l.110)', () => {
-    const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE] });
-    const flanked = mk('flanked', 'heros', { x: 11, y: 10 });
-    const alone = mk('alone', 'heros', { x: 9, y: 10 });
-    const barque = mk('barque', 'ennemi', { x: 12, y: 10 }, { label: 'Barque des pirates', bodyShape: 'vehicule', weapons: [] });
+    const e = mk('e', 'ennemis', { x: 10, y: 10 }, { weapons: [MELEE] });
+    const flanked = mk('flanked', 'groupe', { x: 11, y: 10 });
+    const alone = mk('alone', 'groupe', { x: 9, y: 10 });
+    const barque = mk('barque', 'ennemis', { x: 12, y: 10 }, { label: 'Barque des pirates', bodyShape: 'vehicule', weapons: [] });
     engage(barque, flanked);
     const a = chooseEnemyAction(input(e, [flanked, alone], { squad: [barque] }));
     expect(a.kind).toBe('melee');
@@ -120,11 +120,11 @@ describe('Lot 4 — ÉVITEMENT du DANGER (danger-map)', () => {
     // pas une cible de mêlée jouable). Il l'aborde par l'une de deux cases de contact équidistantes : la case
     // EST (11,15) est plus proche de l'archer (bande de portée plus dangereuse) que la case OUEST (9,15) →
     // la danger-map fait préférer l'ouest. `prey` désarmé : seule la menace de l'archer pèse sur les cases.
-    const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5 });
-    const prey = mk('prey', 'heros', { x: 10, y: 15 }, { weapons: [] });
+    const e = mk('e', 'ennemis', { x: 10, y: 10 }, { weapons: [MELEE], movement: 5 });
+    const prey = mk('prey', 'groupe', { x: 10, y: 15 }, { weapons: [] });
     // Archer à courte portée placé au SUD-EST, HORS de portée d'approche de l'enemy (chebyshev 6 > M+1=6
     // d'adjacence) → il ne peut pas être visé en mêlée ; il ne fait que MENACER certaines cases d'arrivée.
-    const archer = mk('archer', 'heros', { x: 13, y: 16 }, { weapons: [SHORTBOW] });
+    const archer = mk('archer', 'groupe', { x: 13, y: 16 }, { weapons: [SHORTBOW] });
     const a = chooseEnemyAction(input(e, [prey, archer], { squad: [] }));
     expect(a.kind).toBe('deplacement');
     if (a.kind === 'deplacement') {
@@ -138,11 +138,11 @@ describe('Lot 4 — ÉVITEMENT du DANGER (danger-map)', () => {
 describe('Lot 4 — squad OPTIONNEL : parité Lot 3', () => {
   it('sans `squad`, l’action est identique à un appel équivalent SANS le champ (comportement Lot 3)', () => {
     const mkInput = (extra: Partial<EnemyTurnInput>): EnemyTurnInput => {
-      const e = mk('e', 'ennemi', { x: 10, y: 10 }, { weapons: [RANGED], movement: 4 });
-      const dangerous = mk('dangerous', 'heros', { x: 10, y: 13 }, {
+      const e = mk('e', 'ennemis', { x: 10, y: 10 }, { weapons: [RANGED], movement: 4 });
+      const dangerous = mk('dangerous', 'groupe', { x: 10, y: 13 }, {
         weapons: [{ label: 'Hache lourde', type: 'melee', damage: { plusBF: true, flat: 10 }, qualities: [] }],
       });
-      const soft = mk('soft', 'heros', { x: 10, y: 16 }, { wounds: blessuresDeBase(12, 8) });
+      const soft = mk('soft', 'groupe', { x: 10, y: 16 }, { wounds: blessuresDeBase(12, 8) });
       return input(e, [dangerous, soft], extra);
     };
     const withoutField = chooseEnemyAction(mkInput({}));

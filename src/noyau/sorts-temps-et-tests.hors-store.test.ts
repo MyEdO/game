@@ -44,12 +44,12 @@ import { reglerLIncantation } from './etapeDIncantation';
 
 type Coeur = '4e' | '5e';
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
+const loin = () => pion('loin', 'ennemis', 29);
 
 function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial<Scene> = {}): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
@@ -57,7 +57,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -96,7 +96,7 @@ describe('un geste offert finit avec son Sort', () => {
 
 describe('Malédiction de douleur paralysante (LDB 49 l.36-50)', () => {
   const planter = (deFocalisation: number, deResistance: number) => {
-    const b = ouvrir('4e', [mage({ skills: [{ id: 'focalisation', advances: 20 }] } as never), pion('e', 'heros', 8), loin()]);
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'focalisation', advances: 20 }] } as never), pion('e', 'groupe', 8), loin()]);
     lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'bras-gauche' });
     tourDe(b, 'mage');
     const [geste] = gestesDesEffets(lu(b, 'mage'));
@@ -121,9 +121,9 @@ describe('Malédiction de douleur paralysante (LDB 49 l.36-50)', () => {
 
 describe('le malus que la zone laisse en la quittant', () => {
   it('`moveMod.sansCumul` : plusieurs sorties ne pèsent qu’une fois (VDM 11 l.376)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'heros', 8), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'groupe', 8), loin()]);
     const poser = (sansCumul: boolean) => {
-      const c = pion('x', 'ennemi', 1);
+      const c = pion('x', 'ennemis', 1);
       const op = { op: 'moveMod', mod: -1, ...(sansCumul ? { sansCumul: true } : {}) } as GameOp;
       for (let i = 0; i < 3; i++) applyOps(c, [op], { source: { kind: 'sort', id: 'malediction-d-anraheir' }, now: 0, catalogue: cat(b) } as never);
       return (c.activeEffects ?? []).length;
@@ -138,7 +138,7 @@ const relire = (b: Banc): void => { const { battle } = b.getState(); b.setState(
 
 describe('Distorsion temporelle (VDM 04 l.362)', () => {
   const lancee = () => {
-    const b = ouvrir('4e', [pion('ami1', 'heros', 4), pion('e1', 'ennemi', 9), mage(), pion('e2', 'ennemi', 10), pion('ami2', 'heros', 6, { conditions: [{ id: 'hemorragique', value: 1 }] as never }), loin()]);
+    const b = ouvrir('4e', [pion('ami1', 'groupe', 4), pion('e1', 'ennemis', 9), mage(), pion('e2', 'ennemis', 10), pion('ami2', 'groupe', 6, { conditions: [{ id: 'hemorragique', value: 1 }] as never }), loin()]);
     b.setState((s) => ({ battle: { ...s.battle!, turn: 2 } }));
     lancer(b, 'distorsion-temporelle', { sur: ['ami1', 'ami2'], centre: { x: 5, y: 5 }, rayon: 20 });
     return b;
@@ -178,7 +178,7 @@ describe('Distorsion temporelle (VDM 04 l.362)', () => {
 
 describe('Vitesse de Lykos (VDM 09 l.500)', () => {
   const tue = (enCombat = true, cause: object = { genre: 'effet' }) => {
-    const b = ouvrir('4e', [pion('e1', 'ennemi', 9), mage(), pion('ami', 'heros', 1), loin()], enCombat);
+    const b = ouvrir('4e', [pion('e1', 'ennemis', 9), mage(), pion('ami', 'groupe', 1), loin()], enCombat);
     lancer(b, 'vitesse-de-lykos');
     const c = lu(b, 'mage');
     c.wounds = { ...c.wounds, current: 0 };
@@ -222,7 +222,7 @@ describe('Ruissellement (ADE3 34 l.49-55)', () => {
 
 describe('Crise de confiance (DSLF 019 l.19)', () => {
   it('la victime n’entreprend plus aucun Test de Sociabilité, mais subit à −20 celui qu’on lui impose, puis se reprend', () => {
-    const b = ouvrir('4e', [mage({ skills: [{ id: 'marchandage', advances: 10 }] } as never), pion('ami', 'heros', 6), loin()]);
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'marchandage', advances: 10 }] } as never), pion('ami', 'groupe', 6), loin()]);
     const peut = (id: string) => peutTenter(lu(b, 'mage'), { skill: { id } }, cat(b));
     lancer(b, 'crise-de-confiance', { auteur: 'ami' });
     expect(['marchandage', 'charme', 'ragot', 'intimidation', 'resistance'].map(peut)).toEqual([false, false, false, true, true]);
@@ -231,7 +231,7 @@ describe('Crise de confiance (DSLF 019 l.19)', () => {
     expect(peut('marchandage')).toBe(true);
   });
   it('le Test social imposé se jette malgré l’interdit, à −20', () => {
-    const b = ouvrir('4e', [mage(), pion('ami', 'heros', 6)], false);
+    const b = ouvrir('4e', [mage(), pion('ami', 'groupe', 6)], false);
     applyOps(lu(b, 'mage'), [{ op: 'testInterdit', skill: { id: 'charme' } }], { defaultUntilTime: 9000, now: 720, catalogue: cat(b) } as never);
     expect(tester(b, { skill: { id: 'charme' } }, 10)).toMatchObject({ success: true });
   });
@@ -239,7 +239,7 @@ describe('Crise de confiance (DSLF 019 l.19)', () => {
 
 describe('Trankraft (RM 48 l.167)', () => {
   it('l’Exténué que la magie n’a pas infligé ne pèse plus, celui d’un Sort pèse encore', () => {
-    const b = ouvrir('4e', [mage(), pion('sorcier', 'heros', 6), loin()]);
+    const b = ouvrir('4e', [mage(), pion('sorcier', 'groupe', 6), loin()]);
     const valeur = () => testValue(lu(b, 'mage'), { characteristic: 'force' }, undefined, cat(b));
     const nue = valeur();
     applyOps(lu(b, 'mage'), [{ op: 'condition', id: { id: 'extenue' } }], { now: 720, catalogue: cat(b) } as never);
@@ -278,7 +278,7 @@ describe('Clarté d’esprit (LDB 48 l.329)', () => {
 
 describe('Filet d’Amyntok (LDB 48 l.353)', () => {
   it('l’Intelligence, même moindre, remplace la Résistance pour se remettre du Sonné, et pour lui seul', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'heros', 8, { characteristics: { intelligence: 20, endurance: 50, 'force-mentale': 40 } } as never), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'groupe', 8, { characteristics: { intelligence: 20, endurance: 50, 'force-mentale': 40 } } as never), loin()]);
     const cibles = () => {
       const vues: Record<string, number | undefined> = {};
       b.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1 } }));
@@ -298,7 +298,7 @@ describe('Filet d’Amyntok (LDB 48 l.353)', () => {
 describe('Halo purificateur (VDM 04 l.429)', () => {
   const MAGE = { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }] } as never;
   const sous = (halo: boolean, x = 6) => {
-    const b = ouvrir('4e', [mage(), pion('sorcier', 'heros', x, MAGE), pion('ennemi', 'ennemi', 25, MAGE)]);
+    const b = ouvrir('4e', [mage(), pion('sorcier', 'groupe', x, MAGE), pion('ennemi', 'ennemis', 25, MAGE)]);
     if (halo) lancer(b, 'halo-purificateur', { dr: 3, choix: 'bougie' });
     return b;
   };
@@ -331,7 +331,7 @@ describe('Halo purificateur (VDM 04 l.429)', () => {
 
 describe('Serrez les rangs (DSLF 024 l.43)', () => {
   it.each([[8, 2], [9, 2], [10, 3], [23, 4]] as const)('%i présents donnent +%i DR, les adversaires hors du compte', (n, dr) => {
-    const foule = Array.from({ length: n }, (_, i) => pion(`p${i}`, 'pnj' as never, 6 + (i % 20), { pos: { x: 6 + (i % 20), y: 3 + Math.floor(i / 20) } } as never));
+    const foule = Array.from({ length: n }, (_, i) => pion(`p${i}`, 'neutre', 6 + (i % 20), { pos: { x: 6 + (i % 20), y: 3 + Math.floor(i / 20) } } as never));
     const b = ouvrir('4e', [mage(), ...foule, loin()]);
     lancer(b, 'serrez-les-rangs');
     expect(['resistance', 'calme'].map((id) => lu(b, 'mage').activeEffects?.flatMap((e) => e.drBonus ?? []).find((d) => 'skill' in d && d.skill?.id === id)?.bonus)).toEqual([dr, dr]);
@@ -350,13 +350,13 @@ describe('Sang corrosif (CRB 070 l.475)', () => {
 });
 
 describe('Cœur du loup (PDTC 35 l.23)', () => {
-  const intimide = (beni: boolean, camp: 'heros' | 'ennemi') => {
-    const b = ouvrir('4e', [mage({ characteristics: { force: 90, endurance: 30, 'force-mentale': 40 } } as never), pion('ami', camp, 7), pion('brute', camp === 'heros' ? 'ennemi' : 'heros', 8, { characteristics: { force: 90, 'force-mentale': 5 } } as never), loin()]);
+  const intimide = (beni: boolean, camp: 'groupe' | 'ennemis') => {
+    const b = ouvrir('4e', [mage({ characteristics: { force: 90, endurance: 30, 'force-mentale': 40 } } as never), pion('ami', camp, 7), pion('brute', camp === 'groupe' ? 'ennemis' : 'groupe', 8, { characteristics: { force: 90, 'force-mentale': 5 } } as never), loin()]);
     if (beni) lancer(b, 'courage-du-loup', { sur: ['ami'] });
     return b;
   };
   it.each([[false, false], [true, true]] as const)('l’adversaire béni (%s) l’emporte d’office sur l’Intimidation, sans dé qui compte', (beni, dOffice) => {
-    const b = intimide(beni, 'ennemi');
+    const b = intimide(beni, 'ennemis');
     imposerLesD100(98);
     startIntimider(b.getState, b.setState, lu(b, 'mage'), 'intimider', 'ami');
     const etape = garanti(b.getState().pendingCascade?.participants[0], 'intimider', 'étape');
@@ -366,7 +366,7 @@ describe('Cœur du loup (PDTC 35 l.23)', () => {
     expect((b.getState().pendingCascade!.participants[0].result as { success: boolean }).success).toBe(!dOffice);
   });
   it.each([[false, 'sansIssueOfferte'], [true, null]] as const)('le héros béni (%s) décide sa réussite contre l’Intimidation', (beni, ferme) => {
-    const b = intimide(beni, 'heros');
+    const b = intimide(beni, 'groupe');
     startIntimider(b.getState, b.setState, lu(b, 'brute'), 'intimider', 'ami');
     const { id, competenceAdverse } = garanti(b.getState().pendingCascade?.participants[0], 'defense', 'étape');
     expect(competenceAdverse).toBe('intimidation');
@@ -387,7 +387,7 @@ describe('Libère ton esprit (DSLF 024 l.27)', () => {
     const bati = catalogueDuBanc(SANS_DEROUTE);
     const { career, careerLevel, activeEffects } = auStatut({ tier: 'argent', standing: 2 }, bati);
     const haut = auStatut({ tier, standing: 2 }, bati);
-    const b = ouvrir('4e', [mage(), pion('cible', 'ennemi', 7, { career, careerLevel, activeEffects } as never), pion('noble', 'ennemi', 8, { career: haut.career, careerLevel: haut.careerLevel, activeEffects: haut.activeEffects } as never), loin()]);
+    const b = ouvrir('4e', [mage(), pion('cible', 'ennemis', 7, { career, careerLevel, activeEffects } as never), pion('noble', 'ennemis', 8, { career: haut.career, careerLevel: haut.careerLevel, activeEffects: haut.activeEffects } as never), loin()]);
     if (beni) lancer(b, 'libere-ton-esprit', { sur: ['cible'] });
     imposerLesD100(1, 98);
     runCombatFlow({ get: b.getState, set: b.setState, target: lu(b, 'cible'), caster: lu(b, 'noble'), label: 'Ordre', opsCtx: { now: 720, auteurId: 'noble', catalogue: cat(b) } } as never,
