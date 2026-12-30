@@ -93,20 +93,6 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     }
   }, 60_000);
 
-  it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde ; un membre engagé, le choix se refuse', () => {
-    const p = ouvrirLaPage();
-    p.choisir(MORDHEIM);
-    const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
-    expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
-    p.clic('[data-geste="factions"]');
-    p.choisir('clan-eshin');
-    expect(titre()).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
-    p.prendreUnChef();
-    const s = p.gardee()!;
-    expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
-    expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
-  }, 60_000);
-
   it('la ville se refuse à deux membres et s’ouvre à trois', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
@@ -177,17 +163,23 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const graineDe = (p: Page) => { p.prendreUnChef(); return p.gardee()!.suiteDesBrouillons.graine; };
 
     it('deux parties neuves en ont deux', () => {
-      suivante = 7;
-      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
+      suivante = 1;
+      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([1, 2]);
     }, 60_000);
 
-    it('changer de cœur ou de faction garde la sienne', () => {
-      suivante = 7;
+    it('une faction choisie, puis une autre et un autre cœur : la bande se fonde au départ de la seconde, sur la même graine ; un membre engagé, le choix se refuse', () => {
+      suivante = 1;
       const p = ouvrir();
+      const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
+      expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
       p.clic('[data-geste="factions"]');
       p.clic('.gs-faction .gs-regles [aria-pressed="false"]');
-      p.choisir('peaux-vertes');
-      expect(graineDe(p)).toBe(7);
+      p.choisir('clan-eshin');
+      expect(titre()).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
+      expect(graineDe(p)).toBe(1);
+      const s = p.gardee()!;
+      expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
+      expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
     }, 60_000);
   });
 

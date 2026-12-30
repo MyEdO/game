@@ -114,7 +114,7 @@ export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: s
   const titulaires = titulairesDuTestDEquipage(get, ship, battle.combatants, 'batterie');
   if (!titulaires.length) return refuser({ motif: 'bordeeSansServant', navire: nomDe(ship) });
   const { rows, meta } = rangeesDEquipage(get, ship, {
-    type: 'batterie', titulaires, aBord: battle.combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,
+    type: 'batterie', titulaires, aBord: battle.combatants, avaries: ship, ciel: (marin) => marin.ciel,
     difficulte: (marin) => difficulteDuRole(!!battle.crewActed?.[ship.id]?.includes(marin.id)),
   });
   const circonstances = circonstancesDeLaBordee(get, ship, target);

@@ -514,7 +514,7 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
     const h = get().party[0];
     const ecart = (skill: string, char: 'agilite' | 'initiative' | 'endurance') => {
       const sec = rollLine({ actor: h, test: { skill: { id: skill }, characteristic: char }, difficulty: 'intermediaire' }).target;
-      return rollLine({ actor: h, test: { skill: { id: skill }, characteristic: char }, difficulty: 'intermediaire', pont: precip }).target - sec;
+      return rollLine({ actor: h, test: { skill: { id: skill }, characteristic: char }, difficulty: 'intermediaire', ciel: { precipitations: precip } }).target - sec;
     };
     expect(ecart('athletisme', 'agilite')).toBe(physique);
     expect(ecart('perception', 'initiative')).toBe(manoeuvre);

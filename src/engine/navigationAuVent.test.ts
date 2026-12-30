@@ -2,26 +2,29 @@ import { elanFixe } from './elan.testkit';
 import { catalogueDeTest, type LivreDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  meteoDeMer, windAspect, windEffect, windAdjustedM,
-  visibilityDRPenalty, visibilityTestDRMods, precipitationTestMods, dailyWaterLitres, windForces,
-  seaExposureTestsPerDay, precipitationDef,
-} from './seaWeather';
+  sectionDuVent,
+  windAspect,
+  windEffect,
+  windAdjustedM,
+  dailyWaterLitres,
+  windForces,
+  seaExposureTestsPerDay,
+} from './navigationAuVent';
 import { basculesDeForce } from './forceDuVent';
-import { temperatureDef } from './travelStages';
+import { degreDuCiel, lignesDeVisibilite, lignesDuCiel, refDuDegre } from './ciel';
 import { lignesDe } from './modLine.testkit';
-import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { baseTestModLines } from './combat';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from './types';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const source = { book: 'livre-meteo-de-test', page: 1 };
-const die = { n: 1, sides: 10 };
-type EffetsDuVent = NonNullable<LivreDeTest['sea-weather.json']>['vents'][number]['effet'];
+type EffetsDuVent = NonNullable<LivreDeTest['weather.json']>['vents'][number]['effet'];
 const effet: EffetsDuVent = { arriere: {}, lateral: {}, face: {} };
-const axe = (id: string) => ({ id, label: id, source });
-const force = (id: string, standard: EffetsDuVent, clinfoc = effet) => ({
+const axe = <I extends string>(id: I) => ({ id, label: id, source });
+const force = (id: Id<'forceDeVent'>, standard: EffetsDuVent, clinfoc = effet) => ({
   ...axe(id), effet: standard, effetClinfoc: clinfoc,
 });
 const modPhysique = (mod: number) => ({ mod, skills: [{ id: 'athletisme' }, { id: 'escalade' }, { id: 'projectiles', spec: 'poudre-noire' }] });
@@ -30,7 +33,7 @@ const navigation = navigationDeTest(source);
 const catMeteo = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
   'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', langue: 'VF', folder: null }],
-  'sea-navigation.json': navigation,
+  'sea-navigation.json': { ...navigation, vent: { ...navigation.vent, effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 } } },
   'trappings.json': [...navigation.longsVoyages.vivresDeCale, navigation.longsVoyages.tonneauDeCale].map(({ id }) => ({
     id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null,
     availability: null, qualities: [], price: null, source,
@@ -48,22 +51,11 @@ const catMeteo = catalogueDeTest({
       { ...axe('froide'), testEveryHours: 4, difficulty: 'accessible', exposure: 'froid' },
       { ...axe('glaciale'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid' },
     ],
-  },
-  'sea-weather.json': {
-    type: 'sea-weather', id: 'meteo-de-test', label: 'Météo de test', source,
-    table: { die, entries: [
-      { min: 1, max: 1, precipitations: { id: 'aucune' }, temperature: { id: 'caniculaire' }, visibilite: { id: 'degage' }, vent: { id: 'calme-plat' }, source },
-      { min: 2, max: 2, precipitations: { id: 'aucune' }, temperature: { id: 'chaude' }, visibilite: { id: 'degage' }, vent: { id: 'legere-brise' }, source },
-      { min: 9, max: 9, precipitations: { id: 'legeres' }, temperature: { id: 'froide' }, visibilite: { id: 'brouillard' }, vent: { id: 'violente-tempete' }, source },
-      { min: 14, max: 14, precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'calme-plat' }, source },
-    ] },
-    seasonMod: { saisons: { printemps: 2, ete: 0, automne: 2, hiver: 4 }, source },
-    warmSeaMod: -2,
     precipitations: [
       axe('aucune'),
-      { ...axe('legeres'), skillMods: [modPhysique(-10)] },
-      { ...axe('abondantes'), skillMods: [modPhysique(-20), modManoeuvre(-10)] },
-      { ...axe('tres-abondantes'), skillMods: [modPhysique(-30), modManoeuvre(-20)], otherMod: -10 },
+      { ...axe('legeres'), mods: [modPhysique(-10)] },
+      { ...axe('abondantes'), mods: [modPhysique(-20), modManoeuvre(-10)] },
+      { ...axe('tres-abondantes'), mods: [modPhysique(-30), modManoeuvre(-20), { mod: -10 }] },
     ],
     visibilites: [
       axe('degage'),
@@ -79,26 +71,15 @@ const catMeteo = catalogueDeTest({
       force('vent-violent', { ...effet, lateral: { affaler: true, pctOther: -5 } }, { ...effet, arriere: { pctSail: 50 } }),
       force('violente-tempete', effet),
     ],
-    windTickThreshold: 1, windTicksPerDay: 4,
-    roseDesVents: { die, entries: [
-      { min: 1, max: 6, direction: 'dominant', source },
-      { min: 7, max: 7, direction: 'nord', source },
-      { min: 10, max: 10, direction: 'est', source },
-    ] },
-    effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
 });
 
 /** Somme des lignes du canal Précipitations (MDG 13 l.185-200). */
-const precipMod = (precip: string, skill?: Parameters<typeof precipitationTestMods>[1]): number =>
-  precipitationTestMods(precip, skill, catMeteo).reduce((s, m) => s + m.value, 0);
+const precipMod = (precipitations: Id<'precipitation'>, skill?: RefDesignee): number =>
+  lignesDuCiel({ precipitations }, { skill }, catMeteo).reduce((s, m) => s + m.value, 0);
 
-it('nomme le document de météo manquant (MDG 13 l.164)', () => {
-  const vide = catalogueDeTest({});
-  expect(() => meteoDeMer(vide)).toThrow('document sea-weather.json');
-  expect(() => windForces(vide)).toThrow('document sea-weather.json');
+it('nomme le document de navigation manquant (MDG 13 l.249)', () => {
+  expect(() => sectionDuVent(catalogueDeTest({}))).toThrow('sea-navigation.json');
 });
 
 describe('vents — rose, aspect, mise à jour (MDG 13 l.249-271)', () => {
@@ -171,10 +152,10 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinf
 
 describe('effets d’ambiance — Précipitations / Température / Visibilité (MDG 13 l.187-242)', () => {
   it('Visibilité : Brume −1 DR au-delà de 20 m ; Purée de pois −3 DR au-delà de 5 m ; rien en deçà', () => {
-    expect(visibilityDRPenalty('brume', 25, catMeteo)).toBe(-1);
-    expect(visibilityDRPenalty('brume', 15, catMeteo)).toBe(0);
-    expect(visibilityDRPenalty('puree-de-pois', 6, catMeteo)).toBe(-3);
-    expect(visibilityDRPenalty('degage', 500, catMeteo)).toBe(0);
+    expect((lignesDeVisibilite('brume', 25, catMeteo)[0]?.dr ?? 0)).toBe(-1);
+    expect((lignesDeVisibilite('brume', 15, catMeteo)[0]?.dr ?? 0)).toBe(0);
+    expect((lignesDeVisibilite('puree-de-pois', 6, catMeteo)[0]?.dr ?? 0)).toBe(-3);
+    expect((lignesDeVisibilite('degage', 500, catMeteo)[0]?.dr ?? 0)).toBe(0);
   });
 
   it('Précipitations : Abondantes = −20 Athlétisme, −10 Voile ; Très abondantes = −10 « tous les autres Tests »', () => {
@@ -186,25 +167,25 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
   });
 
   it('Précipitations : le canal rend UNE ligne « Météo » de famille circonstance, et frappe le Test de Caractéristique en Très abondantes', () => {
-    expect(precipitationTestMods('tres-abondantes', { id: 'voile' }, catMeteo)).toEqual([{ label: t('tp.modWeather', { weather: precipitationDef('tres-abondantes', catMeteo).label }), value: -20, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(lignesDuCiel({ precipitations: 'tres-abondantes' }, { skill: { id: 'voile' } }, catMeteo)).toEqual([{ label: t('tp.modWeather', { weather: degreDuCiel('precipitations', 'tres-abondantes', catMeteo).label }), value: -20, famille: 'circonstance', ref: refDuDegre('precipitations', 'tres-abondantes') }]);
     expect(precipMod('tres-abondantes')).toBe(-10);
     expect(precipMod('abondantes')).toBe(0);
-    expect(precipitationTestMods(undefined, { id: 'voile' }, catMeteo)).toEqual([]);
-    expect(precipitationTestMods('aucune', { id: 'voile' }, catMeteo)).toEqual([]);
+    expect(lignesDuCiel({ precipitations: undefined }, { skill: { id: 'voile' } }, catMeteo)).toEqual([]);
+    expect(lignesDuCiel({ precipitations: 'aucune' }, { skill: { id: 'voile' } }, catMeteo)).toEqual([]);
   });
 
   it('les malus visibles de pluie et de brume suivent le catalogue passé', () => {
-    const meteo = catMeteo['sea-weather.json'];
+    const meteo = catMeteo['weather.json'];
     const autre = catalogueDeTest({
-      'sea-weather.json': {
+      'weather.json': {
         ...meteo,
-        precipitations: [{ ...axe('abondantes'), label: 'Averse du témoin', skillMods: [modManoeuvre(-5)] }],
+        precipitations: [{ ...axe('abondantes'), label: 'Averse du témoin', mods: [modManoeuvre(-5)] }],
         visibilites: [{ ...axe('brume'), label: 'Brume du témoin', drPenalty: -4, beyondM: 20 }],
       },
     });
     expect([catMeteo, autre, catMeteo].map((cat) => ({
-      pluie: precipitationTestMods('abondantes', { id: 'voile' }, cat)[0],
-      brume: visibilityTestDRMods('brume', 25, cat)[0],
+      pluie: lignesDuCiel({ precipitations: 'abondantes' }, { skill: { id: 'voile' } }, cat)[0],
+      brume: lignesDeVisibilite('brume', 25, cat)[0],
     }))).toMatchObject([
       { pluie: { value: -10 }, brume: { dr: -1 } },
       { pluie: { value: -5, label: t('tp.modWeather', { weather: 'Averse du témoin' }) }, brume: { dr: -4, label: 'Brume du témoin' } },
@@ -223,9 +204,9 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
   });
 
   it('Température : Caniculaire = Test toutes les 2 h Intermédiaire (+0), 4 L/jour ; Glaciale = 2 h, froid', () => {
-    expect(temperatureDef('caniculaire', catMeteo)).toMatchObject({ testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur' });
-    expect(temperatureDef('glaciale', catMeteo)).toMatchObject({ testEveryHours: 2, exposure: 'froid' });
-    expect(temperatureDef('mediane', catMeteo).testEveryHours).toBeUndefined();
+    expect(degreDuCiel('temperature', 'caniculaire', catMeteo)).toMatchObject({ testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur' });
+    expect(degreDuCiel('temperature', 'glaciale', catMeteo)).toMatchObject({ testEveryHours: 2, exposure: 'froid' });
+    expect(degreDuCiel('temperature', 'mediane', catMeteo).testEveryHours).toBeUndefined();
     expect(dailyWaterLitres('caniculaire', catMeteo)).toBe(4);
     expect(dailyWaterLitres('chaude', catMeteo)).toBe(3);
     expect(dailyWaterLitres('mediane', catMeteo)).toBe(3); // régime de bord « 2 à 3 litres » (MDG 14 l.242)
@@ -253,9 +234,9 @@ describe('`baseTestModLines` — les Précipitations lisent la Compétence que l
   const surLePont = (): Combatant => (blessuresSurLeProfil({
     id: 'x', label: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
     conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
-    wounds: blessuresDeBase(10), advantage: elanFixe(0), envPrecipitation: 'tres-abondantes',
+    wounds: blessuresDeBase(10), advantage: elanFixe(0), ciel: { precipitations: 'tres-abondantes' },
   })) as unknown as Combatant;
-  const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, RULE_REF['meteo-maritime']).map((l) => l.value);
+  const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, refDuDegre('precipitations', 'tres-abondantes')).map((l) => l.value);
 
   it('un Test d’Athlétisme porte le −30 de sa Compétence, pas le −10 du Test de Caractéristique', () => {
     expect(meteo(baseTestModLines(surLePont(), 'agilite', { skill: { id: 'athletisme' } }, catMeteo))).toEqual([-30]);

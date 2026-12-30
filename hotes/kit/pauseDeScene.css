@@ -41,25 +41,16 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
 .gs-sections h2 > small { margin-left: calc(12 * var(--u)); font-size: max(14px, calc(19 * var(--u))); }
 .gs-chrome .gs-sections .gs-reglage { break-inside: avoid; margin-bottom: calc(7 * var(--u)); }
 .gs-options .gs-panneau:last-of-type .gs-ligne { min-height: 40px; align-content: center; }
-.gs-options .gs-mesure { display: block; }
-.gs-options .gs-mesure .gs-curseur { display: flex; }
-.gs-options .gs-mesure .reglette { flex: 1; }
-.gs-a-portee { margin-top: calc(20 * var(--u)); }
-.gs-chrome .gs-a-portee > h3 { margin: 0 calc(32 * var(--u)) calc(2 * var(--u)); }
-.gs-chrome .gs-a-portee > .gs-reglage { min-height: 0; padding: 0 calc(29 * var(--u)); background: none; }
-.gs-chrome .gs-a-portee .gs-modes > button { padding-inline: calc(9 * var(--u)); font-size: max(14px, calc(17 * var(--u))); }
 @media (max-aspect-ratio: 13/9) {
   .gs-options { grid-template-columns: calc(262 * var(--u)) minmax(0, 1fr) calc(380 * var(--u)); }
   .gs-sections > section { columns: auto; }
 }
-/* une fenêtre large et basse n'a la place que du son */
-@media (min-aspect-ratio: 13/9) { .gs-a-portee > .gs-reglage:nth-of-type(n + 3) { display: none; } }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-chrome.gs-menu { display: flex; flex-direction: column; overflow: auto; pointer-events: auto; background: rgba(var(--gs-fond), .5); }
   .gs-menu > header { padding-bottom: calc(24 * var(--u)); }
   .gs-ecran.gs-menu > header > h1 { grid-column: 1 / -1; }
   .gs-ecran.gs-menu > header > p { grid-column: 1 / -1; max-width: calc(100% - 330 * var(--u)); }
-  .gs-menu > header > .gs-outils { display: none; }
+  :is(.gs-menu, .gs-options) > header > .gs-outils { display: none; }
   .gs-au-menu { align-self: stretch; }
   .gs-menu > .gs-panneau { flex: none; }
   .gs-chrome.gs-options { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
@@ -70,7 +61,6 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
   .gs-options .gs-ligne[data-vers-section] { flex: none; width: auto; max-height: none; min-height: 44px; font-size: 16px; }
   .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
   .gs-options > .gs-panneau:last-of-type { max-height: 42vh; }
-  .gs-a-portee { display: none; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .gs-chrome.gs-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -81,5 +71,4 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
   .gs-options > .gs-panneau:first-of-type { padding-top: 0; }
   .gs-options .gs-ligne[data-vers-section] { flex: none; max-height: none; min-height: 40px; font-size: 16px; }
   .gs-pause .gs-reglage > :is(b, button):first-child { font-size: 16px; }
-  .gs-a-portee { display: none; }
 }

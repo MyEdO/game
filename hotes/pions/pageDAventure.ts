@@ -116,6 +116,8 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
     echapper();
   });
   window.addEventListener('resize', () => {
+    // Retirée, la page laisse son échelle à celle qui la remplace.
+    if (!jeu.isConnected) return;
     ajusterLaScene(taille.hauteurDeVue());
     ajusterLeFond();
     const pano = panorama();

@@ -71,6 +71,7 @@ import type { StakeRef } from '../data';
 import { chargeDuNavireDeCampagne, faitsDeCargaison, partyCargoTotalEnc, nomDuNavire } from './carriers';
 import { membreAuTest, peutTenter, possesses, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { hasCondition, poserLEtat, retirerLEtat } from '../engine/conditions';
+import { aUneDuree } from '../engine/dureeDesEtats';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { strandingPenaltyLine } from '../engine/seaPerils';
@@ -368,7 +369,7 @@ function etapesDuVent(get: Get): BuiltCascadeStep[] {
   const { windTickThreshold, windTicksPerDay } = navigationFluviale(catalogue);
   const steps: BuiltCascadeStep[] = [];
   if (travelPlan?.river?.windForce === undefined) {
-    for (const [id, label] of [[FORCE_DU_VENT, t('step.seaWeather.vent')], [DIRECTION_DU_VENT, t('step.windDirection')]] as const) {
+    for (const [id, label] of [[FORCE_DU_VENT, t('step.ciel.vent')], [DIRECTION_DU_VENT, t('step.windDirection')]] as const) {
       pousseSi(steps, tableStep({ id, kind: id, worldOwner: true, icon: 'nautique/vent', label, table: { tableId: id }, stake: stakeRef('voyage', VENT_DU_FLEUVE, undefined, catalogue) }));
     }
   } else steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay));
@@ -384,7 +385,7 @@ const tablesDuVent = memoParIdentite((cat: Catalogue) => {
     label, die, rows: entries.map(({ id, min, max }) => ({ id, min, max })), lines: (de) => [dataLabel(findTableEntry(entries, de).label)],
   });
   return new Map([
-    [FORCE_DU_VENT, table(t('step.seaWeather.vent'), deDeLaTableTiree(windForces), windForces.entries)],
+    [FORCE_DU_VENT, table(t('step.ciel.vent'), deDeLaTableTiree(windForces), windForces.entries)],
     [DIRECTION_DU_VENT, table(t('step.windDirection'), deDeLaTableTiree(windDirections), windDirections.entries)],
   ]);
 });
@@ -397,7 +398,7 @@ function ouvrirLaJournee(get: Get, set: Set, route: MapRoute, apres?: 'secours' 
   const coque = garanti(travelPlan?.vehicle, VENT_DU_FLEUVE, 'bateau de la descente');
   const secours = (id: string, meta: CascadeStepMeta) => coutureStep({ id, kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: coque.id, ...meta } });
   const suite = (jouee: 'secours' | 'reparation') => coutureStep({ id: `fleuve-journee-${jouee}`, kind: VENT_DU_FLEUVE, icon: 'nautique/vent', label: t('fleuve.titreDeLaJournee'), meta: { apres: jouee } });
-  if (!apres && coque.conditions.some(({ id, roundsLeft, untilTime }) => roundsLeft !== undefined || untilTime !== undefined || entreeDe('etats', id, catalogue)?.recover)) {
+  if (!apres && coque.conditions.some((etat) => aUneDuree(etat) || entreeDe('etats', etat.id, catalogue)?.recover)) {
     return [secours('fleuve-equipage-d-urgence', { urgence: true }), suite('secours')];
   }
   const reparation = apres === 'reparation' ? undefined : reparationDeCommande(get);
@@ -496,7 +497,7 @@ function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): Pro
 function etatsAReparer(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
   const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
-  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover 
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && !aUneDuree(etat) && !entreeDe('etats', etat.id, cat)?.recover 
     && (avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque || malusDeBarreDesEtats({ conditions: [etat] }, cat).length > 0)).map(({ id }) => id);
 }
 
