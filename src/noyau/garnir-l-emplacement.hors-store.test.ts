@@ -23,7 +23,7 @@ const rangs = () => porteur().barre?.rangs ?? {};
 
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x: 1, y: 1 }, spells: ['flechette'] });
+  const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, spells: ['flechette'] });
   const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 }, sourceDeLaGraine);
   const order = [h.id, e.id];
   const battle: BattleState = {

@@ -30,6 +30,7 @@ import { reachable, porteeFiltree, tileFromKey, type Pt } from './monde/path';
 import { positionPosee } from './monde/spawn';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
+import { CONTEXTE_DE_LA_COURSE } from './coureurs';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceDuChoix } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -65,7 +66,7 @@ function etapeDuTest(get: Get, c: Combatant, parti: Combatant): BuiltCascadeStep
   const test = testDuCavalier(garanti(get().battle, c.id, 'combat de la poursuite'), c, testDeRegle('desengagement', 'poursuivre', cat), cat);
   return monoStep({
     id: idDansLaSequence(get, `test-de-poursuite-${c.id}`, 'combat'), kind: 'testDePoursuiteDuDesengage', icon: 'voyage/a-pied', label: dataLabel(test.label), actor: c,
-    ligne: { test }, difficulty: test.difficulty, stake: stakeRef('flux', 'desengagement-poursuivre', undefined, cat),
+    ligne: { test }, contexte: CONTEXTE_DE_LA_COURSE.pursuing, difficulty: test.difficulty, stake: stakeRef('flux', 'desengagement-poursuivre', undefined, cat),
     meta: { source: { kind: 'regle', id: 'desengagement' }, choiceTargetId: parti.id },
   }, cat);
 }

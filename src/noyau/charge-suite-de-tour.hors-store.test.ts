@@ -44,8 +44,8 @@ import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(pv),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
@@ -60,7 +60,7 @@ function poser(banc: Banc, seed: number, combattants: Combatant[]): void {
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
   banc.setState({
-    battle, mode: 'battle', scene: testScene(), party: combattants.filter((c) => c.kind === 'heros'),
+    battle, mode: 'battle', scene: testScene(), party: combattants.filter((c) => c.camp === 'groupe'),
     pendingCascade: null, suspendedCascades: [],
     net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
   } as never);
@@ -68,8 +68,8 @@ function poser(banc: Banc, seed: number, combattants: Combatant[]): void {
 
 /** Le héros `h` (Auto-combat), hors contact, charge `e`, porteur de Frappe réactive au Test d'Initiative quasi-garanti. */
 function charge(banc: Banc, seed: number, autres: Combatant[] = [], pvDuChargeur = 40): void {
-  const h = mk('h', 'heros', { x: 4, y: 0 }, [sword], pvDuChargeur);
-  const e = mk('e', 'ennemi', { x: 0, y: 0 });
+  const h = mk('h', 'groupe', { x: 4, y: 0 }, [sword], pvDuChargeur);
+  const e = mk('e', 'ennemis', { x: 0, y: 0 });
   e.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
   e.characteristics.initiative = 99;
   poser(banc, seed, [h, e, ...autres]);
@@ -104,7 +104,7 @@ function jouerLaSequence(borne = 40): void {
 /** Une fenêtre NEUTRE (séquence d'affichage) qui tient la main du combat dans toute cadence : un choix sans défaut
  *  authoré attend le joueur (`combatAuto.ts`). */
 function ouvrirUneFenetreNeutre(acteurId: string): void {
-  startCascade(g, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'aff', kind: cleDeFixture('display'), actorId: acteurId, options: [{ key: 'ok', label: fixtureText('OK') }] }] });
+  startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [{ id: 'aff', kind: cleDeFixture('display'), actorId: acteurId, options: [{ key: 'ok', label: fixtureText('OK') }] }] });
 }
 
 /** Le joueur tranche et valide l'unique étape de la fenêtre neutre : la séquence se clôt (`jetValider('cascade')`). */
@@ -167,7 +167,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
   it('E (graine 1) : la riposte met le chargeur hors de combat — aucune frappe, le tour avance', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
-    charge(banc, 1, [mk('h2', 'heros', { x: 9, y: 9 })], 1);
+    charge(banc, 1, [mk('h2', 'groupe', { x: 9, y: 9 })], 1);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(auPremierTour);
     expect(isOutOfAction(b().combatants.find((c) => c.id === 'h')!, g().catalogue), 'chemin : la riposte a mis le chargeur hors de combat').toBe(true);
@@ -182,20 +182,20 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     charge(banc, 1, [], 1);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(() => !b().over);
-    expect([b().over, attaques('e', 'h'), attaques('h')], 'chemin : la riposte a fini le combat avant la frappe du chargeur').toEqual(['defaite', 1, 0]);
+    expect([b().over?.groupe, attaques('e', 'h'), attaques('h')], 'chemin : la riposte a fini le combat avant la frappe du chargeur').toEqual(['defaite', 1, 0]);
     expect([g().actorAim, g().actorMove, g().actorAoe], 'aucun télégraphe ne survit au combat').toEqual([null, null, null]);
   });
 
   it('E-victoire (graine 1) : la riposte du héros met le dernier ennemi hors de combat — sous la séquence de fin, aucun télégraphe de son geste', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    const e = mk('e', 'ennemi', { x: 4, y: 0 }, [sword], 1);
+    const e = mk('e', 'ennemis', { x: 4, y: 0 }, [sword], 1);
     e.traits = [{ id: 'corruption', arg: 'mineure' }] as never;
-    const h = mk('h', 'heros', { x: 0, y: 0 });
+    const h = mk('h', 'groupe', { x: 0, y: 0 });
     h.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
     h.characteristics.initiative = 99;
     h.aiControlled = true; // riposte résolue par l'IA ; le héros manuel `h2` tient le Test de fin de combat
-    poser(banc, 1, [e, h, mk('h2', 'heros', { x: 9, y: 9 })]);
+    poser(banc, 1, [e, h, mk('h2', 'groupe', { x: 9, y: 9 })]);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(() => !isOutOfAction(b().combatants[0], g().catalogue));
     expect([isOutOfAction(b().combatants[0], g().catalogue), attaques('h', 'e'), attaques('e')], 'chemin : la riposte a fini l’ennemi avant sa frappe').toEqual([true, 1, 0]);
@@ -289,9 +289,9 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
 
 /** L'ennemi `e`, source de Peur du héros MANUEL `h` qui le craint, s'en approche (Peur à l'approche, LDB 21 l.27). */
 function approche(banc: Banc, depart: { x: number; y: number }): void {
-  const h = mk('h', 'heros', { x: 0, y: 0 });
+  const h = mk('h', 'groupe', { x: 0, y: 0 });
   h.psychState = [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }];
-  const e = mk('e', 'ennemi', depart);
+  const e = mk('e', 'ennemis', depart);
   e.movement = 2;
   e.traits = [{ id: 'bestial' }]; // sans langage, il ne dicte rien à qui le craint. LDB 85 l.57
   poser(banc, 4, [e, h]);
@@ -388,7 +388,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
   it('F-frappe (graine 1) : au contact du héros manuel, la frappe parquée part une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    poser(banc, 1, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })]);
+    poser(banc, 1, [mk('e', 'ennemis', { x: 1, y: 0 }), mk('h', 'groupe', { x: 0, y: 0 })]);
     expect(decider(), 'chemin : l’IA décide une frappe').toBe('frappe');
     expect(tenirPuisClore('e'), 'parquée sur la fenêtre').toEqual(['frappe', true]);
     tantQue(() => !defenseEnCours(g()));
@@ -402,7 +402,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
   it('F-poursuivre (graine 1) : la recharge prend l’Action — le « poursuivre » parqué avance le tour une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    poser(banc, 1, [mk('e', 'ennemi', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'heros', { x: 0, y: 0 })]);
+    poser(banc, 1, [mk('e', 'ennemis', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'groupe', { x: 0, y: 0 })]);
     expect(decider(), 'chemin : l’IA recharge, puis poursuit son tour').toBe('poursuivre');
     expect(tenirPuisClore('e'), 'parqué sur la fenêtre').toEqual(['poursuivre', true]);
     banc.reprendreTout();
@@ -413,7 +413,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
   it('M9 (graine 1) : un « poursuivre » réarmé ne part pas au minuteur qu’il remplace', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    poser(banc, 1, [mk('e', 'ennemi', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'heros', { x: 0, y: 0 })]);
+    poser(banc, 1, [mk('e', 'ennemis', { x: 9, y: 0 }, [{ ...CROSSBOW }]), mk('h', 'groupe', { x: 0, y: 0 })]);
     expect(decider(), 'chemin : l’IA recharge, puis poursuit son tour').toBe('poursuivre');
     const premier = b().tourEnCours?.suite?.n ?? 0;
     ouvrirUneFenetreNeutre('e');
@@ -455,7 +455,7 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
   it('F-déplacer (graine 1) : le déplacement parqué se joue une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    poser(banc, 1, [mk('e', 'ennemi', { x: 12, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })]); // hors de portée de Charge (LDB 15 l.35)
+    poser(banc, 1, [mk('e', 'ennemis', { x: 12, y: 0 }), mk('h', 'groupe', { x: 0, y: 0 })]); // hors de portée de Charge (LDB 15 l.35)
     let glisses = 0;
     const off = bus.on(EVT.ANIM_MOVE, (p: { id: string }) => { if (p.id === 'e') glisses++; });
     try {
@@ -481,7 +481,7 @@ describe('#3058 — un geste décidé par l’IA ne part pas par-dessus une Acti
     h.spells = ['flechette'];
     h.weapons = [];
     poser(banc, 1, [h, pretire('e', { x: 7, y: 7 })]);
-    b().combatants[1].kind = 'ennemi';
+    b().combatants[1].camp = 'ennemis';
     const n = incantations('h');
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(() => !b().tourEnCours);
@@ -508,7 +508,7 @@ describe('#3058 — un déplacement décidé par l’IA ne part pas par-dessus u
   it('H-déplacer (graine 1) : déplacement parqué sur une fenêtre, bascule en manuel, le joueur se déplace, retour en Auto — le déplacement parqué ne part pas, l’IA re-décide sur le reste, le tour avance', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
-    poser(banc, 1, [mk('h', 'heros', { x: 12, y: 0 }), mk('e', 'ennemi', { x: 0, y: 0 })]); // hors de portée de Charge (LDB 15 l.35)
+    poser(banc, 1, [mk('h', 'groupe', { x: 12, y: 0 }), mk('e', 'ennemis', { x: 0, y: 0 })]); // hors de portée de Charge (LDB 15 l.35)
     let glisses = 0;
     const off = bus.on(EVT.ANIM_MOVE, (p: { id: string }) => { if (p.id === 'h') glisses++; });
     try {
@@ -536,7 +536,7 @@ describe('#3058 — un geste périmé ne touche pas au tour suivant', () => {
   it('I (graine 1) : l’échéance d’un acteur dont le tour est passé ne frappe pas, ni n’efface la suite et le réticule du suivant', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    poser(banc, 1, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('e2', 'ennemi', { x: 0, y: 1 }), mk('h', 'heros', { x: 0, y: 0 })]);
+    poser(banc, 1, [mk('e', 'ennemis', { x: 1, y: 0 }), mk('e2', 'ennemis', { x: 0, y: 1 }), mk('h', 'groupe', { x: 0, y: 0 })]);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(() => !b().tourEnCours);
     expect([b().tourEnCours?.cle, suite()], 'chemin : `e` a armé sa frappe').toEqual(['1:0:e', 'frappe']);
@@ -556,7 +556,7 @@ describe('#3058 — saut de tour sans talent (une séquence de conséquences ouv
     it(`G (graine ${graine}) : au contact, 400 PV, Auto-combat — chaque combattant ouvre son tour une fois par Round`, () => {
       banc = ouvrirLeBanc({ cadence: 'auto' });
       clearAiTurnLog();
-      poser(banc, graine, [mk('h', 'heros', { x: 1, y: 0 }, [sword], 400), mk('e', 'ennemi', { x: 0, y: 0 }, [sword], 400)]);
+      poser(banc, graine, [mk('h', 'groupe', { x: 1, y: 0 }, [sword], 400), mk('e', 'ennemis', { x: 0, y: 0 }, [sword], 400)]);
       maybeRunEnemyTurn(g, banc.setState);
       let sequenceApresLaFrappe = false;
       for (let i = 0; i < 2000 && b().round <= 3 && !b().over; i++) {
@@ -702,7 +702,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
   });
 
   it('E manuel (graine 1) : la riposte met le chargeur hors de combat — aucune frappe, le tour ne passe pas seul', () => {
-    chargeManuelle(1, { autres: [mk('h2', 'heros', { x: 9, y: 9 })], pvDuChargeur: 1 });
+    chargeManuelle(1, { autres: [mk('h2', 'groupe', { x: 9, y: 9 })], pvDuChargeur: 1 });
     cliquerLaCharge();
     jouerLaSequence();
     banc.reprendreTout();
@@ -734,7 +734,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
   });
 
   it('P7 (graine 1) : chargeur K.O. par la riposte, puis Auto-combat — le combat avance', () => {
-    chargeManuelle(1, { autres: [mk('h2', 'heros', { x: 9, y: 9 })], pvDuChargeur: 1 });
+    chargeManuelle(1, { autres: [mk('h2', 'groupe', { x: 9, y: 9 })], pvDuChargeur: 1 });
     cliquerLaCharge();
     jouerLaSequence();
     banc.reprendreTout();
@@ -770,10 +770,10 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
   it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 07 l.117', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = {
-      ...mk('h', 'heros', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,
+      ...mk('h', 'groupe', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,
       loadouts: [{ id: 'lo', main: 'sw' }], activeLoadoutId: 'lo', handGates: ['main'] as never, conditions: [{ id: 'hemorragique', value: 1 }],
     };
-    poser(banc, 1, [h, mk('e', 'ennemi', { x: 0, y: 0 })]);
+    poser(banc, 1, [h, mk('e', 'ennemis', { x: 0, y: 0 })]);
     deDeCombat(99);
     maybeRunEnemyTurn(g, banc.setState);
     tantQue(auPremierTour);

@@ -138,10 +138,10 @@ const refusDeLOffre = (o: Offre): RaisonDuRefus | null => (o.gate.ok ? null : ga
 
 /** Ce que le joueur peut ranger dans un emplacement de `heros`, une fois chacun : en combat, chaque modèle ou action que
  *  l'actif offre, ouvert ou fermé à cet instant (`refus`) ; hors combat, ce que `heros` possède (`entreesPossedees`),
- *  les actions de la barre qui s'offrent à tous et les modèles `horsCombat`, sans refus. `id` : la clé de son entrée (`cleEntree`). MyEdO/game#7779 */
-export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; refus: RaisonDuRefus | null }
+ *  les actions de la barre qui s'offrent à tous et les modèles `horsCombat`, sans refus. `id` : la clé de son entrée (`cleEntree`) ; `sort` : celui qu'il lance. MyEdO/game#7779 */
+export interface Garniture { id: string; entree: EntreeBarre; def: ActionDef; label: string; sort: string | null; refus: RaisonDuRefus | null }
 export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant): Garniture[] {
-  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), refus: refusDeLOffre(offre) }));
+  if (etat.battle) return [...offresRangees(etat, heros)].map(([id, { entree, offre }]) => ({ id, entree, def: offre.def, label: nomDeLEntree(etat, heros, offre.def, entree, offre), sort: sortDeLEntree(offre.def, entree), refus: refusDeLOffre(offre) }));
   const cat = catalogueDu(etat);
   const communes = collectionDuCatalogue('actions', cat).filter((a) => a.surface === 'action').flatMap((a): EntreeBarre[] => {
     if (!a.candidates) return [{ actionId: a.id, cle: a.id }];
@@ -150,7 +150,7 @@ export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
   });
   return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
     const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
-    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), refus: null };
+    return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), sort: sortDeLEntree(def, entree), refus: null };
   });
 }
 
@@ -165,6 +165,12 @@ function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant
   const m = modeleDeLAction(def);
   const modele = m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros);
   return (modele && m?.preciseLAction ? `${def.label} (${modele})` : modele) ?? o?.candidat ?? def.label;
+}
+
+/** Le sort que lance l'entrée `e` de l'action `def` ; `null` : un objet ou une action. */
+function sortDeLEntree(def: ActionDef, e: EntreeBarre): string | null {
+  const m = modeleDeLAction(def);
+  return m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null;
 }
 
 /** Les emplacements rapides de `heros`, actif du combat ou hors combat (`aSaBarre`), rang par rang : `null` pour une case
@@ -185,7 +191,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     return {
       entree: e,
       label: nomDeLEntree(etat, heros, action, e, o),
-      sort: m?.sort?.(e.cle.slice(m.prefixe.length)) ?? null,
+      sort: sortDeLEntree(action, e),
       icon: action.icon,
       geste: o?.geste ?? null,
       refus: ouverte ? null : o ? refusDeLOffre(o) : m?.possede ? { motif: 'plusEnMain' } : { motif: 'offreAbsente', action: { id: action.id } },

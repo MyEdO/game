@@ -12,6 +12,7 @@ import { DESTRIER, X, XY, Y, avecLesMouvements, carteDuChemin, lancerSur, parXY,
 import { avecSesReprises, draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { PartieAuGroupe } from '../hote/partie';
 import { apresLEmbuscade, partieDeLaRencontre, rapportDeLaRencontre } from './tourDeCampagne/rencontre';
+import type { RencontreDuTour } from './tourDeCampagne/etat';
 import { JEU_D_UN_JOUR, faitsDuTour, ordonnerAuSiege, poser } from './tourDeCampagne.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
@@ -145,7 +146,8 @@ describe('la bande qui attaque au tour', () => {
       const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
       const suivi = () => { const { compagnies, journal, possessions } = get(); return { compagnies, journal, possessions }; };
       const avant = suivi();
-      apresLEmbuscade(get, set, get().tourDeCampagne!.rencontres[0] as Parameters<typeof apresLEmbuscade>[2], issue);
+      const { route, camps: [nous, eux] } = get().tourDeCampagne!.rencontres[0] as Extract<RencontreDuTour, { camps: unknown }> & { route: string };
+      apresLEmbuscade(get, set, route, issue === 'victoire' ? { vainqueurs: nous, vaincus: eux } : { vainqueurs: eux, vaincus: nous });
       expect(suivi()).toEqual(avant);
     } finally { r.partie.fermer(); }
   });

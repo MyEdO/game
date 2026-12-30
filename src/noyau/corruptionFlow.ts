@@ -112,7 +112,7 @@ import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs/enums';
 import { testDeRegle, type TestNomme } from '../engine/reglesChiffrees';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { debiterLaChance } from './reserveCommune';
-import { perdreUnPointDeResilience, valeurDeLaReserve } from '../engine/talentEffects';
+import { valeurDeLaReserve, varierLIndice } from '../engine/talentEffects';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
@@ -690,9 +690,9 @@ export const TABLES = {
       const due = step.meta?.corruption;
       if (!due || !hero || !recoitLaCorruption(hero, get().catalogue)) return {};
       if (step.chosen !== RENIER) return { applique: applyMutation(get, set, hero, suiteDe(due), undefined, due.mutation) };
-      const fait = perdreUnPointDeResilience(hero);
+      const perte = varierLIndice(hero, 'perteDeResilience', -1, get().catalogue);
       set(touchActors(get()));
-      return { applique: fait ? [entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') })] : [] };
+      return { applique: perte.map((fait) => entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') })) };
     },
     /** ÉTAPE 1 : la LIGNE tirée (`result.id`, l'autorité — jamais un re-lookup sur le dé) donne la nature,
      *  qui désigne la table de Corruption → l'étape 2 est INSÉRÉE juste après. */

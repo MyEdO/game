@@ -67,15 +67,15 @@ const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ..
 describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC 008 l.41)', () => {
   /** Le Projectile de feu, par le chemin du jeu, sur un ennemi qui possède `items`. */
   function projeterSur(items: Combatant['items']): Combatant {
-    const heros = combattantDeTest({ id: 'h', kind: 'heros', wounds: blessuresDeBase(20) });
+    const heros = combattantDeTest({ id: 'h', camp: 'groupe', wounds: blessuresDeBase(20) });
     const banc = ouvrirLeBanc({ catalogue: CAT, graine: 2, etat: { party: [heros] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const { combatants } = banc.getState().battle!;
-    const lanceur = combatants.find((c) => c.kind === 'heros')!;
-    const cible = combatants.find((c) => c.kind === 'ennemi')!;
+    const lanceur = combatants.find((c) => c.camp === 'groupe')!;
+    const cible = combatants.find((c) => c.camp === 'ennemis')!;
     cible.wounds = blessuresDeBase(40, 40, cible);
     cible.items = items;
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
@@ -179,7 +179,7 @@ describe('l’immunité ne vaut que pour l’État à venir (ZI 13 l.685)', () =
 
 describe('une potion immunise pour sa durée (ZI 13 l.571, l.685 ; VDM 12 l.622)', () => {
   it('bue par le geste du jeu : Exténué refusé pendant l’heure, et posé par son propre terme', () => {
-    const buveur = combattantDeTest({ id: 'b', kind: 'heros', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
+    const buveur = combattantDeTest({ id: 'b', camp: 'groupe', wounds: blessuresDeBase(20), items: [porte(TONIQUE.id)] });
     const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [buveur] } });
     const heros = () => banc.getState().party[0];
     banc.getState().utiliserLObjet(`${TONIQUE.id}-1`);

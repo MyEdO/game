@@ -24,7 +24,7 @@ const gue = (): Scene => {
   return { ...vide, metresPerTile: 1, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 11 >= 4 && i % 11 <= 6 ? 'eau' : t)) }] } as Scene;
 };
 const effet = (plus: object = {}): ActiveEffect => ({ label: 'Pas (fixture)', bonus: 0, duration: { scale: 'rounds', left: 2 }, passive: [{ op: 'offTerrainMod', terrain: { id: 'eau' }, ...plus }] }) as unknown as ActiveEffect;
-const heros = (x: number, activeEffects: ActiveEffect[]): Combatant => combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x, y: 1 }, wounds: blessuresDeBase(20), activeEffects });
+const heros = (x: number, activeEffects: ActiveEffect[]): Combatant => combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', pos: { x, y: 1 }, wounds: blessuresDeBase(20), activeEffects });
 function banc(c: Combatant): Banc {
   const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   b.setState({ mode: 'battle', scene: gue(), party: [c], battle: { ...etatDeTourNeuf(), combatants: [c], order: ['h'], baseOrder: ['h'], turn: 0, round: 1, log: [], over: null } });

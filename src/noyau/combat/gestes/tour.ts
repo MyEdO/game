@@ -24,7 +24,7 @@ import type { IdDeCompetenceDeDefense } from '../../designations';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
-import { ouvrirUnCombat } from '../ouverture';
+import { faireEntrerLaRencontre, ouvrirUnCombat } from '../ouverture';
 import { type OptionDeDetermination, depenseDeDetermination } from '../determination';
 import { refusDeDepenserLaDetermination, testEtenduSansCritiques } from '../../determinationDuJet';
 import { gacherLaVisee, gestesAuGreDe } from '../../visee';
@@ -153,6 +153,7 @@ export function gestesDuTour(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
+    faireEntrerLaRencontre: (encounterId) => faireEntrerLaRencontre(get, set, encounterId),
     /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.487),
      *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
      *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de

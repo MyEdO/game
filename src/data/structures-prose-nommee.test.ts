@@ -47,7 +47,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
       type: 'projet', id: 'projet-sonde', label: 'Sonde', maison: 'Projet de test.', versionContenu: 1,
       narratif: {
         affaires: [], indices: [], presetsPnj: [], objets: [], documents: [],
-        etats: [{ id: 'heros-sonde', label: 'Héros', maison: 'État de test.', forme: { kind: 'heros' } }],
+        etats: [{ id: 'heros-sonde', label: 'Héros', maison: 'État de test.', forme: { kind: 'membre' } }],
         ambitions: [],
         origines: [],
         clotures: [],

@@ -651,7 +651,7 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
     const locs = cumul.portee === 'localisation' ? [...new Set(grp.map((t) => t.location))] : [grp[0].location];
     for (const loc of locs) {
       const groupe = cumul.portee === 'localisation' ? grp.filter((t) => t.location === loc) : grp;
-      const total = groupe.reduce((s, t) => s + (t.count ?? 1), 0);
+      const total = Math.min(cumul.max ?? Infinity, groupe.reduce((s, t) => s + (t.count ?? 1), 0));
       const esc = cumul.escalade;
       // CRB 038 l.144+272. À quatre doigts la main est hors d'usage, au cinquième elle est perdue.
       const seuil = seuilDuCumul(f, !!groupe[0].crb);

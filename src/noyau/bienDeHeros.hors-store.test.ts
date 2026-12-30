@@ -62,7 +62,7 @@ const CATALOGUE = catalogueAvec({
 }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const SORTE = idDeFixtureSousCatalogue('serviceDeLieu', REPAIRE, undefined, CATALOGUE);
 
-const heros = (id: string, brass: number) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(brass), idsDeTest);
+const heros = (id: string, brass: number) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(brass), idsDeTest);
 
 /** Le Boss et un autre héros au lieu `ici`, trois lieux dont deux quartiers d'une même ville, un repaire de niveau
  *  `niveau` au Boss (aucun à 0) dans les taudis, et un interlude de `semaines` semaines ouvert, ses Événements tirés sans effet. */

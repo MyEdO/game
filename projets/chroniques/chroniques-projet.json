@@ -94037,7 +94037,7 @@
        "entityId": {
         "id": "barge-du-groupe"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
@@ -94058,13 +94058,13 @@
        "entityId": {
         "id": "batelier-1"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
         "id": "batelier-2"
        },
-       "side": "allie"
+       "camp": "groupe"
       }
      ],
      "adversaire": {

@@ -40,8 +40,8 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 }; // adjacent → l'attaque supplémentaire est à portée
     return { H, E };
@@ -67,7 +67,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     campGain(banc.getState, H, 2, 'contenu');
     applySummon(banc.getState, banc.setState, H, { creature: { id: 'loup' }, count: 1 }, {});
     const loup = () => banc.getState().battle!.combatants.find((c) => c.summon)!;
-    expect(loup().kind).toBe('heros');
+    expect(loup().camp).toBe('groupe');
     expect(loup().advantage).toBe(2);
     loup().talents = [...(loup().talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     loup().pos = { x: 11, y: 11 };

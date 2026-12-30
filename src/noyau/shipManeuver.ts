@@ -57,6 +57,8 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';
+import { eauxProfondes } from '../engine/nage';
+import { maxBy } from '../engine/pick';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -67,7 +69,7 @@ import { evDuGeste, journaliser } from './combatLog';
 import { auContact, footprintN, footprintsOverlap, footprintTiles, porteParLaScene, rayonDuCorps } from './monde/footprint';
 import { casesTenues, corpsEnPlace } from './monde/combatGeometry';
 import { espaceDeLaScene } from './monde/espaceDeLaScene';
-import { tileKey, walkNeighbors, type Pt } from './monde/path';
+import { pointDeCase, tileKey, trajetDroit, walkNeighbors, type Pt } from './monde/path';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { adversairesEngages } from './combat/surnombre';
 import { corpsQuiPorte, desengagerLeCouple } from './mount';
@@ -86,6 +88,7 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { openPartyTest, type GroupeDuTest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
@@ -155,7 +158,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     ? Math.max(0, (auVent ?? 0) + avarie.mMod) * (avarie.facteur / facteurDeVitesse)
     : auVent ?? 0;
   return {
-    baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), cat) : baseApresAvarie,
+    baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), 'aval', cat) : baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
     manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
@@ -350,6 +353,23 @@ function ramenerLAttelage(get: Get, hull: Combatant): void {
   emettreLaFormation(deplacees, hull.id);
 }
 
+/** Pousse chaque nageur que la flottaison du navire posé `id` recouvre dans `scene` à l'eau libre la plus proche ; valeur maison. */
+function repousserLesNageurs(combatants: Combatant[], scene: Scene, id: string, cat: Catalogue): void {
+  const { flottaison } = provenanceDesNavires(scene, cat), eaux = eauxProfondes(cat), { w } = scene.dimensions;
+  for (const c of combatants) {
+    const { pos } = c, z = pos?.z ?? 0;
+    if (!pos || !c.dansLEau || !footprintTiles(pos, footprintN(c, cat)).some((p) => flottaison.get(`${p.x},${p.y},${z}`) === id)) continue;
+    const tenues = casesTenues(combatants, c.altitude, (o) => o.id !== c.id);
+    const libres = (scene.layers.find((l) => l.z === z)?.tiles ?? []).flatMap((t, i) => (eaux?.has(t) ? [{ x: i % w, y: Math.floor(i / w) }] : []))
+      .filter((p) => !tenues.has(tileKey(p.x, p.y, z)));
+    const vers = maxBy(libres, (p) => -chebyshev(p, pos))?.item;
+    if (!vers) continue;
+    const depart = { ...pos };
+    placeCombatant(c, scene, pointDeCase(vers.x, vers.y, z), cat);
+    emettreLaFormation([{ mobile: c, depart }], id);
+  }
+}
+
 /** Porte le navire posé `id` à la pose `vers` (`deplacerLeNavire`) et, avec lui, le groupe posé sur ses ponts (`partyPos`)
  *  et, en combat, les combattants à son bord (`translaterFormation`) ; `false` si l'un d'eux n'y trouve pas sa place ou si ses ponts n'y tiennent pas, rien
  *  n'ayant bougé. */
@@ -373,6 +393,7 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
     placeCombatant(hull, arrivee, hull.pos, cat);
   }
   emettreLaFormation(deplaces, id);
+  repousserLesNageurs(combatants, arrivee, id, cat);
   if (hull?.pos) ramenerLAttelage(get, hull);
   return true;
 }
@@ -489,6 +510,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       }
       const dir = aReculons ? rotateDir8(cap, 4) : cap;
       const d = DIR8_DELTA[dir];
+      const origine: Pt = { ...hull.pos };
       let moved = 0;
       let victim: Combatant | undefined;
       let struck: CollisionShip['struck'];
@@ -556,6 +578,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: aReculons ? 'reculer' : 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
+      if (moved > 0 && scene) jouerLesDeclencheursDuCombat(get, set, hull, hull, trajetDroit(scene, origine, hull.pos));
       return moved;
     },
   } satisfies FabriqueDuNoyau;

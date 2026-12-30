@@ -37,7 +37,7 @@ const IDENTIFIER = { category: 'activities', id: 'identify' };
 const inconnu = (id: string, qualities: string[], uid = id): ItemInstance => ({ ...itemFromGive({ trappingId: id, qualities, identified: false }, idsDeTest), uid, equipped: true });
 const identifie = (o: ItemInstance): ItemInstance => { const su = structuredClone(o); revelerLObjet(su); return su; };
 function anna(items: ItemInstance[], x: Partial<Combatant> = {}): Combatant {
-  const h = combattantDeTest({ id: 'anna', label: 'Anna', kind: 'heros', items, loadouts: [{ id: 'l', main: items[0].uid }], activeLoadoutId: 'l', ...x });
+  const h = combattantDeTest({ id: 'anna', label: 'Anna', camp: 'groupe', items, loadouts: [{ id: 'l', main: items[0].uid }], activeLoadoutId: 'l', ...x });
   recomputeLoadout(h, cat);
   return h;
 }
@@ -49,7 +49,7 @@ const bancDe = (h: Combatant) => {
 
 describe('la propriété ignorée agit sans se nommer', () => {
   it('au journal : l’État qu’elle donne, le bruit de son occupant, la mort qu’elle cause', () => {
-    const b = bancDe(combattantDeTest({ id: 'anna', label: 'Anna', kind: 'heros' }));
+    const b = bancDe(combattantDeTest({ id: 'anna', label: 'Anna', camp: 'groupe' }));
     applyEffects(b.getState, b.setState, [{ type: 'giveTrapping', objet: { id: 'epee' }, qualities: ['faim-anormale'], identified: false }]);
     b.actions.avancerLeTemps(60);
     const dit = b.getState().journal.map((e) => texteAuJournal(e, b.getState())).join('\n');

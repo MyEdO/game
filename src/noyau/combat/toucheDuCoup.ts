@@ -399,7 +399,7 @@ function appliquerLaTouche(
   }
   // `res` prend ensuite le compte de l'application ; le coup du contexte garde celui du jet (`recompterLeCoupDevie`).
   const ctxCrit: ApplicationDesCritiques['ctx'] = {
-    attackerId: attacker.id, attackerKind: attacker.kind, weapon: weapon?.label, coup: { ...suspendu, res: { ...res } },
+    attackerId: attacker.id, attackerKind: attacker.camp, weapon: weapon?.label, coup: { ...suspendu, res: { ...res } },
   };
   const { compte, lieu, lieuDuDouble, coupCritique } = coupCompte;
   const { relance, blessures } = compte;

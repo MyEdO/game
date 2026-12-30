@@ -46,12 +46,12 @@ afterEach(() => vi.restoreAllMocks());
 type Coeur = '4e' | '5e';
 const FM = 40;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+const loin = () => pion('loin', 'ennemis', 29);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 
 function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
@@ -59,7 +59,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true): Banc {
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -150,7 +150,7 @@ describe('ce que chaque édition donne à lire', () => {
   });
   it('Innocence immaculée remonte à une journée', () => {
     const ouverte = (c: Coeur, il: number) => {
-      const b = ouvrir(c, [mage(), pion('h', 'heros', 6, { derniereCorruption: 720 - il })]);
+      const b = ouvrir(c, [mage(), pion('h', 'groupe', 6, { derniereCorruption: 720 - il })]);
       return evalCondition(sort(b, 'innocence-immaculee').conditionDeLancement!, combatConditionCtx(lu(b, 'h'), { label: '', caster: lu(b, 'mage'), now: 720, catalogue: cat(b) }), cat(b));
     };
     expect([ouverte('4e', 120), ouverte('5e', 120), ouverte('5e', 1500)]).toEqual([false, true, false]);
@@ -159,7 +159,7 @@ describe('ce que chaque édition donne à lire', () => {
 
 describe('Bénédictions', () => {
   it.each([['4e', undefined], ['5e', 'calme']] as const)('Bénédiction de Protection, %s : la garde demande %s', (c, skill) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 6), loin()]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 6), loin()]);
     lancer(b, 'benediction-de-protection');
     expect(gardeParFM(lu(b, 'e'), lu(b, 'mage'), cat(b))?.skill?.id).toBe(skill);
     expect(gardeParFM(lu(b, 'mage'), lu(b, 'e'), cat(b))).toBeUndefined();
@@ -176,12 +176,12 @@ describe('Bénédictions', () => {
 
 describe('Magie mineure et Magie des Arcanes', () => {
   it('Choc sonne jusqu’à la fin du prochain Tour du lanceur (CRB 070 l.347)', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 6), loin()]);
     lancer(b, 'choc', { sur: ['e'] });
     expect([hasCondition(lu(b, 'e'), 'sonne'), lu(b, 'e').activeEffects?.map((x) => x.duration)]).toEqual([true, [{ scale: 'tours', par: 'mage', left: 2 }]]);
   });
   it.each([['moyenne', true], ['petite', true], ['grande', false]] as const)('Poussée renverse l’heurté de Taille %s : %s', (size, tombe) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), pion('mur', 'ennemi', 7, { size }), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 6), pion('mur', 'ennemis', 7, { size }), loin()]);
     const avant = lu(b, 'mur').wounds.current;
     lancer(b, 'poussee', { sur: ['e'], centre: { x: 5, y: 5 } });
     expect([hasCondition(lu(b, 'e'), 'a-terre'), hasCondition(lu(b, 'mur'), 'a-terre'), lu(b, 'mur').wounds.current]).toEqual([true, tombe, avant]);
@@ -191,14 +191,14 @@ describe('Magie mineure et Magie des Arcanes', () => {
 
 describe('Bête, Cieux et Feu', () => {
   it('Vol du destin aveugle sous la nuée et frappe à la tête', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9, { armour: { corps: 9, tete: 0, brasG: 9, brasD: 9, jambeG: 9, jambeD: 9 } as never }), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 9, { armour: { corps: 9, tete: 0, brasG: 9, brasD: 9, jambeG: 9, jambeD: 9 } as never }), loin()]);
     lancer(b, 'vol-du-destin', { centre: { x: 9, y: 5 } });
     expect([hasCondition(lu(b, 'e'), 'aveugle'), hasCondition(lu(b, 'mage'), 'aveugle')]).toEqual([true, false]);
     finDuRound(b);
     expect(perdues(b, 'e')).toBe(4);
   });
   it('Bouclier céruléen : 3 PA contre le métal, et 6 Dégâts à qui touche', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 6), loin()]);
     lancer(b, 'bouclier-ceruleen', { dr: 5 });
     const pa = (arme: Weapon) => effectiveArmourAt(lu(b, 'mage'), 'corps', cat(b), arme);
     expect([pa(lame()), pa(lame({ matiere: 'bois' as never })), pa(lame({ type: 'distance', matiere: 'bois' as never }))]).toEqual([3, 0, 3]);
@@ -217,16 +217,16 @@ describe('Bête, Cieux et Feu', () => {
 });
 
 describe('Lumière, Mort et Ombres', () => {
-  const demon = (endurance: number) => pion('d', 'ennemi', 7, car({ endurance }, { ...traits('demoniaque'), groups: ['demon'] as never }));
+  const demon = (endurance: number) => pion('d', 'ennemis', 7, car({ endurance }, { ...traits('demoniaque'), groups: ['demon'] as never }));
   it.each([[20, 'banni'], [40, 30], [79, 30], [80, 60]] as const)('Fauche-démon, Endurance %i contre Intelligence 40 : %s', (endurance, attendu) => {
-    const b = ouvrir('5e', [mage(), demon(endurance), pion('temoin', 'ennemi', 9, { facing: 'O' } as never), loin()]);
+    const b = ouvrir('5e', [mage(), demon(endurance), pion('temoin', 'ennemis', 9, { facing: 'O' } as never), loin()]);
     lancer(b, 'fauche-demon', { sur: ['d'] });
     const d = b.getState().battle!.combatants.find((c) => c.id === 'd');
     expect(!d || d.dead ? 'banni' : d.wounds.max).toBe(attendu);
     expect(!!d?.activeEffects?.some((e) => e.finDeRencontre)).toBe(attendu === 30);
   });
   it('Filet d’Amyntok cloue et sonne l’Intelligence du lanceur en Rounds', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 7, car({ intelligence: 10 })), pion('loup', 'ennemi', 8, traits('bestial')), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 7, car({ intelligence: 10 })), pion('loup', 'ennemis', 8, traits('bestial')), loin()]);
     lancer(b, 'filet-d-amyntok', { sur: ['e'] });
     lancer(b, 'filet-d-amyntok', { sur: ['loup'] });
     for (let i = 0; i < 3; i++) finDuRound(b, 1);
@@ -235,7 +235,7 @@ describe('Lumière, Mort et Ombres', () => {
     expect(hasCondition(lu(b, 'e'), 'sonne')).toBe(false);
   });
   it.each([['mort-vivant', true], ['demoniaque', true], ['bestial', false]] as const)('Protection de Phâ, Trait %s : Brisé tant qu’il y est, %s', (trait, brise) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 6, traits(trait)), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 6, traits(trait)), loin()]);
     lancer(b, 'protection-de-pha', { centre: { x: 5, y: 5 } });
     expect(hasCondition(lu(b, 'e'), 'brise')).toBe(brise);
     const zone = b.getState().battle!.zones!.slice(-1)[0];
@@ -243,7 +243,7 @@ describe('Lumière, Mort et Ombres', () => {
   });
   it.each(['octogramme', 'sanctifier'] as const)('%s ferme son bord dans les deux sens à son Trait, sans regarder la Force Mentale', (id) => {
     const trait = id === 'octogramme' ? 'demoniaque' : 'mort-vivant';
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 20, car({ 'force-mentale': 99 }, traits(trait))), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 20, car({ 'force-mentale': 99 }, traits(trait))), loin()]);
     lancer(b, id, { centre: { x: 6, y: 5 } });
     const zone = b.getState().battle!.zones!.slice(-1)[0];
     expect(zone.barriere).toEqual({ deuxSens: true });
@@ -268,7 +268,7 @@ describe('Lumière, Mort et Ombres', () => {
     expect([atouts('l-epee-ardente-de-rhuin', 'epee'), atouts('lance-de-myrmidia', 'lance')]).toEqual([['devastatrice', 'magique'], ['devastatrice', 'magique']]);
   });
   it('Feu de l’âme et Vaincre les impies visent orcs et gobelins, pas toute Peau-Verte (CRB 067 l.340, l.358)', () => {
-    const vert = (id: string, x: number, ...groupes: string[]) => pion(id, 'ennemi', x, { groups: [...groupes, 'peau-verte'] as never });
+    const vert = (id: string, x: number, ...groupes: string[]) => pion(id, 'ennemis', x, { groups: [...groupes, 'peau-verte'] as never });
     const b = ouvrir('5e', [mage(), vert('orc', 6, 'orcs'), vert('gob', 6, 'gobelins-et-snotlings'), vert('snot', 6, 'gobelins-et-snotlings', 'snotlings'), loin()]);
     lesDesA(5, 5, () => lancer(b, 'feu-de-l-ame', { sur: ['orc', 'gob', 'snot'], dr: 3 }));
     expect(['orc', 'gob', 'snot'].map((x) => perdues(b, x))).toEqual([8, 8, 5]);
@@ -290,7 +290,7 @@ describe('Lumière, Mort et Ombres', () => {
     expect(JSON.stringify(corps?.activeEffects ?? [])).toContain('"id":"ethere"');
   });
   it('Miasme mystifiant se dissipe sans sonner', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 9), loin()]);
     lancer(b, 'miasme-mystifiant', { sur: ['e'], centre: { x: 9, y: 5 } });
     expect(['aveugle', 'assourdi', 'extenue'].map((x) => stacks(lu(b, 'e'), x as never))).toEqual([1, 1, 1]);
     for (let i = 0; i < 5; i++) finDuRound(b, 99);
@@ -305,19 +305,19 @@ describe('Magie naturelle et Sorcellerie', () => {
     expect(['magie', 'corruption', 'poison'].map((menace) => drDe(b, 'mage', { skill: { id: 'calme' }, menace }))).toEqual([2, 2, 0]);
   });
   it('Bonne volonté : +1 DR aux Tests de Sociabilité dans la zone', () => {
-    const b = ouvrir('5e', [mage(), pion('h', 'heros', 6), loin()]);
+    const b = ouvrir('5e', [mage(), pion('h', 'groupe', 6), loin()]);
     lancer(b, 'bonne-volonte', { centre: { x: 5, y: 5 } });
     expect(['h', 'loin'].map((id) => drDe(b, id, { characteristic: 'sociabilite' }))).toEqual([1, 0]);
   });
   it.each([[1, 1], [99, 6]])('Douleur paralysante à la tête, Résistance au dé %i : %i Sonné, qui durent le temps du sort', (de, n) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'heros', 9), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'groupe', 9), loin()]);
     lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'tete', de });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(n);
     for (let i = 0; i < 5; i++) finDuRound(b, 99);
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
   });
   it('Douleur paralysante : au geste répété, la cible, et non le lanceur, résiste au coup à la tête', () => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 9), loin()]);
     lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'corps', de: 1 });
     donnerUnTourNeuf(b, 'mage');
     b.getState().jouerLeGesteOffert('mage', 'spells/malediction-de-douleur-paralysante', 'e');
@@ -326,20 +326,20 @@ describe('Magie naturelle et Sorcellerie', () => {
     expect([stacks(lu(b, 'e'), 'sonne') > 0, stacks(lu(b, 'mage'), 'sonne')]).toEqual([true, 0]);
   });
   it.each([[0, 5, true], [0, 6, false], [1, 5, false]] as const)('Malédiction de malchance, %i Chance, dé %i : relancé %s', (fortune, de, relance) => {
-    const b = ouvrir('5e', [mage(), pion('h', 'heros', 9, { fortune }), loin()]);
+    const b = ouvrir('5e', [mage(), pion('h', 'groupe', 9, { fortune }), loin()]);
     lancer(b, 'malediction-de-malchance', { sur: ['h'] });
     expect([relanceDOffice(b.getState(), 'h', de), relanceDOffice(b.getState(), 'mage', de)]).toEqual([relance, false]);
     expect(drDe(b, 'h', { skill: { id: 'calme' } })).toBe(-1);
   });
   it.each([[false, 1], [true, 6]] as const)('Malédiction de malchance posée %s : au premier dé de 5, la Résistance laisse %i Sonné', (maudite, n) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 9), loin()]);
     if (maudite) lancer(b, 'malediction-de-malchance', { sur: ['e'] });
     imposerLesD100(5, 88);
     lancer(b, 'malediction-de-douleur-paralysante', { sur: ['e'], choix: 'tete' });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(n);
   });
   it.each([[0, 2, false], [5, 3, true]] as const)('Mauvais œil à %i DR : %i Exténué, Brisé %s, Peur 1', (dr, extenue, brise) => {
-    const b = ouvrir('5e', [mage(car({ force: 90 }, { kind: 'ennemi' })), pion('e', 'heros', 9)]);
+    const b = ouvrir('5e', [mage(car({ force: 90 }, { camp: 'ennemis' })), pion('e', 'groupe', 9)]);
     lancer(b, 'mauvais-oeil', { sur: ['e'], dr, de: 40 });
     expect([stacks(lu(b, 'e'), 'extenue'), hasCondition(lu(b, 'e'), 'brise')]).toEqual([extenue, brise]);
     expect(lu(b, 'e').psychState?.map((p) => [p.type, p.sourceId])).toEqual([['peur', 'mage']]);
@@ -348,17 +348,17 @@ describe('Magie naturelle et Sorcellerie', () => {
 
 describe('Démonologie et Chaos', () => {
   it.each([['moyenne', 30, 4, true], ['moyenne', 30, 0, false], ['grande', 30, 4, false]] as const)('Destruction de démon mineur, Taille %s, Endurance %i, à %i DR : détruit %s', (size, endurance, dr, detruit) => {
-    const b = ouvrir('5e', [mage(), pion('d', 'ennemi', 7, car({ endurance }, { ...traits('demoniaque'), size, groups: ['demon'] as never })), loin()]);
+    const b = ouvrir('5e', [mage(), pion('d', 'ennemis', 7, car({ endurance }, { ...traits('demoniaque'), size, groups: ['demon'] as never })), loin()]);
     lancer(b, 'destruction-de-demon-mineur', { sur: ['d'], dr, choix: 'force' });
     expect(!!lu(b, 'd').dead).toBe(detruit);
   });
   it('la cible imposée parmi les alliés prime celle parmi tous', () => {
     const porte = (parmi: 'tous' | 'allies') => ({ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'tourImpose', geste: 'attaquer', parmi }] });
-    const c = pion('e', 'ennemi', 6, { activeEffects: [porte('tous'), porte('allies')] as never });
+    const c = pion('e', 'ennemis', 6, { activeEffects: [porte('tous'), porte('allies')] as never });
     expect(attaqueImposee(c, cat(ouvrir('5e', [mage()])))?.parmi).toBe('allies');
   });
   it.each([[99, 'h'], [1, undefined]] as const)('Trahison de Tzeentch, un Critique et un Calme au dé %i : sa cible imposée est %s', (de, cible) => {
-    const b = ouvrir('5e', [mage(), pion('h', 'heros', 12), pion('e', 'heros', 9), loin()]);
+    const b = ouvrir('5e', [mage(), pion('h', 'groupe', 12), pion('e', 'groupe', 9), loin()]);
     lancer(b, 'trahison-de-tzeentch', { sur: ['e'], centre: { x: 9, y: 5 } });
     const imposee = () => cibleImposee(b.getState(), () => voileDuLieu(b.getState(), lu(b, 'e')), lu(b, 'e'), cat(b))?.id;
     expect(imposee()).toBeUndefined();
@@ -375,14 +375,14 @@ describe('Démonologie et Chaos', () => {
 
 describe('Miracles', () => {
   it.each([['masque-mortuaire', ['e', 'nu']], ['couronne-de-flammes', ['nu']]] as const)('%s effraie %j', (id, effrayes) => {
-    const immunise = (x: string, n: number, groupe: string) => pion(x, 'ennemi', n, { psychImmune: true, groups: [groupe] as never });
-    const b = ouvrir('5e', [mage(), immunise('e', 9, 'mort-vivant'), immunise('d', 10, 'demon'), pion('nu', 'ennemi', 11)]);
+    const immunise = (x: string, n: number, groupe: string) => pion(x, 'ennemis', n, { psychImmune: true, groups: [groupe] as never });
+    const b = ouvrir('5e', [mage(), immunise('e', 9, 'mort-vivant'), immunise('d', 10, 'demon'), pion('nu', 'ennemis', 11)]);
     lancer(b, id);
     expect(['e', 'd', 'nu'].filter((x) => collectRoundEndPsych(b.getState, lu(b, x), 1).some((due) => due.kind === 'peur' && due.sourceId === 'mage'))).toEqual([...effrayes]);
   });
   it('Martyr : la Sociabilité du prêtre s’ajoute à son Endurance', () => {
     const prises = (c: Coeur) => {
-      const b = ouvrir(c, [mage(car({ sociabilite: 60 })), pion('h', 'heros', 6), pion('e', 'ennemi', 7), loin()]);
+      const b = ouvrir(c, [mage(car({ sociabilite: 60 })), pion('h', 'groupe', 6), pion('e', 'ennemis', 7), loin()]);
       lancer(b, 'martyr', { sur: ['h'] });
       toucher(b, 'e', 'h', lame(), 9);
       return [perdues(b, 'h'), perdues(b, 'mage')];
@@ -395,20 +395,20 @@ describe('Miracles', () => {
     expect([hasCondition(lu(b, 'mage'), 'aveugle'), drDe(b, 'mage', { skill: { id: 'calme' } })]).toEqual([false, 1]);
   });
   it.each([[['e', 'h'], ['e', 'h']], [['h'], ['mage']]] as const)('Comète à deux queues sur %j frappe %j', (dans, frappes) => {
-    const b = ouvrir('5e', [mage(), pion('e', 'ennemi', 12), pion('h', 'heros', 13), loin()]);
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 12), pion('h', 'groupe', 13), loin()]);
     lancer(b, 'comete-a-deux-queues', { sur: [...dans], centre: { x: 12, y: 5 }, dr: 3 });
     expect(['mage', 'e', 'h'].filter((x) => perdues(b, x) > 0).sort()).toEqual([...frappes].sort());
     expect(perdues(b, frappes[0])).toBeGreaterThanOrEqual(4);
     expect(hasCondition(lu(b, frappes[0]), 'en-flammes')).toBe(true);
   });
   it('N’écoutez point la sorcière : −2 DR à tout Sort qui vise la zone', () => {
-    const b = ouvrir('5e', [mage(), pion('h', 'heros', 7), loin()]);
+    const b = ouvrir('5e', [mage(), pion('h', 'groupe', 7), loin()]);
     lancer(b, 'n-ecoutez-point-la-sorciere');
     const dr = (id: string, vise: string) => lignesDeResistance([lu(b, vise)], sort(b, id) as never, cat(b)).reduce((s, l) => s + l.dr, 0);
     expect([dr('choc', 'h'), dr('envol', 'h'), dr('choc', 'mage'), dr('choc', 'loin')]).toEqual([-2, -2, -2, 0]);
   });
   it('Vaincre les impies ne prend que les alliés', () => {
-    const b = ouvrir('5e', [mage(), pion('h', 'heros', 6), pion('e', 'ennemi', 7)]);
+    const b = ouvrir('5e', [mage(), pion('h', 'groupe', 6), pion('e', 'ennemis', 7)]);
     const { affects } = sort(b, 'vaincre-les-impies').target as unknown as { affects: never };
     expect(['mage', 'h', 'e'].filter((x) => evalCondition(affects, combatConditionCtx(lu(b, x), { label: '', caster: lu(b, 'mage'), now: 0, catalogue: cat(b) }), cat(b)))).toEqual(['mage', 'h']);
     lancer(b, 'vaincre-les-impies', { sur: ['h'] });
@@ -427,7 +427,7 @@ describe('Miracles', () => {
     expect([testValue(aigle, { skill: { id: 'perception' } } as never), aigle.traits?.find((t) => t.id === 'vol')?.value]).toEqual([55, 80]);
   });
   it.each([['criminel', true], ['vivant', false]] as const)('Entraves à la vérité sur un %s : Empêtré %s jusqu’au bout, sans Péché', (groupe, empetre) => {
-    const b = ouvrir('5e', [mage({ sinPoints: 0 }), pion('e', 'ennemi', 7, { groups: [groupe] as never }), loin()]);
+    const b = ouvrir('5e', [mage({ sinPoints: 0 }), pion('e', 'ennemis', 7, { groups: [groupe] as never }), loin()]);
     lancer(b, 'entraves-a-la-verite', { sur: ['e'] });
     finDuRound(b, 1);
     expect([hasCondition(lu(b, 'e'), 'empetre'), lu(b, 'mage').sinPoints ?? 0]).toEqual([empetre, 0]);
@@ -439,7 +439,7 @@ describe('hors du Livre de base', () => {
     ['pieu-funeste-demons', 'demon', true], ['pieu-funeste-demons', 'mort-vivant', false],
     ['pieu-funeste-morts-vivants', 'mort-vivant', true], ['pieu-funeste-morts-vivants', 'demon', false],
   ] as const)('%s, un « %s » entre dans l’aire, son Test de Calme raté : Brisé %s (ADE3 56)', (id, groupe, brise) => {
-    const b = ouvrir('4e', [mage(), pion('x', 'ennemi', 20, { groups: [groupe] as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('x', 'ennemis', 20, { groups: [groupe] as never }), loin()]);
     lancer(b, id, { centre: { x: 6, y: 5 }, rayon: 3 });
     imposerLesD100(99);
     applyZoneCrossings(b.getState, b.setState, lu(b, 'x'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));
@@ -447,7 +447,7 @@ describe('hors du Livre de base', () => {
     expect(hasCondition(lu(b, 'x'), 'brise')).toBe(brise);
   });
   it.each([[1, true], [99, false]] as const)('Pieu funeste : qui se remet de Brisé, au Test d’Intuition jeté %i, comprend %s (ADE3 56 l.35)', (de, compris) => {
-    const b = ouvrir('4e', [mage(), pion('gob', 'ennemi', 20, { groups: ['peau-verte'] as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('gob', 'ennemis', 20, { groups: ['peau-verte'] as never }), loin()]);
     lancer(b, 'pieu-funeste-peaux-vertes', { centre: { x: 6, y: 5 }, rayon: 3 });
     imposerLesD100(99);
     applyZoneCrossings(b.getState, b.setState, lu(b, 'gob'), { x: 20, y: 5 }, Array.from({ length: 14 }, (_x, i) => ({ x: 19 - i, y: 5 })));

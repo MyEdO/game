@@ -66,6 +66,20 @@ describe('mapQC — harnais QC de cartes (#778)', () => {
     expect(unreachable.map((z) => z.label)).toEqual(['Cellule scellée']);
   });
 
+  it('une pièce haute se rejoint par son échelle ; sans elle, elle est inatteignable (MyEdO/game#5217)', () => {
+    const grenier = (climb?: { kind: 'ladder' }): Scene => ({
+      ...buildScene({
+        id: 's-grenier', label: 'Grenier', size: [3, 3], terrain: 'herbe', heroStart: [0, 2],
+        levels: { z1: ['.G.', '...', '...'].join('\n') }, legend: { G: 'plancher' }, elevate: { G: 4 },
+        zoneMap: { z1: ['.X.', '...', '...'].join('\n') }, zoneLegend: { X: { label: 'Grenier' } },
+      }),
+      walls: climb ? [{ x: 1, y: 1, side: 'N', z: 1, climb }] : [],
+    });
+    const inatteignables = (scene: Scene) => unreachableDescriptiveZones(scene, startOf(scene)!).map((z) => z.label);
+    expect(inatteignables(grenier({ kind: 'ladder' }))).toEqual([]);
+    expect(inatteignables(grenier())).toEqual(['Grenier']);
+  });
+
   it('zone posée sur du mur (aucune case marchable) → inatteignable', () => {
     const scene = buildScene({
       id: 's-vide', label: 'Zone sur du mur', size: [3, 3], terrain: 'mur',

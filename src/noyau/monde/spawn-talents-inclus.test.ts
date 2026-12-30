@@ -110,14 +110,14 @@ it('l’arme de la dotation que le Trait décrit compte de même', () => {
 
 it('la flèche d’un tireur allié garde la part comprise', () => {
   const c = engage(profil(40, [tireur(2)], tir(10, 'arc-de-test')));
-  c.kind = 'heros';
+  c.camp = 'groupe';
   c.items = [...(c.items ?? []), { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, cat)!, qty: 12 }];
   const tiree = firedWeapon((id) => entreeDe('trappings', id, cat), null, c, cible, c.weapons[0].uid, undefined, undefined, undefined, cat);
   expect([tiree.qualities.map((q) => q.id), coup(c, tiree)]).toEqual([['empaleuse'], 10]);
 });
 
 it('un héros à l’épée ajoute tout son bonus', () => {
-  const h = combattantDeTest({ id: 'h', kind: 'heros', characteristics: { force: 40 }, talents: [{ talentId: COGNEUR, times: 2 }] });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: { force: 40 }, talents: [{ talentId: COGNEUR, times: 2 }] });
   h.items = [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!];
   recomputeLoadout(h, cat);
   expect(coup(h)).toBe(10);

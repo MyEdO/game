@@ -12,6 +12,7 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combat/gestes/champ.ts, combatCursor.ts, combatOrParty.ts.
  */
+import type { PlayerText } from '../i18n/playerText';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -167,9 +168,9 @@ export type HoverTargeting =
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
       line: 'dashed' | 'solid';
       /** Nom de l'arme ou du sort. */
-      title: string;
+      title: PlayerText;
       /** Libellé de la compétence employée (« Projectiles (Arcs) », « Langue (Magick) »…) ; absent, le geste ne jette aucun Test. */
-      skill?: string;
+      skill?: PlayerText;
       /** Valeur de compétence NUE, et l'écart `base → cible` que le réticule affiche à côté : `mod`
        *  couvre TOUT ce qui sépare les deux — modificateurs situationnels, Difficulté, plafond des
        *  Difficultés et écrêtage de la cible (peut être 0). */
@@ -193,7 +194,7 @@ export interface TilePreview {
   target: Pt;
   path?: Pt[];
   cost?: number;
-  label: string;
+  label: PlayerText;
 }
 
 /**
@@ -207,21 +208,21 @@ export interface TilePreview {
 
 export interface TargetingMode {
   id: IdDeModeDeCiblage;
-  /** Nom d'AFFICHAGE de la phase de ciblage, quand ce mode est un INTERLUDE (ciblage par la carte
+  /** Clé du nom de la phase de ciblage, quand ce mode est un INTERLUDE (ciblage par la carte
    *  sans modale : Frappe Mortelle, 2ᵉ frappe, Surincantation, pose de zone, bordée, téléportation).
    *  Rendu avec sa consigne (`consigneDuCiblage`) — la SORTIE, elle, vit au registre des actions
    *  (`surface: 'interlude'`). Absent = mode ordinaire, aucun bandeau. */
-  label?: string;
+  phase?: MsgKey;
   /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`). Absente = mode ordinaire. */
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
   candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
   /** Les `candidates` de ce mode sont-ils PEINTS en anneaux sur le terrain quand il tient le ciblage,
-   *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'hostile'` =
+   *  et de quelle TEINTE ? `'ami'` = la cible élue est un allié (anneau vert : Soin) ; `'ennemis'` =
    *  un adversaire. Absent = ce mode ne peint aucun anneau de candidat (l'attaque en mode neutre a les
    *  siens, `validTargets` ; Dissiper n'en peint pas). SÉMANTIQUE D'AFFICHAGE déclarée au
    *  mode : le peintre ne connaît aucun id. */
-  anneauCandidats?: 'ami' | 'hostile';
+  anneauCandidats?: 'ami' | 'ennemis';
   commitCombatant?(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void;
   /** Ce clic-token, sur CETTE cible, n'ouvre-t-il qu'un CHOIX D'ÉCRAN — le paramètre borné qui reste
    *  à demander — sans rien commettre au jeu ? PUR. Vrai = le geste se joue ENTIER chez l'ÉMETTEUR :
@@ -312,7 +313,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   const block = batteryBlock(get, active, target);
   if ('refus' in block) return { kind: 'invalid', reason: block.reason };
   const side = targetArc(capEnCombat(get(), active.id) ?? 'N', directionDesCorps(get().scene, corpsDe(active)!, corpsDe(target)!, catalogueDu(get())));
-  return { kind: 'ok', line: 'dashed', title: `Bordée ${side}`, skill: 'Tir de batterie', base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.bordee', { bord: t(`bord.${side}`) }), skill: t('fenetre.tirDeBatterie'), base: 0, mod: 0, dmg: null };
 }
 
 /** Le sort, ou l'une de ses options, peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; HEPG 42 l.17 */
@@ -355,7 +356,7 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   return {
     kind: 'ok',
     line: 'dashed',
-    title: spell.label,
+    title: dataLabel(spell.label),
     skill: testSkillLabel(castInfo(spell), cat),
     base: pv.base,
     mod: pv.target - pv.base,
@@ -511,7 +512,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
     const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
     if (!p) return { kind: 'none' };
     const join = isPosteManned(p, battle.combatants);
-    return { kind: 'ok', line: 'solid', title: `${join ? 'Renfort' : 'Servir'} : ${p.item.label}`, skill: join ? "Renfort d'équipe" : 'Chef de pièce', base: 0, mod: 0, dmg: null };
+    return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(p.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
@@ -530,15 +531,15 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   if (refus) return { kind: 'invalid', reason: refus.reason };
   if (option.targeting === 'zone') { // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
     const route = option.def && ciblesDeManoeuvre(s.scene, battle, voileDuLieu(get(), active), get().possessions, active, option.def, target, cat).route;
-    return { kind: 'ok', line: route ? 'solid' : 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
+    return { kind: 'ok', line: route ? 'solid' : 'dashed', title: dataLabel(option.label), ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null, ...(route ? { path: route.chemin } : {}) };
   }
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return !refusAuContact(active, target, cat)
-      ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
+      ? { kind: 'ok', line: 'dashed', title: t('fenetre.auContact'), skill: testSkillLabel({ skill: { id: 'corps-a-corps' } }, cat), base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   if (option.targeting === 'grapple') // Empoignade (LDB 14 l.161) : Test opposé de Force, pas une frappe ; par la gratuite du Tentacule qui tient la cible (LDB 85 l.405)
     return !refusDEmpoignade(s.scene, battle, active, target, option.kind, cat)
-      ? { kind: 'ok', line: 'dashed', title: 'Empoignade', skill: 'Force', base: 0, mod: 0, dmg: null }
+      ? { kind: 'ok', line: 'dashed', title: t('fenetre.empoignade'), skill: testSkillLabel({ characteristic: 'force' }, cat), base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   // === MÊLÉE (Arme + gratuites) : approche-puis-frappe — chemin réel + réticule au survol (le clic commet) ;
   // l'aperçu est calculé depuis la case d'ARRIVÉE. Seul geste dont la Difficulté se compose depuis une arme
@@ -552,7 +553,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
     kind: 'ok',
     // Gratuite (Morsure/Caudale/Tentacule) = toujours mêlée (trait solide) ; Arme = tir pointillé si à distance.
     line: option.freeManeuverId ? 'solid' : p.kind === 'distance' ? 'dashed' : 'solid',
-    title: p.weapon.label,
+    title: dataLabel(p.weapon.label),
     skill: attackTestLabel(active, p.weapon, p.kind, cat),
     base: p.base,
     // L'aperçu porte DÉJÀ sa cible plafonnée et écrêtée (`previewAttack` → `rollLine`) : le réticule
@@ -580,7 +581,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   if (!soignablesAPortee(s, active).some((c) => c.id === target.id)) return { kind: 'none' };
   const ouverture = ouvertureDuSoin(s, active, target);
   if (!estUneOuverture(ouverture)) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
-  return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, ouverture.mode), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'solid', title: t('consigne.titre.soin'), skill: libelleDuSoin(ouverture.test, cat, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
 /** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
@@ -594,7 +595,7 @@ export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): Dispella
  *  tait, et le clic dit sa raison (`DISPEL_MODE.commitCombatant`). */
 function dispelAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   if (dispellableOnCarrier(get, target.id).length === 0) return { kind: 'invalid', reason: 'sans-sort-dissipable' };
-  return { kind: 'ok', line: 'dashed', title: 'Dissiper', skill: testSkillLabel(incantationArcane(), catalogueDu(get())), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'dashed', title: t('consigne.titre.dissipation'), skill: testSkillLabel(incantationArcane(), catalogueDu(get())), base: 0, mod: 0, dmg: null };
 }
 
 /** Mode SURINCANTATION (+Cible, LDB 47 l.28) : cibles supplémentaires éligibles (portée/éveillées/LdV). */
@@ -605,7 +606,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
   if (!caster || !spell || !candidatesDeLIncantation(s, pc, caster, spell, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
-  return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
+  return { kind: 'ok', line: 'dashed', title: dataLabel(spell.label), skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
 /** Mode FRAPPE MORTELLE. LDB 14 l.9 ; LDB 62 l.163-164 */
@@ -620,7 +621,7 @@ function cleaveAffordance(get: Get, _active: Combatant, target: Combatant): Hove
   // L'enchaînement est une VRAIE frappe : son réticule porte la valeur et la Difficulté du jet qu'il
   // ouvrira, comme le ciblage ordinaire (`attackAffordance`) — un interlude n'est pas un ciblage aveugle.
   const p = previewAttack(get, atk, target);
-  return { kind: 'ok', line: 'solid', title: 'Frappe Mortelle', skill: attackTestLabel(atk, weapon, 'melee', cat), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
+  return { kind: 'ok', line: 'solid', title: t('consigne.phase.frappeMortelle'), skill: attackTestLabel(atk, weapon, 'melee', cat), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
 /** Mode 2ᵉ FRAPPE (deux armes, LDB 10 l.767-773) : cibles à portée de la main secondaire. */
@@ -634,7 +635,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
   const p = apercuDeLaSeconde(get, atk, target, off);
-  return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
+  return { kind: 'ok', line: 'solid', title: t('consigne.phase.deuxArmes'), skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -643,7 +644,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 
 /** Le Test que jette `active` pour la manœuvre `option`, nommé : son attaque (`testDeLAttaquant`), à défaut le Test de l'auteur
  *  que porte son Flow (`testDeLAuteur`), sinon aucun. #7491 */
-function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Catalogue): { skill?: string } {
+function testDeLaManoeuvre(active: Combatant, { id, def }: AttackOption, cat: Catalogue): { skill?: PlayerText } {
   const a = attaqueDeCle(traitsPortes(active, cat), id, cat, active);
   const test = a?.def.stat ? testDeLAttaquant(active, a, 0, cat).teste : def?.effects.map((e) => testDeLAuteur(e.flow)).find(Boolean);
   return test ? { skill: testSkillLabel(test, cat) } : {};
@@ -780,8 +781,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false, visee,
     };
     const chargeFrom = { ...active.pos! };
-    apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
-    const definitif = emettreLeDeplacement(get, set, active);
+    const mene = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
+    apresDeplacement = mene.glisses;
+    const definitif = emettreLeDeplacement(get, set, active) || mene.definitif;
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), cat), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
@@ -795,8 +797,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const b = get().battle!;
       const snapshot = segmentJoue(b) ? b.moveSnapshot ?? null : captureMoveSnapshot(b, get().facing);
       const moveFrom = { ...active.pos! };
-      apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path);
-      const definitif = emettreLeDeplacement(get, set, active);
+      const mene = menerAuBout(get, set, active, plan.dest, plan.path);
+      apresDeplacement = mene.glisses;
+      const definitif = emettreLeDeplacement(get, set, active) || mene.definitif;
       const apres = garanti(get().battle, active.id, 'combat du déplacement');
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
       set({ battle: { ...apres, ...depenserLeMouvement(apres, active, plan.cost, cat), moveSnapshot: definitif ? null : snapshot, action: null, reachable: new Map(), preview: null } });
@@ -906,7 +909,7 @@ export const CAST_MODE = {
   id: 'incantation', affordance: castAffordance, commitCombatant: castClickCommit, commitTile: castCommitTile,
 } satisfies TargetingMode;
 const BATTERY_MODE = {
-  id: 'bordee', label: 'Bordée', consigne: 'consigne.bordee', affordance: batteryAffordance,
+  id: 'bordee', phase: 'consigne.phase.bordee', consigne: 'consigne.bordee', affordance: batteryAffordance,
   commitCombatant: (get, _set, active, id) => { get().ouvrirLaBordee(active.id, id); },
 } satisfies TargetingMode;
 const HEAL_MODE = {
@@ -945,7 +948,7 @@ const DISPEL_MODE = {
   },
 } satisfies TargetingMode;
 const OVERCAST_MODE = {
-  id: 'surincantation', label: 'Surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'hostile',
+  id: 'surincantation', phase: 'consigne.phase.surincantation', consigne: 'consigne.surincantation', affordance: overcastAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
     const pc = incantationEnCours(s);
@@ -969,18 +972,18 @@ const OVERCAST_MODE = {
 const adversairesEnOption = (get: Get<Jeu>): Combatant[] =>
   (designationOuverte(get())?.options ?? []).flatMap((o) => { const c = inBattleId(get().battle, o.key); return c ? [c] : []; });
 const CLEAVE_MODE = {
-  id: 'frappeMortelle', label: 'Frappe Mortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'hostile',
+  id: 'frappeMortelle', phase: 'consigne.phase.frappeMortelle', consigne: 'consigne.frappeMortelle', affordance: cleaveAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => ciblesDuBalayage(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperEnBalayage(id); },
 } satisfies TargetingMode;
 const DUAL_MODE = {
-  id: 'deuxArmes', label: 'Des deux armes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'hostile',
+  id: 'deuxArmes', phase: 'consigne.phase.deuxArmes', consigne: 'consigne.deuxArmes', affordance: dualAffordance, anneauCandidats: 'ennemis',
   candidates: (get) => ciblesDeLaDoubleFrappe(get()),
   commitCombatant: (get, _set, _active, id) => { get().frapperDeLaSecondeArme(id); },
 } satisfies TargetingMode;
 const DESIGNATION_MODE = {
-  id: 'designation', label: 'Adversaire à désigner', consigne: 'consigne.designation', anneauCandidats: 'hostile',
-  affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: 'Désigner', base: 0, mod: 0, dmg: null } : { kind: 'none' }),
+  id: 'designation', phase: 'consigne.phase.designation', consigne: 'consigne.designation', anneauCandidats: 'ennemis',
+  affordance: (get, _active, target) => (adversairesEnOption(get).some((c) => c.id === target.id) ? { kind: 'ok', line: 'dashed', title: t('consigne.titre.designation'), base: 0, mod: 0, dmg: null } : { kind: 'none' }),
   candidates: (get) => adversairesEnOption(get),
   commitCombatant: (get, _set, _active, id) => {
     const etape = designationOuverte(get());
@@ -988,12 +991,12 @@ const DESIGNATION_MODE = {
   },
 } satisfies TargetingMode;
 const TELEPORT_MODE = {
-  id: 'teleportation', label: 'Téléportation', consigne: 'consigne.teleportation',
+  id: 'teleportation', phase: 'consigne.phase.teleportation', consigne: 'consigne.teleportation',
   tileValidAt: (get, _active, pt) => !!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z)),
   commitTile: (get, set, _active, pt) => poserLeTeleporte(get, set, pt),
   tilePreview: (get, _active, pt) => {
     const depart = teleporteDe(get())?.pos;
-    return depart ? { target: pt, path: [depart, pt], label: 'Téléporter' } : null;
+    return depart ? { target: pt, path: [depart, pt], label: t('consigne.titre.teleportation') } : null;
   },
 } satisfies TileTargetingMode;
 /** POUSSÉE d'un engin de siège (ADE II 8 l.258, Lot 2 #156) : case-cible parmi `battle.reachable`
@@ -1005,12 +1008,12 @@ const PUSH_MODE = {
   tilePreview: (get, active, pt) => {
     if (!active.pos) return null;
     const cost = get().battle?.reachable.get(tileKey(pt.x, pt.y, pt.z)) ?? 0;
-    return { target: pt, path: [active.pos, pt], cost, label: `Pousser (${cost})` };
+    return { target: pt, path: [active.pos, pt], cost, label: t('consigne.titre.poussee', { cout: cost }) };
   },
 } satisfies TileTargetingMode;
 /** Pose libre d'un gabarit de zone (sort de ZdE après jet OU pilonnage indirect de siège). */
 const PLACING_MODE = {
-  id: 'poseDeLaZone', label: 'Pose de la zone', consigne: 'consigne.poseDeLaZone',
+  id: 'poseDeLaZone', phase: 'consigne.phase.poseDeLaZone', consigne: 'consigne.poseDeLaZone',
   tileValidAt: (get, _active, pt) => {
     const s = get();
     const pz = placingZoneOf(s, catalogueDu(s));
@@ -1018,7 +1021,7 @@ const PLACING_MODE = {
   },
   commitTile: (get, set, _active, pt) => commitPlacedZone(get, set, pt),
   commitCombatant: placingCommitCombatant,
-  tilePreview: (_get, _active, pt) => ({ target: pt, label: 'Poser la zone' }),
+  tilePreview: (_get, _active, pt) => ({ target: pt, label: t('consigne.titre.poseDeLaZone') }),
 } satisfies TileTargetingMode;
 
 /** Catalogue des modes-CASE (#198) — SOURCE UNIQUE pour la garde exhaustive (test qui les itère et
@@ -1036,9 +1039,6 @@ const MODE_PAR_ID: { readonly [M in IdDeModeDeCiblage]: TargetingMode & { readon
 
 /** Catalogue de TOUS les modes, énumérables à l'exécution (libellé de phase d'un interlude). */
 export const TARGETING_MODES: readonly TargetingMode[] = Object.values(MODE_PAR_ID);
-
-/** Nom d'affichage de la phase de ciblage d'un mode (`undefined` = mode sans bandeau). */
-export const targetingModeLabel = (modeId: IdDeModeDeCiblage): string | undefined => MODE_PAR_ID[modeId].label;
 
 /**
  * Ennemis GRISÉS hors Ligne de Vue du héros actif (LDB 13 l.114 ; sort : LDB 46 l.121), la source unique
@@ -1087,9 +1087,9 @@ export function currentTargetingMode(get: Get<Jeu>): TargetingMode {
 }
 
 /** Ce que la carte attend du joueur sous le mode de ciblage en cours : la phase et sa consigne ; `null` sous un mode ordinaire. */
-export function consigneDuCiblage(get: Get<Jeu>): { phase: string; consigne: MsgKey } | null {
-  const { label, consigne } = currentTargetingMode(get);
-  return label && consigne ? { phase: label, consigne } : null;
+export function consigneDuCiblage(get: Get<Jeu>): { phase: MsgKey; consigne: MsgKey } | null {
+  const { phase, consigne } = currentTargetingMode(get);
+  return phase && consigne ? { phase, consigne } : null;
 }
 
 /**

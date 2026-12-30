@@ -25,7 +25,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { PASSE } from '../laissezPasser.testkit';
-import { ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
+import { faireEntrer, ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
 const VIF = 'talent-vif-de-fixture';
@@ -54,7 +54,7 @@ const initiatives = () => Object.fromEntries(g().battle!.combatants.map((c) => [
 describe('La phase d’Initiative s’ouvre avant le premier tour (CRB 033 l.29 ; M4)', () => {
   it('lancerLeCombat au cœur 5e : un d10 par combattant avant tout ordre, puis l’ordre posé et la pause de début de Round', () => {
     seedBattleRng(11);
-    banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 6, y: 10 } })] });
+    banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 6, y: 10 } })] });
     g().lancerLaScene(testScene());
     g().lancerLeCombat('enc-mutants');
     naitreDOffice(g);
@@ -99,7 +99,7 @@ describe('Exemple du livre : Tollich, Perdita et les cultistes (CRB 033 l.31-33)
 
 describe('Combat Reflexes : deux jets, le porteur garde l’un (CRB 021 l.141)', () => {
   it('le d10 est doublé : deux jets tirés par la porte, offerts en choix, le plus haut par défaut', () => {
-    ouvrirLaPhase([pnj('vif', 40, { kind: 'heros', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
+    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
     const garde = g().pendingCascade!.participants[0];
     expect({ genre: garde.kind, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, porteur: garde.actorId })
       .toEqual({ genre: 'deuxJets', jets: [3, 9], defaut: '1', porteur: 'vif' });
@@ -108,13 +108,13 @@ describe('Combat Reflexes : deux jets, le porteur garde l’un (CRB 021 l.141)',
   });
 
   it('le porteur qui garde le plus bas joue le plus bas', () => {
-    ouvrirLaPhase([pnj('vif', 40, { kind: 'heros', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
+    ouvrirLaPhase([pnj('vif', 40, { camp: 'groupe', talents: [{ talentId: REFLEXES, times: 1 }] })], [3, 9]);
     draineEtapes(g, 20, undefined, (e) => (e.kind === 'deuxJets' ? '0' : undefined));
     expect(initiatives().vif).toBe(7);
   });
 
   it('sans le talent : un seul d10, sans garde', () => {
-    ouvrirLaPhase([pnj('lent', 40, { kind: 'heros' })], [3, 9]);
+    ouvrirLaPhase([pnj('lent', 40, { camp: 'groupe' })], [3, 9]);
     expect(genres(draineEtapes(g))).toEqual(['initiativeDeCombat']);
     expect(initiatives().lent).toBe(7);
   });
@@ -137,21 +137,30 @@ describe('Fast : +2 à l’Initiative de combat pour l’arme de la main princip
 describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit qui agit avant (CRB 033 l.29)', () => {
   it('deux à égalité : le Test opposé, puis le choix du vainqueur, qui décide de l’ordre', () => {
     // d10 : 5, 5 ; Test : jet du premier entré (a) 90, raté ; jet de b 10, réussi → b l'emporte.
-    const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40, { kind: 'heros' })], [5, 5, 90, 10]);
+    const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40, { camp: 'groupe' })], [5, 5, 90, 10]);
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     const choix = jouees.find((e) => e.kind === 'initiativeAvantApres')!;
     expect({ jetsDuTest: des.d100(), vainqueur: choix.actorId, ordre: g().battle!.order }).toEqual({ jetsDuTest: 2, vainqueur: 'b', ordre: ['a', 'b'] });
   });
 
+  it.each([['devant le premier qu’il bat', [90, 10], ['h', 'r', 'b', 'a']], ['derrière qui le bat', [10, 90, 90, 10], ['h', 'b', 'r', 'a']]] as const)('un renfort à égalité se range %s, sans reclasser les autres (MyEdO/game#5211)', (_, faces, attendu) => {
+    // À l'ouverture, d10 : 1 (h, 10), 5, 5 ; Test : a 90, b 10. Puis le d10 du renfort `r`, 5, et ses Tests opposés.
+    ouvrirLaPhase([pnj('h', 90, { camp: 'groupe' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10, 5, ...faces]);
+    draineEtapes(g, 20);
+    faireEntrer(banc, [pnj('r', 40)]);
+    draineEtapes(g, 20);
+    expect({ initiative: initiatives().r, ordre: g().battle!.order }).toEqual({ initiative: 9, ordre: attendu });
+  });
+
   it('un vainqueur que personne ne tient agit avant, sans que la séquence du joueur le demande', () => {
     // d10 : 1 (h, 10), 5, 5 ; Test : jet de a 90, raté ; jet de b 10, réussi → b l'emporte.
-    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    ouvrirLaPhase([pnj('h', 90, { camp: 'groupe' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
   });
 
   it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {
-    ouvrirLaPhase([pnj('h', 90, { kind: 'heros' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
+    ouvrirLaPhase([pnj('h', 90, { camp: 'groupe' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
     const jouees = draineEtapes(g);
     expect({ jouees: genres(jouees), ordre: g().battle!.order }).toEqual({ jouees: ['initiativeDeCombat'], ordre: ['h', 'b', 'a'] });
   });
@@ -160,7 +169,7 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     // d10 : 5 ×3. b contre a : a 10, b 90 → a gagne, agit avant → b affronte… personne d'autre : b après a.
     // c contre a : a 10, c 90 → a gagne, avant ; c contre b : b 90, c 10 → c gagne, avant → c devant b.
     // Un héros d'Initiative 90 (d10 : 1 → 10) mène, pour que le combat survive à la phase.
-    const h = pnj('h', 90, { kind: 'heros' });
+    const h = pnj('h', 90, { camp: 'groupe' });
     const des = ouvrirLaPhase([pnj('a', 40), pnj('b', 40), pnj('c', 40), h], [5, 5, 5, 1, 10, 90, 10, 90, 90, 10]);
     draineEtapes(g, 40);
     expect({ tests: des.d100() / 2, ordre: g().battle!.order })
@@ -190,7 +199,7 @@ describe('Riposte : toute défense de mêlée gagnée frappe, sans déclaration 
   it('une ESQUIVE gagnée frappe l’attaquant', () => {
     seedBattleRng(7);
     const defenseur = pnj('defenseur', 40, { talents: [{ talentId: RIPOSTE, times: 1 }], weapons: [arme('epee', { hand: 'main' })], pos: { x: 1, y: 0 } });
-    const attaquant = pnj('attaquant', 40, { kind: 'heros', weapons: [arme('dague', { hand: 'main' })], pos: { x: 0, y: 0 } });
+    const attaquant = pnj('attaquant', 40, { camp: 'groupe', weapons: [arme('dague', { hand: 'main' })], pos: { x: 0, y: 0 } });
     const battle = {
       combatants: [defenseur, attaquant], order: ['defenseur', 'attaquant'], baseOrder: ['defenseur', 'attaquant'], turn: 1, round: 1, action: null,
       selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

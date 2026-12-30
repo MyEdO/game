@@ -29,11 +29,11 @@ const maitrise = (times: number) => [{ talentId: ID_MAITRISE, times }];
 const MAITRISE = maitrise(1);
 
 let numero = 0;
-const etre = (kind: Combatant['kind'], size: SizeCategory, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: `${kind}-${size}-${numero++}`, kind, size, ...over });
-const heros = (size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) => etre('heros', size, over);
+const etre = (camp: Combatant['camp'], size: SizeCategory, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id: `${camp}-${size}-${numero++}`, camp, size, ...over });
+const heros = (size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) => etre('groupe', size, over);
 const ennemis = (n: number, size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) =>
-  Array.from({ length: n }, () => etre('ennemi', size, over));
+  Array.from({ length: n }, () => etre('ennemis', size, over));
 
 /** `cible` Engagée avec chacun de ses `adversaires`. */
 function melee(cible: Combatant, adversaires: readonly Combatant[]): Combatant[] {

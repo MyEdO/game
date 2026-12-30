@@ -60,7 +60,7 @@ const CAT: Catalogue = (() => {
 const jourDe = (saison: Season): number => Array.from({ length: 400 }, (_, j) => j * MINUTES_PER_DAY).find((m) => currentSeason(m, CAT) === saison)!;
 
 function interludeEn(saison: Season): Banc {
-  const h = withBourseMoney(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', progression: '5e', items: [], skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] }), fromBrass(200), idsDeTest);
+  const h = withBourseMoney(combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', progression: '5e', items: [], skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] }), fromBrass(200), idsDeTest);
   const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [h], screen: 'interlude', gameTime: jourDe(saison) } });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);

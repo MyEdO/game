@@ -10,7 +10,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /**
  * Garde-fou « un Test REMONTE à un humain vs se résout INLINE » — au CHOKE-POINT du prédicat, pas par
- * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le `kind` : trois
+ * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le camp porté : trois
  * prédicats d'AFFORDANCE LOCALE vivent dans `netOwnership` (`humanControlled`/`pilotedByHuman`/
  * `aiDriven`) et un prédicat de SURFACE, seat-agnostique, vit dans `rollSeam` (`surfaceOf`, #1262 —
  * le porteur d'un AUTRE siège surface aussi). Quatre volets :
@@ -187,9 +187,9 @@ function freshCombat() {
   get().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = get().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.aiControlled = silence; // volet (d) : ré-silençage réel (contrôleur ≠ humain → pas de remontée)
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   const E = enemies[0];
   enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source ennemie
   H.pos = { x: 10, y: 10 };
@@ -226,7 +226,7 @@ function behavioralFloor(): void {
     seedBattleRng(4);
     const { H, E } = freshCombat();
     E.traits = [{ id: 'corruption', arg: 'mineure' }];
-    openCombatEndCascade(get, set, 'victoire');
+    openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'expositionALaCorruption' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
   // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.

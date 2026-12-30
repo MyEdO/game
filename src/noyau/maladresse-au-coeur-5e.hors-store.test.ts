@@ -42,9 +42,9 @@ const auSol = () => Object.entries(get().objetsAuSol);
 const etapes = () => (get().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
 
 /** `id`, une épée d'inventaire en main principale. */
-function epeiste(id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant {
+function epeiste(id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant {
   const c = combattantDeTest({
-    id, kind, label: id, pos: { x, y: 2 }, wounds: blessuresDeBase(40), ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }),
+    id, camp, label: id, pos: { x, y: 2 }, wounds: blessuresDeBase(40), ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }),
     characteristics: { 'capacite-de-combat': 40, force: 40, endurance: 40, agilite: 30, initiative: 30 },
     items: [objetDeTest('epee', { uid: `lame-${id}`, equipped: true })], loadouts: [{ id: 'main', main: `lame-${id}` }], activeLoadoutId: 'main', ...over,
   });
@@ -52,12 +52,12 @@ function epeiste(id: string, kind: Combatant['kind'], x: number, over: Partial<C
   return c;
 }
 /** `maladroit` rate son attaque sur un 33 contre `autre`, l'arme `arme` en main, au cœur et aux règles de `cat`. */
-function rater(cat: ReturnType<typeof catalogueAu>, maladroit = epeiste('m', 'heros', 2), arme: (c: Combatant) => Weapon = (c) => c.weapons[0]): void {
+function rater(cat: ReturnType<typeof catalogueAu>, maladroit = epeiste('m', 'groupe', 2), arme: (c: Combatant) => Weapon = (c) => c.weapons[0]): void {
   banc = ouvrirLeBanc({ catalogue: cat });
-  const tous = [maladroit, epeiste('v', maladroit.kind === 'heros' ? 'ennemi' : 'heros', 7)];
+  const tous = [maladroit, epeiste('v', maladroit.camp === 'groupe' ? 'ennemis' : 'groupe', 7)];
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('maladresse', 12, 5), party: tous.filter((c) => c.kind === 'heros'),
+    mode: 'battle', scene: emptyScene('maladresse', 12, 5), party: tous.filter((c) => c.camp === 'groupe'),
     battle: { combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, reachable: new Map(), action: null, selectedSpellId: null } as never,
   });
   const res = {
@@ -83,15 +83,15 @@ describe('l’arme lâchée (CRB 036 l.80)', () => {
   });
 
   it('l’ennemi de l’IA reprend la sienne de son Action', () => {
-    rater(catalogueAu('5e'), epeiste('m', 'ennemi', 2));
+    rater(catalogueAu('5e'), epeiste('m', 'ennemis', 2));
     expect(auSol()).toHaveLength(1);
     jouerLeTourDeLIA(banc, 'v', 'm');
     expect([relu('m').weapons[0].uid, auSol()]).toEqual(['lame-m', []]);
   });
 
   it.each([
-    ['les mains nues', epeiste('m', 'heros', 2, { items: [], loadouts: [] })],
-    ['une attaque naturelle', epeiste('m', 'heros', 2, { items: [], loadouts: [], weapons: [{ uid: 'griffes', label: 'Griffes', type: 'melee', natural: true, damage: { plusBF: true, flat: 4 }, qualities: [] }] })],
+    ['les mains nues', epeiste('m', 'groupe', 2, { items: [], loadouts: [] })],
+    ['une attaque naturelle', epeiste('m', 'groupe', 2, { items: [], loadouts: [], weapons: [{ uid: 'griffes', label: 'Griffes', type: 'melee', natural: true, damage: { plusBF: true, flat: 4 }, qualities: [] }] })],
   ])('%s : rien à lâcher, le Tableau se tire', (_nom, porteur) => {
     rater(catalogueAu('5e'), porteur);
     expect(auSol()).toEqual([]);

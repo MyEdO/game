@@ -48,7 +48,7 @@ const EPEE = arme('epee', 'melee');
 const ARC = arme('arc', 'distance');
 const eclaire = (id: string, cat: Catalogue, reglageDeLampe?: ItemInstance['reglageDeLampe']): Pick<Combatant, 'items'> => ({ items: [{ ...itemFromTrappingById(id as never, () => id, undefined, undefined, cat)!, equipped: true, reglageDeLampe } as ItemInstance] });
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros', pos: { x, y: 0 }, movement: 4, weapons: [EPEE, ARC], wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, agilite: 50, endurance: 30 }, ...over,
+  id, label: id, camp: 'groupe', pos: { x, y: 0 }, movement: 4, weapons: [EPEE, ARC], wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, agilite: 50, endurance: 30 }, ...over,
 });
 interface Lieu { regle?: { id: string }; sol?: string; lumiere?: string; cat?: Catalogue }
 /** Le combat de `combattants` sur une rangée de `sol`, à la lumière ambiante `lumiere`, sous la règle `regle`. */
@@ -59,7 +59,7 @@ function ouvrir({ regle = CAVE, sol = 'dalle-du-banc', lumiere = 'tenebres', cat
     entities: [], dialogues: [], triggers: [], encounters: [], flags: {}, integrite: { rule: regle, score: 0 } } as unknown as Scene;
   const battle = { combatants: combattants, order: ids, baseOrder: ids, turn: 0, round: 1, acted: false, action: null, movementUsed: 0,
     movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [] } as unknown as BattleState;
-  banc.setState({ scene, mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), pendingCascade: null, battle });
+  banc.setState({ scene, mode: 'battle', party: combattants.filter((c) => c.camp === 'groupe'), pendingCascade: null, battle });
   return { banc, de: (id) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
 }
 const des = (...faces: number[]) => poserBattleRng({ ...desEnSuite(faces, { borne: true, ensuite: 50 }), graine: () => 0 });
@@ -86,7 +86,7 @@ describe('courir sans voir (LSS 38 l.47)', () => {
   });
 
   it('la Charge le demande aussi', () => {
-    const { banc, de } = ouvrir({}, mk('e', 4, { kind: 'ennemi', aiControlled: true }), mk('d', 5));
+    const { banc, de } = ouvrir({}, mk('e', 4, { camp: 'ennemis', aiControlled: true }), mk('d', 5));
     des(99, 99, 99);
     expect(declarerLaCharge(banc.getState, banc.setState, de('e'), de('d'), 1)).toBe(true);
     expect(hasCondition(de('e'), A_TERRE, CAT)).toBe(true);
@@ -94,7 +94,7 @@ describe('courir sans voir (LSS 38 l.47)', () => {
 
   it('y tomber risque le plafond du même lieu (LSS 38 l.110)', () => {
     const cat = catalogueDuProcessus();
-    const { banc, de } = ouvrir({ regle: { id: 'souterrain' }, sol: 'pave', cat }, mk('e', 4, { kind: 'ennemi', aiControlled: true }), mk('d', 5));
+    const { banc, de } = ouvrir({ regle: { id: 'souterrain' }, sol: 'pave', cat }, mk('e', 4, { camp: 'ennemis', aiControlled: true }), mk('d', 5));
     des(99, 99, 99);
     declarerLaCharge(banc.getState, banc.setState, de('e'), de('d'), 1);
     expect(hasCondition(de('e'), A_TERRE, cat)).toBe(true);
@@ -105,7 +105,7 @@ describe('courir sans voir (LSS 38 l.47)', () => {
 describe('porter la seule lumière (LSS 38 l.76)', () => {
   const vue = (c: Combatant) => testStatePenalty(c, { id: 'perception' }, { sense: 'vue' }, CAT);
   it('elle éblouit son porteur et le désigne au tir', () => {
-    const c = ouvrir({}, mk('a', 1), mk('d', 3, { kind: 'ennemi', ...eclaire('lampe-du-banc', CAT) }));
+    const c = ouvrir({}, mk('a', 1), mk('d', 3, { camp: 'ennemis', ...eclaire('lampe-du-banc', CAT) }));
     expect([vue(c.de('a')), vue(c.de('d'))]).toEqual([0, -15]);
     expect([lignes(c, ARC).includes(25), lignes(c, EPEE).includes(25)]).toEqual([true, false]);
   });
@@ -115,7 +115,7 @@ describe('porter la seule lumière (LSS 38 l.76)', () => {
     ['la lumière est dirigée', {}, {}, eclaire('lampe-a-obturateurs-du-banc', CAT, 'dirigee')],
     ['le lieu a sa clarté', { lumiere: 'nuit' }, {}, eclaire('lampe-du-banc', CAT)],
   ] as const)('sans effet quand %s', (_cas, lieu, autre, sienne) => {
-    const c = ouvrir(lieu, mk('a', 1, autre), mk('d', 3, { kind: 'ennemi', ...sienne }));
+    const c = ouvrir(lieu, mk('a', 1, autre), mk('d', 3, { camp: 'ennemis', ...sienne }));
     expect(vue(c.de('d'))).toBe(0);
     expect(lignes(c, ARC)).not.toContain(25);
   });
@@ -134,7 +134,7 @@ describe('une lampe à obturateurs (LDB 74 l.56 ; CRB 100 l.60)', () => {
     return Array.from({ length: 14 }, (_, x) => x).filter((x) => light.sourceLit?.has(`${x},0,0`));
   };
   const alaLampe = () => {
-    const c = ouvrir({}, mk('a', 5, eclaire('lampe-a-obturateurs-du-banc', CAT)), mk('d', 12, { kind: 'ennemi' }));
+    const c = ouvrir({}, mk('a', 5, eclaire('lampe-a-obturateurs-du-banc', CAT)), mk('d', 12, { camp: 'ennemis' }));
     c.banc.setState({ facing: { a: 'E' } });
     return c;
   };
@@ -162,7 +162,7 @@ describe('une lampe à obturateurs (LDB 74 l.56 ; CRB 100 l.60)', () => {
   });
 
   it.each([['dirigée, son porteur n’en pâtit pas', 'dirigee', 0], ['ouverte, elle l’éblouit et l’offre au tir', undefined, -15]] as const)('seule lumière du lieu, %s (LSS 38 l.76)', (_cas, reglage, perception) => {
-    const c = ouvrir({}, mk('a', 1), mk('d', 2, { kind: 'ennemi', ...eclaire('lampe-a-obturateurs-du-banc', CAT, reglage) }));
+    const c = ouvrir({}, mk('a', 1), mk('d', 2, { camp: 'ennemis', ...eclaire('lampe-a-obturateurs-du-banc', CAT, reglage) }));
     expect([testStatePenalty(c.de('d'), { id: 'perception' }, { sense: 'vue' }, CAT), lignes(c, ARC).includes(25)]).toEqual([perception, perception !== 0]);
   });
 
@@ -179,7 +179,7 @@ describe('un combat dans un boyau, sans lumière puis à la torche (LSS 38 l.13-
   const cat = catalogueDuProcessus();
   const LANCE = { ...EPEE, uid: 'lance', reach: 'Longue' } as Weapon;
   const dansLeBoyau = (porteur: Pick<Combatant, 'items'>) =>
-    ouvrir({ regle: { id: 'souterrain' }, sol: 'boyau', cat }, mk('a', 1, { size: 'petite' }), mk('d', 2, { kind: 'ennemi', size: 'petite', ...porteur }));
+    ouvrir({ regle: { id: 'souterrain' }, sol: 'boyau', cat }, mk('a', 1, { size: 'petite' }), mk('d', 2, { camp: 'ennemis', size: 'petite', ...porteur }));
   it('la torche lève le noir ; l’étroitesse reste, et qui la tient s’offre au tir', () => {
     const noir = dansLeBoyau({});
     const torche = dansLeBoyau(eclaire('torche', cat));

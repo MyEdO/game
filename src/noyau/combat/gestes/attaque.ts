@@ -263,7 +263,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const pilonnage: AttaqueDue = { attackerId: gunner.id, targetId: aim.id, location: null, result: null, weaponUid: sa.weaponUid, center: { ...pt }, siege: true };
       if (!franchirLaPorte(get, set, gunner, atteintsDeLAttaque(get, pilonnage).map(agressionDe), { verbe: 'poserLePointDImpact', args: [{ ...pt }] })) return;
       fermerLePlaceur();
-      openAttackCascade(get, set, pilonnage, 'Pilonnage', 'feu/explosif');
+      openAttackCascade(get, set, pilonnage, t('fenetre.pilonnage'), 'feu/explosif');
     },
     frapperEnBalayage: (targetId: string) => {
       const pc = get().pendingCleave;

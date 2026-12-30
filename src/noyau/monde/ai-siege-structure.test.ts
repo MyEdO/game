@@ -23,8 +23,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 const CHARS = (CT = 70) => ({ 'capacite-de-combat': 35, 'capacite-de-tir': CT, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
-const mkActor = (id: string, kind: 'heros' | 'pnj' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = []): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
+const mkActor = (id: string, camp: 'groupe' | 'neutre' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[] = []): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, camp, characteristics: CHARS(), wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     skills: [], talents: [], weapons, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     movement: 0, pos, loaded: true })) as unknown as Combatant;
 
@@ -46,14 +46,14 @@ const mkGate = (): Combatant => {
 /** Canonnier ENNEMI loin au nord (14,2) servant un canon de siège braqué vers la porte (14,38) — 36 cases
  *  = 72 m, dans la bande Longue de la portée 50 m. Un héros est tapi DERRIÈRE le mur (cour) → hors LdV. */
 const mkGunner = (): Combatant => {
-  const g = mkActor('gunner', 'ennemi', { x: 14, y: 2 });
+  const g = mkActor('gunner', 'ennemis', { x: 14, y: 2 });
   g.postes = [hydratePoste({ engin: { id: 'canon-petit' }, munitions: { 'boulet-et-poudre': 4 }, crewIds: ['gunner'] }, idsDeTest('it'))];
   applyShipPostes([g]); // sert le canon au chef → g.weapons porte la pièce dérivée (ranged, Atout Siège)
   return g;
 };
 
 const input = (enemy: Combatant, structures: Combatant[]): EnemyTurnInput =>
-  ({ enemy, heroes: [mkActor('hero', 'heros', { x: 14, y: 42 })], scene: siegeScene(),
+  ({ enemy, heroes: [mkActor('hero', 'groupe', { x: 14, y: 42 })], scene: siegeScene(),
     env: { blocked: new Set() }, movement: 0, manoeuvresSurSoiOffertes: [], spells: [], structures });
 
 describe('SIÈGE-B — armes de siège ciblent les structures', () => {
@@ -71,7 +71,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
   });
 
   it('arme ORDINAIRE (arc, sans Atout Siège) → ne cible PAS la porte Impénétrable', () => {
-    const archer = mkActor('archer', 'ennemi', { x: 14, y: 2 },
+    const archer = mkActor('archer', 'ennemis', { x: 14, y: 2 },
       [{ uid: 'arc', name: 'Arc', type: 'distance', damage: { literal: '+7' }, range: 60, qualities: [] } as unknown as Weapon]);
     const action = chooseEnemyAction(input(archer, [mkGate()]));
     expect(action.kind).not.toBe('tir'); // Impénétrable + non-Siège → aucune attaque jouable (immobile → end)
@@ -90,7 +90,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
     const porte = structureCombatant(findStructureById('porte-blindee')!, 'gate');
     porte.pos = { x: 14, y: 38 };
     porte.structureEdge = { x: 14, y: 38, side: 'N', z: 0 };
-    const soldat = mkActor('soldat', 'ennemi', { x: 14, y: 28 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
+    const soldat = mkActor('soldat', 'ennemis', { x: 14, y: 28 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
     return chooseEnemyAction({ ...input(soldat, [porte]), scene, movement: 4, perceived: () => new Set(), ...over });
   };
 
@@ -111,7 +111,7 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
       battant.structureEdge = { x, y: 38, side: 'N', z: 0 };
       return battant;
     });
-    const soldat = mkActor('soldat', 'ennemi', { x: 13, y: 37 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
+    const soldat = mkActor('soldat', 'ennemis', { x: 13, y: 37 }, [{ uid: 'hache', name: 'Hache', type: 'melee', reach: 'Moyenne', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon]);
     const tour = { ...input(soldat, battants), scene, movement: 4 };
     expect(chooseEnemyAction(tour)).toMatchObject({ kind: 'melee', targetId: 'battant-14' });
     expect(chooseEnemyAction({ ...tour, sansAction: true })).toStrictEqual({ kind: 'fin' });
@@ -154,15 +154,15 @@ describe('SIÈGE-B — armes de siège ciblent les structures', () => {
 
 describe('SIÈGE-A — drapeau allié-IA (aiControlled) piloté par aiDriven', () => {
   const localState = { net: { mode: 'local', mySeat: 0, ownership: {}, slots: [0, 0, 0, 0] }, party: [], compagnies: [], detenus: [], possessions: [] } as unknown as Jeu;
-  const c = (over: Partial<Combatant>): Combatant => ({ id: 'a', kind: 'heros', ...over }) as Combatant;
+  const c = (over: Partial<Combatant>): Combatant => ({ id: 'a', camp: 'groupe', ...over }) as Combatant;
 
   it('un PNJ allié `aiControlled` est piloté par l\'IA même en jeu manuel', () => {
-    expect(aiDriven(localState, c({ kind: 'heros', aiControlled: true }))).toBe(true);
+    expect(aiDriven(localState, c({ camp: 'groupe', aiControlled: true }))).toBe(true);
   });
   it('un héros du groupe (sans le drapeau) reste MANUEL hors Auto-combat', () => {
-    expect(aiDriven(localState, c({ kind: 'heros' }))).toBe(false);
+    expect(aiDriven(localState, c({ camp: 'groupe' }))).toBe(false);
   });
   it('un ennemi est toujours piloté par l\'IA (inchangé)', () => {
-    expect(aiDriven(localState, c({ kind: 'ennemi' }))).toBe(true);
+    expect(aiDriven(localState, c({ camp: 'ennemis' }))).toBe(true);
   });
 });

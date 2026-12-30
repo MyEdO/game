@@ -39,6 +39,7 @@ import { designeLeLieu, placeById, portDuLieu } from '../worldMap';
 import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
 import type { TravelPlan, TravelRecapDay } from '../travelFlow';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
+import { arriverAuTerme, soignerALArrivee } from '../arriveeDuVoyage';
 import { rangerLesEvenements } from '../evenementDuJour';
 import {
   equipageImplique,
@@ -286,9 +287,9 @@ function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours
  *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
 function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
   set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
-  log(get, set, [ligne]);
+  log(get, set, [ligne, ...soignerALArrivee(get, set, 'groupe', plan.diseasesAtStart)]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
-  if (to) openPortAt(get, set, to);
+  if (to) openPortAt(get, set, to, plan.routeId);
 }
 
 /** Le temps de mer s'interrompt à la minute où la réserve de la coque s'épuise (`reserveEpuisee`) : le récit rend la main, et
@@ -560,7 +561,7 @@ export function passerLaNuitEnMer(get: Get, set: Set): void {
   // de convenance qui en clé trois (#1479).
   const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, sea, vessel0), ...buildSeasicknessSteps(get, set, sea), ...buildScurvySteps(get, set)];
   if (diseaseSteps.length) {
-    const resolues = openSequence(get, set, { title: 'Entretien — Maladies', icon: 'medical/infection', purpose: 'seaScorbut', steps: diseaseSteps });
+    const resolues = openSequence(get, set, { title: t('upkeep.maladies'), icon: 'medical/infection', purpose: 'seaScorbut', steps: diseaseSteps });
     if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combat/clotureDeLaCascade.ts`) → `continueSeaDayAfterScorbut`
     noteSeaLine(get, set, lignesResolues(resolues));
   }
@@ -605,7 +606,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
     }, catalogue);
     if (applique.length) tell(get, set, applique);
     if (bande.length) {
-      const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', 'Entretien — Exposition');
+      const resolues = jouerLesBandesDeSanteEnMer(get, set, bande, 'seaExposure', t('upkeep.exposition'));
       if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` → `continueSeaDayAfterExposure`
       noteSeaLine(get, set, lignesResolues(resolues));
     }
@@ -715,15 +716,15 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
 
 /** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec un Port en fonction
  *  (`portDuLieu`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.244) ; sans lui → résout
- *  directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`). Lustria 86 l.30
+ *  directement (rien à jouer) et le groupe arrive au lieu (`arriverAuPort`), au terme de la route `route` s'il en vient. Lustria 86 l.30
  *  Appelée par `continueSeaDayAfterCascade` (accostage) et le handler `openPort` (noyau/effets/) —
  *  jamais un doublon de cette décision. */
-export function openPortAt(get: Get, set: Set, to: MapPlace): void {
+export function openPortAt(get: Get, set: Set, to: MapPlace, route?: string): void {
   if (portDuLieu(to, conditionCtxDe(get()))) {
-    set({ pendingShoreLeave: { to: structuredClone(to) } }); // #2097
+    set({ pendingShoreLeave: { to: structuredClone(to), ...(route === undefined ? {} : { route }) } }); // #2097
     return;
   }
-  finalizePortArrivalTo(get, set, to, true);
+  finalizePortArrivalTo(get, set, to, true, route);
 }
 
 /** Résout le choix « Relâche à terre » (MDG 15 l.244) posé à l'accostage, AVANT le tirage de
@@ -742,36 +743,40 @@ export function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
     const resolue = ouvrirLEtape(get, set, garanti(dieStep({
       id: 'merDesertion', kind: 'merDesertion', worldOwner: true, label: t('sv.desertionSous', { seuil: des.chacunSous }), unite: t('sv.deserteurs'), ...des,
     }), 'merDesertion', 'dés de la désertion'), t('sv.desertion'));
-    if (resolue) { finalizePortArrivalTo(get, set, p.to, true); return; } // résolue sur place (I) : l'applier a joué la désertion → accoster maintenant
+    if (resolue) { finalizePortArrivalTo(get, set, p.to, true, p.route); return; } // résolue sur place (I) : l'applier a joué la désertion → accoster maintenant
     // Fenêtre ouverte (M/V), ou pilote arrêté sur un choix : la clôture du slot finalise l'accostage
     // (`dispatchCascadeDone` → `finalizePortArrival`). Interrompu par la défaite : aucun slot, rien à enchaîner.
     const casc = get().pendingCascade;
-    if (casc) set({ pendingCascade: { ...casc, portArrival: { toPlaceId: p.to.id, allow: true } } });
+    if (casc) set({ pendingCascade: { ...casc, portArrival: { toPlaceId: p.to.id, allow: true, ...(p.route === undefined ? {} : { route: p.route }) } } });
     return;
   }
-  finalizePortArrivalTo(get, set, p.to, allow);
+  finalizePortArrivalTo(get, set, p.to, allow, p.route);
 }
 
 /** Finalise un ACCOSTAGE : l'événement de port se tire (`EVENEMENT_DE_PORT`), puis le groupe arrive au lieu
- *  (`arriverAuLieu`). SOURCE UNIQUE des deux gestes enchaînés, partagée par `trancherLaRelache` (inline) et la clôture
+ *  (`arriverAuPort`). SOURCE UNIQUE des deux gestes enchaînés, partagée par `trancherLaRelache` (inline) et la clôture
  *  de cascade surfacée (`dispatchCascadeDone`). MDG 15 l.128, l.244 */
-export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: boolean): void {
+export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: boolean, route?: string): void {
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);
   if (get().vessel && portDuLieu(to, conditionCtxDe(get()))) {
     const resolue = ouvrirLEtape(get, set, calculDeLHumeur(get, EVENEMENT_DE_PORT, { relache: allow }), t('step.seaPortEvent'));
     const casc = get().pendingCascade;
-    if (!resolue && casc) { set({ pendingCascade: { ...casc, portArrival: { toPlaceId: to.id, allow, evenementTire: true } } }); return; }
+    if (!resolue && casc) { set({ pendingCascade: { ...casc, portArrival: { toPlaceId: to.id, allow, evenementTire: true, ...(route === undefined ? {} : { route }) } } }); return; }
   }
-  arriverAuLieu(get, set, to);
+  arriverAuPort(get, set, to, route);
 }
 
+/** Le groupe arrive au lieu `to` : au terme de sa traversée par la route `route` (`arriverAuTerme`), ou sans trajet
+ *  (`arriverAuLieu`). */
+const arriverAuPort = (get: Get, set: Set, to: MapPlace, route: string | undefined): void =>
+  (route === undefined ? arriverAuLieu(get, set, to) : arriverAuTerme(get, set, to, route));
 
 /** Clôture d'une cascade `portArrival` (désertion à la relâche surfacée, #387) : résout le lieu par id
  *  puis finalise l'accostage. Appelée par `dispatchCascadeDone` — `pendingCascade` est DÉJÀ null. */
 export function finalizePortArrival(get: Get, set: Set, arrival: NonNullable<PendingCascade['portArrival']>): void {
   const to = placeById(get().worldMap as WorldMap, arrival.toPlaceId);
   if (!to) return;
-  if (arrival.evenementTire) arriverAuLieu(get, set, to);
-  else finalizePortArrivalTo(get, set, to, arrival.allow);
+  if (arrival.evenementTire) arriverAuPort(get, set, to, arrival.route);
+  else finalizePortArrivalTo(get, set, to, arrival.allow, arrival.route);
 }

@@ -44,8 +44,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 };
 const NAGEUR = { skills: [{ id: 'natation', characteristic: 'force', advances: 10 }] };
-const C = (kind: 'heros' | 'ennemi', id: string, pos: { x: number; y: number }, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, pos: { x: number; y: number }, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos, movement: 4, characteristics: CHARS,
   weapons: [], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
 }) as unknown as Combatant);
 
@@ -55,7 +55,7 @@ function champ(coeur: Coeur, combattants: Combatant[], scene: Scene): Champ {
   const cat = CATALOGUES[coeur];
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true });
   for (const c of combattants) if (c.pos) placeCombatant(c, scene, c.pos, cat);
-  banc.setState({ mode: 'battle', scene, party: combattants.filter((c) => c.kind === 'heros'), pendingCascade: null,
+  banc.setState({ mode: 'battle', scene, party: combattants.filter((c) => c.camp === 'groupe'), pendingCascade: null,
     battle: { combatants: combattants, order: combattants.map((c) => c.id), baseOrder: combattants.map((c) => c.id), turn: 0, round: 1, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map(), acted: false, movementUsed: 0, movedPreAction: false, zones: [] } as never });
   seedBattleRng(3);
   const b = () => banc.getState().battle!;
@@ -79,34 +79,34 @@ function rive(): Scene {
 
 describe.each(COEURS)('La nage, au cœur %s (LDB 09 l.372-376 ; CRB 032 l.45-49)', (coeur) => {
   it('qui sait nager entre dans l’eau, chaque case en coûtant deux ; les autres s’arrêtent à la rive', () => {
-    const de = (over: object) => computeMoveReach(champ(coeur, [C('heros', 'h', { x: 3, y: 2 }, over)], rive()).banc.getState as never);
+    const de = (over: object) => computeMoveReach(champ(coeur, [C('groupe', 'h', { x: 3, y: 2 }, over)], rive()).banc.getState as never);
     expect([de(NAGEUR).get('4,2'), de(NAGEUR).get('5,2'), de(NAGEUR).get('2,2')]).toEqual([2, 4, 1]);
     expect(de({}).has('4,2')).toBe(false);
   });
   it('dans l’eau, qui ne sait pas nager se noie, le nageur non, sauf hors de combat', () => {
-    const noie = (over: object) => { const c = champ(coeur, [C('heros', 'h', { x: 5, y: 2 }, over)], rive()); return suffocationAuRound(c.ici('h'), c.cat); };
+    const noie = (over: object) => { const c = champ(coeur, [C('groupe', 'h', { x: 5, y: 2 }, over)], rive()); return suffocationAuRound(c.ici('h'), c.cat); };
     expect([noie({}), noie(NAGEUR), noie({ ...NAGEUR, conditions: [{ id: 'inconscient', value: 1 }] })]).toEqual([true, false, true]);
   });
   it('dans l’eau, l’Esquive se teste à la Natation au 5e seul', () => {
-    const sujet = (x: number) => { const c = champ(coeur, [C('heros', 'h', { x, y: 2 }, NAGEUR)], rive()); return defenseTestOf(c.ici('h'), 'esquive', undefined, undefined, c.cat).skill?.id; };
+    const sujet = (x: number) => { const c = champ(coeur, [C('groupe', 'h', { x, y: 2 }, NAGEUR)], rive()); return defenseTestOf(c.ici('h'), 'esquive', undefined, undefined, c.cat).skill?.id; };
     expect([sujet(5), sujet(2)]).toEqual([coeur === '5e' ? 'natation' : 'esquive', 'esquive']);
   });
   it('dans l’eau, le Test à l’Athlétisme se fait à la Natation, en selle à Chevaucher', () => {
-    const c = champ(coeur, [C('heros', 'h', { x: 5, y: 2 }, NAGEUR), C('heros', 'm', { x: 7, y: 2 }, { mountable: true, size: 'grande' })], rive());
+    const c = champ(coeur, [C('groupe', 'h', { x: 5, y: 2 }, NAGEUR), C('groupe', 'm', { x: 7, y: 2 }, { mountable: true, size: 'grande' })], rive());
     const sujet = () => testDuCavalier(c.b(), c.ici('h'), { skill: { id: 'athletisme' } }, c.cat).skill?.id;
     expect(sujet()).toBe('natation');
     mountUp(c.ici('h'), c.ici('m'), [], c.cat);
     expect(sujet()).toBe('chevaucher');
   });
   it('en selle, il prend la place de sa monture : sur la rive, il n’est plus dans l’eau', () => {
-    const c = champ(coeur, [C('heros', 'h', { x: 4, y: 2 }), C('heros', 'm', { x: 3, y: 2 }, { mountable: true, size: 'grande', movement: 8, traits: [{ id: 'dresse-monture' }] }), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+    const c = champ(coeur, [C('groupe', 'h', { x: 4, y: 2 }), C('groupe', 'm', { x: 3, y: 2 }, { mountable: true, size: 'grande', movement: 8, traits: [{ id: 'dresse-monture' }] }), C('ennemis', 'e', { x: 0, y: 4 })], rive());
     expect(c.ici('h').dansLEau).toBe(true);
     c.banc.getState().monterEnSelle('m');
     expect(c.ici('h')).toMatchObject({ mountId: 'm', pos: { x: 3, y: 2 } });
     expect(c.ici('h').dansLEau).toBeUndefined();
   });
   it('le déplacement annulé rend sa place et ce qu’elle vaut : le nageur revenu à terre n’est plus dans l’eau', () => {
-    const c = champ(coeur, [C('heros', 'h', { x: 3, y: 2 }, NAGEUR), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+    const c = champ(coeur, [C('groupe', 'h', { x: 3, y: 2 }, NAGEUR), C('ennemis', 'e', { x: 0, y: 4 })], rive());
     c.banc.getState().cliquerLaCase({ x: 5, y: 2 }, undefined, { confirm: true });
     expect(c.ici('h')).toMatchObject({ pos: { x: 5 }, dansLEau: true });
     c.banc.getState().annulerLeDeplacement();
@@ -117,7 +117,7 @@ describe.each(COEURS)('La nage, au cœur %s (LDB 09 l.372-376 ; CRB 032 l.45-49)
 
 describe('Le sauvetage d’un noyé (CRB 032 l.49)', () => {
   const NOYE = { x: 4, y: 2 };
-  const scene = (noye: object = {}) => champ('5e', [C('heros', 'h', { x: 3, y: 2 }, NAGEUR), C('heros', 'n', NOYE, noye), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+  const scene = (noye: object = {}) => champ('5e', [C('groupe', 'h', { x: 3, y: 2 }, NAGEUR), C('groupe', 'n', NOYE, noye), C('ennemis', 'e', { x: 0, y: 4 })], rive());
   const etape = (c: Champ) => { const pc = c.banc.getState().pendingCascade; return pc?.participants[pc.cursor]; };
   /** Joue l'étape ouverte au d100 `de`. */
   function jouer(c: Champ, de: number): void {
@@ -153,8 +153,8 @@ describe('Le sauvetage d’un noyé (CRB 032 l.49)', () => {
   });
   it('en selle, la plus basse de Natation et Chevaucher ; raté, le sauveteur tombe de sa monture, une fois', () => {
     const enSelle = (chevaucher: number) => {
-      const c = champ('5e', [C('heros', 'h', { x: 3, y: 2 }, { skills: [...NAGEUR.skills, { id: 'chevaucher', characteristic: 'agilite', advances: chevaucher }] }), C('heros', 'm', { x: 3, y: 2 }, { mountable: true, size: 'grande' }),
-        C('heros', 'n', NOYE, { conditions: [{ id: 'inconscient', value: 1 }] }), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+      const c = champ('5e', [C('groupe', 'h', { x: 3, y: 2 }, { skills: [...NAGEUR.skills, { id: 'chevaucher', characteristic: 'agilite', advances: chevaucher }] }), C('groupe', 'm', { x: 3, y: 2 }, { mountable: true, size: 'grande' }),
+        C('groupe', 'n', NOYE, { conditions: [{ id: 'inconscient', value: 1 }] }), C('ennemis', 'e', { x: 0, y: 4 })], rive());
       mountUp(c.ici('h'), c.ici('m'), [], c.cat);
       c.banc.getState().secourirUnNoye('n');
       return c;
@@ -168,13 +168,13 @@ describe('Le sauvetage d’un noyé (CRB 032 l.49)', () => {
     expect(chutesDe(c)).toEqual([['h', 2]]);
   });
   it('au 4e, aucun sauvetage n’est réglé', () => {
-    const c = champ('4e', [C('heros', 'h', { x: 3, y: 2 }, NAGEUR), C('heros', 'n', NOYE), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+    const c = champ('4e', [C('groupe', 'h', { x: 3, y: 2 }, NAGEUR), C('groupe', 'n', NOYE), C('ennemis', 'e', { x: 0, y: 4 })], rive());
     expect(noyesASecourir(c.banc.getState().scene, c.b(), c.ici('h'), c.cat)).toEqual([]);
     c.banc.getState().secourirUnNoye('n');
     expect(c.b().acted).toBe(false);
   });
   it('hors de l’eau, personne à secourir', () => {
-    const c = champ('5e', [C('heros', 'h', { x: 3, y: 2 }, NAGEUR), C('heros', 'n', { x: 2, y: 2 }), C('ennemi', 'e', { x: 0, y: 4 })], rive());
+    const c = champ('5e', [C('groupe', 'h', { x: 3, y: 2 }, NAGEUR), C('groupe', 'n', { x: 2, y: 2 }), C('ennemis', 'e', { x: 0, y: 4 })], rive());
     c.banc.getState().secourirUnNoye('n');
     expect(c.b().acted).toBe(false);
   });
@@ -189,7 +189,7 @@ describe.each(COEURS)('Le groupe à la nage, au cœur %s (LDB 09 l.374-376 ; CRB
     banc.setState({ mode: 'exploration', scene: s, party, partyPos, dialogue: null, battle: null } as never);
     return banc;
   }
-  const nageur = (id: string) => C('heros', id, { x: 0, y: 0 }, NAGEUR), autre = (id: string, over: object = {}) => C('heros', id, { x: 0, y: 0 }, over);
+  const nageur = (id: string) => C('groupe', id, { x: 0, y: 0 }, NAGEUR), autre = (id: string, over: object = {}) => C('groupe', id, { x: 0, y: 0 }, over);
   const chemin = (banc: Banc) => { const s = banc.getState(); return cheminsDuGroupe(s.scene!, s.partyPos, s.party, s.catalogue).vers({ x: 7, y: 2 }); };
 
   it('chacun sait nager : le groupe traverse, et y marche pas à pas', () => {
@@ -224,17 +224,17 @@ describe('Rattraper le sauteur (CRB 032 l.21)', () => {
   }
   const ATHLETE = { skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 20 }] };
   const rattrapeur = (coeur: Coeur, ...autres: Combatant[]) => {
-    const c = champ(coeur, [C('heros', 'h', { x: 1, y: 1 }, { movement: 8 }), ...autres], gouffre());
+    const c = champ(coeur, [C('groupe', 'h', { x: 1, y: 1 }, { movement: 8 }), ...autres], gouffre());
     for (const x of c.b().combatants) x.pos = { ...x.pos!, z: 1 };
     const saut = sautsDuTour(c.banc.getState().scene, c.b(), c.ici('h'), c.cat).find((s) => s.arrivee.x === 3 && s.arrivee.y === 1);
     return /"testeur":"(\w+)"/.exec(JSON.stringify((saut!.plan as { flow?: { echec?: unknown } }).flow!.echec))?.[1];
   };
   it('au 5e, un échec à 0 DR ouvre le Test du meilleur allié au contact ; ni un ennemi, ni un allié inconscient, ni au 4e', () => {
-    const a = () => C('heros', 'a', { x: 1, y: 0 }), b = () => C('heros', 'b', { x: 3, y: 0 }, ATHLETE);
+    const a = () => C('groupe', 'a', { x: 1, y: 0 }), b = () => C('groupe', 'b', { x: 3, y: 0 }, ATHLETE);
     expect(rattrapeur('5e', a(), b())).toBe('b');
     expect(rattrapeur('5e', a())).toBe('a');
-    expect(rattrapeur('5e', C('ennemi', 'e', { x: 1, y: 0 }, ATHLETE))).toBeUndefined();
-    expect(rattrapeur('5e', C('heros', 'k', { x: 1, y: 0 }, { ...ATHLETE, conditions: [{ id: 'inconscient', value: 1 }] }))).toBeUndefined();
+    expect(rattrapeur('5e', C('ennemis', 'e', { x: 1, y: 0 }, ATHLETE))).toBeUndefined();
+    expect(rattrapeur('5e', C('groupe', 'k', { x: 1, y: 0 }, { ...ATHLETE, conditions: [{ id: 'inconscient', value: 1 }] }))).toBeUndefined();
     expect(rattrapeur('4e', a(), b())).toBeUndefined();
   });
 });

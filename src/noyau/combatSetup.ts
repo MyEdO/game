@@ -8,6 +8,8 @@ import { bonusDe, bonus, caracDeProfil } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
 import { bonusDInitiativeDeLArme, comparerEn4e, initiativeEnCombat } from '../engine/combat';
 import { strikesLast } from '../engine/qualities/dispatch';
+import { isInanimate } from '../engine/structures';
+import { isVehicle } from '../engine/coque';
 import { isPassengerInBattle } from './monde/shipPostes';
 import { estMeneeParSonPilote } from './airVoyageFlow';
 import { sansTourPropre } from './mount';
@@ -45,13 +47,28 @@ const comparerEn5e = (a: Combatant, b: Combatant, tous: readonly Combatant[], ca
 export const comparerLInitiative = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
   (coeurDeLaPartie(cat) === '5e' ? comparerEn5e(a, b, tous, cat) : comparerEn4e(a, b, cat));
 
-/**
- * Ordre d'Initiative (`battle.order`) des combattants (`comparerLInitiative`, une égalité exacte gardant l'ordre d'entrée),
- * les porteurs d'arme Lente en dernier, sans les PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les bêtes
- * sans tour propre (`sansTourPropre`) ni les aéronefs que mène leur pilote (`estMeneeParSonPilote`), qui restent dans
- * `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157 ; DPG 29 l.52
- */
-export function combatOrder(all: Combatant[], merScale: boolean, cat: Catalogue): string[] {
-  const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, all, cat)).filter((c) => !isPassengerInBattle(c, all, merScale, cat) && !sansTourPropre(all, c, cat) && !estMeneeParSonPilote(all, c, merScale, cat));
-  return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
+/** `a` agit-il avant `b`, Initiative déjà fixée, une arme Lente après toute autre ; `0` pour une égalité exacte.
+ *  LDB 13 l.31 ; LDB 62 l.331 ; CRB 033 l.29 */
+export const comparerLesRangs = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  Number(strikesLast(a, cat)) - Number(strikesLast(b, cat)) || comparerLInitiative(a, b, tous, cat);
+
+/** `c` a-t-il son propre tour parmi `tous` : ni objet inanimé hors coque, qui reste ciblable, ni PASSAGER d'une coque à l'échelle MER
+ *  (`isPassengerInBattle`), ni bête sans tour propre (`sansTourPropre`), ni aéronef que mène son pilote
+ *  (`estMeneeParSonPilote`). MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157 ; DPG 29 l.52 */
+export const aSonTour = (c: Combatant, tous: Combatant[], merScale: boolean, cat: Catalogue): boolean =>
+  !(isInanimate(c) && !isVehicle(c)) && !isPassengerInBattle(c, tous, merScale, cat) && !sansTourPropre(tous, c, cat) && !estMeneeParSonPilote(tous, c, merScale, cat);
+
+/** Ordre d'Initiative (`battle.order`) de ceux des combattants `all` qui ont leur tour (`aSonTour`), par rang
+ *  (`comparerLesRangs`), une égalité exacte gardant l'ordre d'entrée. LDB 13 l.31 ; CRB 033 l.29 */
+export const combatOrder = (all: Combatant[], merScale: boolean, cat: Catalogue): string[] =>
+  all.filter((c) => aSonTour(c, all, merScale, cat)).sort((a, b) => comparerLesRangs(a, b, all, cat)).map((c) => c.id);
+
+/** `ordre` où `id` prend son rang d'Initiative (`comparerLesRangs`), avant le premier qui agit après lui ; inchangé s'il y est
+ *  déjà. PUR. */
+export function insertByInitiative(ordre: readonly string[], combatants: Combatant[], id: string, cat: Catalogue): string[] {
+  const parId = new Map(combatants.map((c) => [c.id, c]));
+  const c = parId.get(id);
+  if (!c || ordre.includes(id)) return [...ordre];
+  const at = ordre.findIndex((x) => { const autre = parId.get(x); return autre && comparerLesRangs(c, autre, combatants, cat) < 0; });
+  return at < 0 ? [...ordre, id] : [...ordre.slice(0, at), id, ...ordre.slice(at)];
 }

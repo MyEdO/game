@@ -40,7 +40,7 @@ const catalogue = catalogueDeTest({
 const instance = (id: string, uid: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid });
 
 function avecLaBete(id: string): Banc {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
   h.items = [instance(id, 'bete')];
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }

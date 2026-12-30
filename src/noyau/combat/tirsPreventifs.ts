@@ -199,7 +199,7 @@ export function ouvrirLeTirRapide(get: Get, set: SetFn, tireurId: string, cibleI
   if (!peutPrendrePourCible(tireur, cible, cat)) return;
   const refus = refusDuTirDeclare(get, tireur, cible);
   if (refus) return void refuserGeste(get, set, refus);
-  openAttackCascade(get, set, coupDuTirRapide(get, tireur, cible), 'Tir rapide', 'action/tirer');
+  openAttackCascade(get, set, coupDuTirRapide(get, tireur, cible), tr('fenetre.tirRapide'), 'action/tirer');
 }
 
 /** La boucle des Tirs rapides de l'IA reprend à ses tireurs déjà passés (`runPreemptShots`), une fois le combat débloqué ;

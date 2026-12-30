@@ -51,7 +51,7 @@ import {
   signeAuJet,
   appliquerLesOpsDeNaissance,
 } from '../../engine/creation';
-import { admetLEspece, admetLeSexe } from '../../engine/factions';
+import { admetLEspece, admetLeSexe, carriereDeLaFaction } from '../../engine/factions';
 import {
   heroDesChoix,
   resolveSpeciesTalentsDetail,
@@ -173,8 +173,9 @@ export interface CreatorDraft
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
    *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
-  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
-  pnj?: { important?: true };
+  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`), `false` pour un figurant (`usesSuddenDeath`, MyEdO/game#5979) ;
+   *  absent, un Personnage Joueur. LDB 17 l.9 */
+  pnj?: { important?: boolean };
   /** Les Espèces et les Carrières qu'admet l'origine choisie avant le personnage (`admisParLOrigine`), par id ; une liste
    *  absente les admet toutes. MyEdO/game#7883 */
   admis?: { especes?: string[]; carrieres?: string[] };
@@ -535,11 +536,12 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
 };
 
 /** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
- *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. */
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ou que sa faction ferme
+ *  (`carriereDeLaFaction`) ; aucune sans espèce. */
 export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
+  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction));
 }
 
 /** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie
@@ -612,6 +614,13 @@ function tirageDeCarriereGarde(d: CreatorDraft, cat: Catalogue): 'premier' | 'tr
   if (n === 1 && offert) return 'premier';
   if (n === JETS_DE_CARRIERE_A_BONUS && offert) return 'troisJets';
   return null;
+}
+/** La carrière du brouillon, gardée à la place de celle que ses jets donnent et qui borne son culte
+ *  (`talentALaPlaceDe`) ; `undefined` sinon. AA 05 l.137 */
+function culteDeLaSubstitution(d: CreatorDraft, cat: Catalogue): string | undefined {
+  const sp = draftSpecies(d, cat);
+  const tiree = !!sp && d.careerRolls.some((r) => offreDuJet(sp, r, cat)[0] === d.careerId);
+  return !tiree && tirageDeCarriereGarde(d, cat) && entreeDe('careers', d.careerId, cat)?.talentALaPlaceDe ? d.careerId ?? undefined : undefined;
 }
 /** Le gain du jet de carrière gardé. LDB 05 l.210-212 ; CRB 013 l.11-13 */
 export function gainDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
@@ -1428,10 +1437,7 @@ export function physiquePropose(d: CreatorDraft, cat: Catalogue = catalogueDuPro
   const sp = draftSpecies(d, cat);
   if (!sp || procedureDe(d).physique === 'tire') return undefined;
   const race = documentDeRace(sp.refChar.id, cat);
-  const bornes = (de: DiceSpec) => {
-    const { min, max } = plageNaturelle(de);
-    return { min: Math.round(totalDuDe(de, min)), max: Math.round(totalDuDe(de, max)) };
-  };
+  const bornes = (de: DiceSpec) => tableTotale(['min', 'max'], (borne) => Math.round(totalDuDe(de, plageNaturelle(de)[borne])));
   const couleurs = (tableau: TableauDeCouleur): ReferenceDeCouleur[] => (sp.physique
     ? sp.physique[tableau].map(({ id }) => ({ id, colonne: sp.id }))
     : race[tableau].entries.filter((r) => !r.choixLibre).map(({ id }) => ({ id, colonne: race.id })));
@@ -1782,6 +1788,8 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
   ecrireLesGrimoires(hero, cat);
   const destinee = destineeDuBrouillon(d, cat)?.rangee;
   if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };
+  const culteBorne = culteDeLaSubstitution(d, cat);
+  if (culteBorne) hero.culteBorne = culteBorne;
   return hero;
 }
 

@@ -74,17 +74,17 @@ function construireScene(cat: Catalogue): Scene {
           // index 1 : emplacement du bélier, trapping du sous-type `armes-de-siege`,
           // orienté vers la porte (facing 'N'), servi par l'Équipe `RAM_CREW`.
           {
-            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, side: 'allie',
+            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, camp: 'groupe',
             postes: [{ engin: { id: 'belier-ade2' }, crewIds: [...RAM_CREW] }],
           },
           // index 2-6 : les 5 servants PNJ (IA, agissent seuls) qui complètent l'Équipe (le 6e membre = le
           // Soldat, crewIds[0] ci-dessus) — en FORMATION autour de l'affût (`crewFormationSlots`, jamais
           // éparpillés), aucun sur la colonne des 3 autres héros ni sur l'affût.
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
         ],
       },
     ],

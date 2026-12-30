@@ -16,7 +16,7 @@ import type { BodyShape, Combatant } from '../../engine/types';
 import { sourceDeLaGraine } from '../rollSeam';
 
 /** Un héros entré dans la rencontre en camp ennemi, comme l'entrée d'un membre adverse (`lancerLeCombat`). */
-const herosAdverse = (): Combatant => ({ ...entreeEnRencontre(heros('c1', 40, []), []), kind: 'ennemi' });
+const herosAdverse = (): Combatant => ({ ...entreeEnRencontre(heros('c1', 40, []), []), camp: 'ennemis' });
 
 /** Ce que l'identité gouverne : héros, Personnage, Mort Subite. */
 const identite = (c: Combatant) => ({ heros: estUnHeros(c), personnage: followsCharacterRules(c), mortSubite: usesSuddenDeath(c) });
@@ -32,7 +32,7 @@ describe('#5252 — l’identité de héros ne suit pas le camp', () => {
   });
 
   it('un allié à fiche du groupe n’est pas un héros et échappe à la Mort Subite', () => {
-    const allie = { ...spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Mercenaire' } }, 'a1', { x: 0, y: 0 }, sourceDeLaGraine), kind: 'heros' as const };
+    const allie = { ...spawnEnemy({ statblock: { type: 'statblock', char: {}, label: 'Mercenaire' } }, 'a1', { x: 0, y: 0 }, sourceDeLaGraine), camp: 'groupe' as const };
     expect(identite(allie)).toEqual({ heros: false, personnage: false, mortSubite: false });
   });
 

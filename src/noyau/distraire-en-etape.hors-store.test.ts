@@ -48,7 +48,7 @@ const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endur
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 0 }, { id: 'calme', characteristic: 'force-mentale', advances: 0 }],
     talents: [], fortune: 0, resilience: 0, ...p,
@@ -66,7 +66,7 @@ function duel(...ennemis: Combatant[]): { H: Combatant } {
   });
   return { H };
 }
-const ennemi = (id: string, x: number): Combatant => combattant({ id, kind: 'ennemi', pos: { x, y: 2 } });
+const ennemi = (id: string, x: number): Combatant => combattant({ id, camp: 'ennemis', pos: { x, y: 2 } });
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -119,13 +119,13 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     expect([banc.getState().battle!.movementUsed > 0, banc.getState().battle!.acted]).toEqual([true, false]);
   });
 
-  const elan = (id: string, camp: 'groupe' | 'hostile') => ({ sorte: 'fait', nom: id, source: { entite: { kind: 'action', id: 'distraire' } }, deFixe: true, fait: { genre: 'avantage', cible: id, camp, valeur: 1, total: 1, unite: 'avantage' } });
+  const elan = (id: string, camp: 'groupe' | 'ennemis') => ({ sorte: 'fait', nom: id, source: { entite: { kind: 'action', id: 'distraire' } }, deFixe: true, fait: { genre: 'avantage', cible: id, camp, valeur: 1, total: 1, unite: 'avantage' } });
 
   it('défaite : l’élan de l’adversaire, et rien d’autre (LDB 14 l.208)', () => {
     duel(ennemi('e', 3));
     distraire(10, 50);
     expect(effetActif(vif('e'), EFFET_DISTRAIT)).toBeUndefined();
-    expect(apresLaTrace(), 'la trace du dé seule : l’issue n’est pas redite').toEqual([elan('e', 'hostile')]);
+    expect(apresLaTrace(), 'la trace du dé seule : l’issue n’est pas redite').toEqual([elan('e', 'ennemis')]);
   });
 
   it('victoire : l’élan du vainqueur, puis la conséquence par le seul fait de l’effet que pose le Talent', () => {
@@ -133,13 +133,13 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
     distraire(50, 10);
     expect(apresLaTrace()).toEqual([elan('h', 'groupe'), {
       sorte: 'fait', nom: 'e', source: { entite: { kind: 'talent', id: TALENT } }, deFixe: true,
-      fait: { genre: 'effet', cible: 'e', camp: 'hostile', op: { op: 'effetDurable', effet: 'distrait' }, valeur: 1, duree: { rounds: 2 } },
+      fait: { genre: 'effet', cible: 'e', camp: 'ennemis', op: { op: 'effetDurable', effet: 'distrait' }, valeur: 1, duree: { rounds: 2 } },
     }]);
   });
 
   it('le Test `contre` figé garde sa spécialisation : l’adversaire jette SA Langue (Magick), pas une autre Langue', () => {
     const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: [{ talentId: 'distraire-specialise-de-la-fixture', times: 1 }] as Combatant['talents'] });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, skills: [
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, skills: [
       { id: 'langue', spec: 'bataille', characteristic: 'intelligence', advances: 0 },
       { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 25 },
     ] as Combatant['skills'] });
@@ -179,7 +179,7 @@ describe('Distraire, étape de la cascade (LDB 10 l.364 ; CRB 021 l.199)', () =>
   it('l’IA distrait par le verbe du joueur : l’adversaire armé qui a de l’Avantage est distrait (LDB 10 l.364)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] as never;
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, weapons: arme, advantage: elanFixe(2), characteristics: { ...CARS, 'force-mentale': 10 } });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, weapons: arme, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, agilite: 70 } });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, weapons: arme, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, agilite: 70 } });
     const order = ['e', 'h'];
     banc.setState({
       mode: 'battle', party: [H], scene: emptyScene('distraire'), pendingCascade: null,

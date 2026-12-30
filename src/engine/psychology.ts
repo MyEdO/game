@@ -217,8 +217,8 @@ export function indiceDePeur(p: PsychAffliction): number | undefined {
  *  d'un tir n'est donc pas rendue agressive envers son tireur.
  *  Pur : ne lit que les camps, l'Engagement et les attaques du Round. */
 export function agressifEnvers(
-  source: Pick<Combatant, 'id' | 'kind' | 'engagedWith' | 'attackedThisRound'>,
-  cible: Pick<Combatant, 'id' | 'kind' | 'engagedWith'>,
+  source: Pick<Combatant, 'id' | 'camp' | 'engagedWith' | 'attackedThisRound'>,
+  cible: Pick<Combatant, 'id' | 'camp' | 'engagedWith'>,
 ): boolean {
   if (source.id === cible.id) return false;
   const [cs, cc] = [campOf(source), campOf(cible)];

@@ -28,7 +28,7 @@ function jouer(coeur: Coeur, porte: 'talent' | 'inversion', contexte: ContexteDe
     passive: [{ op: 'testMod', amount: 2, unite: 'dr', contexte: SOCIAL }],
   } as unknown as Talent] } as never, { regles: {}, coeur });
   const banc = ouvrirLeBanc({ catalogue, ...(impose ? { desFixes: true } : {}) });
-  const h = combattantDeTest({ id: 'H', kind: 'heros', talents: porte === 'talent' ? [{ talentId: AMATEUR, times: 1 }] : [] });
+  const h = combattantDeTest({ id: 'H', camp: 'groupe', talents: porte === 'talent' ? [{ talentId: AMATEUR, times: 1 }] : [] });
   if (porte === 'inversion') applyOps(h, [{ op: 'grantReverseToken', sens: 'avantage', contexte: SOCIAL, illimite: true }], { auteurId: null, idNeuf: idsDeTest, label: 'Source', catalogue });
   h.characteristics.sociabilite = 40;
   banc.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null });

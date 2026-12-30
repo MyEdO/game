@@ -395,7 +395,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const fabrique = suiteDeLaChute(get, chute);
     if (!fabrique) return void reglerLaChute(get, set, chute, []);
     const etape = fabrique(compteurDeSequence(get(), 'test'));
-    if (etape) openSequence(get, set, { title: testDeRegle('chute', 'tenter', cat).label, purpose: 'test', steps: [etape] });
+    if (etape) openSequence(get, set, { title: dataLabel(testDeRegle('chute', 'tenter', cat).label), purpose: 'test', steps: [etape] });
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;

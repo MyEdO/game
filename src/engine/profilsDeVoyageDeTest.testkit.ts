@@ -216,5 +216,11 @@ export const avecLesProfils = (cat: Catalogue): Catalogue => {
   return composer({ ...documents, ...LIVRE_DES_PROFILS, 'tables.json': tables }, { regles: regles ?? {} });
 };
 
+/** Le catalogue `cat`, chacun de ses profils de voyage portant la Phase d'arrivée `arrivee`. EDOC 09 l.23 */
+export const avecLArrivee = (cat: Catalogue, arrivee: ProfilDeVoyage['arrivee']): Catalogue => {
+  const { regles, ...documents } = livreDe(cat);
+  return composer({ ...documents, 'profils-de-voyage.json': (documents['profils-de-voyage.json'] ?? []).map((p) => ({ ...p, arrivee })) }, { regles: regles ?? {} });
+};
+
 /** Le profil `id` de la fixture, lu sous `cat` (`avecLesProfils`). */
 export const profilDe = (id: string, cat: Catalogue): ProfilDeVoyage => garanti(entreeDe('profilsDeVoyage', id, cat), id, 'profil de voyage de fixture');

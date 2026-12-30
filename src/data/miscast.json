@@ -7017,13 +7017,7 @@
             },
             "blocked": true,
             "rounds": {
-              "tire": "duree",
-              "de": {
-                "dice": {
-                  "n": 1,
-                  "sides": 10
-                }
-              }
+              "tire": "duree"
             }
           }
         ],

@@ -106,8 +106,8 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
  *  type `refDeB`, la cible au corps `corps` et Surprise si `surpris`. */
 function couvertDeLAttaque(platBord: boolean, de: Pt, vers: Pt, arme: Weapon,
   { refDeB = BARGE, corps = {}, surpris = false, autres = [] }: { refDeB?: string; corps?: Partial<Combatant>; surpris?: boolean; autres?: SceneEntity[] } = {}): number | undefined {
-  const attaquant = combattantDeTest({ id: 'att', kind: 'ennemi', pos: de });
-  const cible = combattantDeTest({ id: 'cib', kind: 'heros', pos: vers, ...corps });
+  const attaquant = combattantDeTest({ id: 'att', camp: 'ennemis', pos: de });
+  const cible = combattantDeTest({ id: 'cib', camp: 'groupe', pos: vers, ...corps });
   if (surpris) poserLEtat(cible, COND.surpris, 1, CAT);
   const combatants = [attaquant, cible, coque('a', platBord), coque('b', platBord, refDeB)];
   const get = (() => ({ scene: sceneEnJeu(rade(platBord, autres, refDeB), CAT), battle: { combatants, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
@@ -140,7 +140,7 @@ describe('barge contre barge, bord à bord (#6523)', () => {
   });
 
   it('la coque visée ne se couvre pas de son propre pont (AA 10 l.23 : le couvert est celui des cibles sur la Structure)', () => {
-    const attaquant = combattantDeTest({ id: 'att', kind: 'ennemi', pos: surLePont(7, 4) });
+    const attaquant = combattantDeTest({ id: 'att', camp: 'ennemis', pos: surLePont(7, 4) });
     const visee = { ...coque('b', true), pos: surLePont(7, 7) };
     const get = (() => ({ scene: sceneEnJeu(rade(true), CAT), battle: { combatants: [attaquant, coque('a', true), visee], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, catalogue: CAT })) as unknown as Get;
     expect(ligneDe(attackEnv(get, attaquant, visee, arc).env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
@@ -233,7 +233,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
 
   it('l’IA hostile enjambe le Plat-bord et monte à bord', () => {
     const combattant = auCombat({ autres: [pirate(surLePont(7, 6))] });
-    expect(bord(banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!.pos)).toBe('a');
+    expect(bord(banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!.pos)).toBe('a');
     expect(bord(combattant('pirate').pos)).toBe('b');
     donnerUnTourNeuf(banc, 'pirate');
     runEnemyAI(banc.getState, banc.setState, 'pirate');
@@ -260,7 +260,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       { platBord: true, cout: 3 },
     ])('le héros monte puis redescend par `franchirLArete`, $cout cases chaque fois (Plat-bord $platBord)', ({ platBord, cout }) => {
       auCombat({ depart: BAS, platBord, refDeB: HAUTE });
-      const heros = () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const heros = () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
       placeCombatant(heros(), banc.getState().scene, BAS, CAT);
       for (const [de, vers] of [[BAS, HAUT], [HAUT, BAS]]) {
         expect(heros().pos).toMatchObject(de);
@@ -292,7 +292,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       { platBord: true, cout: 3 },
     ])('le héros monte puis redescend par `franchirLArete`, sans Test, $cout cases chaque fois (Plat-bord $platBord)', ({ platBord, cout }) => {
       auCombat({ depart: BAS0, platBord, refDeA: NAVIRE_A_PORTE, refDeB: HAUTE });
-      const heros = () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const heros = () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
       placeCombatant(heros(), banc.getState().scene, BAS0, CAT);
       for (const [de, vers] of [[BAS0, HAUT], [HAUT, BAS0]]) {
         expect(caseDe(heros().pos)).toEqual(de);
@@ -325,7 +325,7 @@ describe('au combat, sur les deux barges (#6523)', () => {
       donnerUnTourNeuf(banc, 'pirate');
       runEnemyAI(banc.getState, banc.setState, 'pirate');
       banc.jusquA((s) => s.pendingCascade != null);
-      const cible = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const cible = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
       expect([bord(combattant('pirate').pos), distanceDeContact(banc.getState().scene, combattant('pirate'), cible, CAT)]).toEqual(['a', 1]);
       expect(banc.getState().pendingCascade?.participants[0].kind).toBe('jetDAttaque');
     });

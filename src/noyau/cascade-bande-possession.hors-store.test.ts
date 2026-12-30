@@ -31,7 +31,7 @@ describe('#1262 V2 L4 — une bande DÉCLARE sa possession', () => {
   const NUE = { kind: cleDeFixture('sonde-bande'), label: fixtureText('Bande'), aggregate: 'none' } as const;
   const bande = (over: Partial<Pick<CascadeStep, 'id' | 'actorId' | 'groupOwner' | 'participants'>>): CascadeStep => ({ id: 'b', ...NUE, ...over });
   const rangee = (id: string) => ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id, interactive: true, label: 'Résistance', base: 40, target: 40, result: null });
-  const ouvrir = (st: CascadeStep) => () => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+  const ouvrir = (st: CascadeStep) => () => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
 
   it('DEUX porteurs sans `groupOwner` → REFUSÉE (la fenêtre échoirait au siège du monde)', () => {
     expect(ouvrir(bande({ participants: [rangee('h1'), rangee('h2')] }))).toThrow(/possession/);

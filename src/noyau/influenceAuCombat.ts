@@ -14,6 +14,7 @@ import { estJete, type TestResult } from '../engine/tests';
 import { effectiveChar, bonusDe } from '../engine/characteristics';
 import { hasSkillAdvance, membreAuTest, possesses, peutTenter, type TestDesigne } from '../engine/skills';
 import { isOutOfAction, stacks, COND } from '../engine/conditions';
+import { groupesDe } from '../engine/groups';
 import { PSY } from '../engine/psych/registry';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { derivedStake, stakeRef, type DerivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -26,7 +27,8 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
 import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
-import { chefDe, membresDe } from './deroute';
+import { membresDe } from './blocs';
+import { chefDe } from './deroute';
 import { type Scene } from './monde/scene';
 import type { IdDIntimidation } from './designations';
 import type { PlayerText } from '../i18n/playerText';
@@ -96,7 +98,7 @@ function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationE
   const oppose = {
     ...opposition.test,
     ...(entreeDe('regles', regle.id, cat)?.peurInfligee ? { contexte: 'psych' as const, psych: PSY.peur } : {}),
-    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover,
+    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
   };
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
@@ -114,7 +116,7 @@ function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: titreDeLIntimidation(action, cat), actor: mover,
-    ligne: { test }, difficulty,
+    ligne: { test: { ...test, adversaire: opposant } }, difficulty,
     stake,
     meta: {
       source: entiteDAction(action), cibles,

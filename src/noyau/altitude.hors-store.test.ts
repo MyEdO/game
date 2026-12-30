@@ -65,7 +65,7 @@ import { poserLAltitude } from './monde/shipPostes';
 import { canMount, nearestFreeFoot } from './mount';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { faireEntrerLesRenforts } from './shipCrew';
+import { monterLesVagues } from './shipCrew';
 import { stationsAPrendre } from './stationABord';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { batteryBlock } from './targetingModes';
@@ -101,12 +101,12 @@ const ballon = (altitude?: number, type = 'ballon-de-guerre'): SceneEntity =>
   ({ id: 'ballon', kind: 'personnage', vehicule: { id: type }, label: 'Ballon', pos: { x: 5, y: 5 }, facing: 'E', crewIds: ['p', 'q'], ...(altitude === undefined ? {} : { altitude }) }) as SceneEntity;
 const AU_PONT = { station: { id: 'pont' } } as Partial<SceneEntity>;
 /** Le combat du groupe contre un appareil `type` à `altitude`, `p` à sa station, `q` de l'équipage sans station déclarée, `s` au sol à côté. */
-function lancer(altitude?: number, side?: 'allie', membre: object = {}, avantLeCombat = () => {}, type?: string): Combatant {
+function lancer(altitude?: number, camp?: 'groupe', membre: object = {}, avantLeCombat = () => {}, type?: string): Combatant {
   const entites = [ballon(altitude, type), corps('p', 5, 5, AU_PONT), corps('q', 6, 6), corps('s', 7, 5)];
   banc.setState({ party: [heroDuDuel()] });
   const scene = buildScene({
     id: 's', label: 'S', size: [60, 16], terrain: 'herbe', heroStart: { x: 12, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
-    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(side ? { side } : {}), ...(e.id === 'ballon' ? membre : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(camp ? { camp } : {}), ...(e.id === 'ballon' ? membre : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as never, cat());
   g().lancerLaScene(scene);
   avantLeCombat();
@@ -161,7 +161,7 @@ describe('la portée d’une cible en vol', () => {
 
   it('l’IA ne tire pas du sol à portée Extrême sur une cible en vol', () => {
     const hero = lancer(90);
-    const tireur = { ...lu('s'), kind: 'ennemi', weapons: [ARC], pos: { x: 31, y: 5 } } as Combatant;
+    const tireur = { ...lu('s'), camp: 'ennemis', weapons: [ARC], pos: { x: 31, y: 5 } } as Combatant;
     const decision = (altitude?: number) => chooseEnemyAction({ enemy: tireur, heroes: [{ ...hero, pos: { x: 6, y: 5 }, altitude }], scene: g().scene!, env: { blocked: new Set() }, movement: 0, manoeuvresSurSoiOffertes: [], spells: [], catalogue: cat() } as EnemyTurnInput).kind;
     expect(decision(), 'témoin').toBe('tir');
     expect(decision(90)).not.toBe('tir');
@@ -180,7 +180,7 @@ describe('la portée d’une cible en vol', () => {
   it('la bordée prend le même cran', () => {
     const hero = lancer(90);
     const poste = { side: 'tribord', item: { uid: 'canon', label: 'Canon', kind: 'distance', range: 20, qualities: [] }, crewIds: [hero.id] };
-    const navire = { ...lu('ballon'), id: 'navire', kind: 'heros', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
+    const navire = { ...lu('ballon'), id: 'navire', camp: 'groupe', creatureId: 'cogue', altitude: undefined, crewIds: [hero.id], postes: [poste], pos: { x: 31, y: 5 } } as unknown as Combatant;
     tous().push(navire);
     banc.setState({ battle: { ...g().battle! }, facing: { ...g().facing, navire: 'S' } });
     expect(batteryBlock(banc.getState, navire, lu('ballon'))).toMatchObject({ reason: 'range' });
@@ -215,7 +215,7 @@ describe('le contact entre deux altitudes', () => {
   });
 
   it('ni attaque gratuite de Taille, ni monte, ni prise de station depuis le sol', () => {
-    lancer(90, 'allie');
+    lancer(90, 'groupe');
     const s = lu('s');
     const geant = { ...lu('adversaire'), id: 'geant', size: 'monstrueuse', pos: { x: 6, y: 5 } } as Combatant;
     const monture = { ...s, id: 'cheval', size: 'grande', pos: { x: 8, y: 5 }, altitude: 90, traits: [{ id: 'dresse-monture' }] } as Combatant;
@@ -228,7 +228,7 @@ describe('le contact entre deux altitudes', () => {
 
   it('l’IA de mêlée ne frappe ni ne poursuit dans le vide', () => {
     const hero = lancer(90);
-    const ennemi = { ...lu('s'), kind: 'ennemi', weapons: [MELEE], pos: { x: 7, y: 5 } } as Combatant;
+    const ennemi = { ...lu('s'), camp: 'ennemis', weapons: [MELEE], pos: { x: 7, y: 5 } } as Combatant;
     const cible = (altitude?: number) => ({ ...hero, pos: { x: 6, y: 5 }, altitude }) as Combatant;
     const decision = (altitude?: number) => chooseEnemyAction({ enemy: ennemi, heroes: [cible(altitude)], scene: g().scene!, env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], catalogue: cat() } as EnemyTurnInput).kind;
     expect(decision(), 'témoin').toBe('melee');
@@ -266,7 +266,7 @@ describe('les aires et l’altitude', () => {
 
 describe('le bord d’un appareil', () => {
   it('le quitter en vol se refuse avec sa raison ; posé, on descend', () => {
-    lancer(90, 'allie');
+    lancer(90, 'groupe');
     aLui('p');
     g().mettrePiedATerre();
     expect(g().refus?.raison).toMatchObject({ motif: 'enVol', qui: 'Ballon' });
@@ -277,13 +277,13 @@ describe('le bord d’un appareil', () => {
   });
 
   it('y monter donne son altitude ; en être jeté rend au sol', () => {
-    lancer(90, 'allie');
+    lancer(90, 'groupe');
     Object.assign(lu('s'), { altitude: 90, traits: [{ id: 'vol', value: 10 }] });
     aLui('s');
     g().prendreLaStation('ballon', 'pont');
     poserLAltitude(tous(), lu('ballon'), 60);
     expect(altitudes('ballon', 'p', 'q', 's')).toEqual([60, 60, 60, 60]);
-    lu('s').kind = 'heros';
+    lu('s').camp = 'groupe';
     applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'heros', heroId: 's', metres: 2, to: { x: 10, y: 10 } }]);
     expect(altitudes('p', 's')).toEqual([60, undefined]);
   });
@@ -294,7 +294,7 @@ describe('la vague qui monte à bord', () => {
     lancer(90);
     Object.assign(lu('ballon'), { crewIds: ['p'], reserveDAbordage: { ref: 'humain', vague: 1, restant: 1 } });
     poserLEtat(lu('p'), 'inconscient', 1, cat(), { auteur: null });
-    faireEntrerLesRenforts(g, g().battle!, g().scene!);
+    monterLesVagues(g(), g().battle!, g().scene!);
     const montes = lu('ballon').crewIds!.filter((id) => id !== 'p');
     expect([montes.length, ...altitudes(...montes)]).toEqual([1, 90]);
   });
@@ -306,7 +306,7 @@ describe('l’appareil du groupe, entre voyage et bataille', () => {
     const vehicle = vehicleCombatant(entreeDe('vehicles', vessel.vehicleId, cat())!, vessel.uid, 'aerien')!;
     lierLaCoqueDeCampagne(vehicle, vessel);
     const air = { windForce: 'calme', windDir: 'arriere', altitude: 300, minutesDeMarche: 0 };
-    lancer(90, 'allie', { navireDeCampagne: true }, () => banc.setState({ vessel, travelPlan: { vehicle, air } } as never));
+    lancer(90, 'groupe', { navireDeCampagne: true }, () => banc.setState({ vessel, travelPlan: { vehicle, air } } as never));
     expect(altitudes('ballon', 'p', 'q', 's')).toEqual([300, 300, 300, undefined]);
     poserLAltitude(tous(), lu('ballon'), 40);
     finalizeBattle(banc.getState, banc.setState);
@@ -446,7 +446,7 @@ function pertesDe(ids: string[], geste: () => void): number[] {
 describe('l’IA d’un sorcier au sol, face à un groupe en vol et un groupe au sol', () => {
   /** Le tour de l'adversaire, qui ne connaît que `sort`, posté en `x` ; un complice au sol sous le bord. */
   const tour = (sort: { id: string }, altitude: number | undefined, x: number): Combatant => {
-    const hero = lancer(altitude, 'allie');
+    const hero = lancer(altitude, 'groupe');
     const mage = sorcier(lu('adversaire'), sort);
     Object.assign(mage, { pos: { x, y: 8 }, weapons: [], movement: 0 });
     tous().push({ ...structuredClone(mage), id: 'complice', spells: [], pos: { x: 6, y: 5 } });
@@ -525,7 +525,7 @@ describe('une zone qui dure garde l’altitude de sa pose', () => {
 
 describe('une aura vaut à l’altitude de son porteur', () => {
   it('contre les Sorts et contre les tirs, le porteur au sol ne couvre que le sol, le porteur en vol que son bord', () => {
-    const hero = lancer(90, 'allie');
+    const hero = lancer(90, 'groupe');
     hero.pos = { x: 30, y: 5 };
     const couverts = (porteur: string) => {
       for (const c of tous()) c.activeEffects = [];
@@ -543,7 +543,7 @@ describe('sous l’appareil en vol, le sol est libre (LDB 85 l.437)', () => {
 
   it('un marcheur passe et s’arrête sous lui ; posé, l’appareil lui barre ses cases', () => {
     const marcher = (altitude?: number) => {
-      const hero = lancer(altitude, 'allie');
+      const hero = lancer(altitude, 'groupe');
       lu('s').pos = { x: 40, y: 12 };
       hero.pos = { x: 5, y: 8 };
       aLui(hero.id);
@@ -556,7 +556,7 @@ describe('sous l’appareil en vol, le sol est libre (LDB 85 l.437)', () => {
   });
 
   it('le corps en vol ne se dégage ni ne se compte ; ceux de son bord se gênent encore', () => {
-    const hero = lancer(90, 'allie', {}, undefined, 'gyrocoptere'); // une place : `q` n'est pas logé
+    const hero = lancer(90, 'groupe', {}, undefined, 'gyrocoptere'); // une place : `q` n'est pas logé
     lu('q').size = 'petite';
     const lus = () => [env(hero).blocked.has('5,5'), env(hero).noStop!.has('6,6'), env(hero, 'libre').corps!.length, env(hero, 'libre').corpsTraverses!.length];
     expect(lus()).toEqual([false, false, 2, 0]);
@@ -576,7 +576,7 @@ describe('sous l’appareil en vol, le sol est libre (LDB 85 l.437)', () => {
   });
 
   it('l’invoqué et le cavalier démonté prennent une place sous lui', () => {
-    const hero = lancer(90, 'allie');
+    const hero = lancer(90, 'groupe');
     const place = () => freeTilesNear(g().scene!, g().battle!, { x: 5, y: 4 }, 8, {}, cat()).filter((p) => p.y === 5 && (p.x === 5 || p.x === 6)).length;
     const bete = { ...lu('s'), id: 'bete', pos: { x: 7, y: 6 } } as Combatant;
     lu('s').pos = { x: 40, y: 12 };

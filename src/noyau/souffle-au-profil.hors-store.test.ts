@@ -56,13 +56,13 @@ const perdues = (id: string) => 90 - relu(id).wounds.current;
 const trait = (arg: string, value?: number): TraitInstance => ({ id: 'souffleur-de-test', arg, ...(value !== undefined ? { value } : {}) }) as TraitInstance;
 
 /** Une créature sans CT, F 50, E 60, en (3, 3). */
-const bete = (pose: TraitInstance, kind: Combatant['kind'] = 'ennemi'): Combatant => combattantDeTest({
-  id: 'bete', kind, label: 'Bête', pos: { x: 3, y: 3 }, wounds: blessuresDeBase(90), traits: [pose],
+const bete = (pose: TraitInstance, camp: Combatant['camp'] = 'ennemis'): Combatant => combattantDeTest({
+  id: 'bete', camp, label: 'Bête', pos: { x: 3, y: 3 }, wounds: blessuresDeBase(90), traits: [pose],
   characteristics: { endurance: 60, force: 50, 'capacite-de-tir': 0 },
 });
 /** Une victime : BE 3, F 40 (Souffle de quatre cases), Ag 40. */
-const victime = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, kind, label: id, pos: { x, y: 3 }, wounds: blessuresDeBase(90), characteristics: { endurance: 30, force: 40, agilite: 40 }, ...over,
+const victime = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, camp, label: id, pos: { x, y: 3 }, wounds: blessuresDeBase(90), characteristics: { endurance: 30, force: 40, agilite: 40 }, ...over,
 });
 /** Le jet de l'attaquant : 6 DR. */
 const JET: TestResult = { roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false };
@@ -73,7 +73,7 @@ function souffler(coeur: Coeur, souffleur: Combatant, victimes: Combatant[], des
   const tous = [souffleur, ...victimes];
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('souffle', 14, 8), party: tous.filter((c) => c.kind === 'heros'), pendingLogQueue: [],
+    mode: 'battle', scene: emptyScene('souffle', 14, 8), party: tous.filter((c) => c.camp === 'groupe'), pendingLogQueue: [],
     battle: { combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: true, reachable: new Map(), action: null, selectedSpellId: null } as never,
   });
   poserBattleRng(deDeLaPartie(desEnSuite(des, { ensuite: 50 })));
@@ -92,17 +92,17 @@ describe.each(['4e', '5e'] as const)('Trait Souffle au cœur %s', (coeur) => {
       ['à Indice', trait('poison-de-test', 12), { '4e': 12, '5e': 12 }],
     ] as const)('%s : ses Dégâts, plus le DR du Test opposé à chacune (#6290)', (_nom, pose, degats) => {
       // Esquive 40 : le 65 rate à −2, le 45 à 0.
-      souffler(coeur, bete(pose, 'heros'), [victime('a', 'ennemi', 8), victime('b', 'ennemi', 9)], [65, 45]);
+      souffler(coeur, bete(pose, 'groupe'), [victime('a', 'ennemis', 8), victime('b', 'ennemis', 9)], [65, 45]);
       expect([perdues('a'), perdues('b')]).toEqual([degats[coeur] + 8 - 3, degats[coeur] + 6 - 3]);
     });
 
     it('le Type donne ses Dégâts au souffleur, jamais à la victime', () => {
-      souffler(coeur, bete(trait('feu-de-test'), 'heros'), [victime('a', 'ennemi', 8, { characteristics: { ...victime('x', 'ennemi', 0).characteristics, force: 90 } })], [45]);
+      souffler(coeur, bete(trait('feu-de-test'), 'groupe'), [victime('a', 'ennemis', 8, { characteristics: { ...victime('x', 'ennemis', 0).characteristics, force: 90 } })], [45]);
       expect(perdues('a')).toBe({ '4e': 0, '5e': 5 + 3 }[coeur] + 6 - 3);
     });
 
     it('le souffleur pris dans son Souffle n’en subit rien', () => {
-      souffler(coeur, bete(trait('poison-de-test', 12), 'heros'), [victime('a', 'ennemi', 5)], [45]);
+      souffler(coeur, bete(trait('poison-de-test', 12), 'groupe'), [victime('a', 'ennemis', 5)], [45]);
       expect(perdues('a')).toBeGreaterThan(0);
       expect(perdues('bete')).toBe(0);
       expect(relu('bete').conditions).toEqual([]);
@@ -112,7 +112,7 @@ describe.each(['4e', '5e'] as const)('Trait Souffle au cœur %s', (coeur) => {
   it('une créature sans CT teste sa valeur par défaut, si le livre en donne une', () => {
     const c = bete(trait('feu-de-test'));
     const baseDe = (attaquant: Combatant) => {
-      souffler(coeur, attaquant, [victime('h', 'heros', 8)], []);
+      souffler(coeur, attaquant, [victime('h', 'groupe', 8)], []);
       return etapeDeManoeuvre(get, relu('bete'), { attaque: 'souffle-de-test', cible: 'h', avantage: 0, passe: PASSE }, 'essai')!.base;
     };
     expect(baseDe(c)).toBe({ '4e': 0, '5e': 30 }[coeur]);
@@ -122,7 +122,7 @@ describe.each(['4e', '5e'] as const)('Trait Souffle au cœur %s', (coeur) => {
 
   it('la Fumée dure le Bonus d’Endurance de la créature et étouffe qui s’y trouve, elle exceptée', () => {
     setCadence('rapide');
-    souffler(coeur, bete(trait('fumee-de-test'), 'heros'), [victime('a', 'ennemi', 5)], [45]);
+    souffler(coeur, bete(trait('fumee-de-test'), 'groupe'), [victime('a', 'ennemis', 5)], [45]);
     const [fumee] = get().battle!.zones!;
     expect(fumee).toMatchObject({ duration: { scale: 'rounds', left: 6 }, blocksLoS: true });
     const cases = new Set(fumee.tiles.map((p) => `${p.x},${p.y}`));
@@ -142,7 +142,7 @@ describe.each(['4e', '5e'] as const)('Trait Souffle au cœur %s', (coeur) => {
     };
 
     it('dit les Dégâts que la touche lui porte, son État, et suit la donnée du Type', () => {
-      souffler(coeur, bete(trait('poison-de-test')), [victime('h', 'heros', 8)], []);
+      souffler(coeur, bete(trait('poison-de-test')), [victime('h', 'groupe', 8)], []);
       const { consequence, fumee } = enjeu()!;
       expect(consequence).toContain(`${{ '4e': 0, '5e': 8 }[coeur]}`);
       expect(consequence).toContain('Empoisonné');
@@ -151,14 +151,14 @@ describe.each(['4e', '5e'] as const)('Trait Souffle au cœur %s', (coeur) => {
     });
 
     it('tait ce dont le héros est immunisé', () => {
-      souffler(coeur, bete(trait('feu-de-test')), [victime('h', 'heros', 8)], []);
+      souffler(coeur, bete(trait('feu-de-test')), [victime('h', 'groupe', 8)], []);
       expect(enjeu()!.consequence).toContain('En flammes');
-      souffler(coeur, bete(trait('feu-de-test')), [victime('h', 'heros', 8, { traits: [{ id: 'immunite', arg: 'feu' }] as never })], []);
+      souffler(coeur, bete(trait('feu-de-test')), [victime('h', 'groupe', 8, { traits: [{ id: 'immunite', arg: 'feu' }] as never })], []);
       expect(enjeu()!.consequence).not.toContain('En flammes');
     });
 
     it('dit la durée de la fumée et la suffocation', () => {
-      souffler(coeur, bete(trait('fumee-de-test')), [victime('h', 'heros', 8)], []);
+      souffler(coeur, bete(trait('fumee-de-test')), [victime('h', 'groupe', 8)], []);
       expect(enjeu()!.fumee).toMatch(/6 Rounds.*suffo/i);
     });
   });

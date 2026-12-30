@@ -116,7 +116,7 @@ export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatan
   surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
 
 /** Ce qui émet des auras : un corps ou un objet posé, à sa case, celles qu'il tient de lui-même et celles de chacun de ses objets. */
-interface SourceDAuras { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }
+interface SourceDAuras { de: Pick<Combatant, 'pos' | 'camp' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }
 
 /** Les sources d'auras de `combatants` et des objets `poses`. */
 export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonly ObjetPose[], cat: Catalogue): SourceDAuras[] {
@@ -130,11 +130,11 @@ export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonl
         },
         ...auras.flatMap((a) => {
           const pos = a.aura.objet === undefined ? undefined : caseDeLObjet(a.aura.objet, combatants, poses);
-          return pos ? [{ de: { pos, kind: c.kind, footprint: 1 as const }, porteur: c, auras: [a], objets: [] }] : [];
+          return pos ? [{ de: { pos, camp: c.camp, footprint: 1 as const }, porteur: c, auras: [a], objets: [] }] : [];
         }),
       ];
     }),
-    ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
+    ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, camp: 'groupe' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
   ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
 }
 

@@ -220,7 +220,7 @@ export const OPS_DE_BLESSURES = {
     const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat)
       && (ctx.critiqueId ? t.critiqueId === ctx.critiqueId : t.location === loc));
     const poses: SequelleNeuve[] = [
-      ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
+      ...(dejaPlaie || o.cicatrisee ? [] : [plaieDAmputation(loc, cat)]),
       ...membresPerdus,
     ].map((t) => ({ ...t, ...duCritique }));
     // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.

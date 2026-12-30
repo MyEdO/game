@@ -98,7 +98,7 @@ function c(traumas: SequelleNeuve[] | undefined): Combatant {
 
 function fullCombatant(over: Partial<Combatant> = {}): Combatant {
   return combattantDeTest({
-    id: 'h', label: 'T', kind: 'heros',
+    id: 'h', label: 'T', camp: 'groupe',
     characteristics: { force: 40, endurance: 40, agilite: 40, 'capacite-de-combat': 40 },
     wounds: blessuresDeBase(12), items: [], ...over,
   });

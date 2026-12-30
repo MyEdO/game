@@ -15,6 +15,7 @@ import {
   type MsgKey,
 } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { nomDuCamp } from './nomDuCamp';
 import { garanti } from '../lib/garanti';
 import {
   CHAR_KEYS,
@@ -100,12 +101,14 @@ import {
   libelleDuTeste,
   catalogueDu,
   entreeDe,
-  texteDeLIssueDuPot,
+  type LigneDeJet,
   uniteDeScore,
   travelModeLabels,
   allureLabel,
   libelleDeDistance,
   type JalonDeFlux,
+  type CampDesigne,
+  type IssueDUnCamp,
   type Piste,
   libelleDeLEvenement,
   seaWeatherLabel,
@@ -288,6 +291,21 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
   }
 }
 
+type TirageLu = NonNullable<Extract<LigneDeJet, { genre: 'table' }>['jet']>;
+
+/** L'issue d'un tour de pot, en une phrase ; `undefined` sans conséquence nommable : l'appelant garde le libellé de sa plage. */
+function texteDeLIssueDuPot(issue: NonNullable<TirageLu['issueDuPot']>): string | undefined {
+  if (issue.wins) return t('seqPot.issueRafle');
+  if (issue.out) return t('seqPot.issueSort');
+  if (issue.takes) return t('seqPot.issueReprend');
+  if (issue.choose) return t('seqPot.issueRemise');
+  if (issue.target != null) return t('seqPot.issueCible', { cible: issue.target });
+  return undefined;
+}
+
+/** Ce que dit un tirage sur table : l'issue du tour de pot qu'il a produite, sinon la plage atteinte. */
+export const verdictDuTirage = (jet: TirageLu): string => (jet.issueDuPot && texteDeLIssueDuPot(jet.issueDuPot)) ?? jet.ligne;
+
 /** La phrase du geste `g` que joue `acteur`, le groupe quand il est `null`. */
 function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
   const name = acteur?.nom ?? t('journal.geste.leGroupe');
@@ -383,6 +401,13 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
   }
 }
 
+/** Le mot des phrases qui tutoient deux camps, le groupe et son adversaire ; tout autre se nomme. */
+const motDuCamp = ({ camp, nom }: CampDesigne): 'groupe' | 'ennemis' | 'nomme' => (camp === 'groupe' ? camp : camp === 'ennemis' && nom === undefined ? camp : 'nomme');
+
+/** L'issue `issue` du groupe, puis celle de chaque autre camp d'une bataille à plus de deux camps. */
+const avecLesCamps = (issue: string, camps: readonly IssueDUnCamp[] = []): string => (camps.length
+  ? t('journal.jalon.combat.camps', { issue, camps: camps.filter((c) => c.camp !== 'groupe').map((c) => t(`journal.jalon.combat.camp.${c.issue}`, { camp: nomDuCamp(c) })).join(', ') }) : issue);
+
 /** La phrase du jalon de flux `j`. */
 export function texteDuJalon(j: JalonDeFlux): string {
   switch (j.flux) {
@@ -390,10 +415,11 @@ export function texteDuJalon(j: JalonDeFlux): string {
       switch (j.moment) {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
-        case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
-        case 'reserve': return t(`journal.jalon.combat.reserve.${j.camp}`, { noms: listeEt(j.membres.map((m) => m.nom)) });
+        case 'cloture': return avecLesCamps(t(`journal.jalon.combat.cloture.${j.issue}`), j.camps);
+        case 'alliance': case 'rupture': return t(`journal.jalon.combat.${j.moment}`, { camps: listeEt([j.camp, ...j.avec].map(nomDuCamp)) });
+        case 'reserve': return t(`journal.jalon.combat.reserve.${motDuCamp(j.camp)}`, { camp: nomDuCamp(j.camp), noms: listeEt(j.membres.map((m) => m.nom)) });
         case 'bilan': return [
-          t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }),
+          avecLesCamps(t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map(nomEtNombre)) }), j.camps),
           ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),
           ...(j.morts.length ? [t('journal.jalon.combat.bilan.morts', { noms: listeEt(j.morts.map((h) => h.nom)) })] : []),
         ].join(' ');
@@ -529,12 +555,17 @@ const CLE_DE_L_INDICE = {
   revele: 'eff.indiceRevele', precise: 'eff.indicePrecise', reactive: 'eff.indiceReactive', ecarte: 'eff.indiceEcarte',
 } as const satisfies Record<Extract<Piste, { genre: 'indice' }>['issue'], MsgKey>;
 
+/** La phrase d'un objectif secret qui se révèle, au nom de son porteur. */
+const objectifRevele = ({ objectif: { nom: text }, porteur }: { objectif: Designe; porteur?: Designe }): string =>
+  (porteur ? t('eff.objectifReveleDuPorteur', { de: elision('de', porteur.nom), porteur: porteur.nom, text }) : t('eff.objectifRevele', { text }));
+
 /** La phrase de la piste `p`. */
 export function texteDeLaPiste(p: Piste): string {
   switch (p.genre) {
     case 'indice': return t(CLE_DE_L_INDICE[p.issue], { titre: p.indice.nom });
     case 'objectif': {
       const text = p.objectif.nom;
+      if (p.issue === 'revele') return objectifRevele(p);
       if (p.issue !== 'pose') return t(p.issue === 'accompli' ? 'eff.objectifAccompli' : 'eff.objectifEchoue', { text });
       return p.porteur ? t('eff.objectifPoseAuPorteur', { porteur: p.porteur.nom, text }) : t('eff.objectifPose', { text });
     }
@@ -563,8 +594,9 @@ export function texteDuCompte(c: CompteDeFlux): string {
       }
     case 'combat':
       switch (c.quoi) {
-        case 'reserveAlimentee': return t(`journal.compte.combat.reserveAlimentee.${c.camp}`, { name: c.par.nom, n: c.n, s: pluriel(c.n), total: c.total });
-        case 'domination': return t(`journal.compte.combat.domination.${c.camp}.${c.pris ? 'pris' : 'gagne'}`, { ...c.reserves });
+        case 'domination': return t(`journal.compte.combat.domination.${motDuCamp(c.camp)}.${c.pris ? 'pris' : 'gagne'}`, {
+          camp: nomDuCamp(c.camp), faible: t(`journal.compte.combat.domination.reserve.${motDuCamp(c.faible)}`, { camp: nomDuCamp(c.faible) }), reserve: c.reserve, reste: c.reste,
+        });
         case 'reserveDAbordage': return t('journal.compte.combat.reserveDAbordage', { navire: c.navire.nom, restant: c.restant });
         default: { const jamais: never = c; return jamais; }
       }
@@ -713,14 +745,18 @@ function texteDuTour(f: FaitDuTour): string {
       : dire(`tour.journal.approche.${f.issue}`, { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'arrivee': return dire('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
-      const camps = { camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: noms(f.camps[1]) };
-      if ('lieu' in f) return dire(f.rixe ? 'tour.journal.rixe' : 'tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
+      const camps = { camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: listeEt(f.camps.slice(1).map(noms)) };
+      if (f.rixe && 'lieu' in f) return dire('tour.journal.rixe', { lieu: f.lieu.nom, ...camps });
       const date = jourImperial(toDate(f.minute));
-      return dire('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
+      const quand = { le: elision('le', date), date };
+      return 'lieu' in f ? dire('tour.journal.rencontre', { lieu: f.lieu.nom, ...quand, ...camps })
+        : dire('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...quand, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs), nb: nb(f.vainqueurs) };
+      const encore = f.vaincus && camp && { ...camp, vaincus: noms(f.vaincus), defaits: nb(f.vaincus) };
       const issue = (): string => {
+        if (encore) return 'lieu' in f ? dire('tour.journal.enLice', { lieu: f.lieu.nom, ...encore }) : dire('tour.journal.enLiceEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...encore });
         if ('lieu' in f) return camp ? dire('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : dire('tour.journal.impasse', { lieu: f.lieu.nom });
         const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
         return camp ? dire('tour.journal.victoireEnRoute', { ...route, ...camp }) : dire('tour.journal.impasseEnRoute', route);
@@ -744,6 +780,7 @@ function texteDuTour(f: FaitDuTour): string {
       return f.paye > 0 ? dire('tour.journal.objectifRempliPaye', sujet) : dire('tour.journal.objectifRempli', sujet);
     }
     case 'objectif-echoue': return f.porteur ? dire('tour.journal.objectifEchoue', { porteur: f.porteur.nom, objectif: f.objectif.nom }) : t('eff.objectifEchoue', { text: f.objectif.nom });
+    case 'objectif-revele': return objectifRevele(f);
     case 'hommes-equipes': return dire(f.hommes === 1 ? 'tour.journal.hommeEquipe' : 'tour.journal.hommesEquipes', { compagnie: f.compagnie.nom, n: f.hommes, cout: formatMoney(fromBrass(f.depense)) });
     case 'eclaireur': {
       const sujet = { heros: f.heros.nom, lieu: f.lieu.nom };

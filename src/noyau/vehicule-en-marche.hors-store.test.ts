@@ -84,8 +84,8 @@ describe('frapper un objet inanimé', () => {
   };
   /** L'attaque déclarée contre la cible, au contact ou à trois cases de l'archer. */
   function declarer(cible: string, { allure = 0, tir = false }: { allure?: number; tir?: boolean } = {}): void {
-    const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: tir ? 1 : 4, y: 5 }, weapons: [tir ? ARC : { ...MELEE, uid: 'epee', hand: 'main' }] });
-    poser(banc, [h, { ...CIBLES[cible](), kind: 'ennemi', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
+    const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: tir ? 1 : 4, y: 5 }, weapons: [tir ? ARC : { ...MELEE, uid: 'epee', hand: 'main' }] });
+    poser(banc, [h, { ...CIBLES[cible](), camp: 'ennemis', pos: { x: 5, y: 5 }, ...(allure ? { conduite: { allure } } : {}) }], 'h');
     cliquerSurLeCombattant(g, 'cible', { confirm: true });
   }
   const viser = () => g().jetRegler('cascade', 'localisation', garanti(lieuxVisables(lu('cible'), cat())[0].emplacement, 'cible', 'emplacement'), idDeLAttaque(g()));
@@ -157,7 +157,7 @@ function lancer({ siens = [], adverses = [homme('adversaire', 38, 22)], station 
   const h: Combatant = { ...heroDuDuel(), ...(station ? { station } : {}) };
   banc.setState({ party: [h] });
   const enScene = station ? siens.map((e) => (e.id === 'char' && 'crewIds' in e ? { ...e, crewIds: [...e.crewIds ?? [], h.id] } : e)) : siens;
-  const personnages = (l: SceneEntity[], allie: boolean) => l.map((e) => ({ entityId: { id: e.id }, ...(allie ? { side: 'allie' as const } : {}) }));
+  const personnages = (l: SceneEntity[], allie: boolean) => l.map((e) => ({ entityId: { id: e.id }, ...(allie ? { camp: 'groupe' as const } : {}) }));
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...enScene, ...adverses],
     encounters: [{ id: 'e', members: [...personnages(siens, true), ...personnages(adverses, false)] }],

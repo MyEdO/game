@@ -22,7 +22,7 @@ const VDM_ACTIF = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { [RULE]: tr
 
 function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'Sujet', kind: 'heros',
+    id: 'c', label: 'Sujet', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -39,7 +39,7 @@ const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, targe
 
 describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
-  const target = mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA
+  const target = mk({ id: 't', camp: 'ennemis' }); // BE 3, aucune PA
 
   it('option OFF (LDB 46 l.101) : Dégâts du Sort + DR + BFM', () => {
     const r = evaluateMissile(caster, target, projectile as never, crit(true, 3), undefined, undefined, CATALOGUE);

@@ -72,9 +72,9 @@ describe('le verdict d’un Test opposé', () => {
 
   it.each([[true, 1], [false, 0]] as const)('Avantage de groupe : le déclencheur seul gagne (AA 11 l.24), héros déclencheur %s', (declenche, gain) => {
     const { banc, H, E } = table('4e', { 'combat-aa-avantage-groupe': true });
-    const avant = banc.getState().battle!.advantagePools!.allies;
+    const avant = banc.getState().battle!.advantagePools!.groupe!;
     departagerLElan(banc.getState, { c: H, teste: FORCE }, { c: E, teste: FORCE }, { success: true }, { defenderMustWin: declenche });
-    expect(banc.getState().battle!.advantagePools!.allies - avant).toBe(gain);
+    expect(banc.getState().battle!.advantagePools!.groupe! - avant).toBe(gain);
   });
 });
 
@@ -88,8 +88,8 @@ describe('l’étape opposée, selon son genre et qui la déclenche', () => {
       kind, actorId: H.id, teste: FORCE, result: jet(gagne),
       meta: { opposed: { aT: jet(false), attackerId: E.id, attackerName: fixtureText(E.label), test: FORCE, ...opposed }, ...(sansElan ? { freeAttack: { targetId: H.id, cap: 1, key: 'k', sansElan } } : {}) },
     });
-    const { allies = 0, adversaires = 0 } = banc.getState().battle!.advantagePools ?? {};
-    return groupe ? [allies - (avant.allies ?? 0), adversaires - (avant.adversaires ?? 0)] : [elanDe(H), elanDe(E)];
+    const { groupe: allies = 0, ennemis: adversaires = 0 } = banc.getState().battle!.advantagePools ?? {};
+    return groupe ? [allies - (avant.groupe ?? 0), adversaires - (avant.ennemis ?? 0)] : [elanDe(H), elanDe(E)];
   };
 
   it.each<[Coeur, boolean, number[]]>([['4e', true, [2, 0]], ['4e', false, [0, 2]], ['5e', true, [1, 1]], ['5e', false, [1, 1]]])('%s, remportée %s : les deux camps', (coeur, gagne, elans) => {

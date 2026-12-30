@@ -67,15 +67,15 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
 
   it('combat ouvert le combat fini : la porte se rouvre', () => {
     const battle = startFixtureCombat();
-    banc.setState({ battle: { ...battle, over: 'victoire' } });
+    banc.setState({ battle: { ...battle, over: { groupe: 'victoire' } } });
     expect(verrou().mutable).toBe(true);
   });
 
   it('#564 — activer « Avantage de groupe » en plein combat ne détruit plus l’Avantage accumulé', () => {
     const battle = startFixtureCombat();
     expect(battle.advantagePools).toBeUndefined(); // combat ouvert sous le modèle du Livre de base
-    const hero = battle.combatants.find((c) => c.kind === 'heros')!;
-    const foe = battle.combatants.find((c) => c.kind === 'ennemi')!;
+    const hero = battle.combatants.find((c) => c.camp === 'groupe')!;
+    const foe = battle.combatants.find((c) => c.camp === 'ennemis')!;
     poserLElan(hero, 4);
     poserLElan(foe, 2);
     expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), 'combat-aa-avantage-groupe', true)).toBeNull(); // le joueur bascule au menu système, en plein combat
@@ -102,7 +102,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
 
   it('réserve née à zéro → l’Avantage de tous les combattants est écrasé', () => {
     const battle = startFixtureCombat();
-    const hero = battle.combatants.find((c) => c.kind === 'heros')!;
+    const hero = battle.combatants.find((c) => c.camp === 'groupe')!;
     poserLElan(hero, 4);
     reglerLaPartie('combat-aa-avantage-groupe', true); // contourne la porte de l’hôte
     resolveRoundBoundary(banc.getState, banc.setState);
@@ -112,12 +112,12 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
   it('la domination de fin de Round se dit au journal de combat (AA 11 l.44 ; #6839)', () => {
     const battle = startFixtureCombat();
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    battle.combatants.filter((c) => c.kind === 'heros').slice(1).forEach((c) => { c.outOfRencontre = true; });
-    battle.combatants.push({ ...structuredClone(battle.combatants.find((c) => c.kind === 'ennemi')!), id: 'renfort' });
-    battle.advantagePools = { allies: 2, adversaires: 1 };
+    battle.combatants.filter((c) => c.camp === 'groupe').slice(1).forEach((c) => { c.outOfRencontre = true; });
+    battle.combatants.push({ ...structuredClone(battle.combatants.find((c) => c.camp === 'ennemis')!), id: 'renfort' });
+    battle.advantagePools = { groupe: 2, ennemis: 1 };
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'compte')).toEqual([
-      { sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: true, reserves: { allies: 1, adversaires: 2 } } },
+      { sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: true, reserve: 2, reste: 1 } },
     ]);
   });
 });

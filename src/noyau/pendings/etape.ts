@@ -2,6 +2,7 @@ import type { AttaqueDue } from './attaque';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
+import type { PairedSense } from '../../engine/ops/contexte';
 import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, Main, LigneDeDR } from '../../engine/types';
 import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -738,6 +739,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.353 */
   vsGroups?: readonly string[];
   etat?: string;
+  /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique qu'il résiste (`JetDeTest`). LDB 10 l.1049, l.1077 */
+  sense?: PairedSense;
+  psychGroups?: readonly string[];
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste

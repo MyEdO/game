@@ -73,15 +73,16 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -137,8 +138,8 @@ const brisees = () => faitsDe((banc.getState().battle?.log ?? []).map((l) => l.e
 /** Le héros `bretteur` rate son Test de Projectiles sur `jet` (LDB 14 l.19) contre `cible`, par le site de
  *  production (`applyAttackResult` → `jouerLApresCoup`). Rend le tireur. */
 function tirRateSur(jet: number, arme: Weapon): Combatant {
-  const hero = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [arme] });
-  const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
+  const hero = mk('groupe', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [arme] });
+  const cible = mk('ennemis', 'cible', { pos: { x: 3, y: 0 } });
   setBattle([hero, cible], [hero]);
   const res = {
     hit: false, attackerRoll: jet, netSL: -3, location: null, damage: 0, woundsLost: 0,
@@ -238,10 +239,10 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
   });
 
   it('Oups ! 95 (LDB 14 l.30) : plusieurs alliés à portée, le dé désigne le touché ; un seul, aucun dé', () => {
-    const allie = (id: string, x: number) => mk('heros', id, { pos: { x, y: 1 } });
+    const allie = (id: string, x: number) => mk('groupe', id, { pos: { x, y: 1 } });
     const arme = pistolet();
     const maladresseDe = (allies: Combatant[]) => {
-      const tireur = mk('heros', 'bretteur', { weapons: [arme] });
+      const tireur = mk('groupe', 'bretteur', { weapons: [arme] });
       setBattle([tireur, ...allies], [tireur, ...allies]);
       applyOups(banc.getState, banc.setState, tireur, arme, { tableau: 'oups', jetDuTest: 33 });
       poser(95);
@@ -271,9 +272,9 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
   /** Le héros `tireur`, `arme` en main principale, rate sa défense `mode` sur `jet` contre une attaque de
    *  mêlée, par le site de production (`applyAttackResult` → `jouerLApresCoup`). */
   function defenseRateeSur(jet: number, mode: 'esquive' | 'parade', arme: Weapon): Combatant {
-    const hero = mk('heros', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arme] });
+    const hero = mk('groupe', 'tireur', { pos: { x: 0, y: 0 }, weapons: [arme] });
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [epee] });
+    const brute = mk('ennemis', 'brute', { pos: { x: 1, y: 0 }, weapons: [epee] });
     setBattle([brute, hero], [hero]);
     const res = {
       hit: false, attackerRoll: 30, netSL: 0, location: null, damage: 0, woundsLost: 0,
@@ -384,7 +385,7 @@ describe('Incident de Tir au cœur 5e : 99 ou 00, sur sa table', () => {
 describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de l’arme', () => {
   const monte = (): { hero: Combatant; arme: Weapon } => {
     const arme = epeeBacleeSolide();
-    const hero = mk('heros', 'bretteur', { weapons: [arme] });
+    const hero = mk('groupe', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
     return { hero, arme };
   };
@@ -406,7 +407,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
   it('l’étape NOMME l’arme misée — un porteur à deux armes sait laquelle son dé décide', () => {
     const arme = epeeBacleeSolide();
     const dague = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 2 }, qualities: [] } as unknown as Weapon;
-    const hero = mk('heros', 'bretteur', { weapons: [arme, dague] });
+    const hero = mk('groupe', 'bretteur', { weapons: [arme, dague] });
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, MALADRESSE);
     const label = etapeCourante()!.label ?? '';
@@ -440,7 +441,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
  */
 describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à table + curseur)', () => {
   const monteHote = (arme: Weapon): Combatant => {
-    const hero = mk('heros', 'bretteur', { weapons: [arme] });
+    const hero = mk('groupe', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, { tableau: 'oups', jetDuTest: 33 });
     return hero;
@@ -560,9 +561,9 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
 describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () => {
   it('la première Maladresse est ignorée et l’effet consommé ; la suivante va au Tableau des Oups !', () => {
     const arme = ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
-    const hero = mk('heros', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
+    const hero = mk('groupe', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
     applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Semaine calme' });
-    const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
+    const cible = mk('ennemis', 'cible', { pos: { x: 3, y: 0 } });
     setBattle([hero, cible], [hero]);
     const rate = (): void => {
       const res = {
@@ -593,7 +594,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
   // UNE sauvegarde Solide par Incident de tir : #1508 (commentaire du 2026-09-26) ; `AA 10 l.264`, `l.274-276`, `LDB 14 l.34`, `LDB 60 l.30`.
   it('deux dés dans l’ordre : Sauvegarde Solide de l’Incident, puis TABLE de Salve — la sauvegarde réussie COUVRE la destruction du tableau', () => {
     const arme = piece();
-    const hero = mk('heros', 'canonnier', { weapons: [arme] });
+    const hero = mk('groupe', 'canonnier', { weapons: [arme] });
     setBattle([hero], [hero]);
     expect(applyOups(banc.getState, banc.setState, hero, arme, INCIDENT)).toBe(MAIN_RENDUE);
     expect(etapeCourante()!.id, 'le 1ᵉʳ dé est la Sauvegarde Solide de l’Incident').toContain('-solide-');
@@ -613,7 +614,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
 
   it('sauvegarde de l’Incident MANQUÉE : la pièce brisée ne rejoue pas un dé pour la ligne de Salve', () => {
     const arme = piece();
-    const hero = mk('heros', 'canonnier', { weapons: [arme] });
+    const hero = mk('groupe', 'canonnier', { weapons: [arme] });
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, INCIDENT);
     poser(1); // 1 < 9 : la Sauvegarde Solide de l’Incident a MANQUÉ — la pièce est brisée
@@ -626,7 +627,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
 
   it('ligne 10 (tir perdu), aucun point de Salve restant : la pièce n’est pas détruite → AUCUNE sauvegarde de plus', () => {
     const arme = { ...piece(), chambered: 0 };
-    const hero = mk('heros', 'canonnier', { weapons: [arme] });
+    const hero = mk('groupe', 'canonnier', { weapons: [arme] });
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, INCIDENT);
     poser(9);
@@ -639,7 +640,7 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
 describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT par son fait (LDB 60 l.30)', () => {
   it('Bâclé + Solide(9) : la Maladresse s’applique sur place, l’arme tient, et le journal le dit une fois', () => {
     const arme = { label: 'Épée bâclée', trappingId: 'epee', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'bacle' }, { id: 'solide', value: 9 }] } as unknown as Weapon;
-    const hero = mk('heros', 'bretteur', { weapons: [arme] });
+    const hero = mk('groupe', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
     expect(applyOups(banc.getState, banc.setState, hero, arme, MALADRESSE), 'aucun dé à ouvrir, l’arme sauvée sans dé en fait').toEqual({
       faits: [{ genre: 'objet', cible: 'bretteur', camp: 'groupe', objet: { id: 'epee', nom: 'Épée bâclée' }, valeur: 0, issue: 'imperdable' }],
@@ -653,7 +654,7 @@ describe('Solide imperdable — aucun dé, mais la sauvegarde se DIT par son fai
 describe('aucune scission par PORTEUR — un ennemi conduit par l’IA suit le MÊME chemin', () => {
   it('le dé est roulé AU SOCLE (aucun siège ne le tient), et l’arme en subit l’issue', () => {
     const arme = epeeBacleeSolide();
-    const brute = mk('ennemi', 'brute', { weapons: [arme] });
+    const brute = mk('ennemis', 'brute', { weapons: [arme] });
     setBattle([brute]);
     const issue = applyOups(banc.getState, banc.setState, brute, arme, MALADRESSE);
     expect(issue, 'la casse part à la porte pour un ennemi aussi').toBe(MAIN_RENDUE);
@@ -689,8 +690,8 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   /** Le chemin JOUEUR d'une fenêtre de défense #1858 mode `machine` : c'est `jetValider('cascade')` qui applique. Les deux
    *  Tests ratés sur un double (LDB 14 l.13). */
   function monteDefense(armeAttaquant: Weapon, coup: SuiteDeCoup): { hero: Combatant; brute: Combatant } {
-    const hero = mk('heros', 'heros', { pos: { x: 0, y: 0 }, weapons: [EPEE_HERO()] });
-    const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [armeAttaquant] });
+    const hero = mk('groupe', 'heros', { pos: { x: 0, y: 0 }, weapons: [EPEE_HERO()] });
+    const brute = mk('ennemis', 'brute', { pos: { x: 1, y: 0 }, weapons: [armeAttaquant] });
     setBattle([brute, hero], [hero]);
     banc.setState(defensePosee({
       attackerId: brute.id, defenderId: hero.id, weapon: armeAttaquant, location: 'corps', mode: 'parade',
@@ -769,8 +770,8 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
 describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
   it('Maladresse du défenseur ENNEMI : `applyAttackResult` rend « suspendu », et l’Action gratuite n’est rendue qu’à la reprise', () => {
     const arme = epeeBacleeSolide();
-    const hero = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon] });
-    const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [arme] });
+    const hero = mk('groupe', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon] });
+    const brute = mk('ennemis', 'brute', { pos: { x: 1, y: 0 }, weapons: [arme] });
     setBattle([hero, brute], [hero]);
     banc.setState({ net: { ...banc.getState().net, gmSeat: 0 } }); // le siège MJ tient les dés de la brute
     const res: AttackResult = {
@@ -792,8 +793,8 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
   it('les DEUX Maladresses du même coup coexistent : chaque porteur joue la sienne UNE fois, et la suite vient en dernier', () => {
     const armeAttaquant = epeeBacleeSolide();
     const armeDefenseur = epeeBacleeSolide();
-    const frappeur = mk('heros', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [armeAttaquant] });
-    const rival = mk('ennemi', 'rival', { pos: { x: 1, y: 0 }, weapons: [armeDefenseur] });
+    const frappeur = mk('groupe', 'frappeur', { pos: { x: 0, y: 0 }, weapons: [armeAttaquant] });
+    const rival = mk('ennemis', 'rival', { pos: { x: 1, y: 0 }, weapons: [armeDefenseur] });
     setBattle([frappeur, rival], [frappeur]);
     // Test opposé raté des DEUX côtés sur un double (LDB 14 l.13) : l'attaquant ET le défenseur
     // ennemi bâclent le MÊME échange, chacun avec une arme Bâclé + Solide (donc un dé à la porte).
@@ -850,8 +851,8 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
   const STUPEFIANT = 6;
   const monte = (): { defenseur: Combatant; attaquant: Combatant; bt: BladeTrapFreeze } => {
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
-    const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame] });
-    const defenseur = mk('heros', 'piegeur', {});
+    const attaquant = mk('ennemis', 'mercenaire', { weapons: [lame] });
+    const defenseur = mk('groupe', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
     return { defenseur, attaquant, bt: { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } } };
   };
@@ -872,8 +873,8 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
     // Un porteur qui tient son arme par un ItemInstance : `recomputeLoadout` RECONSTRUIT `weapons`
     // après la casse, et le `Weapon` capturé avant devient une lecture périmée.
-    const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', qualities: [], weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
-    const defenseur = mk('heros', 'piegeur', {});
+    const attaquant = mk('ennemis', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', qualities: [], weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
+    const defenseur = mk('groupe', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
     applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } }, STUPEFIANT);
     poser(8); // < 9+ : la sauvegarde a manqué
@@ -894,8 +895,8 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
 // `LDB 60 l.50`, `LDB 14 l.34` ; repli : `engine/items.mainsNuesSiDesarme` (`LDB 62 l.28`).
 describe('l’arme BRISÉE quitte les mains — un ennemi à arme de statbloc, sans ItemInstance', () => {
   const monte = (arme: Weapon): { brute: Combatant; cible: Combatant } => {
-    const brute = mk('ennemi', 'brute', { weapons: [arme], pos: { x: 1, y: 0 } });
-    const cible = mk('heros', 'cible', { pos: { x: 0, y: 0 } });
+    const brute = mk('ennemis', 'brute', { weapons: [arme], pos: { x: 1, y: 0 } });
+    const cible = mk('groupe', 'cible', { pos: { x: 0, y: 0 } });
     setBattle([brute, cible], [cible]);
     return { brute, cible };
   };
@@ -932,7 +933,7 @@ describe('Épée + Cornes : l’épée casse → Mains nues, pour un statbloc co
 
   it('statbloc (armes sans objet)', () => {
     const epee = ({ uid: 'epee-e', label: 'Épée bâclée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'bacle' }] }) as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { weapons: [epee, cornes()] });
+    const brute = mk('ennemis', 'brute', { weapons: [epee, cornes()] });
     setBattle([brute]);
     applyOups(banc.getState, banc.setState, brute, epee, MALADRESSE);
     expect(brisee(epee)).toBe(true);
@@ -942,9 +943,9 @@ describe('Épée + Cornes : l’épée casse → Mains nues, pour un statbloc co
   it('héros (arme dérivée de son objet)', () => {
     const base = itemFromTrappingById('arme-simple', idsDeTest)!;
     const objet = { ...base, uid: 'epee-h', equipped: true, qualities: [...(base.qualities ?? []), { id: 'bacle' }] };
-    const hero = mk('heros', 'bretteur', { items: [objet], activeEffects: [{ id: 'fx-cornes', naturalWeapon: cornes() }] } as never);
+    const hero = mk('groupe', 'bretteur', { items: [objet], activeEffects: [{ id: 'fx-cornes', naturalWeapon: cornes() }] } as never);
     recomputeLoadout(hero);
-    setBattle([hero, mk('ennemi', 'adversaire')], [hero]);
+    setBattle([hero, mk('ennemis', 'adversaire')], [hero]);
     const epee = hero.weapons.find((w) => w.uid === 'epee-h')!;
     expect(epee, 'l’épée est tenue au départ').toBeDefined();
     applyOups(banc.getState, banc.setState, hero, epee, MALADRESSE);
@@ -957,8 +958,8 @@ describe('Épée + Cornes : l’épée casse → Mains nues, pour un statbloc co
 describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues', () => {
   it('le Piège-lame arrache la lame, l’attaque suivante ne lève pas', () => {
     const lame = ({ uid: 'lame-e', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }) as unknown as Weapon;
-    const brute = mk('ennemi', 'brute', { weapons: [lame], pos: { x: 1, y: 0 } });
-    const cible = mk('heros', 'cible', { pos: { x: 0, y: 0 } });
+    const brute = mk('ennemis', 'brute', { weapons: [lame], pos: { x: 1, y: 0 } });
+    const cible = mk('groupe', 'cible', { pos: { x: 0, y: 0 } });
     setBattle([brute, cible], [cible]);
     applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
@@ -973,11 +974,11 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
 describe('pièce SERVIE abîmée d’un Dégât : le chef de statbloc tient la pièce abîmée', () => {
   it('l’arme de la pièce porte le Dégât, et l’épée du statbloc est toujours là', () => {
     const epee = ({ uid: 'epee-s', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }) as unknown as Weapon;
-    const chef = mk('ennemi', 'canonnier', { weapons: [epee] });
+    const chef = mk('ennemis', 'canonnier', { weapons: [epee] });
     const poste = hydratePoste({ engin: { id: 'canon-a-repetition' } } as never, 'poste-de-test');
     poste.crewIds = ['canonnier'];
     serveChef(chef, poste);
-    setBattle([chef, mk('heros', 'cible')]);
+    setBattle([chef, mk('groupe', 'cible')]);
     const piece = chef.weapons.find((w) => w.uid === poste.item.uid)!;
     expect(piece.damageTaken ?? 0).toBe(0);
     applyOups(banc.getState, banc.setState, chef, piece, { id: 'arme-abimee-1-degat-vous-agirez-en-dernier-au-prochain-round', roll: 55, kind: 'weaponDamageActLast', label: 'Arme abîmée' });
@@ -991,11 +992,11 @@ describe('pièce SERVIE abîmée d’un Dégât : le chef de statbloc tient la p
 describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tombe à sa case', () => {
   it('aucun set ne la référence, recomputeLoadout ne la rend pas, l’objet gît au sol', () => {
     const objet = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'lame-h', equipped: true };
-    const heros = mk('heros', 'bretteur', { items: [objet], pos: { x: 1, y: 0 } });
+    const heros = mk('groupe', 'bretteur', { items: [objet], pos: { x: 1, y: 0 } });
     heros.loadouts = [{ id: 'l1', main: 'lame-h' }, { id: 'l2', main: 'lame-h' }];
     heros.activeLoadoutId = 'l1';
     recomputeLoadout(heros);
-    const piegeur = mk('ennemi', 'piegeur', { pos: { x: 0, y: 0 } });
+    const piegeur = mk('ennemis', 'piegeur', { pos: { x: 0, y: 0 } });
     setBattle([heros, piegeur], [heros]);
     applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
@@ -1022,7 +1023,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
   const monte = (aiControlled: boolean): Combatant => {
     applied.length = 0;
     const arme = epee();
-    const hero = mk('heros', 'bretteur', { weapons: [arme], aiControlled });
+    const hero = mk('groupe', 'bretteur', { weapons: [arme], aiControlled });
     setBattle([hero], [hero]);
     avecLesTables({ appliers: {
       ...tablesDuJeu().appliers,
@@ -1043,7 +1044,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
   it.each([['tenu', false], ['non tenu', true]])('héros %s : la Maladresse se tire, tirage au journal, et la séquence va au bout', (_, aiControlled) => {
     banc.getState().ensemencerLeTirage(7);
     const hero = monte(aiControlled);
-    runCascadeImmediate(banc.getState, banc.setState, sequence(hero.id), { title: 'Coup', purpose: 'combat' });
+    runCascadeImmediate(banc.getState, banc.setState, sequence(hero.id), { title: fixtureText('Coup'), purpose: 'combat' });
     expect(maladresses('bretteur'), 'les Oups ! tirés d’office sont au journal, une fois').toBe(1);
     expect(applied, 'la suite a joué après la Maladresse').toEqual(['coup', 'suite']);
   });

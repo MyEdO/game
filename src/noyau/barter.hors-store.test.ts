@@ -10,6 +10,7 @@ import { barterQuote, sellGain, sellRefusal, type MerchantState } from './mercha
 import { partyMoneyTotal } from './bourseFlow';
 import { troquer } from './marchand.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -56,6 +57,19 @@ describe('marchand.troquer', () => {
     troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'dague', getStockId: 'hallebarde', getCount: 1 });
     expect((banc.getState().party[0].items ?? []).some((i) => i.trappingId === 'hallebarde')).toBe(false);
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'trocExige', objet: 'Dague', dispo: 1 });
+  });
+
+  it('un paquet de munitions se cède à l’unité : entamé, il ne suffit pas ; deux se complètent et laissent leur reste (LDB 62 l.115, MyEdO/game#5571)', () => {
+    const paquets = (...unites: number[]): Combatant => ({ ...(tousLesHerosDeScenario(idsDeTest)[0] as Combatant), loadouts: undefined, weapons: [], items: unites.map((qty) => ({ ...objetDeTest('fleche'), qty })) });
+    const fleches = () => banc.getState().party[0].items!.filter((i) => i.trappingId === 'fleche').map((i) => i.qty);
+    const contreUnPaquet = (hero: Combatant) => {
+      banc.setState({ party: [hero], merchant: merchant([{ id: 'fleche', qty: 5 }]) });
+      troquer(banc.getState, { giveHeroId: hero.id, giveArticle: 'fleche', getStockId: 'fleche', getCount: 1 });
+    };
+    contreUnPaquet(paquets(3));
+    expect([fleches(), banc.getState().refus?.raison]).toEqual([[3], expect.objectContaining({ motif: 'trocExige', n: 12, dispo: 3 })]);
+    contreUnPaquet(paquets(3, 11));
+    expect(fleches()).toEqual([2, 12]);
   });
 
   it('le troc conclu vide son brouillon ; sans bien cédé, l’échange ne s’offre pas', () => {

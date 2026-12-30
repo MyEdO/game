@@ -31,6 +31,8 @@ import {
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
+import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
+import { motsDuCombattant } from '../../src/hote/projection';
 import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
@@ -108,8 +110,24 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const rangs = cibles().flatMap((c) => { const r = t.racine.querySelector<HTMLElement>(`#ordre [data-id="ordre/${c.dataset.id}"]`); return r ? [[r.dataset.jeu, c.dataset.jeu]] : []; });
       expect(rangs.length, 'une cible au moins attend son tour').toBeGreaterThan(0);
       for (const [rang, pion] of rangs) expect(rang).toBe(pion);
-      expect(t.racine.querySelectorAll('.pion.camp-heros[data-jeu]:not(.ciblable)')).toHaveLength(0);
+      expect(t.racine.querySelectorAll('.pion.camp-groupe[data-jeu]:not(.ciblable)')).toHaveLength(0);
       expect(t.racine.querySelectorAll('#ordre [data-jeu]')).toHaveLength(rangs.length);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('le survol d’une cible dit les chances du coup, celles de sa fenêtre, sources d’Avantage comprises (MyEdO/game#5215)', () => {
+    const t = ouvrir('manuel');
+    const visee = () => t.racine.querySelector<HTMLElement>('.pion.ciblable[data-bulle*="% de réussir"]');
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!visee());
+      const id = visee()!.dataset.id!, etat = t.etat();
+      const sansVue = { ...etat, battle: { ...etat.battle!, combatants: etat.battle!.combatants.map((c) => (c.id === id ? { ...c, traumas: [{ uid: 'yeux', label: 'Yeux perdus', severity: 'majeur', location: 'tete', crb: true, atteinte: 'yeux', count: 2 }] } : c)) } } as typeof etat;
+      const { target, sources } = apercuSurLaCible(() => sansVue, id)!;
+      const chances = chancesDeLaLigne({ cible: target, jet: null, sources }, etat.catalogue)!;
+      expect(chances, 'prémisse : la source d’Avantage compte').toBeGreaterThan(target);
+      expect(motsDuCombattant(sansVue, id, true)).toContain(`${chances} % de réussir`);
     } finally {
       t.fermer();
     }
@@ -135,6 +153,28 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         attaque();
         vi.runAllTimers();
       }
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('la main posée pendant que le champ défile encore, l’actif finit au-dessus d’elle (MyEdO/game#5217)', () => {
+    const CHAMP = 400, MAIN = 150, RESTE = 100;
+    for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(CHAMP);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.matches('.main') ? new DOMRect(0, MAIN, CHAMP, CHAMP - MAIN) : new DOMRect(0, 0, CHAMP, CHAMP);
+    });
+    let arret = { left: 0, top: 0 };
+    vi.spyOn(Element.prototype, 'scrollTo').mockImplementation((vers) => { arret = vers as unknown as typeof arret; });
+    vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(() => arret.left);
+    vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(() => arret.top + RESTE);
+    const t = ouvrir('manuel');
+    try {
+      jouerAuClic(t.ecran, () => !!t.racine.querySelector('.main #barre'));
+      const actif = t.racine.querySelector<HTMLElement>('.pion.actif')!;
+      const milieu = piedAuChamp(t.racine, actif.dataset.id!)[1] + RESTE - TETE / 2 * Number(t.racine.querySelector<HTMLElement>('.plateau-cadre')!.style.getPropertyValue('--k'));
+      expect(milieu).toBeGreaterThanOrEqual(0);
+      expect(milieu).toBeLessThanOrEqual(MAIN);
     } finally {
       t.fermer();
     }
@@ -294,7 +334,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       cliquer(offreDe(t, COFFRE).querySelector('button')!);
       const objets = [...t.racine.querySelectorAll<HTMLElement>('.main #liste [data-jeu]')];
       expect(objets.map((e) => e.textContent)).toEqual(['Dague', expect.stringMatching(/^Fiole d’huile/)]);
-      const portes = () => t.etat().battle!.combatants.filter((c) => c.kind === 'heros').flatMap((c) => c.items ?? []).length;
+      const portes = () => t.etat().battle!.combatants.filter((c) => c.camp === 'groupe').flatMap((c) => c.items ?? []).length;
       const avant = portes();
       cliquer(objets[0]);
       vi.runAllTimers();
@@ -417,7 +457,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     const t = ouvrir('manuel');
     try {
       vi.runAllTimers();
-      for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-heros'); n++) {
+      for (let n = 0; n < 5 && !t.racine.querySelector('.pion.actif.camp-groupe'); n++) {
         presserLaFenetre(t.racine);
         vi.runAllTimers();
       }

@@ -13,7 +13,7 @@ import { adversaireDeCourse } from './pursuit.testkit';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
 
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 45 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 45 }, ...over });
 
 function ouvrir(regles: Parameters<typeof catalogueDuBanc>[0], party: Combatant[], { milieu, adversaires = [adversaireDeCourse('x', 'x'), adversaireDeCourse('y', 'y')] }: { milieu?: string; adversaires?: Combatant[] } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(regles), cadence: 'manuel', desFixes: true });

@@ -53,8 +53,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': catalogue('4e'), '5e': cata
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] } as unknown as Weapon;
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(20), advantage: elanFixe(0), engagedWith: [], psychState: [], ...over,
 }) as unknown as Combatant);
 const avec = (...ids: string[]) => ({ talents: ids.map((talentId) => ({ talentId, times: 1 })) });
@@ -84,7 +84,7 @@ function parEsquive({ banc }: Champ, issue: 'gagne' | 'perdu'): void {
 const zone = (c: Champ): number => Math.max(0, ...c.b().reachable.values());
 
 describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
-  const face = (over: object = {}, cat?: Catalogue): Champ => champ([C('heros', 'h', 20, 10, { ...avec(FUYARD), ...contre('e'), advantage: elanFixe(1), ...over }), C('ennemi', 'e', 19, 10, contre('h'))], cat);
+  const face = (over: object = {}, cat?: Catalogue): Champ => champ([C('groupe', 'h', 20, 10, { ...avec(FUYARD), ...contre('e'), advantage: elanFixe(1), ...over }), C('ennemis', 'e', 19, 10, contre('h'))], cat);
 
   it.each([['le Momentum', false], ['l’Esquive', true]] as const)('versé par %s, à part du Mouvement ; il se dépense en premier, et l’Action reste comme elle est', (_nom, esquive) => {
     const c = face();
@@ -113,7 +113,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
   });
 
   it('un allié qui couvre la retraite le verse aussi', () => {
-    const c = champ([C('heros', 'h', 20, 10, { ...avec(FUYARD), ...contre('e') }), C('ennemi', 'e', 19, 10, contre('h', 'k')), C('heros', 'k', 18, 10, { ...avec(COUVREUR), ...contre('e') })]);
+    const c = champ([C('groupe', 'h', 20, 10, { ...avec(FUYARD), ...contre('e') }), C('ennemis', 'e', 19, 10, contre('h', 'k')), C('groupe', 'k', 18, 10, { ...avec(COUVREUR), ...contre('e') })]);
     c.banc.getState().rompreLEngagement();
     expect(c.b().moveDeFuite).toMatchObject({ reste: 8, devant: 'e' });
   });
@@ -160,10 +160,10 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
   });
 
   it('en selle, il est au corps qui porte ; il s’éteint au Tour suivant', () => {
-    const h = C('heros', 'h', 20, 10, { ...avec(FUYARD), ...contre('e'), advantage: elanFixe(1) });
-    const cheval = C('heros', 'cheval', 20, 10, { movement: 8, mountable: true });
+    const h = C('groupe', 'h', 20, 10, { ...avec(FUYARD), ...contre('e'), advantage: elanFixe(1) });
+    const cheval = C('groupe', 'cheval', 20, 10, { movement: 8, mountable: true });
     mountUp(h, cheval, []);
-    const c = champ([h, cheval, C('ennemi', 'e', 19, 10, contre('h'))]);
+    const c = champ([h, cheval, C('ennemis', 'e', 19, 10, contre('h'))]);
     parMomentum(c);
     expect(c.b().moveDeFuite).toMatchObject({ corps: 'cheval', total: 16 });
     expect(movementRemaining(c.b(), { ...c.ici('h'), mountId: undefined }, 2, c.cat, true), 'pas au cavalier démonté').toBe(8);
@@ -173,7 +173,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
 
   it('l’IA pèse le Move de plus avant de quitter le contact', () => {
     const portee = (over: object) => {
-      const c = champ([C('ennemi', 'e', 20, 10, { ...contre('h'), advantage: elanFixe(1), weapons: [ARC], ...over }), C('heros', 'h', 19, 10, contre('e'))]);
+      const c = champ([C('ennemis', 'e', 20, 10, { ...contre('h'), advantage: elanFixe(1), weapons: [ARC], ...over }), C('groupe', 'h', 19, 10, contre('e'))]);
       const { zonePosee } = buildAiInput(c.ici('e'), c.banc.getState as never);
       return zonePosee && Math.max(...zonePosee.values());
     };
@@ -183,8 +183,8 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
 
 describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
   /** Le parti `p`, avec le Momentum, Engagé par deux porteurs `a` et `z` du camp adverse ; `suivant` clôt l'ordre. */
-  function melee(camp: 'heros' | 'ennemi', over: { p?: object; a?: object; z?: object } = {}, cat?: Catalogue): Champ {
-    const adverse = camp === 'heros' ? 'ennemi' : 'heros';
+  function melee(camp: 'groupe' | 'ennemis', over: { p?: object; a?: object; z?: object } = {}, cat?: Catalogue): Champ {
+    const adverse = camp === 'groupe' ? 'ennemis' : 'groupe';
     return champ([
       C(camp, 'p', 20, 10, { ...contre('a', 'z'), advantage: elanFixe(1), ...over.p }),
       C(adverse, 'a', 19, 9, { ...avec(TENACE), ...contre('p'), ...over.a }),
@@ -203,7 +203,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
   const partir = (c: Champ, x = 27): void => { parMomentum(c); marcher(c, x); };
 
   it.each([['réussi', 1, 1], ['raté', 100, 8]] as const)('deux porteurs tenus par l’IA, Test %s : un seul Tour s’ouvre', (_nom, de, reste) => {
-    const c = melee('heros');
+    const c = melee('groupe');
     partir(c);
     imposerLesD100(de, de);
     expect(tours(c, () => advanceTurn(c.banc.getState, c.banc.setState))).toBe(1);
@@ -214,7 +214,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
 
   it('dans l’eau, la poursuite se teste à la Natation et se nage, deux cases du Mouvement pour une (CRB 032 l.47)', () => {
     const nage = { skills: [{ id: 'natation', characteristic: 'force', advances: 10 }] };
-    const c = melee('heros', { p: { movement: 8, ...nage }, a: nage });
+    const c = melee('groupe', { p: { movement: 8, ...nage }, a: nage });
     const riviere = emptyScene('riviere', 60, 21);
     riviere.layers[0].tiles = riviere.layers[0].tiles.map(() => 'eau');
     c.banc.setState({ scene: riviere });
@@ -228,7 +228,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
   });
 
   it('deux porteurs tenus par des sièges après le Tour d’une IA : chacun choisit, l’un poursuit, l’autre reste, et un seul Tour s’ouvre', () => {
-    const c = melee('ennemi', { p: { weapons: [ARC], ...contre('a', 'z') } });
+    const c = melee('ennemis', { p: { weapons: [ARC], ...contre('a', 'z') } });
     c.b().acted = true;
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'p');
     imposerLesD100(1);
@@ -251,7 +251,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
 
   /** `p` tenu par l'IA est parti à 7 cases, et finit son Tour. */
   function finDuTourDeP(over: { p?: object; a?: object; z?: object } = {}, cat?: Catalogue, avant: (c: Champ) => void = () => {}): Champ {
-    const c = melee('ennemi', over, cat);
+    const c = melee('ennemis', over, cat);
     c.b().quittes = ['a', 'z'];
     for (const id of ['p', 'a', 'z']) c.ici(id).engagedWith = (c.ici(id).engagedWith ?? []).filter((x) => x === 'tiers');
     c.ici('p').pos = { x: 27, y: 10 };
@@ -270,7 +270,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
 
   it('le Test réussi le dégage de tous les autres, et prend un Mouvement hors de son propre Tour', () => {
     const c = finDuTourDeP({ a: { engagedWith: ['p', 'tiers'] } }, undefined, (x) => {
-      x.b().combatants.push(C('ennemi', 'tiers', 18, 9, contre('a')));
+      x.b().combatants.push(C('ennemis', 'tiers', 18, 9, contre('a')));
     });
     imposerLesD100(1);
     avanceEtapeCascade(c.banc.getState, undefined, () => 'poursuivre');
@@ -283,7 +283,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
   it('Encerclé, le porteur poursuit : le Désengagement libre du Talent passe avant l’interdit général (CRB 035 l.49)', () => {
     const autour = [[18, 9], [18, 8], [19, 8], [20, 8], [18, 10]];
     const c = finDuTourDeP({ a: { engagedWith: ['tiers', ...autour.map((_, i) => `t${i}`)] } }, undefined, (x) => {
-      x.b().combatants.push(...autour.map(([cx, cy], i) => C('ennemi', `t${i}`, cx, cy, contre('a'))));
+      x.b().combatants.push(...autour.map(([cx, cy], i) => C('ennemis', `t${i}`, cx, cy, contre('a'))));
       x.ici('a').engagedWith = autour.map((_, i) => `t${i}`);
       expect(estEncerclee(x.banc.getState().scene, x.b().combatants, x.ici('a'), x.cat), 'témoin').toBe(true);
     });
@@ -298,7 +298,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
 
   it('un porteur en selle teste Chevaucher', () => {
     const c = finDuTourDeP({ z: { talents: [] } }, undefined, (x) => {
-      const cheval = C('heros', 'cheval', 19, 9, { movement: 8, mountable: true });
+      const cheval = C('groupe', 'cheval', 19, 9, { movement: 8, mountable: true });
       x.b().combatants.push(cheval);
       mountUp(x.ici('a'), cheval, []);
     });
@@ -322,8 +322,8 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
   });
 
   it('le Test de perte de sang du parti et les choix tiennent dans une séquence ; mort de lui, plus de poursuite, et un seul Tour s’ouvre', () => {
-    const c = melee('heros', {}, catalogue('5e', { 'combat-aa-blessures': 'aa' }));
-    c.b().combatants.push(C('heros', 'k', 50, 10));
+    const c = melee('groupe', {}, catalogue('5e', { 'combat-aa-blessures': 'aa' }));
+    c.b().combatants.push(C('groupe', 'k', 50, 10));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     partir(c);
     c.ici('p').wounds.current = 0;

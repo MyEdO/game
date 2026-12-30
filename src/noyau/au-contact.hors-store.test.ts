@@ -30,7 +30,7 @@ const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endur
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
@@ -39,7 +39,7 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
 /** Le héros `h` (arme Longue) Engagé avec l'ennemi `e`, à son tour, son Action libre. */
 function duel(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
   const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, weapons: [LONGUE], ...h });
-  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, weapons: [MOYENNE], ...e });
+  const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, weapons: [MOYENNE], ...e });
   engage(H, E);
   const order = ['h', 'e'];
   banc.setState({

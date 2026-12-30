@@ -239,7 +239,7 @@ const rouvreLeSoin = (de: HealMode, vers: HealMode): boolean => de !== vers && (
 function fournituresOffertes(s: Jeu & Partial<CatalogueDeLaPartie>, ph: SoinDeclare): ChoixNomme<string>['options'] {
   const cat = catalogueDu(s);
   const patient = patientDuSoinDeclare(s, ph);
-  const porteurs = (s.battle?.combatants ?? auChevetDe(s, patient.id)).filter((c) => c.kind === 'heros' || c.id === ph.healerId || c.id === ph.targetId);
+  const porteurs = (s.battle?.combatants ?? auChevetDe(s, patient.id)).filter((c) => c.camp === 'groupe' || c.id === ph.healerId || c.id === ph.targetId);
   const objets = ph.mode === 'remede'
     ? remedesPour(s, porteursDuSoin(s, actorIn(s, ph.healerId) ?? null, patient), patient).map((r) => ({ uid: r.item.uid, libelle: t('heal.fournitureDe', { objet: itemLabel(r.item, cat), name: nomDe(r.porteur) }) }))
     : actePanse(ph.mode, cat) ? porteurs.flatMap((c) => {

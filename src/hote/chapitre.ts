@@ -1,7 +1,10 @@
 import { t } from '../i18n';
-import { chapitreEnVue, type FenetreDuJeu, type Jeu } from '../noyau/index';
+import { chapitreEnVue, type ChapterRecap, type FenetreDuJeu, type Jeu } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { entite, ligne, type Entite, type Ligne } from './elements';
+
+/** L'objectif soldé `o` du bilan, au nom du héros qui le portait. */
+export const texteDeLObjectif = ({ texte, porteur }: ChapterRecap['objectifs'][number]): string => (porteur ? t('chap.objectifDe', { porteur, texte }) : texte);
 
 /** Texte de campagne dans le corps commun de la fenêtre. Ses gestes restent ceux du noyau. */
 export function textesDuChapitre(etat: Jeu, cle: FenetreDuJeu['cle']): Ligne[] {
@@ -15,7 +18,7 @@ export function textesDuChapitre(etat: Jeu, cle: FenetreDuJeu['cle']): Ligne[] {
     ...titre,
     ligne('chapitre/recit', c.texte),
   ];
-  const objectifs = c.objectifs.map((texte, i) => ligne(`chapitre/objectif/${i}`, texte, 'reussite'));
+  const objectifs = c.objectifs.map((o, i) => ligne(`chapitre/objectif/${i}`, texteDeLObjectif(o), 'reussite'));
   return [
     ...titre,
     { ...ligne('chapitre/px', t('ecran.px', { px: c.px })), gain: avecSigne(c.px) },

@@ -26,7 +26,7 @@ const livre = (combat: Combat, coeur: Coeur = '5e'): Catalogue => catalogueAvec(
   'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, combat }],
 }, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'porteur', kind: 'heros', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
+  id: 'porteur', camp: 'groupe', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,
 });
 
 describe('corruptionThreshold : une formule par niveau', () => {
@@ -81,8 +81,8 @@ describe('la réussite d’office au Test opposé', () => {
 
 describe('le registre des usages par séance', () => {
   it('compte par entité et Spécialisation ; la séance neuve le vide, pour un héros comme pour un autre', () => {
-    for (const kind of ['heros', 'pnj'] as const) {
-      const c = porteur(1, { kind });
+    for (const camp of ['groupe', 'neutre'] as const) {
+      const c = porteur(1, { camp });
       prendreLUsageDeSeance(c, { id: TALENT, spec: 'a' });
       expect([{ id: TALENT, spec: 'a' }, { id: TALENT, spec: 'b' }, { id: TALENT }].map((de) => usagesDeSeancePris(c, de))).toEqual([1, 0, 0]);
       expect(restoreFortune(c).heros.usagesDeSeance).toBeUndefined();

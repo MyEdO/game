@@ -193,7 +193,7 @@
        "entityId": {
         "id": "adversaire-de-test"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       }
      ]
     }
@@ -1308,13 +1308,13 @@
        "entityId": {
         "id": "membre-de-l-editeur-1"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "membre-de-l-editeur-2"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       }
      ]
     }

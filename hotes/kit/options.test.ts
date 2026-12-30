@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ligne } from '../../src/hote/elements';
 import { jouerUnReglage, zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
-import { OPTIONAL_RULES, PREFERENCES } from '../../src/noyau/index';
+import { coeurDeLaPartie, OPTIONAL_RULES, PREFERENCES, regleOffertePour } from '../../src/noyau/index';
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
@@ -19,6 +19,8 @@ const monter = (o: Parameters<typeof monterLeGabarit<'options'>>[3] = {}, regles
   return document.body;
 };
 const DOMAINES = [...new Set(OPTIONAL_RULES.map((r) => r.group))];
+/** Le premier domaine dont les règles offertes hors partie débordent d'un feuillet. */
+const long = DOMAINES.find((d) => OPTIONAL_RULES.filter((r) => r.group === d && regleOffertePour(r, coeurDeLaPartie(null))).length > 12)!;
 
 describe('le gabarit des options (#4411, #7160)', () => {
   afterEach(() => { for (const p of PREFERENCES) p.set(p.default); });
@@ -81,7 +83,6 @@ describe('le gabarit des options (#4411, #7160)', () => {
     expect(signets.map((s) => s.querySelector('.rubrique')!.textContent)).toEqual(DOMAINES);
     expect(signets.map((s) => feuilletDuClic(s))).toEqual(DOMAINES.map((d) => `feuillet/${d}/1`));
     expect(page.querySelector('[data-piece="registre"] .titre')!.textContent).toBe(DOMAINES[0]);
-    const long = DOMAINES.find((d) => OPTIONAL_RULES.filter((r) => r.group === d).length > 12)!;
     const premier = monter({ pressee: `feuillet/${long}/1` });
     expect(premier.querySelector('[data-piece="registre"] .titre')!.textContent).toBe(long);
     expect(premier.querySelector<HTMLButtonElement>('.feuille.g .pied button')!.disabled, 'aucun feuillet avant le premier').toBe(true);
@@ -92,7 +93,6 @@ describe('le gabarit des options (#4411, #7160)', () => {
   });
 
   it('au registre mesuré, les règles du domaine se répartissent à leur hauteur : la gauche garde ce qui tient, la droite la suite, le reste part à la page suivante que son rond tourne', () => {
-    const long = DOMAINES.find((d) => OPTIONAL_RULES.filter((r) => r.group === d).length > 12)!;
     const mesurer = (rang: number, parPage: number) => {
       const page = monter({ pressee: `feuillet/${long}/1`, rang });
       for (const f of page.querySelectorAll<HTMLElement>('.feuille')) {

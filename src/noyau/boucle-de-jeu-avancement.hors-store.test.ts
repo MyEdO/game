@@ -21,7 +21,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     combattantDeTest({
       id: 'h',
       label: 'H',
-      kind: 'heros',
+      camp: 'groupe',
       species: 'humains-reiklander',
       career: 'agitateur', // Niveau 1 « Pamphlétaire » : caracs CT/Int/Soc, comp. Charme/Ragot, talent Sociable
       careerLevel: 1,

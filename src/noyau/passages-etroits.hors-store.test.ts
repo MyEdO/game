@@ -75,7 +75,7 @@ const EPEE = arme('epee', 'Moyenne');
 const LANCE = arme('lance', 'Longue');
 const VIF = { characteristics: { 'capacite-de-combat': 40, agilite: 60, endurance: 20 } };
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 1 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40, agilite: 40, endurance: 20 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 1 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(30), characteristics: { 'capacite-de-combat': 40, agilite: 40, endurance: 20 }, ...over });
 /** Un couloir d'une case entre deux rocs : `.` la salle, `b` le boyau, `g` la galerie. */
 const couloir = (sol: string): Scene => {
   const terrain: Record<string, string> = { '.': 'salle-du-banc', b: 'boyau-du-banc', g: 'galerie-du-banc' };
@@ -88,7 +88,7 @@ function ouvrir(sol: string, ...combattants: Combatant[]): { banc: Banc; de: (id
   const banc = ouvrirLeBanc({ catalogue: CAT });
   const battle = { combatants: combattants, order: combattants.map((c) => c.id), baseOrder: combattants.map((c) => c.id), turn: 0, round: 1, acted: false, action: null, movementUsed: 0,
     movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [] } as unknown as BattleState;
-  banc.setState({ scene: couloir(sol), mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), pendingCascade: null, battle });
+  banc.setState({ scene: couloir(sol), mode: 'battle', party: combattants.filter((c) => c.camp === 'groupe'), pendingCascade: null, battle });
   const lire = () => banc.getState().battle!;
   return { banc, battle: lire, de: (id) => lire().combatants.find((c) => c.id === id)! };
 }
@@ -167,7 +167,7 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
 
 describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
   it('toujours un espace clos : −20 à l’Allonge supérieure à Moyenne ; aucune Esquive sans le Talent qui ignore l’espace clos', () => {
-    const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { kind: 'ennemi', ...VIF }), mk('t', 3, { kind: 'ennemi', ...VIF }), mk('x', 2, { kind: 'ennemi', ...VIF, talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }));
+    const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { camp: 'ennemis', ...VIF }), mk('t', 3, { camp: 'ennemis', ...VIF }), mk('x', 2, { camp: 'ennemis', ...VIF, talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }));
     const clos = (w: Weapon) => attackModifiers(de('a'), de('d'), w, { kind: 'melee', env: attackEnv(banc.getState, de('a'), de('d'), w).env }, CAT).mods.filter((m) => m.ref?.id === 'espace-clos').map((m) => 'value' in m && m.value);
     expect([clos(LANCE), clos(EPEE)]).toEqual([[-20], []]);
     const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT, contexteEnMelee(banc.getState(), de(id), de('a'), LANCE), []); return [mode, modes]; };
@@ -182,7 +182,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
 
   it('sa Maladresse lui cogne la tête, 8 Dégâts et Sonné, au lieu du Tableau des Oups ! ; règle éteinte, le Tableau', () => {
     const jouer = (cat: typeof CAT) => {
-      const { banc, de } = ouvrir('.gg.', mk('a', 1), mk('d', 2, { kind: 'ennemi', aiControlled: true }));
+      const { banc, de } = ouvrir('.gg.', mk('a', 1), mk('d', 2, { camp: 'ennemis', aiControlled: true }));
       banc.recomposer(cat);
       poserBattleRng({ ...desEnSuite([99, 50], { borne: true, ensuite: 1 }), graine: () => 0 });
       const { weapon, res } = resolveAttack(banc.getState, de('a'), de('d'), EPEE, jeterLeD100)!;
@@ -198,7 +198,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
 
 describe('l’IA et les passages (LSS 38 l.15)', () => {
   it('se met À Terre au bord du boyau qui seul mène à sa cible, et se relève de l’autre côté', () => {
-    const { banc, de, battle } = ouvrir('...bb...', mk('e', 2, { kind: 'ennemi' }), mk('h', 7));
+    const { banc, de, battle } = ouvrir('...bb...', mk('e', 2, { camp: 'ennemis' }), mk('h', 7));
     seedBattleRng(3);
     runEnemyAI(banc.getState, banc.setState, 'e');
     banc.reprendreLesEnAttente();
@@ -212,7 +212,7 @@ describe('l’IA et les passages (LSS 38 l.15)', () => {
   });
 
   it('reste debout quand sa cible se joint sans ramper', () => {
-    const { banc, de } = ouvrir('...bb...', mk('e', 2, { kind: 'ennemi' }), mk('h', 0));
+    const { banc, de } = ouvrir('...bb...', mk('e', 2, { camp: 'ennemis' }), mk('h', 0));
     seedBattleRng(3);
     runEnemyAI(banc.getState, banc.setState, 'e');
     banc.reprendreLesEnAttente();

@@ -279,8 +279,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const when: Condition = { kind: 'all', of: [{ kind: 'flag', expr: 'porte' }, { kind: 'not', of: { kind: 'foeInLoS' } }] };
     const d = declencheur(when);
     const champs = formulaireDe('declencheur', d, CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.nullable]), 'la condition d’entrée, absente admise, puis le flux, requis').toEqual([['when', true], ['flow', false]]);
-    const variantes = variantesAChoisir(champs[0].noeud, when)!;
+    expect(champs.map((c) => [c.key, c.nullable]), 'le camp et la condition d’entrée, absents admis, puis le flux, requis').toEqual([['camp', true], ['when', true], ['flow', false]]);
+    const variantes = variantesAChoisir(champ(champs, d, 'when').noeud, when)!;
     expect(new Set(variantes.map((v) => v.cle)).size, 'une variante par sorte de Condition').toBe(variantes.length);
     expect(new Set(variantes.map((v) => v.libelle)).size, 'chacune nommée par son schéma, d’un nom propre').toBe(variantes.length);
     expect(['all', 'any', 'not'].map((k) => variantes.find((v) => v.cle === k)?.libelle)).toEqual(['TOUS (ET)', 'AU MOINS UN (OU)', 'NON']);
@@ -296,7 +296,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
 
   it('une variante qui est elle-même une union se choisit au même chemin, nommée par l’énumération de son discriminant ; ni `kind` ni `what` ne s’écrivent en champ', () => {
     const has = { kind: 'has', who: 'target', what: 'group', ref: { id: 'x' } } as Condition;
-    const noeud = formulaireDe('declencheur', declencheur(has), CADRE_VIDE)[0].noeud;
+    const d = declencheur(has);
+    const { noeud } = champ(formulaireDe('declencheur', d, CADRE_VIDE), d, 'when');
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
@@ -705,9 +706,9 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'depart', 'grappins', 'deroute', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'auRound', 'camps', 'surprise', 'embuscade', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'depart', 'grappins', 'deroute', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
-    const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
+    const sousLeMembre = (rang: number) => ['entityId', 'camp', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);
   });
 
@@ -1243,17 +1244,17 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
   });
 
   it('un état héros reçoit son identité neuve absente, puis le repère neuf au rang qui suit le dernier ; seul ce repère s’y ajoute', () => {
-    const heros = { id: 'elu', label: 'Élu', maison: 'fixture', forme: { kind: 'heros' } } as unknown as (typeof NARRATIF.etats)[number];
+    const heros = { id: 'elu', label: 'Élu', maison: 'fixture', forme: { kind: 'membre' } } as unknown as (typeof NARRATIF.etats)[number];
     const [neuve] = valeurs('etats', heros, ['forme', 'identite']) as { reperes: unknown[] }[];
     expect(neuve).toEqual({ ancres: ['Nom'], reperes: [{ id: 'repere-1', fragment: 'Nom' }], lignes: [] });
-    const avec = { ...heros, forme: { kind: 'heros', identite: neuve } } as typeof heros;
+    const avec = { ...heros, forme: { kind: 'membre', identite: neuve } } as typeof heros;
     expect([valeurs('etats', avec, ['forme', 'identite']), valeurs('etats', avec, ['forme', 'identite', 'reperes', 1])]).toEqual([undefined, [{ id: 'repere-2', fragment: '' }]]);
     expect(avecLaValeurDuPorteur('etats', avec, ['forme', 'identite', 'reperes', 1], { id: 'autre', fragment: '' }, cadre).ok).toBe(false);
   });
 
   it('l’identité posée s’écrit par ses champs, jamais ses repères ni ses lignes entiers ni le repère d’une valeur ; elle et chacune de ses lignes se retirent entières, déclarées ; un rang non déclaré, non', () => {
     const identite = { ancres: ['Nom'], reperes: [{ id: 'repere-1', fragment: 'Nom' }], lignes: [{ race: 'humain', sex: 'M', valeurs: [{ repere: 'repere-1', value: 'Otto' }] }] };
-    const avec = { id: 'elu', label: 'Élu', maison: 'fixture', forme: { kind: 'heros', identite } } as unknown as (typeof NARRATIF.etats)[number];
+    const avec = { id: 'elu', label: 'Élu', maison: 'fixture', forme: { kind: 'membre', identite } } as unknown as (typeof NARRATIF.etats)[number];
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
     const ecrit = (chemin: Segment[], v?: unknown) => avecLaValeurDuPorteur('etats', avec, chemin, v, cadre);
     expect([ecrit(ici('ancres'), ['Nom', 'Baron']), ecrit(ici('reperes', 0, 'fragment'), 'Baron Nom'), ecrit(ici('lignes', 0, 'sex'), 'F'), ecrit(ici('lignes', 0, 'valeurs', 0, 'value'), 'Karl')].map((e) => e.ok))
@@ -1262,7 +1263,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
       .toEqual(['nonOffert', 'nonOffert', 'nonOffert', 'nonOffert', 'nonOffert']);
     const sansLigne = ecrit(ici('lignes', 0));
     const sansIdentite = ecrit(ici());
-    expect([sansLigne.ok && (sansLigne.valeur.forme as typeof avec.forme & { identite: typeof identite }).identite.lignes, sansIdentite.ok && sansIdentite.valeur.forme]).toEqual([[], { kind: 'heros' }]);
+    expect([sansLigne.ok && (sansLigne.valeur.forme as typeof avec.forme & { identite: typeof identite }).identite.lignes, sansIdentite.ok && sansIdentite.valeur.forme]).toEqual([[], { kind: 'membre' }]);
     const refus = [ecrit(ici('reperes', 0)), avecLaValeurDuPorteur('indices', lettre, ['stades', 0], undefined, cadre)];
     expect(refus.map((e) => (e.ok ? 'ok' : e.refus)), 'un rang qu’aucun formulaire ne déclare, de la liste qu’il n’écrit pas entière, ne se retire pas').toEqual(['nonOffert', 'nonOffert']);
   });
@@ -1294,7 +1295,7 @@ describe('une sous-référence se choisit parmi les sous-entrées de l’entrée
     ...NARRATIF_VIDE,
     etats: [
       { id: 'humeur', label: 'Humeur', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }, { id: 'colere', label: 'Colère' }] } },
-      { id: 'meneur', label: 'Meneur', forme: { kind: 'heros' } },
+      { id: 'meneur', label: 'Meneur', forme: { kind: 'membre' } },
     ],
     indices: [{ id: 'piste', affaireId: 'a', kind: 'indice', titre: 'Piste', stades: [{ id: 'vu', prose: '' }, { id: 'compris', prose: '' }] }],
   } as unknown as typeof NARRATIF_VIDE;

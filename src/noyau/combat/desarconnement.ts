@@ -85,7 +85,7 @@ function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatan
   dismount(battle, scene, cavalier, lien);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
-  if (!monture.dead && (enLAir(battle, monture) || !isOutOfAction(monture, cat))) rentrerDansLOrdre(battle, monture.id);
+  if (!monture.dead && (enLAir(battle, monture) || !isOutOfAction(monture, cat))) rentrerDansLOrdre(battle, monture.id, cat);
   bus.emit(EVT.SCENE_DIRTY);
   if (!cavalier.dead && metres !== null) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(source, cat), opsCtx: { source, auteurId: null } }, chuteDe(metres));
   risquerLEtrier(get, set, cavalier, monture, issue);

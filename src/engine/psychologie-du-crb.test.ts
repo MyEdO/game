@@ -89,8 +89,8 @@ const CRB = sous('5e');
 const LDB = sous('4e');
 
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(20), ...over });
-const skaven = (): Combatant => combattantDeTest({ id: 'skaven', kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] });
+  combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(20), ...over });
+const skaven = (): Combatant => combattantDeTest({ id: 'skaven', camp: 'ennemis', wounds: blessuresDeBase(10), groups: ['skaven'] });
 const appliquer = (c: Combatant, ops: Parameters<typeof applyOps>[1], cat: Catalogue, sl?: number) =>
   applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: sl === undefined ? undefined : issueDeMarge(sl) });
 const peurDe = (source: string, over: Partial<PsychAffliction> = {}): PsychAffliction => ({ type: 'peur', sourceId: source, indice: 2, calmeDR: 0, ...over });
@@ -120,7 +120,7 @@ describe('une Psychologie du seul LDB n’est ni posée ni lue au cœur 5e (#181
 });
 
 describe('Fear (CRB 041 l.21-25 ; lectures A26, A28 de #6165)', () => {
-  const monstre = () => combattantDeTest({ id: 'monstre', kind: 'ennemi', wounds: blessuresDeBase(10) });
+  const monstre = () => combattantDeTest({ id: 'monstre', camp: 'ennemis', wounds: blessuresDeBase(10) });
   it('sujet à la Peur, le porteur ne gagne pas de Momentum ; surmontée, il en gagne', () => {
     const sujet = porteur({ psychState: [peurDe('monstre')] });
     const libre = porteur({ psychState: [peurDe('monstre', { surmontee: true })] });
@@ -133,7 +133,7 @@ describe('Fear (CRB 041 l.21-25 ; lectures A26, A28 de #6165)', () => {
   });
   it('la seule source a l’Avantage contre le porteur, au corps à corps, tant qu’il y est sujet', () => {
     const c = porteur({ psychState: [peurDe('monstre')] });
-    const autre = combattantDeTest({ id: 'autre', kind: 'ennemi', wounds: blessuresDeBase(10) });
+    const autre = combattantDeTest({ id: 'autre', camp: 'ennemis', wounds: blessuresDeBase(10) });
     expect([lignes(c, 'melee', monstre(), CRB), lignes(c, 'melee', autre, CRB), lignes(c, 'distance', monstre(), CRB)]).toEqual([['avantage'], [], []]);
     expect(lignes(porteur({ psychState: [peurDe('monstre', { surmontee: true })] }), 'melee', monstre(), CRB)).toEqual([]);
   });

@@ -31,7 +31,7 @@ const corps = (id: string, x: number, over: Parameters<typeof combattantDeTest>[
   combattantDeTest({ id, label: id, pos: { x, y: 5 }, fate: 0, characteristics: { endurance: 30, force: 30 }, wounds: blessuresDeBase(60), items: [], ...over });
 /** Qui tient l'arme `id`, ses sets d'armes à jour. */
 function porteur(id: string, cat: Catalogue): Combatant {
-  const c = corps('porteur', 10, { kind: 'heros', important: true });
+  const c = corps('porteur', 10, { camp: 'groupe', important: true });
   c.items = [objet(id, cat), { ...objet('balle-et-poudre', cat), qty: 5 }];
   c.loadouts = [{ id: 'tenu', main: id }, { id: 'range' }];
   c.activeLoadoutId = 'tenu';
@@ -75,10 +75,10 @@ describe('une Maladresse en mêlée décharge l’arme chargée', () => {
     const cat = catalogueDuBanc();
     const c = porteur(arme, cat);
     if (chargee) loadWeapon(findTrappingById, c, c.weapons[0], undefined, cat);
-    const combatants = [c, corps('devant', 11, { kind: 'ennemi', important: true }), corps('derriere', 9, { kind: 'heros' }), corps('loin', 7, { kind: 'heros' })];
+    const combatants = [c, corps('devant', 11, { camp: 'ennemis', important: true }), corps('derriere', 9, { camp: 'groupe' }), corps('loin', 7, { camp: 'groupe' })];
     const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     banc.setState({
-      mode: 'battle', scene: testScene(), party: combatants.filter((x) => x.kind === 'heros'), facing: { porteur: 'E' }, pendingCascade: null, suspendedCascades: [],
+      mode: 'battle', scene: testScene(), party: combatants.filter((x) => x.camp === 'groupe'), facing: { porteur: 'E' }, pendingCascade: null, suspendedCascades: [],
       battle: { combatants, order: combatants.map((x) => x.id), baseOrder: combatants.map((x) => x.id), turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
     });
     const vivant = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;

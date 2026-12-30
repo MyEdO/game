@@ -10,6 +10,7 @@ import {
   refusDeLaValeur,
   refusDuRenommage,
   refusDuTirage,
+  casesDuRect,
   editer,
   memoByRef,
   vueDeLaScene,
@@ -25,7 +26,7 @@ import { ErreurDeGeste, valider } from '../partie';
 import { terrainDeLaScene } from '../projection';
 import type { TerrainEnVue } from '../projection';
 import type { SurcoucheDeLEdition, ZoneDeLEdition, ZonesDeLEditeur } from './zones';
-import { casesDuRect, zonesLues, ouvragesLus } from './zonesDeScene';
+import { zonesLues, ouvragesLus } from './zonesDeScene';
 import { reperes, contourDeLaZoneJouable, zonesDeLEditeur } from './vues';
 import type { PorteurDeValeur } from './champs';
 import { refusHorsCouche } from './champs';

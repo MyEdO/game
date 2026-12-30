@@ -9,6 +9,7 @@ import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
+import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { entreesDeLEmission } from './effets/journal';
 import { openWaterExposure } from './effets/exposition';
 import { ouvrirChute } from './effets/ops';
@@ -326,8 +327,9 @@ function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Ca
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
  *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. Parti de `depart`, il éprouve d'abord les barrières à
  *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
- *  (`poursuivreLeFranchissement`). Les auras où il fait entrer, et les matières qu'une rune cherche (`signalerLesMatieres`), se jouent ensuite (`franchirLesAuras`).
- *  Rend si une barrière l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
+ *  (`poursuivreLeFranchissement`). Les auras où il fait entrer, et les matières qu'une rune cherche (`signalerLesMatieres`), se jouent ensuite (`franchirLesAuras`),
+ *  et, en combat, les déclencheurs de la scène que son camp y déclenche (`jouerLesDeclencheursDuCombat`).
+ *  Rend si une barrière l'attend ou l'a jugé, ou si un déclencheur a joué. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
   const couple = enMarche(get(), mover), trajet = [depart, ...path];
@@ -359,7 +361,7 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
   traverser(false);
   if (battle) toucherQuiEntre(get, set, mover, path);
   traverser(true);
-  return eprouvees.length > 0;
+  return (!!battle && jouerLesDeclencheursDuCombat(get, set, mover, corpsDe(mover), trajet)) || eprouvees.length > 0;
 }
 
 /** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de

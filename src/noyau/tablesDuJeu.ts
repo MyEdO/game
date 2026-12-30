@@ -278,6 +278,7 @@ function assembler() {
     delegationDuPlan.clotures,
     entreeEnScene.clotures,
     horloge.clotures,
+    initiativeDeCombat.clotures,
     interactionsDExploration.clotures,
     interlude.clotures,
     intrigueFlow.clotures,

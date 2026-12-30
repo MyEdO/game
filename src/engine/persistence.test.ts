@@ -21,7 +21,7 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 function baseCombatant(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Test', kind: 'heros',
+    id: 'h1', label: 'Test', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(3), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -170,9 +170,9 @@ describe('persistence — un État dont le verrou tient sort de la rencontre (LD
 describe('persistence — le camp est un état de la rencontre (#5252, D3 de #5199)', () => {
   it('un héros entré en camp ennemi en sort héros, ses Blessures reportées', () => {
     const h = baseCombatant();
-    const adverse: Combatant = { ...entreeEnRencontre(h, [], cat), kind: 'ennemi', wounds: blessuresDeBase(12, 5) };
+    const adverse: Combatant = { ...entreeEnRencontre(h, [], cat), camp: 'ennemis', wounds: blessuresDeBase(12, 5) };
     const sorti = sortieDeRencontre(h, adverse, [], cat);
-    expect([sorti.kind, sorti.wounds.current]).toEqual(['heros', 5]);
+    expect([sorti.camp, sorti.wounds.current]).toEqual(['groupe', 5]);
   });
 });
 

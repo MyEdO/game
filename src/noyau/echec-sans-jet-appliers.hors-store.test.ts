@@ -38,7 +38,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const heros = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'Hilda', kind: 'heros',
+    id: 'h', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 40, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -108,7 +108,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
 
     it('validée, la rangée applique l’échec : Exténué (EDOC 8 l.133)', () => {
       const batch = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
-      startCascade(banc.getState, banc.setState, { title: 'Étape', purpose: 'test', steps: [batch] });
+      startCascade(banc.getState, banc.setState, { title: fixtureText('Étape'), purpose: 'test', steps: [batch] });
       banc.getState().jetValider('cascade');
       const hilda = banc.getState().party.find((h) => h.id === 'h')!;
       expect(hasCondition(hilda, 'extenue')).toBe(true);
@@ -226,7 +226,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
       id: 'mono-sans-jet', kind: cleDeFixture('mono-sans-jet'), label: t('mf.rechercheActive'), actor: hero, difficulty: 'intermediaire', stake: combatStakeRef('marchand-ragot'),
       ligne: { test: { skill: { id: 'ragot' } }, refus: refusRagot(hero) },
     })!;
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [step] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [step] });
     banc.getState().jetValider('cascade');
     expect(hasCondition(banc.getState().party[0], 'sonne'), 'Test raté à DR 0 : Sonné posé par le symptôme').toBe(true);
     expect(hasCondition(banc.getState().party[0], 'a-terre'), 'aucun DR négatif').toBe(false);
@@ -235,7 +235,7 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
   it('rangée de BANDE sans jet : SON porteur subit l’effet de son Test raté, à DR 0', () => {
     const hero = banc.getState().party[0];
     const ligne = rollStep({ actor: hero, test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire', refus: refusRagot(hero) });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [bandStep({ stake: { authored: 'Le Test.' }, id: 'bande-sans-jet', kind: cleDeFixture('bande-sans-jet') }, [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: hero.id, interactive: true, result: null, ...ligne }])!] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [bandStep({ stake: { authored: 'Le Test.' }, id: 'bande-sans-jet', kind: cleDeFixture('bande-sans-jet') }, [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: hero.id, interactive: true, result: null, ...ligne }])!] });
     banc.getState().jetValider('cascade');
     expect(hasCondition(banc.getState().party[0], 'sonne'), 'Test raté à DR 0 : Sonné posé par le symptôme').toBe(true);
     expect(hasCondition(banc.getState().party[0], 'a-terre'), 'aucun DR négatif').toBe(false);

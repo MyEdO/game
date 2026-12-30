@@ -70,7 +70,7 @@ const CAT: Record<Coeur, Catalogue> = {
 const arme = (uid: string, qualities: Weapon['qualities'], type: Weapon['type'] = 'melee'): Weapon =>
   ({ uid, label: uid, type, damage: { plusBF: true, flat: 0, bare: true }, qualities, hand: 'main', hands: 1, ...(type === 'distance' ? { range: 20 } : {}) });
 const combattant = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, kind: 'ennemi', camp: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne', wounds: blessuresDeBase(30), characteristics: { force: 47 }, ...over } as Partial<Combatant>);
+  combattantDeTest({ id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne', wounds: blessuresDeBase(30), characteristics: { force: 47 }, ...over } as Partial<Combatant>);
 
 /** Un combat de `porteur` contre `victime` sur le banc du cœur `coeur`. */
 function combat(coeur: Coeur, armes: Weapon[], victime: Partial<Combatant> = {}, porteur: Partial<Combatant> = {}): Banc {
@@ -199,7 +199,7 @@ describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)',
   it('5e : offerte par arme qui entrave ; son jeu ôte les seuls pions de cette arme, sans l’Action', () => {
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const filet = arme('filet', [{ id: IMMOBILISANTE }]);
-    const banc = combat('5e', [lacet, filet], {}, { kind: 'heros', camp: 'heros' } as Partial<Combatant>);
+    const banc = combat('5e', [lacet, filet], {}, { camp: 'groupe' } as Partial<Combatant>);
     const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid);
     const avant = offres(banc);
     frapper(banc, lacet);
@@ -214,7 +214,7 @@ describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)',
 });
 
 describe('L’IA tient compte de l’arme qui entrave en mêlée (LDB 62 l.258 ; CRB 086 l.238)', () => {
-  const HEROS = { kind: 'heros', camp: 'heros' } as Partial<Combatant>;
+  const HEROS = { camp: 'groupe' } as Partial<Combatant>;
   /** La touche de `w` d'un tour précédent : l'Action du tour courant reste libre. */
   const entraver = (banc: Banc, w: Weapon) => {
     frapper(banc, w);

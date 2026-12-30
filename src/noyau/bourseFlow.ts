@@ -20,6 +20,7 @@ import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, ty
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
 import type { Get, Set } from './flowTypes';
+import { jaugesDeLaCompagnie } from './jaugesDeCampagne';
 import type { Compagnie, Detenu, Jeu, EtatObserve } from './etat';
 import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
@@ -61,7 +62,8 @@ import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
-  savoirsDesRegions,
+  regionsDe,
+  savoirsDuLieu,
   villeDuLieu,
   etablissementDeLaScene,
   lieuDeLaScene,
@@ -71,6 +73,8 @@ import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
+import { forceDuCamp } from './blocs';
+import type { CampDeLaRencontre } from '../engine/relations';
 import { entiteInterlocutrice } from './dialogue';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
@@ -313,12 +317,11 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'jauges' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
 
 /** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
 export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
-  const regions = lignee(carte, regionDe(carte, { route }));
-  return { route, regions: regions.map((r) => r.id), savoirs: savoirsDesRegions(regions) };
+  return { route, regions: regionsDe(carte, { route }) };
 }
 
 /** La compagnie `c` est-elle pilotée par un profil sans ordres (`ProfilDeCompagnie.ordres`), qui tient son lieu ? */
@@ -335,7 +338,7 @@ const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagn
  *  trajet (`TravelPlan.routeId`, ou celui du tour de campagne), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
  *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
- *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), et l'environnement et l'Échelon de sa scène,
+ *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), ses jauges de campagne (`jaugesDeLaCompagnie`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
@@ -372,6 +375,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     terreTenue: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).some((r) => r.terreTenue === true),
     ...(s.interlude?.contactEnJeu ? { contactEnJeu: s.interlude.contactEnJeu } : {}),
     villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu),
+    jauges: jaugesDeLaCompagnie({ ...s, jauges: s.jauges ?? {} }, compagnie),
     intrigues: (s.objectives ?? []).flatMap((o) => (o.intrigue && compagnieDeLObjectif(s, o) === compagnie ? [{ objectif: o.id, etat: o.intrigue }] : [])),
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(tranche, cat).map(({ nature }) => nature) : []),
@@ -379,11 +383,14 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
+    savoirs: () => savoirsDuLieu({ ...s, worldMap: s.worldMap ?? null, tourDeCampagne: s.tourDeCampagne ?? null }, compagnie),
   };
-  const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
+  const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over?.groupe === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
-  return { ...ctx, abattus, compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
-    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
+  const { battle } = s;
+  const camps = battle && { force: (camp: CampDeLaRencontre) => forceDuCamp(battle, camp, cat), tenue: (camp: CampDeLaRencontre, zone: string) => battle.tenues?.[zone]?.[camp] ?? 0 };
+  return { ...ctx, abattus, ...(camps ? { camps } : {}), compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
+    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
   } } : {}) };

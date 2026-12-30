@@ -56,7 +56,7 @@ function hero(opts: { conditions?: { id: string; value: number }[]; skills?: Com
   const enc = opts.enc ?? 0;
   const items: ItemInstance[] = enc > 0 ? [{ uid: 'x', label: 'charge', kind: 'misc', qualities: [], enc, equipped: false }] : [];
   return blessuresSurLeProfil({
-    id: 'h', label: 'Sujet', kind: 'heros',
+    id: 'h', label: 'Sujet', camp: 'groupe',
     characteristics: chars(opts.chars),
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),

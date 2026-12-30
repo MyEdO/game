@@ -213,12 +213,12 @@ describe('une plate-forme d’un autre nom, sans code', () => {
 describe('la coque Grande (EDOC 07 l.332)', () => {
   it('+20 au tir, +10 en mêlée, et n’inspire aucune Peur', () => {
     expect([attaqueDuChar(ARC), attaqueDuChar(MELEE)]).toEqual([20, 10]);
-    const banc = surLeChar({ camp: 'ennemi', heros: [undefined], gens: [bete('b1')], allies: [] });
+    const banc = surLeChar({ camp: 'ennemis', heros: [undefined], gens: [bete('b1')], allies: [] });
     expect(fearSourceFor(corpsDuBanc(banc, 'h0'), { genre: 'combattant', c: corpsDuBanc(banc, 'char') }, undefined, banc.getState().catalogue)).toBeNull();
   });
   /** Le modificateur de Taille de l'attaque de `h0`, à pied, sur la coque ennemie. */
   function attaqueDuChar(arme: Weapon): number {
-    const banc = surLeChar({ camp: 'ennemi', heros: [undefined], gens: [bete('b1')], allies: [] });
+    const banc = surLeChar({ camp: 'ennemis', heros: [undefined], gens: [bete('b1')], allies: [] });
     Object.assign(corpsDuBanc(banc, 'h0'), { pos: { x: 4, y: 11 }, weapons: [{ ...arme, hand: 'main' }] });
     const { difficultyParts = [], mods } = previewAttack(banc.getState, corpsDuBanc(banc, 'h0'), corpsDuBanc(banc, 'char'));
     return [...difficultyParts, ...mods].filter((m) => m.ref?.id.startsWith('taille')).reduce((n, m) => n + m.value, 0);

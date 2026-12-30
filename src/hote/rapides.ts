@@ -3,7 +3,7 @@
  * combat (`garnitureDuRapide`, `ecran/tour.ts`) et sur la fiche d'un héros (`raccourcisDeLaFiche`).
  */
 import {
-  catalogueDu, cleEntree, emplacementsRapides, garnituresDe, humanizeRefus, RANGS_RAPIDES, renvoyable, type CatalogueDeLaPartie, type Combatant, type Jeu,
+  catalogueDu, cleEntree, dessinDuSort, emplacementsRapides, findSpellById, garnituresDe, humanizeRefus, RANGS_RAPIDES, renvoyable, type CatalogueDeLaPartie, type Combatant, type Jeu,
 } from '../noyau/index';
 import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -39,6 +39,7 @@ export function listesDeGarnitures(etat: Jeu & Partial<CatalogueDeLaPartie>, her
     const autre = rangs.indexOf(g.id);
     groupe.valeurs.push({
       ...garnir(heros, k, `${id}/${g.id}`, g.label, g.id, autre === k), refus: humanizeRefus(g.refus, cat), icone: g.def.icon,
+      ...(g.sort ? { dessin: dessinDuSort(garanti(findSpellById(g.sort), g.sort, 'sort à ranger'), heros, cat) } : {}),
       detail: autre < 0 || autre === k ? null : t(surLaFiche ? 'ecran.rapide.deja' : 'ecran.rapide.echange', { n: autre + 1 }),
     });
     groupes.set(cle, groupe);

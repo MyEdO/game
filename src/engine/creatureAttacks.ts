@@ -37,6 +37,8 @@ export type AttackTrigger = ManeuverDef['activation'];
 export interface EtatDeComposition {
   /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
+  /** Le Type de Souffle dont la fumée remplit la zone. LDB 85 l.329 */
+  fumee?: { id: string };
   /** Ce que dure la fumée ; absent, le Bonus d'Endurance de l'attaquant. LDB 85 l.329 ; CRB 070 l.453 */
   roundsDeFumee?: number;
   /** La fumée fait suffoquer. CRB 070 l.453 ; CRB 115 l.48 */
@@ -156,6 +158,7 @@ export function souffleDuType(
   const bypass = paIgnores(regles);
   const degats = sansIndice ? type?.damage : undefined;
   const eprouve = regles.find((r) => r.testDesDegats);
+  const fumeux = regles.find((r) => r.fumee);
   const sousTest = (touche: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([
       { ...eprouve.testDesDegats, echec: enSequence([touche, eprouve.testDesDegats.echec]) },
@@ -174,7 +177,7 @@ export function souffleDuType(
     ...base,
     label: type ? `${base.label} (${type.label})` : base.label,
     effects: effets,
-    ...(regles.some((r) => r.fumee) ? { fumee: true } : {}),
+    ...(fumeux ? { fumee: { id: fumeux.id } } : {}),
     ...(regles.some((r) => r.suffocation) ? { suffocation: true as const } : {}),
     ...(type ? { rendu: type.rendu } : {}),
   };

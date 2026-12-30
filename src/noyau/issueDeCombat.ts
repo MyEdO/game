@@ -16,7 +16,7 @@ import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
 import { checkPartyWiped } from './partyWipe';
 import { termeDUneBande } from './chapitreRecap';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/combat';
 import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -53,7 +53,7 @@ export function choixDuButin(get: Get, set: Set) {
 
 /** Quitte le combat que le groupe n'a pas gagné : le sort du convoi (#327), l'exploration, et le lieu du groupe, sa scène
  *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
-function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
+function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuCamp, 'victoire'>): void {
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
   if (issue === 'fuite') semerAuCombat(get, set);
   if (get().scene) set({ mode: 'exploration', battle: null });
@@ -75,7 +75,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
   return {
     /** Ferme l'écran de victoire, au quorum (`sortie: 'quorum'`), et revient à l'exploration. */
     victoire: () => {
-      const over = get().battle?.over;
+      const over = get().battle?.over?.groupe;
       if (over && over !== 'victoire') { // l'adversaire l'emporte, un joueur : son butin, puis le groupe quitte le terrain (MyEdO/game#6358)
         const { gear = [], destinataires } = garanti(get().pendingVictory, over, 'victoire de l’adversaire');
         set(refermer('pendingVictory'));
@@ -115,7 +115,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
      *  abstraction), tels qu'ils en sortent à la fuite (MyEdO/game#7448), l'issue
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */
     repli: () => {
-      const issue = get().battle?.over === 'fuite' ? 'fuite' : 'defaite';
+      const issue = get().battle?.over?.groupe === 'fuite' ? 'fuite' : 'defaite';
       get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct, #327)
       const cat = get().catalogue;
       const retraits: Applique = [];

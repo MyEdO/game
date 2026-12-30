@@ -75,7 +75,10 @@ describe('Navigation & rame (l.11-17)', () => {
     expect(riverDayKm(48, 25, 1)).toBe(60); // vent arrière +25 %
     expect(riverDayKm(48, -25, 1)).toBe(36); // vent contraire −25 %
     expect(riverDayKm(48, 0, 0.8)).toBeCloseTo(38.4); // Agilité ratée
-    expect(riverDriftKm(48, catVent)).toBe(12);
+    expect(riverDriftKm(48, 'aval', catVent)).toBe(12);
+    expect(riverDriftKm(100, 'aval', catVent, 20)).toBe(45); // hors de contrôle, vent arrière +20 % (note 5)
+    expect(riverDriftKm(100, 'aval', catVent, -25)).toBe(0); // hors de contrôle, vent contraire −25 %
+    expect(riverDriftKm(100, 'aval', catVent, -40)).toBe(0);
   });
 
   it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (l.38 dérive −10, l.41 hors de contrôle −20)', () => {
@@ -83,7 +86,8 @@ describe('Navigation & rame (l.11-17)', () => {
     // Chaque malus PORTE sa fiche de règle (#1117 L5b) : la chip s'ouvre sur la note du Tableau des Vents.
     expect(navPenaltyMods({ derive: true }, catVent)).toEqual([{ label: t('fleuve.modificateurDeDerive'), value: -10, famille: 'circonstance', ref: RULE_REF['navigation-derive'] }]);
     expect(navPenaltyMods({ horsDeControle: true }, catVent)).toEqual([{ label: t('fleuve.modificateurHorsDeControle'), value: -20, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }]);
-    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent).reduce((s, m) => s + m.value, 0)).toBe(-30);
+    // Le −20 de la note 5 remplace le −10 de la note 2 (#6880).
+    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent)).toEqual(navPenaltyMods({ horsDeControle: true }, catVent));
   });
 
   it('renflouage à l\'échouage (MSRC 7 l.99) : le malus = −(Enc du bateau + Enc de la cargaison), point par point', () => {

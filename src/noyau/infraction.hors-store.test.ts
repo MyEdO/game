@@ -55,13 +55,13 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
   }) as Combatant;
 }
 const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: beni(dieu), ...p });
-const ennemi = (p: Partial<Combatant> = {}) => combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
+const ennemi = (p: Partial<Combatant> = {}) => combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
 const INCONSCIENT = [{ id: 'inconscient', value: 1 }] as Combatant['conditions'];
 const SURPRIS = [{ id: 'surpris', value: 1 }] as Combatant['conditions'];
 
@@ -254,7 +254,7 @@ describe('l’allié et la zone', () => {
 
   it('un Souffle juge tous ceux qu’il atteint, en une fenêtre, et ne pèse qu’une fois (LDB 85 l.318)', () => {
     melee(pretre('shallya', { traits: [{ id: 'souffle', value: 5, arg: 'feu' }] as never }), ennemi({ pos: { x: 5, y: 2 } }),
-      combattant({ id: 'n1', kind: 'pnj', pos: { x: 6, y: 2 } }), combattant({ id: 'n2', kind: 'pnj', pos: { x: 5, y: 3 } }));
+      combattant({ id: 'n1', camp: 'neutre', pos: { x: 6, y: 2 } }), combattant({ id: 'n2', camp: 'neutre', pos: { x: 5, y: 3 } }));
     poserLElan(vif(), 2);
     g().armerLAttaque('souffle');
     frapper();
@@ -317,7 +317,7 @@ describe('qui reçoit le choix', () => {
 describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   const TIREUR = { ...CARS, 'capacite-de-tir': 60 };
   const arme = (...qualities: object[]) => [{ label: 'Tromblon', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities, uid: 'b' }] as never;
-  const neutre = (p: Partial<Combatant> = {}) => combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, ...p });
+  const neutre = (p: Partial<Combatant> = {}) => combattant({ id: 'n', camp: 'neutre', pos: { x: 9, y: 3 }, ...p });
   const consentis = () => porte()?.meta?.consentements;
   const violence = (...ids: string[]) => ids.map((id) => `gods/shallya/violence@${id}`);
   const des = (de: number) => poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? de : min))));
@@ -363,7 +363,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   function auMortier(): void {
     const mortier = hydratePoste({ engin: { id: 'mortier' }, crewIds: ['h'] } as never, idsDeTest('it'));
     const h = pretre('shallya', { pos: { x: 0, y: 0 }, weapons: [], characteristics: { ...CARS, 'capacite-de-tir': 90 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], items: [itemFromTrappingById('bombe-de-mortier', idsDeTest, undefined, undefined, CAT)!] } as never);
-    const tous = [combattant({ id: 'affut', kind: 'ennemi', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
+    const tous = [combattant({ id: 'affut', camp: 'ennemis', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
       ennemi({ pos: { x: 9, y: 0 } }), allie({ pos: { x: 11, y: 0 }, wounds: blessuresDeBase(60) } as never)];
     applyShipPostes(tous);
     const order = tous.map((c) => c.id);
@@ -455,7 +455,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */
   function batterie(conditions = SURPRIS): void {
     const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
-    const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
+    const navire = combattant({ id: 'ship', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
     melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
     applyShipPostes(g().battle!.combatants, CAT);

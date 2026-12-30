@@ -101,7 +101,7 @@ const journaliser = (get: Get, { objectif, vise }: Chasse, chasseur: IdDeCompagn
 } });
 
 /** Le titre des séquences d'une chasse : le nom de sa règle. */
-const titreDeLaChasse = (s: Jeu & CatalogueDeLaPartie) => garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label;
+const titreDeLaChasse = (s: Jeu & CatalogueDeLaPartie) => dataLabel(garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label);
 
 /** La paire d'étapes de l'acte `acte` de la chasse `c` : la compagnie qui chasse par le Test de groupe de ses membres debout,
  *  puis sa cible, seule ; `lances`, les poursuivants qui ont chacun leur occasion, la jouent l'un après l'autre.

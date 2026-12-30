@@ -40,7 +40,17 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeur
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, poserLesSols, structureAt, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import {
+  isDescriptiveZone,
+  poserLesSols,
+  structureAt,
+  type Scene,
+  type SceneDeLaPartie,
+  type SolPose,
+  type Trigger,
+  type ZoneArea,
+  type SceneEffectZone,
+} from './scene';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -462,6 +472,11 @@ export function zoneAreaTiles(area: ZoneArea, z?: number): Pt[] {
       })();
   return z ? tiles.map((t) => ({ ...t, z })) : tiles;
 }
+
+/** Les parts du rectangle `rect` de `scene` : ses cases, ou, au déplacement libre, sa forme exacte. */
+export const partsDuRectangle = ({ z, ...rect }: Trigger['rect'], scene: Pick<Scene, 'metresPerTile' | 'deplacement'>): PartDeZone[] => (estContinue(echelleDe(scene))
+  ? [{ ...ancreDePart({ x: rect.x - 0.5, y: rect.y + (rect.h - 1) / 2 }, z), forme: { kind: 'ligne', longueur: rect.w, largeur: rect.h }, vers: { x: rect.x + rect.w - 0.5, y: rect.y + (rect.h - 1) / 2 } }]
+  : zoneAreaTiles({ kind: 'rect', ...rect }, z));
 
 /** Cases d'une zone AUTHORÉE : son EMPRISE EXACTE (`tiles`, pièce en L découpée) si elle en porte une,
  *  sinon toute son aire (`rect`/`disc`) portée à son étage. */

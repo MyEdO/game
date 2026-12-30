@@ -13,7 +13,7 @@ const narratif = () => ({
   presetsPnj: [{ id: 'pnj' }],
   documents: [{ id: 'doc' }],
   objets: [],
-  etats: [] as { id: string; forme: { kind: 'heros' | 'enum'; valeurs?: { id: string }[] } }[],
+  etats: [] as { id: string; forme: { kind: 'membre' | 'enum'; valeurs?: { id: string }[] } }[],
   ambitions: [],
   origines: [],
   clotures: [],

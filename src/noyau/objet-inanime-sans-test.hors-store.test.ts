@@ -31,8 +31,8 @@ import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
-const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
-  ({ ...inanimateCombatant({ id, label: id, refId: 'barge-temoin', bodyShape: 'vehicule', hull: { e: 45, woundsB: 60 } }), kind, pos });
+const coque = (id: string, camp: Combatant['camp'], pos: Combatant['pos']): Combatant =>
+  ({ ...inanimateCombatant({ id, label: id, refId: 'barge-temoin', bodyShape: 'vehicule', hull: { e: 45, woundsB: 60 } }), camp, pos });
 
 /** Les États qu'une branche `echec` pose sur la cible du Test. */
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
@@ -74,12 +74,12 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 /** Un héros `h` et son allié `h2`, deux ennemis `e` et `e2`, une coque ennemie et une coque du groupe, au contact, en combat. */
 function terrain() {
-  const h = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: { x: 5, y: 5 }, advantage: elanFixe(2) });
-  const h2 = combattantDeTest({ id: 'h2', label: 'Allié', kind: 'heros', pos: { x: 5, y: 6 } });
-  const e = combattantDeTest({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 6, y: 5 }, advantage: elanFixe(2) });
-  const e2 = combattantDeTest({ id: 'e2', label: 'Second ennemi', kind: 'ennemi', pos: { x: 6, y: 4 } });
-  const coqueEnnemie = coque('coque-ennemie', 'ennemi', { x: 7, y: 6 });
-  const coqueAlliee = coque('coque-alliee', 'heros', { x: 4, y: 6 });
+  const h = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', pos: { x: 5, y: 5 }, advantage: elanFixe(2) });
+  const h2 = combattantDeTest({ id: 'h2', label: 'Allié', camp: 'groupe', pos: { x: 5, y: 6 } });
+  const e = combattantDeTest({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 6, y: 5 }, advantage: elanFixe(2) });
+  const e2 = combattantDeTest({ id: 'e2', label: 'Second ennemi', camp: 'ennemis', pos: { x: 6, y: 4 } });
+  const coqueEnnemie = coque('coque-ennemie', 'ennemis', { x: 7, y: 6 });
+  const coqueAlliee = coque('coque-alliee', 'groupe', { x: 4, y: 6 });
   const combatants = [h, h2, e, e2, coqueEnnemie, coqueAlliee];
   const ids = combatants.map((c) => c.id);
   banc.setState({

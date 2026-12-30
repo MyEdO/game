@@ -65,7 +65,7 @@ export function lignesJouablesDeTest(race: Id<'race'>) {
   };
 }
 
-/** Pose `livre` de `lignesJouablesDeTest` au seam du registre, pour chaque test du fichier. */
+/** Pose `livre` de `lignesJouablesDeTest` au seam du registre, pour les tests du fichier. */
 export function poserLesLignesJouables({ livre }: ReturnType<typeof lignesJouablesDeTest>): void {
   poserLeDataset('skills', (l) => [...l, ...livre['skills.json']]);
   poserLeDataset('talents', (l) => [...l, ...livre['talents.json']]);
@@ -73,7 +73,7 @@ export function poserLesLignesJouables({ livre }: ReturnType<typeof lignesJouabl
   poserLeDataset('careerLevels', (l) => [...l, ...livre['careerLevels.json']]);
 }
 
-/** Pose pour chaque test du fichier la carrière de fixture `nom`, un niveau par Statut de `statuts` (par défaut, un seul
+/** Pose pour les tests du fichier la carrière de fixture `nom`, un niveau par Statut de `statuts` (par défaut, un seul
  *  niveau, Bronze 1), sa Compétence, de gain, et son Talent ; rend l'id de la carrière et celui du Talent. */
 export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = [{ tier: 'bronze', standing: 1 }]): { carriere: string; talent: string } {
   const carriere = idDeFixture('career', nom);

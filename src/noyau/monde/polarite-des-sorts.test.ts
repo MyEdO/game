@@ -52,9 +52,9 @@ afterEach(() => { const precedent = avant; brancherLeCatalogue(precedent ? () =>
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const CARACS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 60, 'force-mentale': 60, sociabilite: 60 };
 
-function combattant(id: string, kind: Combatant['kind'], pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
+function combattant(id: string, camp: Combatant['camp'], pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, pos, characteristics: CARACS,
+    id, label: id, camp, pos, characteristics: CARACS,
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [MELEE],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, ...opts,
@@ -93,16 +93,16 @@ function tour(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnInp
 
 describe('IA : un sort dont l’effet visé est un bienfait ne vise jamais un ennemi', () => {
   it('forme Frénésie mortelle, seul un ennemi en vue : aucune incantation sur lui', () => {
-    const lanceur = combattant('lanceur', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
-    const heros = combattant('heros', 'heros', { x: 5, y: 10 });
+    const lanceur = combattant('lanceur', 'ennemis', { x: 5, y: 5 }, { weapons: [] });
+    const heros = combattant('heros', 'groupe', { x: 5, y: 10 });
     const action = chooseEnemyAction(tour(lanceur, [heros], { spells: [castable(FORME_FRENESIE)] }));
     expect(action).not.toMatchObject({ kind: 'incantation', targetId: 'heros' });
   });
 
   it('forme Frénésie mortelle, un allié armé à portée : l’incantation le vise', () => {
-    const lanceur = combattant('lanceur', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
-    const allie = combattant('allie', 'ennemi', { x: 6, y: 5 });
-    const heros = combattant('heros', 'heros', { x: 5, y: 14 });
+    const lanceur = combattant('lanceur', 'ennemis', { x: 5, y: 5 }, { weapons: [] });
+    const allie = combattant('allie', 'ennemis', { x: 6, y: 5 });
+    const heros = combattant('heros', 'groupe', { x: 5, y: 14 });
     const action = chooseEnemyAction(tour(lanceur, [heros], { squad: [allie], spells: [castable(FORME_FRENESIE)] }));
     expect(action).toMatchObject({ kind: 'incantation', targetId: 'allie' });
   });
@@ -154,7 +154,7 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
 describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité et la valeur (VDM 08 l.374 ; EDOC 13 l.325)', () => {
   const peur = surLaCible([{ op: 'beginPsych', psychType: { id: 'peur' }, indice: 1 }]);
   const zone = (plus: object): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', quiLaVoit: peur, ...plus }] } }) as Flow;
-  const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemi', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'heros', { x: 1, y: 0 })] },
+  const valeur = (effects: Flow) => spellActionValue(combattant('lanceur', 'ennemis', { x: 0, y: 0 }), sortDansSaZone(sort('vue', { effects })), { kind: 'area', covered: [combattant('heros', 'groupe', { x: 1, y: 0 })] },
     { landProb: 1, refEnemy: null, horizon: 1, catalogue: CAT });
   it.each([
     ['elle prend quiconque la voit : comme la même Peur à la cible', {}, 'ennemi', true],
@@ -168,18 +168,18 @@ describe('ce que la zone d’un sort joue sur qui la voit en fait la polarité e
 });
 
 describe('oppositionDiscount : la garde de l’opposition désigne qui s’oppose', () => {
-  const lanceur = combattant('lanceur', 'ennemi', { x: 0, y: 0 });
+  const lanceur = combattant('lanceur', 'ennemis', { x: 0, y: 0 });
   it('un adversaire résiste : décote', () => {
-    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('heros', 'heros', { x: 1, y: 0 }), CAT)).toBeLessThan(1);
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('heros', 'groupe', { x: 1, y: 0 }), CAT)).toBeLessThan(1);
   });
   it('un allié ne s’oppose pas : aucune décote', () => {
-    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemi', { x: 1, y: 0 }), CAT)).toBe(1);
+    expect(oppositionDiscount(OPPOSE_GARDE, lanceur, combattant('allie', 'ennemis', { x: 1, y: 0 }), CAT)).toBe(1);
   });
 });
 
 describe('IA : une op hostile sur son propre camp n’est jamais un gain', () => {
-  const lanceur = () => combattant('lanceur', 'ennemi', { x: 1, y: 1 });
-  const herosLointain = () => combattant('heros', 'heros', { x: 18, y: 18 });
+  const lanceur = () => combattant('lanceur', 'ennemis', { x: 1, y: 1 });
+  const herosLointain = () => combattant('heros', 'groupe', { x: 18, y: 18 });
   const surSoi = (data: SpellData): CastableSpell => ({ ...castable(data), range: 0, shape: 'self' });
 
   const MALUS_SUR_SOI = sort('malus-sur-soi', {

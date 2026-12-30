@@ -130,7 +130,7 @@ export type SortDuCoup = 'attend' | 'perdu';
  *  de l'arme `arme` que perd `porteurId` ; le guidage à `point` de l'impact de `zoneId` ; le départ du vortex `zoneId` vers `cap` ; le choix `choix` de qui dirige la zone `zoneId` ; le sort jeté
  *  (`CascadeStepMeta.incantation`), à la case `pose` de sa zone ; le renversement des créatures du chemin de `charge`. LDB 48 l.147 ; VDM 02 l.78 ; ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.144 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
-  | { mode: 'declaration'; pa: AttaqueDue; title: string; icon: IconId; franchis?: ('protection')[] }
+  | { mode: 'declaration'; pa: AttaqueDue; title: PlayerText; icon: IconId; franchis?: ('protection')[] }
   | { mode: 'deuxArmes' }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup }

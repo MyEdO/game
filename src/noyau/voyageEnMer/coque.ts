@@ -170,7 +170,7 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   if (!v?.ship) return null;
   const hull = vehicleCombatant(v, vessel.uid, voie);
   if (!hull) return null;
-  hull.kind = 'heros';
+  hull.camp = 'groupe';
   lierLaCoqueDeCampagne(hull, vessel);
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   rechargerLesAvariesDuNavire(hull, vessel, cat);

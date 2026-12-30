@@ -2,7 +2,7 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { tableTotale } from '../../../../lib/tableTotale';
-import { effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, palierDuJetSchema } from '../valeurs/enums';
+import { campSchema, effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, palierDuJetSchema } from '../valeurs/enums';
 import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
@@ -13,14 +13,15 @@ import { ruleValueSchema } from '../valeurs/variantes';
 import { saisonSchema } from '../valeurs/meteo';
 import { formuleSansTirageSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
+import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { refDeLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
-import type { RefDesignee, RegimeDePorteur } from '../ref';
-import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
+import type { PorteeLocale, RefDesignee, RegimeDePorteur } from '../ref';
+import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
   herosDeLEtatSchema,
@@ -82,16 +83,17 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
 export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
-/** `Relation | Camp` (`src/engine/relations.ts`) — union complète lue par la Condition `relation`.
- *  Resserré depuis `z.string()` (variantes `domains`/`talents`/`etats`/`spells`) : les 9 JSON ne
- *  portent que `'adversaire'` aujourd'hui, sans-risque vis-à-vis de l'enum SOURCE (vérifié au parse). */
+/** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
+export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
+
+/** Les relations et les camps (`src/engine/relations.ts`) que nomme la Condition `relation`. */
 export const relationOrCampSchema = enumNomme({
   soi: 'soi-même',
   allie: 'allié (même camp)',
   adversaire: 'adversaire (camp ≠)',
   groupe: 'du groupe (joueur)',
   neutre: 'neutre (PNJ)',
-  hostile: 'hostile (ennemi)',
+  ennemis: 'des ennemis',
 });
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
@@ -415,6 +417,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     // Lustria 83 l.60, l.72 ; LSS 36 l.21
     variante('Issue d’une Activité de l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueDEtape'), issue: stageOutcomeSchema }), { kind: { label: "type" }, issue: { label: "issue obtenue" } }), 'conditionDe', 'condition.issueDEtape')),
+    // EDOC 08 l.230
+    variante('Dernière Étape du voyage', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('derniereEtape') }), { kind: { label: "type" } }), 'conditionDe', 'condition.derniereEtape')),
+    // EDOC 08 l.228
+    variante('Activité tentée à l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activiteDEtape'), activite: ref('activity') }), { kind: { label: "type" }, activite: { label: "Activité" } }), 'conditionDe', 'condition.activiteDEtape')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     // Définie par la règle `legitime-defense`. LDB 14 l.102 ; LDB 40 l.25-31
     variante('En légitime défense', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('legitimeDefense') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.legitimeDefense')),
@@ -423,6 +429,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.864, l.915 ; DSLF 118 l.17 ; DSLF 121 l.13-15
     variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity'), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional() }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.testDActivite')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
+    // MyEdO/game#5275
+    variante('Force d’un camp au combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('forceDuCamp'), camp: campSchema, atOrBelowPercent: z.number().int().min(0).max(100) }), { kind: { label: "type" }, camp: { label: "camp" }, atOrBelowPercent: { label: "part encore au combat, au plus, en pour cent" } }), 'conditionDe', 'condition.forceDuCamp')),
+    // MyEdO/game#5210
+    variante('Zone tenue par un camp', reservee('lieuTenu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuTenu'), camp: campSchema, zone: ref(ZONES_DE_LA_SCENE), rounds: z.number().int().min(1) }), { kind: { label: "type" }, camp: { label: "camp" }, zone: { label: "zone", texte: { regime: "technique" } }, rounds: { label: "Rounds de suite" } }), 'conditionDe', 'condition.lieuTenu'))),
     // `connues` : le porteur tient le Savoir d'une région de son lieu ou de sa route. CRB 021 l.452, l.530, l.732
     variante('Sur les eaux', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('surLesEaux'), voie: ref('voieDeDeplacement').optional(), connues: z.literal(true).optional() }), { kind: { label: "type" }, voie: { label: "voie", hint: "Absente : toutes les eaux" }, connues: { label: "connues du porteur", hint: "Il a le Savoir de la région" } }), 'conditionDe', 'condition.surLesEaux')),
     variante('Distance à l’ennemi le plus proche', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nearestFoe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.nearestFoe')),
@@ -444,7 +454,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // LDB 48 l.393
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
-      kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+      kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
       /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops/passifs.ts`). VDM 08 l.548 */
       cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
     }).superRefine((c, ctx) => {
@@ -474,6 +484,11 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Ravitaillement d’un lieu ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ravitaillement'), lieu: refDeLieuSchema.optional(), min: z.number().int() }), { kind: { label: "type" }, lieu: { label: "lieu" }, min: { label: "minimum" } }), 'conditionDe', 'condition.ravitaillement')),
     // Lustria 86 l.40
     variante('Encombrement libre à flot au lieu du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('contenanceAFlot'), min: z.number().int().min(1) }), { kind: { label: "type" }, min: { label: "minimum" } }), 'conditionDe', 'condition.contenanceAFlot')),
+    // EERC 109 ; MyEdO/game#7486
+    variante('Palier d’une jauge de campagne', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), paliers: listeSansCle(z.array(z.string().min(1)).min(1)) }).check(raffinementDeCatalogue((lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return ({ jauge, paliers }, ctx) => refuserLePalierInconnu(jauge.id, paliers, cat(), ctx, ['paliers']);
+    })), { kind: { label: "type" }, jauge: { label: "jauge" }, paliers: { label: "paliers", texte: { regime: "technique" } } }), 'conditionDe', 'condition.jaugeDeCampagne')),
     // LSS 41 l.9, l.13, l.53
     variante('Pendant un interlude', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlude'), rangee: z.string().min(1).optional() }).check(raffinementDeCatalogue((lire) => {
       const cat = lire.catalogueLu('table');
@@ -577,6 +592,9 @@ export function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
 
 /** L'algèbre `Condition` de la famille FERMÉE : aucune Condition réservée. */
 export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
+
+/** La Condition d'une rencontre : la victoire et la fuite d'un camp (`EncounterDef.camps`), un évènement de Round (`EncounterDef.auRound`). MyEdO/game#5210 */
+export const conditionDeRencontreSchema = conditionDe({ 'condition.lieuTenu': 'admis' });
 
 /** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
  *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */

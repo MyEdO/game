@@ -92,7 +92,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     const combat = $('.combat')!;
     expect(combat.hidden, 'le rejeu ouvert').toBe(false);
     const camps = (camp: string) => combat.querySelectorAll(`.plateau .pion.camp-${camp}`).length;
-    expect([camps('heros') > 0, camps('ennemi') > 0], 'les deux camps au premier pas').toEqual([true, true]);
+    expect([camps('groupe') > 0, camps('ennemis') > 0], 'les deux camps au premier pas').toEqual([true, true]);
     passer(combat);
     combat.querySelector<HTMLElement>(GESTE_DU_RECIT)!.click();
     expect(combat.hidden, 'le rejeu fermé').toBe(true);

@@ -248,7 +248,7 @@ describe('statut et rétrogradation', () => {
 
   it('sans Revenus, les deux derniers niveaux déclarés redescendent d’un, jamais sous le premier', () => {
     const redescendus = (career: string, rangs: number[]) => rangs.map((careerLevel) => {
-      const banc = ouvrirLeBanc({ graine: 7, catalogue: CAT, etat: { party: [combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, career, careerLevel })] } });
+      const banc = ouvrirLeBanc({ graine: 7, catalogue: CAT, etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, career, careerLevel })] } });
       banc.actions.ouvrirLInterlude(2);
       return joue(banc);
     });

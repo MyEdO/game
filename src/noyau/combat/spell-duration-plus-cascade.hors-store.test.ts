@@ -35,8 +35,8 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true)); // aucun ennemi actif
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true)); // aucun ennemi actif
     H.activeEffects = [{ label: ARME.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: ARME.id }];
     endOfRound(H, idsDeTest, undefined, banc.getState().catalogue); // simule le décompte de fin de Round → effet GELÉ (awaitingExtension)
     expect(pendingPlusExtensions(H)).toHaveLength(1);
@@ -61,7 +61,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
     banc.getState().jetRegler('cascade', 'choix', 'non', step.id);
     banc.getState().jetValider('cascade');
-    const h = banc.getState().battle!.combatants.find((x) => x.kind === 'heros')!;
+    const h = banc.getState().battle!.combatants.find((x) => x.camp === 'groupe')!;
     expect(h.activeEffects ?? []).toHaveLength(0);
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'sortProlongeTest')).toBeFalsy();
   });
@@ -182,8 +182,8 @@ describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.activeEffects = [];
     for (const e of effets) applyActiveEffect(H, e, [], banc.getState().catalogue);
     endOfRound(H, idsDeTest, undefined, banc.getState().catalogue); // effets GELÉS (awaitingExtension)

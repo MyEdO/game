@@ -1,6 +1,6 @@
 /** Les coups que l'IA propose, par famille. */
 import { Combatant, Weapon } from '../../../engine/types';
-import { Pt, tileFromKey } from '../path';
+import { aLaNage, Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
 import { harmOfOps, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
@@ -16,6 +16,7 @@ import {
   auSeulAuteur,
   surLesCiblesDuSort,
   attackUtility,
+  contexteDuCoup,
   utiliteSurTous,
   aPorteeDe,
   fpDist,
@@ -24,6 +25,7 @@ import {
   acharnement,
   frappableAuContact,
   meleeLibreContre,
+  engage,
 } from './lecture';
 import {
   tourDesInvocations,
@@ -38,7 +40,7 @@ import {
 } from './valeurs';
 import { CASES_AU_DELA_DU_SURVOL, type Candidate, QUITTENT_LA_CASE } from './candidats';
 import { focalisable } from './contrat';
-import { degatsDeLaFrappe, optionsDeLaFrappe } from './frappe';
+import { degatsDeLaFrappe, optionsDeLaFrappe, tirRetenu } from './frappe';
 
 // === CANDIDATS : chaque fonction pousse les siens, à l'échelle de `Weff`.
 
@@ -128,20 +130,23 @@ export function proposerLesSorts(ia: Choix): void {
     ia.committingPrep ||= offensif;
   }
 }
-/** Aucune arme de tir tenue prête, une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
+/** Une arme de tir à recharger (`reloadNeeded`), une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
  *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.33 */
 export function proposerLaRecharge(ia: Choix): void {
-  if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
+  if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0 && (!ia.tirsRetenus.length || ia.hasMeleeWeapon)) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
   ia.candidates.push({ action: { kind: 'rechargement' }, kind: 'rechargement', utility: 0, targetId: '', coord: null });
   ia.committingPrep = true; // un tireur recharge sur place plutôt que de foncer en mêlée
 }
-/** Un candidat par arme prête et par cible de `cibles` à sa portée : l'argmax départage les mains (LDB 14 l.78). */
+/** Un candidat par arme prête et par cible de `cibles` à sa portée, hors des tirs retenus (`tirRetenu`) : l'argmax départage les mains (LDB 14 l.78). */
 export function proposerLesTirs(ia: Choix, cibles: readonly Combatant[]): void {
   for (const w of ia.armesTirables) for (const t of cibles) {
-    if (structureImmune(w, t, ia.cat) || !aPorteeDe(ia, w, t) || ia.input.attaqueRefusee?.(w, t)) continue;
-    ia.candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(ia, t, { kind: 'distance', weapon: w, dist: fpDist(ia, t) }), targetId: t.id, coord: t.pos ?? null });
+    if (structureImmune(w, t, ia.cat) || !aPorteeDe(ia, w, t) || ia.input.attaqueRefusee?.(w, t) || tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, fpDist(ia, t), ia.cat)) continue;
+    ia.candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(ia, t, { kind: 'distance', weapon: w, dist: fpDist(ia, t), place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
   }
 }
+/** Rien à gagner, pour le tireur, à approcher `t` dont il retient son tir : il tire sur une autre, ou le retiendrait au plus près. */
+const approcheVaine = (ia: Choix, t: Combatant): boolean => ia.isShooterOrCaster && ia.tirsRetenus.includes(t)
+  && (ia.canShoot || ia.armesDeTir.every((w) => tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, ia.mr, ia.cat)));
 /** Mêlée et approche, sur un vivier hate-restreint (LDB 21). Aucun gate `!canCast && !canShoot` : un lanceur/tireur peut
  *  AUSSI frapper au contact (acculé). Le biais `TIER` (cast < shoot < melee < move) garantit qu'un coup jouable
  *  prime à utilité comparable. L'APPROCHE, des cibles non attaquables ce tour, est suspendue en PRÉPARATION. */
@@ -153,9 +158,9 @@ export function proposerLaMelee(ia: Choix): void {
   for (const t of vivier) {
     if (ia.hasMeleeWeapon && ia.meleeWeapon && frappableAuContact(ia, t) && meleeLibreContre(ia, t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
-      ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
-    } else if (!ia.committingPrep && !attackableNow(ia, t)) {
-      ia.candidates.push(...approcheDe(ia, t, targetUtility(ia, t)));
+      ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon, place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
+    } else if (!ia.committingPrep && !attackableNow(ia, t) && !approcheVaine(ia, t)) {
+      ia.candidates.push(...approcheDe(ia, t, (place) => targetUtility(ia, t, place)));
     }
   }
 }
@@ -166,7 +171,7 @@ export function proposerLesAssauts(ia: Choix): void {
     if (attaque) {
       ia.candidates.push({
         action: { kind: 'melee', targetId, ...(attaque.uid ? { weaponUid: attaque.uid } : {}) },
-        kind: 'melee', utility: attackUtility(ia, cible, { kind: 'melee', weapon: attaque }), targetId, coord: cible.pos!,
+        kind: 'melee', utility: attackUtility(ia, cible, { kind: 'melee', weapon: attaque, place: ia.pos }), targetId, coord: cible.pos!,
       });
     } else if (poussee && !ia.committingPrep) {
       ia.candidates.push({
@@ -175,7 +180,7 @@ export function proposerLesAssauts(ia: Choix): void {
         targetId, coord: poussee.to,
       });
     } else if (approche && !ia.committingPrep) {
-      ia.candidates.push(...approcheDe(ia, cible, attackUtility(ia, cible, { kind: 'melee', weapon: approche })));
+      ia.candidates.push(...approcheDe(ia, cible, (place) => attackUtility(ia, cible, { kind: 'melee', weapon: approche, place })));
     }
   }
 }
@@ -189,15 +194,16 @@ export function proposerLesDeuxArmes(ia: Choix): void {
     ? ia.shootPool.filter((t) => aPorteeDe(ia, secondaire, t))
     : ia.heroes.filter((h) => frappableAuContact(ia, h));
   if (!principale.uid || !ciblesSecondaire.length) return;
+  const dIci = contexteDuCoup(ia, ia.pos);
   const tirDe = (w: Weapon, t: Combatant) => (w.type === 'distance' ? { dist: fpDist(ia, t) } : undefined);
-  const seconde = Math.max(...ciblesSecondaire.map((t) => ia.Weff.damageDealt * degatsDeLaFrappe(ia, ia.enemy, t, secondaire, tirDe(secondaire, t), ia.cat, true)));
+  const seconde = Math.max(...ciblesSecondaire.map((t) => ia.Weff.damageDealt * degatsDeLaFrappe(dIci, ia.enemy, t, secondaire, tirDe(secondaire, t), ia.cat, true)));
   const coutDefensif = dangerAt(ia, ia.pos) * 0.1;
   for (const c of [...ia.candidates]) {
     if (c.action.kind !== 'tir' && c.action.kind !== 'melee') continue;
     if ((c.action.weaponUid ?? (c.action.kind === 'melee' ? ia.meleeWeapon?.uid : undefined)) !== principale.uid) continue;
     const cible = [...ia.heroes, ...ia.structuresDeMelee].find((t) => t.id === c.targetId);
     if (!cible) continue;
-    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(ia, ia.enemy, cible, principale, tirDe(principale, cible), ia.cat), ia.cat), 0);
+    const touche = finite(hitProbability(ia.enemy, cible, principale, optionsDeLaFrappe(dIci, ia.enemy, cible, principale, tirDe(principale, cible), ia.cat), ia.cat), 0);
     ia.candidates.push({ ...c, action: { ...c.action, deuxArmes: true }, utility: c.utility + touche * seconde - coutDefensif });
   }
 }
@@ -208,17 +214,20 @@ export function proposerLesDeuxArmes(ia: Choix): void {
  *  GARDE « un coup jouable prime » (plan §6) : elle ne fait FEU sur RIEN ce tour. Son utilité est une échelle de POSITION
  *  (couvert/danger), incommensurable avec l'échelle Blessures d'une attaque ; le seul biais `TIER` ne suffit pas (il ne
  *  départage qu'à utilité ÉGALE). Elle attend donc qu'aucune attaque jouable d'utilité > 0 n'existe : un Carreau à 29 %
- *  vaut mieux qu'un repli pour un cran de couvert. */
+ *  vaut mieux qu'un repli pour un cran de couvert. Son Action prise, plus rien ne l'attend : il se replace, arme vide comprise.
+ *  Nul ne se jette à l'eau pour une meilleure place : hors de combat, il s'y noierait. CRB 032 l.47 */
 export function proposerLaReposition(ia: Choix): void {
-  const { refEnemy } = ia;
-  const hasPlayableAttack = ia.candidates.some(
+  const { refEnemy, input: { sansAction } } = ia;
+  const hasPlayableAttack = !sansAction && ia.candidates.some(
     (c) => (c.kind === 'incantation' || c.kind === 'incantationDeZone' || c.kind === 'attaqueDeZone' || c.kind === 'tir' || c.kind === 'melee') && c.utility > 0,
   );
-  if ((!ia.canCast && !ia.canShoot) || ia.committingPrep || ia.frenzied || hasPlayableAttack || !refEnemy) return;
+  const libre = sansAction ? (ia.hasRanged || ia.canCast) && !engage(ia) : (ia.canCast || ia.canShoot) && !ia.committingPrep;
+  if (!libre || ia.frenzied || hasPlayableAttack || !refEnemy) return;
   const posHere = positionValue(ia, ia.pos, refEnemy);
   for (const k of ia.reach.keys()) {
     if (k === ia.hereKey) continue;
     const to = tileFromKey(k);
+    if (aLaNage(ia.scene, to, ia.envDeMarche, ia.cat)) continue;
     const gain = positionValue(ia, to, refEnemy) - posHere;
     if (gain > 0) ia.candidates.push({ action: { kind: 'deplacement', to, thenTargetId: refEnemy.id }, kind: 'deplacement', utility: gain, targetId: refEnemy.id, coord: to });
   }

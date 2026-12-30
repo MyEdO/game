@@ -727,6 +727,7 @@
     ],
     "cumul": {
       "portee": "porteur",
+      "max": 2,
       "parPalier": {
         "taille": 1,
         "ops": [
@@ -789,6 +790,7 @@
     ],
     "cumul": {
       "portee": "porteur",
+      "max": 2,
       "parPalier": {
         "taille": 1,
         "ops": [

@@ -10,15 +10,15 @@ import type { Combatant } from './types';
 
 const CAT = composer(BIBLIOTHEQUE, { regles: {}, coeur: '4e' });
 type Sur = Parameters<typeof combattantDeTest>[0];
-const orateur = (sur: Sur = {}) => combattantDeTest({ id: 'orateur', kind: 'heros', groups: ['nain'], ...sur });
-const cible = (sur: Sur = {}) => combattantDeTest({ id: 'cible', kind: 'ennemi', groups: ['humain'], ...sur });
+const orateur = (sur: Sur = {}) => combattantDeTest({ id: 'orateur', camp: 'groupe', groups: ['nain'], ...sur });
+const cible = (sur: Sur = {}) => combattantDeTest({ id: 'cible', camp: 'ennemis', groups: ['humain'], ...sur });
 const sensible = (o: Sur, c: Sur, cat = CAT) => sensibleAuCharme(orateur(o), cible(c), cat);
 const haine = (g: string, sur = {}) => ({ type: 'haine', cible: ciblePsy.groupe(g), ...sur });
 
 describe('qui est sensible au Charme en combat (LDB 09 l.103)', () => {
   it('un adversaire doué de raison, au cœur 4e, la règle active', () => {
     expect(sensible({}, {})).toBe(true);
-    expect(sensible({}, { kind: 'heros' }), 'un allié').toBe(false);
+    expect(sensible({}, { camp: 'groupe' }), 'un allié').toBe(false);
     expect(sensible({}, {}, composer(BIBLIOTHEQUE, { regles: { 'combat-charme': false }, coeur: '4e' }))).toBe(false);
     expect(sensible({}, {}, composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }))).toBe(false);
   });

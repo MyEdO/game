@@ -40,7 +40,7 @@ const avec = (ajouts: object): Catalogue => catalogueAvec(ajouts as never, CINQ.
 
 const banc5e = (items: ItemInstance[], over: SurchargeDeCombattant = {}, catalogue = CINQ, compagnon: ItemInstance[] = []): Banc => {
   const heros = (id: string, objets: ItemInstance[], o: SurchargeDeCombattant) => {
-    const c = combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(40), items: objets, ...o });
+    const c = combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(40), items: objets, ...o });
     recomputeLoadout(c, catalogue);
     return c;
   };
@@ -210,7 +210,7 @@ describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
     expect(rangs()).toEqual([2, 2]);
   });
   it('au cœur 4e, le dernier rang se lève seul, puis le premier', () => {
-    const c = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', wounds: blessuresDeBase(40) });
+    const c = combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', wounds: blessuresDeBase(40) });
     const rangs = [1, 2].map(() => { applyExposureFailure(c, exposureFailureRank(c, 'froid'), null, 'froid', 0, QUATRE, perteSansCritique(QUATRE)); return exposureFailureRank(c, 'froid'); });
     const apres = [1, 2].map(() => { retirerUnEchecDExposition(c, 'froid', QUATRE); return exposureFailureRank(c, 'froid'); });
     expect([rangs, apres]).toEqual([[2, 3], [2, 1]]);

@@ -96,8 +96,8 @@ const CRB = sous('5e');
 const LDB = sous('4e');
 
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(20), ...over });
-const ennemi = (groupe: string) => sourceCombattant(combattantDeTest({ id: groupe, kind: 'ennemi', wounds: blessuresDeBase(10), groups: [groupe] }));
+  combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(20), ...over });
+const ennemi = (groupe: string) => sourceCombattant(combattantDeTest({ id: groupe, camp: 'ennemis', wounds: blessuresDeBase(10), groups: [groupe] }));
 
 describe('Fear (Rating) (CRB 115 l.104 ; lecture A30 de #6165)', () => {
   it('sans Indice, la créature cause la Peur 1 au 5e ; au 4e, aucune (LDB 85 l.264)', () => {
@@ -156,7 +156,7 @@ describe('Fearless (Enemy) (CRB 021 l.258 ; lecture A43 de #6165)', () => {
     expect(sansPeurVs(brave('skaven'), ennemi('skaven'), CRB)).toBe(false);
   });
   it('l’ennemi peut être un individu : lui seul, aux deux cœurs (AA 06 l.495)', () => {
-    const contre = (id: string) => sourceCombattant(combattantDeTest({ id, kind: 'ennemi', wounds: blessuresDeBase(10), groups: ['skaven'] }));
+    const contre = (id: string) => sourceCombattant(combattantDeTest({ id, camp: 'ennemis', wounds: blessuresDeBase(10), groups: ['skaven'] }));
     const lui = brave(ciblePsy.individu('chef'));
     expect(['chef', 'autre'].map((id) => [psychImmuneToFrom(lui, contre(id), 'peur', CRB), sansPeurVs(lui, contre(id), LDB)])).toEqual([[true, true], [false, false]]);
   });

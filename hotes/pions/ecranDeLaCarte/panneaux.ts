@@ -125,7 +125,7 @@ export function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFa
   const routes = voisins.length
     ? `${rubrique({ texte: 'Routes vers' })}${voisins.map((v) => ligneDeListe({ marque: puce(), nom: esc(v.nom), precision: esc(v.taille ?? ''), fin: plaque('Voir', `data-choisir-lieu="${esc(v.id)}"`, { taille: 'petite' }) })).join('')}`
     : '';
-  return `<div class="fiche-de-la-carte">${m.partir?.(id) ?? ''}${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant?.nom ?? 'Personne') })}`
+  return `<div class="fiche-de-la-carte">${centrerLaVue(m)}${ligne({ libelle: 'Taille', valeur: esc(l.taille ?? 'Hors agglomération') })}${ligne({ libelle: 'Tenu par', valeur: esc(l.tenant?.nom ?? 'Personne') })}`
     + consulter + explorer + jouer + etablissements
     + (ici.length || viennent.length || vues.length ? liste('Compagnies ici', ici) + liste('En route vers lui', viennent) + liste('Vues ici la dernière fois', vues) : `<p class="aucun">${glose({ texte: 'Aucune compagnie ici ni en route.' })}</p>`)
     + routes

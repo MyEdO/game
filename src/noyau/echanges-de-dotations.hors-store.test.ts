@@ -57,7 +57,7 @@ describe('Les dotations échangeables d’un Nain (DPG 20 l.31-43)', () => {
       const h = nain('messager', choix, 2);
       const banc = ouvrirLeBanc();
       banc.setState({ party: [h], possessions: [], battle: null });
-      seedStartingPossessions(banc.getState, banc.setState);
+      seedStartingPossessions(banc.getState, banc.setState, banc.getState().party);
       return [sac(h, plates), banc.getState().possessions.filter((p) => p.ownerId === h.id).length];
     };
     expect([joue({}), joue(prend('messager', 'cheval-de-monte', 1, 2))]).toEqual([[[0, 0, 0, 0], 1], [[1, 1, 1, 1], 0]]);

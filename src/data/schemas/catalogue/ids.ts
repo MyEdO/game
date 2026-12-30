@@ -22,6 +22,8 @@ import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
+import { castingKindSchema } from '../grammaire/valeurs/incantation';
+import { libelleDeValeur } from '../grammaire/meta';
 
 /** Les lectures liées à `cat`. */
 const sous = (cat: Catalogue) => lecturesDesIds(lecteurDe(cat), cat);
@@ -50,6 +52,14 @@ export const estSpecialisable = (type: TypeEntite, id: string, cat: Catalogue): 
 
 /** Le refus de la spécialisation `spec` de l'entrée `id` de `type` sous `cat`, `null` si elle est admise. */
 export const refusDeSpec = (type: TypeEntite, id: string, spec: string, cat: Catalogue): RefusDeSpec | null => sous(cat).refusDeSpec(type, id, spec);
+
+/** Les listes de Sorts que nomme un Trait de lanceur hors des Domaines d'Arcane : la Magie mineure, et chaque dieu du
+ *  Chaos qui offre des Sorts ; aucune pour un Trait qui n'est pas de lanceur. LDB 85 l.207 ; LDB 47 l.5-11 ; Lustria 19 l.37 */
+export const listesHorsDesArcanes = (idDuTrait: string, cat: Catalogue): { id: string; label: string }[] =>
+  !entreeDe('traits', idDuTrait, cat)?.capabilities?.spellcaster ? [] : [
+    { id: castingKindSchema.enum.mineure, label: libelleDeValeur(castingKindSchema, castingKindSchema.enum.mineure) },
+    ...collectionDuCatalogue('gods', cat).filter((dieu) => dieu.chaosSpells?.length).map(({ id, label }) => ({ id, label })),
+  ];
 
 /** La source `src` puise-t-elle ses spécialisations parmi les Groupes d'armes ? */
 const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>

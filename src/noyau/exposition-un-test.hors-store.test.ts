@@ -80,7 +80,7 @@ function sousLesTempsDeTest(): void {
   }));
 }
 
-const heros = (id: string): Combatant => combattantDeTest({ id, label: `Héros ${id}`, kind: 'heros', characteristics: { endurance: 40 }, items: [] });
+const heros = (id: string): Combatant => combattantDeTest({ id, label: `Héros ${id}`, camp: 'groupe', characteristics: { endurance: 40 }, items: [] });
 
 beforeEach(() => {
   banc = ouvrirLeBanc();
@@ -294,7 +294,7 @@ describe('la peau de phoque portée ajoute son DR, l’échec reste un échec. M
   const peau = { uid: 'peau-1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } } as never;
 
   it('le héros à la peau et le héros sans peau ratent du même dé : la rangée nomme le DR, les deux sont frappés', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', kind: 'heros', characteristics: { endurance: 40 }, items: [peau] }), heros('n')], journal: [] });
+    banc.setState({ party: [combattantDeTest({ id: 'p', label: 'Héros p', camp: 'groupe', characteristics: { endurance: 40 }, items: [peau] }), heros('n')], journal: [] });
     const vues: Record<string, unknown> = {};
     banc.setState({ pendingCascade: null });
     applyEffects(get, banc.setState, [{ type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]);

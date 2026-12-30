@@ -21,7 +21,7 @@ import { designeGaranti } from './ligneDeJet';
 import { HABITUE, TAVERN_ROUND_KIND } from './tavernFlow';
 import { testScene } from '../scenes/test-fixture';
 import { setRule } from '../engine/policy';
-import { campGain, reconcileAdvantageToPool } from './combat/advantagePool';
+import { campGain } from './combat/advantagePool';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CeQueTeste } from '../engine/tests';
 import type { Combatant, LigneDeSource, Weapon } from '../engine/types';
@@ -46,7 +46,7 @@ function deDuTest(cat: Catalogue, h: Combatant, teste: CeQueTeste, porteur: stri
 /** Le Momentum d'un camp sans fiche, que porte la cible. CRB 037 l.13 */
 const MOMENTUM_DU_CAMP: LigneDeSource = { label: 'Momentum du camp', famille: 'jet', sens: 'avantage', cause: 'regles/avantage' };
 
-const heros = (elan: number): Combatant => combattantDeTest({ id: 'h', label: 'h', kind: 'heros', advantage: elanFixe(elan), weapons: [MELEE, ARC] });
+const heros = (elan: number): Combatant => combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', advantage: elanFixe(elan), weapons: [MELEE, ARC] });
 
 describe('Momentum au Test, cœur 5e (CRB 037 l.13)', () => {
   const h = heros(1);
@@ -94,9 +94,9 @@ describe('Bagarre d’un camp sans fiche, cœur 5e (CRB 037 l.13)', () => {
   /** Le dé de l'habitué à la manche ouverte quand son camp porte `elan` : son jet tombe le premier, à 61. */
   function deDeLHabitue(elan: number): number {
     const banc: Banc = ouvrirLeBanc({ catalogue: CAT });
-    const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros' });
+    const h = combattantDeTest({ id: 'h', label: 'h', camp: 'groupe' });
     banc.setState({ battle: null, party: [h], pendingCascade: null, sequence: null });
-    banc.getState().jouerALaTaverne(h.id, { gameId: BAGARRE, opponent: { kind: 'profil', id: 'humain' } });
+    banc.getState().jouerALaTaverne(h.id, { gameId: BAGARRE, opponent: { nature: 'profil', id: 'humain' } });
     const charge = banc.getState().sequence!.chargeUtile as object;
     setSequenceChargeUtile(banc.getState, banc.setState, { ...charge, advantage: { joueur: elanFixe(0), adversaire: elanFixe(elan) } });
     banc.setState({ pendingCascade: null });
@@ -126,8 +126,8 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
     const banc = ouvrirLeBanc({ catalogue: cat });
     ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     for (const m of autres) m.dead = true;
     H.weapons = [{ ...MELEE, reach: 'Longue' }];
     H.engagedWith = [E.id];
@@ -153,8 +153,8 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
       const banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...regles, 'combat-aa-avantage-groupe': true } }) });
       ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
       const b = banc.getState().battle!;
-      const H = b.combatants.find((c) => c.kind === 'heros')!;
-      const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+      const H = b.combatants.find((c) => c.camp === 'groupe')!;
+      const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
       for (const m of autres) m.dead = true;
       H.weapons = [{ ...MELEE, reach: 'Longue' }];
       H.engagedWith = [E.id];
@@ -162,8 +162,7 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
       donnerUnTourNeuf(banc, H.id);
       campGain(banc.getState, H, 2, 'contenu');
       jouerLAuContact(banc, E.id, 'echec');
-      reconcileAdvantageToPool(banc.getState, banc.getState().battle!.combatants.find((c) => c.id === H.id)!);
-      expect(banc.getState().battle!.advantagePools?.allies).toBe(2);
+      expect(banc.getState().battle!.advantagePools!.groupe).toBe(2);
     } finally {
       setRule('combat-aa-avantage-groupe', false);
     }

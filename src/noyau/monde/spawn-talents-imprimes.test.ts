@@ -69,9 +69,12 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
   const cat = catalogue(coeur);
   const engage = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => creatureToCombatant(p, id, sourceDeLaGraine, undefined, extras, cat);
   const copie = (p: CreatureData, extras?: SpawnExtras, id = 'e1') => statblockToCombatant(statblockDeLaCreature(p, id, sourceDeLaGraine, cat), id, sourceDeLaGraine, undefined, undefined, extras, cat);
-  const PORTES = [['la créature', engage], ['sa copie en statbloc', copie]] as const;
+  const PORTES = [
+    ['la créature', engage, (p: CreatureData) => ({ presetCreature: p, presetId: 'preset-de-test' })],
+    ['sa copie en statbloc', copie, (p: CreatureData) => ({ statblock: statblockDeLaCreature(p, 'e1', sourceDeLaGraine, cat) })],
+  ] as const;
 
-  describe.each(PORTES)('%s', (_porte, naitre) => {
+  describe.each(PORTES)('%s', (_porte, naitre, porteur) => {
     it('joue l’imprimé : Caractéristiques, Mouvement, Blessures, Compétence, attaque', () => {
       const attendu = { profil: LU, mouvement: 5, blessures: 16, competence: 56, attaque: 56 };
       expect(joue(naitre(profil({ talents: [...TALENTS, { id: GUERRIER }] })), cat)).toEqual(attendu);
@@ -82,8 +85,9 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
     });
 
     it('un « – » imprimé reste à 0 sous un Talent qui l’augmente', () => {
-      const c = naitre(profil({ talents: [{ id: 'tireur-de-test' }] }));
-      expect([c.characteristics['capacite-de-tir'], effectiveChar(c, 'capacite-de-tir', cat)]).toEqual([-5, 0]);
+      const p = profil({ talents: [{ id: 'tireur-de-test' }] });
+      const c = { ...naitre(p), porteurDeFiche: porteur(p) };
+      expect([c.characteristics['capacite-de-tir'], effectiveChar(c, 'capacite-de-tir', cat)]).toEqual([0, 0]);
     });
 
     it('un niveau au-delà du Maxi imprimé ne compte ni ne se retire', () => {

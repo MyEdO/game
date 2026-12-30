@@ -16,7 +16,7 @@ import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formu
 import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
 import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
-import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
+import { facteurDeLaJaugeSchema, facteurDeSaJauge } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { structureDuDomaine } from '../interne/domaine';
@@ -677,6 +677,11 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
+/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.56 ; CRB 100 l.60 */
+export const faisceauDeLampeSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), arcDeg: z.number().positive().max(360) }), {
+  radiusM: { label: 'Portée (m)' }, arcDeg: { label: 'Arc (degrés)' },
+});
+
 /** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 07 l.439 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
@@ -939,10 +944,7 @@ const variationDeJaugeSchema = nommerChamps(z.strictObject({
 export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(raffinementDeCatalogue((lire) => {
-    const cat = lire.catalogueLu('jauge');
-    return (o, ctx) => refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']);
-  })), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
+  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(facteurDeSaJauge()), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
 ], {
   error: (iss) => {
     const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown; score?: unknown };

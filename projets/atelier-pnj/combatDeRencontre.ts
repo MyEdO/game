@@ -3,8 +3,9 @@
 import { bilanDesCombats, combatParReprise, type BilanDesCombats, type IssueDuCombat, type PertesDuCamp } from '../../src/hote/combat';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirLeLancement, type EntreesDeLEntete, type PartieOuverte } from '../../src/hote/partie';
-import { isOutOfAction, offreDuRoleDeMJ, preferenceDef, type Cadence, type Equipe, type ResultatDeLAppel, type Scene } from '../../src/noyau';
+import { isOutOfAction, offreDuRoleDeMJ, preferenceDef, type Cadence, type ResultatDeLAppel, type Scene } from '../../src/noyau';
 import { catalogue, entreesJetables, JEU_DE_L_ATELIER } from './atelier';
+import type { CampDeLAtelier } from './mesPnj';
 
 /** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
  *  MyEdO/game#6549 */
@@ -13,16 +14,16 @@ const lancer = (scene: Scene, combat: string, entrees: EntreesDeLEntete): Partie
 
 /** La cadence d'une rencontre où le joueur dirige les camps d'`aLaMain` : Auto donne les alliés à l'IA, toute autre au
  *  joueur, à la sienne (`combat-cadence`). */
-function cadenceDeLaRencontre({ allie }: Record<Equipe, boolean>): Cadence {
+function cadenceDeLaRencontre({ groupe }: Record<CampDeLAtelier, boolean>): Cadence {
   const choisie = preferenceDef('combat-cadence')!.get() as Cadence;
-  return !allie ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
+  return !groupe ? 'auto' : choisie === 'auto' ? 'manuel' : choisie;
 }
 
 /** Le joueur dirige-t-il les alliés du combat ouvert, à la cadence qu'il y a prise ? */
 export const alliesALaMain = (): boolean => preferenceDef('combat-cadence')!.get() !== 'auto';
 
 /** Les cadences d'une rencontre, celle qu'elle tient (`cadenceDeLaRencontre`) et ce qu'elle fait. */
-export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: Cadence; offres: [string, string][]; aide: string } {
+export function choixDeLaCadence(aLaMain: Record<CampDeLAtelier, boolean>): { tenue: Cadence; offres: [string, string][]; aide: string } {
   const { libelles, aides } = preferenceDef('combat-cadence')!;
   const tenue = cadenceDeLaRencontre(aLaMain);
   return { tenue, offres: Object.entries(libelles!), aide: aides![tenue] };
@@ -33,10 +34,10 @@ export function choixDeLaCadence(aLaMain: Record<Equipe, boolean>): { tenue: Cad
  *  les ennemis reviennent au siège de la page au rôle de MJ que le noyau offre
  *  (`offreDuRoleDeMJ`). Rend la partie, que l'appelant ferme à l'issue, et les résultats
  *  de ses appels. MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
-export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, aLaMain: Record<Equipe, boolean>): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
+export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, aLaMain: Record<CampDeLAtelier, boolean>): { partie: PartieDeLHote; recus: ResultatDeLAppel[] } {
   const o = lancer(scene, combat, { ...entreesDuJeu(graine, JEU_DE_L_ATELIER.composition.regles), cadence: cadenceDeLaRencontre(aLaMain) });
   const recus = [o.lancement];
-  if (aLaMain.ennemi) {
+  if (aLaMain.ennemis) {
     const { net } = o.partie.etat();
     const auSiege = offreDuRoleDeMJ(net).choix.find((c) => c.siege === net.mySeat);
     if (auSiege) recus.push(o.partie.envoyer(auSiege.intention));
@@ -46,7 +47,7 @@ export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, 
 
 /** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp, et
  *  ces combats, ce qui s'y est écrit compris (`joues`). */
-export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp>; joues: readonly CombatMesure[] };
+export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<CampDeLAtelier, PertesDuCamp>; joues: readonly CombatMesure[] };
 type CombatMesure = Pick<IssueDuCombat, 'issue' | 'combattants' | 'faits'>;
 
 /** Un combat de la rencontre `combat` de la scène `scene` (`lancer`), en cadence automatique à la graine `graine`, chaque camp
@@ -77,7 +78,7 @@ export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number
   const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0, fuites: 0 };
   const bilan = (): MesureDeLaRencontre => {
     const { parCamp, ...issuesComptees } = bilanDesCombats(joues, catalogue());
-    return { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune }, joues: [...joues] };
+    return { ...issuesComptees, parCamp: { groupe: parCamp.groupe ?? aucune, ennemis: parCamp.ennemis ?? aucune }, joues: [...joues] };
   };
   let lue = bilan();
   while (joues.length < combats) {
@@ -93,8 +94,8 @@ export interface Survivant { nom: string; blessures: [restantes: number, max: nu
 /** Les survivants de chaque camp de la rencontre `issue`, lus sur l'état de chaque combattant de la bataille à sa fin
  *  (`IssueDuCombat.combattants`) : ceux qui ne sont pas hors de combat (`isOutOfAction`), les alliés du camp du groupe.
  *  MyEdO/game#5706 */
-export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<Equipe, Survivant[]> {
-  const debout = (kind: 'heros' | 'ennemi'): Survivant[] => issue.combattants.filter((c) => c.kind === kind && !isOutOfAction(c, catalogue()))
+export function survivantsDeLaRencontre(issue: IssueDuCombat): Record<CampDeLAtelier, Survivant[]> {
+  const debout = (camp: CampDeLAtelier): Survivant[] => issue.combattants.filter((c) => c.camp === camp && !isOutOfAction(c, catalogue()))
     .map((c) => ({ nom: c.label, blessures: [c.wounds.current, c.wounds.max], etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })) }));
-  return { allie: debout('heros'), ennemi: debout('ennemi') };
+  return { groupe: debout('groupe'), ennemis: debout('ennemis') };
 }

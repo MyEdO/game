@@ -105,7 +105,7 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: IncantationEnCours): 
 /** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.156. Portée :
  *  FM mètres convertis en cases au plancher à l'échelle de la scène (`echelleDe`) (`distanceDeCombat`), que lève
  *  `resisteSansPortee` (DPG 34 l.361) ; Ligne de Vue scène + fumée.
- *  Restriction de camp par HOSTILITÉ effective, jamais par `kind` (#1029, cf. `effectivelyHostile`,
+ *  Restriction de camp par HOSTILITÉ effective (#1029, cf. `effectivelyHostile`,
  *  `src/engine/relations.ts` — maison UNIQUE du camp) ; `l.156` ne porte aucune clause de camp. Seul est candidat celui
  *  dont la porte du Test compose le jet de Contre-sort (`contreSortUni`), la source de la bande. LDB 09 l.30 */
 export function counterspellCandidates(

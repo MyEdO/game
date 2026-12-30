@@ -65,7 +65,7 @@ function ouvrirLEchoppe() {
     id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 },
     merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'village', rayon: [REMEDE], buyMarkup: 1 },
   });
-  banc.setState({ screen: 'campaign', scene, party: [withBourseMoney(combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] }), fromBrass(600), idsDeTest)] });
+  banc.setState({ screen: 'campaign', scene, party: [withBourseMoney(combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [] }), fromBrass(600), idsDeTest)] });
   banc.getState().ouvrirLeMarchand('herboriste');
   return banc;
 }
@@ -118,7 +118,7 @@ describe('le Troc d’un remède spécialisé (LDB 59 l.64-76 ; CRB 097 l.15-17)
 
 describe('l’interlude au cœur 5e, où le remède n’a de prix qu’à sa spécialisation (CRB 097 l.15-17)', () => {
   it('s’ouvre et se rend pour le héros', () => {
-    const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] });
+    const h = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [] });
     const banc = ouvrirLeBanc({ catalogue: catalogueDeLEchoppe(), graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude' } });
     banc.actions.ouvrirLInterlude(1);
     tirerSansEffet(banc.getState);

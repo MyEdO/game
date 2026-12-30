@@ -60,7 +60,7 @@ function pose(vehicleId: string, { escale = ICI, croissance = false, halle = fal
   const banc = ouvrirLeBanc();
   banc.recomposer(CAT);
   const { getState, setState } = banc;
-  setState({ party: [combattantDeTest({ id: 'pilote', kind: 'heros' })], scene: emptyScene('halte', 2, 2), mode: 'exploration', battle: null });
+  setState({ party: [combattantDeTest({ id: 'pilote', camp: 'groupe' })], scene: emptyScene('halte', 2, 2), mode: 'exploration', battle: null });
   setState({
     worldMap: {
       id: 'carte', label: 'Carte', routes: [],

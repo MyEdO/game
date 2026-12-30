@@ -17,6 +17,7 @@ import { touchActors } from '../combatOrParty';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import type { Get, Set } from '../flowTypes';
 import { sansChoix } from '../infraction';
+import { applyZoneCrossings } from '../combatPlacement';
 import { appuiSousLaParoi } from '../monde/climbMove';
 import { arriveeOccupee } from '../monde/combatGeometry';
 import { inBattleId } from '../monde/combatants';
@@ -48,12 +49,13 @@ export function libererLesMains(get: Get, set: Set, c: Combatant): boolean {
 export const metresDuTourDEscalade = (get: Get, c: Combatant, echelle: boolean): number =>
   effectiveMovement(c, get().catalogue) / (echelle ? 1 : 2);
 
-/** `c` gagne `metres` vers `arrivee`, ou vers sa case de départ en `retour` : au bout, il quitte la paroi ; sinon il y reste
- *  jusqu'à son prochain geste. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+/** `c` gagne `metres` vers `arrivee`, ou vers sa case de départ en `retour` : au bout, il quitte la paroi et traverse les zones
+ *  de l'arrivée ; sinon il y reste jusqu'à son prochain geste. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 export function gravir(get: Get, set: Set, c: Combatant, arrivee: Pt, metres: number, retour = false): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !c.pos) return;
-  const total = metresDEscalade(scene, c.pos, arrivee), avant = c.escalade?.gravis ?? 0;
+  const depart = { ...c.pos };
+  const total = metresDEscalade(scene, depart, arrivee), avant = c.escalade?.gravis ?? 0;
   const gravis = Math.min(total, Math.max(0, avant + (retour ? -metres : metres)));
   const franchie = gravis === total && !retour && !arriveeOccupee(scene, battle, c, arrivee, cat);
   if (franchie) placeCombatant(c, scene, arrivee, cat, battle);
@@ -63,6 +65,7 @@ export function gravir(get: Get, set: Set, c: Combatant, arrivee: Pt, metres: nu
   set((s) => (s.battle ? { battle: { ...s.battle, moveSnapshot: null, log: prolonger(s, s.battle.log, [fait]) } } : {}));
   set(touchActors(get()));
   bus.emit(EVT.SCENE_DIRTY);
+  if (franchie) applyZoneCrossings(get, set, c, depart, [{ ...arrivee }]);
 }
 
 /** `c`, sur sa paroi, lâche prise et tombe de la hauteur où il est : sous l'État `etat` de la fiche `escalade`, ou mort.

@@ -34,7 +34,7 @@ function installer(temps: 'neige' | 'blizzard', coeur: '4e' | '5e' = '5e', penur
   const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const scene = emptyScene('attente', 10, 10, catalogue);
   scene.weather = { id: temps };
-  const party = ['a', 'b'].map((id) => blesseDeTest(10, { id, kind: 'heros', progression: coeur === '5e' ? '5e' : undefined, fate: 0, characteristics: { endurance: 40 } }));
+  const party = ['a', 'b'].map((id) => blesseDeTest(10, { id, camp: 'groupe', progression: coeur === '5e' ? '5e' : undefined, fate: 0, characteristics: { endurance: 40 } }));
   set({ scene, party, battle: null, gameTime: debut });
   function attendre(minutes: number, de = 1) {
     get().laisserPasserLeTemps(minutes);
@@ -88,7 +88,7 @@ it('le voyage garde son calendrier ; au cœur 4e, l’attente expose à la caden
   const { set, attendre } = installer('neige');
   set({ travelPlan: {
     routeId: 'r', fromPlaceId: idDeLieuSchema.parse('a'), toPlaceId: idDeLieuSchema.parse('b'),
-    mode: 'pied', hoursPerDay: 8, km: 24, kmDone: 1, interrupted: true,
+    mode: 'pied', hoursPerDay: 8, km: 24, kmDone: 1, diseasesAtStart: [], interrupted: true,
   } });
   expect(attendre(480)).toHaveLength(0);
   expect(installer('blizzard', '4e').attendre(480)).toHaveLength(480 / 120);

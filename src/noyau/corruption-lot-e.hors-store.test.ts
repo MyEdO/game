@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 function hero(): Combatant {
-  return combattantDeTest({ id: 'hero-corruption', kind: 'heros', species: 'humains-reiklander', label: 'Sigmund' });
+  return combattantDeTest({ id: 'hero-corruption', camp: 'groupe', species: 'humains-reiklander', label: 'Sigmund' });
 }
 
 beforeEach(() => {

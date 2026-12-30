@@ -128,7 +128,7 @@ function procedureDuPnj(p: ProcedureDeCreation, important: boolean): ProcedureDe
 
 /** La procédure du brouillon `d` : celle de son édition, pour un PNJ (`CreatorDraft.pnj`) celle que `procedureDuPnj` en
  *  tire. */
-export const procedureDe = (d: { procedure: CleDeProgression; pnj?: { important?: true } }): ProcedureDeCreation => {
+export const procedureDe = (d: { procedure: CleDeProgression; pnj?: { important?: boolean } }): ProcedureDeCreation => {
   const p = PROCEDURES_DE_CREATION[d.procedure];
   return d.pnj ? procedureDuPnj(p, !!d.pnj.important) : p;
 };

@@ -332,15 +332,14 @@ function jumpNeighbors(scene: Scene, p: Pt, env: MoveEnv, edges: Set<string>, ca
   if (jump < 2) return [];
   const z = pz(p);
   // L'eau où il nage n'est pas un appui.
-  const { nage } = env, auSec = nage ? { ...env, swim: new Set([...env.swim ?? []].filter((t) => !nage.terrains.has(t))) } : env;
-  const out: Pt[] = [], sansObstacle = { ...auSec, blocked: SANS_OBSTACLE };
+  const sec = auSec(env), out: Pt[] = [], sansObstacle = { ...sec, blocked: SANS_OBSTACLE };
   for (const [dx, dy] of CARDINALS) {
     for (let d = 1; d <= jump; d++) {
       const avant = { x: p.x + dx * (d - 1), y: p.y + dy * (d - 1), z };
       if (!bondit && pasMure(edges, avant, dx, dy, foot)) break;
       const x = p.x + dx * d, y = p.y + dy * d;
       if (!footFits(scene, x, y, z, sansObstacle, cat)) continue;
-      if (d > 1 && footFits(scene, x, y, z, auSec, cat) && Math.abs(heightAt(scene, x, y, z) - heightAt(scene, p.x, p.y, z)) <= STEP_MAX_M) out.push(pointDeCase(x, y, z));
+      if (d > 1 && footFits(scene, x, y, z, sec, cat) && Math.abs(heightAt(scene, x, y, z) - heightAt(scene, p.x, p.y, z)) <= STEP_MAX_M) out.push(pointDeCase(x, y, z));
       if (!bondit) break;
     }
   }
@@ -641,8 +640,17 @@ const sArreteSurLaCase = (scene: Scene, k: string, env: MoveEnv, cat: Catalogue)
   return footFits(scene, x, y, z, env, cat);
 };
 
+/** `env` sans les eaux où il nage. */
+export function auSec(env: MoveEnv): MoveEnv {
+  const { nage, ...reste } = env;
+  return nage ? { ...reste, swim: new Set([...env.swim ?? []].filter((t) => !nage.terrains.has(t))) } : env;
+}
+
+/** `env` nage-t-il sur la case `p` ? LDB 09 l.374 ; CRB 032 l.47 */
+export const aLaNage = (scene: Scene, p: Pt, { nage }: MoveEnv, cat: Catalogue): boolean => !!nage?.terrains.has(tileAt(scene, p.x, p.y, pz(p), cat));
+
 /** Ce que coûte d'entrer sur la case `p` : un pas, celui de la nage dans l'eau où `env` nage. CRB 032 l.47 */
-const coutDuPas = (scene: Scene, p: Pt, { nage }: MoveEnv, cat: Catalogue): number => (nage?.terrains.has(tileAt(scene, p.x, p.y, pz(p), cat)) ? nage.cout : 1);
+const coutDuPas = (scene: Scene, p: Pt, env: MoveEnv, cat: Catalogue): number => (env.nage && aLaNage(scene, p, env, cat) ? env.nage.cout : 1);
 
 /** Range `p`, à la distance `d`, à son rang de `file` au-delà de `tete` : en queue tant que chaque pas coûte le même. */
 function ranger(file: Pt[], tete: number, p: Pt, d: number, distance: (p: Pt) => number): void {

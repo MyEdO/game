@@ -82,7 +82,7 @@ const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, 
 
 function combatant(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'c', kind: 'ennemi',
+    id: 'c', label: 'c', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -118,7 +118,7 @@ describe('opValue — SOIN plafonné aux PB manquants', () => {
 
 describe('opValue — BUFF de combat = bénéfice marginal (armé > 0, désarmé = 0)', () => {
   const buff = op({ op: 'charMod', characteristic: 'capacite-de-combat', mod: 10 });
-  const ref = combatant({ id: 'h', kind: 'heros', pos: { x: 2, y: 0 } });
+  const ref = combatant({ id: 'h', camp: 'groupe', pos: { x: 2, y: 0 } });
   it('subject ARMÉ → +10 CC améliore l’EV d’attaque → > 0', () => {
     expect(opValue(buff, combatant(), combatant({ id: 's', weapons: [MELEE] }), ctxOf(ref))).toBeGreaterThan(0);
   });
@@ -133,12 +133,12 @@ describe('opValue — BUFF de combat = bénéfice marginal (armé > 0, désarmé
 describe('opValue — CONTRÔLE (condition) = ce que la donnée de l’État fait', () => {
   it('un État qui prend l’Action vaut les coups que sa cible ne donne plus, rien contre qui n’en donne pas', () => {
     const controle = op({ op: 'condition', id: { id: CONTROLE } });
-    const armee = combatant({ id: 'h', kind: 'heros', weapons: [MELEE] });
+    const armee = combatant({ id: 'h', camp: 'groupe', weapons: [MELEE] });
     expect(opValue(controle, combatant(), armee, ctxOf())).toBeCloseTo(3 * expectedDamage(armee, combatant(), MELEE, { kind: 'melee' }, CAT), 10);
-    expect(opValue(controle, combatant(), combatant({ id: 'h', kind: 'heros' }), ctxOf())).toBe(0);
+    expect(opValue(controle, combatant(), combatant({ id: 'h', camp: 'groupe' }), ctxOf())).toBe(0);
   });
   it('un État CONNU sans mécanique ne vaut rien ; un id hors du registre lève (#1463 LD.1)', () => {
-    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h', kind: 'heros', weapons: [MELEE] }), ctxOf())).toBe(0);
+    expect(opValue(op({ op: 'condition', id: { id: MINEUR } }), combatant(), combatant({ id: 'h', camp: 'groupe', weapons: [MELEE] }), ctxOf())).toBe(0);
     expect(() => opValue(op({ op: 'condition', id: { id: 'id-hors-registre' } }), combatant(), combatant({ id: 'h' }), ctxOf())).toThrow(t('etats.inconnu', { id: 'id-hors-registre' }));
   });
 });
@@ -161,10 +161,10 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [...ops] } } satisfies Flow as SpellData['effects'], ...over,
   });
-  const arme = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}) => combatant({ id, kind, weapons: [MELEE], ...over });
-  const valeur = (ops: readonly GameOp[], subject: Combatant, over: Partial<SpellData> = {}, caster = arme('lanceur', 'heros'), refEnemy = arme('adverse', 'ennemi')): number =>
+  const arme = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}) => combatant({ id, camp, weapons: [MELEE], ...over });
+  const valeur = (ops: readonly GameOp[], subject: Combatant, over: Partial<SpellData> = {}, caster = arme('lanceur', 'groupe'), refEnemy = arme('adverse', 'ennemis')): number =>
     spellActionValue(caster, sortDe(ops, over), { kind: 'unit', subject }, { ...ctxOf(refEnemy), landProb: 1 });
-  const allie = () => arme('allie', 'heros');
+  const allie = () => arme('allie', 'groupe');
   const FORCE = { op: 'charMod', characteristic: 'force', mod: 20 } satisfies GameOp;
   const COMBAT = { op: 'charMod', characteristic: 'capacite-de-combat', mod: 20 } satisfies GameOp;
 
@@ -180,14 +180,14 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     }
   });
   it('« Sur la défensive » baisse le coup attendu', () => {
-    const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemi'), cible, MELEE, { kind: 'melee' }, CAT);
+    const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemis'), cible, MELEE, { kind: 'melee' }, CAT);
     expect(coup({ ...allie(), defensiveStance: { id: 'corps-a-corps' } })).toBeLessThan(coup(allie()));
   });
   it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
     expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));
   });
   it('un renfort coûte sur un adversaire, un mal coûte sur les siens', () => {
-    const adverse = () => arme('adverse', 'ennemi');
+    const adverse = () => arme('adverse', 'ennemis');
     const mal = { op: 'charMod', characteristic: 'capacite-de-combat', mod: -20 } satisfies GameOp;
     expect(valeur([COMBAT], allie())).toBeGreaterThan(0);
     expect(valeur([COMBAT], adverse())).toBeLessThan(0);
@@ -199,7 +199,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     expect(valeur([passif], allie())).toBeGreaterThan(0);
   });
   it('une sauvegarde de Trait baisse le coup attendu', () => {
-    const coup = (value: number) => expectedDamage(arme('adverse', 'ennemi'), { ...allie(), traits: [{ id: 'protection', value }] }, MELEE, { kind: 'melee' }, CAT);
+    const coup = (value: number) => expectedDamage(arme('adverse', 'ennemis'), { ...allie(), traits: [{ id: 'protection', value }] }, MELEE, { kind: 'melee' }, CAT);
     expect(coup(6)).toBeCloseTo(coup(11) / 2, 10);
   });
   it('un effet vaut le temps qu’il dure', () => {
@@ -207,7 +207,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     expect(trois).toBeCloseTo(3 * un!, 10);
   });
   it('la mesure laisse l’auteur et sa cible tels quels', () => {
-    const [caster, cible, adverse] = [arme('lanceur', 'heros', { wounds: blessuresDeBase(12, 5) }), arme('cible', 'ennemi'), arme('adverse', 'ennemi')];
+    const [caster, cible, adverse] = [arme('lanceur', 'groupe', { wounds: blessuresDeBase(12, 5) }), arme('cible', 'ennemis'), arme('adverse', 'ennemis')];
     const avant = structuredClone([caster, cible, adverse]);
     const ops: GameOp[] = [FORCE, { op: 'disarm' }, { op: 'condition', id: { id: CONTROLE } }, { op: 'loseTurn' }, { op: 'healCaster', amount: 4 }, { op: 'lifeSteal', num: 1, den: 2 }];
     expect(valeur(ops, cible, {}, caster, adverse)).not.toBe(0);
@@ -222,9 +222,9 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
 
   const contact = (opposed?: SpellData['opposed']): SpellData => ({ ...spell(opposed), range: { kind: 'touch' } });
   it('Sort de Contact sur un adversaire → une chance sur deux à valeurs égales, et moitié moins s’il résiste aussi', () => {
-    const adverse = { ...target(), kind: 'ennemi' as const };
-    expect(oppositionDiscount(contact(), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.5);
-    expect(oppositionDiscount(contact({ characteristic: 'force-mentale' }), { ...caster(), kind: 'heros' }, adverse, CAT)).toBe(0.25);
+    const adverse = { ...target(), camp: 'ennemis' as const };
+    expect(oppositionDiscount(contact(), { ...caster(), camp: 'groupe' }, adverse, CAT)).toBe(0.5);
+    expect(oppositionDiscount(contact({ characteristic: 'force-mentale' }), { ...caster(), camp: 'groupe' }, adverse, CAT)).toBe(0.25);
   });
   it('Sort résisté → 0.5', () => {
     expect(oppositionDiscount(spell({ characteristic: 'force-mentale' }), caster(), target(), CAT)).toBe(0.5);
@@ -242,7 +242,7 @@ describe('oppositionDiscount — Sorts de Contact / résistés (LDB 46 l.103-105
  * de cible (`LDB 16 l.11`), jamais absorbés par le plafond des Difficultés (`LDB 14 l.48/95`).
  */
 describe('hitProbability — chaque pion d’État coûte sa marche à l’IA (CC 40, monotone)', () => {
-  const cible = () => combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
+  const cible = () => combatant({ id: 'B', camp: 'groupe', pos: { x: 1, y: 0 } });
   const use = (pions: number) => combatant({ id: 'A', pos: { x: 0, y: 0 }, weapons: [MELEE], ...(pions ? { conditions: [{ id: 'extenue', value: pions }] } : {}) } as Partial<Combatant>);
 
   it('0 à 5 pions Exténué : 0,40 → 0,05 par marches de 0,10 (plancher 5 %)', () => {
@@ -261,7 +261,7 @@ describe('blessuresDeLIncident — ce que l’Incident de Tir coûte au tireur (
     'weaponGroups.json': [{ id: 'poudre-noire', type: 'weaponGroups', label: 'Poudre noire', source: SOURCE, kind: 'weapon', combat: 'distance', poudre: true }],
   }, { regles: {}, coeur });
   const pistolet: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], subType: 'poudre-noire', range: 20 };
-  const cible = () => combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
+  const cible = () => combatant({ id: 'B', camp: 'groupe', pos: { x: 1, y: 0 } });
   const cout = (tireur: Combatant, arme: Weapon, kind: 'melee' | 'distance' = 'distance', coeur: '4e' | '5e' = '4e') => blessuresDeLIncident(tireur, cible(), arme, { kind }, poudre(coeur));
 
   it('les doubles pairs ratés à 40 (44, 66, 88, 00) explosent à leurs unités, moins l’Endurance', () => {
@@ -281,7 +281,7 @@ describe('blessuresDeLIncident — ce que l’Incident de Tir coûte au tireur (
 
 describe('hitProbability — les modificateurs de DR de l’attaque, au cœur 5e (CRB 036 l.170 ; CRB 024 l.58-63)', () => {
   it('la main secondaire (−2 DR) baisse la probabilité de toucher', () => {
-    const cible = combatant({ id: 'B', kind: 'heros', pos: { x: 1, y: 0 } });
+    const cible = combatant({ id: 'B', camp: 'groupe', pos: { x: 1, y: 0 } });
     const avec = (hand: 'main' | 'secondaire') => hitProbability(combatant({ id: 'A' }), cible, { ...MELEE, hand, hands: 1 } as Weapon, { kind: 'melee' }, CAT_5E);
     expect(attackModifiers(combatant({ id: 'A' }), cible, { ...MELEE, hand: 'secondaire', hands: 1 } as Weapon, { kind: 'melee' }, CAT_5E).modsDR.map((l) => l.dr)).toEqual([-2]);
     expect(avec('secondaire')).toBeLessThan(avec('main'));
@@ -305,8 +305,8 @@ it('la valeur du sort et le signe de son armure suivent la règle du catalogue p
     famille: 'arcane', ecole: 'fixture', subType: null, cn: 0, range: null, target: null, duration: null, desc: '', source: SOURCE,
     effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [armure] } },
   };
-  const caster = combatant({ id: 'lanceur', kind: 'heros' });
-  const subject = combatant({ id: 'allie', kind: 'heros', armour: { tete: 0, brasG: 0, brasD: 0, corps: 1, jambeG: 0, jambeD: 0 } });
+  const caster = combatant({ id: 'lanceur', camp: 'groupe' });
+  const subject = combatant({ id: 'allie', camp: 'groupe', armour: { tete: 0, brasG: 0, brasD: 0, corps: 1, jambeG: 0, jambeD: 0 } });
   const avant = catalogueBranche();
   brancherLeCatalogue(() => c);
   try {
@@ -354,13 +354,13 @@ describe('expectedSpellOutput — Projectile magique (LDB 46 l.101 ; CRB 070 l.3
 });
 
 describe('manœuvre contre chacun des adversaires Engagés, `aPortee` (HEPG 30)', () => {
-  const debout = (id: string, kind: 'heros' | 'ennemi', x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-    id, label: id, kind, pos: { x, y: 0 }, wounds: blessuresDeBase(10),
+  const debout = (id: string, camp: 'groupe' | 'ennemis', x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+    id, label: id, camp, pos: { x, y: 0 }, wounds: blessuresDeBase(10),
     weapons: [{ uid: `epee-${id}`, label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }, qualities: [], hand: 'main' }], ...plus,
   });
   const vises = (aPortee?: true): string[] => {
-    const auteur = debout('auteur', 'ennemi', 0, { engagedWith: ['proche', 'loin'] });
-    const combatants = [auteur, debout('proche', 'heros', 1, { engagedWith: ['auteur'] }), debout('loin', 'heros', 4, { engagedWith: ['auteur'] })];
+    const auteur = debout('auteur', 'ennemis', 0, { engagedWith: ['proche', 'loin'] });
+    const combatants = [auteur, debout('proche', 'groupe', 1, { engagedWith: ['auteur'] }), debout('loin', 'groupe', 4, { engagedWith: ['auteur'] })];
     const flow = { kind: 'pourChaque', who: 'engages', ...(aPortee ? { aPortee } : {}), faire: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as unknown as Flow;
     return issuesDeLaManoeuvre({ effects: [{ on: 'soi', flow }] }, auteur, auteur, 0, CAT, { combatants }).flatMap(({ ops }) => ops.map(({ sujet }) => sujet.id));
   };

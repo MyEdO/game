@@ -183,6 +183,7 @@
     "id": "deesse-araignee",
     "type": "gods",
     "label": "Déesse-Araignée",
+    "couleur": "#8ac23f",
     "grantGroups": [
       "religion"
     ],
@@ -298,6 +299,7 @@
     "id": "evawn",
     "type": "gods",
     "label": "Evawn",
+    "couleur": "#c7d46a",
     "grantGroups": [
       "religion"
     ],
@@ -496,6 +498,7 @@
     "id": "handrich",
     "type": "gods",
     "label": "Handrich",
+    "couleur": "#5fb58f",
     "titre": "Dieu du Commerce",
     "blessings": [
       "benediction-de-chance",
@@ -883,6 +886,7 @@
     "id": "mabyn",
     "type": "gods",
     "label": "Mabyn",
+    "couleur": "#b39ad6",
     "grantGroups": [
       "religion"
     ],
@@ -968,6 +972,7 @@
       "id": "couronne-de-manann"
     },
     "label": "Manann",
+    "couleur": "#2f9aa0",
     "grantGroups": [
       "manannite",
       "religion"
@@ -1144,6 +1149,7 @@
       "id": "portail-de-morr"
     },
     "label": "Morr",
+    "couleur": "#7a7196",
     "grantGroups": [
       "religion"
     ],
@@ -1229,6 +1235,7 @@
       "id": "lance-et-bouclier-de-myrmidia"
     },
     "label": "Myrmidia",
+    "couleur": "#4a7be0",
     "grantGroups": [
       "religion",
       "myrmidien"
@@ -1428,6 +1435,7 @@
     "id": "nurgle",
     "type": "gods",
     "label": "Nurgle",
+    "couleur": "#93a83a",
     "titre": "Dieu du Désespoir",
     "blessings": [],
     "miracles": [],
@@ -1563,6 +1571,7 @@
       "id": "doigts-croises-de-ranald"
     },
     "label": "Ranald",
+    "couleur": "#a06cc0",
     "grantGroups": [
       "religion"
     ],
@@ -1900,6 +1909,7 @@
       "id": "gerbe-de-rhya"
     },
     "label": "Rhya",
+    "couleur": "#6fb84c",
     "grantGroups": [
       "religion"
     ],
@@ -2028,6 +2038,7 @@
     "id": "ringil",
     "type": "gods",
     "label": "Ringil",
+    "couleur": "#ee8a3c",
     "grantGroups": [
       "religion"
     ],
@@ -2104,6 +2115,7 @@
       "id": "coeur-de-shallya"
     },
     "label": "Shallya",
+    "couleur": "#e8627c",
     "grantGroups": [
       "religion"
     ],
@@ -2316,6 +2328,7 @@
       "id": "marteau-de-sigmar"
     },
     "label": "Sigmar",
+    "couleur": "#e5533d",
     "grantGroups": [
       "sigmarite",
       "religion"
@@ -2403,6 +2416,7 @@
     "id": "slaanesh",
     "type": "gods",
     "label": "Slaanesh",
+    "couleur": "#dd78cc",
     "titre": "Dieu de l'Excès",
     "blessings": [],
     "miracles": [],
@@ -2512,6 +2526,7 @@
     "id": "solkan",
     "type": "gods",
     "label": "Solkan",
+    "couleur": "#fff2b0",
     "grantGroups": [
       "religion"
     ],
@@ -2596,6 +2611,7 @@
     "id": "stromfels",
     "type": "gods",
     "label": "Stromfels",
+    "couleur": "#55789c",
     "grantGroups": [
       "stromfelsien",
       "religion"
@@ -2689,6 +2705,7 @@
       "id": "ramure-de-taal"
     },
     "label": "Taal",
+    "couleur": "#b07a42",
     "grantGroups": [
       "religion"
     ],
@@ -2843,6 +2860,7 @@
     "id": "tzeentch",
     "type": "gods",
     "label": "Tzeentch",
+    "couleur": "#3f8be8",
     "titre": "Dieu de l'Ambition",
     "blessings": [],
     "miracles": [],
@@ -2951,6 +2969,7 @@
       "id": "loup-d-ulric"
     },
     "label": "Ulric",
+    "couleur": "#a9d8f5",
     "grantGroups": [
       "ulricain",
       "religion"
@@ -3160,6 +3179,7 @@
       "id": "balance-de-verena"
     },
     "label": "Verena",
+    "couleur": "#f2f0ea",
     "grantGroups": [
       "religion",
       "verenien"
@@ -3291,6 +3311,7 @@
     "id": "vieille-foi",
     "type": "gods",
     "label": "Vieille Foi",
+    "couleur": "#7f9b62",
     "grantGroups": [
       "religion"
     ],
@@ -4410,6 +4431,7 @@
     "id": "bylorak",
     "type": "gods",
     "label": "Bylorak",
+    "couleur": "#6b8e23",
     "grantGroups": [
       "religion"
     ],

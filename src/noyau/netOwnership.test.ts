@@ -23,6 +23,7 @@ import { ACTIVITE_KIND } from './interlude/activite';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { etapeDIncantation } from './incantation.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -30,13 +31,13 @@ const base = (over: Partial<Jeu>): Jeu =>
   ({
     net: { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
     tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST,
-    // `kind` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
+    // `camp` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
-    party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
+    party: [{ id: 'h1', camp: 'groupe' }, { id: 'h2', camp: 'groupe' }],
     possessions: [],
     compagnies, compagnieDuGroupe, detenus,
     battle: { order: ['h1', 'h2'], turn: 0, combatants: [
-      { id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
+      { id: 'h1', camp: 'groupe' }, { id: 'h2', camp: 'groupe' }, { id: 'e1', camp: 'ennemis' },
     ] },
     ...over,
   }) as unknown as Jeu;
@@ -53,7 +54,7 @@ describe('fermerLeSiege — le départ définitif d’un siège rend ses héros,
     const net = { ...s.net, seatNames: { 0: 'Hôte', 1: 'Antoine', 2: 'Léa' }, presence: { 1: 'absent' as const, 2: 'present' as const }, ownership: { h1: 2, h2: 1 }, slots: [1, 2, 0, 1], gmSeat: 1 };
     const apres = fermerLeSiege(net, 1);
     expect(apres).toMatchObject({ seatNames: { 0: 'Hôte', 2: 'Léa' }, presence: { 2: 'present' }, ownership: { h1: 2, h2: 0 }, slots: [0, 2, 0, 0], gmSeat: undefined });
-    expect(pilotedByHuman({ ...s, net: apres }, { id: 'e1', kind: 'ennemi' } as never), 'sans MJ, l’ennemi revient à l’IA').toBe(false);
+    expect(pilotedByHuman({ ...s, net: apres }, { id: 'e1', camp: 'ennemis' } as never), 'sans MJ, l’ennemi revient à l’IA').toBe(false);
     expect(fermerLeSiege(net, 2).gmSeat, 'fermer un autre siège garde le MJ').toBe(1);
   });
 });
@@ -71,7 +72,7 @@ describe('rolledLocally (#990) — « ce siège a-t-il produit CE jet ? », base
   it('allié PNJ `aiControlled` : son jet n’est PAS le mien (l’automate le joue, comme un ennemi IA)', () => {
     const s = base({
       net: { mode: 'local', mySeat: 0, seatNames: {}, ownership: {}, slots: [0, 0, 0, 0] },
-      battle: { order: ['h1', 'h2'], turn: 0, combatants: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros', aiControlled: true }, { id: 'e1', kind: 'ennemi' }] },
+      battle: { order: ['h1', 'h2'], turn: 0, combatants: [{ id: 'h1', camp: 'groupe' }, { id: 'h2', camp: 'groupe', aiControlled: true }, { id: 'e1', camp: 'ennemis' }] },
     } as unknown as Partial<Jeu>);
     expect(rolledLocally(s, 'h2')).toBe(false);
   });
@@ -110,7 +111,7 @@ describe('reponseDonnee et jetFigeRevele (#990) — le calendrier d’un Test op
   const table = (mode: 'hote' | 'invite', mySeat: number): Jeu => base({
     net: net(mode, mySeat),
     battle: { order: ['h1', 'h2', 'h3'], turn: 0, combatants: [
-      { id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }, { id: 'h3', kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
+      { id: 'h1', camp: 'groupe' }, { id: 'h2', camp: 'groupe' }, { id: 'h3', camp: 'groupe' }, { id: 'e1', camp: 'ennemis' },
     ] },
   } as unknown as Partial<Jeu>);
   const hote = table('hote', 0);
@@ -173,7 +174,7 @@ describe('possession réseau (netOwnership)', () => {
     // (absent pour un entretien de Round) → `seatOwns(…, undefined)` = l'hôte, et le verbe
     // d'acquittement est celui de la cascade (`jetValider('cascade')`).
     const s = base({
-      pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: 'x', lines: [] } }]),
+      pendingCascade: cascadeDeTest([{ id: 'r', kind: 'round', reveal: { kind: 'round', title: fixtureText('x'), lines: [] } }]),
     });
     expect(intentAllowedFor(s, 0, 'jetValider', ['cascade'])).toBe(true);
     expect(intentAllowedFor(s, 1, 'jetValider', ['cascade'])).toBe(false);

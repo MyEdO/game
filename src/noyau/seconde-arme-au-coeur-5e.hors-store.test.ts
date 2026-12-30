@@ -55,9 +55,9 @@ const arme = (uid: string, hand: Main, over: Partial<Weapon> = {}): Weapon =>
   ({ uid, label: uid, type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand, hands: 1, ...over });
 const CHARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-const combattant = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind, pos: { x, y: 0 }, size: 'moyenne', characteristics: CHARS, skills: [], talents: [], advantage: elanFixe(0),
-  conditions: [], wounds: blessuresDeBase(30), armour: ARMURE, weapons: [], ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), ...over,
+const combattant = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
+  id, name: id, camp, pos: { x, y: 0 }, size: 'moyenne', characteristics: CHARS, skills: [], talents: [], advantage: elanFixe(0),
+  conditions: [], wounds: blessuresDeBase(30), armour: ARMURE, weapons: [], ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), ...over,
 }) as unknown as Combatant);
 
 const touche = (over: Partial<AttackResult> = {}): AttackResult => ({
@@ -116,8 +116,8 @@ function repondre(reponse: 'oui' | 'non'): void {
   banc.getState().jetValider('cascade');
 }
 
-const heros = (over: Partial<Combatant> = {}) => combattant('h', 'heros', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], ...over });
-const ennemi = () => combattant('f', 'ennemi', 1, { weapons: [arme('griffe', 'main')] });
+const heros = (over: Partial<Combatant> = {}) => combattant('h', 'groupe', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], ...over });
+const ennemi = () => combattant('f', 'ennemis', 1, { weapons: [arme('griffe', 'main')] });
 
 describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   it('le Momentum gagné par le premier coup paie l’offre ; l’achat est l’attaque du Turn, frappée de l’autre main', () => {
@@ -213,7 +213,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   it('l’arme de l’autre main n’atteint plus la cible de la première : pas d’offre (lecture maison #6163)', () => {
     duel(heros({ pos: { x: 2, y: 0 }, weapons: [arme('m', 'main', { reach: 'Très longue' }), arme('o', 'secondaire')] }), { ...ennemi(), pos: { x: 4, y: 0 } });
     const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant('f2', 'ennemi', 1, {})], order: [...b.order, 'f2'] } });
+    banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant('f2', 'ennemis', 1, {})], order: [...b.order, 'f2'] } });
     attaquer('m', touche());
     expect(coups.map((c) => c.uid), 'la première frappe, à l’Allonge').toEqual(['m']);
     expect(etapes()).toEqual([]);
@@ -222,7 +222,7 @@ describe('Seconde arme au cœur 5e (CRB 036 l.214)', () => {
   it('la touche qui ouvre le balayage du héros n’ouvre pas d’offre', () => {
     duel(heros(), ennemi());
     const b = banc.getState().battle!;
-    banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant('f2', 'ennemi', 0, { pos: { x: 0, y: 1 } })], order: [...b.order, 'f2'] } });
+    banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant('f2', 'ennemis', 0, { pos: { x: 0, y: 1 } })], order: [...b.order, 'f2'] } });
     attaquer('m', touche({ cleave: true } as Partial<AttackResult>));
     expect(banc.getState().pendingCleave?.attackerId, 'le balayage est ouvert').toBe('h');
     expect(etapes(), 'le balayage seul tient la main').toEqual(['jetDAttaque']);
@@ -277,8 +277,8 @@ describe('La fenêtre de l’attaque gratuite d’un héros tenu', () => {
 });
 
 describe('Seconde arme de l’IA au cœur 5e', () => {
-  const machine = (weapons: Weapon[]) => combattant('e', 'ennemi', 0, { weapons });
-  const cible = () => combattant('c', 'heros', 1, { aiControlled: true, weapons: [arme('epee', 'main')] });
+  const machine = (weapons: Weapon[]) => combattant('e', 'ennemis', 0, { weapons });
+  const cible = () => combattant('c', 'groupe', 1, { aiControlled: true, weapons: [arme('epee', 'main')] });
 
   it('l’IA prend l’offre quand elle peut la payer', () => {
     const { a, d } = duel(machine([arme('m', 'main'), arme('o', 'secondaire')]), cible());
@@ -291,8 +291,8 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
     ['sans attaque gratuite à la touche', [DEUX_ARMES], ['m', 'o']],
     ['après l’Assaut qui ouvre la défense du héros', [DEUX_ARMES, ASSAUT], ['m', 'm', 'o']],
   ] as const)('Dual Wielder %s : l’autre main frappe (CRB 021 l.232 ; CRB 036 l.214)', (_cas, talents, frappes) => {
-    const e = combattant('e', 'ennemi', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], talents: talents.map((t) => ({ talentId: idDeFixture('talent', t), times: 1 })) });
-    const { a, d } = duel(e, combattant('c', 'heros', 1, { weapons: [arme('epee', 'main')] }));
+    const e = combattant('e', 'ennemis', 0, { weapons: [arme('m', 'main'), arme('o', 'secondaire')], talents: talents.map((t) => ({ talentId: idDeFixture('talent', t), times: 1 })) });
+    const { a, d } = duel(e, combattant('c', 'groupe', 1, { weapons: [arme('epee', 'main')] }));
     banc.setState({ party: [d], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} } } as never);
     applyAttackResult(banc.getState, banc.setState, a, d, a.weapons[0], touche(), { suite: { passe: PASSE, gratuitesALaTouche: true } });
     for (let k = 0; k < 20 && defenseEnCours(banc.getState()); k++) {

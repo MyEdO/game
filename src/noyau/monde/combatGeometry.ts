@@ -3,6 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import { eauxOuvertes, saitNager } from '../../engine/nage';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
@@ -385,13 +386,18 @@ export function placesEnCercles(scene: Scene, centre: Pt, rayonsM: readonly numb
 /** `formationDeCombat` au déplacement libre : les places les plus proches du groupe (`placesEnCercles`), les plus avancées
  *  sur le cap au rang de devant quand un rang est déclaré (#4990). Sans place, celle du groupe. */
 function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], prises: ReadonlySet<string>, cap: Dir8, cat: Catalogue): Pt[] {
-  const mpt = sceneMetresPerTile(scene), { gx, gy } = DIR8_DELTA[cap];
+  const mpt = sceneMetresPerTile(scene);
   const corps = [...prises].map((k): CorpsEnPlace => {
     const p = tileFromKey(k), tenant = scene.entities.find((e) => tileKey(e.pos.x, e.pos.y, e.z ?? 0) === k);
     return { p, rayonM: tenant ? rayonDeLEntite(tenant, mpt, cat) : rayonDuCorps({}, mpt, cat) };
   });
   const places = placesEnCercles(scene, groupe, membres.map((m) => rayonDuCorps(m, mpt, cat)), corps, cat);
-  const poses = membres.map((_, i) => places[i] ?? groupe);
+  return auxRangs(membres.map((_, i) => places[i] ?? groupe), membres, cap);
+}
+
+/** Les places `poses`, les plus avancées sur le cap au rang de devant quand un rang est déclaré. #4990 */
+function auxRangs(poses: Pt[], membres: readonly MembreDuRang[], cap: Dir8): Pt[] {
+  const { gx, gy } = DIR8_DELTA[cap];
   if (!membres.some((m) => m.rangDeCombat)) return poses;
   const avance = (p: Pt) => p.x * gx + p.y * gy, parAvance = [...poses].sort((a, b) => avance(b) - avance(a));
   const rang = (arriere: boolean) => membres.flatMap((m, i) => ((m.rangDeCombat === 'derriere') === arriere ? [i] : []));
@@ -489,25 +495,29 @@ function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
  * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
  * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. Au déplacement libre,
- * `formationLibre`. PUR.
+ * `formationLibre`. `serre` : les cases valables les plus proches du groupe, sans colonne (MyEdO/game#5210). PUR.
  */
-export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus()): Pt[] {
+export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus(), serre?: boolean): Pt[] {
   if (scene.deplacement === 'libre') return formationLibre(scene, groupe, typeof effectif === 'number' ? Array.from({ length: effectif }, () => ({})) : effectif, prises, cap, cat);
-  if (typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
+  if (!serre && typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
   const n = typeof effectif === 'number' ? effectif : effectif.length;
   const z = groupe.z ?? 0;
   const r = rectJouable(scene);
   const tenues = new Set(prises);
   const tient = tientDebout(scene, groupe, tenues);
+  const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
   const out: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const colonne = { x: dansLIntervalle(groupe.x - 1, r.x, r.w), y: dansLIntervalle(groupe.y + i, r.y, r.h) };
-    const p = tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, Math.max(scene.dimensions.w, scene.dimensions.h), tient) ?? colonne;
+    const p = !serre && tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, rayon, tient) ?? colonne;
     tenues.add(tileKey(p.x, p.y, z));
     out.push(z ? { ...p, z } : p);
   }
-  return out;
+  return typeof effectif === 'number' ? out : auxRangs(out, effectif, cap);
 }
+
+/** Les cases du rectangle `r`, ligne à ligne. */
+export const casesDuRect = (r: RectDeCases): Pt[] => Array.from({ length: r.w * r.h }, (_, i) => ({ x: r.x + (i % r.w), y: r.y + Math.floor(i / r.w) }));
 
 /** Le point `p` est-il sur une case du rectangle `r` ? */
 export function inRect(p: Pt, r: { x: number; y: number; w: number; h: number }): boolean {

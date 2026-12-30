@@ -24,22 +24,22 @@ function source(t: Trauma, sens: LigneDeSource['sens'] = 'desavantage'): LigneDe
 
 const ligneDeDR = (t: Trauma, dr: number): LigneDeDR => ({ label: t.label, dr, famille: 'jet', ref: ficheDeSequelle(t) });
 
-/** Deux organes perdus. Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264+268 */
-function perteDouble(c: Combatant, atteinte: 'yeux' | 'oreilles'): Trauma | undefined {
-  const organe = sequelle(c, atteinte);
-  return (organe?.count ?? 0) >= 2 ? organe : undefined;
-}
+const siDouble = (t: Trauma | undefined): Trauma | undefined => ((t?.count ?? 0) >= 2 ? t : undefined);
+
+/** CRB 038 l.268 ; CRB 098 l.18-20 */
+const deuxYeuxPerdus = (c: Combatant): Trauma | undefined => siDouble(c.traumas?.find((t) => t.crb && t.atteinte === 'yeux'));
 
 /** Avantage contre une cible ayant perdu les deux yeux. */
 export function cibleSansVue(c: Combatant): LigneDeSource[] {
-  const yeux = perteDouble(c, 'yeux');
+  const yeux = deuxYeuxPerdus(c);
   return yeux ? [source(yeux, 'avantage')] : [];
 }
 
 /** Désavantage lié à la perte du sens sollicité par le Test. */
 export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense: PairedSense, cat: Catalogue): LigneDeSource[] {
-  const perdu = sense === 'vue' ? perteDouble(c, 'yeux')
-    : sense === 'odorat' ? perte(c, 'nez') : skill?.senses?.includes('ouie') ? perteDouble(c, 'oreilles') : undefined;
+  // Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264
+  const perdu = sense === 'vue' ? deuxYeuxPerdus(c)
+    : sense === 'odorat' ? perte(c, 'nez') : skill?.senses?.includes('ouie') ? siDouble(sequelle(c, 'oreilles')) : undefined;
   if (perdu) return [source(perdu)];
   const effet = passiveMods(c, cat).find(({ op }) => op.op === 'senseLoss' && op.entier && op.sense === sense);
   return effet ? [{ label: passivePartLine(effet, 0, cat).label, famille: 'jet', ref: cibleEnVue(effet.src), cause: `sens/${sense}`, sens: 'desavantage' }] : [];

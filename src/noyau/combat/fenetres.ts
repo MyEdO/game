@@ -20,7 +20,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../../engi
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import { avancerLaFileDuDestin, laisserTomberLeCoup, relierDAvantLeCoup } from './critique';
 import { mirrorPools } from '../../engine/advantagePool';
-import { varierLaReserve } from '../../engine/talentEffects';
+import { varierLIndice } from '../../engine/talentEffects';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { freeActFirst } from '../turnEconomy';
@@ -180,8 +180,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         const reserves = get().battle?.advantagePools;
         if (reserves) mirrorPools(reserves, [hero]); // AA 11 l.11-13
       }
-      const sacrifice = varierLaReserve(hero, 'fate', -1);
-      journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
+      const sacrifice = varierLIndice(hero, 'fate', -1, get().catalogue);
+      journaliser(get, set, sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
       reprendreApresLeChoix(p, 'eviter', avancerLaFileDuDestin(get, set));

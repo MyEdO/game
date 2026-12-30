@@ -31,7 +31,7 @@ const fois = (n: number, q: QualityInstance): QualityInstance[] => Array.from({ 
 describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   const cat = catalogueAvec({}, { regles: {}, coeur });
   const nain = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
     recomputeLoadout(c, cat);
     return c;
   };
@@ -162,7 +162,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const MUR: BattleZone = { ...MAGIQUE, vapeur: undefined, source: { kind: 'sort', id: 'edifice-erige' } };
     const auCombat = (n: number, zone: BattleZone, visibilite?: string) => {
       const h = nain([objet('arc', [], 'arc'), objet('t', fois(n, CLAIR))], { pos: { x: 0, y: 0 }, loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
-      const e = nain([], { id: 'e', kind: 'ennemi', groups: ['humain'], pos: { x: 6, y: 0 } });
+      const e = nain([], { id: 'e', camp: 'ennemis', groups: ['humain'], pos: { x: 6, y: 0 } });
       const banc = enJeu([h]);
       const order = ['h', 'e'];
       banc.setState({

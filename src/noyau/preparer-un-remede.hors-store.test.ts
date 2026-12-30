@@ -72,7 +72,7 @@ const CAT: Catalogue = (() => {
 const porte = (id: typeof REMEDE, uid: string, champs: Partial<ItemInstance> = {}): ItemInstance =>
   ({ ...itemFromTrappingRef({ id, spec: FIEVRE }, idsDeTest, undefined, undefined, CAT)!, uid, ...champs });
 const herboriste = (...items: ItemInstance[]): Combatant => blesseDeTest(5, {
-  id: 'h', label: 'H', kind: 'heros', items,
+  id: 'h', label: 'H', camp: 'groupe', items,
   skills: [{ ...HERBORISTE, characteristic: 'dexterite', advances: 10 }, { id: 'guerison', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'],
 });
 const REUSSIE = issueDeMarge(1);

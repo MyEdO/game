@@ -35,7 +35,7 @@ import { nomDeLOuvrage } from '../engine/ouvrages';
 import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { dataLabel } from '../data';
 import { possessionLabel } from '../engine/possession';
-import { animauxDuHeros } from './dressageDInterlude';
+import { animauxDuHeros } from './dressage';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { genreDArtefactDe } from '../data/schemas/catalogue/objets';

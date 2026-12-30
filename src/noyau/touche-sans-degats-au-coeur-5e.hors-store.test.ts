@@ -670,7 +670,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it('le Battement contre un héros qui pare, quand les coups d’un des siens en profitent', () => {
       const prep: Prep = (H, E, [A]) => {
-        A.kind = 'ennemi';
+        A.camp = 'ennemis';
         A.pos = { x: H.pos!.x, y: H.pos!.y + 1 };
         A.weapons = [{ ...MELEE, damage: { plusBF: true, flat: 9 } }];
         E.weapons = [{ ...MELEE, damage: { plusBF: false, flat: 1 } }];

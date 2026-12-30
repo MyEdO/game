@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | BatailleDeMasse | Interlude | Soins | Commerce | Escale | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'>
-  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'sauvegardes', 'gestion'> | CompagnieAComposer | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | ChapitreAuKit | EtatDuKit<'sauvegardes', 'gestion'> | CompendiumAuKit | EtatDuKit<'salon', 'gestion'> | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -133,7 +133,7 @@ export type Soins = EtatDuKit<'soins', 'lieu-et-voyage'> & { decor: 'cabinet' | 
 
 /** Le commerce au kit : la halle ou le quai, ses services, ce que l'on y compose ou traite. */
 export interface Commerce extends EtatDuKit<'commerce', 'lieu-et-voyage'> {
-  decor: 'halle' | 'quai' | 'champ' | 'salle';
+  decor: 'halle' | 'quai';
 }
 
 /** L'escale au kit : le quai, ou la cour du relais derrière son `enceinte` ; le `trajet` que sa carte montre. */
@@ -186,9 +186,6 @@ export interface Instant {
 
 /** Le chapitre qui s'ouvre ou se clôt, au gabarit `chapitre` du kit, devant son décor peint. */
 export type ChapitreAuKit = EtatDuKit<'chapitre', 'ouverture'> & { decor: 'relais' | 'altdorf' };
-
-/** La compagnie à composer au kit, dans la salle commune que peint la maquette (`decor`). */
-export type CompagnieAComposer = EtatDuKit<'gestion'> & { decor: 'compagnie' };
 
 /** Le Compendium au kit, plein écran de consultation ; sa liste n'écrit qu'un extrait de la catégorie : les initiales du
  *  rail, et le compte de la catégorie entière hors d'une recherche (`extrait`). */

@@ -52,8 +52,8 @@ const BOUCLIER_EN_MAIN = { label: 'Bouclier', type: 'melee', damage: { plusBF: t
 const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [], uid: 'arc' } as Weapon;
 /** Il esquive un peu mieux qu'il ne pare : une circonstance de l'Esquive renverse le choix. */
 const VIF = { characteristics: { 'capacite-de-combat': 40, agilite: 45, initiative: 30, endurance: 30, force: 30, sociabilite: 30, intelligence: 30, 'force-mentale': 30, dexterite: 30, 'capacite-de-tir': 40 } };
-const pion = (id: string, kind: Combatant['kind'], x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y: 1 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(40), ...VIF, ...over });
+const pion = (id: string, camp: Combatant['camp'], x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y: 1 }, movement: 4, weapons: [EPEE], wounds: blessuresDeBase(40), ...VIF, ...over });
 
 /** Le combat de `tous` sur un sol `terrain` sous `lumiere`, au tour du premier. */
 function ouvrir(cat: Catalogue, { terrain = 'pre-du-banc', lumiere = 'jour' }: { terrain?: Terrain; lumiere?: Lumiere }, ...tous: Combatant[]) {
@@ -61,7 +61,7 @@ function ouvrir(cat: Catalogue, { terrain = 'pre-du-banc', lumiere = 'jour' }: {
   const order = tous.map((c) => c.id);
   const scene = { id: 's', name: 's', dimensions: { w: 30, h: 3 }, ambiance: 'exterieur', metresPerTile: 2, ambientLight: lumiere,
     layers: [{ z: 0, tiles: Array<string>(90).fill(terrain) }], entities: [], dialogues: [], triggers: [], encounters: [] } as unknown as Scene;
-  banc.setState({ scene, mode: 'battle', gameTime: 720, party: tous.filter((c) => c.kind === 'heros'), pendingCascade: null, battle: {
+  banc.setState({ scene, mode: 'battle', gameTime: 720, party: tous.filter((c) => c.camp === 'groupe'), pendingCascade: null, battle: {
     combatants: tous, order, baseOrder: order, turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), log: [], over: null, zones: [],
   } as unknown as BattleState });
   return { banc, de: (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
@@ -71,7 +71,7 @@ const lignes = (m: Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficultyPa
   [...(m.mods ?? []), ...(m.modsDR ?? []), ...(m.difficultyParts ?? []), ...(m.sources ?? [])];
 /** La fenêtre de Défense que l'attaque de `e` à l'arme `arme` ouvre à `h`. */
 const fenetre = (cat: Catalogue, terrain: Terrain, arme: Weapon, h: Combatant, lumiere?: Lumiere) => {
-  const duel = ouvrir(cat, { terrain, lumiere }, pion('e', 'ennemi', 3, { weapons: [arme], engagedWith: [h.id] }), { ...h, engagedWith: ['e'] });
+  const duel = ouvrir(cat, { terrain, lumiere }, pion('e', 'ennemis', 3, { weapons: [arme], engagedWith: [h.id] }), { ...h, engagedWith: ['e'] });
   poserBattleRng({ ...desEnSuite([40], { borne: true, ensuite: 1 }), graine: () => 0 });
   ouvrirLaDefense(duel.banc.getState, duel.banc.setState, duel.de('e'), duel.de('h'), arme, { passe: PASSE });
   return { ...duel, pd: () => defenseEnCours(duel.banc.getState())! };
@@ -88,9 +88,9 @@ describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s
 
   it('contre une attaque de mêlée : la Parade au jour, l’Esquive dans le noir, à la fenêtre du héros comme au jet de la machine', () => {
     for (const [lumiere, mode] of CAS) {
-      const f = fenetre(cat, 'pre-du-banc', EPEE, pion('h', 'heros', 4, PAREUR), lumiere);
+      const f = fenetre(cat, 'pre-du-banc', EPEE, pion('h', 'groupe', 4, PAREUR), lumiere);
       expect(f.pd().mode, lumiere).toBe(mode);
-      const machine = ouvrir(cat, { lumiere }, pion('h', 'heros', 3), pion('e', 'ennemi', 4, { aiControlled: true, ...PAREUR }));
+      const machine = ouvrir(cat, { lumiere }, pion('h', 'groupe', 3), pion('e', 'ennemis', 4, { aiControlled: true, ...PAREUR }));
       poserBattleRng({ ...desEnSuite([30, 60], { borne: true, ensuite: 1 }), graine: () => 0 });
       expect(resolveAttack(machine.banc.getState, machine.de('h'), machine.de('e'), EPEE, jeterLeD100)!.res.defenderDetail!.base, lumiere).toBe(PAREUR.characteristics[mode === 'esquive' ? 'agilite' : 'capacite-de-combat']);
     }
@@ -98,14 +98,14 @@ describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s
 
   it('contre un tir : même choix, et l’arme qui s’y oppose est rendue l’Esquive fût-elle retenue (LDB 62 l.296 ; LDB 14 l.44 ; CRB 087 l.34-36)', () => {
     for (const [lumiere, mode] of CAS) {
-      const f = fenetre(cat, 'pre-du-banc', ARC, pion('h', 'heros', 4, { weapons: [BOUCLIER_EN_MAIN], ...PAREUR }), lumiere);
+      const f = fenetre(cat, 'pre-du-banc', ARC, pion('h', 'groupe', 4, { weapons: [BOUCLIER_EN_MAIN], ...PAREUR }), lumiere);
       expect([f.pd().mode, f.pd().parryWeaponUid], lumiere).toEqual([mode, BOUCLIER_EN_MAIN.uid]);
     }
   });
 
   it('contre une manœuvre : l’étape du héros porte la ligne de l’obscurité, et la machine estime plus haut qui s’y tient', () => {
     const jouer = (lumiere: Lumiere) => {
-      const { banc, de } = ouvrir(cat, { lumiere }, pion('e', 'ennemi', 3), pion('h', 'heros', 6));
+      const { banc, de } = ouvrir(cat, { lumiere }, pion('e', 'ennemis', 3), pion('h', 'groupe', 6));
       const def = entreeDe('maneuvers', SOUFFLE_PARE, cat)!;
       const valeur = valeurDeLaZone(banc.getState(), de('e'), def, 8, de('h'), faitsDuLieu(banc.getState))!;
       resolveManeuver(banc.getState, banc.setState, PASSE, de('e'), def, 8, evaluateTest(20, cibleDuTest(40)), 0, de('h'));
@@ -122,7 +122,7 @@ describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s
 it('au cœur 4e, le sol profond pèse sur l’Esquive opposée à une manœuvre (LDB 14 l.82)', () => {
   const cat = catalogue('4e');
   const neige = (terrain: Terrain) => {
-    const { banc, de } = ouvrir(cat, { terrain }, pion('e', 'ennemi', 3), pion('h', 'heros', 6));
+    const { banc, de } = ouvrir(cat, { terrain }, pion('e', 'ennemis', 3), pion('h', 'groupe', 6));
     return ligneDe(lignes(reactionDe(banc.getState(), de('e'), de('h'), 'esquive')!.ligne), NEIGE);
   };
   expect(neige('pre-du-banc')).toBeUndefined();
@@ -135,7 +135,7 @@ describe.each(COEURS)('la posture défensive, cœur %s (LDB 13 l.108-110 ; CRB 0
   const MAGE = { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as Partial<Combatant>;
 
   it('s’offre une fois par Compétence de défense, le Charme du 4e compris (LDB 09 l.103-108), et l’offre jouée est celle que le porteur tient', () => {
-    const { banc, de } = ouvrir(cat, {}, pion('h', 'heros', 3), pion('e', 'ennemi', 4));
+    const { banc, de } = ouvrir(cat, {}, pion('h', 'groupe', 3), pion('e', 'ennemis', 4));
     const offres = offresDePosture(banc);
     expect(offres.map((o) => o.args.competenceDeDefense)).toEqual(['corps-a-corps', 'esquive', ...(coeur === '4e' ? ['charme'] : [])]);
     expect(offres.every((o) => o.gate.ok)).toBe(true);
@@ -144,14 +144,14 @@ describe.each(COEURS)('la posture défensive, cœur %s (LDB 13 l.108-110 ; CRB 0
   });
 
   it('une Compétence dont il ne se défend pas ne paie rien', () => {
-    const { banc, de } = ouvrir(cat, {}, pion('h', 'heros', 3), pion('e', 'ennemi', 4));
+    const { banc, de } = ouvrir(cat, {}, pion('h', 'groupe', 3), pion('e', 'ennemis', 4));
     banc.getState().prendreLaDefensive('ragot' as never);
     expect([de('h').defensiveStance, banc.getState().battle!.acted]).toEqual([undefined, false]);
   });
 
   it('ne compte qu’aux défenses de la Compétence choisie, et change la meilleure défense', () => {
     const [sans, enParade, enEsquive] = [undefined, { id: 'corps-a-corps' }, { id: 'esquive' }].map((defensiveStance) => {
-      const f = fenetre(cat, 'pre-du-banc', EPEE, pion('h', 'heros', 4, defensiveStance ? { defensiveStance } : {}));
+      const f = fenetre(cat, 'pre-du-banc', EPEE, pion('h', 'groupe', 4, defensiveStance ? { defensiveStance } : {}));
       const lire = (mode: 'parade' | 'esquive') => { reglerLaReaction(f.banc.getState, mode); return ligneDe(lignes(fenetreDeDefense(f.banc.getState())!.jet!), POSTURE); };
       return { mode: f.pd().mode, parade: lire('parade'), esquive: lire('esquive') };
     });
@@ -162,7 +162,7 @@ describe.each(COEURS)('la posture défensive, cœur %s (LDB 13 l.108-110 ; CRB 0
   });
 
   it('compte au jet d’une manœuvre et au Contre-sort de sa Compétence, jamais à un Test qui n’est pas défensif', () => {
-    const { banc, de } = ouvrir(cat, {}, pion('e', 'ennemi', 3), pion('h', 'heros', 6, { ...MAGE, defensiveStance: { id: 'esquive' } }));
+    const { banc, de } = ouvrir(cat, {}, pion('e', 'ennemis', 3), pion('h', 'groupe', 6, { ...MAGE, defensiveStance: { id: 'esquive' } }));
     expect(ligneDe(lignes(reactionDe(banc.getState(), de('e'), de('h'), 'esquive')!.ligne), POSTURE)).toMatchObject(ligneDePosture);
     const langue = competencesDeDefense(banc.getState().battle!, de('h'), cat).find((r) => r.id === 'langue')!;
     de('h').defensiveStance = langue;
@@ -172,7 +172,7 @@ describe.each(COEURS)('la posture défensive, cœur %s (LDB 13 l.108-110 ; CRB 0
   });
 
   it('tient jusqu’au début du tour suivant de son porteur', () => {
-    const { banc, de } = ouvrir(cat, {}, pion('h', 'heros', 3), pion('e', 'ennemi', 20));
+    const { banc, de } = ouvrir(cat, {}, pion('h', 'groupe', 3), pion('e', 'ennemis', 20));
     banc.getState().prendreLaDefensive();
     expect(de('h').defensiveStance, 'sans argument : la Compétence de sa meilleure défense').toEqual({ id: 'esquive' });
     advanceTurn(banc.getState, banc.setState);
@@ -183,7 +183,7 @@ describe.each(COEURS)('la posture défensive, cœur %s (LDB 13 l.108-110 ; CRB 0
   });
 
   it('règle optionnelle éteinte : aucune offre, et le geste ne paie rien', () => {
-    const { banc, de } = ouvrir(catalogue(coeur, { 'combat-sur-la-defensive': false }), {}, pion('h', 'heros', 3), pion('e', 'ennemi', 4));
+    const { banc, de } = ouvrir(catalogue(coeur, { 'combat-sur-la-defensive': false }), {}, pion('h', 'groupe', 3), pion('e', 'ennemis', 4));
     expect(offresDePosture(banc)).toEqual([]);
     banc.getState().prendreLaDefensive('esquive');
     expect([de('h').defensiveStance, banc.getState().battle!.acted]).toEqual([undefined, false]);

@@ -33,6 +33,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { porteurDeLEspece } from './trappingChoices';
 import { priseDeLOption, reposerLesOptions, sujetDesOptions, type PriseDOption, type ReferenceDOption } from './optionsDeCreation';
 import { cleDeProgression, especeDuModele } from './modeleDeProgression';
+import { sansCaracteristique } from './caracteristiqueInexistante';
 
 /** Une fiche de héros imprimée, en ids. */
 export interface FicheDeHeros {
@@ -111,6 +112,7 @@ export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId' | 'progres
 
 const FAUTE_DE_LA_PRISE = {
   interditALEspece: 'ficheTalentInterditALEspece',
+  horsDuCulte: 'ficheTalentInterditALEspece',
   talentMax: 'ficheTalentAuDelaDuMaxi',
   incompatible: 'ficheTalentIncompatible',
 } as const satisfies Record<NonNullable<ReturnType<typeof refusDeLaPrise>>['motif'], FauteDeDonnee['motif']>;
@@ -136,12 +138,14 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
     }
   }
 
+  const absente = CHAR_KEYS.find((k) => (fiche.initiales[k] || fiche.charAdvances[k]) && sansCaracteristique({ species: fiche.speciesId }, k, cat));
+  if (absente) return { refus: { motif: 'ficheCaracteristiqueInexistante', ref: absente } }; // LDB 77 l.109
   // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.491) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
   const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ talentId: t.id, times: t.times })), cat);
-  for (const k of CHAR_KEYS) characteristics[k] -= apports[k] ?? 0;
+  for (const k of CHAR_KEYS) if (!sansCaracteristique({ species: fiche.speciesId }, k, cat)) characteristics[k] -= apports[k] ?? 0;
   const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));

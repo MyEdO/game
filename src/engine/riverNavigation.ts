@@ -66,17 +66,25 @@ export function riverDayKm(baseKmPerDay: number, pourcentageDuVent: number, agil
   return Math.max(0, baseKmPerDay * (1 + pourcentageDuVent / 100) * agilityFactor);
 }
 
-/** MSRC 07 l.38/41 */
-export function riverDriftKm(baseKmPerDay: number, cat: Catalogue): number {
-  return baseKmPerDay * (driftPctOfSpeed(cat) / 100);
+/** Le sens d'un trajet dans le courant de son eau. */
+export type SensDuCourant = 'aval' | 'amont';
+
+/** Le pourcentage de sa vitesse normale auquel un bateau dérive, négatif quand il s'éloigne du but : vers l'aval, au courant de son
+ *  eau, le vent `duVent` d'un bateau hors de contrôle en plus, sans qu'il remonte le courant ; au vent seul sur une eau sans courant.
+ *  MSRC 07 l.38, l.41 */
+export function pourcentageDeDerive(sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number {
+  const auCourant = driftPctOfSpeed(cat);
+  return sens === 'aval' ? Math.max(0, auCourant + duVent) : sens === 'amont' ? Math.min(0, duVent - auCourant) : duVent;
 }
 
-/** MSRC 07 l.38/41 */
-export function navPenaltyMods(state: { derive?: boolean; horsDeControle?: boolean }, cat: Catalogue): ModLine[] {
-  const mods: ModLine[] = [];
-  if (state.derive) mods.push({ label: t('fleuve.modificateurDeDerive'), value: driftNavPenalty(cat), famille: 'circonstance', ref: RULE_REF['navigation-derive'] });
-  if (state.horsDeControle) mods.push({ label: t('fleuve.modificateurHorsDeControle'), value: horsDeControleDe(cat).navPenalty, famille: 'circonstance', ref: RULE_REF['navigation-greement'] });
-  return mods;
+/** Les kilomètres vers le but d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 07 l.38, l.41 */
+export const riverDriftKm = (kmParJour: number, sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number => kmParJour * (pourcentageDeDerive(sens, cat, duVent) / 100);
+
+/** Le malus de Navigation d'un bateau à la dérive ; hors de contrôle, le sien le remplace, valeur maison (MyEdO/game#6880).
+ *  MSRC 07 l.38, l.41 */
+export function navPenaltyMods({ derive, horsDeControle }: { derive?: boolean; horsDeControle?: boolean }, cat: Catalogue): ModLine[] {
+  if (horsDeControle) return [{ label: t('fleuve.modificateurHorsDeControle'), value: horsDeControleDe(cat).navPenalty, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }];
+  return derive ? [{ label: t('fleuve.modificateurDeDerive'), value: driftNavPenalty(cat), famille: 'circonstance', ref: RULE_REF['navigation-derive'] }] : [];
 }
 
 // ── Chavirage (note 4, l.40) ─────────────────────────────────────────────────────────────────────

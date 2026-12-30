@@ -36,8 +36,8 @@ const arc = (): Weapon => pistolet({ uid: 'arc', label: 'Arc', qualities: [], re
 let banc: Banc;
 const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
-const tireur = (id: string, kind: Combatant['kind'], y: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, kind, label: id, pos: { x: kind === 'heros' ? 1 : 7, y }, wounds: blessuresDeBase(90), ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }),
+const tireur = (id: string, camp: Combatant['camp'], y: number, over: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, camp, label: id, pos: { x: camp === 'groupe' ? 1 : 7, y }, wounds: blessuresDeBase(90), ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }),
   characteristics: { 'capacite-de-tir': 60, endurance: 40, agilite: 30, initiative: 30 }, weapons: [pistolet()], talents: [{ talentId: TALENT, times: 1 }], ...over,
 });
 
@@ -46,7 +46,7 @@ function pause(...combatants: Combatant[]): void {
   banc = ouvrirLeBanc({ catalogue: CAT });
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('tir-rapide', 10, 8), party: combatants.filter((c) => c.kind === 'heros'),
+    mode: 'battle', scene: emptyScene('tir-rapide', 10, 8), party: combatants.filter((c) => c.camp === 'groupe'),
     battle: { combatants, order, baseOrder: order, turn: order.length - 1, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, reachable: new Map(), action: null, selectedSpellId: null } as never,
   });
   advanceTurn(g, banc.setState);
@@ -63,10 +63,10 @@ beforeEach(() => seedBattleRng(3));
 afterEach(() => seedBattleRng(1));
 
 describe('Tir rapide au cœur 5e', () => {
-  const inerte = (id: string, y: number) => tireur(id, 'ennemi', y, { talents: [], weapons: [] });
+  const inerte = (id: string, y: number) => tireur(id, 'ennemis', y, { talents: [], weapons: [] });
 
   it('offert à qui tient l’arme chargée, et l’arme seule qui le permet', () => {
-    pause(tireur('h', 'heros', 1, { weapons: [arc(), pistolet()] }), inerte('e', 1));
+    pause(tireur('h', 'groupe', 1, { weapons: [arc(), pistolet()] }), inerte('e', 1));
     expect(preemptShooterIds(g)).toEqual(['h']);
     g().declencherLeTirPreventif('h', 'e');
     expect(attaqueEnCours(g())?.weaponUid).toBe('pistolet');
@@ -80,7 +80,7 @@ describe('Tir rapide au cœur 5e', () => {
     ['l’arme vide', { weapons: [pistolet({ loaded: false })] }, false, 'tirRapideSansArme'],
     ['sans l’Atout', { weapons: [arc()] }, false, 'tirRapideSansArme'],
   ] as const)('refusé %s : ni offert, ni joué, la raison dite', (_nom, over, engage, motif) => {
-    pause(tireur('h', 'heros', 1, over as Partial<Combatant>), inerte('e', 1));
+    pause(tireur('h', 'groupe', 1, over as Partial<Combatant>), inerte('e', 1));
     if (engage) { de('h').engagedWith = ['e']; de('e').engagedWith = ['h']; }
     expect(preemptShooterIds(g)).toEqual([]);
     expect(ditParLeGeste(banc, () => g().declencherLeTirPreventif('h', 'e')).refus).toMatchObject({ motif });
@@ -88,7 +88,7 @@ describe('Tir rapide au cœur 5e', () => {
   });
 
   it('prend l’Action et toute autre attaque du Round, pas le Mouvement ; le Round suivant les rend', () => {
-    pause(tireur('h', 'heros', 1), inerte('e', 1));
+    pause(tireur('h', 'groupe', 1), inerte('e', 1));
     tirer('h', 'e');
     expect([!!de('h').loseNextAction, !!de('h').loseNextMovement]).toEqual([true, false]);
     expect(preemptShooterIds(g), 'un seul tir').toEqual([]);
@@ -103,20 +103,20 @@ describe('Tir rapide au cœur 5e', () => {
   });
 
   it('l’ennemi plus rapide tire avant le héros qui se déclare ; le héros plus rapide passe devant', () => {
-    pause(tireur('e', 'ennemi', 1, { aiControlled: true }), tireur('h', 'heros', 1));
+    pause(tireur('e', 'ennemis', 1, { aiControlled: true }), tireur('h', 'groupe', 1));
     g().declencherLeTirPreventif('h', 'e');
     for (let i = 0; i < 20 && attaqueEnCours(g())?.attackerId !== 'h'; i++) avanceEtapeCascade(g);
     expect(!!de('e').loseNextAction, 'l’ennemi a tiré').toBe(true);
     expect(attaqueEnCours(g()), 'puis la fenêtre du héros').toMatchObject({ attackerId: 'h' });
 
-    pause(tireur('h', 'heros', 1), tireur('e', 'ennemi', 1, { aiControlled: true }));
+    pause(tireur('h', 'groupe', 1), tireur('e', 'ennemis', 1, { aiControlled: true }));
     g().declencherLeTirPreventif('h', 'e');
     expect(attaqueEnCours(g())).toMatchObject({ attackerId: 'h' });
     expect(de('e').loseNextAction).toBeUndefined();
   });
 
   it('un rang passé ne revient pas', () => {
-    pause(tireur('h1', 'heros', 1), tireur('h2', 'heros', 3), inerte('e', 1));
+    pause(tireur('h1', 'groupe', 1), tireur('h2', 'groupe', 3), inerte('e', 1));
     expect(preemptShooterIds(g)).toEqual(['h1', 'h2']);
     tirer('h2', 'e');
     expect(refusDeTirerAvantLeRound(g().battle!, de('h1'), CAT)).toMatchObject({ motif: 'tirRapidePasse' });

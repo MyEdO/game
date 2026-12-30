@@ -130,14 +130,14 @@ const relu = (id: string): Combatant => (get().battle?.combatants ?? get().party
 const sortDe = (id: string): SpellData => entreeDe('spells', id, CAT)!;
 
 /** Un combattant de test en (`x`, 1), 30 Blessures, `talents` par id. */
-const pion = (id: string, kind: Combatant['kind'], x: number, talents: string[] = [], over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, kind, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(30), talents: talents.map((talentId) => ({ talentId, times: 1 })), ...over });
-const porteurDeRM = (id: string, x: number): Combatant => pion(id, 'ennemi', x, [], { traits: [{ id: RM }] });
+const pion = (id: string, camp: Combatant['camp'], x: number, talents: string[] = [], over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, camp, label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(30), talents: talents.map((talentId) => ({ talentId, times: 1 })), ...over });
+const porteurDeRM = (id: string, x: number): Combatant => pion(id, 'ennemis', x, [], { traits: [{ id: RM }] });
 
 /** Le combat de `tous`, au Round 1. */
 function combat(tous: Combatant[]): void {
   banc.setState({
-    scene: SCENE, party: tous.filter((c) => c.kind === 'heros'), pendingLogQueue: [], pendingCascade: null,
+    scene: SCENE, party: tous.filter((c) => c.camp === 'groupe'), pendingLogQueue: [], pendingCascade: null,
     battle: { combatants: tous, order: tous.map((c) => c.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never,
   });
 }
@@ -180,9 +180,9 @@ const lancer = (...args: Parameters<typeof valider>): EntreeDuJournal[] => tranc
 
 describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 ; LDB 10 l.344)', () => {
   it('C1 : l’effet choisi est dit par l’issue, l’Imparfaite du double est absorbée par le Talent', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR, DICTION]);
-    const A = pion('a', 'heros', 1);
-    combat([H, A, pion('e', 'ennemi', 8)]);
+    const H = pion('h', 'groupe', 0, [LANCEUR, DICTION]);
+    const A = pion('a', 'groupe', 1);
+    combat([H, A, pion('e', 'ennemis', 8)]);
     const t = lancer(H, A, S, jet({ roll: 33, sl: 4, isCritical: true }), { critChoice: 'ineluctable' });
     expect(t).toEqual([
       INC(H, S, { genre: 'lance', dr: 4, critique: 'ineluctable' }),
@@ -192,9 +192,9 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
   });
 
   it('C2 : la Puissance totale est l’issue, sans autre effet critique (LDB 46 l.31)', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR, DICTION]);
-    const A = pion('a', 'heros', 1);
-    combat([H, A, pion('e', 'ennemi', 8)]);
+    const H = pion('h', 'groupe', 0, [LANCEUR, DICTION]);
+    const A = pion('a', 'groupe', 1);
+    combat([H, A, pion('e', 'ennemis', 8)]);
     const t = lancer(H, A, S, jet({ cast: false, roll: 22, sl: 0, isCritical: true, niRequired: 2 }), { critChoice: 'puissance' });
     expect(t).toEqual([
       INC(H, S, { genre: 'puissanceTotale' }),
@@ -206,7 +206,7 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
 
 describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.24)', () => {
   it('C3 : la réduction du DR est une étape, le Sort qui tient son NI atteint la cible', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
     const X = porteurDeRM('e', 1);
     combat([H, X]);
     const t = lancer(H, X, S, jet({ sl: 4, niRequired: 2 }));
@@ -218,7 +218,7 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
   });
 
   it('C4 : réduit sous son NI, le Sort reste sans objet sur la cible, à son DR et son NI', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
     const X = porteurDeRM('e', 1);
     combat([H, X]);
     const t = lancer(H, X, S4, jet({ sl: 5, niRequired: 4 }));
@@ -230,9 +230,9 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
   });
 
   it('C16 : un Projectile raté ne se dit ni résisté ni sous son NI', () => {
-    const tranches = [porteurDeRM('e', 5), pion('e', 'ennemi', 5)].map((X) => {
+    const tranches = [porteurDeRM('e', 5), pion('e', 'ennemis', 5)].map((X) => {
       bancNeuf();
-      const H = pion('h', 'heros', 0, [LANCEUR]);
+      const H = pion('h', 'groupe', 0, [LANCEUR]);
       combat([H, X]);
       return lancer(H, X, SP, jet({ cast: false, roll: 87, sl: -2, niRequired: 4 }), { missile: true });
     });
@@ -243,8 +243,8 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
 
 describe('Sort résisté (LDB 12 l.160)', () => {
   it('C5 : la cible qui l’emporte reste sans objet, nommée avec le Sort', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const X = pion('e', 'ennemi', 1);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const X = pion('e', 'ennemis', 1);
     combat([H, X]);
     const t = lancer(H, X, SO, jet({ sl: 4, niRequired: 2 }), { opposedOutcome: { [X.id]: issueDeMarge(0) } });
     expect(t).toEqual([INC(H, SO, { genre: 'lance', dr: 4 }), SO_(X, { motif: 'sortResiste', sort: SO })]);
@@ -254,13 +254,13 @@ describe('Sort résisté (LDB 12 l.160)', () => {
 describe('Attaques en chaîne (LDB 47 l.340)', () => {
   /** H (BFM 1) en (0, 1), un ennemi lointain qui garde le combat ouvert, et `ennemis`. */
   const chaine = (ennemis: Combatant[]): Combatant => {
-    const H = pion('h', 'heros', 0, [LANCEUR], { characteristics: { 'force-mentale': 15 } } as Partial<Combatant>);
-    combat([H, ...ennemis, pion('f', 'ennemi', 11)]);
+    const H = pion('h', 'groupe', 0, [LANCEUR], { characteristics: { 'force-mentale': 15 } } as Partial<Combatant>);
+    combat([H, ...ennemis, pion('f', 'ennemis', 11)]);
     return H;
   };
   /** À 1 Blessure, BE 8 : la touche le réduit à 0 sans Blessure critique. */
-  const E1 = () => pion('e1', 'ennemi', 5, [], { wounds: blessuresDeBase(30, 1), characteristics: { endurance: 80 } } as Partial<Combatant>);
-  const E2 = () => pion('e2', 'ennemi', 6);
+  const E1 = () => pion('e1', 'ennemis', 5, [], { wounds: blessuresDeBase(30, 1), characteristics: { endurance: 80 } } as Partial<Combatant>);
+  const E2 = () => pion('e2', 'ennemis', 6);
   const tir = jet({ sl: 4, niRequired: 2 });
 
   it('C6 : le rebond est une étape, entre la touche qui abat et celle du maillon', () => {
@@ -276,9 +276,9 @@ describe('Attaques en chaîne (LDB 47 l.340)', () => {
 
 describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
   it('C7 : le dé des unités sous les Péchés est une étape, la table de la Colère s’ouvre', () => {
-    const H = pion('h', 'heros', 0, [], { sinPoints: 3 });
-    const A = pion('a', 'heros', 1);
-    combat([H, A, pion('e', 'ennemi', 8)]);
+    const H = pion('h', 'groupe', 0, [], { sinPoints: 3 });
+    const A = pion('a', 'groupe', 1);
+    combat([H, A, pion('e', 'ennemis', 8)]);
     const t = lancer(H, A, P, jet({ roll: 22, sl: 2 }));
     expect({ tranche: t, table: get().pendingCascade?.participants.find((e) => e.table)?.table?.tableId }).toEqual({
       tranche: [INC(H, P, { genre: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
@@ -289,8 +289,8 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
 
 describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
   it.each([[P, false], [PP, true]] as const)('C7b : %s, Projectile magique %s : la Colère des dieux', (sort, missile) => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const X = pion('e', 'ennemi', 5);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const X = pion('e', 'ennemis', 5);
     combat([H, X]);
     valider(H, X, sort, jet({ cast: false, roll: 99, sl: -2, isFumble: true }), { missile });
     expect(get().pendingCascade?.participants.flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []))).toEqual(['colere']);
@@ -300,9 +300,9 @@ describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
 describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
   /** H puis A lancent SF sur le même ennemi au même Round : la tranche du second. */
   const secondLancer = (a: Partial<Combatant> = {}): { tranche: EntreeDuJournal[]; A: Combatant; X: Combatant } => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const A = pion('a', 'heros', 1, [LANCEUR], a);
-    const X = pion('e', 'ennemi', 2);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const A = pion('a', 'groupe', 1, [LANCEUR], a);
+    const X = pion('e', 'ennemis', 2);
     combat([H, A, X]);
     lancer(H, X, SF, jet({ sl: 4, niRequired: 2 }));
     return { tranche: lancer(relu(A.id), relu(X.id), SF, jet({ sl: 4, niRequired: 2 })), A: relu(A.id), X: relu(X.id) };
@@ -327,7 +327,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
 });
 
 describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.111, l.136, l.140 ; LDB 10 l.556)', () => {
-  const focaliseur = (talents: string[], items: Combatant['items'] = []): Combatant => pion('h', 'heros', 0, talents, {
+  const focaliseur = (talents: string[], items: Combatant['items'] = []): Combatant => pion('h', 'groupe', 0, talents, {
     characteristics: { 'force-mentale': 30 }, spells: [S], items,
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }],
   } as Partial<Combatant>);
@@ -376,8 +376,8 @@ describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.111, l.
 
 describe('lancer garanti d’un Effet d’auteur (#98)', () => {
   it('C11 : le lancer garanti se dit après l’effet, à DR = NI', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const A = pion('a', 'heros', 1);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const A = pion('a', 'groupe', 1);
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
     applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, spell: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
@@ -387,9 +387,9 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
 
 describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
   it('C12 : la durée surincantée est celle du fait, sans ligne propre', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const A = pion('a', 'heros', 1);
-    combat([H, A, pion('e', 'ennemi', 8)]);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const A = pion('a', 'groupe', 1);
+    combat([H, A, pion('e', 'ennemis', 8)]);
     const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<IncantationEnCours>);
     expect(t).toEqual([INC(H, S, { genre: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
   });
@@ -397,8 +397,8 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
 
 describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
   it('C13 : hors combat, le Souffle reste sans place', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const A = pion('a', 'heros', 1);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const A = pion('a', 'groupe', 1);
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
     valider(H, A, SB, jet({ sl: 4, niRequired: 2 }));
@@ -406,9 +406,9 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
   });
 
   it('C14 : l\'incantation se dit, et l\'absence de Type de Souffle, puis le Test de CT du lanceur s\'ouvre à l\'étape', () => {
-    const H = pion('h', 'heros', 0, [LANCEUR]);
-    const X = pion('e', 'ennemi', 3);
-    combat([H, X, pion('f', 'ennemi', 11)]);
+    const H = pion('h', 'groupe', 0, [LANCEUR]);
+    const X = pion('e', 'ennemis', 3);
+    combat([H, X, pion('f', 'ennemis', 11)]);
     expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { genre: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
     const [, etape] = get().pendingCascade!.participants;
     expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
@@ -424,12 +424,12 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
   /** H vise un ennemi près de W, porteur ou non de l'aura, et lance : les modificateurs du jet, les entrées écrites. */
   function viser(aura: boolean): { mods: unknown; entrees: EntreeDuJournal[] } {
     bancNeuf();
-    const H = pion('h', 'heros', 0, [LANCEUR], {
+    const H = pion('h', 'groupe', 0, [LANCEUR], {
       characteristics: { intelligence: 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }],
     } as Partial<Combatant>);
-    const W = pion('w', 'ennemi', 6, [], aura ? { activeEffects: [AURA] } : {});
-    const X = pion('e', 'ennemi', 5);
+    const W = pion('w', 'ennemis', 6, [], aura ? { activeEffects: [AURA] } : {});
+    const X = pion('e', 'ennemis', 5);
     combat([H, X, W]);
     const capte = capterLesEntrees(banc);
     banc.setState({ ...incantationPosee({ casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null }) });
@@ -439,7 +439,7 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
 
   it('C15 : l’aura est un modificateur nommé du jet, jamais une ligne', () => {
     const m = viser(false).mods as unknown[];
-    const W = pion('w', 'ennemi', 6);
+    const W = pion('w', 'ennemis', 6);
     const WARD = { label: AURA.label, value: -20, famille: 'jet', ref: effectRef(AURA), by: [{ id: W.id }] };
     expect(viser(true)).toEqual({ mods: [WARD, ...m], entrees: [] });
   });

@@ -35,6 +35,7 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { garanti } from '../lib/garanti';
+import { fixtureText } from '../i18n/fixtureText';
 
 type Livre = Omit<LivreDeTest, 'coeur'>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -95,7 +96,7 @@ const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
 
 /** Le héros `id` du banc, Caractéristiques à 10 : un d100 de 19 ou de 50 rate tout Test Intermédiaire. */
 const heros = (id: string, intelligence = 10, guerison: Combatant['skills'] = []): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { endurance: 10, 'force-mentale': 10, intelligence, sociabilite: 30 },
   skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }, { id: 'calme', advances: 0, characteristic: 'force-mentale' }, ...guerison],
 });
@@ -149,7 +150,7 @@ describe('le jour veillé et ceux qui sont auprès du patient (LDB 09 l.265 ; CR
     const exposition = calculerLesTestsDExposition(banc.getState, banc.setState, 60, groupe());
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const { steps } = preparerLEntretienQuotidien(banc.getState, banc.setState, MINUTES_PER_DAY);
-    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
     etapeOuverte(banc, 'protection-du-soignant');
     avanceEtapeCascade(banc.getState, () => 70);
     etapeOuverte(banc, 'contagion');
@@ -213,7 +214,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   it('protégé après la construction de sa rangée, B la rate sans contracter : sans objet `protege`', () => {
     const banc = bancDe('4e', [heros('a'), heros('b')], { id: 'a', maladie: 'toux-du-banc' });
     const jour = dayIndex(banc.getState().gameTime);
-    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Contagion'), purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
       { porteurId: 'b', diseaseName: 'toux-du-banc', difficulty: 'intermediaire', nombre: 1, jour },
     ]) });
     protegerDeLaMaladie(vif(banc, 'b'), ['toux-du-banc'], jour);

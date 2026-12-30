@@ -75,8 +75,8 @@ const LIVRE: Livre = {
   'options-de-creation.json': [
     { id: SCEAU, type: 'options-de-creation', label: SCEAU, source: SOURCE, gatedByRule: { id: REGLE }, when: duGroupe(GROUPE), enJeu: true,
       rangees: [{ id: RECENT, label: SCEAU, age: { min: 120, max: null }, ops: [{ op: 'grantTrait', trait: { id: SCEAU } }], aLaCreation: [
-        { when: { kind: 'compare', subject: { who: 'target', field: 'destin' }, op: '>=', value: 1 }, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, { op: 'gainResource', resource: 'fortune', amount: -1 }] },
-        { ops: [{ op: 'gainResource', resource: 'perteDeResilience', amount: -1 }, { op: 'gainResource', resource: 'determination', amount: -1 }] },
+        { when: { kind: 'compare', subject: { who: 'target', field: 'destin' }, op: '>=', value: 1 }, ops: [{ op: 'gainResource', resource: 'fortune', amount: -1 }, { op: 'gainResource', resource: 'fate', amount: -1 }] },
+        { ops: [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }] },
       ] }] },
     { id: DON, type: 'options-de-creation', label: DON, source: SOURCE, gatedByRule: { id: REGLE }, when: duGroupe(GROUPE),
       acces: { chances: [{ when: duGroupe(GROUPE_DE_CARRIERE), pct: 5 }, { pct: 1 }], libreSous: { id: REGLE_DU_DON_LIBRE } },

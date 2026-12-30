@@ -52,7 +52,7 @@ afterEach(() => { resetDesFixes(); resetCadence(); });
 const g = () => banc.getState();
 
 const combattant = (p: Partial<Combatant> & { id: string }): Combatant => blessuresSurLeProfil({
-  label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+  label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
   weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [], talents: [], fortune: 0, resilience: 0, fate: 0, ...structuredClone(p),
 }) as Combatant;
@@ -66,7 +66,7 @@ function horsCombat(p: Combatant): void {
 function bataille(p: Combatant, ...autres: Combatant[]): void {
   const tous = [p, ...autres];
   banc.setState({
-    mode: 'battle', party: tous.filter((c) => c.kind === 'heros'), scene: emptyScene('colere', 40, 40), pendingCascade: null, gameTime: 1000,
+    mode: 'battle', party: tous.filter((c) => c.camp === 'groupe'), scene: emptyScene('colere', 40, 40), pendingCascade: null, gameTime: 1000,
     battle: { combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
 }
@@ -97,19 +97,19 @@ const loinDuPretre = (c: Combatant) => distanceEntre(echelleDe(g().scene!), vif(
 
 describe('ce qui répond à la Prière en combat (LDB 40 l.73, l.84)', () => {
   it('88 : des démons d’une seule sorte, hostiles, à distance', () => {
-    bataille(pretre('sigmar'), combattant({ id: 'e', kind: 'ennemi', pos: { x: 30, y: 30 } }));
+    bataille(pretre('sigmar'), combattant({ id: 'e', camp: 'ennemis', pos: { x: 30, y: 30 } }));
     subir(88);
     expect(renforts().length).toBeGreaterThan(0);
     expect(new Set(renforts().map((c) => c.label.replace(/ \d+$/, ''))).size).toBe(1);
-    expect(renforts().every((c) => c.kind === 'ennemi' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
+    expect(renforts().every((c) => c.camp === 'ennemis' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
   });
 
   it('141-145 : le Serviteur du dieu, Magique, surgit loin du prêtre, l’attaque et tient dans la scène', () => {
-    bataille(pretre('ulric'), combattant({ id: 'e', kind: 'ennemi', pos: { x: 30, y: 30 } }));
+    bataille(pretre('ulric'), combattant({ id: 'e', camp: 'ennemis', pos: { x: 30, y: 30 } }));
     subirSousPeche(143, 6);
     const [s, ...reste] = renforts();
     expect(reste).toEqual([]);
-    expect([s.label, s.kind, s.traits!.some((t) => t.id === 'magique')]).toEqual(['Loup Blanc', 'ennemi', true]);
+    expect([s.label, s.camp, s.traits!.some((t) => t.id === 'magique')]).toEqual(['Loup Blanc', 'ennemis', true]);
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true }]);
     expect(s.pos!.x >= 0 && s.pos!.x < 40 && s.pos!.y >= 0 && s.pos!.y < 40).toBe(true);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
@@ -146,7 +146,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect(g().mode).toBe('battle');
     expect(renforts().length).toBeGreaterThan(0);
     expect(new Set(renforts().map((c) => c.creatureId)).size).toBe(1);
-    expect(renforts().every((c) => c.kind === 'ennemi' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
+    expect(renforts().every((c) => c.camp === 'ennemis' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
     expect(loinDuPretre(renforts()[0])).toBeGreaterThanOrEqual(1);
     expect([...g().battle!.order].sort()).toEqual(['h', ...renforts().map((c) => c.id)].sort());
     expect(JSON.stringify(g().battle!.log)).toContain('"raison":"invocation"');
@@ -159,7 +159,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     subirSousPeche(143, 6);
     const [s, ...reste] = renforts();
     expect(reste).toEqual([]);
-    expect([s.creatureId, s.kind, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemi', true, 'h']);
+    expect([s.creatureId, s.camp, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemis', true, 'h']);
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true, cible: ciblePsy.individu('h') }]);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
     vaincre();
@@ -190,7 +190,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
   it('tout appel hostile du groupe ouvre ce combat, sous la durée de son sort ; un second du même geste le rejoint', () => {
     enExploration('sigmar');
     for (let i = 0; i < 2; i++) TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: { rounds: 3 } });
-    expect(renforts().map((c) => [c.creatureId, c.kind, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemi', 4]));
+    expect(renforts().map((c) => [c.creatureId, c.camp, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemis', 4]));
     expect(new Set(g().battle!.combatants.map((c) => c.id)).size).toBe(3);
     sceneIntacte();
   });
@@ -225,7 +225,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect(g().battle!.over).toBeFalsy();
     g().fenetreValider('debutDuRound');
     banc.reprendreTout();
-    expect(g().battle?.over).toBe('defaite');
+    expect(g().battle?.over?.groupe).toBe('defaite');
   });
 
   it('sauvé en plein combat, il se gagne après la reprise, et la Colère suivante en ouvre un autre', () => {
@@ -318,7 +318,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect([g().battle, attendus()]).toEqual([null, 1]);
     banc.setState((s) => ({ party: [...s.party, membreParId(s, 'h')!], compagnies: s.compagnies.filter((c) => c.id !== 'autre') }));
     parLaPartie((p) => p.relever());
-    expect([renforts().filter((c) => c.kind === 'ennemi').length, attendus()]).toEqual([1, 0]);
+    expect([renforts().filter((c) => c.camp === 'ennemis').length, attendus()]).toEqual([1, 0]);
   });
 
   /** L'appel du Serviteur de Sigmar, Énorme (LDB 40 l.84). */
@@ -389,7 +389,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
 
   it('le combat du groupe n’est pas celui du prêtre absent : son appel attend', () => {
     const absent = pretre('sigmar');
-    bataille(combattant({ id: 'b', pos: { x: 3, y: 3 } }), combattant({ id: 'x', kind: 'ennemi', pos: { x: 9, y: 9 } }));
+    bataille(combattant({ id: 'b', pos: { x: 3, y: 3 } }), combattant({ id: 'x', camp: 'ennemis', pos: { x: 9, y: 9 } }));
     banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', reserve: [{ heros: absent, lieu: null }], position: null }] }));
     applySummon(g, banc.setState, absent, { ...DEMONETTE }, {});
     expect([g().battle!.combatants.map((c) => c.id), attendus()]).toEqual([['b', 'x'], 1]);
@@ -444,7 +444,7 @@ describe('121-125 : le Trait psychologique au choix (LDB 40 l.80)', () => {
   });
 
   it('un prêtre de l’IA le tire', () => {
-    const e = pretre('sigmar', { id: 'e', kind: 'ennemi' });
+    const e = pretre('sigmar', { id: 'e', camp: 'ennemis' });
     bataille(combattant({ id: 'h', pos: { x: 5, y: 5 } }), e);
     subirSansFenetre(123, 'e');
     expect(vif('e').psychTraits).toHaveLength(1);

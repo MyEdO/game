@@ -15,7 +15,7 @@ import { draineEtapes, jeteursDe } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 
 const campeur = (id: string, items: ItemInstance[] = []): Combatant =>
-  combattantDeTest({ kind: 'heros', id, label: id, progression: '5e', characteristics: { intelligence: 50, endurance: 40 }, items });
+  combattantDeTest({ camp: 'groupe', id, label: id, progression: '5e', characteristics: { intelligence: 50, endurance: 40 }, items });
 const objet = (id: Parameters<typeof itemFromTrappingById>[0]) => itemFromTrappingById(id, idsDeTest)!;
 
 let banc: Banc;

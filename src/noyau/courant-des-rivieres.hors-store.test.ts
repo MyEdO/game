@@ -153,7 +153,7 @@ describe.each<Coeur>(['4e', '5e'])('le courant au cœur %s', (coeur) => {
   });
   it('un passager en route va à la vitesse de son devis', () => {
     const banc = auQuai(coeur, COURANT, false), { kmh } = devis(banc, AVAL);
-    banc.setState({ travelPlan: { routeId: 'r', fromPlaceId: AVAL, toPlaceId: AMONT, mode: 'barge-fluviale', hoursPerDay: 6, km: 400, kmDone: 0, interrupted: false } });
+    banc.setState({ travelPlan: { routeId: 'r', fromPlaceId: AVAL, toPlaceId: AMONT, mode: 'barge-fluviale', hoursPerDay: 6, km: 400, kmDone: 0, diseasesAtStart: [], interrupted: false } });
     expect(vitesseDuTrajet(banc.getState())).toBe(kmh);
   });
 });

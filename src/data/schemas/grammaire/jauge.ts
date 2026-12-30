@@ -90,14 +90,25 @@ export function refuserLeFacteurInconnu(jauge: string, facteur: string, cat: Cat
   if (portee && !portee.facteurs.some((f) => f.id === facteur)) ctx.addIssue({ code: 'custom', path, message: `« ${facteur} » n’est pas un facteur de la jauge « ${portee.label} ».` });
 }
 
+/** Refuse d'une forme qui nomme une `jauge` le `facteur` que celle-ci ne porte pas. */
+export const facteurDeSaJauge = () => raffinementDeCatalogue<{ jauge: { id: string }; facteur?: { id: string } }>((lire) => {
+  const cat = lire.catalogueLu('jauge');
+  return ({ jauge, facteur }, ctx) => { if (facteur) refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']); };
+});
+
+/** Refuse sous `path` chaque palier de `paliers` que la jauge `jauge` ne porte pas sous `cat` ; une jauge inconnue est refusée par sa référence. */
+export function refuserLePalierInconnu(jauge: string, paliers: readonly string[], cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {
+  const portee = entreeDe('jauges', jauge, cat);
+  if (portee) paliers.forEach((palier, i) => {
+    if (!portee.paliers?.some((p) => p.id === palier)) ctx.addIssue({ code: 'custom', path: [...path, i], message: `« ${palier} » n’est pas un palier de la jauge « ${portee.label} ».` });
+  });
+}
+
 /** Le facteur d'une jauge de lieu, que note un fait du lieu. EERC 103 l.41 */
 export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'lieu'),
   facteur: facteurDeLaJaugeSchema,
-}).check(raffinementDeCatalogue((lire) => {
-  const cat = lire.catalogueLu('jauge');
-  return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
-})), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
+}).check(facteurDeSaJauge()), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
 /** MDG 15 l.28, l.89, l.128 */
 export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
