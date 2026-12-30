@@ -2003,7 +2003,7 @@ Les tailles du corps, bornes de la plage :
 - `LSS 38 l.13-27` — trou de rat et couloir bas : qui y entre, debout ou À Terre.
 - `LRCC 80 l.53-57` — l'horreur murine ne passe pas les passages très étroits de la mine.
 
-**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-dans-un-lieu-trop-bas-ou-trop-étroit-pour-le-corps-grille)
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattenue-dans-un-lieu-trop-bas-ou-trop-etroit-pour-le-corps-grille)
 
 ---
 
