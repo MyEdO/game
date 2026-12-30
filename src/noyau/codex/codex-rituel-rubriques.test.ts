@@ -35,12 +35,12 @@ describe('fiche Codex — chaque rubrique admise atteint le lecteur', () => {
     }
   });
 
-  it('NI : le nombre imprimé, ou le texte de la rubrique quand elle vise la cible', () => {
+  it('NI : le nombre imprimé, ou ce qu’il lit sur la créature visée', () => {
     // `VDM 02 l.398` : « **NI :** 50 (25) » — la parenthèse de difficulté réduite est imprimée.
     expect(factOf(items.get('art-de-la-malediction')!, 'NI')).toBe('50 (25)');
     expect(factOf(items.get('art-de-la-malediction')!, 'PX d’apprentissage')).toBe('200 (100)');
     const variable = RITUELS.filter((r) => r.cn == null);
     expect(variable.map((r) => r.id)).toEqual(['les-faux-croisees', 'invocation-de-demon', 'lier-une-bete-monstrueuse']);
-    for (const r of variable) expect(factOf(items.get(r.id)!, 'NI'), r.id).toBe(r.ritual!.cnFrom);
+    expect(variable.map((r) => factOf(items.get(r.id)!, 'NI'))).toEqual(['la Force Mentale de la créature visée', 'la Force Mentale de la créature visée', 'les Blessures maximales de la créature visée']);
   });
 });

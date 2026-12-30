@@ -1263,12 +1263,12 @@ export function castingNumberOf(
 
 /** NI de `spell` tel que `caster` le lance, sans sa réserve de Focalisation : cible de la Focalisation
  *  (LDB 46 l.130, l.132) et NI à dissiper (LDB 46 l.158). Lu au grimoire quand seul le grimoire le
- *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé. Un Sort lu sur un
+ *  lui ouvre (LDB 47 l.21), depuis l'entrée du catalogue : `spell` peut déjà porter ce NI doublé ; il porte seul celui qu'elle n'imprime pas (VDM 02 l.567). Un Sort lu sur un
  *  parchemin garde le sien (LDB 46 l.158). Les `niMods` du lancement (Activité, VDM 02 l.777) s'appliquent en
  *  dernier. Le grimoire y passe avant le lieu, comme à l'Incantation, qui reçoit de l'appelant un sort au NI déjà doublé. */
 export function niSansFocalisation(spell: SpellLike, caster: Combatant, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus(), niMods: readonly CastingNumberMod[] = []): number | undefined {
   const catalogue = spell.id === undefined || spell.lecture ? undefined : entreeDe('spells', spell.id, cat);
-  return catalogue && canCastFromGrimoire(caster, catalogue, cat)
+  return catalogue && catalogue.cn !== null && canCastFromGrimoire(caster, catalogue, cat)
     ? niDuSort(catalogue, env, niMods, caster, cat, politiqueDIncantation('niDuGrimoire', cat))
     : niDuSort(spell, env, niMods, caster, cat);
 }

@@ -88,12 +88,13 @@ export const traitsNommes = (traits: readonly TraitPose[], cat: Catalogue): stri
 export const quoiDuTourPerdu = (o: { what?: 'action' | 'movement' }): string => (o.what ? libelleDeValeur(loseTurnWhatSchema, o.what) : t('codex.op.tourPerdu.tout'));
 
 /** Les objets que vise un sort, en clair : où, puis chaque borne du filtre. */
-export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, encMax, unePartie, count: nombre, sol, decor, groupe }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
+export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, enEtat, deValeur, encMax, unePartie, count: nombre, sol, decor, groupe }: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue): string => [
   libelleDeValeur(cibleObjetSchema.shape.dans, dans),
   nombre && libelleDeValeur(cibleObjetSchema.shape.count, nombre),
   nature && libelleDeValeur(cibleObjetSchema.shape.nature, nature),
   matiere && t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, matiere) }),
   magique !== undefined && t(magique ? 'codex.fiche.objetVise.magique' : 'codex.fiche.objetVise.nonMagique'),
+  enEtat && t('codex.fiche.objetVise.enEtat', { etat: refLabel('etatsDObjet', enEtat, undefined, cat) }),
   deValeur && t('codex.fiche.objetVise.deValeur'),
   encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
   unePartie && t('codex.fiche.objetVise.unePartie'),

@@ -3,7 +3,7 @@
  * sur la cible, dont l'id porte l'entrée (`<option>/<entrée>`) et dont les effets la reçoivent (`avecLArgument`).
  */
 import { t } from '../i18n';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { specLabel } from '../data/schemas/catalogue/libelles';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -15,6 +15,7 @@ import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabriqu
 import { avecLArgument, conditionRemplie, type OptionDeChoix } from './flowCore';
 import type { RangeeDeTirage } from './faitsDOp';
 import { slBonus } from './formule';
+import { groupMatch, groupsFor } from './groups';
 import { itemLabel } from './items/don';
 import { weaponFromItem } from './items/lots';
 import { deLaNatureVisee } from './items/usure';
@@ -26,7 +27,7 @@ import { enMetal } from './items/inventaire';
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }
 /** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 ; VDM 08 l.534 ; HEPG 42 l.231 */
-export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'objetsPoses' | 'navireDuGroupe' | 'personnesConnues' | 'lieuxAuPhenomene' }>) => readonly Entree[];
+export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'objetsPoses' | 'navireDuGroupe' | 'personnesConnues' | 'lieuxAuPhenomene' | 'creatures' }>) => readonly Entree[];
 
 /** Les ids des Défauts de l'arme, de la `matiere` dite, que `cible` enchanterait. LDB 48 l.134, l.446 */
 function defautsPortes(cible: Combatant | undefined, { matiere }: Pick<Extract<SourceDOptions, { de: 'defauts' }>, 'matiere'>, cat: Catalogue): ReadonlySet<string> {
@@ -58,6 +59,10 @@ function rangeesProposees({ table, portees }: Extract<SourceDOptions, { de: 'ran
   return offertes.map((r) => ({ id: garanti(r.id, table.id, 'rangée identifiée'), label: r.label ?? r.id!, n: servies(r) })).sort((a, b) => b.n - a.n).map(({ id, label }) => ({ id, label }));
 }
 
+/** Les fiches du bestiaire du Groupe `groupe`. VDM 02 l.620 */
+export const fichesDuGroupe = (groupe: string, cat: Catalogue): EntreeDuDataset<'creatures'>[] =>
+  collectionDuCatalogue('creatures', cat).filter((creature) => groupMatch(groupe, groupsFor({ creature }, cat), cat));
+
 /** Les entrées que propose `source` sur `cible`. */
 function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Catalogue, drDOption: number, duMonde: EntreesDuMonde): readonly Entree[] {
   switch (source.de) {
@@ -83,6 +88,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
     }
     case 'objetsPerdus': case 'objetsPoses': case 'navireDuGroupe': case 'personnesConnues': case 'lieuxAuPhenomene': return duMonde(source);
+    case 'creatures': return source.presentes ? duMonde(source) : fichesDuGroupe(source.groupe.id, cat);
     case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.windModifiers);
   }
 }

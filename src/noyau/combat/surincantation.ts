@@ -1,5 +1,5 @@
 import { maxBy } from '../../engine/pick';
-import type { IncantationEnCours } from '../pendings/incantation';
+import type { IncantationEnCours, RituelEnCours } from '../pendings/incantation';
 import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
 import { isMagicMissile, coutDuPasDeSurincantation, parUnBienDeLaCible, portDeLaForme, reprouve } from '../../engine/magic';
@@ -9,7 +9,7 @@ import { overcastAxesFor, drRestantsDeSurincantation } from '../../engine/overca
 import { optionsDuLancement, optionsPrises } from '../../engine/optionsDuLancement';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { optionDesignee } from '../../engine/optionsDuChoix';
-import { avecLArgument, spellOps, reecrireLesOps } from '../../engine/flowCore';
+import { avecLArgument, spellOps, reecrireLesOps, type Flow as FlowDe } from '../../engine/flowCore';
 import type { faitsDuLieu } from '../faitsDuLieu';
 import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
@@ -73,6 +73,14 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
     spellActionValue(caster, spell, { kind: 'self' }, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: id, lieu }))?.item.id;
 }
 
+/** Le Rituel `spell` au NI que lui donne la créature de `rituel`, quand il n'en imprime pas. VDM 02 l.567, l.620, l.718 */
+export const auNiDuRituel = <S extends Pick<SpellData, 'cn'>>(spell: S, rituel: Pick<RituelEnCours, 'cn'> | undefined): S =>
+  (spell.cn === null && rituel?.cn !== undefined ? { ...spell, cn: rituel.cn } : spell);
+
+/** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 12 l.48 ; VDM 02 l.620 */
+export const sousLeRituel = <E>(flow: FlowDe<E>, { domaine, creature }: Pick<RituelEnCours, 'domaine' | 'creature'> = {}): FlowDe<E> =>
+  (domaine === undefined && creature === undefined ? flow : avecLArgument(flow, { ...(domaine === undefined ? {} : { domaine }), ...(creature === undefined ? {} : { arg: creature }) }));
+
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
  *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.310), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets, ceux d'une épreuve réussie (`dAbord`) avant
@@ -90,11 +98,11 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
   const dirige = compose && cap ? reecrireLesOps(compose, (o) => (o.op === 'push' && o.direction === 'auChoix' ? { ...o, direction: cap } : o)) : compose;
   const { domaine, familier } = choix.rituel ?? {};
-  const effects = dirige && domaine ? reecrireLesOps(avecLArgument(dirige, { domaine }), (o) => {
+  const effects = dirige && domaine ? reecrireLesOps(sousLeRituel(dirige, choix.rituel), (o) => {
     if (o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
     if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits: familier.traits } };
     return o;
-  }) : dirige;
+  }) : dirige && sousLeRituel(dirige, choix.rituel);
   if (!options.length) return effects === e ? spell : { ...spell, effects };
   const change: S = Object.assign({ ...spell, effects }, ...options.map((o) => o.valeursDuSort));
   const plus = <F extends Formula>(valeur: F, quoi: keyof NonNullable<OptionDuLancement['ajoute']>): F | { sum: (F | FormuleSansTirage)[] } => {
@@ -126,8 +134,9 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 export function effectiveSpellOf(
   pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'> & Partial<Pick<IncantationEnCours, 'targetId'>>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
-  const entree = entreeDe('spells', pc.spellId, cat);
-  if (!entree) return entree;
+  const auCatalogue = entreeDe('spells', pc.spellId, cat);
+  if (!auCatalogue) return auCatalogue;
+  const entree = auNiDuRituel(auCatalogue, pc.rituel);
   const sympathie = lanceur && pc.targetId ? parUnBienDeLaCible(entree, lanceur, pc.targetId) : null;
   const imprime = sympathie ? { ...entree, ...sympathie } : entree;
   const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;

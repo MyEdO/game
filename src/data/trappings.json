@@ -36292,6 +36292,35 @@
     ]
   },
   {
+    "id": "bloc-de-granite",
+    "type": "trappings",
+    "label": "Bloc de granite veiné de quartz",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 20,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Un large bloc de granite veiné de quartz, d’environ un mètre quatre-vingts de hauteur et trente centimètres de largeur ou plus.",
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 31,
+      "note": "VDM 02 l.592"
+    },
+    "maison": "Le livre ne donne ni prix, ni Encombrement, ni disponibilité : 5 CO, Encombrement 20 comme l’Enclume du Destin, Rare. Valeurs maison (#6925)."
+  },
+  {
     "id": "crane-de-stegadon",
     "type": "trappings",
     "label": "Crâne de Stégadon",

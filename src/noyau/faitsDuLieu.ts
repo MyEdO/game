@@ -14,7 +14,7 @@ import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import { porteeDuContact } from '../engine/sortDeContact';
 import type { Combatant } from '../engine/types';
-import { echelleDe } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
@@ -23,6 +23,7 @@ import {
   magieDuLieu,
   lieuxAuPhenomene,
   phenomenesALaRonde,
+  sceneDuLieu,
 } from './magieDuLieu';
 import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
@@ -41,13 +42,16 @@ import { capEnCombat } from './planDeNavire';
 import { caseDuRegard, sceneLightField, type VisionInput } from './visionState';
 import { objetsPerdus } from './objetsAuSol';
 import { personnesRencontrees } from './personneChoisie';
+import { presentsConnus } from './visionDuGroupe';
+import { groupMatch } from '../engine/groups';
+import type { SourceDOptions } from '../data/schemas/grammaire/mecanique/fabrique';
 import { chassesDe } from './mandats';
 import { nomDe } from '../engine/nom';
 import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
-export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
+export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances' | 'serieSubie'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
 
 /** La case où se tient `c` : la sienne en combat ; hors combat, celle de sa scène pour un PNJ, celle du groupe pour qui y va,
  *  aucune pour un héros placé ailleurs, ni pour sa bête. */
@@ -58,6 +62,17 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
   const placee = placeDuHeros(s, s.possessions?.find((p) => p.uid === c.id)?.ownerId ?? c.id);
   return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
 };
+
+/** Les créatures d'un Groupe que `lanceur` a devant lui, en vie, à la distance que la source leur donne, dans sa scène. VDM 02 l.571, l.722 */
+export function creaturesPresentes(s: EtatDuLieu, { groupe, rangeM }: Extract<SourceDOptions, { de: 'creatures' }>, lanceur: Combatant | undefined): Combatant[] {
+  const cat = catalogueDu(s), scene = sceneDuLieu({ ...s, interlude: s.interlude ?? null }), ici = lanceur && caseDuCorps(s, lanceur);
+  if (!scene || !ici) return [];
+  const portee = rangeM === undefined ? Infinity : valeurSansTirage(rangeM, lanceur, cat);
+  return presentsConnus(s).filter((c) => {
+    const la = c.id !== lanceur.id && !c.dead && groupMatch(groupe.id, c.groups ?? [], cat) && caseDuCorps(s, c);
+    return la && distanceEntre(echelleDe(scene), ici, la) * sceneMetresPerTile(scene) <= portee;
+  });
+}
 
 /** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 15 l.85 */
 function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
@@ -88,6 +103,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const fiche = entreeDe('vehicles', s.vessel?.vehicleId, catalogueDu(s));
         return s.vessel && fiche?.ship && (fiche.hull?.footprint ?? 1) <= source.empriseMax ? [{ id: s.vessel.uid, label: s.vessel.label ?? fiche.label }] : [];
       }
+      if (source.de === 'creatures') return creaturesPresentes(s, source, lanceur).map((c) => ({ id: c.id, label: nomDe(c) }));
       if (source.de === 'lieuxAuPhenomene') return lieuxAuPhenomene(s, source.phenomenes);
       const place = source.recherches && lanceur ? placeDuHeros(s, lanceur.id) : undefined;
       const proies = place ? chassesDe(s, compagnieDeLaPlace(s, place)) : [];

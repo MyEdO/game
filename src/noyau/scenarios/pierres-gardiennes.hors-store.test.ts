@@ -7,6 +7,7 @@ import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/pierres-gardiennes';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
+import { jouerLeRound, testEtendu } from '../testEtendu.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../incantation.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { magieDuLieu } from '../magieDuLieu';
@@ -34,6 +35,7 @@ const occurrence = (b: Banc, id: string) => magieDuLieu(b.getState(), morwen(b))
 /** Joue le Rituel `sort` du geste du joueur à son Incantation : chaque Round passe son épreuve, puis se focalise ; `propriete` se règle au lancement, `choix` répond à ses effets. */
 function accomplir(b: Banc, sort: string, { propriete, choix = [] }: { propriete?: string; choix?: readonly string[] } = {}): void {
   b.actions.incanterLeSort(morwen(b).id, sort);
+  while (testEtendu(b.getState())) jouerLeRound(b, 1);
   expect(etape(b)?.kind).toBe('tourDuRituel');
   let rounds = 0;
   for (; etape(b)!.defaultChoice === 'focaliser'; rounds++) {

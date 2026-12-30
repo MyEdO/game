@@ -119,7 +119,9 @@ export type IncantationEnCours = IncantationDue & PendingBase;
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
  *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures et son `site`, la scène qu'il ne peut quitter (`lieu`,
- *  absente entre deux aventures), le Domaine choisi pour ce qu'il crée et le `familier` qu'il crée. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
+ *  absente entre deux aventures), le Domaine choisi pour ce qu'il crée, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
+ *  `creature` (une présente, qu'il prend pour cible, ou la fiche qu'il nomme), le NI imprimé `cn` qu'elle lui donne, les DR des `recherches`
+ *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
 export interface RituelEnCours {
   lanceurId: string;
   sort: string;
@@ -131,6 +133,11 @@ export interface RituelEnCours {
   lieu?: string;
   domaine?: CreationDuRituel['domain']['id'];
   familier?: FamilierDuRituel;
+  objet?: string;
+  creature?: string;
+  cn?: number;
+  recherches?: number;
+  prealables?: number;
 }
 
 /** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 02 l.507-533 */

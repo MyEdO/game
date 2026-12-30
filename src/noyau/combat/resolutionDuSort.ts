@@ -562,6 +562,7 @@ function agirSurLeLanceur(l: Lancement): void {
   const atteintes = () => targets.filter((t) => atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: l.zoneMod(t), resiste: reglages.opposedOutcome?.[t.id]?.reussi }).atteint);
   const ctx = ctxDuLancer(get, set, caster, spell, {
     sl: l.slFor(caster), duree: dureeAllongee(), overcastDurationSteps, drDOption, chosenTableRolls: reglages.chosenTableRolls, sourceSpell, critique, formeChoisie: reglages.formeChoisie, centreDeZone: reglages.pose?.centre, casesDeZone: reglages.pose?.cases,
+    ...(targets.some((t) => t.id === caster.id) ? { objetVise: objetEnJeu(spell, objetsQueViseLeSort(get(), caster, caster, spell, { issue: issueDeMarge(marge), drDIncantation: res.sl, drDOption }), reglages.objetsVises?.[caster.id] ?? reglages.rituel?.objet) } : {}),
   });
   lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), {
     ...ctx, ...(targets[0] ? { victime: targets[0] } : {}), ciblesDuSort: atteintes().map((t) => t.id), ciblesDesignables: ciblesDesignables(get, caster, spell, reglages.overcastRangeSteps ?? 0, atteintes),
@@ -589,7 +590,7 @@ function provoquerLesCibles({ get, set, passe, cat, caster, spell, porte, reglag
 }
 
 /** Les événements du lancement résolu, réussi ou non, ce qu'il a coûté au lanceur et à ses aidants, puis sa sortie : l'Action et le
- *  journal, et la reprise d'un Rituel échoué. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 02 l.391 */
+ *  journal, et la suite de son Rituel. LDB 46 ; TOS 27 l.19 ; TT 11 l.108 ; VDM 02 l.391 */
 function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, battle, porte, ancre, reglages, perdu, lignes }: Lancement, suitesAvant: number): void {
   const { rituel, libre, aidants } = reglages;
   const sink = (entree: EntreeDuJournal): void => { lignes.push(entree); };
@@ -601,8 +602,8 @@ function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, b
   if (!castInfoIsPrayer(spell)) noterLaMagieDuTour(get, set, caster, libre);
   if (perdu) lignes.push(entreeDeFait(caster, perdu, { entite: { kind: 'action', id: 'incantation-gratuite' } }));
   finishPlayerAction(get, set, { auteur: caster.id, ...(libre ? { action: 'incantation-gratuite' } : {}) }, lignes, 'sort', libre);
-  if (rituel && !porte) {
-    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
+  if (rituel) {
+    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [porte ? { verbe: 'poursuivreLeRituel', rituel, etape: 'fin' } : { verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
   const minutes = battle ? 0 : minutesDePriere(get(), caster.id); // LDB 43 l.97
   if (minutes) cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);

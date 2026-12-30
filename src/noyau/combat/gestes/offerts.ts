@@ -10,7 +10,7 @@ import { nomDe } from '../../../engine/nom';
 import { catalogueDu } from '../../../engine/catalogueDu';
 import { garanti } from '../../../lib/garanti';
 import { actorIn, inBattleId } from '../../monde/combatants';
-import { pnjsEnVue } from '../../visionDuGroupe';
+import { presentsConnus } from '../../visionDuGroupe';
 import { ciblesDuGesteOffert, gestesAuGreDe } from '../../visee';
 import { refusHorsDEtatDAgir } from '../../refusDuTour';
 import { type GesteOffertPorte, refusDuGesteOffert } from '../../../engine/gesteOffert';
@@ -49,7 +49,7 @@ export function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur
 }
 
 /** Ceux qu'un geste offert peut viser hors combat : le groupe et les PNJ en vue de la scène. */
-const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party : [...s.party, ...pnjsEnVue(s).filter((c) => !s.party.some((h) => h.id === c.id))]);
+const presentsHorsCombat = (s: Jeu): readonly Combatant[] => (s.battle ? s.party : presentsConnus(s));
 
 /** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
  *  son porteur en état d'agir ; un geste à cumul qui prend ses minutes, seulement hors combat (RM 48 l.83) ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
