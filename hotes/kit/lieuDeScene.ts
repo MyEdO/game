@@ -73,7 +73,7 @@ export function lieuDeScene({ zones: z, sortie, appel, nouvelles, volet, nom = '
   const surPlace = (parlent.length ? h3(MOTS.parler) + parlent.map((e) => service(e, d)).join('') : '') + offert + (compagnies.length ? h3(MOTS.compagnies) + compagnies.map((e) => service(e, d)).join('') : '') + boutons.map((b) => ligneDuBouton(b)).join('');
   const partir = (trajets.length ? departs(trajets) : '') + (roles.length ? h3(MOTS.roles) + marcheurs(roles) : '');
   const dits = nouvelles.map((n) => h3(n.arrive) + (n.dit ? `<p>${esc(n.dit)}</p>` : '') + outilsDeScene(n.geste ? [n.geste] : [])).join('');
-  const lu = montre === 'recit' ? paragraphes([textesDe(recit ? [recit] : [])]) : montre === 'journal' ? aLaSuite(journal, d) : surPlace || `<p>${MOTS.rien}</p>`;
+  const lu = montre === 'recit' ? paragraphes([textesDe(recit ? [recit] : [])]) : montre === 'journal' ? aLaSuite(journal, d) : surPlace || (fenetre.length ? `<p>${MOTS.rien}</p>` : '');
   return pleinEcranDeScene({
     classe: 'gs-au-lieu', fond: `<div class="gs-surface">${surface}</div>`, titre: fenetre.map((l) => l.texte).join(' · ') || nom, sous: date?.type === 'ligne' ? `<p><span${apercuDe(date.apercu)}>${esc(date.texte)}</span></p>` : '',
     milieu: volets.length > 1 ? modesDeScene(volets.map(([id, mot]) => ({ nom: mot, attrs: `data-volet="${id}"`, tenue: id === montre }))) : '',
@@ -81,7 +81,7 @@ export function lieuDeScene({ zones: z, sortie, appel, nouvelles, volet, nom = '
       ...(carte?.type === 'bouton' ? [gesteDe(carte)] : []), ...(z['carnet.titre'] ?? []).map((c) => ({ nom: c.nom, attrs: 'data-a="carnet"' })),
       ...de(z['fenetre.gestes'] ?? [], 'bouton').map((b) => gesteDe(b, b.id.startsWith('fenetreFermer') ? 'Échap' : undefined)), ...(sortie ? [sortie] : []),
     ]),
-    pied: aDeux(panneauDeScene({ titre: volets.find(([id]) => id === montre)![1], cle: `${nom}/${montre}`, corps: refusDeScene(refus) + lu }, d),
+    pied: aDeux(refus || lu ? panneauDeScene({ titre: volets.find(([id]) => id === montre)![1], cle: `${nom}/${montre}`, corps: refusDeScene(refus) + lu }, d) : '',
       dits || partir || appel ? panneauDeScene({ titre: partir ? MOTS.partir : undefined, cle: 'partir', corps: dits + partir, pied: appel ? appelDeScene(appel) : '' }, d) : ''),
   });
 }
