@@ -408,6 +408,7 @@ export const CATEGORIES_EFFETS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('mutations', cat).map((m) => depuisEnveloppe(m, {
       sub: valeurFR(fichierMutations, 'kind', m.kind),
       group: valeurFR(fichierMutations, 'kind', m.kind),
+      meta: facts(fact(tr('codex.fiche.localisationsTirees'), m.localisations)),
       sections: () => sections(
         passiveSection(m.passive, undefined, cat),
         ...sectionsDesFlows(fichierMutations, m, ['effects'], cat),

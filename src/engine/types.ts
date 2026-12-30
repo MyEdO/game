@@ -423,6 +423,9 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
    *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Rangs d'Allonge que ses altérations lui donnent au bénéfice du porteur, et la primauté à Allonge égale (`armePlusLongue`). EDOC 084 l.34, l.56 */
+  allongeEnPlus?: number;
+  allongeAEgalite?: true;
   /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
   enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -544,6 +547,9 @@ export interface WeaponEnchant {
   damageBonus?: number;
   /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques de l'arme, déjà résolu. HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Rangs d'Allonge en plus au bénéfice du porteur, et la primauté à Allonge égale. EDOC 084 l.34, l.56 */
+  allongeEnPlus?: number;
+  allongeAEgalite?: true;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
@@ -1095,6 +1101,8 @@ export interface ActiveEffect {
   /** L'effet s'achève quand son porteur n'a plus cet État : à sa sortie, ou par `acheverLesEffetsSansEtat` s'il a une fin à jouer
    *  (`flowAtExpiry`). VDM 27 l.65 ; CRB 070 l.448 */
   tantQueEtat?: Id<'etat'>;
+  /** L'effet s'achève quand cet état psychologique n'emporte plus son porteur (`acheverLesEffetsSansEtat`). EDOC 084 l.84 */
+  tantQuePsych?: Id<'psychology'>;
   /** Arme INVOQUÉE temporaire (op `grantWeapon` — Arme aethyrique, Faux de Shyish, Épée ardente) :
    *  l'objet `conjured` est posé dans un SET d'armes DÉDIÉ (réutilise le système de loadouts) rendu
    *  actif. À l'expiration, `dropExpiredGrantedWeapons` retire l'objet ET le set, et réactive le set
@@ -1184,8 +1192,9 @@ export interface ActiveEffect {
   /** Sort (id) que le porteur lance sans le Talent de sa famille (op `sortOuvert`), lu par `sortsDisponibles` et
    *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`) ; `dieu`,
    *  la divinité sous laquelle il le prie (`diviniteDeLaPriere`) ; `canal`, un Vent de plus pour le focaliser
-   *  (`canauxOuverts`). Lustria 86 l.82 ; #6733 ; EDOC 104 l.25 */
-  sortOuvert?: { spell: string; mod?: number; dieu?: string; canal?: string };
+   *  (`canauxOuverts`) ; `sansTest`, ce que son lancement coûte au lieu d'un Test (`sortSansTest`). Lustria 86 l.82 ; #6733 ; EDOC 104 l.25 ;
+   *  EDOC 084 l.36 */
+  sortOuvert?: { spell: string; mod?: number; dieu?: string; canal?: string; sansTest?: { fortune: number; imparfaite: 'mineure' } };
   /** Sort (id) que le porteur a perdu jusqu'au terme (op `oublierLeSort` à durée), lu par `sortsConnus`, `sortsDisponibles` et
    *  la lecture au grimoire. EDOC 104 l.116 */
   sortOublie?: string;
@@ -1286,7 +1295,7 @@ export interface ActiveEffect {
   testModMenace?: import('./menace').MenaceId;
   /** RESTREINT un `testModContexte:'incantation'` aux lancements dans l'un de ces Domaines (op `testMod.domains`). HEPG 16 l.42 */
   testModDomains?: readonly string[];
-  /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
+  /** EXCLUT de `testMod`/`testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
   testModSaufContexte?: ContexteDeTest;
   /** Le `testMod` ne joue que contre un Sort qui vise le porteur (`drContreLeSortQuiVise`). VDM 33 l.39 */
   testModSiVise?: true;
@@ -1324,8 +1333,6 @@ export interface ActiveEffect {
   /** Le porteur doit effectuer des Tests de Prière pour son Action (op `prayerForAction`, lu par
    *  `prayerForActionBy`). LDB 40 l.71 */
   prayerForAction?: true;
-  /** VDM 57 l.117 */
-  fleeForbidden?: true;
   /** Divinité (id de `gods.json`) dont les Bénédictions et Miracles échouent sur le porteur (op `deityBan`,
    *  lu par `prayerBannedOn`). LDB 40 l.64 */
   deityBan?: string;
@@ -2731,7 +2738,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 34 l.11, LDB 21 l.9 ;
  *  `perilDesEaux` LDB 10 l.962 ; `bandages` LDB 10 l.895 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 39 l.54 ; `apaiserLEquipage`, `endormissement` MDG 41 l.89-101 ;
- *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 93 l.60-62 ;
+ *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; `incantationBlessante`, `blesser` LDB 19 l.163 ; amateurs ACE 93 l.60-62 ;
  *  `dissipation` ADE II 21 l.477 ; `poison` ADE II 21 l.481 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO 81 l.38 ; `contraction` ADE II 21 l.492 ; `document` ADE II 21 l.496 ;
  *  `contact` LDB 10 l.737, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.175 ;
@@ -2741,7 +2748,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;
  *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
+  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'incantationBlessante' | 'blesser' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
   | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | Amateur;
 

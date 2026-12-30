@@ -30,12 +30,13 @@ const mutations = collectionDuCatalogue('mutations', cat);
 
 /** Op-kinds du `passive` d'une mutation, classés. Un op-kind NEUF non classé rougit la garde. */
 const OPS_ACQUISITION = ['grantTrait', 'grantPsychTrait', 'grantTalent'] as const; // (c), (d)
-const OPS_LECTURE_VIVE = ['charMod', 'moveMod', 'testMod', 'skillMod', 'localisationAbsente', 'grantFreeAttack', 'restriction'] as const; // lus sur `c.mutations` : (b) borne l'application à une fois
+const OPS_LECTURE_VIVE = ['charMod', 'moveMod', 'testMod', 'skillMod', 'localisationAbsente', 'grantFreeAttack', 'restriction', 'light', 'sequelleRefusee', 'tantQue', 'forbidFlee', 'caracteristiqueNulle',
+  'augmentWeapon', 'sortOuvert', 'regardDepuis', 'weatherWard', 'gainMultiplie', 'coupsDetournes', 'incomingTestMod'] as const; // lus sur `c.mutations` : (b) borne l'application à une fois
 /** Hors garde, #1853 L2 : PA (`ap`, et son drapeau `noDeviation`) et armes naturelles en lecture vive. */
 const OPS_RESTE_L2 = ['ap', 'grantNaturalWeapon'] as const;
 /** Op-kinds des `effects` d'une mutation : joués par leur Trigger, jamais au spawn ; le re-ciblage par
  *  `removeTrait` retire par provenance (`traitsAccordesPar`, `corruption.test.ts`). */
-const OPS_DECLENCHES = ['removeTrait', 'grantTrait', 'condition'] as const;
+const OPS_DECLENCHES = ['removeTrait', 'grantTrait', 'condition', 'moveScale', 'atExpiry', 'effetDurable', 'removeCondition', 'grantSymptom', 'rollMutation'] as const;
 
 /** Op-kinds de tout nœud `{ op }` sous `node`. */
 function opsDe(node: unknown): string[] {

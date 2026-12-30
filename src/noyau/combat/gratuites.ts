@@ -247,7 +247,7 @@ export function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combat
   if (!battle || !monture.riderId || isOutOfAction(monture, cat) || !regleActive('monture-non-dressee-fuit', cat) || !montureNonDressee(monture, cat)) return;
   const ctx = { active: monture, battle, scene };
   const foe = adversaireDeReference(ctx, cat);
-  if (foe && peutFuir(ctx)) fuirDevant(get, set, monture, foe);
+  if (foe && peutFuir(ctx, get().catalogue)) fuirDevant(get, set, monture, foe);
 }
 
 /** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
