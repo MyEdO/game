@@ -8,8 +8,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { t } from '../../src/i18n';
 import { COMBAT_EN_PANNEAUX } from './combat';
-import { installerLesMenus } from './ecran';
-import { ajusterLaScene } from '../kit/ecran';
+import { installerLesMenus, ajusterLaScene, tenirLaScene } from './ecran';
 import { garderLeFocus } from './primitives';
 import { gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
@@ -25,6 +24,7 @@ export { apresLaPeinture } from '../pions/page';
 type Combat = (SourceFigee | Omit<SourceVivante, 'dessins'>) & Pick<CombatDuProjet, 'stockage'>;
 export function combatDAventure(source: Combat): void {
   installerLesMenus();
+  tenirLaScene();
   ouvrirLeCombat(document.getElementById('combat')!, 'issue' in source ? { ...source, vie: VIE_DE_LA_PAGE, habit: COMBAT_EN_PANNEAUX }
     : { ...source, vie: VIE_DE_LA_PAGE, habit: COMBAT_EN_PANNEAUX, dessins: dessinsDeLaPage(() => source.partie.partie.etat()) });
 }
@@ -126,14 +126,15 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
     const pano = panorama();
     if (pano) pano.scrollLeft = centrer(pano);
   });
-  const poserLaVue = installerLaPage();
+  const poserLaVue = installerLaPage('bois');
   return rendre;
   function rendre() {
     const avant = panorama()?.scrollLeft;
     garderLeFocus(jeu, () => { jeu.innerHTML = renduDe(vue()); });
     const pano = panorama();
     if (pano) pano.scrollLeft = avant ?? centrer(pano);
-    poserLaVue(jeu, taille.hauteurDeVue());
+    ajusterLaScene(taille.hauteurDeVue());
+    poserLaVue(jeu);
     ajusterLeFond();
   }
 }

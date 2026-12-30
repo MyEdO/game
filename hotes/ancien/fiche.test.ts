@@ -2,7 +2,7 @@
 // MyEdO/game#5805
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, Puce } from '../../src/hote/elements';
-import { CADRES } from '../kit/ecran';
+import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { caseDeCarac, fiche, ficheDuHeros } from './fiche';
 

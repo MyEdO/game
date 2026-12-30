@@ -50,7 +50,7 @@ const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
 /** Un État porté, où la place manque à sa mention : son sceau et ses exemplaires, son nom au survol ; `attrs`, ceux du geste
  *  qu'il joue. */
 export const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
-  `<div class="etat-porte${p.id === pressee ? ' presse' : ''}" data-genre="etat" data-bulle="${esc(p.libelle)}"${attrs ? ` ${attrs}` : ''}>${p.icone ? sceau(d.icone(p.icone), 'menu') : ''}${Number(p.valeur) > 1 ? `<b>${esc(p.valeur ?? '')}</b>` : ''}</div>`;
+  `<div class="etat-porte${p.id === pressee ? ' presse' : ''}" data-genre="etat" data-bulle="${esc(p.libelle)}"${attrs ? ` ${attrs}` : ''}>${p.icone ? sceau(d.icone(p.icone)) : ''}${Number(p.valeur) > 1 ? `<b>${esc(p.valeur ?? '')}</b>` : ''}</div>`;
 /** Un rang de l'ordre du tour : son visage, sa vie et ses États ; son nom au survol, sa vie comptée sous l'actif. */
 function rang(e: Entite, d: DessinsDeLHote, pressee: string | undefined): string {
   const visage = visageDe(e), vie = vieDe(e);

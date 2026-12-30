@@ -8,8 +8,7 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
-import { CADRES } from '../kit/ecran';
-import { auxPlaces, cadreA, ecran, place } from './ecran';
+import { auxPlaces, cadreA, ecran, place, CADRES } from './ecran';
 import { epreuveDuGroupe, fenetreHorsDuCombat } from './epreuve';
 import { bandeDuGroupe, dessinerLesElements } from './elements';
 import { dansLesPages, elementsDeLaPlace, type DessinsDeLHote } from '../kit/elements';

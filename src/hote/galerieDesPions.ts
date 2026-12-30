@@ -64,7 +64,7 @@ function races(cat: Catalogue): SectionDeLaGalerie {
     pion(`${r.id}-${mot}`, `${r.label} (${mot})`, { statblock: { type: 'statblock', label: r.label, char: {} }, appearance: { ...apparence(r.id), sex } }, cat)));
   const enSoldat = liste.map((r) =>
     pion(`${r.id}-soldat`, `${r.label} (soldat)`, { creature: { id: 'humain' }, appearance: { ...apparence(r.id), sex: 'M' }, carrieres: { soldat: 1 }, inventaire: ARMES_DU_SOLDAT, combat: { talents: [{ id: 'maniement-de-deux-armes' }] } }, cat));
-  return { id: 'races', titre: 'Races de rendu', camp: 'groupe', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
+  return { id: 'races', titre: 'Races', camp: 'groupe', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
 /** Le peuple qui seul prend la carrière `id` : une de ses `races` ou l'espèce à qui elle est ouverte (`carriereOuverteA`), l'humain

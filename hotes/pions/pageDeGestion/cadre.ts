@@ -34,8 +34,6 @@ export function cadreDe(g: Gestion, v: Vue, suite?: () => void): Cadre {
     poser: (ecran, apres, { sansCoin, garder } = {}) => poserLEcran(g.vue, ecran, {
       forcer: true, ...(garder ? {} : { repartir: true }), coin: sansCoin ? '' : coin,
       apres: () => {
-        const plein = g.vue.querySelector('.ecran-plein');
-        if (plein) g.taille?.observe(plein);
         g.poserLaVue(g.vue);
         apres?.();
         suite?.();

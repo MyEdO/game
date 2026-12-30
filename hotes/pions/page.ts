@@ -15,7 +15,6 @@ import { choixGarde, stockageWeb } from '../../src/hote/stockageWeb';
 import { quiComprime } from '../../src/lib/stockage';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
-import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
 import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
@@ -126,11 +125,11 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
  *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`), les tables du livre lues dans leur texte
- *  (`tableDuLivre`), son signalement (`installerLeSignalement`) et ses listes à choisir (`installerLesListesAChoisir`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
- *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
+ *  (`tableDuLivre`), son signalement (`installerLeSignalement`) et ses listes à choisir (`installerLesListesAChoisir`) ; rend ce qui pose une vue rendue sous `racine` :
+ *  ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
-export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE): (racine: ParentNode, hauteur?: number) => void {
+export function installerLaPage(theme: ThemeDuKit = 'empire', vie = VIE_DE_LA_PAGE): (racine: ParentNode) => void {
   themes = theme === 'bois' ? TOUS_LES_THEMES : TOUS_LES_THEMES.filter((k) => k !== 'bois');
   poserLeTheme(themeGarde(theme).lire());
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
@@ -139,8 +138,7 @@ export function installerLaPage(theme: ThemeDuKit = 'bois', vie = VIE_DE_LA_PAGE
   installerLesSurvols({ table: tableDuLivre, vie });
   installerLeSignalement(dessinsSansPartie());
   installerLesListesAChoisir();
-  return (racine, hauteur) => {
-    if (hauteur !== undefined) ajusterLaScene(hauteur);
+  return (racine) => {
     gloserLeLivre(racine);
     plierLesLignes(racine);
     defilerAuBesoin(racine);

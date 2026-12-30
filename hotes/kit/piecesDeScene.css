@@ -79,7 +79,7 @@
 .gs-medaillon > .objet-peint { display: block; width: 84%; height: 84%; }
 /* la barre des gestes : le médaillon sur le nom */
 .gs-barre { --m: max(46px, calc(66 * var(--u))); display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(8 * var(--u)); }
-.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
+.gs-chrome .gs-icone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); width: max(72px, calc(104 * var(--u))); min-width: min-content; min-height: 48px; padding: calc(8 * var(--u)) calc(4 * var(--u)); font: 700 max(14px, calc(17 * var(--u)))/1.05 "Alegreya Sans", sans-serif; text-align: center; text-shadow: 0 0 5px rgb(var(--gs-contour)), 0 1px 3px rgb(var(--gs-contour)); }
 /* un groupe de la barre : son bouton, et son panneau au-dessus du pied */
 .gs-tiroir > summary { box-sizing: border-box; list-style: none; cursor: pointer; }
 .gs-tiroir > summary::-webkit-details-marker { display: none; }

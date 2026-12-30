@@ -2,7 +2,7 @@
 import { recitDeLIssue } from '../../src/hote/combat';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { avisDeLaScene, place } from './ecran';
-import type { Rect } from '../kit/ecran';
+import type { Rect } from '../pions/surfaceDEdition';
 import { monterEnPanneaux } from './gabarits';
 import { esc, reposerLesRondsDuZoom, rondsDuZoom } from '../kit/kit';
 import { ruban } from './primitives';

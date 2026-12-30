@@ -52,8 +52,9 @@ async function partir(page, quartier) {
 const FINI = `${JOUEUR} .gs-sieges > [aria-current]:has-text("Campagne finie"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
 const ENSUITE = `${JOUEUR} .gs-sieges > [aria-current]:has-text("Attend son tour"):visible`
-/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les lignes d'un choix qu'elle laisse à trancher. */
-const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre .gs-ligne.tenu[data-jeu]'
+/** Le geste mis en avant de la fenêtre qui tient la main au combat, sa ligne armée quand elle n'a pas d'appel, et les lignes d'un choix
+ *  qu'elle laisse à trancher : une ligne déjà choisie sous un appel ne se represse pas. */
+const GESTE_ARME = '.main .gs-devant .gs-appel[data-jeu], .main .gs-fenetre:not(:has(.gs-appel[data-jeu])) .gs-ligne.tenu[data-jeu]'
 const CARTE_A_CHOISIR = '.main .gs-fenetre .gs-ligne[data-jeu]'
 /** Le rond qui saute à la fin de ce qui se déroule, redessiné à chaque pas du combat. */
 const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]`
@@ -86,16 +87,21 @@ const debordements = (page) => page.evaluate(() => {
   const { scrollWidth, scrollHeight } = document.documentElement
   if (scrollWidth > innerWidth || scrollHeight > innerHeight) maux.push(`la page défile : ${scrollWidth}×${scrollHeight}`)
   const textes = []
-  // Une liste qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre.
-  const fenetreDe = (e, cadre) => {
-    for (let p = e; p !== cadre.parentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p.getBoundingClientRect()
+  // Une liste, ou la page au téléphone, qui défile coupe le texte au-delà de sa fenêtre : seul s'y mesure ce qui s'y montre. Une rangée ne défile qu'en largeur.
+  const horsDeSaFenetre = (e, r) => {
+    for (let p = e; p !== scene.parentElement; p = p.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(p), f = p.getBoundingClientRect()
+      if (/auto|scroll/.test(overflowY)) return r.top < f.top || r.bottom > f.bottom
+      if (/auto|scroll/.test(overflowX)) return r.left < f.left || r.right > f.right
+    }
+    return false
   }
   for (const cadre of scene.querySelectorAll(fixe ? ':scope > [data-rect]' : ':scope > *')) {
     const c = cadre.getBoundingClientRect()
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
+      if (!n.data.trim() || e.closest('svg, .piece > i') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
@@ -103,8 +109,7 @@ const debordements = (page) => page.evaluate(() => {
       const boite = etendue.getBoundingClientRect(), dit = n.data.trim().slice(0, 40)
       const blanc = Math.max(0, etendue.getClientRects()[0].height - parseFloat(getComputedStyle(e).fontSize) * k) / 2
       const r = { left: boite.left, right: boite.right, top: boite.top + blanc, bottom: boite.bottom - blanc }
-      const fenetre = fenetreDe(e, cadre)
-      if (fenetre && (r.top < fenetre.top || r.bottom > fenetre.bottom)) continue
+      if (horsDeSaFenetre(e, r)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
       for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
@@ -281,8 +286,8 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
+  assert.equal(await page.locator(`${LANCER}:not([aria-disabled="true"])`).count(), 1, 'le chef engagé, la cité s’offre')
   await engagerJusqua(page, 2)
-  assert.equal(await page.locator(LANCER).getAttribute('aria-disabled'), 'true', 'deux membres ne partent pas')
   await page.reload()
   await entrer(page, clic, 'continuer')
   assert.equal(await effectif(page), 2, 'la fondation reprise')
@@ -451,6 +456,24 @@ async function menerJusquAuCombat(combattant, ...autres) {
   }
   assert.ok(await combat.count(), `${combattant.nom} attend sa bataille`)
   return true
+}
+
+/** Répond au tour chez chacun des `joueurs` jusqu'à la bataille qui les réunit ; celle qu'un seul a sous les yeux, un quartier qu'il défend,
+ *  se joue d'abord chez lui. */
+async function menerAuDuel(joueurs) {
+  const enBataille = () => Promise.all(joueurs.map((j) => j.page.locator(`${JOUEUR} .combat:visible`).count()))
+  for (const limite = Date.now() + 600_000; Date.now() < limite;) {
+    // La bataille d'un duel s'ouvre chez l'un, puis chez l'autre.
+    if ((await enBataille()).some(Boolean)) await joueurs[0].page.waitForTimeout(3_000)
+    if ((await enBataille()).every(Boolean)) return
+    for (const j of joueurs) {
+      const seul = j.page.locator(`${JOUEUR} .combat:visible`)
+      if (await seul.count()) await seBattreJusqua([j], async () => !await seul.count())
+      else await avancer(j.page)
+    }
+    await joueurs[0].page.waitForTimeout(250)
+  }
+  assert.fail('les deux joueurs ne se rencontrent pas')
 }
 
 /** Presse sur l'écran de combat de `page` ce qu'un joueur qui se bat presserait : sa fenêtre, sinon, au tour d'un des siens, un ennemi
@@ -627,7 +650,7 @@ async function duel() {
     await marc.page.locator(`${JOUEUR} .gs-sieges > [data-ton="reussite"]`).nth(1).waitFor()
     await marc.presser('Entrer dans la cité')
     for (const j of joueurs) await j.partir('La porte Sud')
-    assert.deepEqual(await Promise.all(joueurs.map((j) => menerJusquAuCombat(j))), [true, true])
+    await menerAuDuel(joueurs)
     // Au même instant, chacun a les siens et un ennemi sous les yeux.
     await seBattreJusqua(joueurs, (page) => page.evaluate(() => {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)

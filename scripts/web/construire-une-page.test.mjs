@@ -167,10 +167,13 @@ test('le projet choisit un thème du kit sans fournir de chemin de feuille', () 
   }
 })
 
-test('un thème de l’ancien kit se refuse à une page neuve du dépôt', () => {
+test('une feuille de l’ancien kit se refuse à une page neuve du dépôt, par son thème ou nommée dans une planche', async () => {
+  const sortie = join(tmpdir(), 'construire-une-page-refusee')
   for (const theme of ['gestion', 'edition', 'aventure']) {
-    assert.throws(() => construireUnePage({ racine: cheminDuDepot('projets/malepierre'), theme }), /ancien kit/)
+    for (const [racine, entree] of [['projets/malepierre', 'page.ts'], ['scripts/recette', 'etats-de-malepierre.ts']])
+      await assert.rejects(construireUnePage({ racine: cheminDuDepot(racine), sortie, entree, titre: theme, theme }), /ancien kit/)
   }
+  await assert.rejects(construireUnePlanche({ racine: cheminDuDepot('hotes/pions/galerie'), sortie, entree: '../galerie.ts', feuilles: ['../../ancien/ronds.css'] }), /ancien kit/)
 })
 
 test('un module de la page ne peut pas réintroduire de feuille ou de document par Vite', async () => {

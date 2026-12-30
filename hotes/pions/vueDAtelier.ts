@@ -201,7 +201,7 @@ export function reglagesEnScene(f: FicheOuverte, onglets: readonly [OngletDAteli
   return {
     sorte: 'reglages', id: f.id, nom: f.nom, ...sousLeNom(f),
     outils: [{ nom: 'Annuler les changements', attrs: 'data-a="annulerLesChangements"', fermee: f.modifiee ? null : 'Rien n’a changé.' }],
-    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Elle reste à garder.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
+    appel: { nom: 'Voir la fiche', precision: f.neuve ? 'Pas encore gardée.' : 'Chaque changement est déjà gardé.', attrs: 'data-a="terminer"' },
     onglets: onglets.map(([k, nom]) => ({ nom, tenue: k === saisie.onglet, attrs: `data-a="onglet" data-k="${k}"` })), cle: `${f.id} ${saisie.onglet}`,
     html: ('fautes' in lue ? fautesDeSaisie(lue.fautes) : '') + saisieDAtelier(saisie),
   };

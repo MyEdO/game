@@ -21,7 +21,7 @@ const LONGUEUR_DU_CODE = 6;
 const FIGURES = 3;
 
 /** `aide` : ce qu'héberger veut dire. */
-export interface VueDuSalon { zones: Pick<ZonesDuSalon, 'salon.etat' | 'salon.gestes'>; aide: string; refus: string | null; decor?: readonly string[] }
+export interface VueDuSalon { zones: Pick<ZonesDuSalon, 'salon.etat' | 'salon.gestes'>; aide: string; refus: string | null; decor: readonly string[] }
 
 /** Le panneau du formulaire `f` : ce qu'il ouvre, ses champs, et son appel ou la raison qui le ferme. */
 const panneauDuFormulaire = (f: Formulaire, titre: string, aide: string, d: DessinsDeLHote): string => `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${panneauDeScene({

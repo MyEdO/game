@@ -4,16 +4,12 @@
  * `bandeau.css`.
  */
 import type { Entite, Jauge, Ligne, Portrait, Puce } from '../../src/hote/elements';
-import { CADRES } from '../kit/ecran';
-import { auxPlaces, place } from './ecran';
+import { auxPlaces, place, CADRES } from './ecran';
 import { dansLaCarte, designe, joue, type DessinsDeLHote } from '../kit/elements';
 import { dessinerLesElements, pucesEnLigne } from './elements';
-import { apercuDe, esc, rond, type Apercu, type DessinDIcone } from '../kit/kit';
-import { cadre, jauge, ruban } from './primitives';
+import { apercuDe, esc, type Apercu, type DessinDIcone } from '../kit/kit';
+import { cadre, clouer, etiquette, jauge, mesureDuNom, rondEnMarque, ruban, sceau } from './primitives';
 import { separateur } from '../kit/listes';
-import { clouer } from './primitives';
-import { sceau } from '../kit/marques';
-import { etiquette, mesureDuNom } from './primitives';
 import { nom, sousTitre } from '../kit/textes';
 
 /** Une case du bandeau : le `portrait` d'un héros (rendu), son nom, ce qu'il est (`sous`), ses Blessures (leur `texte`
@@ -35,7 +31,7 @@ export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre 
   <div class="case-du-heros${c.choisi ? ' choisi' : ''}"${serrees ? ` style="${mesureDuNom(c.nom)}"` : ''}${c.attrs ? ` ${c.attrs}` : ''}${apercuDe(c.apercu)} data-primitive="bandeauDuGroupe">${c.portrait}
     <div class="qui"${c.apercu ? '' : ` data-bulle="${c.nom}"`}>${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
       <div class="l2">${((serrees || c.enTete) && c.marques) || (serrees && c.bourse ? enBourse(c.bourse) : sousTitre({ texte: c.sous }))}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
-      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && !c.enTete && c.marques) || ''}${c.bourse && (!serrees || c.marques) ? enBourse(c.bourse) : ''}${c.dit ? `<div class="dit">${c.dit.icone ? (c.dit.mal ? sceau(c.dit.icone) : rond(c.dit.icone, c.dit.texte, '', 'menu', { arme: true, marque: true })) : ''}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
+      ${c.blessures ? jauge(c.blessures.part) : ''}${(!serrees && !c.enTete && c.marques) || ''}${c.bourse && (!serrees || c.marques) ? enBourse(c.bourse) : ''}${c.dit ? `<div class="dit">${c.dit.icone ? (c.dit.mal ? sceau(c.dit.icone) : rondEnMarque(c.dit.icone, c.dit.texte, 'menu', true)) : ''}<p>${c.dit.texte}</p></div>` : ''}${c.suite ?? ''}
     </div>
   </div>`);
   const rangee = serrees

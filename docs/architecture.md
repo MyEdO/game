@@ -788,8 +788,7 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
-                            pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
-                            `ajusterLaScene`), `pions.css` (assemblé selon le thème de la page).
+                            pose chaque vue rendue, son glossaire), `pions.css` (assemblé selon le thème de la page).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`. Tout écran d'un
                             jeu ou d'un outil se compose de ses pièces en scène (`*DeScene.ts`, classes `gs-…`) ; quelle page, quel
                             écran déjà fait et quelle pièce prendre : [faire un écran](ecrans.md). `piecesDeScene.ts` porte les

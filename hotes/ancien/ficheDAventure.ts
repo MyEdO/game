@@ -1,8 +1,7 @@
 /** La fiche à onglets et la progression d'un membre de compagnie. MyEdO/game#5236, #5805 */
 import type { ApercuDAventure as Apercu } from './renduDAventure';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
-import { CADRES } from '../kit/ecran';
-import { cadreA } from './ecran';
+import { cadreA, CADRES } from './ecran';
 import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from './fiche';
 import { apercuDe, esc, picto, portrait, type DessinDIcone } from '../kit/kit';
 import { caseObjet, medaillon, onglets, plaque } from './primitives';

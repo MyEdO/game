@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ajusterLaScene, CADRES } from '../kit/ecran';
-import { auxPlaces, cadreA, ecran, fenetreDuBas, installerLesMenus, menuDeGestes, place } from './ecran';
+import { auxPlaces, cadreA, ecran, fenetreDuBas, installerLesMenus, menuDeGestes, place, ajusterLaScene, CADRES, tenirLaScene } from './ecran';
 import { plaque } from './primitives';
+import { direLEcranPose } from '../kit/pose';
 
 const poser = (html: string) => {
   document.body.innerHTML = html;
@@ -33,6 +33,18 @@ describe('le gabarit d’écran du kit', () => {
     vue(1366, 540);
     ajusterLaScene(720);
     expect(page.querySelector<HTMLElement>('.scene-fixe')!.style.transform).toBe('scale(0.75)');
+  });
+
+  it('tenue, la scène reprend son échelle à chaque écran posé et à chaque taille de la fenêtre', () => {
+    tenirLaScene();
+    vue(1600, 900);
+    const scene = poser(ecran({ nom: 'Fiche', cadres: '' })).querySelector<HTMLElement>('.scene-fixe')!;
+    document.documentElement.style.setProperty('--echelle', '2');
+    direLEcranPose();
+    expect([scene.style.transform, document.documentElement.style.getPropertyValue('--echelle')]).toEqual(['scale(1.25)', '1.25']);
+    vue(1280, 720);
+    dispatchEvent(new Event('resize'));
+    expect(scene.style.transform).toBe('scale(1)');
   });
 
   it('la fenêtre du bas pose sa rangée de gestes quand elle porte une plaque ou sa réserve, rien sinon : la rangée vide ne couvre pas le bas de ses places', () => {

@@ -133,3 +133,5 @@
   .edition .couches-du-plan { position: static; }
   .edition .pied-du-plan { flex-wrap: wrap; padding-block: 6px; }
 }
+/* sous la pause, rien d'autre que le lieu */
+:is(.accueil-de-campagne, body):has(> .gs-pause) :is(.scene-fixe, .enseigne), main:has(> .gs-pause) > .navigation-colonie { visibility: hidden; }

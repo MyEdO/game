@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Puce } from '../../src/hote/elements';
 import { dossier } from './dossier';
-import { CADRES } from '../kit/ecran';
+import { CADRES } from './ecran';
 import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';

@@ -2,8 +2,7 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
-import { aLaPlace, auxPlaces, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
-import { CADRES } from '../kit/ecran';
+import { aLaPlace, auxPlaces, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces, CADRES } from './ecran';
 import { eprouve, seuilDuJet, bouton, choixDeroule, dessinerLesElements, facesDuD100, jetonsDesReserves } from './elements';
 import { quiJette, designe, elementsDeLaPlace, gesteDuBouton, joue, texteSurvole, type DessinsDeLHote } from '../kit/elements';
 import type { CadreDuGabarit, Gabarit } from './gabarits';
@@ -24,12 +23,11 @@ import {
   type Testeur,
 } from './jet';
 import { apercu, bulle, esc, apercuDe, moinsPlus, picto, portrait as portraitDuKit, rond, type Reglage } from '../kit/kit';
-import { cadre, jauge, onglets as ongletsDuKit, outil, plaque } from './primitives';
+import { cadre, jauge, onglets as ongletsDuKit, outil, plaque, sceau } from './primitives';
 import { BUSTES } from './bustes';
 import { etatEnSceau, MOTS_DU_COMBAT } from '../kit/combatDeScene';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves } from './primitives';
-import { sceau } from '../kit/marques';
 import { etiquette, plusLongMot, titre as titreDuPanneau } from './primitives';
 import { glose, ligne as regle, nom, rubrique, sousTitre } from '../kit/textes';
 import { filet, mention } from './primitives';

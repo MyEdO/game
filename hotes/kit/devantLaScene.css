@@ -29,7 +29,7 @@
 .grande-scene:has(.gs-fenetre) .gs-sorties, .joueur-de-campagne:has(> .vue .gs-fenetre) .gs-nouvelles { display: none; }
 /* la fenêtre : à la hauteur de ce qu'elle dit, au pied de l'écran */
 .gs-fenetre { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: calc(14 * var(--u)); padding: calc(44 * var(--u)); }
-.gs-fenetre > .gs-panneau { width: min(100%, calc(980 * var(--u))); max-height: 100%; }
+.gs-fenetre > .gs-panneau { width: min(100%, calc(980 * var(--u))); max-height: 100%; background: rgba(var(--gs-fond), .98); }
 .gs-devant :is(.gs-sous-titre, h3, .gs-ligne em) { font-size: calc(21 * var(--u)); }
 .gs-fenetre .gs-corps > p { font-size: calc(25 * var(--u)); }
 .gs-fenetre > .gs-panneau > footer { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; padding-bottom: calc(16 * var(--u)); }

@@ -6,18 +6,17 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
-import { CADRES, type Rect } from '../kit/ecran';
-import { aLaPlace, auxPlaces, cadreA, ecran } from './ecran';
+import type { Rect } from '../pions/surfaceDEdition';
+import { aLaPlace, auxPlaces, cadreA, ecran, CADRES } from './ecran';
 import { dessinerLesElements, genreDe, jetonsDesReserves, mentionDe, TEINTE } from './elements';
 import { elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, gesteOuRefus, type DessinsDeLHote } from '../kit/elements';
 import { bandeauDesHeros } from './bandeau';
 import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { apercuDe, coins, esc, moinsPlus, picto, rond, type Apercu, type Reglage } from '../kit/kit';
-import { croix, jauge, onglets, plaque } from './primitives';
+import { croix, jauge, onglets, plaque, sceau, rondEnMarque } from './primitives';
 import { ligneDeListe, puce as puceDeListe, separateur } from '../kit/listes';
 import { reserves } from './primitives';
-import { sceau } from '../kit/marques';
 import { defile, prose } from '../kit/pages';
 import { rapidesDeLaFiche } from './tour';
 import { etiquette } from './primitives';
@@ -230,7 +229,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
     ${savoir ? glose({ texte: esc(savoir.texte) }) : ''}${sues.length ? `<div class="mentions">${sues.map((p) => mentionDe(p, genreDe(p.id)!)).join('')}</div>` : ''}${dort ? glose({ texte: [dort.libelle, dort.valeur ?? []].flat().map(esc).join(separateur()) }) : ''}
     ${texte || enTete || listes.length > 1 ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !texte || !!enTete }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
-      marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
+      marque: x.presse ? rondEnMarque(coche, 'Fait', 'menu', true) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
     ${nature ? `${prose([nature.texte], 'nature de la Faveur', { classe: 'nature' })}${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
       ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}

@@ -1211,7 +1211,7 @@ export const ecran = {
   'ecran.compendium.identifiant': 'Identifiant',
   'ecran.compendium.maison': 'Maison : {raison}',
   'ecran.compendium.modifier': 'Modifier',
-  'ecran.compendium.rechercher': 'Rechercher dans tout le Compendium',
+  'ecran.compendium.rechercher': 'Chercher dans le Compendium',
   'ecran.compendium.filtrerLIndex': 'Filtrer les catégories',
   'ecran.compendium.entrees': 'entrées',
   'ecran.compendium.precedent': 'Précédent',

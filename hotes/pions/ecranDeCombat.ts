@@ -22,7 +22,7 @@ import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } fro
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, joue, type DessinsDeLHote } from '../kit/elements';
-import { ajusterLaScene } from '../kit/ecran';
+import { direLEcranPose } from '../kit/pose';
 import { monterLeGabarit } from '../kit/gabarits';
 import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
 import { defilerAuPied } from '../kit/listes';
@@ -471,13 +471,15 @@ export function mettreALEchelle() {
   }
 }
 
-/** Pose le haut du champ sous l'ordre des tours de la scène fixe quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
+/** L'ordre des tours d'un combat en panneaux (`habit`), le seul qui prenne de la place au champ. */
+const rectDeLOrdre = () => (enCours?.habit ? scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect() : undefined);
+
+/** Pose le haut du champ sous l'ordre des tours (`rectDeLOrdre`) quand il tient la largeur de l'écran, en haut de l'écran sous le récit de la
  *  fin (`recitPose`), sans bouger ce que le champ montre. */
 function poserLeChampSousLOrdre() {
   const champ = $('.champ-de-bataille');
   const cadre = champ.parentElement!.getBoundingClientRect();
-  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const ordre = rect('.scene-fixe #ordre'), chrome = rect('.chrome-du-combat');
+  const ordre = rectDeLOrdre(), chrome = scene?.querySelector<HTMLElement>('.chrome-du-combat')?.getBoundingClientRect();
   const haut = ordre && chrome && !recitPose() && ordre.width > cadre.width / 2 ? Math.max(0, Math.round(Math.min(ordre.bottom, chrome.bottom) - cadre.top)) : 0;
   const avant = champ.offsetTop;
   if (haut === avant) return;
@@ -503,7 +505,7 @@ function basDegage(champ: HTMLElement): number {
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
 function gaucheCouverte(champ: HTMLElement): number {
-  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('.scene-fixe #ordre')?.getBoundingClientRect();
+  const cadre = champ.getBoundingClientRect(), ordre = rectDeLOrdre();
   return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
@@ -701,7 +703,7 @@ const branches = new WeakSet<HTMLElement>();
  *  élément de la main, du récit et de la pause (`brancherLesElements`) : la demande de quitter le combat
  *  (`demanderDeQuitter`), la fin du combat qui le ferme ou le passe (`fermerLeCombat`), tout autre
  *  joué dans la partie de la source vivante ; aucun clic ni changement n'en remonte. Au redimensionnement, les scènes fixes
- *  suivent (`ajusterLaScene`), le récit posé avec elles (`ajusterLeRecit`), jusqu'à la fin de `vie`, qui retire l'écran et
+ *  suivent (`direLEcranPose`), le récit posé avec elles (`ajusterLeRecit`), jusqu'à la fin de `vie`, qui retire l'écran et
  *  oublie sa scène. */
 function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   if (branches.has(ecran)) return;
@@ -742,7 +744,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     if (!ecran.isConnected) return;
     if (scene === ecran) mettreALEchelle();
     if (enCours?.scene !== ecran) return;
-    ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+    direLEcranPose();
     defilerAuPied(ecran);
     ajusterLeRecit();
   }, { signal: vie });
@@ -1164,7 +1166,7 @@ function rattraper() {
       rang.classList.toggle('au-jet', jeteurs.includes(idDuRang(rang)));
     }
     mettreEnForme($('.main'));
-    ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+    direLEcranPose();
     if ($('.plateau').querySelector('.pion.actif')) suivreLaMain(false, jeteurs);
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
     passerLaPauseNue();
@@ -1566,10 +1568,6 @@ function poserLePasALEcran(p: Pas, anime = true) {
   poserLeChrome();
 }
 
-/** La hauteur de vue où se posent les scènes fixes de l'écran, le chrome du combat, le tour de l'actif et le récit de la
- *  fin : la hauteur logique du kit (`ajusterLaScene`). */
-const HAUTEUR_DE_LA_SCENE = 720;
-
 /** Ce que le combat ouvert offre à la place de la fin du tour quand il se déroule sans que le joueur y joue, des pas
  *  restant à poser (l'issue figée d'un combat rejoué, la rencontre vivante en cadence automatique, `combatAutomatique`) :
  *  « Passer » (`offreDePasser`) ; rien sinon. */
@@ -1592,7 +1590,7 @@ function dessinsDuPas(p: Pas): DessinsDeLHote {
 
 /** Pose le chrome du combat (`teteDeScene`) du pas posé : son round, son ordre du tour, le journal de
  *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), « Passer » à la place de la fin du tour tant que l'issue figée se déroule (`offresDuDeroule` ; la source vivante le porte au tour de l'actif qu'elle pose sans main), les portraits tirés des pions du pas (`dessinsDuPas`) ; chaque
- *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`), le journal entier
+ *  ligne du journal glosée (`gloser`), l'écran dit posé (`direLEcranPose`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`), le journal entier
  *  amené en vue là où le chrome défile (au téléphone). */
 function poserLeChrome() {
   const r = enCours!;
@@ -1602,7 +1600,7 @@ function poserLeChrome() {
   const montage = [{ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessinsDuPas(p), { pressee: r.journalOuvert ? 'journal' : undefined }] as const;
   chrome.innerHTML = (r.habit?.tete ?? teteDeScene)(...montage);
   chrome.querySelectorAll<HTMLElement>('[data-piece^="journal"] p').forEach(r.gloser);
-  ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  direLEcranPose();
   poserLeChampSousLOrdre();
   defilerAuPied(chrome);
   if (r.journalOuvert) chrome.querySelector('[data-piece="journal-entier"]')?.scrollIntoView?.({ block: 'nearest' });
@@ -1612,13 +1610,13 @@ function poserLeChrome() {
 const recitPose = (): boolean => !!enCours && [...$('.combat-ecran').children].some((e) => (e.classList.contains('main') ? [...e.children] : [e]).some((x) => x.matches('.ecran-plein, .gs-recit, .gs-fiche')));
 
 /** Dit sur l'écran de combat ouvert si une page le tient (`recitPose`), par la classe `recit-pose` de
- *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et pose
- *  alors à l'écran la scène du récit (`ajusterLaScene`). */
+ *  `.combat-ecran` que lit `pions.css` (un `:has()` y ferait recalculer le style du plateau entier à chaque pas), et le
+ *  dit posé (`direLEcranPose`). */
 function ajusterLeRecit() {
   const pose = recitPose();
   $('.combat-ecran').classList.toggle('recit-pose', pose);
   poserLeChampSousLOrdre();
-  if (pose) ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  if (pose) direLEcranPose();
 }
 
 /** Les dessins du récit d'une issue figée : ceux de la page, sans partie dont tirer un portrait, que le récit d'une issue

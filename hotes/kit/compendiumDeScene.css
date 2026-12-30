@@ -67,4 +67,5 @@
   .gs-qui-y-renvoie > .gs-panneau { max-height: 60vh; }
   .gs-lue :is(.gs-faits, .gs-renvois) { columns: 1; }
   .gs-lue > .gs-panneau > .gs-corps { overflow-x: auto; }
+  .gs-lue > .gs-panneau:has(.gs-formulaire) > footer { position: sticky; z-index: 1; bottom: -14px; background: rgb(var(--gs-fond)); }
 }

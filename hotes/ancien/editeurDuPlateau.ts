@@ -4,7 +4,7 @@ import { jouerDansLEdition } from '../../src/hote/editeur/gestes';
 import { reperesDuPlan, zonesDeLEditeur } from '../../src/hote/editeur/vues';
 import { ligne } from '../../src/hote/elements';
 import { ErreurDeGeste } from '../../src/hote/partie';
-import { ajusterLaScene } from '../kit/ecran';
+import { ajusterLaScene } from './ecran';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterEnPanneaux } from './gabarits';
 import { esc } from '../kit/kit';

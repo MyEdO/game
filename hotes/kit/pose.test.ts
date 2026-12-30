@@ -2,7 +2,7 @@
 // MyEdO/game#7507
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type EcranMonte, monterLeGabarit } from './gabarits';
-import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
+import { decorPose, ECRAN_POSE, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
 import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
 
 const DESSINS = {
@@ -249,20 +249,13 @@ describe('la pose d’un écran', () => {
     expect(libre).toBeTypeOf('function');
   });
 
-  it('reprend son échelle quand un autre écran de la page a posé la sienne', () => {
-    Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
-    poser({});
-    document.documentElement.style.setProperty('--echelle', '2');
-    poser({ gauche: 'liste' });
-    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('1.25');
-  });
-
-  it('suit la taille de la vue', () => {
-    Object.assign(window, { innerWidth: 1280, innerHeight: 720 });
-    poser({});
-    Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
-    window.dispatchEvent(new Event('resize'));
-    expect(racine.querySelector<HTMLElement>('.scene-fixe')!.style.transform).toBe('scale(1.25)');
+  it('dit au document chaque écran posé (`ECRAN_POSE`), sa scène en place', () => {
+    const dit = vi.fn(() => !!racine.querySelector('.scene-fixe'));
+    document.addEventListener(ECRAN_POSE, dit);
+    poser({ gauche: 'une' });
+    poser({ gauche: 'deux' });
+    document.removeEventListener(ECRAN_POSE, dit);
+    expect(dit.mock.results.map((r) => r.value)).toEqual([true, true]);
   });
 });
 

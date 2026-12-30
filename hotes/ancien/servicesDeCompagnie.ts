@@ -9,8 +9,7 @@ import { ligneDeListe } from '../kit/listes';
 import { mention } from './primitives';
 import { rangDePas } from './primitives';
 import { glose } from '../kit/textes';
-import { CADRES } from '../kit/ecran';
-import { cadreA } from './ecran';
+import { cadreA, CADRES } from './ecran';
 import { attributsDAventure, confirmationDuRenvoi } from './piecesDAventure';
 
 export type ActionDuService =

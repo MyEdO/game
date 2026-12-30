@@ -144,14 +144,12 @@
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 .combat-ecran > .main > * { pointer-events: auto; }
-.combat-ecran > .main:not(:has(> .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
+.combat-ecran > .main.main:not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
 .combat-ecran > .main:has(> .gs-moment:not(.a-gravure)), .combat-ecran > .main > .gs-moment:not(.a-gravure) { pointer-events: none; }
-/* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
-   scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
-   le pointeur, le reste le laisse au plateau. */
+/* le chrome du combat (`poserLeChrome`) au-dessus du plateau : seul ce qui s'y dessine prend le pointeur */
 .chrome-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 @media (max-width: 899px) {
-  /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
+  /* le chrome en haut, le tour au pied, chacun défile */
   .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; }
   .annonce-du-coup { top: 126px; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
@@ -230,6 +228,3 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
 
-.camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
-.camp-du-jet .portrait { width: 74px; height: 92px; }
-.camp-du-jet .nom-propre { white-space: normal; }

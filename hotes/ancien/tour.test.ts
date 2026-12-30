@@ -2,7 +2,7 @@
 // MyEdO/game#5236, #5742, #5209
 import { describe, expect, it } from 'vitest';
 import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Entite, type Jet, type Ligne, type Puce } from '../../src/hote/elements';
-import { CADRES } from '../kit/ecran';
+import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from '../kit/elements';
 import { monterEnPanneaux } from './gabarits';
 import { tourDeCombat } from './tour';

@@ -5,6 +5,7 @@ import { refusDEnregistrer } from '../../../src/hote/editeur/projet';
 import { calquesDEdition } from '../calquesDEdition';
 import { choixDeCampagne } from '../../pions/choixDeCampagne';
 import { chapitreAuDepot, ecrireAuDepot, INDEX_DU_SOURCE, lireAuDepot } from '../../pions/depotDuPoste';
+import { tenirLaScene } from '../ecran';
 import { monterLEditeurDuPlateau } from '../editeurDuPlateau';
 import { dessinsSansPartie, installerLaPage } from '../../pions/page';
 
@@ -15,7 +16,8 @@ export function monterLEditeur(page: HTMLElement, lu: { id: string }, depot: Dep
   const ouverte = editionDuDepot(lu, depot.manifeste, calques.gardes(lu.id));
   if (!ouverte.ok) throw new Error(ouverte.refus);
   let { session } = ouverte;
-  const poser = installerLaPage();
+  const poser = installerLaPage('bois');
+  tenirLaScene();
   const plateau = page.appendChild(document.createElement('div'));
   monterLEditeurDuPlateau(plateau, session, {
     dessins: dessinsSansPartie(), calques, chapitre: depot.chapitre,
