@@ -1,4 +1,4 @@
-/** La bande qui survient dans la scène où le groupe se tient, hors d'un trajet. LRC 093 l.17, l.55 ; PDTC 63 l.49 ; MyEdO/game#6595 */
+/** La bande qui survient dans la scène où le groupe se tient, hors d'un trajet. LRC 093 l.17, l.55 ; PDTC 63 l.51 ; MyEdO/game#6595 */
 import { garanti } from '../lib/garanti';
 import { adversairesDeLaBande, entreeDeLaBande, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
 import type { Get, Set } from './flowTypes';

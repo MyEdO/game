@@ -98,6 +98,7 @@ export const TABLES = {
       // Une transition au premier niveau s'annonce avant de jouer ; un effet qui quitte la scène en jouant arrête le jour
       // au goulot des étapes (`sceneDeLEtape`). #4115
       if (perilInterrupts(peril.effects, get().scene?.id)) {
+        if (get().travelPlan?.interrupt) return {}; // la journée s'interrompt déjà, sa suite différée attend
         set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
         lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects) ?? []));
         // Les périls RESTANTS n'ont plus lieu d'être : le trajet s'arrête ici. La troncature — et non

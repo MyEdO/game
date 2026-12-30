@@ -1806,8 +1806,8 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
 describe('rencontre du jour sur la rivière : la table que le modèle nomme pour la rivière (#6551)', () => {
   const rangee = (id: string) => ({ id, label: id, min: 1, max: 10 });
   /** Le jour sur la rivière sous l'édition `progression`, le dé du jour à la face de la route : la rangée tirée, aucune
-   *  sans dé du jour. */
-  const tireeSurLaRiviere = (progression?: '5e') => {
+   *  sans dé du jour. `avant` : ce qui survient avant le dé. */
+  const tireeSurLaRiviere = (progression?: '5e', avant?: () => void) => {
     launch(false, 45, { perilDie: 3 });
     if (progression) set({ party: get().party.map((h) => ({ ...h, progression })) });
     banc.recomposer(avecLesTablesDuJour(get().catalogue, [
@@ -1820,13 +1820,20 @@ describe('rencontre du jour sur la rivière : la table que le modèle nomme pour
     const duJour = buildRiverDayCascade(get, set, trajet).steps.find((s) => s.kind === 'rencontreDeVoyageDuJour');
     if (!duJour) return null;
     const tire = { ...duJour, table: { ...duJour.table!, result: { id: 'rencontre', roll: 3, die: 3, lines: [] } } };
-    const [tirage] = applierDe(tire.kind)!(get, set, tire, undefined, { steps: [tire], index: 0 })!.insert!;
+    avant?.();
+    const [tirage] = applierDe(tire.kind)!(get, set, tire, undefined, { steps: [tire], index: 0 })!.insert ?? [];
+    if (!tirage) return null;
     const table = garanti(entreeDe('effectTables', tirage.table!.tableId, get().catalogue), tirage.table!.tableId, 'table tirée');
     return { kind: tirage.kind, rangee: table.entries[0].id };
   };
 
   it('édition 5e : le dé du jour fait tirer la table de rivière du modèle', () => {
     expect(tireeSurLaRiviere('5e')).toEqual({ kind: 'rencontreDeVoyage', rangee: 'rangee-de-la-riviere' });
+  });
+
+  it('le bateau coulé, ou la journée interrompue par une embuscade qui attend, le dé du jour ne fait plus rien rencontrer', () => {
+    expect(tireeSurLaRiviere('5e', () => poserSurLaCoqueDuTrajet(banc, 'naufrage'))).toBeNull();
+    expect(tireeSurLaRiviere('5e', () => set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt: { kind: 'effects', effects: [] } } }))).toBeNull();
   });
 
   it('édition 4e : le modèle ne nomme aucune table pour la rivière, le jour fluvial ne tire rien', () => {
@@ -2269,6 +2276,16 @@ describe('les périls subis d’une table du jour', () => {
     expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuveEchouageForce']);
     subir(ECUEIL);
     expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuvePerilNavigation']);
+  });
+
+  it('l’op `jourDeRetard` doit ses heures à la descente, une journée de navigation sans elles (MSRC 06 l.124)', () => {
+    const dues = (heures?: number) => {
+      devant(ALGUES);
+      set({ pendingCascade: null });
+      applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'jourDeRetard', ...(heures ? { heures } : {}) }] }]);
+      return get().travelPlan!.river!.heuresDues;
+    };
+    expect([dues(4), dues()]).toEqual([4, baseHoursPerDay(get().worldMap!)]);
   });
 
   it('le navire du groupe garde l’État de sa coque jusqu’à un lieu où l’amarrer (SYL 09 l.137)', () => {

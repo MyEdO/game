@@ -1606,20 +1606,20 @@ export function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTraj
   return lines;
 }
 
-/** Le trajet terrestre en cours prend un jour de retard : un jour de route de plus à l'horloge, dont les Tests
+/** Le trajet terrestre en cours prend `heures` de retard, un jour sans elles : autant de route de plus à l'horloge, dont les Tests
  *  d'Exposition et de contagion s'ouvrent dans la séquence en cours avec l'entretien dû à minuit en 5e. LDB 51 l.215, CRB 038 l.13 */
-export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
-  for (const st of avancerLeTrajet(get, MINUTES_PER_DAY)) pushStep(set, { ...st, id: idDansLaSequence(get, st.id, purposeDeLaCascadeEnCours(get())) }, purposeDeLaCascadeEnCours);
+export function prendreDuRetard(get: Get, set: Set, heures = MINUTES_PER_DAY / 60): EntreeDuJournal[] {
+  for (const st of avancerLeTrajet(get, heures * 60)) pushStep(set, { ...st, id: idDansLaSequence(get, st.id, purposeDeLaCascadeEnCours(get())) }, purposeDeLaCascadeEnCours);
   return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
 }
 
-/** Les `n` Étapes que le trajet terrestre en cours gagne en route lui coûtent chacune un jour (`prendreUnJourDeRetard`), sauf
+/** Les `n` Étapes que le trajet terrestre en cours gagne en route lui coûtent chacune un jour (`prendreDuRetard`), sauf
  *  là où les Étapes en font la durée (`joursParEtapeDe`) ; rien quand il en perd. Lustria 83 l.60, l.122, l.127 */
 export function prendreLeRetardDesEtapes(get: Get, set: Set, n: number): EntreeDuJournal[] {
   const { travelPlan, worldMap, catalogue } = get();
   const route = travelPlan?.land && worldMap?.routes.find((r) => r.id === travelPlan.routeId);
   if (!route || joursParEtapeDe(worldMap, route, catalogue) !== undefined) return [];
-  return Array.from({ length: Math.max(0, n) }).flatMap(() => prendreUnJourDeRetard(get, set));
+  return Array.from({ length: Math.max(0, n) }).flatMap(() => prendreDuRetard(get, set));
 }
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`

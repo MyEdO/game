@@ -86,6 +86,7 @@ export const voyage = {
   'air.tenirLAir': 'Tenir l’air',
   'air.altitudePerdue': 'Altitude perdue',
   'fleuve.modificateurDeDerive': 'Dérive',
+  'fleuve.modificateurDesEaux': 'Eaux difficiles',
   'fleuve.modificateurHorsDeControle': 'Hors de contrôle',
   'fleuve.naufrageSansRedressement': "Le bateau n'est pas redressé et coule en {be} tours.",
   'fleuve.detailDuDeblayage': 'Dégager les débris (3d10 objets) : du temps perdu, mais la coque est épargnée.',

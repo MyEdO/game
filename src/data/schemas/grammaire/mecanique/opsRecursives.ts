@@ -392,8 +392,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
-  /** Chacun des héros visés en chemin jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
-   *  de zéro. DSLF 113 l.54 */
+  /** Chacun des héros visés jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
+   *  de zéro. Au bout de `tentativesMax` Rounds, il échoue : le Test du dernier joué, `echec` se joue une fois, sur le premier à avoir échoué.
+   *  DSLF 113 l.54 ; LRC 093 l.61 */
   testEtenduDeChacun: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('testEtenduDeChacun'),
     ...jetSchema.shape,
@@ -402,7 +403,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     ...cibleEtendueSchema.shape,
     stake: stakeRefSchema,
     maladresse: executeesDe(liens.opDesHerosVises()),
-  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
+    tentativesMax: z.number().int().min(1).optional(),
+    echec: executeesDe(liens.opDesHerosVises()).optional(),
+  }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
   /** `navireHostile` — MDG 15 l.141, l.147 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),

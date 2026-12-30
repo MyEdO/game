@@ -39,6 +39,7 @@
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 05 l.166`, `EW 05 l.31`, `TNP 03 l.9`
+- [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
 ---
 
@@ -881,6 +882,22 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 **Voir aussi** : [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiaireou-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp)
+
+## Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)
+
+**Source RAW** : `PDTC 66 l.52-74`, `LRC 008 l.5-100`, `LRC 009 l.31-43`
+
+Les profils sont au catalogue (`src/data/creatures.json`). Deux règles de peuplement les accompagnent :
+
+- **Tout skaven des galeries** :
+
+> « Tous les skavens ont l'expérience, souvent la seule, de la vie et des combats sous terre. Par conséquent, ils possèdent tous les Talents Rat d'égout et Combattant en espace clos. » — `LRC 008 l.5`
+
+- **Un cultiste du Croc Jaune** se reconnaît à un signe :
+
+> « Ils peuvent être identifiés par le fait qu'ils ont arraché une de leurs incisives pour la porter accrochée à un cordon autour de leur cou. » — `LRC 009 l.31`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiaireskavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
 ## Bilan de fidélité
 

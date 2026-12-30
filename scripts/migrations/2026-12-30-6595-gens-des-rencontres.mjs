@@ -35,6 +35,9 @@ const VESTE = { id: 'armure', parLocalisation: { tete: 0, brasG: 1, brasD: 1, co
 const arme = (value, arg) => ({ id: 'arme', value, arg });
 const corps = (value, arg) => ({ id: 'arme', value, arg, natural: true });
 const tir = (value, arg, range) => ({ id: 'a-distance', value, arg, range });
+const milieux = (ids, provenanceDesMilieux) => ({ milieux: ids, provenanceDesMilieux });
+const EGOUTIERS = milieux(['ville', 'egouts'], { source: { book: LRC, page: 9, note: 'LRC 009 l.31' } });
+const SOUS_TERRE = milieux(['souterrain', 'egouts'], { maison: 'Il suit les skavens du LDB (LDB 84 l.69).' });
 const intangible = (label) => ({ label, nature: 'intangible' });
 
 const SPECS_NEUVES = {
@@ -122,14 +125,14 @@ const PROFILS = [
     'Corps à corps (Base) 36, Esquive 44, Natation 40, Ragot 36, Ramer 44, Résistance 34, Résistance à l\'alcool 36, Voile 42',
     [{ id: 'infatigable' }],
     [tir(9, 'arbalete', 60), arme(7, 'arme-simple'), VESTE],
-    [{ id: 'arbalete' }, { id: 'carreau', count: { fixed: 12 } }, { id: 'epee' }, { id: 'veste-de-cuir' }, PISTOLES(2, 10)], { named: false }],
+    [{ id: 'arbalete' }, { id: 'carreau', count: { fixed: 12 } }, { id: 'epee' }, { id: 'veste-de-cuir' }, PISTOLES(2, 10)], { named: false, ...milieux(['riviere'], { maison: 'Métier des rivières.' }) }],
   ['graf-orlok', '« Graf » Orlok', 'Noble vampire', MSRC, '05', 21, 161, 'graf-orlok', [0, 0], 'vampire', 'Les morts sans repos',
     '6 60 40 50 40 50 70 40 40 60 40 19',
     'Discrétion 80, Langue (Classique) 55, Langue (Estalien) 50, Langue (Tiléen) 55, Savoir (Histoire) 65, Savoir (Vampires) 75',
     [],
     [corps(9, 'Griffes'), { id: 'champion' }, { id: 'grimpant' }, { id: 'morsure', value: 8 }, { id: 'mort-vivant' }, { id: 'vampirique' }, { id: 'vision-nocturne' }],
     [{ id: 'sceau-d-argent', spec: 'sceau de la famille Orlok, en or massif' }, CO(3, 10)], { grantGroups: ['mort-vivant'], genre: { id: 'vampire' } }],
-  ['wolmar-rotte', 'Wolmar Rotte', 'Charlatan humain (Bronze 5)', EDOC, '11', 47, 129, 'wolmar-rotte', [0, 0], 'humain', 'Pègre, guet et chasseurs de primes',
+  ['wolmar-rotte', 'Wolmar Rotte', 'Charlatan humain (Bronze 5)', EDOC, '11', 46, 117, 'wolmar-rotte', [0, 0], 'humain', 'Pègre, guet et chasseurs de primes',
     '4 27 41 29 37 36 49 28 39 29 45 10',
     'Calme 58, Charme 59, Divertissement (Interprétation) 59, Divertissement (Narration) 54, Escamotage 54, Évaluation 50, Intuition 46, Marchandage 54, Pari 50, Perception 46, Ragot 54, Résistance à l\'alcool 35, Subornation 54',
     [{ id: 'baratiner' }, { id: 'chanceux', times: 3 }, { id: 'criminel' }, { id: 'mains-agiles' }, { id: 'maitrise-des-des' }, { id: 'tricheur' }],
@@ -146,25 +149,25 @@ const PROFILS = [
     'Athlétisme 37, Corps à corps (Base) 44, Discrétion (Urbaine) 37, Escalade 45, Intimidation 45, Perception 40, Résistance 45, Savoir (Skavens) 38',
     [{ id: 'frappe-assommante' }],
     [arme(7, 'dague'), arme(8, 'arme-simple'), VESTE],
-    [{ id: 'dague' }, { id: 'arme-simple', spec: 'gourdin' }, { id: 'veste-de-cuir' }, PISTOLES(1, 10)], { grantGroups: ['cultiste'] }],
-  ['cultiste-du-croc-jaune-lrc', 'Cultiste du Croc Jaune', null, LRC, '009', 9, 47, 'autres-adversaires', null, 'humain', CULTISTES,
+    [{ id: 'dague' }, { id: 'arme-simple', spec: 'gourdin' }, { id: 'veste-de-cuir' }, PISTOLES(1, 10)], { grantGroups: ['cultiste'], ...EGOUTIERS }],
+  ['cultiste-du-croc-jaune-lrc', 'Cultiste du Croc Jaune', null, LRC, '009', 9, 33, 'autres-adversaires', null, 'humain', CULTISTES,
     '4 30 30 30 30 30 30 30 30 30 30 12',
     'Corps à corps (Base) 45, Esquive 40, Savoir (Skavens) 40',
     [],
     [arme(5, 'dague'), VESTE],
-    [{ id: 'veste-de-cuir' }, { id: 'dague' }], { grantGroups: ['cultiste'] }],
+    [{ id: 'veste-de-cuir' }, { id: 'dague' }], { grantGroups: ['cultiste'], ...EGOUTIERS }],
   ['esclave-skaven', 'Esclave skaven', null, LRC, '008', 7, 11, 'guerriers-skavens', [0, 0], 'skaven', SKAVENS,
     '5 20 20 30 30 30 35 30 30 10 10 10',
     'Corps à corps (Base) 25',
     [{ id: 'rat-d-egout' }, { id: 'combattant-en-espace-clos' }],
     [arme(7, 'arme-simple'), { id: 'infecte' }, { id: 'vision-nocturne' }],
-    [{ id: 'epee' }, { id: 'vetements', spec: 'guenilles' }]],
+    [{ id: 'epee' }, { id: 'vetements', spec: 'guenilles' }], SOUS_TERRE],
   ['technomage-lrc', 'Technomage', null, LRC, '008', 7, 89, 'chefs-skavens', [0, 0], 'skaven', SKAVENS,
     '5 30 45 30 30 45 35 45 40 30 20 12',
     'Athlétisme 45, Corps à corps (Base) 35, Discrétion (Souterrains) 45, Esquive 40, Métier (Ingénieur) 60',
     [{ id: 'rat-d-egout' }, { id: 'combattant-en-espace-clos' }],
     [arme(7, 'arme-simple'), { id: 'armure', value: 3 }, { id: 'infecte' }, { id: 'vision-nocturne' }],
-    [{ id: 'outils-professionnels', spec: 'ingenieur' }, { id: 'epee' }]],
+    [{ id: 'outils-professionnels', spec: 'ingenieur' }, { id: 'epee' }], SOUS_TERRE],
   ['griffe-kassee', 'Griffe-Kassée', 'Maître espion du clan Skryre', LRC, '093', 141, 77, 'griffe-kassee', [0, 1], 'skaven', SKAVENS,
     '5 58 43 32 38 59 55 36 42 32 29 12',
     'Corps à corps (Base) 67, Corps à corps (Parade) 62, Esquive 65, Langue (Reikspiel) 52, Projectiles (Ingénierie) 51',

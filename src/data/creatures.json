@@ -128715,7 +128715,13 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "humain"
-    ]
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des rivières."
+    }
   },
   {
     "id": "graf-orlok",
@@ -129010,8 +129016,8 @@
     },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 47,
-      "note": "EDOC 11 l.129"
+      "page": 46,
+      "note": "EDOC 11 l.117"
     },
     "appearance": {
       "species": "humain"
@@ -129299,7 +129305,18 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 9,
+        "note": "LRC 009 l.31"
+      }
+    }
   },
   {
     "id": "cultiste-du-croc-jaune-lrc",
@@ -129370,7 +129387,7 @@
     "source": {
       "book": "rat-cornu",
       "page": 9,
-      "note": "LRC 009 l.47"
+      "note": "LRC 009 l.33"
     },
     "appearance": {
       "species": "humain"
@@ -129378,7 +129395,18 @@
     "followsCharacterRules": true,
     "grantGroups": [
       "cultiste"
-    ]
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 9,
+        "note": "LRC 009 l.31"
+      }
+    }
   },
   {
     "id": "esclave-skaven",
@@ -129463,7 +129491,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
+    }
   },
   {
     "id": "technomage-lrc",
@@ -129570,7 +129605,14 @@
     },
     "grantGroups": [
       "skaven"
-    ]
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
+    }
   },
   {
     "id": "griffe-kassee",

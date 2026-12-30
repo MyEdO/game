@@ -1,9 +1,10 @@
 /**
  * LA BANDE QUI SURVIENT DANS UNE SCÈNE : l'op `embuscadeDeRoute`, hors d'un trajet, y fait entrer sa bande à la place qui en
- * attend une, combat ouvert ou renfort. LRC 093 l.17, l.55 ; PDTC 63 l.49 ; MyEdO/game#6595
+ * attend une, combat ouvert ou renfort. LRC 093 l.17, l.55 ; PDTC 63 l.51 ; MyEdO/game#6595
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { chebyshev } from '../engine/grid';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -46,7 +47,7 @@ describe('une bande survient dans la scène explorée', () => {
     const avant = g().scene!.encounters.map((e) => e.id);
     jouer(2);
     expect(ennemis()).toHaveLength(2);
-    for (const c of bataille().combatants) if (c.kind === 'ennemi') expect(Math.max(Math.abs(c.pos!.x - 9), Math.abs(c.pos!.y - 9))).toBeLessThanOrEqual(2);
+    for (const c of bataille().combatants) if (c.kind === 'ennemi') expect(chebyshev(c.pos!, { x: 9, y: 9 })).toBeLessThanOrEqual(2);
     expect(bataille().onVictory).toEqual(onVictory);
     expect(g().scene!.encounters.map((e) => e.id).slice(0, avant.length), 'celles de la scène restent').toEqual(avant);
   });

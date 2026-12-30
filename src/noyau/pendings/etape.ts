@@ -176,6 +176,7 @@ export interface CascadeStepMeta {
     | import('./test').TestDeScene
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
+    | import('./testEtendu').TestDeChacun
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | BordeeAJouer
@@ -397,6 +398,8 @@ export interface CascadeStepMeta {
   testDeScene?: import('./test').TestDeScene;
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
+  /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
+  testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 11 l.89-95 */
   porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */

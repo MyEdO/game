@@ -1123,7 +1123,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages, son lieu de départ et l’enceinte qu’on y bâtit', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'rencontres', 'perils', 'ambush', 'inns', 'region', 'voie', 'navPenalty', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'rencontresALEcluse', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart', 'enceinteBatie']);
 
     const route = CARTE.routes[0];

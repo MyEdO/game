@@ -41,6 +41,7 @@ import { milieuxAuSite, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
+import { aCoule } from './voyageEnMer/coque';
 import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 
@@ -297,6 +298,9 @@ const tablesDesCadences = memoParIdentite((cat: Catalogue) => new Map(collection
   ...(enPleineNature ? [[tableDuDeEnPleineNature(id), tableDeLaCadence(enPleineNature.cadence, t('step.rencontreDuJour'))] as [string, TableStepDef]] : []),
 ])));
 
+/** Les `voyageurs` ne rencontrent plus rien : leur bateau a coulé, ou la journée du groupe s'interrompt déjà, sa suite en attente (`TravelPlan.interrupt`). PUR. */
+const neRencontrePlus = (s: Jeu, voyageurs: VoyageursDuTrajet): boolean => aCoule(s) || (voyageurs === 'groupe' && s.travelPlan?.interrupt !== undefined);
+
 /** Joue la rencontre `rangee` de la table `table`, tirée au jet `jet`, pour les `voyageurs`. EDOC 08 l.182-233 */
 function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: string, jet: JetDeRencontre, voyageurs: VoyageursDuTrajet): { applique: Applique } | undefined {
   const rangee = table.entries.find((r) => r.id === id);
@@ -322,7 +326,7 @@ export const TABLES = {
     /** LDB 51 l.208 ; CRB 076 l.183 ; LSS 37 l.5 ; DSLF 113 l.5 */
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
-      if (!tiree) return {};
+      if (!tiree || neRencontrePlus(get(), voyageursDuMeta(step.meta))) return {};
       const survenue = tiree.id === step.meta?.survenue;
       const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
@@ -343,8 +347,8 @@ export const TABLES = {
     [RENCONTRE]: (get, set, step) => {
       const tiree = step.table?.result;
       const table = step.table && entreeDe('effectTables', step.table.tableId, get().catalogue);
-      if (!tiree?.id || !table) return;
       const voyageurs = voyageursDuMeta(step.meta);
+      if (!tiree?.id || !table || neRencontrePlus(get(), voyageurs)) return;
       const avant = tireesDuMeta(step.meta);
       const tirees: Tirees = { rangees: [...avant.rangees, tiree.id], jets: [...avant.jets, { naturel: tiree.roll, effectif: tiree.die }] };
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;

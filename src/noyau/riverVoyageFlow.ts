@@ -436,20 +436,22 @@ function surchargeDuBateau(get: Get): LigneDeDR[] {
   return ligneDeSurcharge(cargoOverload(chargeDuNavireDeCampagne(s, catalogue), contenance, 'fleuve', catalogue), { category: 'riverNavigation', id: 'riverNavigation' });
 }
 
-/** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty` et aux modificateurs `surLaCible` :
+/** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty`, aux modificateurs `surLaCible` et à ceux des eaux (`MapRoute.navPenalty`) :
  *  qui tient la barre se désigne sur l'étape (régime de groupe de `monoStep`) ; `undefined` si personne ne peut tenter.
- *  MSRC 7 l.13-15 */
+ *  MSRC 7 l.13-15 ; MSR 06 l.46 */
 function etapeDeBarre(
   get: Get, spec: { id: string; kind: GenreDEtape; label: PlayerText; icon: IconId; difficulty: Difficulty; stake: StakeRef; surLaCible?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest; meta?: CascadeStepMeta },
 ): BuiltCascadeStep | undefined {
   const { surLaCible, surLeDR = [], ...etape } = spec;
   const { test, groupe } = barreDuJour(get);
-  const { catalogue, travelPlan } = get();
+  const { catalogue, travelPlan, worldMap } = get();
   const coque = garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente');
+  const navPenalty = worldMap?.routes.find((r) => r.id === travelPlan?.routeId)?.navPenalty;
+  const desEaux: ModLine[] = navPenalty ? [{ label: t('fleuve.modificateurDesEaux'), value: navPenalty, famille: 'circonstance' }] : [];
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
   const deLaCale = surchargeDuBateau(get);
-  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...malusDeBarreDesEtats(coque, catalogue), ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
+  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...malusDeBarreDesEtats(coque, catalogue), ...desEaux, ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.133). PUR. */
@@ -963,8 +965,8 @@ function travauxDeLaPorte(get: Get, id: string, meta: CascadeStepMeta = {}): Bui
   }, catalogue), id, 'Test du charpentier de l’écluse');
 }
 
-/** `heures` de route passées à quai, dues par le trajet (`heuresDues`). MSRC 7 l.128 ; MSRC 06 l.73 */
-function perdreDesHeures(get: Get, set: Set, heures: number): Applique {
+/** `heures` de route passées à quai, une journée sans elles, dues par le trajet (`heuresDues`). MSRC 7 l.128 ; MSRC 06 l.73, l.124 */
+export function perdreDesHeures(get: Get, set: Set, heures: number = baseHoursPerDay(get().worldMap as WorldMap)): EntreeDuJournal[] {
   patchLeFleuve(get, set, { heuresDues: (get().travelPlan!.river!.heuresDues ?? 0) + heures });
   return [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes: heures * 60 })];
 }
@@ -1171,8 +1173,8 @@ function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<Casca
 /** Le bateau de la descente en cours subit le péril `perilId`, survenu hors des périls de sa route. SYL 09 l.137-139 */
 export function subirLePeril(get: Get, set: Set, perilId: string): EntreeDuJournal[] {
   const peril = garanti(findRiverPeril(perilId, get().catalogue), perilId, 'péril fluvial');
-  const { applique = [], insert = [] } = perilSurvenu(get, set, peril, { id: idDansLaSequence(get, `fleuve-${perilId}`, 'travelDay'), meta: navigationDuJour(get) });
-  for (const suite of insert) pushStep(set, suite, 'travelDay');
+  const { applique = [], insert = [] } = perilSurvenu(get, set, peril, { id: idDansLaSequence(get, `fleuve-${perilId}`, accueilDuMonde(get())), meta: navigationDuJour(get) });
+  for (const suite of insert) pushStep(set, suite, accueilDuMonde);
   return applique;
 }
 

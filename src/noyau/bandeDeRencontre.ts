@@ -6,6 +6,7 @@
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
 import type { FluxDeDes } from '../engine/dice';
+import { chebyshev } from '../engine/grid';
 import { groupMatch, groupsFor, racesDe } from '../engine/groups';
 import { maxBy } from '../engine/pick';
 import type { Combatant } from '../engine/types';
@@ -121,7 +122,7 @@ export function entreeDeLaBande(scene: Scene, pos: Pt): { rencontre: EncounterDe
     const place = placeDeLAdversaire(scene, rencontre);
     return place ? [{ rencontre, place }] : [];
   });
-  return maxBy(entrees, ({ place }) => -Math.max(Math.abs(place.x - pos.x), Math.abs(place.y - pos.y)))?.item;
+  return maxBy(entrees, ({ place }) => -chebyshev(place, pos))?.item;
 }
 
 /** Une rencontre et ses adversaires, par profil et par nombre, sous leurs gabarits. */

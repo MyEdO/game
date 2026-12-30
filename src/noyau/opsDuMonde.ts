@@ -103,7 +103,7 @@ import {
   applyLeafOps,
 } from './effets/ops';
 import { refusDeLOpDesAmbitions } from './effets/objectifs';
-import { jetDuPorteurSeul } from './effets/testEtendu';
+import { ouvrirLeTestDeChacun } from './effets/testEtendu';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
@@ -170,9 +170,9 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { subirLePeril } from './riverVoyageFlow';
+import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
+import { prendreDuRetard, prendreLeRetardDesEtapes, tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
@@ -325,10 +325,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
   },
   jourDeRetard: {
-    refus: (s, _o, porteurId) => (trajetTerrestre(s)?.land || compagnieEnMarche(s, porteurId) ? null : { motif: 'horsDeLaJournee' }),
-    jouer: (get, set, _o, ctx) => {
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.heures === undefined && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    jouer: (get, set, o, ctx) => {
       const compagnie = compagnieEnMarche(get(), ctx.heros()[0]);
-      if (compagnie === undefined) return prendreUnJourDeRetard(get, set);
+      if (compagnie === undefined) return get().travelPlan!.river ? perdreDesHeures(get, set, o.heures) : prendreDuRetard(get, set, o.heures);
       retarderLeTrajetDuTour(set, compagnie);
       return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
     },
@@ -367,14 +367,9 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   testEtenduDeChacun: {
-    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
     jouer: (get, _set, o, ctx) => {
-      for (const id of ctx.heros()) {
-        const heros = membreParId(get(), id);
-        if (!heros || heros.dead) continue;
-        const { label, drCible, stake, difficulty, skill, characteristic, maladresse } = structuredClone(o);
-        get().ouvrirLeTestEtendu({ jet: jetDuPorteurSeul(heros, { skill, characteristic, difficulty }, catalogueDu(get())), label, drCible, stake, maladresse });
-      }
+      ouvrirLeTestDeChacun(get, o, ctx.heros());
       return [];
     },
   },
@@ -940,9 +935,15 @@ function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertT
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
  *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`) et sa conséquence pour elle (`PorteurDeLaRangee.referent`), ou la rangée entière jouée pour ce héros
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
- *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul. Lustria 87 l.51 ; ADE3 18 l.31 ;
+ *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul ; sous `chance`, un d100 (clé `cleDeDe(0, 'chance')`) en décide d'abord. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  if (o.chance !== undefined) {
+    const cle = cleDeDe(0, 'chance');
+    const de = ctx.des?.get(cle);
+    if (de === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: { n: 1, sides: 100 }, libelle: t('op.parChance.de', { chance: o.chance }) });
+    if (de > o.chance) return [];
+  }
   const vise = garanti(ctx.heros()[0], o.op, 'héros visé');
   const autres = get().party.filter((h) => h.id !== vise && !h.dead && get().interlude?.perHero[h.id]);
   const cleDuHeros = cleDeDe(0, 'autreHeros');
