@@ -1,0 +1,13 @@
+{
+  "model": "decor--haie-du-labyrinthe.glb",
+  "model_sha256": "75e8c2942464c1d152f0b49e7afac408b1ceeed34754cc883970c0df897154ec",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

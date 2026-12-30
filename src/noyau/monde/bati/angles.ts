@@ -32,7 +32,7 @@ type V3 = PointDeBati;
 export const sous = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const scal = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const vect = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const norme = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+export const norme = (a: V3) => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 export const unitaire = (a: V3): V3 | null => {
   const l = norme(a);
   return l < 1e-9 ? null : [a[0] / l, a[1] / l, a[2] / l];
@@ -64,8 +64,9 @@ export interface Boite { lo: V3; hi: V3 }
 export function boite(faces: readonly (readonly V3[])[]): Boite {
   const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
   for (const f of faces) for (const p of f) for (let k = 0; k < 3; k++) {
-    lo[k] = Math.min(lo[k], p[k]);
-    hi[k] = Math.max(hi[k], p[k]);
+    const x = p[k];
+    if (x < lo[k]) lo[k] = x;
+    if (x > hi[k]) hi[k] = x;
   }
   return { lo, hi };
 }
@@ -76,7 +77,13 @@ export const appui = (v: readonly V3[], d: readonly number[]) => v.reduce((m, q)
 export interface Convexe extends Boite { readonly v: V3[]; readonly axes: V3[]; readonly aretes: V3[] }
 
 const ajouterDirection = (l: V3[], d: V3 | null) => {
-  if (d && !l.some((q) => Math.abs(Math.abs(scal(q, d)) - 1) < 1e-9)) l.push(d);
+  if (!d) return;
+  for (const q of l) if (Math.abs(Math.abs(scal(q, d)) - 1) < 1e-9) return;
+  l.push(d);
+};
+const ajouterSommet = (v: V3[], p: V3) => {
+  for (const q of v) if (q[0] === p[0] && q[1] === p[1] && q[2] === p[2]) return;
+  v.push(p);
 };
 /** Le convexe des `faces`, qui ne changent plus : sa boîte d'abord, qui suffit à séparer la plupart des paires (`disjointe`), le
  *  reste à sa première lecture. */
@@ -88,9 +95,9 @@ function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
 function sommetsEtDirections(faces: readonly (readonly V3[])[]): Pick<Convexe, 'v' | 'axes' | 'aretes'> {
   const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
-    for (const p of f) if (!v.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) v.push(p);
+    for (const p of f) ajouterSommet(v, p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
-    f.forEach((p, i) => ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], p))));
+    for (let i = 0; i < f.length; i++) ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], f[i])));
   }
   return { v, axes, aretes };
 }
@@ -160,17 +167,18 @@ function grilleDeBoites(boites: readonly Boite[]) {
  *  arêtes), ou 0 dès qu'un axe les sépare à `PENETRATION` près. */
 export function penetration(A: Convexe, B: Convexe): number {
   if (disjointe(A, B)) return 0;
+  const { v: va, aretes: deA } = A, { v: vb, aretes: deB } = B;
   let m = Infinity;
   const recouvre = (d: V3) => {
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-    for (const p of A.v) { const s = scal(p, d); if (s < a0) a0 = s; if (s > a1) a1 = s; }
-    for (const p of B.v) { const s = scal(p, d); if (s < b0) b0 = s; if (s > b1) b1 = s; }
+    for (const p of va) { const s = scal(p, d); if (s < a0) a0 = s; if (s > a1) a1 = s; }
+    for (const p of vb) { const s = scal(p, d); if (s < b0) b0 = s; if (s > b1) b1 = s; }
     const o = recouvrement(a0, a1, b0, b1);
     m = Math.min(m, o);
     return o > PENETRATION;
   };
   if (!A.axes.every(recouvre) || !B.axes.every(recouvre)) return 0;
-  for (const a of A.aretes) for (const b of B.aretes) {
+  for (const a of deA) for (const b of deB) {
     const d = unitaire(vect(a, b));
     if (d && !recouvre(d)) return 0;
   }

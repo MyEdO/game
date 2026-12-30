@@ -257,3 +257,24 @@ export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta 
 /** Les voyageurs que nomme le `meta` d'une étape (`metaDesVoyageurs`). */
 export const voyageursDuMeta = (meta: CascadeStepMeta | undefined): VoyageursDuTrajet =>
   (typeof meta?.compagnie === 'string' ? { compagnie: meta.compagnie } : 'groupe');
+
+/** Les Étapes du trajet `plan`, ou `etapes` d'elles, en durée (`dureeEnEtapes`). */
+export const dureeDuPlan = (plan: TrajetDEtape, etapes: number = garanti(plan.etapes, plan.routeId, 'Étapes du trajet')): number =>
+  dureeEnEtapes({ etapes, etapesDeMarche: plan.etapesDeMarche });
+
+/** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
+ *  (k+1)·km/N, N sa durée en Étapes (`dureeDuPlan`). EDOC 08 l.9 ; DSLF 108 l.5 */
+export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / dureeDuPlan(plan);
+
+/** La distance `faite` passe-t-elle `seuil`, à l'arrondi du calcul près ? La seule comparaison d'un seuil de route : ce qui
+ *  ouvre un pas et ce qui le joue la lisent toutes deux. */
+export const seuilPasse = (seuil: number, faite: number): boolean => faite - seuil > 1e-9;
+
+/** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
+export const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
+  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
+
+/** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
+ *  la dernière ? EDOC 08 l.9, l.90 */
+export const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
+  etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);

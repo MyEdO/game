@@ -29,7 +29,7 @@ import { excesDeProfondeur, isVehicle, seDeplace, voieDePlongee } from '../engin
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, qualityRefLabel, refLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -59,7 +59,7 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { libelleDeLEntite } from './codex/mots/noms';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
-import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
+import { magieDeFicheEndormie, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../engine/qualities/dispatch';
 import {
   avecLArgument,
   type ArgumentDInstance,
@@ -120,7 +120,7 @@ import { pushDie, surfaceDuChoix, surfaceDuJet } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { resolveInlineFlowTest } from './testSansFenetre';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { CodexTarget } from '../engine/ruleRefs';
+import { tuSi, type CodexTarget } from '../engine/ruleRefs';
 import { jaugesTenues } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
 import { acteursEnJeu, autresDuLien, actorIn, inBattleId, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
@@ -203,15 +203,17 @@ const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): Tr
 const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onAttaquePerdue', 'onDegaine', 'onTestDArmeGagne']);
 
 /** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
-const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource =>
-  ({ effects: withSource(withArg(effects, arg, indice), { kind: 'qualite', id }), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined ? def.key : qualityRefLabel({ id, arg }, cat) });
+const sourceDeQualite = (q: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource => {
+  const { id, indice, instance: { arg, tue }, def } = q;
+  return { effects: withSource(withArg(effects, arg, indice), sourceDeLaQualite(q)), cap: 1, key: `qual:${refKey(id, arg)}`, label: arg === undefined || tue ? def.key : qualityRefLabel({ id, arg }, cat) };
+};
 
 /** La source d'effet déclenché de la fiche de l'objet `it` de `c`, paramétrée par son exemplaire, `undefined` sans effet ;
  *  rangé, ou sa magie endormie (`agit` faux), il ne garde que ses effets `memeRange`. TOS 20 l.9 */
 function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTrapping: TrappingResolver, cat: Catalogue): TriggerSource | undefined {
   const d = ficheDObjetPorte(it, resolveTrapping);
   const effects = agit ? d?.effects : d?.effects?.filter((e) => e.memeRange);
-  return d && effects?.length ? { effects: withSource(paramettre(effects, argumentDeLObjet(it, d, cat, c)), { kind: 'objet', id: d.id, exemplaire: it.uid }), cap: 1, key: `item:${it.uid}`, label: d.label } : undefined;
+  return d && effects?.length ? { effects: withSource(paramettre(effects, argumentDeLObjet(it, d, cat, c)), tuSi(it.nomTu !== undefined, { kind: 'objet' as const, id: d.id, exemplaire: it.uid })), cap: 1, key: `item:${it.uid}`, label: it.nomTu === undefined ? d.label : it.label } : undefined;
 }
 
 /**
@@ -224,7 +226,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, agit: boolean, resolveTra
  * `fireConditionEffects`/`firePsychEffects`), `resolveFreeAttacks` (via `freeAttackSourcesOf`), et le
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
- * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
+ * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → maladie mortelle → mutations →
  * effets actifs → passifs → jauges → voie sous la profondeur sûre → règles optionnelles → Motivation → foi → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
@@ -232,7 +234,7 @@ export function effectSourcesOf(
 ): TriggerSource[] {
   if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
   const out: TriggerSource[] = [];
-  if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
+  if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, tuSi(weapon.nomTu !== undefined, { kind: 'objet' as const, id: wid })), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   // #4202 ; #2967 ; ADE II 04 l.216 ; DPG 33 l.19
   const items = actor.items ?? [];
   const donsDe = (qualites: ResolvedQuality[], retenus: (e: TriggeredEffect) => boolean): { q: ResolvedQuality; e: TriggeredEffect }[] =>
@@ -262,6 +264,9 @@ export function effectSourcesOf(
   // `stacks`), donc dispatchés par la voie `effectsOf`/`applyTriggeredEffects` (≠ pool à pions des États).
   // Ordre STABLE (porte `activeSymptoms` : maladies, puis effets actifs) → déroulé RNG déterministe.
   for (const { inst } of activeSymptoms(actor)) { const d = entreeDe('symptoms', inst.symptom, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'symptome', id: inst.symptom }), cap: 1, key: `symptom:${inst.symptom}`, label: d.label ?? inst.symptom }); }
+  // LRCC 65 l.84
+  const tueuse = actor.deces?.genre === 'maladie' ? entreeDe('maladies', actor.deces.maladieId, cat) : undefined;
+  if (tueuse?.aLaMort) out.push({ effects: withSource([{ trigger: 'onDeath', on: 'soi', flow: tueuse.aLaMort }], { kind: 'maladie', id: tueuse.id }), cap: 1, key: `maladie:${tueuse.id}`, label: tueuse.label });
   // Mutations de Corruption — leurs `effects` sont lus AU REGISTRE (`findMutationById`), jamais sur
   // l'instance portée : `c.mutations` est une copie GELÉE au tirage, une mutation maison (hors
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
@@ -271,7 +276,7 @@ export function effectSourcesOf(
   // DPG 34 l.277, l.331, l.355 ; HEPG 37 l.115
   for (const [i, m] of [...passiveMods(actor, cat), ...(actor.passifsProjetes ?? []).filter((p) => !p.kind)].entries()) {
     const effects = effetsDuPassif(m);
-    if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: refLabel(m.src.category, { id: m.src.id }, undefined, cat) });
+    if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: libelleDeLaCible(m.src, cat) });
   }
   for (const j of jaugesTenues(actor, cat)) if (j.effects?.length) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
   const voie = excesDeProfondeur(actor, cat) > 0 ? entreeDe('voiesDeDeplacement', voieDePlongee(actor.creatureId, cat), cat) : undefined;
@@ -502,11 +507,12 @@ export function freeAttackSourcesOf(
  *  les ids que ce dé départage, sa face `n` désignant le `n`-ième. */
 type Ciblage = { cibles: Combatant[] } | { demande: DemandeDe; candidats?: string[] };
 
-/** Les gens vivants à bord de la coque `coque` : son équipage en bataille, sauf qui la tire (`tireLaCoque`) ; ceux du groupe pour
- *  celle du trajet ; personne pour une autre. */
-function vivantsABord(s: Jeu, coque: Combatant, cat: Catalogue): Combatant[] {
+/** Les gens vivants à bord de la coque `coque` : son équipage en bataille, sauf qui la tire (`tireLaCoque`), et de même pour celle que le
+ *  navire du trajet a mise à l'eau (`TravelPlan.aLEau`) ; ceux du groupe qui n'y sont pas pour celle du trajet ; personne pour une autre. */
+export function vivantsABord(s: Jeu, coque: Combatant, cat: Catalogue): Combatant[] {
   const gens = s.battle?.combatants.some((c) => c.id === coque.id) ? s.battle.combatants.filter((c) => shipOfCrew(s.battle!.combatants, c.id)?.id === coque.id && !tireLaCoque(c, cat))
-    : s.travelPlan?.vehicle?.id === coque.id ? porteursDuGroupe(s) : [];
+    : s.travelPlan?.aLEau?.id === coque.id ? porteursDuGroupe(s).filter((c) => coque.crewIds?.includes(c.id))
+    : s.travelPlan?.vehicle?.id === coque.id ? porteursDuGroupe(s).filter((c) => !s.travelPlan?.aLEau?.crewIds?.includes(c.id)) : [];
   return gens.filter((c) => !c.dead);
 }
 /** Le véhicule d'un effet à `on: 'sonVehicule'` : celui où `acteur` est à bord, ou lui-même s'il en est un. EW 17 l.24 ; EW 18 l.9 */
@@ -918,7 +924,7 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
   const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
   const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
   const adverse = groupeAdverseDe(s, porteur);
-  const label = tr('op.souvenir', { evenement: source ? refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], source, undefined, s.catalogue) : nomDeSource(undefined), nom: nomDe(porteur) });
+  const label = tr('op.souvenir', { evenement: source ? libelleDeLEntite(source, s.catalogue) : nomDeSource(undefined), nom: nomDe(porteur) });
   const fige = reecrireFlow(flow, (n) => {
     if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
     const effet = { ...n.effet, ops: n.effet.ops.flatMap((o) => {

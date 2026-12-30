@@ -262,12 +262,14 @@ function empreinteConjointe(noeuds: readonly object[]): string {
   return empreinteDeChamps([...types].map(([cle, t]) => [cle, t.size === 1 ? [...t][0] : 'intersection']));
 }
 
-/** Les exports zod des modules exécutables de `grammaire/`, hors déclarations et instruments de test. */
+/** Les exports zod des modules exécutables de `grammaire/`, hors déclarations et instruments de test. Un module à la fois :
+ *  demandé de front sous deux adresses, `file://` ici et `/src/` chez son voisin, Vite l'exécute deux fois (`fetchModule`
+ *  rend `invalidate` aux deux, `getModuleInformation` du lanceur) et ses poses de concept lèvent (#7999). */
 const GRAMMAIRE = fileURLToPath(new URL('../../../src/data/schemas/grammaire/', import.meta.url));
-const EXPORTS_DE_GRAMMAIRE: readonly unknown[] = (await Promise.all(
-  listerArbre(GRAMMAIRE, { filtre: (f) => estModule(f) && !/\.d\.[cm]?ts$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f) })
-    .map(async (f) => Object.values(await import(pathToFileURL(join(GRAMMAIRE, f)).href) as Record<string, unknown>)),
-)).flat().filter(estNoeud);
+const CHARGEURS_DE_GRAMMAIRE = listerArbre(GRAMMAIRE, { filtre: (f) => estModule(f) && !/\.d\.[cm]?ts$/.test(f) && !estFichierVitest(f) && !estKitDeTest(f) })
+  .map((f) => async () => Object.values(await import(pathToFileURL(join(GRAMMAIRE, f)).href) as Record<string, unknown>));
+const EXPORTS_DE_GRAMMAIRE: unknown[] = [];
+for (const charger of CHARGEURS_DE_GRAMMAIRE) EXPORTS_DE_GRAMMAIRE.push(...(await charger()).filter(estNoeud));
 
 /** Le chemin de schéma où `document()` pose l'enveloppe : l'entrée d'un document `entite`, sinon la racine. */
 const cheminDEnveloppe = (famille: SchemaDef['famille']): string => (famille === 'entite' ? '[]' : '');

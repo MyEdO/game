@@ -254,7 +254,7 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
 }
 
 const sourceDeLaCauseSchema = z.strictObject({
-  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1), tue: z.literal(true).optional(),
   lancer: z.strictObject({ parId: z.string().min(1), dr: z.number(), drDOption: z.number().optional() }).optional(),
 });
 const causeDuDecesSchema = z.discriminatedUnion('genre', [

@@ -66,7 +66,7 @@ export function ecrireLeDessin({ lots, vantaux }: DessinDeMorceau): Uint8Array<A
   const ecrire = (l: LotDeBati): LotEcrit => {
     const place = quantifier(l.positions, 3, PAS_M), motif = quantifier(l.uv, 2, PAS_UV);
     suites.push([place.rangs, 3], [motif.rangs, 2], [auxOctets(l.normales), 4], [l.couleurs, 3], [l.indices, 3]);
-    if (l.usures) suites.push([l.usures, 2]);
+    if (l.usures) suites.push([l.usures, 4]);
     return { tranche: l.tranche, portee: l.portee, mat: l.mat, sommets: l.positions.length / 3, indices: l.indices.length, larges: l.indices instanceof Uint32Array, usure: !!l.usures, place: place.cadre, motif: motif.cadre };
   };
   const enTete: EnTete = { lots: [...lots, ...vantaux.flatMap(([, siens]) => siens)].map(ecrire), vantaux: vantaux.map(([porte, siens]) => [porte, siens.length]) };
@@ -96,7 +96,7 @@ export function lireLeDessin(tampon: ArrayBuffer): DessinDeMorceau {
     normales: new Int8Array(suite(new Uint8Array(4 * sommets), 4).buffer),
     couleurs: suite(new Uint16Array(3 * sommets), 3),
     indices: suite(larges ? new Uint32Array(indices) : new Uint16Array(indices), 3),
-    ...(usure && { usures: suite(new Uint8Array(2 * sommets), 2) }),
+    ...(usure && { usures: suite(new Uint8Array(4 * sommets), 4) }),
   }));
   let rang = lots.length - enTete.vantaux.reduce((n, [, combien]) => n + combien, 0);
   const propres = lots.slice(0, rang);

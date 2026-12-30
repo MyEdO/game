@@ -1,7 +1,7 @@
 /** La carte du monde : les scènes que visent ses lieux, ses routes et ses points d'intérêt, et ce qu'elles en attendent. */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { worldMapSchema } from '../../data/schemas/defs-scenes/worldmap';
-import { estVoieTerrestre, procedureDeLaVoie } from '../../engine/coque';
+import { estVoieTerrestre } from '../../engine/coque';
 import { tailleEcrite } from '../../engine/croissances';
 import { flowPorteUneOp } from '../../engine/flowCore';
 import { libelleDEchelon } from '../../engine/money';
@@ -14,6 +14,7 @@ import { refusDuFigurant } from '../monde/spawn';
 import { perilDuJour, rencontresEnPleineNature, tableDuJourDuProfil } from '../rencontresDeVoyage';
 import {
   colonneDeDisponibiliteDuMarchand, estUnHebergement, nomDuPoi, placeServices, profilDeVoyageDeLaRoute, sceneAubergeOffer, type MapPlace, type WorldMap,
+  routeEnMer,
 } from '../worldMap';
 import type { ProjetValide } from './avis';
 import { signalerLeSchema } from './schema';
@@ -112,7 +113,7 @@ function validerLEmbuscade(p: ProjetValide, carte: WorldMap, r: Route, signaler:
   const rencontre = scene.encounters.find((e) => e.id === ambush.encounter);
   if (!rencontre) return dire(`rencontre d'embuscade inexistante « ${ambush.encounter} » dans « ${ambush.scene.id} »`);
   if (!placeDeLAdversaire(scene, rencontre)) return;
-  if (procedureDeLaVoie(r.voie?.id, p.cat) === 'mer') dire(`la rencontre d'embuscade « ${ambush.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
+  if (routeEnMer(r, p.cat)) dire(`la rencontre d'embuscade « ${ambush.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
   else if (dangers && !dangers.candidats.length)
     dire(`aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${ambush.encounter} » serait vide`);
 }

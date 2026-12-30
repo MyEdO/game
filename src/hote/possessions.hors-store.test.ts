@@ -8,6 +8,8 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { emptyScene } from '../noyau/monde/scene';
+import { piecesDeSerie } from '../noyau/monde/coqueDeCampagne';
+import type { NavirePossede } from '../engine/possession';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/14-voyage-maritime';
@@ -85,6 +87,31 @@ it('ouvre la cale, déplace une partie du lot et relit les traits, les améliora
   expect(panneau('bien/' + charrette + '/abandon')).toContainEqual(expect.objectContaining({
     id: 'confirmer', jeu: { type: 'cederLaPossession', args: [charrette] },
   }));
+});
+
+it('l’état d’un navire dit les pièces de ses postes, l’engin de leur propriétaire offre d’en remplacer une (MyEdO/game#7899)', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const corbeau = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'navire-corbeau', jauges: moralDeTest({ score: 60 }) });
+  const baliste = actions.ajouterLaPossession({ ...bien, nature: 'engin', trappingId: 'baliste-faucheuse' });
+  const partie = (uid: string, id: string) => {
+    const s = getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    const vu = zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet: `bien/${uid}` } }, null, [])['fiche.objet'][0]!.elements;
+    return vu.find((e): e is Entite => e.type === 'entite' && e.id === id)!.elements;
+  };
+  const pieces = () => partie(corbeau, 'contenu').flatMap((e) => (e.type === 'puce' && e.id.startsWith('piece/') ? [[e.couple!.rubrique, e.couple!.valeur]] : []));
+  const entieres = pieces();
+  expect(entieres).toEqual(expect.arrayContaining([['Baliste faucheuse (bâbord)', '6'], ['Baliste faucheuse (tribord)', '6']]));
+  const liste = partie(baliste, 'gestes').find((e) => e.id === 'armement');
+  expect(liste).toMatchObject({ type: 'liste', valeurs: expect.arrayContaining([expect.objectContaining({
+    libelle: 'Baliste faucheuse (bâbord), Navire corbeau', page: expect.objectContaining({ nom: 'Baliste faucheuse (bâbord)', elements: expect.arrayContaining([expect.objectContaining({ id: 'modele', valeur: 'Navire corbeau' })]) }),
+  })]) });
+  const premiere = piecesDeSerie(getState().possessions.find((p): p is NavirePossede => p.uid === corbeau)!, getState().catalogue)[0].piece;
+  setState((s) => ({ possessions: s.possessions.map((p) => (p.uid === corbeau ? { ...p, pieces: [{ ...premiere, item: { ...premiere.item, destroyed: true } }] } as NavirePossede : p)) }));
+  expect(pieces()).toHaveLength(entieres.length + 1);
+  expect(pieces()).toContainEqual(['Baliste faucheuse (bâbord)', '1 · Détruite']);
 });
 
 it('renomme la bête du propriétaire et la débarque par le dossier du navire qui la porte', () => {

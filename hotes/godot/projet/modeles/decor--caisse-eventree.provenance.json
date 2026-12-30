@@ -1,0 +1,13 @@
+{
+  "model": "decor--caisse-eventree.glb",
+  "model_sha256": "6ab0fb67583842637091d95af0beb83348a008d844079750ac2de6d194c7ddaf",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

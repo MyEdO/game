@@ -15,7 +15,7 @@ import { horsBataille } from './coupHorsBataille.testkit';
 import { laBeteHorsRencontre, ficheDeLaBete, refusDesFigurants, refusDuFigurant } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sourceDeLaGraine } from './rollSeam';
-import { livrerLUnite } from './merchantFlow';
+import { livrerLUnite } from './commerceDesUnites';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { mountProfileById } from '../engine/mountTravel';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';

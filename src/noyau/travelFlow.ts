@@ -28,11 +28,11 @@ import {
   etapeDesBetesMenees,
 } from './journeeEnSelle';
 import {
-  attelageDuTrajet, attelageLoue, betesAttelees, coqueDuVehicule, machineDeRoute, naitreLAttelageLoue, refusDeRouler, rythmesDeRoute, tractionDe, vehiculeDuGroupeEnRoute, vehiculeSurLaRoute, vehiculesDeRoute, vitesseEnRoute,
+  attelageDuTrajet, attelageLoue, betesAttelees, coqueDuVehicule, machineDeRoute, naitreLAttelageLoue, refusDeRouler, rythmesDeRoute, vehiculeDeNouveauEnRoute, tractionDe, vehiculeDuGroupeEnRoute, vehiculeSurLaRoute, vehiculesDeRoute, vitesseEnRoute,
   type Traction, type VehiculePossede,
 } from './attelage';
 import { marcherALaMachine, prendreLesStations, rythmeDuTrajet } from './machineEnRoute';
-import { sansLOrdre } from './possessionsFlow';
+import { laisserLesVehiculesCasses, sansLOrdre } from './possessionsFlow';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { dangersDeLaRoute, placeDeLAdversaire, sceneAuxAdversaires, type Bande } from './bandeDeRencontre';
@@ -69,6 +69,7 @@ import {
   etapeResumee,
   lieuDuGroupe,
   modeDesservi,
+  routeEnMer,
   placeById,
   otherEnd,
   routesConnues,
@@ -123,6 +124,8 @@ import type { Applique } from '../engine/faits';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
+import { surfaceTientLaMain } from './modalArbiter';
+import { refuserGeste } from './refusVisible';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
@@ -169,24 +172,28 @@ import {
   decalageDeMeteoDesVoyageurs,
 } from './compagnies';
 import {
+  dureeDuPlan,
   dureParSesEtapes,
   ecrireLEtatDEtape,
+  etapeSuivanteAtteinte,
   etatInitialDEtape,
+  finDEtapeAtteinte,
   joursANourrir,
   maladiesAuDepart,
   marcheursDe,
   metaDesVoyageurs,
+  seuilDEtape,
   trajetDEtape,
   voyageursDuMeta,
-  type TrajetDEtape,
 } from './voyageursDuTrajet';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import { type Cloture, type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
-import { buildSeaPlan } from './voyageEnMer/traversee';
+import { buildSeaPlan, millesDeCroisiere } from './voyageEnMer/traversee';
 import { refusDuDepartEnMer } from './voyageEnMer/croisiere';
 import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
+import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
 import { aAugmente, buildRiverPlan, coqueDeDescente, competencesDuPilote, runRiverDays, vitesseDeDescente, type RiverVoyageState } from './riverVoyageFlow';
@@ -300,7 +307,8 @@ export interface TravelPlan {
   allure?: Allure;
   /** Le Mouvement que gagne la machine poussée du véhicule possédé (`rythmesDeRoute`) ; absent : sa marche. EW 16 l.37-39 */
   rythme?: number;
-  /** L'allure du groupe parti en selle, gardée tant qu'il va à pied faute de monture (`runTravelDays`). MyEdO/game#7478 */
+  /** L'allure du groupe parti en selle ou mené par son véhicule, gardée tant qu'il va à pied faute de monture ou de véhicule en état
+   *  (`runTravelDays`). EDOC 07 l.274, l.343 ; MyEdO/game#7478 */
   allureQuittee?: Allure;
   /** Parti sans payer ses péages (`DevisDeTrajet.contourne`) : le trajet va à travers champs. MyEdO/game#7624 */
   contourne?: true;
@@ -351,6 +359,9 @@ export interface TravelPlan {
    *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
+  /** La coque portée que le navire du trajet a mise à l'eau, à l'id de sa possession, ceux qui y sont à bord en `crewIds`
+   *  (`noyau/plongee.ts`). MDG 04 l.142-150 */
+  aLEau?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** L'arrêt du navire ce jour, sous ses États passagers : ses `minutes`, celles dont la route est `perdues` pour l'étape, et
    *  les Tests (`essais`) déjà tentés contre eux ; vidé au jour suivant. MDG 12 l.313-354 ; MSRC 12 l.255-265 */
   arretDuJour?: { minutes: number; perdues: number; essais: number };
@@ -581,6 +592,14 @@ export interface DevisDeTrajet {
   contourne: boolean;
 }
 
+/** Les heures de route d'un jour en mer, où un navire vogue de nuit. MDG 15 l.76 */
+const HEURES_DU_JOUR_EN_MER = 24;
+
+/** Le passage payé en mer (`Vehicle.travel`) d'un navire marchand `mode` sur la route de mer `route` ; `undefined` : ce mode n'y
+ *  prend pas de passager. */
+const embarqueEnPassager = (route: MapRoute, mode: TravelMode, cat: Catalogue) =>
+  (routeEnMer(route, cat) && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'mer' ? vehicleTravel(mode, cat) : undefined);
+
 /** La part de place, en pour cent, que paie chaque passager de `passagers` d'un passage en `mode` : sur un bateau
  *  fluvial (fiche à `ship`, première voie de procédure `fleuve`), sous la règle `passage-contre-travail`, la part
  *  `passage-contre-travail-part` pour qui a augmenté une Compétence de pilote du bateau (`competencesDuPilote`,
@@ -632,9 +651,10 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cat = catalogueDu(s);
   const vol = groupe ? devisDeVol(s, route, mode) : null;
   const possede = (groupe && vehiculeSurLaRoute(s, route, mode, cat)) || null;
+  const enPassager = embarqueEnPassager(route, mode, cat);
   const mene = possede ? tractionDe(s, possede, cat, opts.rythme) : { attelage: opts.allure === 'galop' ? attelageLoue(naitreLAttelageLoue(mode, cat), cat) : [] };
   const allures = regle('voyage-allures', cat) ? availableAllures(mene.attelage.map((b) => b.profile)) : [];
-  const hours = vol ? vol.heures : mode === 'pied'
+  const hours = vol ? vol.heures : enPassager ? HEURES_DU_JOUR_EN_MER : mode === 'pied'
     ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), maxHoursPerDay(map))
     : mode === 'monture' || possede
       ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), MOUNT_MAX_HOURS)
@@ -643,24 +663,24 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
     ? (opts.allure ?? 'pas')
     : allures.length ? allures.find((a) => a === opts.allure) ?? 'pas' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
-  const duProfil = regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : undefined) : undefined;
+  const duProfil = !enPassager && regle('voyage-etapes', cat) ? etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs, aPied, possede ? tractionDe(s, possede, cat).marche : undefined) : undefined;
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   const passagers = passagersDuTrajet(s, voyageurs);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol && !possede;
-  const dus = mode === 'mer' ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
+  const dus = routeEnMer(route, cat) ? { postes: 0, octrois: 0 } : peagesDuTrajet(s, route, fromId, mode, {
     voyageurs: passagers, coque: coqueFluviale, passage: passagePayant, faction: compagnieParId(s, groupe ? s.compagnieDuGroupe : voyageurs.compagnie)?.faction,
   });
   const aSec = !passagePayant && !coqueFluviale && refusDuMontant(s, fromBrass(dus.postes + dus.octrois), cotisation) !== null;
   const attele = aSec && partyLandPossessions(groupe ? s : vueDeLaCompagnie(s, voyageurs.compagnie)).some((p) => p.nature === 'vehicule'); // EDOC 10 l.30
   const contourne = aSec && !attele && dus.postes > 0;
-  const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
+  const alAller = (etapes: number | undefined): number => (vol ? vol.kmh : enPassager ? millesDeCroisiere(enPassager.movement, cat) / hours : coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : vitesseSurLaRoute(map, solDeLaRoute(map, route, contourne, possede, cat), marcheurs, s.possessions, mode, allure, cat, mene, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied));
   // DSLF 108 l.5
   const marche = duProfil === undefined ? undefined : enPleineNature(map, route.id, contourne, cat)?.joursParEtape;
   const kmh = alAller(marche === undefined ? duProfil : undefined);
   const etapesDeMarche = marche === undefined || kmh <= 0 ? undefined : route.km / (kmh * hours * marche);
   const etapes = etapesDeMarche === undefined ? duProfil : etapesEntamees(etapesDeMarche);
-  const premierJour = travelDayBudget(hours, prior);
+  const premierJour = enPassager ? hours : travelDayBudget(hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
@@ -669,7 +689,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(bourseDeLaCotisation(s, cotisation))) : dus.postes + dus.octrois;
   return {
-    hours, allure, kmh, possede, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }), ...(etapesDeMarche === undefined ? {} : { etapesDeMarche }),
+    hours, allure, kmh, possede, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: !enPassager && routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }), ...(etapesDeMarche === undefined ? {} : { etapesDeMarche }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, fromBrass(toBrass(cost) + peages), cotisation) === null },
     peages, contourne,
   };
@@ -677,7 +697,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
 
 /** Verdict UNIQUE d'un trajet des `voyageurs` sur `route` depuis `fromId` en `mode` : la selle sans la règle des allures
  *  (EDOC 07 l.140) ou avec un marcheur sans monture (`partyFullyMounted`), un mode que la route ne dessert pas
- *  (`modeDesservi`), la mer hors d'une route de mer ou l'inverse, de même l'air, que seul le groupe prend, sur son
+ *  (`modeDesservi`), la mer hors d'une route de mer, une route de mer hors du navire du groupe et d'un passage payé (`embarqueEnPassager`), l'air, que seul le groupe prend, sur son
  *  aéronef (`refusDePrendreLAir`), un véhicule possédé qui ne roule pas (`refusDeRouler`) ; hors mer et hors air, un devis (`devisDeTrajet`) sans vitesse, un
  *  passage sans tarif, ou que la cotisation des voyageurs ne paie pas, montant nommé ; `null` : le trajet est admis. Lu par
  *  le départ du groupe (`refusDeDepart`) et par l'offre, l'ordre et la résolution du tour de campagne. PUR. */
@@ -687,8 +707,10 @@ export function refusDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   if (mode === 'monture' && !regle('voyage-allures', cat)) return { motif: 'modeNonDesservi' };
   if (mode === 'monture' && !partyFullyMounted(marcheursDe(s, voyageurs), s.possessions, cat)) return { motif: 'groupeNonMonte' };
   const possede = voyageurs === 'groupe' ? vehiculeSurLaRoute(s, route, mode, cat) : undefined;
-  if ((!modeDesservi(route, mode) && !possede) || (mode === 'mer') !== (procedureDeLaVoie(route.voie?.id, cat) === 'mer')) return { motif: 'modeNonDesservi' };
+  const enMer = routeEnMer(route, cat);
+  if ((!modeDesservi(route, mode) && !possede) || (mode === 'mer' && !enMer)) return { motif: 'modeNonDesservi' };
   if (mode === 'mer') return null;
+  if (enMer && !embarqueEnPassager(route, mode, cat)) return { motif: 'modeNonDesservi' };
   const parLesAirs = procedureDeLaVoie(route.voie?.id, cat) === 'air';
   if (parLesAirs !== estUnAeronef(mode, cat) || (parLesAirs && voyageurs !== 'groupe')) return { motif: 'modeNonDesservi' };
   if (parLesAirs) return refusDePrendreLAir(s, route, fromId, mode);
@@ -738,9 +760,10 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   // MyEdO/game#7023
   if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return { motif: 'destinationInconnue' };
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
-  if (refus !== null || mode !== 'mer') return refus;
+  if (refus !== null || !routeEnMer(route, catalogueDu(s))) return refus;
   // Lustria 87 l.75
   if (s.blocus[from.id]) return { motif: 'portBloque' };
+  if (mode !== 'mer') return null;
   const { vessel } = s;
   if (vessel?.escale !== undefined && vessel.escale !== from.id && estBateauFluvial(vessel, catalogueDu(s))) return { motif: 'pasAQuai' };
   return refusDuDepartEnMer(() => s, route.voie?.id);
@@ -802,7 +825,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
     runSeaDay(get, set);
@@ -830,7 +853,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
     log(get, set, [entreeDeJalon({
-      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
       moyen: { navire: { id: navirePlan.vehicle!.id, nom: nomDe(navirePlan.vehicle!) }, eaux },
     })]);
     if (eaux === 'air') runAirDays(get, set);
@@ -861,8 +884,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Coque transitoire du véhicule du trajet (`Combatant` à PV depuis `vehicles.json` hull) — encaisse les
   // Dégâts des Problèmes de véhicule (`subirLeProbleme`). EDOC 07 l.253
   const fiche = entreeDe('vehicles', mode, catalogue);
-  const coque = devis.possede ? coqueDuVehicule(devis.possede, catalogue) : fiche && vehicleCombatant(fiche);
+  const enPassager = embarqueEnPassager(route, mode, catalogue);
+  const coque = devis.possede ? coqueDuVehicule(devis.possede, catalogue) : !enPassager && fiche && vehicleCombatant(fiche);
   const vehicle = coque && { ...coque, kind: 'heros' as const };
+  laisserLesVehiculesCasses(get, set);
   const attelage = devis.possede ? [] : naitreLAttelageLoue(mode, catalogue);
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime,
@@ -877,18 +902,25 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...(devis.possede ? { party: prendreLesStations(get(), devis.possede) } : {}), ...quitterLeLieu(get()) });
   log(get, set, [entreeDeJalon({
-    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, routeEnMer(route, get().catalogue)),
     moyen: allure ? { mode, allure } : { mode },
   })]);
   const meneur = meneurDuMonde(get());
   if (meneur) emettreLeDeplacement(get, set, meneur);
+  if (enPassager) {
+    set({ travelPlan: { ...plan, diseasesAtStart: maladiesAuDepart(get(), 'groupe') } });
+    cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: garanti(devis.plan, routeId, 'plan du voyage').days * MINUTES_PER_DAY }, { verbe: 'debarquer' }]);
+    return;
+  }
   runTravelDays(get, set);
 }
 
-/** Reprend un voyage interrompu (après une embuscade, par exemple). */
+/** Reprend un voyage interrompu (après une embuscade, par exemple). Une fenêtre autre que la carte et le récit qui tient la
+ *  main (`surfaceTientLaMain`) le refuse. #4123 */
 export function reprendreLeVoyage(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan || get().battle) return;
+  if (surfaceTientLaMain(get(), 'carteDuMonde', 'recitDeVoyage')) return void refuserGeste(get, set, { motif: 'mainTenue' });
   if (get().travelRecap?.then) return; // une embuscade ATTEND son acquittement — pas d'esquive
   // #296 — RECHARGE la coque de trajet depuis `vessel.wounds` (SOURCE UNIQUE) avant de reprendre : un
   // combat naval interrompant le voyage écrit sa fin sur `vessel` (`finalizeBattle`), jamais sur cette
@@ -909,7 +941,7 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const possede = vehiculeDuGroupeEnRoute(get());
   const rendue = possede && coqueDuVehicule(possede, get().catalogue);
   if (rendue) vehicle = { ...rendue, kind: 'heros' };
-  set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null });
+  set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null, ...(possede ? { party: prendreLesStations(get(), possede) } : {}) });
   finirAPied(get, set);
   log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'reprise' })]);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
@@ -980,12 +1012,20 @@ function runTravelDays(get: Get, set: Set): void {
     if (!route || !to) { set({ travelPlan: null }); return; }
     const party = get().party;
     const possede = vehiculeDuGroupeEnRoute(get());
+    const remis = vehiculeDeNouveauEnRoute(get());
+    if (remis) {
+      set({ travelPlan: { ...plan, mode: remis.vehicleId as TravelMode, allure: plan.allureQuittee, allureQuittee: undefined }, party: prendreLesStations(get(), remis) });
+      change = entreeDeGeste(null, { verbe: 'reprendreLeVehicule', vehicule: { id: remis.uid, nom: dataLabel(possessionLabel(remis, get().catalogue)) } });
+      log(get, set, [change]);
+      if (recap) recap.mode = remis.vehicleId as TravelMode;
+      continue;
+    }
     const montes = partyFullyMounted(party, get().possessions, get().catalogue);
     // SWC 05 l.161, l.172-173 ; EDOC 07 l.268
     const quitte = possede ? !vehiculesDeRoute(get(), get().catalogue).some((v) => v.uid === possede.uid) : plan.mode === 'monture' && !montes;
-    if (quitte || (plan.allureQuittee && montes && hoursTravelledToday(get()).foot < 1e-9)) {
+    if (quitte || (plan.allureQuittee && !plan.vehicle && montes && hoursTravelledToday(get()).foot < 1e-9)) {
       const mode = quitte ? 'pied' : 'monture';
-      set({ travelPlan: { ...plan, mode, allure: quitte ? undefined : plan.allureQuittee, allureQuittee: quitte && !possede ? plan.allure ?? 'pas' : undefined } });
+      set({ travelPlan: { ...plan, mode, allure: quitte ? undefined : plan.allureQuittee, allureQuittee: quitte ? plan.allure ?? (possede ? undefined : 'pas') : undefined } });
       change = entreeDeGeste(null, { verbe: quitte ? 'continuerAPied' : 'reprendreLaSelle' });
       log(get, set, [change]);
       if (recap) recap.mode = mode;
@@ -1167,27 +1207,6 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
     lines: (die) => [weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label],
   }]),
 ));
-
-/** Les Étapes du trajet `plan`, ou `etapes` d'elles, en durée (`dureeEnEtapes`). */
-const dureeDuPlan = (plan: TrajetDEtape, etapes: number = garanti(plan.etapes, plan.routeId, 'Étapes du trajet')): number =>
-  dureeEnEtapes({ etapes, etapesDeMarche: plan.etapesDeMarche });
-
-/** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
- *  (k+1)·km/N, N sa durée en Étapes (`dureeDuPlan`). EDOC 08 l.9 ; DSLF 108 l.5 */
-export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / dureeDuPlan(plan);
-
-/** La distance `faite` passe-t-elle `seuil`, à l'arrondi du calcul près ? La seule comparaison d'un seuil de route : ce qui
- *  ouvre un pas et ce qui le joue la lisent toutes deux. */
-export const seuilPasse = (seuil: number, faite: number): boolean => faite - seuil > 1e-9;
-
-/** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
-const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
-
-/** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
- *  la dernière ? EDOC 08 l.9, l.90 */
-const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);
 
 /** Le `meta` d'une étape de l'Étape de rang `etape` du trajet des `voyageurs`, un jour qui finit à `kmFin` km, au nombre
  *  d'Étapes de sa pose (`kmAuSoir`). */
@@ -1916,6 +1935,12 @@ export const TABLES = {
   famillesTirables: [tablesDeMeteo],
   clotures: {
     cloreLePasDeCourse,
+    debarquer: (get, set) => {
+      const plan = get().travelPlan;
+      if (!plan) return;
+      set({ travelPlan: { ...plan, kmDone: plan.km } });
+      runTravelDays(get, set);
+    },
     entrerDansLEmbuscade: (get, _set, { then, flux, faces }) =>
       entrerDansLEmbuscade(get, then, [...bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des), ...then.bande ?? []]),
     rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {

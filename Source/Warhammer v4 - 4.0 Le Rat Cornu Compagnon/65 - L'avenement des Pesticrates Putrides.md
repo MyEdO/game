@@ -60,7 +60,7 @@ Le Père de la Peste n'a prêté son nom qu'à une seule maladie, qui constitue 
 
 | Source d'infection                        | Difficulté         |
 |-------------------------------------------|--------------------|
-| Malade mortel avec au moins deuxsymptômes | Facile (+40)       |
+| Malade mortel avec au moins deux symptômes| Facile (+40)       |
 | Nurgling, flaque de bile démoniaque       | Accessible (+20)   |
 | Porte-Peste, Pesticrate Putride           | Intermédiaire (+0) |
 | Grand Impur                               | Complexe (-10)     |

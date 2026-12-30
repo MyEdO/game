@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
-import { ouvrirLaScene } from '../../../hotes/pions/immersion';
+import { ouvrirLaScene, proposerLesVues } from '../../../hotes/pions/immersion';
 import { poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
 import { documentDeVille, M, maison } from '../../../src/scenes/fixtures/villeDEssai.testkit';
@@ -28,9 +28,18 @@ it('l’aperçu montre le poste du dépôt malgré le relevé statique vide, san
     }),
   });
   try {
-    const { immersion, vues } = await ouvrirLaScene(racine, { scenario: 'essai', ville: 'ville', releve: true, vue: '' },
+    const scene = await ouvrirLaScene(racine, { scenario: 'essai', ville: 'ville', releve: true, vue: '' },
       'aucune', false, vie.signal, true, { ville, repere, cible, emprises: [cible], batiments: [], habitants });
+    const { immersion, vues, ciel } = scene;
     expect(vues[0].nom).toBe('Survol');
+    const liens = document.createElement('nav');
+    proposerLesVues(liens, scene, vie.signal);
+    expect(liens.querySelector('[data-horloge]')?.textContent).toContain('12:00');
+    const temps = liens.querySelector('select')!;
+    expect(ciel!.climat().fx.temps?.precip).toBeUndefined();
+    temps.value = 'pluie';
+    temps.dispatchEvent(new Event('change'));
+    expect(ciel!.climat().fx.temps?.precip).toBeDefined();
     expect(racine.querySelector('.rue-de-la-ville, select')).toBeNull();
     let instant = 0;
     await vi.waitFor(() => {

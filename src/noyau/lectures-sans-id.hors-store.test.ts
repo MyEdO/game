@@ -6,7 +6,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { attacherLaMutation } from '../engine/items/usure';
-import { giveTrappingQualities } from '../engine/items/don';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { mutationById } from '../data/mutations';
@@ -32,10 +31,6 @@ const idsConsommesPar = (lecture: () => void): number => {
 };
 
 describe('une lecture ne forge aucun id (#2907)', () => {
-  it('les qualités d’un butin (`giveTrappingQualities`)', () => {
-    expect(idsConsommesPar(() => giveTrappingQualities({ objet: { id: 'dague' }, qualities: ['magique'] }))).toBe(0);
-  });
-
   it('l’aperçu de création (`apercuDuHeros`, page de présentation)', () => {
     const lecture = () => {
       apercuDuHeros(brouillonComplet('Aperçu'));

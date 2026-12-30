@@ -77,7 +77,7 @@ function mesurer(graine: number, site: Site) {
     choisir(NOM_DE_VERBE.quitterLeSite);
     choisir('swamp-town');
     if (etat().travelRecap?.status === 'stalled') return { ...immobilise('port'), arrivee, trajet };
-    agir(commande('boutique/'));
+    agir(commande('boutique/boutique'));
     const marchand = () => marchandEnVue(etat(), etat().catalogue)!;
     const avant = bourse(etat());
     const trouvailles = (auLot: boolean) => marchand().vente.heros.flatMap((h) => h.possessions)

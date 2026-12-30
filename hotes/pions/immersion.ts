@@ -84,12 +84,15 @@ export type VillesServies = Record<string, { base: string; label: string; releve
 export const dossierDuReleve = (ville: string) => `${ville}/releve`;
 
 async function lireLaVisite(base: string, signal: AbortSignal) {
-  const releve = dossierDuReleve(base);
-  const [panoramas, adresses, { visiterLaVille }, initial, { climatDeVisite }] = await Promise.all([
+  const [panoramas, adresses, { visiterLaVille }] = await Promise.all([
     lire<Panorama[]>(`${base}/panoramas.json`, signal), lire<AdresseDeVille[]>(`${base}/adresses.json`, signal), import('./visiteDeVille'),
-    lire<ClimatInitial>(`${releve}/climat.json`, signal), import('./climatDeVisite'),
   ]);
-  return { base: releve, panoramas, adresses, visiterLaVille, initial, climatDeVisite };
+  return { base: dossierDuReleve(base), panoramas, adresses, visiterLaVille };
+}
+
+async function lireLeClimat(base: string, signal: AbortSignal) {
+  const [initial, { climatDeVisite }] = await Promise.all([lire<ClimatInitial>(`${dossierDuReleve(base)}/climat.json`, signal), import('./climatDeVisite')]);
+  return { initial, climatDeVisite };
 }
 
 export async function lireLaVille(base: string, signal: AbortSignal) {
@@ -101,11 +104,12 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios] = await Promise.all([
+  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
     visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
+    visite.ville && !autonome ? lireLeClimat(visite.ville, signal) : undefined,
   ]);
   signal.throwIfAborted();
   const respirer = respiration(signal);
@@ -132,8 +136,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
     const depart = apercu ? vue.case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
+    const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
-      courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
+      climat: ciel?.climat, courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
@@ -141,16 +146,15 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
         return null;
       },
     };
-    const ciel = ville?.climatDeVisite(ville.initial, etat.catalogue, visite.climat);
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && ciel && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, climat: ciel.climat, service: visite.service, auPoste: visite.auPoste }, avancer);
+      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, service: visite.service, auPoste: visite.auPoste }, avancer);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);
     if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
     signal.addEventListener('abort', fermer, { once: true });
-    return { immersion: montee, vues, repere: trace?.repere, selection: trace?.cible.id };
+    return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {
     fermer();
     throw e;
@@ -170,8 +174,12 @@ export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal
   await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
 }
 
-export function proposerLesVues(liens: HTMLElement, { vues, immersion, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {
+export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {
   liens.insertAdjacentHTML('beforeend', vues.map((v) => plaque(esc(v.nom), `data-vue="${esc(v.nom)}"`, { taille: 'petite' })).join(''));
+  if (ciel) {
+    liens.insertAdjacentHTML('beforeend', plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"', { taille: 'petite' }));
+    ciel.monter(liens, signal);
+  }
   liens.addEventListener('click', (e) => {
     const nom = (e.target as HTMLElement).closest<HTMLElement>('[data-vue]')?.dataset.vue;
     const choisie = vues.find((v) => v.nom === nom);

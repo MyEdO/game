@@ -7,6 +7,9 @@ import { weaponHands } from './maniement';
 import { weaponFromItem } from './lots';
 import { instanceDuGabarit, gabaritDuCatalogue, itemFromTrappingById } from './gabarit';
 
+/** `c` à la pièce `poste` : lui-même quand il la sert, sinon pour le temps d'un tir ou d'une recharge de l'équipage abstrait. MDG 14 l.39 */
+export const auService = (c: Combatant, poste: ShipPoste): Combatant => (c.mannedPoste?.item.uid === poste.item.uid ? c : { ...c, mannedPoste: poste });
+
 /**
  * Arme dérivée d'un poste d'artillerie SERVI (`mannedPoste`, MDG 12-13) — taguée `mountSide = poste.side`,
  * profil et altérations de l'instance repliés par la projection UNIQUE `weaponFromItem`. Builder PARTAGÉ par

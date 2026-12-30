@@ -1,4 +1,5 @@
 {"scenario":"fenetre-ecuries","graine":1,"regles":{},"cadence":"manuel","desFixes":false}
+{"type":"jetValider","args":["cascade"]}
 {"type":"avancerDUnPas","args":["avant"]}
 {"type":"avancerDUnPas","args":["gauche"]}
 {"type":"avancerDUnPas","args":["droite"]}

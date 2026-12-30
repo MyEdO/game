@@ -362,6 +362,14 @@ describe('l’ordre du plateau des pions au-dessus du sol (MyEdO/game#6461)', ()
     expect(pont.rang, 'le pion du pont devant celui de derrière').toBeGreaterThan(derriere.rang);
   });
 
+  it('écarte de son avance la figure d’une bête attelée, à la hauteur de la case qu’elle tient', () => {
+    const plateau = plateauAuPont();
+    const [ici, la] = [null, [1, 0] as const].map((avance) => placeDuPion(plateau, 0, 1, 1, 0, undefined, avance));
+    const [de, vers] = [plateau.pied(0, 1, 1), plateau.pied(1, 1, 1)];
+    expect([la.px - ici.px, la.py - ici.py]).toEqual([vers[0] - de[0], vers[1] - de[1]]);
+    expect(la.rang, 'et la range à cette profondeur').toBe(Math.round(vers[1]));
+  });
+
   it('peint la coque après le bloc derrière ses ponts et avant ses ponts', () => {
     const racine = document.createElement('div');
     racine.innerHTML = plateauAuPont().svg;
