@@ -137,7 +137,7 @@ export function applyFall(
 ): ReturnType<typeof degatsDeChute>['auDelaDuBE'] | null {
   const { parMetre, auDelaDuBE, typeDeDegats } = degatsDeChute(cat);
   const source: SourceDeDegats = { types: [typeDeDegats.id], magique: false, provenance: 'autre' };
-  const be = bonusContreLesDegats(c, cat) + ajoutAuBE;
+  const be = bonusContreLesDegats(c, cat, source) + ajoutAuBE;
   const { degats, sansBlessure } = degatsReduits(c, parMetre * Math.floor(Math.max(0, metres) + EPSILON_M) + de, source, cat, true);
   const blessures = sansBlessure || incomingDamageNullified(c, source, cat) ? 0 : Math.max(0, degats - be);
   perdre(blessuresInfligeesPar(undefined, c, blessures, cat), { pa: 'ignores', be: 'deduit' });

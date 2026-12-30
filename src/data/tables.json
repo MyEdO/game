@@ -2179,15 +2179,37 @@
         "ops": [
           {
             "op": "light",
-            "radiusM": 2,
+            "radiusM": 1,
             "tone": {
               "id": "magique"
             }
           },
           {
+            "op": "tantQue",
+            "when": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "etat": "inconscient"
+              },
+              "op": "<",
+              "value": 1
+            },
+            "passive": [
+              {
+                "op": "light",
+                "radiusM": 2,
+                "tone": {
+                  "id": "magique"
+                }
+              }
+            ]
+          },
+          {
             "op": "revele"
           }
-        ]
+        ],
+        "maison": "VDM 04 l.162 ne chiffre pas la lueur du dormeur. Valeur maison, révisable : 1 mètre au lieu de 2, sous l’État Inconscient, le seul qui dise le sommeil."
       },
       {
         "id": "marque-lumiere-stoicisme",
@@ -3118,10 +3140,9 @@
             "mode": "degats",
             "amount": -1,
             "contre": {
-              "types": [
-                "feu"
-              ],
-              "provenance": "autre"
+              "etat": {
+                "id": "en-flammes"
+              }
             }
           }
         ]
@@ -4527,8 +4548,13 @@
               "extenue"
             ],
             "skills": [
-              "langue",
-              "focalisation"
+              {
+                "id": "langue",
+                "spec": "magick"
+              },
+              {
+                "id": "focalisation"
+              }
             ]
           }
         ]
@@ -5242,10 +5268,9 @@
                 "mode": "degats",
                 "amount": -1,
                 "contre": {
-                  "types": [
-                    "feu"
-                  ],
-                  "provenance": "autre"
+                  "etat": {
+                    "id": "en-flammes"
+                  }
                 }
               }
             ]
@@ -5278,6 +5303,7 @@
             "amount": {
               "bonusOf": "endurance"
             },
+            "surLeBonusDEndurance": true,
             "contre": {
               "types": [
                 "feu"
@@ -5420,6 +5446,30 @@
               },
               {
                 "id": "nuee-de-rats"
+              },
+              {
+                "id": "raukos"
+              },
+              {
+                "id": "chef-de-meute"
+              },
+              {
+                "id": "traqueur-impitoyable"
+              },
+              {
+                "id": "terreur-des-cavernes"
+              },
+              {
+                "id": "nuee-de-marcassins"
+              },
+              {
+                "id": "rat"
+              },
+              {
+                "id": "maitre-des-egouts"
+              },
+              {
+                "id": "horreur-des-profondeurs"
               }
             ],
             "etat": {
@@ -5427,7 +5477,7 @@
             }
           }
         ],
-        "maison": "VDM 11 l.146 dit « loups, ours, sangliers ou rats » sans liste, et lit le nombre de Blessures d’un Critique à la tête dont la rangée 100 (« Mort ») n’en a pas. Valeur maison, révisable : toute créature de ces espèces, les rats géants et les nuées compris, pas les rats-ogres ; la rangée 100 vaut le plus haut nombre de la table."
+        "maison": "VDM 11 l.146 dit « loups, ours, sangliers ou rats » sans liste, et lit le nombre de Blessures d’un Critique à la tête dont la rangée 100 (« Mort ») n’en a pas. Valeur maison, révisable : toute créature de ces espèces, les rats géants, les nuées et la Terreur des cavernes compris, ni les rats-ogres ni les razorgors ; la rangée 100 vaut le plus haut nombre de la table."
       },
       {
         "id": "marque-bete-claustrophobe",
@@ -14576,7 +14626,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 158,
-      "note": "VDM 12 l.285"
+      "note": "VDM 12 l.289"
     },
     "maison": "Un tableau à soi pour compter les réussites de suite : le livre ne les compte que dans son texte. Il se lit au rang du retour et ne se tire jamais.",
     "entries": [

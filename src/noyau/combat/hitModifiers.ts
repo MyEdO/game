@@ -669,10 +669,10 @@ export const TABLES = {
       id: 'premier-coup-amorti',
       order: 35,
       toucher: (l) => {
-        const { etat, target, res } = l;
+        const { etat, attacker, target, weapon, spell, res } = l;
         if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes) return { res };
         const cat = catalogueDu(etat);
-        const amorti = amortiDuPremierCoup(target, cat);
+        const amorti = amortiDuPremierCoup(target, spell ? sourceDesDegatsDuSort(attacker, spell, cat) : sourceDuCoup(weapon, attacker, cat), cat);
         if (amorti === undefined || martyrGuardOf(etat, target, cat) || modeDeLaTouche(l)?.()) return { res };
         return { res: { ...res, amorti: ignoreLeBE(l, target, cat) ? 0 : amorti }, ecrire: () => consommerLAmorti(target) };
       },

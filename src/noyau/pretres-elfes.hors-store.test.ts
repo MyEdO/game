@@ -417,7 +417,7 @@ describe('Magie sans risque et pénalités ignorées (HEPG 46 l.71-72 ; HEPG 47 
 
   it('l’État ignoré ne pèse plus qu’aux autres Tests, la jauge ignorée à aucun', () => {
     const fatigue = (...passive: object[]) => lanceur({ conditions: [{ id: 'extenue', value: 1 }], ...sous(...passive) });
-    const c = fatigue({ op: 'ignoreStatePenalties', etats: ['extenue'], skills: ['focalisation'] }, { op: 'ignoreStatePenalties', etats: ['extenue'], contexte: 'incantation' });
+    const c = fatigue({ op: 'ignoreStatePenalties', etats: ['extenue'], skills: [{ id: 'focalisation' }] }, { op: 'ignoreStatePenalties', etats: ['extenue'], contexte: 'incantation' });
     const poids = [{ skill: { id: 'focalisation' } }, { skill: { id: 'langue' }, contexte: 'incantation' as const }, { skill: { id: 'priere' } }].map((ctx) => combatTestPenalty(c, ctx));
     expect([poids[0], poids[1], poids[2] < 0]).toEqual([0, 0, true]);
     const trouble = (...passive: object[]) => passiveMods(lanceur({ jauges: { [TROUBLE]: { score: 1 } }, ...sous(...passive) }), catalogueDuProcessus()).filter((m) => m.src?.category === 'jauges').length;

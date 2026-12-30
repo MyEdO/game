@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { applyMiscast } from './contrecoupDuSort';
 import { seedBattleRng } from '../battleRng';
+import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -13,8 +14,7 @@ import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { skillDRBonus, talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
 import { bonus } from '../../engine/characteristics';
-import { drPassifs, hasCondition, lignesDuTesteur, pionsRetirables, poserLEtat, stacks } from '../../engine/conditions';
-import { degatsReduits, type SourceDeDegats } from '../../engine/mitigation';
+import { combatTestPenalty, drPassifs, hasCondition, lignesDuTesteur, pionsRetirables, poserLEtat, stacks } from '../../engine/conditions';
 import { miscastRowSource } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
 import { issueDeTest } from '../../engine/issueDeTest';
@@ -24,7 +24,7 @@ import { woundsFromHit } from '../../engine/woundsCalc';
 import { applyExposureFailure, exposureCoatMods, isWeatherWarded } from '../../engine/exposure';
 import { toDate } from '../../engine/clock';
 import { applySurprise } from './protection';
-import { jouerLIssueDuTest } from '../triggeredEffects';
+import { fireTriggers, jouerLIssueDuTest } from '../triggeredEffects';
 import { fireWakeTriggers } from '../clockHooks';
 import { cascadeDuTest, idDuTest, testOuvert } from '../testDeScene.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
@@ -42,6 +42,8 @@ import { poserLeGroupe } from '../marcheDuGroupe';
 import { constaterDeces } from '../../engine/fortune';
 import { constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { emitCombatEvent } from '../combatEvents';
+import { menerLeCouple } from './crochets';
+import { menerAuBout } from './approche';
 import { defenseDeLaFenetre } from './defense';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
@@ -165,33 +167,66 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([sommeDR(H, { skill: { id: 'calme' }, contexte: 'psych' }), sommeDR(H, { skill: { id: 'calme' } })]).toEqual([2, 0]);
   });
 
-  it('feu : le Résistant double son Bonus d’Endurance, le Vulnérable prend 1 Dégât de plus, d’En flammes seulement (VDM 10 l.146 ; VDM 06 l.150)', () => {
-    const cat = banc.getState().catalogue;
-    const subis = (domaine: string, n: number, types: string[], provenance: SourceDeDegats['provenance']) => {
+  /** Les Blessures que `c` perd à `geste`, tout d10 à 9. */
+  const perdues = (c: Combatant, geste: () => void): number => {
+    const avant = live(c.id).wounds.current;
+    lesDesA(9, 50, () => { geste(); draineCascade(banc.getState); });
+    return avant - live(c.id).wounds.current;
+  };
+  const bruler = (c: Combatant) => perdues(c, () => {
+    poserLEtat(live(c.id), 'en-flammes', 1, banc.getState().catalogue, { auteur: null });
+    fireTriggers(banc.getState, live(c.id), 'onRoundEnd', { set: banc.setState });
+  });
+  const subir = (c: Combatant, op: object, source: { kind: 'manoeuvre' | 'sort'; id: string }) => perdues(c, () => {
+    const { catalogue, forgerUnId } = banc.getState();
+    jouerDesOps(banc.getState, banc.setState, live(c.id), [op as never], { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Feu', source });
+  });
+  /** Un Souffle de feu, que le Bonus d'Endurance réduit ; la Comète à deux queues, qui l'ignore. LDB 85 l.316 ; LDB 43 l.115 */
+  const souffler = (c: Combatant, type = 'feu') => subir(c, { op: 'wounds', amount: 20, ignoreTB: false, ignoreAP: false, min: 1, typeDeDegats: { id: type } }, { kind: 'manoeuvre', id: 'souffle' });
+  const cometer = (c: Combatant) => subir(c, { op: 'wounds', amount: 20, ignoreTB: true, ignoreAP: true, typeDeDegats: { id: 'feu' } }, { kind: 'sort', id: 'comete-a-deux-queues' });
+
+  it('Résistant au feu : le Bonus d’Endurance se double où il se déduit, contre le feu seul (VDM 10 l.146 ; LDB 43 l.115)', () => {
+    const subis = (marque: boolean) => [bruler, souffler, (c: Combatant) => souffler(c, 'froid'), cometer].map((geste) => {
       const H = setup();
-      marquer(H, domaine, n);
-      return degatsReduits(H, 20, { types, magique: false, provenance } as SourceDeDegats, cat, provenance === 'autre').degats;
-    };
-    const be = bonus(setup().characteristics.endurance);
-    expect(subis('feu', 9, ['feu'], 'autre')).toBe(20 - be);
-    expect(subis('feu', 9, [], 'melee')).toBe(20);
-    expect(subis('vie', 6, ['feu'], 'autre')).toBe(21);
-    expect(subis('vie', 6, ['feu'], 'sort')).toBe(20);
+      if (marque) marquer(H, 'feu', 9);
+      return geste(H);
+    });
+    const be = bonus(setup().characteristics.endurance), sans = subis(false);
+    expect(sans[1]).toBeGreaterThan(be);
+    expect(subis(true)).toEqual([Math.max(1, sans[0] - be), sans[1] - be, sans[2], sans[3]]);
   });
 
-  it('aura : Nourrir le feu ajoute 1 Dégât d’En flammes au porteur et à 4 mètres, pas au-delà (VDM 10 l.145)', () => {
-    const H = setup();
-    marquer(H, 'feu', 8);
-    const autre = banc.getState().battle!.combatants.find((c) => c.id !== H.id)!.id;
-    const sansAura = (c: Combatant): Combatant => ({ ...c, passifsProjetes: undefined });
-    const a = (x: number) => {
-      const { battle, catalogue } = banc.getState();
-      const corps = battle!.combatants.map((c) => (c.id === autre ? { ...c, pos: { ...live(H.id).pos!, x: live(H.id).pos!.x + x } } : c));
-      banc.setState({ battle: { ...battle!, combatants: corps } });
-      return [H.id, autre].map((id) => degatsReduits(live(id), 20, { types: ['feu'], magique: false, provenance: 'autre' }, catalogue, true).degats - degatsReduits(sansAura(live(id)), 20, { types: ['feu'], magique: false, provenance: 'autre' }, catalogue, true).degats);
+  it('Vulnérabilité au feu : 1 Dégât de plus de l’État En flammes, pas du Souffle ni d’un Sort de feu (VDM 06 l.150)', () => {
+    const subis = (marque: boolean) => [bruler, souffler, cometer].map((geste) => {
+      const H = setup();
+      if (marque) marquer(H, 'vie', 6);
+      return geste(H);
+    });
+    const [flammes, souffle, comete] = subis(false);
+    expect(subis(true)).toEqual([flammes + 1, souffle, comete]);
+  });
+
+  it('Nourrir le feu : 1 Dégât d’En flammes de plus au porteur et à 4 mètres, pas au-delà, ni du Souffle (VDM 10 l.145)', () => {
+    const subis = (marque: boolean, metres: number, geste: (c: Combatant) => number) => {
+      const H = setup();
+      if (marque) marquer(H, 'feu', 8);
+      const autre = banc.getState().battle!.combatants.find((c) => c.id !== H.id)!.id;
+      const { battle } = banc.getState();
+      banc.setState({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === autre ? { ...c, wounds: blessuresDeBase(400, 400, c), pos: { ...live(H.id).pos!, x: live(H.id).pos!.x + metres / sceneMetresPerTile(banc.getState().scene) } } : c)) } });
+      return [H.id, autre].map((id) => geste(live(id)));
     };
-    expect(a(1)).toEqual([1, 1]);
-    expect(a(9)).toEqual([1, 0]);
+    const deplus = (metres: number, geste: (c: Combatant) => number) => { const sans = subis(false, metres, geste); return subis(true, metres, geste).map((n, i) => n - sans[i]); };
+    expect([deplus(4, bruler), deplus(10, bruler), deplus(4, souffler)]).toEqual([[1, 1], [1, 0], [0, 0]]);
+  });
+
+  it('Détermination inébranlable : l’Exténué ne pèse ni sur la Langue (Magick) ni sur la Focalisation ; il pèse sur une autre Langue (VDM 09 l.144)', () => {
+    const malus = (marque: boolean) => {
+      const H = setup();
+      if (marque) marquer(H, 'mort', 7);
+      poserLEtat(live(H.id), 'extenue', 1, banc.getState().catalogue);
+      return [{ skill: { id: 'langue', spec: 'magick' } }, { skill: { id: 'focalisation', spec: 'mort' } }, { skill: { id: 'langue', spec: 'bretonnien' } }, { skill: { id: 'calme' } }].map((sujet) => combatTestPenalty(live(H.id), sujet, banc.getState().catalogue));
+    };
+    expect([malus(false), malus(true)]).toEqual([[-10, -10, -10, -10], [0, 0, -10, -10]]);
   });
 
   it('à l’État Surpris, la Brume rouge fait tester le Calme : raté, Frénésie en combat, Animosité hors combat (VDM 10 l.140)', () => {
@@ -417,6 +452,23 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([a22(false), a22(true)]).toEqual([10, 12]);
   });
 
+  it('Autoluminescence : la lueur baisse pendant le sommeil et revient au réveil, en combat comme au groupe (VDM 04 l.162)', () => {
+    const lueur = (H: Combatant) => Math.round(sceneLightSources(banc.getState()).find((l) => l.srcId === H.id)!.radiusTiles * sceneMetresPerTile(banc.getState().scene));
+    const nuit = (enCombat: boolean) => {
+      const H = setup();
+      marquer(H, 'lumiere', 3);
+      if (!enCombat) banc.setState({ battle: null, pendingCascade: null, party: [live(H.id)] });
+      const porteur = () => (enCombat ? live(H.id) : banc.getState().party[0]);
+      const avec = (conditions: Combatant['conditions']) => {
+        const c = { ...porteur(), conditions }, { battle } = banc.getState();
+        banc.setState(battle ? { battle: { ...battle, combatants: battle.combatants.map((x) => (x.id === H.id ? c : x)) } } : { party: [c] });
+        return lueur(H);
+      };
+      return [lueur(H), avec([{ id: 'inconscient', value: 1 }]), avec([])];
+    };
+    expect([nuit(true), nuit(false)]).toEqual([[2, 1, 2], [2, 1, 2]]);
+  });
+
   it('Affinité métallique : le Numismate ne sert qu’à l’objet en métal (VDM 05 l.154)', () => {
     const H = setup();
     marquer(H, 'metal', 9);
@@ -526,6 +578,28 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([passer({ x: 1, y: 2 }, { x: 2, y: 2 }), passer({ x: 2, y: 2 }, { x: 3, y: 2 }), passer({ x: 2, y: 2 }, { x: 1, y: 2 })]).toEqual([H.id, undefined, undefined]);
   });
 
+  it('Claustrophobe en combat : le pas ou la Charge qui passe sous un toit l’éprouve, lui seul, une fois par entrée (VDM 11 l.147)', () => {
+    const hameau = [{ id: 'corps', label: 'Corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [{ id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }] as never;
+    const passer = (marque: boolean, chemin: Pt[], mener: 'pas' | 'charge' = 'pas') => {
+      const H = setup();
+      if (marque) marquer(H, 'bete', 2);
+      const { battle, scene } = banc.getState();
+      const autre = battle!.combatants.find((c) => c.camp !== 'groupe')!.id;
+      banc.setState({ scene: { ...emptyScene('scene-test', 12, 12), id: scene!.id, architecture: hameau }, battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === H.id ? { ...c, pos: chemin[0] } : c.id === autre ? { ...c, pos: { x: 9, y: 9 } } : { ...c, pos: { x: 11, y: 11 } })) } });
+      const definitif = mener === 'pas' ? menerLeCouple(banc.getState, banc.setState, live(H.id), chemin, chemin.slice(1))
+        : menerAuBout(banc.getState, banc.setState, live(H.id), chemin[chemin.length - 1], chemin.slice(1), 'charge').definitif;
+      let tests = 0;
+      draineCascade(banc.getState, 20, (e) => { if (e?.target) tests++; return 100; });
+      return [definitif, tests, stacks(live(H.id), 'brise', banc.getState().catalogue)];
+    };
+    const p = (x: number): Pt => ({ x, y: 2 });
+    expect(passer(true, [p(0), p(1), p(2), p(3)])).toEqual([true, 1, 1]);
+    expect(passer(true, [p(0), p(1), p(2), p(3)], 'charge')).toEqual([true, 1, 1]);
+    expect(passer(true, [p(2), p(3)])).toEqual([false, 0, 0]);
+    expect(passer(true, [p(2), p(1)])).toEqual([false, 0, 0]);
+    expect(passer(false, [p(0), p(1), p(2)])).toEqual([false, 0, 0]);
+  });
+
   it('Regard féroce : la Force Mentale défend contre un loup, pas contre un mutant ; Critique, elle le Brise des Blessures d’un Critique à la tête (VDM 11 l.146)', () => {
     const REGARD = 'substituee:force-mentale';
     const defendre = (creature: string, de?: number) => {
@@ -544,7 +618,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       draineCascade(banc.getState);
       return stacks(live(E.id), 'brise', banc.getState().catalogue);
     };
-    expect([defendre('loup'), defendre('mutant')]).toEqual([true, false]);
+    expect([defendre('loup'), defendre('rat'), defendre('mutant')]).toEqual([true, true, false]);
     expect(defendre('loup', 11)).toBeGreaterThan(0);
     expect(defendre('loup', 12)).toBe(0);
     // Un PNJ marqué s'en sert d'office quand c'est sa meilleure défense.

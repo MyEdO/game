@@ -319,8 +319,8 @@ export const DECLARATIONS_D_OPS = {
     pensees: z.literal(true).optional(),
     /** Tous les effets des États et des Maladies, et non les seules pénalités des États. TT 11 l.310 */
     toutEffet: z.literal(true).optional(),
-    /** Les Tests où ces États sont ignorés, d'une Compétence ou d'un contexte ; absents : partout. HEPG 46 l.72 */
-    skills: refs('skill', { min: 1 }).optional(),
+    /** Les Tests où ces États sont ignorés, d'une Compétence ou d'un contexte ; absents : partout. HEPG 46 l.72 ; VDM 09 l.144 */
+    skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
     contexte: contexteDeTestSchema.optional(),
     /** Les jauges dont les paliers sont ignorés. HEPG 47 l.75 */
     jauges: refs('jauge', { min: 1 }).optional(),

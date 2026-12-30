@@ -6,6 +6,7 @@ import { armerLaSuite } from './tourDeLIA';
 import { emettreLApproche, journaliserLEscalade } from './tourPilote';
 import { applyZoneCrossings, displaceSmaller } from '../combatPlacement';
 import { apresLaMarche } from './etrier';
+import { eprouverLeSeuil } from '../entree';
 import type { Get, Set } from '../flowTypes';
 import { corpsEntraines } from '../monde/combatants';
 import type { Pt } from '../monde/path';
@@ -14,8 +15,8 @@ import { mountOf } from '../mount';
 import { pilotedByHuman } from '../netOwnership';
 import type { AttaqueDue } from '../pendings/attaque';
 
-/** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
- *  dont le glissé est à attendre, et si ses traversées l'empêchent de s'annuler (`applyZoneCrossings`). LDB 14 l.179 ; LDB 85 l.373-374 */
+/** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées, le seuil d'un bâtiment passé (`eprouverLeSeuil`). Rend les corps
+ *  dont le glissé est à attendre, et si ses traversées l'empêchent de s'annuler. LDB 14 l.179 ; LDB 85 l.373-374 */
 export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): { glisses?: readonly string[]; definitif: boolean } {
   const { battle, scene, catalogue: cat } = get();
   if (!battle) return { definitif: false };
@@ -25,7 +26,8 @@ export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, che
   apresLaMarche(get, mobile, chemin);
   for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
-  const definitif = applyZoneCrossings(get, set, mobile, depart, chemin);
+  const auxZones = applyZoneCrossings(get, set, mobile, depart, chemin);
+  const definitif = (!!scene && eprouverLeSeuil(get, set, scene, [depart, ...chemin], corpsEntraines(battle, mobile))) || auxZones;
   journaliserLEscalade(get, mobile, chemin);
   return { glisses, definitif };
 }

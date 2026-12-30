@@ -71,7 +71,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     if (o.amount === 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'un montant nul ne change rien' });
     refuserLesLecturesDuDR(ctx, 'amount', o.amount, !!o.test);
     if (o.test && o.contre?.provenance !== 'coup') ctx.addIssue({ code: 'custom', path: ['contre'], message: 'un Test n’amortit que ce que porte une arme : « provenance: coup »' });
-    if (o.surLeBonusDEndurance && (o.contre || o.test || o.coupNulSansBlessure)) ctx.addIssue({ code: 'custom', path: ['surLeBonusDEndurance'], message: 'le Bonus d’Endurance vaut contre tout Dégât qu’il réduit : ni portée, ni Test, ni coup nul' });
+    if (o.surLeBonusDEndurance && (o.test || o.coupNulSansBlessure)) ctx.addIssue({ code: 'custom', path: ['surLeBonusDEndurance'], message: 'le Bonus d’Endurance ne se joue pas : ni Test, ni coup nul' });
     if (o.renvoi && !o.test) ctx.addIssue({ code: 'custom', path: ['renvoi'], message: 'seul un coup amorti par un Test se renvoie' });
   }), {
     ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, surLeBonusDEndurance: { label: 'par le Bonus d’Endurance', hint: 'Toute perte que le Bonus d’Endurance réduit, et elle seule' }, ...metaDuContre,
