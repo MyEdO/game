@@ -1259,7 +1259,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       return;
     }
     const voile = voileDuDresse(x, y, c.vue);
-    const dallage = appareils.motif(c.appareil, 'dessus');
+    const dallage = c.dalle === false ? null : appareils.motif(c.appareil, 'dessus');
     const [haut, pied] = [c.hauteurM * pixelsParMetre, Math.max(0, c.piedM) * pixelsParMetre];
     const leve = (px: number, py: number, hM: number): [number, number] => projete(px, py, hM - c.hauteurM);
     const rompus = boutsRompus(c, x, y);

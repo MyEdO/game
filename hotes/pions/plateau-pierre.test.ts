@@ -167,7 +167,8 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
     const [sol] = vide.layers;
     const coiffee = (dessous: string): Scene => ({ ...vide, layers: [{ ...sol, tiles: [dessous, sol.tiles[1]] }, { ...sol, z: 1, tiles: ['plancher', 'vide'], height: [mur.solidHeightM!, 0] }] });
     expect(capsSolid(coiffee(mur.id), 0, 0, 1), 'prémisse').toBe(true);
-    expect(terrainDeLaScene(coiffee(mur.id)).cases[0]).toMatchObject({ terrain: 'plancher', appareil: mur.appareil!.id });
+    expect(terrainDeLaScene(coiffee(mur.id)).cases[0]).toMatchObject({ terrain: 'plancher', appareil: mur.appareil!.id, dalle: false });
+    expect(dessine(coiffee(mur.id)).querySelectorAll('pattern.appareil[data-axe="dessus"]'), 'son dessus garde ses planches').toHaveLength(0);
     expect(terrainDeLaScene(coiffee(sol.tiles[0])).cases[0]!.appareil, 'sur un sol nu').toBeNull();
   });
 

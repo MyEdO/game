@@ -443,7 +443,8 @@ type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
  *  plan `sol` de sa couche), et l'appareil de ses flancs, sa clé dans `appareils` : celui de l'apparence d'une crête
  *  de façade couronnée (`cretesDesFacades`) dont la case maçonnée est dans sa colonne, à son étage ou au-dessus, ou du
  *  corps couronné dont elle est une partie, à défaut celui que nomme son terrain (`TerrainDef.appareil`), ou
- *  celui du bloc plein qu'elle coiffe, `null` sans l'un ni l'autre ; `pente`, son dessus quand il se raccorde à ses voisines (`PenteEnVue`). `piedM` est la hauteur en mètres d'où se dressent ses flancs : 0 pour une case de la couche du sol ou qui
+ *  celui du bloc plein qu'elle coiffe, `null` sans l'un ni l'autre ; `dalle`, faux quand cet appareil est celui du bloc
+ *  coiffé : son dessus garde le sol de son terrain ; `pente`, son dessus quand il se raccorde à ses voisines (`PenteEnVue`). `piedM` est la hauteur en mètres d'où se dressent ses flancs : 0 pour une case de la couche du sol ou qui
  *  coiffe un bloc plein (`capsSolidDirect`) ; pour une case posée par un navire dessiné, `coques`, le pont le plus bas
  *  au-dessus de sa cale, sa coque dessinée remplaçant ses flancs dessous ; pour le plancher d'une autre couche haute,
  *  le dessous de ce qui surplombe : la dalle d'un tablier (`DECK_THICKNESS_M`), ou, sur un passage que borde une masse
@@ -452,7 +453,7 @@ type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
  *  d'une porte d'enceinte (#6529), celle de son type de bâtiment sinon (#6532).
  *  `sous` est la case montrée dessous, dans sa colonne, quand elle surplombe ; `navire`, l'id du navire dont un pont
  *  la pose (`provenanceDesNavires`), absent hors des ponts. MyEdO/game#6518 */
-export interface CaseEnVue { z: number; terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; piedM: number; vue: 1 | 2; appareil: string | null; pente: PenteEnVue | null; sous: CaseEnVue | null; navire?: string }
+export interface CaseEnVue { z: number; terrain: string; teintes: [clair: string, sombre: string]; bati: boolean; hauteurM: number; piedM: number; vue: 1 | 2; appareil: string | null; dalle?: false; pente: PenteEnVue | null; sous: CaseEnVue | null; navire?: string }
 
 /** Le dessus d'une case qui se raccorde à ses voisines (`dessusDe`, `Dessus.pente`) : ses faces (`facesDuDessus`), en
  *  pente ou en marches (`marches`) rangées de bas en haut, leurs sommets en cases continues et en mètres ; et le bord de
@@ -1001,7 +1002,9 @@ function formesBaties(scene: Scene, cat: Catalogue) {
     const [x, y] = [i % w, Math.floor(i / w)];
     const terrain = tileAt(scene, x, y, z, cat);
     const crete = cretesDeLaScene.find((c) => c.case.x === x && c.case.y === y && c.case.z >= z);
-    return { terrain, ...solDuTerrain(terrain, cat), hauteurM: displayHeightAt(scene, x, y, z, cat), pente: penteDeLaCase(scene, x, y, z, terrain, cat), appareil: appareilDe(crete?.apparence.id ?? couronnes.find((c) => c.z >= z && x >= c.foot.x && x < c.foot.x + c.foot.w && y >= c.foot.y && y < c.foot.y + c.foot.h)?.apparence) ?? appareilDe(entreeDe('terrains', coiffe(x, y, z) ?? terrain, cat)?.appareil?.id) };
+    const pierre = appareilDe(crete?.apparence.id ?? couronnes.find((c) => c.z >= z && x >= c.foot.x && x < c.foot.x + c.foot.w && y >= c.foot.y && y < c.foot.y + c.foot.h)?.apparence) ?? appareilDe(entreeDe('terrains', terrain, cat)?.appareil?.id);
+    const dessous = pierre === null ? appareilDe(entreeDe('terrains', coiffe(x, y, z), cat)?.appareil?.id) : null;
+    return { terrain, ...solDuTerrain(terrain, cat), hauteurM: displayHeightAt(scene, x, y, z, cat), pente: penteDeLaCase(scene, x, y, z, terrain, cat), appareil: pierre ?? dessous, ...(dessous === null ? {} : { dalle: false as const }) };
   })]));
   const metresParCase = sceneMetresPerTile(scene);
   const cretes = cretesDeLaScene.map(({ case: c, arete, apparence, faces: couronne }) => ({

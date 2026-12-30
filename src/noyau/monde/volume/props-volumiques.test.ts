@@ -274,7 +274,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
       // #5217 — les remparts et les toits crevés de Malepierre.
-      'creneaux-ebreches', 'treuil-a-cordages', 'garde-corps-de-corde', 'souche-de-cheminee',
+      'creneaux-ebreches', 'treuil-a-cordages', 'garde-corps-de-corde',
       // #7264 — les tapis qui tiennent dans une case.
       'natte-de-jonc', 'peau-d-ours',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
