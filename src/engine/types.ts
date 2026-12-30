@@ -2,13 +2,13 @@
 import type { CibleDesignee, CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
-import type { HitLocation } from './localisations';
+import type { BodyShape, HitLocation } from './localisations';
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/combat/structures';
 import type * as vehiclesDef from '../data/schemas/defs/voyage/vehicles';
-import type { NonAffichable, PlayerText } from '../i18n/playerText';
+import type { NonAffichable } from '../i18n/playerText';
 import type { DiceSpec } from './dice';
 import type { Duration } from './duration';
 import type { ExposureLevel } from './corruption';
@@ -109,63 +109,20 @@ export const CHAR_LABELS: Record<CharKey, string> = {
 
 export type Characteristics = Record<CharKey, number>;
 
-export { LOCALISATIONS_DE_COUP, type HitLocation } from './localisations';
-
-export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
-  tete: t('hitloc.tete'),
-  brasG: t('hitloc.brasG'),
-  brasD: t('hitloc.brasD'),
-  corps: t('hitloc.corps'),
-  jambeG: t('hitloc.jambeG'),
-  jambeD: t('hitloc.jambeD'),
-};
-
-/**
- * Forme du corps d'une créature, pour la LOCALISATION d'impact (LDB « Point d'Impact des Créatures »
- * p.312). Humanoïde/quadrupède/oiseau partagent le Tableau humanoïde (p.159) — seules les ÉTIQUETTES
- * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
- * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312) ; centaure et tentacules, les
- * tables de BNO p.8. `bipede` : deux jambes, aucun bras ; `apode` : deux bras, aucune jambe. #6450
- */
-export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee', 'centaure', 'tentacules', 'bipede', 'apode'] as const;
-/** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
-export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
-export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'objet' | 'army';
+export {
+  FORMES_DE_PERSONNAGE,
+  HIT_LOCATION_LABELS,
+  LOCALISATIONS_DE_COUP,
+  locationLabel,
+  type BodyShape,
+  type FormeDePersonnage,
+  type HitLocation,
+} from './localisations';
 
 /** Côté d'arête de mur — DÉRIVÉ du canon `wallSideSchema` (`data/schemas/grammaire/arete.ts`),
  *  import de TYPE seul : le moteur PUR ne dépend ni de l'état ni d'un module zod à l'exécution
  *  (cf. `Combatant.structureEdge`). */
 export type WallEdgeSide = WallSideCanon;
-
-/** Étiquettes de localisation propres à une forme (surchargent HIT_LOCATION_LABELS ; LDB 76 l.17-29).
- *  `vehicule` (véhicule/embarcation à coque — EDOC 7, MoR ch.5, MDG 13) : ses localisations
- *  (coque/gréement/roues/avirons…) sont PILOTÉES PAR DONNÉES (table par véhicule) : aucune étiquette en
- *  dur ici, et aucun chemin de résolution ne lit encore ces tables (#673 volet localisations, bloqué
- *  par l'extraction #678). */
-export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation, PlayerText>>> = {
-  humanoide: {},
-  quadrupede: { brasG: t('hitloc.quadrupede.brasG'), brasD: t('hitloc.quadrupede.brasD'), jambeG: t('hitloc.quadrupede.jambeG'), jambeD: t('hitloc.quadrupede.jambeD') },
-  oiseau: { brasG: t('hitloc.oiseau.brasG'), brasD: t('hitloc.oiseau.brasD'), jambeG: t('hitloc.oiseau.jambeG'), jambeD: t('hitloc.oiseau.jambeD') },
-  serpent: {}, // n'expose que Tête / Corps
-  araignee: { jambeD: t('hitloc.araignee.jambeD'), corps: t('hitloc.araignee.corps') }, // n'expose que Tête / Pattes / Abdomen
-  centaure: {},
-  tentacules: { tete: t('hitloc.tentacules.tete'), brasD: t('hitloc.tentacules.brasD') }, // LDB 76 l.21
-  bipede: {}, // n'expose que Tête / Corps / Jambes
-  apode: {}, // n'expose que Tête / Bras / Corps
-  vehicule: {}, // localisations data-driven (coque/gréement/…)
-  structure: {}, // structure de siège (porte/mur/tour, ADE II 8) — pas de Tableau de Localisation propre
-  engin: {}, // engin de siège (affût servi, AA 10 l.136-193) — INERTE, jamais de Localisation (isInanimate)
-  objet: {}, // objet noté BE et B (EDO 11 l.91), jamais de Localisation (isInanimate)
-  army: {}, // armée abstraite (Combat de masse, ADE II 8) : porte-Puissance inerte (wounds), jamais rendue ni localisée
-};
-
-/** Étiquette FR d'une localisation pour une forme de corps (LDB 76 l.17-29). Forme inconnue/absente de
- *  la table → libellés humanoïdes (`HIT_LOCATION_LABELS`), comme `hitLocationByShape` retombe sur
- *  `humanoide` — les deux jumeaux tolèrent une forme hors table. Posée ICI (module FEUILLE) et
- *  ré-exportée par `combat.ts` : `trauma.ts` en a besoin, et `combat.ts` importe déjà `trauma.ts`. */
-export function locationLabel(loc: HitLocation, shape: BodyShape = 'humanoide'): PlayerText {
-  return BODY_SHAPE_LOC_LABELS[shape]?.[loc] ?? HIT_LOCATION_LABELS[loc];
-}
 
 /** Paliers de Disponibilité, dans l'ordre IMPRIMÉ par le tableau (LDB 59 « Disponibilité »). Tuple
  *  RUNTIME : les schémas zod le consomment tel quel (`availabilitySchema`, `src/data/schemas/grammaire/valeurs/enums.ts`),
