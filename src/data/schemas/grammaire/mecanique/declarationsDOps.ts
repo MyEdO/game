@@ -1551,8 +1551,9 @@ export const DECLARATIONS_D_OPS = {
   montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
   /** La bête en fuite est perdue. EDOC 08 l.233 */
   monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
-  /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours. EDOC 08 l.90, l.233 ; LDB 18 l.326-334 */
-  testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition') }), { op: { label: "opération" } }),
+  /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours, ou sous la `temperature` du lieu où il
+   *  entre. EDOC 08 l.90, l.233 ; LDB 18 l.326-334 ; DSLF 114 l.72 */
+  testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition'), temperature: ref('temperature').optional() }), { op: { label: "opération" }, temperature: { label: "Température du lieu", hint: "Vide : celle de la Météo de l’Étape", texte: { regime: "technique" } } }),
   /** Le héros visé suffoque sous l'eau tant que l'État `etat` l'y tient, et lutte Round après Round. LDB 18 l.344-346 ; SYL 09 l.145 */
   noyade: nommerChamps(z.strictObject({ op: z.literal('noyade'), etat: refDEtatSchema }), { op: { label: "opération" }, etat: { label: "État qui retient" } }),
 

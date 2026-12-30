@@ -9638,5 +9638,21 @@
       "sociabilite": -10
     },
     "maison": "Les Blessures suivent les Caractéristiques baissées, au lieu de perdre 3d10"
+  },
+  {
+    "id": "mort-sans-repos",
+    "type": "creatureTemplates",
+    "label": "Mort sans repos",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.68"
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "regeneration"
+      }
+    ]
   }
 ]

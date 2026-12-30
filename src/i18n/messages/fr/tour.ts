@@ -79,6 +79,7 @@ export const tour = {
   'tour.journal.embuscade.evitee': 'Sur la route {de} à {a}, {proie} {proie:évite|évitent} l’embuscade de {bande}.',
   'tour.journal.embuscade.detroussement': 'Sur la route {de} à {a}, {bande} {bande:détrousse|détroussent} {proie}.',
   'tour.journal.embuscade.combat': 'Sur la route {de} à {a}, {proie} {proie:ne cède pas|ne cèdent pas} à l’embuscade de {bande} et {proie:se bat|se battent}.',
+  'tour.victoireEnRoute': 'Après l’assaut',
   'tour.garde': 'Garde de {lieu}',
   'tour.journal.pertes': 'Morts au combat, {compagnie} : {n}.',
   'tour.journal.garnisonRepliee.sansCompte': 'La garnison de {lieu} se replie à {refuge}.',

@@ -53,6 +53,7 @@ import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/f
 import {
   entreeDeDonnee,
   entreeDeRefus,
+  entreeDeSansObjet,
   type EntreeDuJournal,
   type RaisonDuRefus,
   entreeDeJalon,
@@ -91,7 +92,7 @@ import { presenceDuGuet } from '../engine/effectifs';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, runFlow, jouerLOpDesAmbitions } from './effets/effets';
+import { applyEffects, runFlow, jouerLeFlowDeLaCompagnie, jouerLOpDesAmbitions } from './effets/effets';
 import { cloturer } from './effets/suites';
 import {
   jouerFlowEntier,
@@ -103,7 +104,7 @@ import {
   applyLeafOps,
 } from './effets/ops';
 import { refusDeLOpDesAmbitions } from './effets/objectifs';
-import { jetDuPorteurSeul } from './effets/testEtendu';
+import { jetDuPorteurSeul, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
@@ -156,7 +157,7 @@ import {
   ouvrirLePassage,
   perdreUnAllie,
 } from './partyFlow';
-import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
+import { effectifDesVoyageurs, leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -172,10 +173,10 @@ import {
 import { seNoyer } from './noyade';
 import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
+import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
-import { lancerLesAssaillants } from './tourDeCampagne/assaillants';
+import { garderPourLaVictoireDuTour, lancerLesAssaillants } from './tourDeCampagne/assaillants';
 
 /** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue, du déplacement et du
  *  trajet se jouent sans. */
@@ -357,15 +358,52 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       return issue === MAIN_RENDUE ? [] : [...issue];
     },
   },
-  testEtenduDeChacun: {
+  aLaVictoireEnRoute: {
+    refus: (s, _o, porteurId) => (trajetTerrestre(s)?.land || compagnieEnMarche(s, porteurId) ? null : { motif: 'horsDeLaJournee' }),
+    jouer: (get, set, o, ctx) => {
+      const flow = structuredClone(o.flow); // #2097
+      const porteurId = porteurDuTrajet(ctx);
+      const compagnie = compagnieEnMarche(get(), porteurId);
+      const attente = compagnie === undefined ? garderPourLaVictoire(get, set, flow) : garderPourLaVictoireDuTour(get, set, compagnie, flow) ? 'gardee' : 'libre';
+      const referent = porteurId === undefined ? undefined : membreParId(get(), porteurId);
+      if (attente === 'gardee' || !referent) return [];
+      if (attente === 'sansObjet') return [entreeDeSansObjet(nomDe(referent), { op: 'aLaVictoireEnRoute' })];
+      const { applique } = jouerLeFlowDeLaCompagnie(get, set, referent, flow, ctx.label ?? '');
+      return [...applique];
+    },
+  },
+  testEtenduEnRoute: {
     refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, _set, o, ctx) => {
+      const { op: _op, par, label, drCible, stake, difficulty, skill, characteristic, reussite, maladresse } = structuredClone(o);
+      const teste = { skill, characteristic, difficulty };
+      const issue = (heroId: string) => ({
+        ...(maladresse ? { maladresse } : {}),
+        ...(reussite ? { outcome: { kind: 'suiteDuMeneur' as const, meta: { onSuccess: reussite, flowPorteur: { heroId, ...(par === 'groupe' ? { pourSaCompagnie: true as const } : {}) } } } } : {}),
+      });
+      if (par === 'groupe') {
+        const porteurId = porteurDuTrajet(ctx);
+        if (porteurId === undefined) return [];
+        const groupe = effectifDesVoyageurs(get(), voyageursDuHeros(get(), porteurId)).filter((h) => !h.dead);
+        const refus = ouvrirLeTestEtenduDuGroupe(get, { type: 'extendedTest', label, drCible, stake, ...teste }, { ...issue(porteurId), groupe });
+        return refus ? [entreeDeRefus(refus)] : [];
+      }
       for (const id of ctx.heros()) {
         const heros = membreParId(get(), id);
         if (!heros || heros.dead) continue;
-        const { label, drCible, stake, difficulty, skill, characteristic, maladresse } = structuredClone(o);
-        get().ouvrirLeTestEtendu({ jet: jetDuPorteurSeul(heros, { skill, characteristic, difficulty }, catalogueDu(get())), label, drCible, stake, maladresse });
+        get().ouvrirLeTestEtendu({ jet: jetDuPorteurSeul(heros, teste, catalogueDu(get())), label, drCible, stake, sansRenoncement: true, ...issue(id) });
       }
+      return [];
+    },
+  },
+  enfoncerEnRoute: {
+    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    jouer: (get, _set, o, ctx) => {
+      const referent = porteurDuTrajet(ctx);
+      if (referent === undefined) return [];
+      const { label, doorBE, doorB, reussite } = structuredClone(o); // #2097
+      const heroIds = effectifDesVoyageurs(get(), voyageursDuHeros(get(), referent)).filter((h) => !h.dead).map((h) => h.id);
+      get().enfoncerLaPorte({ label, doorBE, doorB, heroIds, reussite: { flow: reussite, label, referent } });
       return [];
     },
   },
@@ -388,8 +426,8 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   testDExposition: {
-    refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
-    jouer: (get, set, _o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros()),
+    refus: (s, o) => (o.temperature || trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
+    jouer: (get, set, o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros(), o.temperature),
   },
   noyade: {
     refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),

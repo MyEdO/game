@@ -825,10 +825,11 @@ const tourDeCampagneSchema = z.strictObject({
     contourne: z.literal(true).optional(),
     piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
     assaillants: z.array(z.strictObject({ profil: ref('creature'), effectif: z.int().positive(), gabarits: z.array(gabaritAppliqueSchema).min(1).optional() })).min(1).optional(),
+    victoire: sceneFlowSchema.optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
-    z.strictObject({ route: z.string(), minute: z.number(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
+    z.strictObject({ route: z.string(), minute: z.number(), victoire: sceneFlowSchema.optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() } satisfies ChampsDe<Extract<RencontreDuTour, { visite: unknown }>>),
   ])),
   mainRendue: z.literal(true).optional(),

@@ -205,6 +205,8 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
+  /** L'embuscade qui n'a pas eu lieu ne laisse aucune victoire. */
+  | { op: 'aLaVictoireEnRoute' }
   /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.251-261 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.171 */

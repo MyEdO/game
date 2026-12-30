@@ -582,17 +582,18 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
     : [];
 }
 
-/** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
- *  groupe fourni ou non (`abri`) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
+type RefTemperature = NonNullable<ReturnType<typeof weatherCondition>['temperature']>;
+
+/** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe fourni ou non (`abri`, `null` hors
+ *  d'une Étape) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 08 l.90 ; LDB 18 l.326-334 */
 function expositionDeLEtape(
-  heros: readonly Combatant[], stage: StageContext, abri: boolean, id: string, cat: Catalogue,
+  heros: readonly Combatant[], temperature: RefTemperature | undefined, abri: boolean | null, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
-  const temperature = weatherCondition(stage.weather, cat).temperature;
   const def = temperature && temperatureDef(temperature.id, cat);
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
-    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: { abri },
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abri === null ? null : { abri },
     temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
   }, cat);
 }
@@ -608,17 +609,18 @@ export function buildExposureSteps(
   if (!def || !!def.aLOuverture !== (moment === 'ouverture') || !ouvertParSaRegle(def, cat)) return { bande: [], applique: [] };
   const effectif = effectifDesVoyageurs(state, voyageurs);
   const heros = stage.livingIds.flatMap((id) => effectif.filter((h) => h.id === id && !h.dead));
-  return expositionDeLEtape(heros, stage, partyHasTent(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
+  return expositionDeLEtape(heros, temperature, partyHasTent(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
 }
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
- *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape. EDOC 08 l.90, l.141, l.233 */
-export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[]): [] {
+ *  abri : aucun sous une Météo clémente ni après un Plein air réussi à l'Étape ; ou sous la température `duLieu` où ils
+ *  entrent, hors de toute Étape. EDOC 08 l.90, l.141, l.233 ; DSLF 114 l.72 */
+export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly string[], duLieu?: RefTemperature): [] {
   const { catalogue: cat } = get();
-  const stage = garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
-  if (dispenseParLePleinAir(stage) || severiteDExposition(stage.weather, cat) === 'clement') return [];
+  const stage = duLieu ? undefined : garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
+  if (stage && (dispenseParLePleinAir(stage) || severiteDExposition(stage.weather, cat) === 'clement')) return [];
   const chercheurs = heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((x) => !x.dead);
-  const { bande, applique } = expositionDeLEtape(chercheurs, stage, false, idDansLaSequence(get, 'etapeExposition'), cat);
+  const { bande, applique } = expositionDeLEtape(chercheurs, duLieu ?? (stage && weatherCondition(stage.weather, cat).temperature), stage ? false : null, idDansLaSequence(get, 'etapeExposition'), cat);
   if (applique.length) get().ecrireAuJournal(applique);
   for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];

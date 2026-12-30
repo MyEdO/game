@@ -41,17 +41,17 @@ export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet,
   return [...presents, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];
 }
 
-/** Les candidats du Test étendu `e`, au contexte `contexte`, dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
+/** Les candidats du Test étendu `e`, au contexte `contexte`, dans le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté et ses DR ajoutés (`bonusSL`), et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou son `when` le
  *  ferme au proposé (`resoudreFlowTest`). `reussite` n'y admet que le porteur du Flow `porteurId`, `parmi` que ceux qu'il nomme. L'interlocuteur du dialogue en écarte ceux qu'il refuse (`haisDeLInterlocuteur`).
  *  LDB 12 l.170-200 ; LDB 21 l.39 ; PUR. */
-export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte, parmi }: { porteurId?: string; contexte?: ContexteDeTest; parmi?: readonly string[] } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
+export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>, { porteurId, contexte, parmi, groupe: tentent = groupeEnJeu(s) }: { porteurId?: string; contexte?: ContexteDeTest; parmi?: readonly string[]; groupe?: readonly Combatant[] } = {}): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const hais = haisDeLInterlocuteur(s);
   const groupe = candidatsDuTest({
-    membres: groupeEnJeu(s).filter((h) => !hais.has(h.id) && (!e.reussite || h.id === porteurId) && (parmi?.includes(h.id) ?? true)),
-    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
+    membres: tentent.filter((h) => !hais.has(h.id) && (!e.reussite || h.id === porteurId) && (parmi?.includes(h.id) ?? true)),
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, tentent),
     eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => surLeDRDuJeteur(e, ccDuTesteur(conditionCtxDe(s), acteur, cat), cat).surLeDR ?? [], contexte }, cat);
@@ -61,17 +61,18 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
 }
 
 /** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
- *  que son appelant lui donne, `parmi` ceux qui le mènent et depuis le `total` acquis ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
-export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, reglages: Pick<TestEtendu, 'outcome' | 'tentativesMax' | 'minutesParRound'> & { contexte?: ContexteDeTest } & Partial<Pick<TestEtendu, 'total'>> & { parmi?: readonly string[] } = {}, porteurId?: string): void {
+ *  que son appelant lui donne, `parmi` ceux qui le mènent et depuis le `total` acquis ; rend la raison quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, reglages: Pick<TestEtendu, 'outcome' | 'tentativesMax' | 'minutesParRound' | 'maladresse'> & { contexte?: ContexteDeTest } & Partial<Pick<TestEtendu, 'total'>> & { parmi?: readonly string[]; groupe?: readonly Combatant[] } = {}, porteurId?: string): RaisonDuRefus | null {
   const e = structuredClone(effet); // #2097
-  const { parmi, ...suite } = reglages;
-  const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte, parmi });
-  if ('refus' in groupe) return;
+  const { parmi, groupe: tentent, ...suite } = reglages;
+  const groupe = candidatsDuTestEtendu(get(), e, { porteurId, contexte: suite.contexte, parmi, groupe: tentent });
+  if ('refus' in groupe) return groupe.refus;
   const { propose, candidats } = groupe;
   get().ouvrirLeTestEtendu({
     jet: propose, label: e.label, drCible: e.drCible, flag: e.flag, stake: e.stake, candidats,
     ...(e.reussite ? { outcome: { kind: 'opsDuPorteur' as const, meta: { heroId: propose.id, operationsDe: e.reussite } } } : {}), ...suite,
   });
+  return null;
 }
 
 /** Le jet que `porteur` compose seul au Test étendu de `sujet`, que son geste lui impose. LDB 12 l.170-185 */

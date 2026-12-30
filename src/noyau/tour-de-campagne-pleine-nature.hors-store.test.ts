@@ -17,6 +17,8 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
 import { initialNet } from './etat';
 import { partFaite } from '../engine/travel';
+import { toBrass } from '../engine/money';
+import { bourseDeLaCompagnie } from './bourseFlow';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { WorldMap } from './worldMap';
@@ -26,23 +28,30 @@ poserLaBibliothequeDuTour();
 const VIDE = catalogueDeTest({});
 const table = (id: string) => idDeFixtureSousCatalogue('table', id, undefined, VIDE);
 const profil = (id: string) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE);
-const [BETES, RETARD] = [table('betes-de-fixture'), table('retard-de-fixture')];
-const [AUX_BETES, AU_RETARD] = [profil('profil-aux-betes'), profil('profil-au-retard')];
+const [BETES, RETARD, BUTIN] = [table('betes-de-fixture'), table('retard-de-fixture'), table('butin-de-fixture')];
+const [PORTE, EPREUVE] = [table('porte-de-fixture'), table('epreuve-de-fixture')];
+const [A_LA_PORTE, A_L_EPREUVE] = [profil('profil-a-la-porte'), profil('profil-a-l-epreuve')];
+const [AUX_BETES, AU_RETARD, AU_BUTIN] = [profil('profil-aux-betes'), profil('profil-au-retard'), profil('profil-au-butin')];
 const source = { book: 'deft-steps-light-fingers', page: 116 };
 const maison = { maison: 'Banc de la pleine nature au tour.' };
 const surLeGroupe = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [op] } });
+const assaut = { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }] };
+const gain = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 100000 } }] } };
+const auVainqueur = { op: 'aLaVictoireEnRoute', flow: gain };
 
 beforeAll(() => {
   const biblio = bibliothequeDeLHote();
   remplacerLaBibliotheque({
     ...biblio,
     'tables.json': [...BIBLIOTHEQUE['tables.json'] as readonly unknown[], ...([
-      [BETES, { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }],
-    ] as const).map(([id, op]) => ({
+      [BETES, { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }], [BUTIN, assaut, assaut, auVainqueur, auVainqueur],
+      [PORTE, { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 0, doorB: 1, reussite: gain }],
+      [EPREUVE, { op: 'testEtenduEnRoute', par: 'groupe', characteristic: 'force', difficulty: 'tresFacile', label: 'Épreuve', drCible: 1, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: gain }],
+    ] as const).map(([id, ...ops]) => ({
       type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 10 }, nature: 'rencontre', stake: { key: { dataset: 'voyage', kind: 'rencontre-du-jour' } },
-      entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 10, ops: [], consequence: surLeGroupe(op) }],
+      entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 10, ops: [], consequence: { kind: 'sequence', etapes: ops.map(surLeGroupe) } }],
     }))],
-    'profils-de-voyage.json': [...BIBLIOTHEQUE['profils-de-voyage.json'] as readonly unknown[], ...([[AUX_BETES, BETES], [AU_RETARD, RETARD]] as const).map(([id, t]) => ({
+    'profils-de-voyage.json': [...BIBLIOTHEQUE['profils-de-voyage.json'] as readonly unknown[], ...([[AUX_BETES, BETES], [AU_RETARD, RETARD], [AU_BUTIN, BUTIN], [A_LA_PORTE, PORTE], [A_L_EPREUVE, EPREUVE]] as const).map(([id, t]) => ({
       type: 'profils-de-voyage', id, label: id, source, saisons: ['printemps'], modificateurs: [], kmParEtape: { rule: 'voyage-etapes-km-par-etape' }, etapesMax: 4,
       agresseurs: { id: 'agresseurs-des-routes' }, milieuxDesRoutes: ['route'], enPleineNature: { cadence: { die: { n: 1, sides: 10 }, seuil: 1 }, tables: [t] },
     }))],
@@ -147,6 +156,37 @@ describe('la bande qui attaque au tour', () => {
       const avant = suivi();
       apresLEmbuscade(get, set, get().tourDeCampagne!.rencontres[0] as Parameters<typeof apresLEmbuscade>[2], issue);
       expect(suivi()).toEqual(avant);
+    } finally { r.partie.fermer(); }
+  });
+
+  it.each([['victoire', 200000], ['fuite', 0]] as const)('ce que sa défaite vaut à la compagnie tombe à la victoire seule : %s', (issue, du) => {
+    const { r, id } = enMarche(AU_BUTIN);
+    try {
+      aLaTable(r, [id]);
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      const s = r.partie.etat();
+      const bourse = () => toBrass(bourseDeLaCompagnie(r.partie.etat(), id));
+      const [rencontre] = s.tourDeCampagne!.rencontres;
+      expect(s.compagnies.find((c) => c.garde)?.effectif, 'deux assauts, une bande').toBeDefined();
+      expect('victoire' in rencontre && !!rencontre.victoire).toBe(true);
+      expect(typeof lireSave(JSON.stringify(snapshotSave(s, '2026-12-03T00:00:00.000Z')), null, s.catalogue), 'la sauvegarde se relit').toBe('object');
+      const avant = bourse();
+      expect(avecSesReprises(r, r.partie.rendreLaRencontre(rapportDeLaRencontre(s, issue))).issue).toBe('appliquee');
+      expect(Math.round((bourse() - avant) / 100000) * 100000).toBe(du);
+      expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([]);
+    } finally { r.partie.fermer(); }
+  });
+
+  it.each([['enfonce une porte', A_LA_PORTE], ['mène un Test étendu', A_L_EPREUVE]] as const)('la compagnie en marche %s et en joue la réussite', (_, p) => {
+    const { r, id } = enMarche(p);
+    try {
+      aLaTable(r, [id]);
+      const bourse = () => toBrass(bourseDeLaCompagnie(r.partie.etat(), id));
+      const avant = bourse();
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      expect(Math.round((bourse() - avant) / 100000)).toBe(1);
     } finally { r.partie.fermer(); }
   });
 });

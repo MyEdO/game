@@ -78,11 +78,14 @@ export const MOTS_DU_VOYAGE = {
   jourDeRetard: () => t('codex.op.jourDeRetard'),
   montureEnFuite: (o, cat) => o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite'),
   maladieDeBete: (o, cat) => t('codex.op.maladieDeBete', { maladie: refLabel('maladies', o.disease, undefined, cat) }),
-  testEtenduDeChacun: (o, cat) => t('codex.op.testEtenduDeChacun', {
-    teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible, maladresse: o.maladresse.map((op) => humanizeOp(op, cat)).join(' ; '),
-  }),
+  aLaVictoireEnRoute: (o, cat) => t('codex.op.aLaVictoireEnRoute', { suite: humanizeFlow(o.flow, [], cat) }),
+  testEtenduEnRoute: (o, cat) => t(`codex.op.testEtenduEnRoute.${o.par}`, {
+    teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible,
+  }) + `${o.reussite ? t('codex.op.testEtenduEnRoute.reussite', { suite: humanizeFlow(o.reussite, [], cat) }) : ''}`
+    + `${o.maladresse ? t(o.maladresse.remetAZero ? 'codex.op.testEtenduEnRoute.maladresseAZero' : 'codex.op.testEtenduEnRoute.maladresse', { maladresse: o.maladresse.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) : ''}`,
+  enfoncerEnRoute: (o, cat) => t('codex.op.enfoncerEnRoute', { porte: o.label, be: o.doorBE, b: o.doorB, suite: humanizeFlow(o.reussite, [], cat) }),
   montureRetrouvee: () => t('codex.op.montureRetrouvee'),
   monturePerdue: () => t('codex.op.monturePerdue'),
-  testDExposition: () => t('codex.op.testDExposition'),
+  testDExposition: (o, cat) => o.temperature ? t('codex.op.testDExposition.duLieu', { temperature: refLabel('temperatures', o.temperature, undefined, cat) }) : t('codex.op.testDExposition'),
   noyade: (o, cat) => t('codex.op.noyade', { etat: refLabel('etats', o.etat, undefined, cat) }),
 } satisfies Partial<MotsDesOps>;

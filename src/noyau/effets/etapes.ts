@@ -95,7 +95,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
 }
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
-export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur'] as const;
+export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'suiteDuMeneur'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -103,6 +103,11 @@ export const TABLES = {
     /** Les ops de `extendedTest.reussite`, sur celui qui l'a mené. HEPG 47 l.59 */
     opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
+    },
+    /** La `reussite` d'un Test étendu en chemin, sous celui qui l'a mené. DSLF 114 l.33-83 */
+    suiteDuMeneur: (get, set, p, done) => {
+      const { onSuccess, flowPorteur } = p.outcome?.meta ?? {};
+      if (done && onSuccess) jouerFlowEntier(runFlow(get, set, onSuccess, p.label, { ...flowPorteur, heroId: p.meneur }));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
   famillesTirables: [tablesDeLOperation, tableDesMaladiesDeLEau],
@@ -229,7 +234,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche ; chacun pour soi, celle de
-     *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre. La continuation est la
+     *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre ; ou l'échec du premier qui échoue (`echecAuPremier`), porté par lui. La continuation est la
      *  suite confiée à l'étape. EDOC 08 l.227 ; Lustria 83 l.114-127 */
     testDeChacun: (get, set, step) => {
       const { meta } = step;
@@ -243,7 +248,9 @@ export const TABLES = {
         return { applique: [] };
       }
       if (!step.result) return;
-      jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
+      const premier = meta?.echecAuPremier && !step.result.success ? (step.participants ?? []).find((r) => r.result && !r.result.success) : undefined;
+      if (premier) jouerLaBranche(get, set, { ...meta, flowPorteur: { ...(meta?.flowPorteur?.source !== undefined ? { source: meta.flowPorteur.source } : {}), heroId: premier.id } }, issueDeLEtape(step, garanti(premier.result, step.id, 'jet du premier qui échoue'), get().catalogue, premier));
+      else jouerLaBranche(get, set, meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: [] };
     },
     /** Verdict du Test opposé hors combat (`ouvrirLeTestOppose`) : la branche, au DR net de l'opposition. LDB 12 l.160 */

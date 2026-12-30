@@ -67,7 +67,7 @@ type ChampDOp<V, A extends boolean> =
   V extends typeof DECLENCHE_D_OP[] ? (A extends true ? EffetDeclencheAuteur : EffetDeclencheMoteur)[] :
   V extends typeof DECLENCHE_D_UN_EFFET_ACTIF[] ? (A extends true ? EffetDeclencheDUnEffetActifAuteur : EffetDeclencheMoteur)[] :
   V extends { ops: LienRecursif[] | LienDuNavire[] }[] ? FermerOp<V[number], A>[] :
-  V extends { puis: LienDesHerosVises[] } | { echec: LienRecursif[] } | { effects: typeof FLOW_D_OP } | { atteint: typeof FLOW_D_OP } | { mouvements: { id: string } } ? FermerOp<V, A> :
+  V extends { puis: LienDesHerosVises[] } | { ops: LienDesHerosVises[] } | { echec: LienRecursif[] } | { effects: typeof FLOW_D_OP } | { atteint: typeof FLOW_D_OP } | { mouvements: { id: string } } ? FermerOp<V, A> :
   'deuxSens' extends keyof V ? FermerOp<V, A> :
   'auxRoundsAjoutes' extends keyof V ? FermerOp<V, A> :
   'mouvements' extends keyof V ? FermerOp<V, A> : V;

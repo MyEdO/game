@@ -99,6 +99,21 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
   });
 });
 
+describe('`aLaVictoireEnRoute` attend la bande de l’Effet qui la précède — DSLF 114 l.6-83', () => {
+  const suite = (flow: unknown) => ({ op: 'aLaVictoireEnRoute', flow });
+  it('seule dans sa feuille, sur un Flow sans Test : admise', () => {
+    expect(fautes(effectSchema, feuille([suite(effet([JOUEE], 'heros'))], 'groupe'))).toEqual([]);
+  });
+
+  it('accompagnée dans sa feuille : refusée à ses `ops`', () => {
+    expect(fautes(effectSchema, feuille([JOUEE, suite(effet([JOUEE], 'heros'))], 'groupe'))).toEqual(['ops « aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.']);
+  });
+
+  it('un Test dans son Flow, que la victoire joue à plat : refusé', () => {
+    expect(fautes(effectSchema, feuille([suite(reussite([JOUEE], 'heros'))], 'groupe'))).toEqual([expect.stringMatching(/^ops\.0\.flow .*nœud interactif/)]);
+  });
+});
+
 describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuille de scène à cible unique', () => {
   it.each(['heros', 'membreAuHasard'])('feuille de scène à « on: %s » : admise seule', (on) => {
     expect(fautes(effectSchema, feuille([ATTAQUES], on))).toEqual([]);

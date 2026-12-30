@@ -31,6 +31,8 @@ import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
+import { jouerLeFlowDeLaCompagnie } from '../effets/effets';
+import { referentDesVoyageurs } from '../rencontresDeVoyage';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { partagerLesSacs } from '../partageDesSacs';
@@ -269,7 +271,7 @@ function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, {
  *  (`journaliserLesMorts`), les PX du combat aux deux camps (`payerLeCombat`), ceux du camp vainqueur (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
  *  aucun à une impasse), les hommes des lieux des deux camps aguerris, hors d'une fuite (`aguerrirLesSurvivants`), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), ce que
  *  leurs chefs en retiennent (`jugerLaRencontre`), les vaincus pris (`capturerLesVaincus`), la suite d'une
- *  rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
+ *  rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, ce que sa victoire vaut à la compagnie assaillie (`RencontreDuTour.victoire`), la prise du lieu d'une rencontre de lieu et
  *  le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
  *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
  *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une
@@ -315,6 +317,12 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     if (fouilles) ouvrirLaFouille(get, set, rencontre.lieu, fouilles, fait);
   }
   if ('lieu' in rencontre && camps && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, camps[0])) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], camps[0]);
+  if ('route' in rencontre && rencontre.victoire && issue === 'victoire') {
+    const depuis = comptePorteursDeSuite(get());
+    const { applique } = jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), { compagnie: rencontre.camps[0][0] }), rencontre.victoire, t('tour.victoireEnRoute'));
+    if (applique.length) get().ecrireAuJournal(applique);
+    if (comptePorteursDeSuite(get()) > depuis) return cloturer(get, set, MAIN_RENDUE, [{ verbe: 'reprendreLeTour', morts: [...mortsDesCompagnies(get())] }]);
+  }
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
   else ('lieu' in rencontre ? cloreApresLesBrasDeFer : reprendreLeTour)(get, set);
 }

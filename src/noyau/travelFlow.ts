@@ -197,7 +197,8 @@ import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusDAcces } from '../engine/flowCore';
+import { flowALaSuite, refusDAcces } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
@@ -256,8 +257,9 @@ export type TravelThen =
   | { kind: 'effects'; effects: import('../data/schemas/defs-scenes/effets').Effect[] }
   | EmbuscadeDeRoute;
 /** L'embuscade d'une route ; la place de l'adversaire de la rencontre (`placeDeLAdversaire`) revient à la `bande` qui
- *  poursuit le groupe, sinon à celle que tirent les dangers de `route`. MyEdO/game#7502 */
-export type EmbuscadeDeRoute = { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; route?: string; bande?: Bande; poursuite?: VerdictDePoursuite };
+ *  poursuit le groupe, sinon à celle que tirent les dangers de `route` ; `victoire` se joue quand le groupe la bat. MyEdO/game#7502 ;
+ *  DSLF 114 l.6-83 */
+export type EmbuscadeDeRoute = { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; route?: string; bande?: Bande; poursuite?: VerdictDePoursuite; victoire?: Flow };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
@@ -385,6 +387,8 @@ export interface LandDayContext {
   marchHeroes: string[];
   /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
+  /** Une embuscade du jour n'a trouvé aucune rencontre sur la route : sa victoire est sans objet. */
+  sansEmbuscade?: true;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
   forcedPaceResult?: { km: number; hours: number };
 }
@@ -1387,13 +1391,27 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
-/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`), et son jalon. */
+/** L'embuscade `suivante` jointe à celle qui attend : leurs bandes ensemble, sous la surprise la plus lourde. */
+function embuscadeJointe(attendue: EmbuscadeDeRoute, suivante: EmbuscadeDeRoute): EmbuscadeDeRoute {
+  const surprises = [false, 'groupe', true] as const;
+  const bande = [...attendue.bande ?? [], ...suivante.bande ?? []];
+  const victoires = [attendue.victoire, suivante.victoire].filter((v) => v !== undefined);
+  return {
+    ...suivante, ...attendue, noSurprise: garanti(surprises.find((s) => s === attendue.noSurprise || s === suivante.noSurprise), attendue.encounter, 'surprise de l’embuscade'),
+    ...(bande.length ? { bande } : {}), ...(victoires.length ? { victoire: victoires.reduce<Flow | undefined>(flowALaSuite, undefined) } : {}),
+  };
+}
+
+/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`), et son jalon ; deux
+ *  embuscades n'en font qu'une (`embuscadeJointe`). */
 function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
   const plan = garanti(get().travelPlan, 'markLandInterrupt', 'trajet interrompu');
   if (plan.land) {
     // EDOC 08 l.157.
-    const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
+    const gardee: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
       ? { ...then, noSurprise: 'groupe' } : then;
+    const attendue = plan.land.interrupt;
+    const interrupt = gardee.kind === 'ambush' && attendue?.kind === 'ambush' ? embuscadeJointe(attendue, gardee) : gardee;
     set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
   return [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId) })];
@@ -1411,20 +1429,46 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
   const bande = attendUnAdversaire && rencontre?.bande.length ? rencontre.bande : undefined;
   const enDanger = attendUnAdversaire && !rencontre && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
   if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
+    ecrireLeJour(get, set, { sansEmbuscade: true });
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
   return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
 }
+
+/** Écrit `patch` au jour de route en cours. */
+const ecrireLeJour = (get: Get, set: Set, patch: Pick<LandDayContext, 'interrupt' | 'sansEmbuscade'>): void => {
+  const plan = get().travelPlan;
+  if (plan?.land) set({ travelPlan: { ...plan, land: { ...plan.land, ...patch } } });
+};
+
+/** Le jour de route en cours garde `flow` pour la victoire sur l'embuscade qui attend : `gardee` ; `sansObjet` quand la route
+ *  n'en a tenu aucune, `libre` quand rien ne l'appelait. DSLF 114 l.6-83 */
+export function garderPourLaVictoire(get: Get, set: Set, flow: Flow): 'gardee' | 'sansObjet' | 'libre' {
+  const land = get().travelPlan?.land;
+  const attendue = land?.interrupt;
+  if (attendue?.kind === 'ambush') {
+    ecrireLeJour(get, set, { interrupt: { ...attendue, victoire: flowALaSuite(attendue.victoire, flow) } });
+    return 'gardee';
+  }
+  if (!land?.sansEmbuscade) return 'libre';
+  ecrireLeJour(get, set, { sansEmbuscade: undefined });
+  return 'sansObjet';
+}
+
+/** Ce que joue la victoire sur l'embuscade `then` : la suite de la rencontre d'auteur `onVictory`, puis la sienne. */
+const victoireDeLEmbuscade = (then: EmbuscadeDeRoute, onVictory: Flow | undefined): Flow | undefined =>
+  then.victoire && flowALaSuite(onVictory, then.victoire);
 
 /** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
  *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le
  *  combat se lance. MyEdO/game#7502 ; #7589 */
 function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Bande): void {
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
-  const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
+  const rencontre = garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade');
+  const place = garanti(placeDeLAdversaire(plateau, rencontre), then.encounter, 'place de l’adversaire');
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
     [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, count: b.effectif, gabarits: b.gabarits })) }], get().catalogue);
-  get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
+  get().entrerDansLaScene(scene, [then.encounter, victoireDeLEmbuscade(then, rencontre.onVictory), { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 
 /** Le Test de Résistance de chaque bête de l'attelage repassé au pas : celle d'un héros au siège de son propriétaire, celle du
@@ -1662,13 +1706,14 @@ export function sortiesDuVoyage(get: Get, set: Set) {
         jouerFlowEntier(applyEffectsLoot(get, set, then.effects, t('eff.titreDeDecouverte'))); // trouvaille d'étape de voyage → fenêtre aussi
       } else {
         const { route, bande } = then;
-        if (bande) entrerDansLEmbuscade(get, then, bande);
+        if (bande && route === undefined) entrerDansLEmbuscade(get, then, bande);
         else if (route !== undefined) {
           const flux = [graineDuTirage(), 'embuscade', route, get().gameTime].join(':');
           ouvrirLesNaissancesPuis(get, set, { route, flux }, { verbe: 'entrerDansLEmbuscade', then: { ...then, route }, flux });
         } else {
           get().quitterLaScene(then.scene, then.entry);
-          get().lancerLeCombat(then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) });
+          const rencontre = get().scene?.encounters.find((e) => e.id === then.encounter);
+          get().lancerLeCombat(then.encounter, victoireDeLEmbuscade(then, rencontre?.onVictory), { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) });
         }
       }
     },
@@ -1844,7 +1889,7 @@ export const TABLES = {
   clotures: {
     cloreLePasDeCourse,
     entrerDansLEmbuscade: (get, _set, { then, flux, faces }) =>
-      entrerDansLEmbuscade(get, then, bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des)),
+      entrerDansLEmbuscade(get, then, [...bandeDeLaRoute(get, { route: then.route, flux }, sourceAuxFaces(new Map(Object.entries(faces))).des), ...then.bande ?? []]),
     rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {
       if (!poursuivisRejoints(verdict).length) return;
       get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, { verdict, bande }));
