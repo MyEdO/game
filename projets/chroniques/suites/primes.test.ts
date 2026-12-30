@@ -2,11 +2,12 @@
  *  s'affiche au tableau d'annonces le plus proche de sa cachette ; Brunner, seul, laisse les petites primes. DSLF 102 ;
  *  DSLF 105 l.21, l.43 */
 import { describe, expect, it } from 'vitest';
-import { jouerLeTour, ouvrir } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie } from '../partie';
 
 describe('les primes de Chroniques (MyEdO/game#7467)', () => {
   it('un recherché se cache, son mandat affiché en un lieu à tableau d’annonces', () => {
-    const o = ouvrir(1);
+    const o = ouvrirAuDepartRetenu(partie)(1);
     try {
       const recherches = () => o.partie.etat().compagnies.filter((c) => c.faction === 'recherches');
       for (let jour = 0; jour < 8 && !recherches().length; jour++) jouerLeTour(o);

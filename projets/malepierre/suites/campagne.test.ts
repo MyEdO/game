@@ -271,7 +271,11 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     jouerLesGestesAttendus(o, [rendue], { choisir: choisirSansJoueur }, () => null);
     const apres = reserves();
     const biens = (membres: readonly Combatant[]) => [toBrass(totalDesBourses(membres)), membres.flatMap((h) => h.items ?? []).length];
-    const gains = bandes.map((_id, i) => apres[i].map((h, n) => [h.dead ?? false, (h.xp ?? 0) - (avant[i][n].xp ?? 0), h.patron !== undefined] as const));
+    // Un mort quitte la réserve à la clôture du tour (MyEdO/game#7825).
+    const gains = avant.map((membres, i) => membres.map((h) => {
+      const reste = apres[i].find((x) => x.id === h.id);
+      return [reste?.dead ?? !reste, reste ? (reste.xp ?? 0) - (h.xp ?? 0) : 0, h.patron !== undefined] as const;
+    }));
     const dus = bandes.map((id, i) => {
       const [[sous, objets], [encore, desormais]] = [biens(avant[i]), biens(apres[i])];
       const prix = [...(encore > sous || desormais > objets ? [10] : []), ...(id === compagnie(o, gagnante).id ? prixDuVainqueur : [])];

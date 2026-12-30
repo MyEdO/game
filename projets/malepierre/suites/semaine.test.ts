@@ -13,13 +13,13 @@ import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Bande } from '../livre';
-import { demarrer } from '../page';
-import { JEU, partie } from '../partie';
+import { RESUMEE } from './resumee.testkit';
 
+const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
 /** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
 function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
-  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
+  const p = pageDeLaFaction(RESUMEE, stockage);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
@@ -37,7 +37,7 @@ function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
   changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
-  return pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
+  return pageDeLaFaction(RESUMEE, stockage);
 }
 const dans = (sel: string) => `${EN_SCENE} ${sel}`;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
