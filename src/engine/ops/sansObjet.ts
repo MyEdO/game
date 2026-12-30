@@ -272,6 +272,8 @@ export type RaisonSansObjet =
   /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
   | { motif: 'invocationSansRenfort'; invoque: string }
   | { motif: 'invocationDissipee'; invoque: string }
+  /** Celui qui n'entend pas la voix d'`orateur` dans le bruit. VDM 07 l.148 */
+  | { motif: 'voixCouverte'; orateur: PlayerText }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** Personne n'est pris par surprise : l'objet `objet` a donné l'alerte. ADE II 04 l.500 */

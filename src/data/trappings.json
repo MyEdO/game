@@ -11420,11 +11420,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 05 l.314).",
+    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 05 l.327).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 75,
-      "note": "VDM 05 l.314"
+      "note": "VDM 05 l.327"
     },
     "matiere": "metal"
   },
@@ -21078,7 +21078,8 @@
         "tone": {
           "id": "lanterne"
         },
-        "dirigee": true
+        "dirigee": true,
+        "abritee": true
       }
     ],
     "descRef": {
@@ -21148,7 +21149,8 @@
         "radiusM": 20,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "abritee": true
       }
     ],
     "descRef": {
@@ -33064,25 +33066,46 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
+            "op": "delayed",
+            "afterMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "narrative",
+                "texte": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "prairie-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 5,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 8
+      }
+    }
   },
   {
     "id": "concentre-de-pouvoir",
@@ -33135,7 +33158,19 @@
       "foret-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -3,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "lotion-capillaire",
@@ -33189,7 +33224,19 @@
       "regions-cotieres"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 8
+      }
+    }
   },
   {
     "id": "musc-de-sanglier",
@@ -33232,37 +33279,53 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": -2
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "dexterite",
-            "bonus": -2
-          },
-          {
-            "op": "grantTrait",
-            "trait": {
-              "id": "perturbant"
-            }
+            "op": "delayed",
+            "afterHours": 2,
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "sociabilite",
+                "bonus": -2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "dexterite",
+                "bonus": -2
+              },
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "marais-tempere"
     ],
     "difficulteDesIngredients": 10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "mineure",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": 0,
+        "jours": 2
+      }
+    }
   },
   {
     "id": "nectar-de-beaute",
@@ -33305,26 +33368,42 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": 1
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "sociabilite",
+                "bonus": 1
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "foret-temperee"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 16
+      }
+    }
   },
   {
     "id": "nectar-de-veracite",
@@ -33367,25 +33446,41 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "narrative",
+                "texte": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "prairie-temperee"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 16
+      }
+    }
   },
   {
     "id": "nectar-de-vitalite",
@@ -33428,27 +33523,43 @@
         "type": "ops",
         "ops": [
           {
-            "op": "grantTrait",
-            "trait": {
-              "id": "regeneration"
-            }
+            "op": "delayed",
+            "afterRounds": 1,
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "regeneration"
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "milieux": [
       "marais-tempere"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "panacea-universalis",
@@ -33557,7 +33668,19 @@
       "foret-temperee"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "moderee",
+        "ingredients": {
+          "gold": 6,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 33
+      }
+    }
   },
   {
     "id": "potion-d-invisibilite",
@@ -33600,25 +33723,46 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "narrative",
+                "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "shape": {
       "id": "fiole"
     },
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-divination",
@@ -33674,7 +33818,19 @@
       "montagne"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-focalisation",
@@ -33738,7 +33894,19 @@
       "id": "fiole"
     },
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "majeure",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -2,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "potion-de-puissance",
@@ -33781,28 +33949,37 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "force",
-            "bonus": 2
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "endurance",
-            "bonus": 2
-          },
-          {
-            "op": "narrative",
-            "texte": "Ses Bonus de Force et d’Endurance augmentent de 2"
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "force",
+                "bonus": 2
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "endurance",
+                "bonus": 2
+              },
+              {
+                "op": "narrative",
+                "texte": "Ses Bonus de Force et d’Endurance augmentent de 2"
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "shape": {
@@ -33812,7 +33989,19 @@
       "foret-temperee"
     ],
     "difficulteDesIngredients": 0,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "mineure",
+        "ingredients": {
+          "gold": 7,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 33
+      }
+    }
   },
   {
     "id": "potion-de-vol",
@@ -33855,21 +34044,30 @@
         "type": "ops",
         "ops": [
           {
-            "op": "grantTrait",
-            "trait": {
-              "id": "vol",
-              "value": 20
-            }
+            "op": "delayed",
+            "afterRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "vol",
+                  "value": 20
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "minutes": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
       }
     },
     "shape": {
@@ -33879,7 +34077,19 @@
       "montagne"
     ],
     "difficulteDesIngredients": -20,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "extreme",
+        "ingredients": {
+          "gold": 20,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 66
+      }
+    }
   },
   {
     "id": "tonifiant-de-lucidite",
@@ -33970,7 +34180,19 @@
       "prairie-temperee"
     ],
     "difficulteDesIngredients": -10,
-    "liquide": true
+    "liquide": true,
+    "fabrication": {
+      "brassage": {
+        "instabilite": "majeure",
+        "ingredients": {
+          "gold": 10,
+          "silver": 0,
+          "brass": 0
+        },
+        "dr": -1,
+        "jours": 33
+      }
+    }
   },
   {
     "id": "ingredients-de-potion",
@@ -33990,6 +34212,31 @@
       "page": 160,
       "note": "VDM 12 l.362"
     },
+    "specsSource": "potions"
+  },
+  {
+    "id": "recette-de-potion",
+    "type": "trappings",
+    "label": "Recette de potion",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 160,
+      "note": "VDM 12 l.356"
+    },
+    "maison": "Le livre laisse le prix d’une recette à la négociation (VDM 12 l.356) : 5 CO, Disponibilité Rare. Valeurs maison révisables (#6925).",
     "specsSource": "potions"
   },
   {

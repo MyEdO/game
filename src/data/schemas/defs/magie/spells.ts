@@ -55,7 +55,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'interlude',
+  'eclairage', 'terrain', 'pleinAir', 'dansLaBrume', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'interlude',
 ]);
 
 /** La Condition que juge le lancement d'un sort. LDB 43 l.115 */
@@ -201,7 +201,7 @@ const champs = {
   localisationAuChoix: z.literal(true).optional(),
   /** TT 11 l.346 */
   localisation: hitLocationSchema.optional(),
-  /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+  /** LDB 48 l.423 ; VDM 05 l.327 ; CRB 071 l.444 */
   cibleObjet: cibleObjetSchema.optional(),
   impactDiffere: impactDiffereSchema.optional(),
   /** Le Sort joué sur le lanceur à la place de l'Incantation Imparfaite. TOS 28 l.33 */
@@ -227,7 +227,7 @@ const champs = {
   /** LDB 42 l.86 ; EDOC 13 l.370 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
-   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.517 */
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.511 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
@@ -236,7 +236,7 @@ const champs = {
     variante('Sans borne', z.literal(true)),
     variante('Au plus (lu sur le lanceur)', formuleSansTirageSchema),
   ]).optional(),
-  /** VDM 07 l.366 */
+  /** VDM 07 l.379 */
   unSeulParCible: z.literal(true).optional(),
   /** Lustria 35 l.135 ; HEPG 46 l.121 */
   indissipable: z.literal(true).optional(),
@@ -436,7 +436,7 @@ const doc = document(
           const sort = v as Parameters<typeof clausesDOption>[0];
           const clauses = clausesDOption(sort, cat());
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
-          // VDM 04 l.316
+          // VDM 04 l.329
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
             .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));

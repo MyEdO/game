@@ -180,7 +180,7 @@ export function lignesDeContractionDuTemps(w: Weather | undefined, cat: Catalogu
 /** Le temps `w` pénalise-t-il à la minute `gameTime` (`creneau`) ? Lustria 83 l.48 */
 export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boolean {
   const { creneau } = weatherCondition(w, cat);
-  return !creneau || dansLeCreneau(gameTime, creneau);
+  return !creneau || dansLeCreneau(gameTime, creneau, cat);
 }
 
 /** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;

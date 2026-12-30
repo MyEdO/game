@@ -420,7 +420,7 @@ export function ajoutALInitiativeEnCombat(w: QualityCarrier | undefined, cat: Ca
   return rollModSum(w, 'caracteristiqueDInitiative', cat, 'flatMod');
 }
 
-/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331 ; empirée, VDM 05 l.326). */
+/** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331 ; empirée, VDM 05 l.339). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const empire = attackerWeapon?.defautsEmpires && resolveQualities(attackerWeapon, cat).some((r) => r.caps?.slowStrike) ? 1 : 0;
   return rollModSum(attackerWeapon, 'defenseAdverse', cat) + empire;
@@ -484,7 +484,7 @@ export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Ca
   return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
 
-/** LDB 62 l.335 ; AA 10 l.236-241 ; VDM 05 l.326 */
+/** LDB 62 l.335 ; AA 10 l.236-241 ; VDM 05 l.339 */
 export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1) * (w?.defautsEmpires ? 2 : 1);
 }
@@ -528,7 +528,7 @@ export function dangerousNine(w: QualityCarrier | undefined, roll: number, succe
     for (const d of r.caps?.fumbleDigits ?? []) digits.add(d);
   }
   if (crewedTeamIndice(w, cat) >= 4 && !w?.removedQualities?.includes('dangereuse')) digits.add(9);
-  if (w?.defautsEmpires && digits.size) digits.add(8); // VDM 05 l.326
+  if (w?.defautsEmpires && digits.size) digits.add(8); // VDM 05 l.339
   if (success || digits.size === 0) return false;
   return digits.has(roll % 10) || digits.has(Math.floor(roll / 10) % 10);
 }

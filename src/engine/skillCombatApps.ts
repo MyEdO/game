@@ -13,6 +13,8 @@ import { possesses } from './skills';
 import { elanDe } from './elan';
 import { groupAdvantage } from './advantagePool';
 import { sousPeur } from './psychology';
+import { opsDuPorteur } from './trauma';
+import type { OpDe } from './ops/application';
 
 // ── A) Cumuler l'Avantage ────────────────────────────────────────────────────
 
@@ -59,3 +61,8 @@ export function combatSubstitute(self: Combatant, foe: Combatant | null, role: '
     return ouverte ? [{ skillId: id, gate: sub.gate }] : [];
   });
 }
+
+/** Les Caractéristiques en lesquelles `self` peut défendre une attaque de `foe`, et ce qu'une défense Critique y ajoute (op
+ *  `defenseParCaracteristique`). VDM 11 l.146 */
+export const caracteristiquesDeDefense = (self: Combatant, foe: Pick<Combatant, 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): OpDe<'defenseParCaracteristique'>[] =>
+  opsDuPorteur(self, 'defenseParCaracteristique', cat).filter((o) => o.contre.some((c) => c.id === foe.creatureId));

@@ -86,7 +86,7 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
- *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.399 ; ZI 13 l.662 */
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.393 ; ZI 13 l.662 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;

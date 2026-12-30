@@ -268,7 +268,7 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
   const defenseur = auTir ? cible : quiDefend(s, attaquant, cible);
   if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
   if (defenseur && defenseur.id !== cible.id) return { ...previewDefense(defenseur, { vsWeapon: arme, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
-  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).competenceSubstituee;
+  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? [], attaquant).competenceSubstituee;
   const substitut = sub ?? (station && substitutionJetee(cible, station, cat));
   return previewDefense(cible, {
     ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),
@@ -341,7 +341,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   // VDM 09 l.361
   const plancher = apercu && pa.grapple
-    ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
+    ? issuesDuTest(attaquant, { teste: attackTestOf(attaquant, apercu.weapon, apercu.kind, { cat }), attaque: { contre: cible.id, mode: apercu.kind } }, cat, 'empoignade') : [];
   const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;
   const bloque = apercu && refusDeLApercu(apercu, cible);
   const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);

@@ -342,7 +342,7 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 ; Lustria 53 l.148 */
+ *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 04 l.275, l.342 ; VDM 07 l.415 ; Lustria 53 l.148 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;

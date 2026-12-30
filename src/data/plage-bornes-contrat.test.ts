@@ -215,10 +215,10 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
 
   it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR ou d’une Caractéristique relevée, et rien d’autre', () => {
     const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]'];
-    const PLAFOND_D_UNE_OP = /^spells\.json\[\]\..*\bops\[\]$/;
+    const PLAFOND_D_UNE_OP = /^(?:spells|tables)\.json\[\]\..*\bops\[\]$/;
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
-    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 05 l.304
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître, ou de la Caractéristique qu'elle relève. VDM 05 l.317
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c) && !PLAFOND_D_UNE_OP.test(c)),

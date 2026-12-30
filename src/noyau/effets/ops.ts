@@ -317,7 +317,7 @@ export function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMond
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
  * monde (libellé, héros visés, porteur, rangée source, compagnie qui cotise) est porté en ids, sous la tenue du porteur, sinon du premier héros visé. CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'porteur' | 'source' | 'cotisation'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'porteur' | 'source' | 'cotisation' | 'objet' | 'cuvee'>, demande: DemandeDe, groupe?: string): void {
   const heros = ctx.heros();
   pousserUnDeDuMonde(get, set, 'operationsDuMondeDe', demande, ctx.porteur ?? heros[0], {
     operationsDe: [o],
@@ -325,6 +325,8 @@ export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<Con
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.porteur !== undefined ? { mondePorteur: ctx.porteur } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
+    ...(ctx.objet !== undefined ? { mondeObjet: ctx.objet } : {}),
+    ...(ctx.cuvee !== undefined ? { mondeCuvee: ctx.cuvee } : {}),
     ...(ctx.cotisation !== undefined ? { mondeCompagnie: ctx.cotisation.compagnie } : {}),
   }, groupe);
 }

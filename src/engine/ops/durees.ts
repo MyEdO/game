@@ -85,7 +85,7 @@ const porterLeSortDuTest = (o: OpDuSortDuTest, { target, ctx, sujets, appliquer 
   appliquer(passif, duree);
 };
 
-type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien'>;
+type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'amplifieLesLumieres' | 'defenseParCaracteristique' | 'porteeDuLien'>;
 const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets, source, appliquer, uidsRetenus }: ApplicationDOps) => {
   const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : o.op === 'inapercu' ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : durationFromCtx(ctx);
   const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'inapercu' ? sansDuree(o) : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
@@ -118,7 +118,7 @@ export const OPS_DE_LA_DUREE = {
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
     // CRB 071 l.541
     const relaye = reecrireFlow(o.flow, (n) => (n.kind === 'test' ? { ...n, test: contreLIncantation(n.test, ctx) } : n));
-    // VDM 05 l.397
+    // VDM 05 l.410
     const flow = ctx.location ? reecrireLesOps(relaye, (op) => {
       if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
       return { op: op.op, localisation: ctx.location };
@@ -170,8 +170,11 @@ export const OPS_DE_LA_DUREE = {
         absorber(applyOps(target, [{ op: 'incantationImparfaite', gravite: 'majeure' }], imbrique()));
         continue;
       }
+      if (r.consequence && !marque) throw new Error(`rollTable : la conséquence de la rangée « ${r.id} » ne se joue pas ici.`);
       if (marque) (target.activeEffects ??= []).push({ ...marque, bonus: 0, duration: { scale: 'permanent' } });
       absorber(applyOps(target, r.ops, imbrique({ ...marque, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
+      // VDM 04 l.168
+      if (marque && r.consequence?.kind === 'test') garanti(ctx.onTestImpose, marque.source.id, 'porte du Test qu’impose une Marque')(target, r.consequence, marque.source, marque.label);
     }
   },
   scheduleRespawn: (o, { target, ctx, sujets, sortie, lecteurDe }, rang) => {
@@ -254,6 +257,8 @@ export const OPS_DE_LA_DUREE = {
   traverserLesObstacles: porterLePassifDuContexte,
   tempsSuspendu: porterLePassifDuContexte,
   porteeDeVoix: porterLePassifDuContexte,
+  amplifieLesLumieres: porterLePassifDuContexte,
+  defenseParCaracteristique: porterLePassifDuContexte,
   porteeDuLien: porterLePassifDuContexte,
   tantQue: (o, { target, ctx, source, appliquer }) => {
     const duree = durationFromCtx(ctx);

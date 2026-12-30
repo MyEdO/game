@@ -605,7 +605,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
   });
 }
 
-/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 10 l.399 */
+/** À la fin de son Tour, l'invocation `c` que sa laisse ramène (`retour`) revient à la case libre la plus proche de son lanceur. VDM 10 l.393 */
 export function ramenerAuLanceur(get: Get, set: SetFn, c: Combatant): void {
   const { battle, scene, catalogue: cat } = get();
   const lanceur = c.summon?.laisse?.retour && inBattleId(battle, c.summon.byId);

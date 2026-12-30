@@ -127,6 +127,13 @@ export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Je
   return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.indexOf(id) + plusFort))];
 }
 
+/** Le temps ou la visibilité du lieu de `compagnie` baignent-ils `c` de brume ou de vapeurs ? VDM 08 l.141 */
+export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'battle'>>, c: Combatant, compagnie: IdDeCompagnie | undefined): boolean {
+  const cat = catalogueDu(etat), { temps, visibilite } = meteoDuLieu(etat, compagnie);
+  const degre = cielAlentour(etat, c, 'visibilite', visibilite);
+  return !!entreeDe('weatherConditions', temps, cat)?.brume || !!meteoDeMer(cat).visibilites.find((v) => v.id === degre)?.drPenalty;
+}
+
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
  *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
  *  Lustria 83 l.48, l.56 ; MDG 06 l.261 ; DPG 34 l.183 */

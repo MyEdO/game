@@ -15,7 +15,7 @@ const LIBELLES_DES_MATIERES = { metal: 'métal', leather: 'cuir', chaos: 'armure
 export const matiereDArmureSchema = enumNomme(LIBELLES_DES_MATIERES);
 export type MatiereDArmure = z.infer<typeof matiereDArmureSchema>;
 const LIBELLES_DES_MATIERES_D_OBJET = { ...LIBELLES_DES_MATIERES, verre: 'verre', organique: 'matière organique' } as const;
-/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 07 l.186 */
+/** Matière d'un objet (`trappings.matiere`). LDB 47 l.238 ; VDM 07 l.199 */
 export const matiereDObjetSchema = enumNomme(LIBELLES_DES_MATIERES_D_OBJET);
 export type MatiereDObjet = z.infer<typeof matiereDObjetSchema>;
 /** Le métal ou la gemme que cherche une rune, que nomment un objet ou un décor (`metauxEtGemmes`) et l'alliage d'une Qualité
@@ -26,7 +26,7 @@ export const metalOuGemmeSchema = enumNomme({
 });
 export type MetalOuGemme = z.infer<typeof metalOuGemmeSchema>;
 /** Matière d'un objet que vise un sort (`cibleObjet`) ; `nonMetal` : toute autre que le métal ; `organique` : le cuir et la peau
- *  compris (`deLaMatiereVisee`). VDM 05 l.409 ; LDB 47 l.238 */
+ *  compris (`deLaMatiereVisee`). VDM 05 l.422 ; LDB 47 l.238 */
 export const matiereViseeSchema = enumNomme({ ...LIBELLES_DES_MATIERES_D_OBJET, nonMetal: 'autre que le métal' });
 
 /** Catégorie d'armure ignorée d'un `ArmourBypass` (`engine/armourBypass.bypassedAP`) ; `nonMetal` : LDB 62 l.270 ;

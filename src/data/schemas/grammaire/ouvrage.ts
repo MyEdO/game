@@ -160,9 +160,13 @@ const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 }), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });
 
+const ouvrageDeBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cote: z.literal('brassage'),
+}), { cote: { label: 'Cote', hint: 'La potion du catalogue que choisit le héros, brassée d’un Test par une voie de la fiche `brassage-de-potion`' } }), { raison: 'le brassage d’une potion : seule l’Activité qui le mène le déclare', ticket: 6925 });
+
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
 export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [
-  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema),
+  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema), variante('Potion à brasser', ouvrageDeBrassageSchema),
 ]);
 
 /** Un ouvrage à DR fixe (`ouvrageFixeSchema`). */

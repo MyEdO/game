@@ -68,7 +68,7 @@ export const REPORT_DE_COMBATTANT = {
   offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
-  zoneTenue: rencontre(REGLE), // VDM 04 l.363
+  zoneTenue: rencontre(REGLE), // VDM 04 l.376
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
   groups: PERSISTE, aiDoctrine: PERSISTE, psychTraits: PERSISTE, terreursSubies: PERSISTE, traits: PERSISTE, liveTraits: PERSISTE, swarm: PERSISTE,
@@ -116,7 +116,7 @@ export const REPORT_DE_COMBATTANT = {
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
-  corruptionContenue: rencontre(REGLE), // VDM 04 l.511
+  corruptionContenue: rencontre(REGLE), // VDM 04 l.524
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27

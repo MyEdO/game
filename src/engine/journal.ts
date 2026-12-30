@@ -44,6 +44,7 @@ import type { Distance, TravelMode } from './travel';
 import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
+import type { NatureDEntree } from '../data/schemas/grammaire/mecanique/declencheurs';
 import type { EtatPoseAuLieu, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs/poursuite';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
@@ -140,7 +141,7 @@ export type FaitRevele =
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
 export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }
 
-/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.290 */
+/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.303 */
 export interface ObjetRevele { nom: PlayerText; chez?: PlayerText }
 
 /** Un lieu trouvé dans un rayon : un milieu de la carte, un phénomène de la magie ou un établissement, et le lieu nommé d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
@@ -808,6 +809,7 @@ export type RaisonDuRefus =
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
   | { motif: 'ouvrageHorsDuTalent'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
+  | { motif: 'objetManquant'; qui: NomDeDonnee; objet: { id: string; spec?: string } }
   | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
   | { motif: 'qualiteInadmise' | 'qualiteDejaLa' | 'runeHorsForme'; qualite: { id: string } }
   | { motif: 'capacitesAuMaximum' | 'runesAuMaximum' | 'runesMajeuresAuMaximum'; max: number }
@@ -977,6 +979,8 @@ export type RaisonDuRefus =
   /** Un geste que retient un Test de Conscience raté, `jusqua` sa fin, ou, sans terme, le culte de qui le ferait.
    *  LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 */
   | { motif: 'gesteFerme'; qui: NomDeDonnee; culte: { id: string }; jusqua?: 'tour' | 'jour' }
+  /** Un Test raté le retient dehors jusqu'au lendemain. VDM 10 l.142 */
+  | { motif: 'nEntrePas'; qui: NomDeDonnee; entree: NatureDEntree }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee'
       | 'operationEnCours' | 'acteAuDelaDuRound' | 'soigneursDuRoundPris' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'

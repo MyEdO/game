@@ -1,8 +1,8 @@
 /**
  * Ce qu'un Sort change à un Test, lu à chaque porte où le Test se jette : la partie adverse d'une défense et d'une opposition,
  * la relance gratuite de l'IA et d'une attaque manquée, les deux dés des chances annoncées, l'Empoignade, le réveil, la durée
- * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 04 l.426 ; VDM 07 l.422 ; VDM 09 l.361 ; LDB 41 l.64 ;
- * LDB 47 l.15, l.28, l.277 ; LDB 48 l.157, l.254 ; VDM 10 l.555 ; ADE3 47 l.57
+ * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 04 l.439 ; VDM 07 l.435 ; VDM 09 l.361 ; LDB 41 l.64 ;
+ * LDB 47 l.15, l.28, l.277 ; LDB 48 l.157, l.254 ; VDM 10 l.549 ; ADE3 47 l.57
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -108,7 +108,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 
-  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 04 l.426)', (skill, attendu) => {
+  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 04 l.439)', (skill, attendu) => {
     const cible = (op?: object) => {
       enCombat();
       if (op) poser('h1', op);
@@ -162,7 +162,7 @@ describe('ce que le Round rend et ce qu’il fait tester', () => {
     expect([jeter(), jeter()]).toEqual([10, 95]);
   });
 
-  it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.555)', () => {
+  it('la Peur qu’un Sort cause de son lanceur se teste à la fin du Round, son DR gardé pour le suivant, et se tait sous la stase (VDM 10 l.549)', () => {
     const dues = () => collectRoundEndPsych(banc.getState, lu('h1'), s().battle!.round).map((d) => [d.kind, d.sourceId, d.indice, d.prevDR]);
     expect(dues()).toEqual([]);
     poser('h1', { op: 'beginPsych', psychType: { id: 'peur' }, indice: 9, source: 'caster' }, { ...crochetDeLaFrayeur(banc.getState, banc.setState), auteurId: e1 });
@@ -234,7 +234,7 @@ describe('l’attaque du joueur', () => {
 
   const montres = () => { const j = fenetreDAttaque(s())!.jet!; return 'd' in j ? [j.d.roll, j.d.deEcarte] : null; };
 
-  it.each([[20, 90], [90, 20]])('jetée %i puis %i sous `deuxJets`, elle garde le plus haut dé et porte l’autre (VDM 07 l.422)', (premier, second) => {
+  it.each([[20, 90], [90, 20]])('jetée %i puis %i sous `deuxJets`, elle garde le plus haut dé et porte l’autre (VDM 07 l.435)', (premier, second) => {
     poser('h1', { op: 'deuxJets', skills: [{ id: 'corps-a-corps' }] });
     attaquer(premier, second);
     expect(montres()).toEqual([90, 20]);
@@ -268,7 +268,7 @@ describe('l’attaque du joueur', () => {
   });
 });
 
-describe('les chances annoncées comptent les deux dés (VDM 07 l.422)', () => {
+describe('les chances annoncées comptent les deux dés (VDM 07 l.435)', () => {
   it('une chance sur deux devient une sur quatre, sous la portée du Sort', () => {
     enScene('h1');
     const chances = (skill: string) => chancesDuJet(s(), { porteur: 'h1', teste: { skill: { id: skill } } }, cibleDuTest(50));

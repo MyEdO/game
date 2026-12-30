@@ -53,6 +53,7 @@ export const MOTS_DES_PASSIFS = {
     outils: ouLesLibelles('trappings', o.outils, cat),
   }),
   difficulteEnversLesFideles: (o, cat) => t('codex.op.difficulteEnversLesFideles', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }),
+  facteurDeTemps: (o) => t(`codex.op.facteurDeTemps.${o.de}`, { n: o.facteur }),
   sonEtouffe: (o) => t(`codex.op.sonEtouffe.${o.sens}`),
   sentinelle: (o, cat) => {
     if (o.metalOuGemme) return t('codex.op.sentinelle.metalOuGemme', { matiere: o.metalOuGemme === ARG_TEMPLATE ? t('codex.op.sentinelle.matiereVisee') : libelleDeValeur(metalOuGemmeSchema, o.metalOuGemme) });

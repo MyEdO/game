@@ -69,7 +69,7 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
 /** Les gestes offerts par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
- *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397 */
+ *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.410 */
 export function proposerLesGestesOfferts(ia: Choix): void {
   for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;

@@ -31,6 +31,7 @@ export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | n
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
     ...(env.objet !== undefined ? { objet: env.objet } : {}),
+    ...(env.cuvee !== undefined ? { cuvee: env.cuvee } : {}),
     ...(env.ouvrage !== undefined ? { ouvrage: env.ouvrage } : {}),
     ...(env.activite !== undefined ? { activite: env.activite } : {}),
     ...(env.issue !== undefined ? { issue: env.issue } : {}),

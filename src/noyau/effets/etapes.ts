@@ -167,6 +167,8 @@ export const TABLES = {
         ...(porteur !== undefined ? { porteur } : {}),
         ...(source !== undefined ? { source } : {}),
         ...(cotisation ? { cotisation } : {}),
+        ...(step.meta?.mondeObjet ? { objet: step.meta.mondeObjet } : {}),
+        ...(step.meta?.mondeCuvee ? { cuvee: step.meta.mondeCuvee } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }

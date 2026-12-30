@@ -221,7 +221,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(calme([{ talentId: SENSIBLE, times: 1 }]) - calme([])).toBe(-2);
     });
 
-    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.428)', () => {
+    it('4e : le Calme opposé à Intimider résiste aussi à une Compétence d’influence, aux deux voies (VDM 04 l.441)', () => {
       const INFLUENCE = { op: 'testMod', amount: 2, unite: 'dr', contexte: 'influence' };
       const deLIA = (ops: object[]): number => {
         const { E: [E] } = combat([herosDeLElan()], 1, IMPERTURBABLE_4E);

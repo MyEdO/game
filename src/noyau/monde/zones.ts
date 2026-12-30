@@ -3,7 +3,7 @@
  *  - `blocksLoS`   : bloque la Ligne de Vue (LDB 85) ;
  *  - `onCross`     : Flow joué sur qui passe dans la zone en se déplaçant, ou n'y fait qu'entrer ou qu'en sortir
  *                    (`franchit`) (LDB 47) ;
- *  - `perRound`    : Flow joué sur quiconque est DANS la zone au franchissement de Round (VDM 10 l.277) ;
+ *  - `perRound`    : Flow joué sur quiconque est DANS la zone au franchissement de Round (VDM 10 l.271) ;
  *  - `barriere`    : ce qui en arrête le bord.
  * Tous ne prennent que ceux qu'admet `qui`. La durée s'éprouve à chaque frontière de Round (`decayZones`). La
  * TÉLÉPORTATION ne « traverse » pas (apparition — exempte d'onCross).
@@ -64,8 +64,8 @@ export type PoseDeZone = { centre: PiedPose & Pick<AireDEffet, 'altitude'>; case
 /** Une pose aux cases chiffrées. */
 export type PoseCouverte = PoseDeZone & { cases: PartDeZone[] };
 
-/** Ce que ses cases font du sol : son terrain, son élévation. VDM 04 l.262, l.329 */
-export interface SolDeZone { terrain?: { id: string }; hauteurM?: number; /** VDM 07 l.402 ; Lustria 53 l.148 */ sur?: readonly { id: string }[] }
+/** Ce que ses cases font du sol : son terrain, son élévation. VDM 04 l.275, l.342 */
+export interface SolDeZone { terrain?: { id: string }; hauteurM?: number; /** VDM 07 l.415 ; Lustria 53 l.148 */ sur?: readonly { id: string }[] }
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -86,7 +86,7 @@ export interface BattleZone {
   /** Le temps qu'elle change à la ronde (`cielAlentour`, `noyau/meteoDuLieu.ts`). HEPG 46 l.135 */
   cielAlentour?: Extract<GameOp, { op: 'zone' }>['cielAlentour'];
   /** `onCross` : Flow joué sur qui passe dans la zone, ou n'en franchit le bord que dans le sens `franchit` ; `perRound` : Flow
-   *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.277 */
+   *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.271 */
   onCross?: Flow;
   franchit?: OpDeZone['franchit'];
   /** Ses portes valent celle qui les renforce (`portesDesZones`). HEPG 45 l.217 */
@@ -114,15 +114,15 @@ export interface BattleZone {
   lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
-  /** Sa hauteur (m) : qui se tient au moins aussi haut la survole (`survole`). VDM 04 l.359 ; VDM 10 l.527 */
+  /** Sa hauteur (m) : qui se tient au moins aussi haut la survole (`survole`). VDM 04 l.372 ; VDM 10 l.521 */
   hauteurM?: number;
-  /** La Structure qu'elle vaut, et les Blessures qui lui restent hors combat (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
+  /** La Structure qu'elle vaut, et les Blessures qui lui restent hors combat (`structuresDesZones`). VDM 04 l.376 ; VDM 06 l.335 */
   structure?: { id: string; blessures?: number };
   abri?: OpDeZone['abri'];
   chasse?: OpDeZone['chasse'];
-  /** Le sol qu'elle pose sous ses cases, élévation résolue (m) (`solsDesZones`). VDM 04 l.262, l.329 */
+  /** Le sol qu'elle pose sous ses cases, élévation résolue (m) (`solsDesZones`). VDM 04 l.275, l.342 */
   sol?: SolDeZone;
-  /** Le sol qui prend et reste sous ses cases une fois qu'elle y a tenu `apresRounds` Rounds, dont `tenus` écoulés. VDM 07 l.402 */
+  /** Le sol qui prend et reste sous ses cases une fois qu'elle y a tenu `apresRounds` Rounds, dont `tenus` écoulés. VDM 07 l.415 */
   solAVenir?: { sol: SolDeZone; apresRounds: number; tenus: number };
   /** Les ids de ceux qui ont raté son Test d'entrée et ne l'ont pas quittée, et ce qu'elle projette sur eux seuls. LDB 49 l.31 */
   pris?: string[];
@@ -132,7 +132,7 @@ export interface BattleZone {
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
-   *  absent d'une zone de scène. VDM 10 l.277 ; LDB 48 l.286 ; LDB 85 l.302 */
+   *  absent d'une zone de scène. VDM 10 l.271 ; LDB 48 l.286 ; LDB 85 l.302 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
   /** DR que son lancer a alloués à l'option du Sort, que lisent ses Flows. EDOC 13 l.323 ; VDM 08 l.374 */
   drDOption?: DrsDuCtx['drDOption'];
@@ -158,7 +158,7 @@ export interface BattleZone {
    *  d'Évasion (`combat/tourbillon.ts`). MDG 13 l.512-535 ; MDG 10 l.238-242 */
   tourbillon?: { id: string; centre: Pt };
   /** Le feu du décor qu'elle tient allumé le temps qu'elle dure (`crochetDuFeu`) ; sans lancer à sa trace, aucune dissipation ne la
-   *  lève. VDM 10 l.428-432 */
+   *  lève. VDM 10 l.422-426 */
   feuTenu?: { id: string };
   apaise?: Duration;
   retenus?: Record<string, number>;
@@ -187,7 +187,7 @@ export interface ImpactEnAttente {
 
 /** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
- *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.541 */
+ *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.535 */
 export interface VortexDeZone {
   centre: Pt;
   rayon: number;
@@ -499,7 +499,7 @@ function portesDesZones(combatants: Combatant[], zones: readonly BattleZone[], s
 }
 
 /** `combatants` avec la Structure de chaque zone de `zones` qui en vaut une, sous l'id de sa zone et à son milieu, et sans celle
- *  d'une zone finie, les portes de `scene` accordées (`portesDesZones`) ; `combatants` même quand rien ne change. VDM 04 l.363 ; VDM 06 l.335 */
+ *  d'une zone finie, les portes de `scene` accordées (`portesDesZones`) ; `combatants` même quand rien ne change. VDM 04 l.376 ; VDM 06 l.335 */
 export function structuresDesZones(presents: Combatant[], zones: readonly BattleZone[], scene: Scene | null, cat: Catalogue): Combatant[] {
   const combatants = portesDesZones(presents, zones, scene, cat);
   const neuves = zones.flatMap((z) => {
@@ -563,7 +563,7 @@ const traverseeDeScene = ({ onCross, crossTest }: SceneEffectZone): Flow | undef
   return crossTest ? { kind: 'test', test: crossTest, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
 };
 
-/** La barrière d'une zone de scène, ses ops de réussite et d'échec en Flows. VDM 04 l.373-380 */
+/** La barrière d'une zone de scène, ses ops de réussite et d'échec en Flows. VDM 04 l.386-393 */
 const barriereDeLaScene = ({ barriere }: SceneEffectZone): BattleZone['barriere'] => {
   if (!barriere) return undefined;
   const { reussite, echec, ...bord } = barriere;
@@ -592,11 +592,11 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
   }));
 }
 
-/** `c` se tient-il au moins aussi haut que la zone `z` ? VDM 04 l.359 ; VDM 07 l.260 ; VDM 10 l.527 */
+/** `c` se tient-il au moins aussi haut que la zone `z` ? VDM 04 l.372 ; VDM 07 l.273 ; VDM 10 l.521 */
 const survole = (z: Pick<BattleZone, 'hauteurM'>, c: Combatant, cat: Catalogue): boolean => z.hauteurM !== undefined && altitudeDe(c, cat) >= z.hauteurM;
 
 /** La barrière de `z` arrête-t-elle `mover` sans Test, et de quel côté de son bord se tient-il ? `null` : elle le laisse passer,
- *  un Test l'éprouve (`barriereFranchie`), ou il est dedans et n'y entre donc pas. Un mover inconnu est dehors. VDM 10 l.519 */
+ *  un Test l'éprouve (`barriereFranchie`), ou il est dedans et n'y entre donc pas. Un mover inconnu est dehors. VDM 10 l.513 */
 export function coteDeLaBarriere(z: BattleZone, mover: Combatant | undefined, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): 'dehors' | 'dedans' | null {
   if (!z.barriere || z.barriere.test) return null;
   if (!mover) return 'dehors';
@@ -613,7 +613,7 @@ export const barrierePassee = (zones: readonly BattleZone[], mover: Combatant, t
     return !!cote && (cote === 'dehors') === enDecaDuBord(z, mover, to, scene, cat);
   });
 
-/** Les `zones` dont le Test retiendrait `mover` au bord, fermées comme s'il l'avait raté, et ces Tests avec leur poseur. VDM 04 l.373-380 */
+/** Les `zones` dont le Test retiendrait `mover` au bord, fermées comme s'il l'avait raté, et ces Tests avec leur poseur. VDM 04 l.386-393 */
 export function barrieresATest(zones: readonly BattleZone[], mover: Combatant, combatants: readonly Combatant[], cat: Catalogue): { fermees: BattleZone[]; tests: { test: FlowTest; caster?: Combatant }[] } {
   const tests: { test: FlowTest; caster?: Combatant }[] = [];
   const fermees = zones.map((z) => {
@@ -664,7 +664,7 @@ export function bordFranchi(z: Pick<BattleZone, 'tiles'>, corps: CorpsDeZone, tr
 }
 
 /** Le Test qu'un pas de `trajet` (départ compris) doit à la barrière de `z` : son Flow, à la réussite `barriere.reussite` et à l'échec `barriere.echec`, et
- *  l'indice du point où l'échec arrête `mover`, le dernier avant le bord. VDM 04 l.373-380 ; LDB 42 l.116 ; VDM 05 l.293 ; VDM 02 l.579-583 */
+ *  l'indice du point où l'échec arrête `mover`, le dernier avant le bord. VDM 04 l.386-393 ; LDB 42 l.116 ; VDM 05 l.306 ; VDM 02 l.579-583 */
 export function barriereFranchie(
   z: BattleZone, mover: Combatant, trajet: readonly Pt[], caster: Combatant | undefined, scene: Scene | null, cat: Catalogue, corps: CorpsDeZone = mover,
 ): { prise: PriseDeZone; arret: number } | null {
@@ -683,7 +683,7 @@ const EPAISSEUR_D_UN_MUR_M = 1;
  *  lanceur→centre, centré sur `center`, de `lengthTiles` cases (épaisseur 1 case). Lanceur sur
  *  le centre (axe nul) : mur horizontal par défaut. `z` propagé sur chaque case (défaut absent/0,
  *  byte-identique sans lui) — même patron que `discTiles`/`zoneAreaTiles`. À une échelle continue, la bande d'un mètre
- *  d'épaisseur, droite au plus juste sur l'axe. Courbé ou percé, `murPerce`. LDB 48 l.286 ; VDM 04 l.359 */
+ *  d'épaisseur, droite au plus juste sur l'axe. Courbé ou percé, `murPerce`. LDB 48 l.286 ; VDM 04 l.372 */
 export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number, z?: number, echelle?: Echelle, { largeur, dansLAxe, courbeDeg = 0, ouvertures = 0 }: Omit<Extract<FormeDeZdE, { kind: 'mur' }>, 'kind' | 'longueur'> = {}): PartDeZone[] {
   const dx = center.x - from.x, dy = center.y - from.y, l = Math.hypot(dx, dy);
   const u = !l ? { x: 1, y: 0 } : dansLAxe ? { x: dx / l, y: dy / l } : { x: -dy / l, y: dx / l };
@@ -711,7 +711,7 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
 }
 
 /** Les cases du mur d'axe `u` centré sur `center`, long de `longueur`, qui décrit un arc de `courbeDeg` degrés autour de ce qui le regarde de face, moins
- *  ses `ouvertures`, larges d'une case (un mètre à une échelle continue) et également réparties. VDM 04 l.359 */
+ *  ses `ouvertures`, larges d'une case (un mètre à une échelle continue) et également réparties. VDM 04 l.372 */
 function murPerce(center: PiedPose, u: Pt, longueur: number, { courbeDeg, ouvertures }: { courbeDeg: number; ouvertures: number }, z?: number, echelle?: Echelle): PartDeZone[] {
   const arc = courbeDeg * Math.PI / 180, continu = estContinue(echelle), baie = continu ? porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) : 1;
   const en = (s: number): Pt => {
@@ -769,7 +769,7 @@ export const entreeDeZone = (z: BattleZone, ...[issue, now]: ['dissipee' | 'tomb
   };
 };
 
-/** La pose de sol de l'élévation et du terrain `sol` sous les cases `tiles`, tenue par la zone `zone`. VDM 04 l.262, l.329 */
+/** La pose de sol de l'élévation et du terrain `sol` sous les cases `tiles`, tenue par la zone `zone`. VDM 04 l.275, l.342 */
 export const solPose = ({ terrain, hauteurM, sur }: SolDeZone, tiles: readonly PartDeZone[], zone?: string): SolPose => ({
   cases: tiles.map(({ x, y, z }) => ({ x, y, ...(z ? { z } : {}) })), ...(terrain ? { terrain: terrain.id } : {}), ...(sur ? { sur: sur.map((x) => x.id) } : {}), ...(hauteurM ? { hauteurM } : {}), ...(zone ? { zone } : {}),
 });
@@ -786,7 +786,7 @@ export const zoneEpuisee = ({ duration: d }: Pick<BattleZone, 'duration'>, now: 
   d.scale === 'rounds' ? d.left <= 0 : d.scale === 'clock' && d.until <= now;
 
 /** Une frontière de Round, à l'heure `now` : les zones épuisées se dissipent, dont `journal` dit la fin, hors celles dont l'impact ou
- *  l'arrivée est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 07 l.402 */
+ *  l'arrivée est dû ; `sols`, ceux qui viennent de prendre (`BattleZone.solAVenir`). LDB 47 l.15 ; VDM 07 l.415 */
 export function decayZones(zones: BattleZone[] | undefined, now: number): { zones: BattleZone[]; finies: BattleZone[]; sols: SolPose[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map(({ apaise, ...z }) => {
     const calme = apaise && tickRound(apaise);
@@ -808,7 +808,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
   };
 };
 
-/** Ce que la zone `z` pose sur qui la traverse ou la tient dure ce qu'elle dure, au nom de son Sort. VDM 10 l.448-454 */
+/** Ce que la zone `z` pose sur qui la traverse ou la tient dure ce qu'elle dure, au nom de son Sort. VDM 10 l.442-448 */
 const dureeEtSortDeLaZone = (z: BattleZone): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId'> =>
   ({ ...ctxDeLaDuree(z.duration), ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}) });
 
@@ -852,7 +852,7 @@ export function milieuDeLaZone(z: Pick<BattleZone, 'tiles' | 'altitude'>): PoseD
 
 /** Franchissement de Round : ce que la zone `z` fait à son lanceur (`duLanceur`), à chaque combattant qui s'y trouve
  *  (`perRound`) et à chacun de ceux qui en voient le milieu (`quiLaVoit`, `voit`) ou l'entendent (`quiLEntend`), hors de qui en est à couvert total (`abri`, `aCouvert`). PUR.
- *  VDM 10 l.279 ; LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.277 ; EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.302 */
+ *  VDM 10 l.273 ; LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.271 ; EDOC 13 l.321-325 ; VDM 08 l.374 ; VDM 09 l.302 */
 export function prisesDuRound(
   z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
   voit: (c: Combatant, p: PoseDeZone['centre']) => boolean = () => false, aCouvert: (c: Combatant, p: PiedPose) => boolean = () => false,

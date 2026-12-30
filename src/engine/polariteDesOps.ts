@@ -52,7 +52,7 @@ function montantSigne(op: { amount: Formula; parDR?: { amount: number } }, cat: 
 /** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
 const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o.plancher !== undefined || o.reussite !== undefined;
 
-/** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.326, l.411 */
+/** Une op `augmentWeapon` ôte-t-elle à l'arme ses Atouts, ou aggrave-t-elle ses Défauts ? VDM 05 l.339, l.424 */
 const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o.removeType === 'atout' || o.empirerLesDefauts === true;
 
 /** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
@@ -76,7 +76,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   suppressPsych: 'benefique', weatherWard: 'benefique', assiseFerme: 'benefique', deathWard: 'benefique', disponibiliteAuTroc: 'benefique', reportDesBlessures: 'benefique',
   conditionWard: 'benefique', ignoreStatePenalties: 'benefique', cureCriticalWound: 'benefique', abregerLaFracture: 'benefique', cureDisease: 'benefique', grantFreeAttack: 'benefique',
   echecDuSortHostile: 'benefique', briseALaPlaceDeLArmure: 'benefique', sentinelle: 'benefique', immunitePsy: 'benefique', peurInspiree: 'benefique', premierEvite: 'benefique', inapercu: 'benefique',
-  percer: 'benefique', porteeDeVoix: 'benefique', porteeDuLien: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
+  percer: 'benefique', porteeDeVoix: (op) => (op.facteur < 1 ? 'hostile' : 'benefique'), amplifieLesLumieres: 'neutre', defenseParCaracteristique: 'benefique', porteeDuLien: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
   lifeSteal: 'benefique', removeCondition: 'benefique', healCaster: 'benefique', gainAdvantage: 'benefique', gainFocus: 'benefique', topUpAdvantage: 'benefique', consacrerLeCorps: 'benefique',
   ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
   noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique',
@@ -105,7 +105,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   attaquesSubies: 'neutre', spendAdvantage: 'neutre', assistance: 'neutre', grantPsychTrait: 'neutre', removeTrait: 'neutre', lierLaBete: 'neutre', naitreLeFamilier: 'neutre',
   desapprendreLeTrait: 'neutre', offTerrainMod: 'neutre', desertionALaRelache: 'neutre', etatTenace: 'neutre', marcheSousEtat: 'neutre', esquiveInterdite: 'neutre', refusDeServir: 'neutre',
   jetDeTraitDivise: 'neutre', traitSuspendu: 'neutre', charDRBonus: 'neutre', chanceInterdite: 'neutre', competenceDeBase: 'neutre', sortOuvert: 'neutre', retraitParDetermination: 'neutre',
-  sansVoix: 'neutre', sonEtouffe: 'neutre', etatRetenu: 'neutre', vivresAssures: 'neutre', leverLEffetDurable: 'neutre', maladresseIgnoree: 'neutre', penalitesDeStatutIgnorees: 'neutre',
+  sansVoix: 'neutre', sonEtouffe: 'neutre', facteurDeTemps: 'neutre', etatRetenu: 'neutre', vivresAssures: 'neutre', leverLEffetDurable: 'neutre', maladresseIgnoree: 'neutre', penalitesDeStatutIgnorees: 'neutre',
   charDamage: 'neutre', copierCaracteristique: 'neutre', testDAgir: 'neutre', mouvementOuAction: 'neutre', ventsSurLesSorts: 'neutre', incomingSpellDRMod: 'neutre', forbidFlee: 'neutre',
   grantReverseToken: 'neutre', muerLaMaladie: 'neutre', summon: 'neutre', scheduleRespawn: 'neutre', polymorph: 'neutre', incomingAttackMod: 'neutre', incomingTestMod: 'neutre',
   incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',

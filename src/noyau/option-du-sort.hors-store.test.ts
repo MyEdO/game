@@ -199,7 +199,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(banc.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche')).toMatchObject({ actorId: 'cible', difficulty });
   });
 
-  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 04 l.316)', (dr, questions) => {
+  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 04 l.329)', (dr, questions) => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, AU_CHOIX);
     if (dr) allouer(banc, dr);

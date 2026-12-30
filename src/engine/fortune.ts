@@ -147,7 +147,7 @@ export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = cata
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.517 ; LDB 48 l.341 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.511 ; LDB 48 l.341 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
   ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 

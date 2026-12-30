@@ -90,7 +90,7 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const q = testDesJetons(jet, requete);
-  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, false, monde),
+  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, undefined, monde),
     ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);

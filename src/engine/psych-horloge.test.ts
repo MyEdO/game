@@ -1,6 +1,6 @@
 /**
  * TRAIT PSY ACCORDÉ À DURÉE (#1463 β2) : l'op `grantPsychTrait.durationHours` pose son Trait sous un effet
- * d'horloge qui le retire à l'échéance, même pendant une suspension. VDM 10 l.323-331 ; LDB 43 l.70.
+ * d'horloge qui le retire à l'échéance, même pendant une suspension. VDM 10 l.317-325 ; LDB 43 l.70.
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -17,7 +17,7 @@ const haineDuRival = (heures: number): GameOp => ({
 const echu = (now: number) => (e: { duration: { scale: string; until?: number } }) => e.duration.scale === 'clock' && e.duration.until! <= now;
 const haineDe = (c: { psychTraits?: { type: string }[] }) => (c.psychTraits ?? []).filter((p) => p.type === 'haine');
 
-describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge (VDM 10 l.323)', () => {
+describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge (VDM 10 l.317)', () => {
   it('pose le Trait et un effet d’horloge à now + heures × 60', () => {
     const c = combattantDeTest();
     applyOps(c, [haineDuRival(3)], { auteurId: null, idNeuf: idsDeTest, now: 100, label: 'Colérique', source: SOURCE });
@@ -34,7 +34,7 @@ describe('grantPsychTrait.durationHours : le Trait vit sous un effet d’horloge
     expect(c.psychTraits).toEqual([{ type: 'frenesie' }]);
   });
 
-  it('l’échéance retire le Trait et désactive l’affliction qu’il portait (VDM 10 l.331)', () => {
+  it('l’échéance retire le Trait et désactive l’affliction qu’il portait (VDM 10 l.325)', () => {
     const c = combattantDeTest({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
     applyOps(c, [haineDuRival(1)], { auteurId: null, idNeuf: idsDeTest, now: 0, source: SOURCE });
     c.psychState = [{ type: 'haine', cible: ciblePsy.individu('rival'), active: true }, { type: 'haine', cible: ciblePsy.groupe('skaven'), active: true }];

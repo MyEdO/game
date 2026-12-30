@@ -1,4 +1,4 @@
-/** Les modificateurs qui ne servent qu'au prochain Test de leur portée (`testMod.usage` : `prochain`). VDM 03 l.485 ; VDM 07 l.439 */
+/** Les modificateurs qui ne servent qu'au prochain Test de leur portée (`testMod.usage` : `prochain`). VDM 03 l.485 ; VDM 07 l.452 */
 import { Combatant, ActiveEffect } from './types';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { contexteDuJetDe, etatScopeApplies } from './conditions';
@@ -6,7 +6,7 @@ import { effetsAgissants } from './suspension';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { type JetDeTest } from './tests';
 
-/** Les effets de `c` dont un `testMod` ne sert qu'au prochain Test de sa portée, et que le jet `jet` éteint. VDM 07 l.439 */
+/** Les effets de `c` dont un `testMod` ne sert qu'au prochain Test de sa portée, et que le jet `jet` éteint. VDM 07 l.452 */
 export function prochainsConsommes(c: Combatant, jet: JetDeTest, cat: Catalogue): ActiveEffect[] {
   const ctx = contexteDuJetDe(c, jet, cat);
   return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => estUnProchain(o) && etatScopeApplies(c, o, ctx, cat))) : [];

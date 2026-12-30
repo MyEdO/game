@@ -155,7 +155,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o);
   },
   corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
-    // VDM 05 l.269
+    // VDM 05 l.282
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
       const duree = durationFromCtx(ctx);
@@ -173,7 +173,7 @@ export const OPS_DE_L_ESPRIT = {
       appliquer(o, durationFromCtx(ctx));
       return;
     }
-    // LDB 19 l.29 ; VDM 05 l.269
+    // LDB 19 l.29 ; VDM 05 l.282
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
     if (ctx.onCorruptionExposure) {

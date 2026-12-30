@@ -87,7 +87,7 @@ export const MOTS_DES_TESTS = {
       : o.contexte && !o.psychTypes ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}${domaines}${o.siVise ? t('codex.op.modificateurDeTest.siVise') : ''}` : '';
     return `${phrase}${vises}${contexte}${terrain}${contre.length ? t('codex.op.modificateurDeTest.contre', { traits: contre.join(t('codex.ou')) }) : ''}${o.menace ? t('codex.op.modificateurDeTest.menace', { menace: specLabel('talents', 'resistance', o.menace, cat) }) : ''}${o.when ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.when, [], false, cat) }) : ''}${o.parDR ? ` (${humanizePerSL(o.parDR)})` : ''}${o.surReussite ? t('codex.op.surReussite') : ''}${usageDit(o)}${echeance(o, cat)}${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;
   },
-  weatherWard: (o) => t(o.volet ? `codex.op.protectionContreLaMeteo.${o.volet}` : 'codex.op.protectionContreLaMeteo'),
+  weatherWard: (o) => t(o.tenue ? 'codex.op.protectionContreLaMeteo.tenue' : o.volet ? `codex.op.protectionContreLaMeteo.${o.volet}` : 'codex.op.protectionContreLaMeteo'),
   rollThreshold: (o) => t('codex.op.seuilDeJet', { faces: o.sides }),
   maladresseIgnoree: (o) => t('codex.op.maladresseIgnoree') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   localisationVisee: () => t('codex.op.localisationVisee'),

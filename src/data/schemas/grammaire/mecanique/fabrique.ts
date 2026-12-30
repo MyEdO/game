@@ -27,6 +27,7 @@ import {
 } from '../../../../engine/flowCore';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
+import { charKeySchema } from '../valeurs/profil';
 import {
   formulaSchema,
   formuleNommee,
@@ -60,7 +61,7 @@ import {
 import { conditionSchema } from './conditions';
 import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
-import { effectTargetingSchema, effectTriggerSchema } from './declencheurs';
+import { effectTargetingSchema, effectTriggerSchema, natureDEntreeSchema } from './declencheurs';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>
@@ -102,7 +103,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.343 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.356 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -344,7 +345,7 @@ export const creaturesDuGroupeSchema = nommerChamps(z.strictObject({
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
- *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.447 */
+ *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.424, l.515-521 ; VDM 09 l.447 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Créatures d’un Groupe', creaturesDuGroupeSchema),
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
@@ -451,7 +452,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
     dispersion: formuleSansTirageSchema.optional(),
     parmi: condition.optional(),
-    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.363 ; VDM 07 l.481 */
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.357 ; VDM 07 l.494 */
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
@@ -600,7 +601,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     trigger: effectTriggerSchema,
     on: effectTargetingSchema,
     flow: enchainement,
-    /** Filtre du déclencheur `onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
+    /** Filtre du déclencheur `onMortDUnAffecte` : l'État que tenait le Sort ; et d'`onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
     etat: idDe('etat').optional(),
@@ -608,6 +609,14 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
+    /** Filtre des mêmes déclencheurs : la Caractéristique du Test joué. VDM 07 l.146 */
+    characteristic: charKeySchema.optional(),
+    /** Filtre des mêmes déclencheurs : le Test évite une attaque ou un Sort (`JetDeTest.enDefense`, Dissipation). VDM 08 l.148 */
+    enDefense: z.literal(true).optional(),
+    /** Filtre d'`onAvantDEntrer`, qui l'exige : la nature du lieu. VDM 10 l.142 ; VDM 11 l.147 */
+    entree: natureDEntreeSchema.optional(),
+    /** À `onAvantDEntrer` : le Test raté retient le porteur dehors jusqu'au lendemain. VDM 10 l.142 */
+    retient: z.literal(true).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
@@ -676,19 +685,21 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `« quantite » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucune quantité ne se choisit.` });
     if (!enFile && flowHasFreeAttack(arbre) && (trigger === 'onCombatEnd') !== flowPorteUneOp(arbre, (o) => o.op === 'grantFreeAttack' && !!o.versLePlusProche))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: 'une attaque gratuite va « versLePlusProche » à « onCombatEnd », qui n’a pas de victime, et à lui seul.' });
-    if (v.skills && !(DECLENCHEURS_DE_L_ISSUE_D_UN_TEST as readonly string[]).includes(trigger))
-      ctx.addIssue({ code: 'custom', path: ['skills'], message: `« skills » filtre l’issue d’un Test : ${DECLENCHEURS_DE_L_ISSUE_D_UN_TEST.map((d) => `« ${d} »`).join(' ou ')}.` });
+    for (const filtre of ['skills', 'characteristic', 'enDefense'] as const) if (v[filtre] && !(DECLENCHEURS_DE_L_ISSUE_D_UN_TEST as readonly string[]).includes(trigger))
+      ctx.addIssue({ code: 'custom', path: [filtre], message: `« ${filtre} » filtre l’issue d’un Test : ${DECLENCHEURS_DE_L_ISSUE_D_UN_TEST.map((d) => `« ${d} »`).join(' ou ')}.` });
+    if ((trigger === 'onAvantDEntrer') !== !!v.entree) ctx.addIssue({ code: 'custom', path: ['entree'], message: '« entree » dit la nature du lieu où l’on va entrer : « onAvantDEntrer » l’exige, lui seul.' });
+    if (v.retient && (trigger !== 'onAvantDEntrer' || arbre.kind !== 'test')) ctx.addIssue({ code: 'custom', path: ['retient'], message: '« retient » : le Test raté d’« onAvantDEntrer » garde son porteur dehors.' });
     // #5172
     if (trigger === 'onRoundEnd' && arbre.kind !== 'test' && flowHasTest(arbre))
       ctx.addIssue({ code: 'custom', path: ['flow'], message: 'Test ou choix enfoui au déclencheur « onRoundEnd » : ce Test s’ouvre à la racine du flux, sa condition s’écrit à sa porte (`when`).' });
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
-    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : [])) // RM 48 l.343
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 11 l.154
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, characteristic: { label: 'Caractéristique du Test' }, enDefense: { label: 'pour éviter une attaque' }, entree: { label: 'nature du lieu' }, retient: { label: 'l’échec le retient dehors' }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];

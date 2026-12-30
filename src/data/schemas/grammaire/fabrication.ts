@@ -5,7 +5,9 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { ref, refs, specDe } from './ref';
+import { listeCle } from './collection-cle';
+import { listeSansCle } from './liste-sans-cle';
+import { ref, refOuSpec, refs, specDe } from './ref';
 import { conservationSchema } from './valeurs/recolte';
 import { genreDArmeSchema, preparationSchema, enumNomme } from './valeurs/enums';
 import { matiereDArmureSchema } from './valeurs/armure';
@@ -150,8 +152,27 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   dotes: { label: 'Dotés gravés', hint: 'Les objets qu’une dotation donne gravés de cette forme sans qu’ils en soient un support' },
 }), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
 
+const admissionDuBrassage = (raison: string) => ({ raison, ticket: 6925 });
+
+/** L'Instabilité d'une potion, dont dépend la Difficulté de son brassage. VDM 12 l.378-385 */
+const instabiliteSchema = enumNomme({ mineure: 'Mineure', moderee: 'Modérée', majeure: 'Majeure', extreme: 'Extrême' });
+
+/** Ce que demande une potion à qui la brasse. VDM 12 l.341-391 */
+const brassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  instabilite: instabiliteSchema,
+  ingredients: moneySchema,
+  dr: z.number().int(),
+  jours: z.number().int().positive(),
+}), {
+  instabilite: { label: 'Instabilité' },
+  ingredients: { label: 'Prix des ingrédients', hint: 'D’une cuvée, avant le facteur de la voie' },
+  dr: { label: 'DR de création', hint: 'S’ajoute au Test de brassage' },
+  jours: { label: 'Temps de création (jours)' },
+}), admissionDuBrassage('ce que demande une potion à brasser : seule sa fiche de `trappings.json` le déclare'));
+
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
+  brassage: brassageSchema.optional(),
   /** ZI 13 l.883 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
@@ -159,6 +180,7 @@ export const fabricationSchema = nommerChamps(z.strictObject({
   unites: z.number().int().min(2).optional(),
 }), {
   composant: { label: 'Composant essentiel', hint: 'Les pièces de créature que l’ouvrage exige en plus de ses matériaux' },
+  brassage: { label: 'Brassage', hint: 'Présent : la potion se brasse, par une voie de la fiche `brassage-de-potion`' },
   dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de l’artefact, à la place de ceux de la règle' },
   modele: { label: 'Objet ordinaire', hint: 'L’objet dont le prix et la disponibilité cotent l’ouvrage quand sa fiche n’en imprime pas' },
   unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, celles de son genre' },
@@ -192,3 +214,96 @@ export const preparationsSchema = z.partialRecord(preparationSchema, formeDePrep
 export const clienteleSchema = nommerChamps(z.strictObject({ difficulty: difficultySchema, partout: z.literal(true).optional() }), {
   difficulty: { label: 'Difficulté' }, partout: { label: 'N’importe où', hint: 'Sans la Taille du lieu que demande l’Activité' },
 });
+
+const voieDeBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  skill: refOuSpec('skill'),
+  difficulties: z.record(instabiliteSchema, difficultySchema),
+  atelier: refOuSpec('skill').optional(),
+  objets: refs('trapping', { min: 1 }).optional(),
+  perduAuFeu: ref('trapping').optional(),
+  facteurDesIngredients: z.number().int().positive(),
+  joursDesIngredients: z.number().int().positive(),
+  recoltePar: refOuSpec('skill').optional(),
+  modDuRisque: z.number().int().multipleOf(10),
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  label: { label: 'Libellé', texte: { regime: 'designation' } },
+  skill: { label: 'Compétence' },
+  difficulties: { label: 'Difficultés', hint: 'Par Instabilité de la potion' },
+  atelier: { label: 'Laboratoire de', hint: 'Le Métier dont l’atelier est exigé ; absent, la voie s’en passe' },
+  objets: { label: 'Objets exigés', hint: 'Que le héros porte, en état' },
+  perduAuFeu: { label: 'Perdu au feu', hint: 'L’objet que détruit un feu, à la place du laboratoire' },
+  facteurDesIngredients: { label: 'Facteur du prix', hint: 'Multiplie le prix des ingrédients achetés' },
+  joursDesIngredients: { label: 'Ingrédients gardés (jours)', hint: 'Passé ce délai, ils sont gâtés' },
+  recoltePar: { label: 'Récolte admise par', hint: 'La Compétence sans laquelle la voie refuse les ingrédients récoltés ; absente, elle les admet' },
+  modDuRisque: { label: 'Modificateur du risque', hint: 'Ajouté au dé du risque de la potion bue' },
+}), admissionDuBrassage('une approche du brassage : seule la fiche `brassage-de-potion` de `regles.json` en déclare'));
+
+const seuilsDuRisqueSchema = structureDuDomaine(nommerChamps(z.strictObject({ perdu: z.number().int().positive(), altere: z.number().int().positive() }), {
+  perdu: { label: 'Effet de détérioration seul jusqu’à' }, altere: { label: 'Effet voulu et détérioration jusqu’à' },
+}), admissionDuBrassage('les deux seuils du risque : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+
+const rangDuRisqueSchema = structureDuDomaine(nommerChamps(z.strictObject({ dr: z.number().int().min(0), seuils: listeSansCle(z.array(seuilsDuRisqueSchema).min(1)) }), {
+  dr: { label: 'DR de la cuvée' }, seuils: { label: 'Seuils', hint: 'Un par tranche d’âge' },
+}), admissionDuBrassage('le risque d’une cuvée à un DR : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+
+const risqueDeCuveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  joursParSaison: z.number().int().positive(),
+  saisons: listeSansCle(z.array(z.number().int().positive()).min(1)),
+  parDR: listeCle(rangDuRisqueSchema, 'dr', { min: { taille: 1, message: 'le risque cote au moins un DR' } }),
+}).refine((r) => r.parDR.every((x) => x.seuils.length === r.saisons.length + 1), { path: ['parDR'], message: 'Chaque DR cote une tranche d’âge de plus que de bornes.' }), {
+  joursParSaison: { label: 'Jours par saison' },
+  saisons: { label: 'Bornes des tranches d’âge', hint: 'La dernière saison de chaque tranche ; une tranche ouverte suit' },
+  parDR: { label: 'Par DR' },
+}), admissionDuBrassage('le risque d’une potion bue : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+
+const sansCuveeSchema = structureDuDomaine(nommerChamps(z.strictObject({ dr: z.number().int().min(0), saisons: z.number().int().positive(), voie: z.string().min(1) }), {
+  dr: { label: 'DR' }, saisons: { label: 'Âge (saisons)' }, voie: { label: 'Voie', texte: { regime: 'technique' } },
+}), admissionDuBrassage('ce que vaut une potion sans cuvée connue : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+
+const lieuDesIngredientsSchema = structureDuDomaine(nommerChamps(z.strictObject({ taille: z.number().int().positive(), richesse: z.number().int().positive() }), {
+  taille: { label: 'Taille au moins' }, richesse: { label: 'Richesse au moins' },
+}), admissionDuBrassage('le lieu où s’achètent des ingrédients : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+
+const activitesDuBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({ jours: z.number().int().positive(), auPlus: z.number().int().positive() }), {
+  jours: { label: 'Jours par Activité' }, auPlus: { label: 'Activités au plus' },
+}), admissionDuBrassage('les Activités que prend un brassage : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+
+const drDuTalentSchema = structureDuDomaine(nommerChamps(z.strictObject({ talent: ref('talent'), dr: z.number().int() }), {
+  talent: { label: 'Talent' }, dr: { label: 'DR' },
+}), admissionDuBrassage('les DR qu’un Talent ajoute au brassage : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+
+/** Les règles du brassage d'une potion. VDM 12 l.145-202, l.341-391 */
+export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voies: listeCle(voieDeBrassageSchema, 'id', { min: { taille: 1, message: 'le brassage a au moins une voie' } }),
+  activites: activitesDuBrassageSchema,
+  ingredients: ref('trapping'),
+  recette: ref('trapping'),
+  lieuDesIngredients: lieuDesIngredientsSchema,
+  drDuTalent: drDuTalentSchema,
+  drDuLaboratoire: z.number().int().positive(),
+  risque: risqueDeCuveeSchema,
+  sansCuvee: sansCuveeSchema,
+  /** VDM 12 l.205-262 */
+  deterioration: z.record(instabiliteSchema, ref('table', undefined, 'tiree')),
+  /** VDM 12 l.155, l.460 */
+  appliquees: z.array(preparationSchema).min(1),
+}).refine((r) => r.voies.some((v) => v.id === r.sansCuvee.voie), { path: ['sansCuvee', 'voie'], message: 'La voie d’une potion sans cuvée est l’une des voies du brassage.' }), {
+  voies: { label: 'Voies' },
+  activites: { label: 'Temps en Activités' },
+  ingredients: { label: 'Ingrédients', hint: 'L’objet qu’une cuvée consomme, à la spécialisation de la potion' },
+  recette: { label: 'Recette', hint: 'L’objet exigé et gardé, à la spécialisation de la potion' },
+  lieuDesIngredients: { label: 'Lieu d’achat', hint: 'Le moindre où s’achètent les ingrédients' },
+  drDuTalent: { label: 'DR d’un Talent' },
+  drDuLaboratoire: { label: 'DR du laboratoire', hint: 'En plus pour chaque Atout de l’atelier, en moins pour chaque Défaut' },
+  risque: { label: 'Risque de la potion bue' },
+  sansCuvee: { label: 'Sans cuvée', hint: 'Ce que vaut une potion achetée ou trouvée' },
+  deterioration: { label: 'Tables de détérioration', hint: 'Par Instabilité de la potion' },
+  appliquees: { label: 'Préparations appliquées', hint: 'Celles qui ne s’avalent pas : leur usage ne se détériore pas' },
+}), admissionDuBrassage('les règles du brassage : seule leur fiche de `regles.json` les déclare'));
+
+/** Les règles du brassage (`brassageDePotionSchema`), et l'une de ses voies. */
+export type BrassageDePotion = z.output<typeof brassageDePotionSchema>;
+export type VoieDeBrassage = BrassageDePotion['voies'][number];

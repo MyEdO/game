@@ -332,6 +332,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
   talentSuspendu: [{ qui: HILDA, talent: { id: 'beni' } }],
   talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
+  nEntrePas: [{ qui: HILDA, entree: 'batiment' }, { qui: HILDA, entree: 'eaux' }],
   gesteFerme: [{ qui: HILDA, culte: { id: 'taal' }, jusqua: 'tour' }, { qui: HILDA, culte: { id: 'taal' }, jusqua: 'jour' }, { qui: HILDA, culte: { id: 'taal' } }],
   rienATraiter: [
     { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'aideMedicale' }, { acte: 'bandage' },
@@ -439,6 +440,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sourceInterdite: [{ source: DAGUE }, { source: DAGUE, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
   apportHorsBourse: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   reputationPurseKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
+  objetManquant: [{ qui: HILDA, objet: { id: 'marmite' } }],
   craftMaterialsKo: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   bourseDuPayeurInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   orderTooExpensive: [{ cout: { gold: 1, silver: 2, brass: 3 } }],

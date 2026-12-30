@@ -62,7 +62,17 @@ import {
 } from './clock';
 import type { StageOutcome } from './activities';
 import type { Status } from './money';
-import { memeLancer, type BodyShape, type CharKey, type Combatant, type ContexteDeTest, type Difficulty, type EffectSource, type HitLocation } from './types';
+import {
+  memeLancer,
+  type BodyShape,
+  type CharKey,
+  type Combatant,
+  type ContexteDeTest,
+  type Cuvee,
+  type Difficulty,
+  type EffectSource,
+  type HitLocation,
+} from './types';
 import { relationBetween, type Camp } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -120,7 +130,7 @@ import {
   niveauPour,
   ravitaillementDuLieu,
   structuresVacantes,
-  estUneAgglomeration,
+  tailleEcrite,
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
@@ -239,6 +249,8 @@ export interface ActorView {
   armes?: string[];
   /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 13 l.493 */
   objets?: Combatant['items'];
+  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 06 l.146 */
+  objetsPortes?: Combatant['items'];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.674 */
   objetsAgissants?: string[];
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
@@ -294,11 +306,11 @@ export interface ActorView {
   armureDeLaTete?: number;
   /** Points d'Armure PORTÉE à la Localisation `loc`, ou de la seule pièce `uid`, lus aux champs `armureTouchee` et `armureDeLObjet`. VDM 12 l.817, l.853 */
   armureA?: (loc: HitLocation, uid?: string) => number;
-  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 05 l.397 */
+  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 05 l.410 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
-  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 04 l.316 */
+  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 04 l.329 */
   altitude?: number;
   /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.135 */
   meilleureArme?: number;
@@ -383,13 +395,15 @@ export interface FaitsDuLieu {
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
+  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 08 l.141 */
+  readonly dansLaBrume: boolean;
   /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
   /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui ; `enJeu` : les seuls que le jeu y a posés. HEPG 47 l.228 ; Lustria 53 l.136 */
   readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde'], enJeu?: true) => readonly string[];
-  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 02 l.647 */
+  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 02 l.644 */
   readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
@@ -399,7 +413,7 @@ export interface FaitsDuLieu {
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
-   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.412 ; LDB 42 l.215 */
+   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.406 ; LDB 42 l.215 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
   /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
   readonly jaugesDuBord: Readonly<Record<string, number>>;
@@ -420,6 +434,8 @@ export interface ConditionCtx {
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
+  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 12 l.389 */
+  cuvee?: Pick<Cuvee, 'sansAtelier'>;
   /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
    *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse; lieuxDits: readonly IdDeLieu[] };
@@ -632,14 +648,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'always': return true;
     case 'flag':
       return flagTerms(cond.expr).every((t) => (t.negated ? !ctx.flags[t.flag] : !!ctx.flags[t.flag]));
-    case 'time': return dansLeCreneau(ctx.gameTime, cond.window);
+    case 'time': return dansLeCreneau(ctx.gameTime, cond.window, cat);
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet?.id;
       const { target, caster } = ctx;
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
+      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id, cat) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -740,6 +756,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'brassageSansAtelier': return ctx.cuvee?.sansAtelier === true;
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
@@ -762,7 +779,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'agglomeration': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
-      return !!lieu && estUneAgglomeration(lieu);
+      return !!lieu && (tailleEcrite(lieu) ?? 0) >= (cond.tailleMin ?? 1) && !cond.saufLieux?.includes(lieu.id);
     }
     case 'grief': {
       const detenteurs = ctx.monde?.detenteursDuGrief(cond.lese.id) ?? [];
@@ -793,7 +810,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'interlocuteur': return cond.echelon !== undefined ? cond.echelon === ctx.interlocuteur?.statut?.tier : cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;
@@ -811,6 +828,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
     case 'maladresse': return ctx.issue?.maladresse === true;
+    case 'double': return ctx.issue?.double === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
     case 'location': return ctx.location != null && ctx.location === cond.is;
@@ -841,6 +859,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return cond.est.some((t) => t === terrain);
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
+    case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': {
@@ -903,7 +922,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
-      if (cond.what === 'possession') return (a.objets ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed && (!cond.porte || i.equipped));
+      if (cond.what === 'possession') return ((cond.porte ? a.objetsPortes : a.objets) ?? []).some((i) => i.trappingId === cond.ref.id && !i.destroyed);
       if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'skill') return a.possede?.(cond.ref) === true;
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
@@ -1104,7 +1123,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
  *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
- *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465 ;
+ *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.478 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
  *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
  */
@@ -1156,7 +1175,7 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), le délit (`jouerLeDelit`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`),
  *  l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le champ de bataille traversé
  *  (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onProieTrouvee', 'onGainDeCorruption', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onAvantDEntrer', 'onProieTrouvee', 'onGainDeCorruption', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */

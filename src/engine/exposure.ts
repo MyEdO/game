@@ -146,8 +146,12 @@ export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean
 /** Protection magique contre les intempéries du `volet` (op `weatherWard`), par un effet ou par un passif : aucun Test
  *  d'Exposition tant qu'elle dure. DPG 34 l.201 */
 export function isWeatherWarded(c: Combatant, volet: ExposureKind, cat: Catalogue): boolean {
-  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && (op.volet ?? volet) === volet);
+  return effetsAgissants(c).some((e) => e.weatherImmune) || passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && !op.tenue && (op.volet ?? volet) === volet);
 }
+
+/** `c` ignore-t-il le malus de qui est mal vêtu contre l'Exposition de volet `kind` (`weatherWard` de `tenue`) ? VDM 11 l.150 */
+export const malVetuSansMalus = (c: Combatant, kind: ExposureKind, cat: Catalogue): boolean =>
+  passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && !!op.tenue && (op.volet ?? kind) === kind);
 
 /** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
  *  du descripteur d'enjeu de l'étape (`stakes.json`, `voyage-exposition`) : chaque terme est
@@ -159,7 +163,7 @@ export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
 /** La pénalité sans manteau ni cape d'un Test d'Exposition de volet `kind`, en ligne nommée sur la cible (#1112) ;
  *  `exposition-sans-manteau`. LDB 18 l.334 ; LDB 65 l.44 */
 export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  if (kind !== 'froid' || hasCoat(c)) return [];
+  if (kind !== 'froid' || hasCoat(c) || malVetuSansMalus(c, kind, cat)) return [];
   const pen = Number(regle('exposition-sans-manteau', cat));
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }

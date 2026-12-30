@@ -1,3 +1,4 @@
+import type { SuiteDeDeterioration } from '../../engine/deterioration';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeMembre, IdDActivite, IdDEntrainement, IdDeTalentAApprendre, IdDeHeros } from '../designations';
 import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from '../../engine/types';
@@ -241,9 +242,9 @@ export type Cloture =
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interlude/entrainement.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
-  /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
-   *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
-  | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
+  /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`), puis ses
+   *  `suites`. LDB 71 l.20-35 ; LDB 72 l.22-30 ; VDM 12 l.167 */
+  | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest; suites?: SuiteDeDeterioration[] }
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; regenerable?: string; duree: FormuleLiee; label: string }

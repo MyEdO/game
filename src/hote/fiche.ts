@@ -811,7 +811,10 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
-    enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
+    enfants: (f.enfants ?? []).map((e) => {
+      const ne = t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) });
+      return ligne(`enfant/${e.concuLe}/${e.avec.id}`, e.longevite === undefined ? ne : t('ecran.enfant.longevite', { ne, part: Math.round(e.longevite * 100) }));
+    }),
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
         ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),

@@ -213,7 +213,7 @@ describe('Les rangées « inutilisable » des Blessures critiques (LDB 18 l.110-
   });
 });
 
-describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
+describe('Les ajouts au prochain Test (VDM 05 l.448, l.499 ; VDM 07)', () => {
   it('Méthode essai-erreur : +2 DR au prochain Test de la Compétence, une fois', () => {
     const { qui } = choisir(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'methode-essai-erreur', 'c', 'competence/perception');
     const perception = jet('c', { skill: { id: 'perception' } });
@@ -486,7 +486,7 @@ describe('Les clauses sous un choix', () => {
   const cuirasse = () => vetu('cotte-de-mailles', 'chausses-de-mailles');
   const armure = (c: Combatant) => Object.values(c.armour).reduce((n, v) => n + v, 0);
 
-  it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 05 l.397)', () => {
+  it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 05 l.410)', () => {
     const combat = cuirasse();
     const neuve = armure(combat.qui('c'));
     choisir(combat, 'inscription', 'c');
@@ -498,7 +498,7 @@ describe('Les clauses sous un choix', () => {
     expect(gestesDesEffets(combat.qui('c'))).toEqual([]);
   });
 
-  it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 05 l.397)', (_, pieces) => {
+  it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 05 l.410)', (_, pieces) => {
     const { qui } = choisir(vetu(...pieces), 'inscription', 'c');
     const c = qui('c');
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
@@ -544,7 +544,7 @@ describe('Les clauses sous un choix', () => {
     expect(banc.getState().battle!.zones).toHaveLength(1);
   });
 
-  it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 05 l.395)', (_, cible, kind) => {
+  it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 05 l.408)', (_, cible, kind) => {
     const combat = choisir(auCombat({ id: 'c', x: 3, kind }), 'inscription', cible);
     const c = combat.qui(cible);
     expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);

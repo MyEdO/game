@@ -560,6 +560,11 @@ export function lotPerime(lot: LotDeVivres, now: number, cat: Catalogue = catalo
   return vivrePerissable(lot.vivre, cat) && dayIndex(now) - dayIndex(lot.entre) >= regle('mer-vivres-frais-peremption-jours', cat);
 }
 
+/** Les lots de `lots` restés `minutes` près d'une aura qui multiplie leur garde par `facteur` (op `facteurDeTemps`) : les
+ *  périssables en vieillissent d'autant. VDM 06 l.151 */
+export const lotsHates = (lots: readonly LotDeVivres[], minutes: number, facteur: number, now: number, cat: Catalogue): LotDeVivres[] =>
+  lots.map((l) => (vivrePerissable(l.vivre, cat) ? { ...l, entre: Math.round(l.entre - Math.max(0, Math.min(minutes, now - l.entre)) * (1 / facteur - 1)) } : l));
+
 /** Embarque `rations` jours-homme de `vivre` à la minute `now` : le lot rejoint celui du même vivre embarqué le même jour. */
 export function embarquerDesVivres(lots: readonly LotDeVivres[], vivre: Id<'trapping'>, rations: number, now: number): LotDeVivres[] {
   if (rations <= 0) return [...lots];

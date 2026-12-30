@@ -1,6 +1,6 @@
 /**
  * La portée d'un modificateur de Test posé par un Sort : la partie adverse, le sens, l'autre partie, le contexte ; et ce
- * que lit une comparaison sur un acteur. LDB 46 l.119 ; LDB 47 l.212 ; VDM 04 l.426 ; VDM 08 l.548 ; ADE3 47 l.21
+ * que lit une comparaison sur un acteur. LDB 46 l.119 ; LDB 47 l.212 ; VDM 04 l.439 ; VDM 08 l.548 ; ADE3 47 l.21
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -109,7 +109,7 @@ describe('le contexte d’un Test', () => {
   });
 });
 
-describe('le modificateur du prochain jet (VDM 07 l.439)', () => {
+describe('le modificateur du prochain jet (VDM 07 l.452)', () => {
   it('le Test de sa portée le désigne, un autre non', () => {
     const c = poser(hero(), { op: 'testMod', amount: 20, skills: [{ id: 'charme' }], usage: 'prochain' });
     const eteints = (skill: string) => prochainsConsommes(c, { porteur: 'h', teste: { skill: { id: skill } } } as never, cat).length;

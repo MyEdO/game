@@ -16,7 +16,7 @@ import type { AttaqueJetee } from './attaque';
 import type { ReactionDeBouclier } from './test';
 
 /** Les dés d'un Sort tombés une fois pour toutes ses cibles, par clé : `duree`, puis `cleDeDe` d'une valeur liée de ses effets.
- *  VDM 05 l.302 ; HEPG 42 l.163 */
+ *  VDM 05 l.315 ; HEPG 42 l.163 */
 export type DesDuSort = Readonly<Record<string, number>>;
 
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin

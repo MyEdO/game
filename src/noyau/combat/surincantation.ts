@@ -49,7 +49,7 @@ export function overcastReset(): Partial<IncantationEnCours> {
 }
 
 /** L'op dont `effects` poserait plus d'une, au-delà de celles que le Sort pose sans option (`propres`) : une zone ou un rebond
- *  par Sort. LDB 47 l.28, l.340 ; VDM 04 l.375-382 */
+ *  par Sort. LDB 47 l.28, l.340 ; VDM 04 l.388-395 */
 function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zone' | 'chain' | null {
   const nombre = (flow: Flow | undefined, op: 'zone' | 'chain') => spellOps(flow, 'caster').filter((o) => o.op === op).length;
   return (['zone', 'chain'] as const).find((op) => nombre(effects, op) > Math.max(1, nombre(propres, op))) ?? null;

@@ -1,6 +1,6 @@
 /**
  * Ce qu'un Sort laisse au monde quand sa durée s'écoule : l'Influence corruptrice consumée, l'eau prise en glace, l'objet porté par une orbe,
- * la dépouille qui maudit qui la pille. LDB 48 l.296 ; VDM 04 l.507 ; VDM 07 l.402-404 ; VDM 09 l.415
+ * la dépouille qui maudit qui la pille. LDB 48 l.296 ; VDM 04 l.520 ; VDM 07 l.415-417 ; VDM 09 l.415
  */
 import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
@@ -138,7 +138,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
   });
 });
 
-describe('Mistral de la stratosphère (VDM 07 l.402-404)', () => {
+describe('Mistral de la stratosphère (VDM 07 l.415-417)', () => {
   const souffler = (bfm = 5) => {
     const c = auBonus(bfm, E('e', 4), E('loin', 15));
     scene(c, { layers: c.banc.getState().scene!.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i % c.banc.getState().scene!.dimensions.w === 5 ? 'eau' : t)) })) } as Partial<Scene>);
@@ -176,7 +176,7 @@ describe('Mistral de la stratosphère (VDM 07 l.402-404)', () => {
   });
 });
 
-describe('Orbe de Hysh (VDM 04 l.507)', () => {
+describe('Orbe de Hysh (VDM 04 l.520)', () => {
   const ou = (c: Combat) => c.banc.getState().scene!.entities.find((e) => e.id === 'objet')!.pos;
   const lever = (fiche: string, enc?: number) => {
     const c = auBonus(4, E('e', 15));
@@ -186,7 +186,7 @@ describe('Orbe de Hysh (VDM 04 l.507)', () => {
     return c;
   };
   const porter = (c: Combat) => { const { x } = ou(c); donnerUnTourNeuf(c.banc, 'l'); c.banc.getState().jouerLeGesteOffert('l', 'spells/orbe-de-hysh', 'objet'); draineCascade(c.banc.getState, 20, undefined, () => 'est'); return ou(c).x - x; };
-  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 04 l.511)', (tenue, difficulte) => {
+  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 04 l.524)', (tenue, difficulte) => {
     const c = auBonus(4, E('e', 15));
     poserUnDecor(c.banc, 'objet', 'bloc-de-malepierre');
     c.banc.setState({ objetsAuSol: { objet: [objet('corde', 'x', { enc: 3 })] } });

@@ -157,7 +157,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
   });
 
-  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.422)', () => {
+  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.435)', () => {
     const avec = (deEcarte?: number) => {
       const { result } = ATTAQUE;
       return jetsEnVue({ ...BASE, ...attaquePosee({ ...ATTAQUE, result: { ...result!, attackerDetail: { ...result!.attackerDetail!, deEcarte } } }) } as Jeu)[0].lignes.map((l) => (l.genre === 'test' ? l.jet?.ecarte : null));

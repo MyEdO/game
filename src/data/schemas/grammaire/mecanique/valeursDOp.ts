@@ -5,7 +5,7 @@ import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetDurableSchema, familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
-import { armourBypassCategorieSchema, matiereViseeSchema } from '../valeurs/armure';
+import { armourBypassCategorieSchema, matiereDObjetSchema, matiereViseeSchema } from '../valeurs/armure';
 import { objetDonneSchema } from '../valeurs/objets';
 import { sexeSchema } from '../valeurs/apparence';
 import { charKeySchema } from '../valeurs/profil';
@@ -172,7 +172,7 @@ export const refuserLesLecturesDuDR = (ctx: z.RefinementCtx, champ: string, ops:
 };
 
 /** Refuse, dans les ops de `champ` rejouées chaque Round, toute lecture d'un autre DR que celui de l'Incantation, que le
- *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 10 l.517 ; LDB 46 l.101 */
+ *  re-jeu ne relaie à aucun Flow d'expiration (`atExpiry`), ou de l'option quand `relaieLOption`. VDM 10 l.511 ; LDB 46 l.101 */
 export const refusDuDRPerduAuRound = <C extends string>(champ: C, relaieLOption = false) => (v: { readonly [K in C]?: unknown }, ctx: z.RefinementCtx): void => {
   const directes = new Set(opsRetenues(v[champ], () => true, (n) => n.op === 'atExpiry'));
   for (const n of lecturesDuDR(v[champ])) {
@@ -212,7 +212,7 @@ export const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours »
 /** Le sens où l'on franchit le bord d'une `zone`. LDB 49 l.31 ; HEPG 45 l.217 */
 export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', sortie: 'en en sortant', bord: 'en en passant le bord' });
 
-/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.507 ; LDB 47 l.230 ;
+/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.423 ; VDM 05 l.327, l.422 ; VDM 08 l.482 ; CRB 071 l.444 ; VDM 11 l.507 ; LDB 47 l.230 ;
  *  DSLF 018 l.49 ; VDM 02 l.708 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
@@ -258,7 +258,7 @@ export const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema
 /** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
 export const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
-/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.260 ; VDM 09 l.384 */
+/** Le terme d'un retrait du jeu qui n'est ni en Rounds ni en heures. VDM 07 l.273 ; VDM 09 l.384 */
 export const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour', prochaineIncantation: 'L’incantation suivante du même Sort' });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
@@ -350,7 +350,7 @@ export const formuleParDRSchema = nommerChamps(z.strictObject({ every: z.number(
   every: { label: 'intervalle' }, formule: { label: 'quantité', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, de: { label: 'DR lu' },
 });
 export type FormuleParDR = z.output<typeof formuleParDRSchema>;
-/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteurM`, sans dé. VDM 04 l.329, l.359 */
+/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteurM`, sans dé. VDM 04 l.342, l.372 */
 export const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formuleAuDRSchema, parDR: formuleParDRSchema.optional(), max: formuleSansTirageSchema.optional() }), {
   metres: { label: 'mètres', hint: 'Négatifs : vers le bas', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'mètres par DR' }, max: { label: 'au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 });
@@ -592,15 +592,16 @@ export const metaDuDebutDAventure = { pourLaProchaineAventure: { label: 'pour la
 export const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 export const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
 /** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, et d'où vient le coup.
- *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 04 l.495 ; VDM 06 l.315, l.484 */
+ *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 05 l.153 ; VDM 04 l.508 ; VDM 06 l.315, l.484 */
 export const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
   types: refs('damageType', { min: 1 }).optional(),
   saufTypes: refs('damageType', { min: 1 }).optional(),
   magique: z.boolean().optional(),
   provenance: enumNomme({ coup: 'porté par une arme', distanceOuSort: 'à distance ou par un Sort', autre: 'ni attaque d’arme ni Sort' }).optional(),
+  matiere: matiereDObjetSchema.optional(),
 }).refine((v) => Object.values(v).some((x) => x !== undefined), 'une portée nomme au moins un critère'), {
   types: { label: 'Types de Dégâts', hint: 'Absents : tout Type', texte: { regime: 'technique' } }, saufTypes: { label: 'sauf ces Types', texte: { regime: 'technique' } },
-  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' },
+  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' }, matiere: { label: 'matière de l’arme', hint: 'Absente : toute matière' },
 });
 /** Le JET : ce qu'il teste et sa Difficulté (LDB 12 l.7, l.137) — forme partagée, sans refine. */
 export const jetSchema = nommerChamps(z.strictObject({
@@ -650,7 +651,7 @@ export const modDeMouvementExecuteSchema = nommerChamps(
   { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
-/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 06 l.485 ; ADE II 02 l.826 ; VDM 04 l.533 ; VDM 05 l.350 ; VDM 09 l.464 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
+/** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 06 l.485 ; ADE II 02 l.826 ; VDM 04 l.546 ; VDM 05 l.363 ; VDM 09 l.464 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */
 export const champsRevelesSchema = enumNomme({
   corruption: 'la Corruption', motivation: 'la Motivation', destinee: 'la Destinée', intention: 'l’intention', cause: 'la cause de la mort', date: 'la date de la mort', espece: 'l’espèce',
   ambitions: 'les Ambitions', sante: 'la santé', attributPhysique: 'l’Attribut physique le plus élevé', profil: 'le profil', competences: 'les Compétences', talents: 'les Talents', traits: 'des Traits', sorts: 'les Sorts en cours', malefices: 'les maléfices', presages: 'les symboles d’Augure en attente',
@@ -662,7 +663,7 @@ export const natureDesLieuxSchema = enumNomme({ naturels: 'reliefs, forêts et e
 /** De quoi se dit un champ de `champsRevelesSchema` : un mort, un objet, sinon une personne. */
 export const SUJET_DU_CHAMP: Partial<Record<z.infer<typeof champsRevelesSchema>, 'mort' | 'objet'>> = { cause: 'mort', date: 'mort', espece: 'mort', danger: 'objet', fabrication: 'objet' };
 /** Les objets d'une op sur les biens de sa cible : ceux que `cibleObjet` retient, un seul au choix de la cible sans `nombre`, sinon l'instance
- *  désignée. LDB 47 l.97 ; VDM 10 l.464 */
+ *  désignée. LDB 47 l.97 ; VDM 10 l.458 */
 export const CHAMPS_D_OBJET_AU_CHOIX = { cibleObjet: cibleObjetSchema.optional(), objet: z.string().min(1).optional() };
 export const META_D_OBJET_AU_CHOIX = {
   cibleObjet: { label: 'objets de la cible', hint: 'Vide : celui que vise le sort' },
@@ -676,7 +677,7 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
-/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 07 l.439 */
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 07 l.452 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
@@ -781,7 +782,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   flowJoueEnScene: () => z.ZodType<FS>;
   /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 13 l.321 ; VDM 11 l.263 */
   flowDuWalker: () => z.ZodType<F>;
-  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.448-454 */
+  /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 10 l.442-448 */
   flowDeTraversee: () => z.ZodType<F>;
   declenche: () => z.ZodType<D>;
   /** L'effet déclenché que porte un effet actif : la Condition `cibleEnVue` y lit la cible que retient son Sort, et ses ops y

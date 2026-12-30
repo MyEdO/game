@@ -271,7 +271,7 @@ const ciblesDesOptions = (spell: Pick<SpellData, 'surincantation'>) => (spell.su
 const filtresDesOptions = (spell: Pick<SpellData, 'surincantation'>): Condition[] => ciblesDesOptions(spell).flatMap((c) => filtreDeCiblesDuSort(c) ?? []);
 
 /** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur, un navire, un décor ou des cibles à filtre (`SpellTarget`), que
- *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 ; VDM 10 l.412-414 */
+ *  la Cible d'une de ses options admet aussi ; aucun autre Sort ne la refuse. VDM 02 l.336 ; MDG 10 l.262 ; Lustria 53 l.151 ; VDM 10 l.406-408 */
 export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target' | 'effects' | 'surincantation'>, cible: Combatant): RaisonDuRefus | null {
   const { target } = spell;
   if (target?.kind === 'bete') {
@@ -607,7 +607,7 @@ export function poseAttendue(s: JeuAvecCatalogue, caster: Combatant, spell: Spel
 
 /** L'option du choix de lancement (`choixDuLancement`) retenue à l'ouverture de l'incantation : la première admise, parmi celles
  *  que son dieu ne réprouve pas tant qu'il en reste (LDB 40 l.25-31), la meilleure
- *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.310 ; VDM 07 l.465 */
+ *  pour un lanceur que le moteur conduit (`meilleureOption`, `meilleurePose`). VDM 09 l.310 ; VDM 07 l.478 */
 export function optionDeDepart(s: JeuAvecCatalogue, caster: Combatant, target: Combatant, spell: SpellData): Pick<IncantationEnCours, 'effetAuChoix'> {
   const choix = choixDuLancement(spell.effects), lieu = faitsDuLieu(() => s);
   if (!choix) return {};
@@ -987,7 +987,7 @@ function zoneADeplacerEnPose(s: Pick<Jeu, 'battle' | 'scene'>, deplacee: Pending
 const moyenne = (v: readonly number[]): number => v.reduce((s, x) => s + x, 0) / Math.max(1, v.length);
 
 /** Les zones du Sort `deplacee` se déplacent d'un même pas, la première sur `pt`, chacune sur la carte. LDB 47 l.160 ; LDB 48 l.100 ;
- *  LRCC 23 l.269 ; VDM 07 l.402 */
+ *  LRCC 23 l.269 ; VDM 07 l.415 */
 export function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADeplacer, pt: Pt): EntreeDuJournal[] {
   const { battle, scene } = get();
   const origine = inBattleId(battle, deplacee.casterId)?.pos;
@@ -1384,7 +1384,7 @@ function aPorteeDuLanceur(get: Get, caster: Combatant, spell: SortJoue, pasDePor
 let toucheDeLaReprise: Parameters<typeof suiteALaTouche>[1] | null = null;
 
 /** Joue `reprise` de l'étape `step` ; close, sa touche de Projectile écrit ses Blessures dans la suite du Flow qui l'a émise
- *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 10 l.551 */
+ *  (`suiteALaTouche`). Ré-entrante. LDB 48 l.43 ; VDM 10 l.545 */
 export function rendreLaTouche(step: CascadeStep, reprise: () => ReturnType<CascadeApplier>): ReturnType<CascadeApplier> {
   const avant = toucheDeLaReprise;
   toucheDeLaReprise = {};
@@ -1476,7 +1476,7 @@ function placeSpellZone(
 }
 
 /** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, son impact différé au point `centre`, ou les groupes que le lanceur
- *  désigne. VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 */
+ *  désigne. VDM 02 l.78 ; VDM 07 l.478 ; LDB 48 l.147 */
 export function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, centre: PoseDeZone['centre'] | undefined, logLines: EntreeDuJournal[]): void {
   if (vortexDuSort(lancer.spell.effects)) poserLesVortex(get, set, caster, lancer, paliers.zone, centre, logLines);
   else if (lancer.spell.impactDiffere) poserLImpact(get, set, caster, lancer, paliers.zone, centre, logLines);
@@ -1484,7 +1484,7 @@ export function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lanc
 }
 
 /** Fait désigner au lanceur les groupes du lancer `lancer` (`groupesDuSort`), chacun la Zone d'Effet autour d'une cible à portée,
- *  par la répartition (`jouerLaRepartition`). VDM 07 l.465 */
+ *  par la répartition (`jouerLaRepartition`). VDM 07 l.478 */
 function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, logLines: EntreeDuJournal[]): void {
   const { spell, res } = lancer;
   const { catalogue: cat, battle, scene } = get();

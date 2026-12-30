@@ -1,4 +1,4 @@
-/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 07 l.270-285 */
+/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 07 l.283-298 */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

@@ -1295,7 +1295,7 @@ export function porteeDuTestMod(portee: PorteeDuModificateur, ctx: PorteeDuTest,
 const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolean =>
   porteeDuTestMod({ skills: e.testModSkills, contexte: e.testModContexte, saufContexte: e.testModSaufContexte, siVise: e.testModSiVise, menace: e.testModMenace as MenaceId | undefined, psychTypes: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
-/** Les DR que `c` ajoute à son Contre-sort quand le Sort contré le vise (`testMod.siVise`), de ses passifs et de ses effets. VDM 05 l.269 */
+/** Les DR que `c` ajoute à son Contre-sort quand le Sort contré le vise (`testMod.siVise`), de ses passifs et de ses effets. VDM 05 l.282 */
 export const drContreLeSortQuiVise = (c: Combatant, cat: Catalogue): LigneDeDR[] => [
   ...effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModSiVise ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: cibleEnVue(effectRef(e)) }] : [])),
   ...passifsAvecLesTraits(c, cat).flatMap((m) => {
@@ -1656,30 +1656,34 @@ export function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, c
   };
 }
 
-/** Les ops `issueDuTest` de portée `ctx`, d'une Empoignade déclarée si `empoigne`, sinon de tout autre Test. */
-const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, empoigne: boolean, cat: Catalogue): op is Extract<GameOp, { op: 'issueDuTest' }> => {
+/** Ce qu'est le jet, hors d'un Test ordinaire : l'attaque d'une Empoignade déclarée, ou la relance que paie un Point de Chance. */
+type OccasionDuJet = 'empoignade' | 'relanceDeChance';
+
+/** Les ops `issueDuTest` de portée `ctx` à l'occasion `occasion` ; absente, d'un Test ordinaire. */
+const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, occasion: OccasionDuJet | undefined, cat: Catalogue): op is Extract<GameOp, { op: 'issueDuTest' }> => {
   if (op.op !== 'issueDuTest') return false;
-  const { attaque, ...portee } = op;
-  return attaque === 'empoignade' ? empoigne && porteeAtteinte(c, portee, ctx, cat) : !empoigne && porteeAtteinte(c, { ...portee, attaque }, ctx, cat);
+  const { attaque, relanceDeChance, ...portee } = op;
+  if (occasion !== (relanceDeChance ? 'relanceDeChance' : attaque === 'empoignade' ? 'empoignade' : undefined)) return false;
+  return porteeAtteinte(c, attaque === 'empoignade' ? portee : { ...portee, attaque }, ctx, cat);
 };
 
 /** L'issue que donne l'op `o`. */
 const issueDe = ({ plancher, reussite, echec, rate }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec, ...(rate ? { rate } : {}) });
 
 /** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
- *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade ; `monde` : celui où il
+ *  (`modificateurAuChoix`), chacune une source que son dé lit ; `occasion` : celles qui n'y valent que là ; `monde` : celui où il
  *  se jette, que lit leur Condition. LDB 43 l.162, l.204 ; VDM 09 l.361 */
-export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false, monde?: () => ConditionCtx['monde']): LigneDeSource[] {
+export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, occasion?: OccasionDuJet, monde?: () => ConditionCtx['monde']): LigneDeSource[] {
   const ctx = contexteDuJetDe(c, jet, cat, monde);
   if (!ctx) return [];
   return passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => {
-    if (!donneLIssue(c, op, ctx, empoigne, cat) || op.usage) return [];
+    if (!donneLIssue(c, op, ctx, occasion, cat) || op.usage) return [];
     const label = srcLabel(src, t('ecran.jet.issue'), cat);
     return [{ label, famille: 'jet' as const, ref: cibleEnVue(src), sens: 'issue' as const, cause: `${src ? `${src.category}/${src.id}` : label}/issue/${JSON.stringify(issueDe(op))}`, issue: issueDe(op) }];
   });
 }
 
-/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 07 l.422 */
+/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 07 l.435 */
 export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): boolean {
   const ctx = contexteDuJetDe(c, jet, cat);
   return !!ctx && passifsAvecLesTraits(c, cat).some(({ op }) => op.op === 'deuxJets' && porteeAtteinte(c, op, ctx, cat));
@@ -1700,7 +1704,7 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
   const desEffets = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op): Offre[] => {
     const ref = effectRef(effet);
     const nom = { label: effet.label, famille: 'jet' as const, ref: cibleEnVue(ref), cause: `${ref ? `${ref.category}/${ref.id}` : effet.label}/auChoix` };
-    if (donneLIssue(c, op, ctx, false, cat) && op.usage) return [{ effet, gain: 1, source: { ...nom, sens: 'issue' as const, issue: issueDe(op) } }];
+    if (donneLIssue(c, op, ctx, undefined, cat) && op.usage) return [{ effet, gain: 1, source: { ...nom, sens: 'issue' as const, issue: issueDe(op) } }];
     if (op.op !== 'testMod' || op.usage !== 'auChoix') return [];
     const avec = montants(op);
     const leve = { valeur: sans.valeur - avec.valeur, dr: sans.dr - avec.dr };
@@ -1715,7 +1719,7 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
 }
 
 /** Les effets de `cible` dont un `incomingAttackMod` ne sert qu'à la prochaine attaque qui la vise, et que celle de
- *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 07 l.439 */
+ *  `attaquant` éteint, sous l'environnement `milieu` de la Scène. VDM 07 l.452 */
 export function prochainesAttaquesConsommees(cible: Combatant, attaquant: Combatant | null, mode: 'melee' | 'distance', milieu: EnvironnementDeScene | undefined, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(cible).filter((e) => e.passive?.some((o) => o.op === 'incomingAttackMod' && o.usage === 'prochain' && (o.mode === 'all' || o.mode === mode)
     && (!o.environments || (!!milieu && o.environments.includes(milieu))) && !(o.saufAttaquant && attaquant && hasCondition(attaquant, o.saufAttaquant.id, cat))));

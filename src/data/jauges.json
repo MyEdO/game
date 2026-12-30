@@ -4018,5 +4018,425 @@
         }
       }
     ]
+  },
+  {
+    "id": "manque-ciel",
+    "type": "jauges",
+    "label": "Manque du ciel",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": -1,
+        "max": 0,
+        "id": "apaise-ciel",
+        "label": "Apaisé",
+        "desc": "Il a eu, il y a peu, sous les yeux ce qu’il aime contempler.",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 1,
+        "max": 1,
+        "id": "manque-ciel-1",
+        "label": "Manque du ciel (1)",
+        "desc": "Un cran plus dur : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "manque-ciel-2",
+        "label": "Manque du ciel (2)",
+        "desc": "Deux crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "manque-ciel-3",
+        "label": "Manque du ciel (3)",
+        "desc": "Trois crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "manque-ciel-4",
+        "label": "Manque du ciel (4)",
+        "desc": "Quatre crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "manque-ciel-5",
+        "label": "Manque du ciel (5)",
+        "desc": "Cinq crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "manque-ciel-6",
+        "label": "Manque du ciel (6)",
+        "desc": "Six crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 94,
+          "note": "VDM 07 l.154"
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 94,
+      "note": "VDM 07 l.154"
+    },
+    "maison": "Le score compte les nuits d’affilée sans le ciel, comptées à midi ; −1 dit qu’il vient de le contempler une heure, et le jour en cours ne compte pas. Six crans mènent du Test le plus facile à Très Difficile. Valeur maison, révisable."
+  },
+  {
+    "id": "manque-feu",
+    "type": "jauges",
+    "label": "Manque du feu",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "paliers": [
+      {
+        "min": -1,
+        "max": 0,
+        "id": "apaise-feu",
+        "label": "Apaisé",
+        "desc": "Il a eu, il y a peu, sous les yeux ce qu’il aime contempler.",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 1,
+        "max": 1,
+        "id": "manque-feu-1",
+        "label": "Manque du feu (1)",
+        "desc": "Un cran plus dur : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "manque-feu-2",
+        "label": "Manque du feu (2)",
+        "desc": "Deux crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -2,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "manque-feu-3",
+        "label": "Manque du feu (3)",
+        "desc": "Trois crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -3,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "manque-feu-4",
+        "label": "Manque du feu (4)",
+        "desc": "Quatre crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "manque-feu-5",
+        "label": "Manque du feu (5)",
+        "desc": "Cinq crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "manque-feu-6",
+        "label": "Manque du feu (6)",
+        "desc": "Six crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "force-mentale",
+            "jusqua": "tresDifficile"
+          },
+          {
+            "op": "testMod",
+            "amount": -6,
+            "unite": "cran",
+            "characteristic": "intelligence",
+            "jusqua": "tresDifficile"
+          }
+        ],
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 130,
+          "note": "VDM 10 l.143"
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 130,
+      "note": "VDM 10 l.143"
+    },
+    "maison": "Le score compte les jours d’affilée sans voir un feu ; −1 dit qu’il vient de le contempler une heure, et le jour en cours ne compte pas. Six crans mènent du Test le plus facile à Très Difficile. Valeur maison, révisable."
+  },
+  {
+    "id": "contemplation-ciel",
+    "type": "jauges",
+    "label": "Contemplation du ciel",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 94,
+      "note": "VDM 07 l.154"
+    },
+    "maison": "Une heure de contemplation d’affilée se compte en trois regards, un par demi-heure, le premier à zéro ; un regard manqué la recommence. Valeur maison, révisable."
+  },
+  {
+    "id": "contemplation-feu",
+    "type": "jauges",
+    "label": "Contemplation du feu",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 130,
+      "note": "VDM 10 l.143"
+    },
+    "maison": "Une heure de contemplation d’affilée se compte en trois regards, un par demi-heure, le premier à zéro ; un regard manqué la recommence. Valeur maison, révisable."
   }
 ]

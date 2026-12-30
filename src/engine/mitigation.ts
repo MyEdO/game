@@ -47,12 +47,12 @@ export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue 
   return false;
 }
 
-/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, et qui frappe. */
-export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; attaquant?: Combatant }
+/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, la matière de l'arme, et qui frappe. */
+export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; matiere?: Weapon['matiere']; attaquant?: Combatant }
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
-/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.495 */
+/** Les provenances d'une source que nomme chaque valeur de `contre.provenance`. DPG 34 l.149 ; VDM 04 l.508 */
 const PROVENANCES: Record<NonNullable<Portee['provenance']>, readonly SourceDeDegats['provenance'][]> = {
   coup: ['melee', 'distance'], distanceOuSort: ['distance', 'sort'], autre: ['autre'],
 };
@@ -64,12 +64,13 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
   const magique = source.magique || (!!source.attaquant && attackHasKeyword(source.attaquant, 'magic', cat));
   return (!contre.types || contre.types.some((t) => source.types.includes(t)))
     && !contre.saufTypes?.some((t) => source.types.includes(t))
+    && (!contre.matiere || contre.matiere === source.matiere)
     && (contre.magique === undefined || contre.magique === magique)
     && (!contre.provenance || PROVENANCES[contre.provenance].includes(source.provenance));
 }
 
 /** Les Types par lesquels une Immunité juge `source` : aucun pour un coup d'arme ; ceux de son Domaine pour un Sort qui en a,
- *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.152 */
+ *  à défaut les siens ; et `magique` pour ce qui l'est. LDB 85 l.174 ; ZI 08 l.28 ; VDM 10 l.146 */
 function typesJugesParLImmunite(source: SourceDeDegats, cat: Catalogue): readonly string[] {
   if (PROVENANCES.coup.includes(source.provenance)) return [];
   const duDomaine = source.types.filter((t) => entreeDe('damageTypes', t, cat)?.domain);

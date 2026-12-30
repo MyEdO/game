@@ -112,7 +112,7 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
   return [...new Set([...declenches].map((n) => n.trigger as EffectTrigger))];
 };
 
-/** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 04 l.533 */
+/** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 04 l.546 */
 const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
 
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
@@ -121,10 +121,10 @@ const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsAct
   return { sort: spellId, levee: leveesDuSort(spellId, cat), ...(duree?.scale === 'rounds' ? { reste: { rounds: duree.left } } : duree?.scale === 'clock' ? { reste: { jusquA: duree.until } } : {}) };
 });
 
-/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 03 l.485 ; VDM 07 l.297 */
+/** Les effets durables de `c` qu'une Activité tient en réserve pour son prochain Test : les symboles d'Augure. VDM 03 l.485 ; VDM 07 l.310 */
 const presagesDe = (c: Combatant): string[] => effetsAgissants(c).flatMap((e) => (e.effectId && e.source?.kind === 'activite' && e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain') ? [e.effectId] : []));
 
-/** Les Attributs du corps. VDM 05 l.350 */
+/** Les Attributs du corps. VDM 05 l.363 */
 const ATTRIBUTS_PHYSIQUES = ['force', 'endurance', 'initiative', 'agilite', 'dexterite'] as const satisfies readonly CharKey[];
 
 /** Les métaux et les gemmes de l'objet `uid` de `c`. ISS 10 l.55 */
@@ -276,7 +276,7 @@ function presencesAutour(s: EtatLu, porteur: Combatant, lanceur: Combatant, metr
   });
 }
 
-/** Les objets à `metres` au plus de `porteur`, ou de `centre`, que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.290 */
+/** Les objets à `metres` au plus de `porteur`, ou de `centre`, que `viser` retient des possessions d'un porteur : au sol, dans un décor qui en garde, puis parmi les possessions de ceux qui s'y tiennent et de `porteur`. VDM 04 l.303 */
 export function objetsAutour(s: EtatLu, porteur: Combatant, metres: number, viser: (c: Combatant) => readonly Pick<ObjetVise, 'uid' | 'label'>[], centre = caseDuRegard(s, porteur)): (ObjetRevele & { id: string; pos: PresenceRevelee['pos'] })[] {
   const { scene, objetsAuSol, catalogue: cat, flags } = s;
   if (!scene || !centre) return [];
@@ -354,7 +354,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
   return [...vus.values()];
 }
 
-/** Le cap, sur le plan de la scène, du Nord, de `cible` ou d'un objet perdu, vus de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 ; VDM 07 l.442 */
+/** Le cap, sur le plan de la scène, du Nord, de `cible` ou d'un objet perdu, vus de `lanceur`. LDB 47 l.241-247 ; RM 48 l.315 ; VDM 07 l.455 */
 function directionRevelee(s: EtatLu, lanceur: Combatant, cible: Combatant, { vers, objet }: Pick<RevelationAuLanceur, 'vers' | 'objet'>): FaitRevele {
   if (vers === 'objetPerdu') {
     const perdu = objetsPerdus(s).find((o) => o.id === objet), ou = caseDuRegard(s, lanceur);
@@ -384,7 +384,7 @@ export const pnjsAReveler = (s: Jeu, spell: Pick<SpellData, 'effects'>): Combata
   (opsRetenues(spell.effects, (n) => (n.op === 'reveler' && (n.quoi === 'personne' || n.quoi === 'parole')) || n.op === 'detourneDeLAuteur').next().done ? [] : pnjsEnVue(s));
 
 /** Fait parler `cible`, ou la personne connue `connu`, où qu'elle soit : son dialogue s'ouvre hors d'un combat, sinon elle livre un indice que le groupe
- *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.382 ; VDM 09 l.472 ; ADE I 04 l.125 */
+ *  ignore, à défaut rien. LDB 48 l.522 ; VDM 07 l.395 ; VDM 09 l.472 ; ADE I 04 l.125 */
 function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, connu: string | undefined): FaitRevele {
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
@@ -399,7 +399,7 @@ function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, c
   return { quoi: 'parole', nom };
 }
 
-/** Révèle les portes dissimulées à `metres` au plus de `porteur`, sans Test, et rend leur nombre. VDM 07 l.353 */
+/** Révèle les portes dissimulées à `metres` au plus de `porteur`, sans Test, et rend leur nombre. VDM 07 l.366 */
 export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metres: number): number {
   const { scene } = get(), centre = caseDuRegard(get(), porteur);
   if (!scene || !centre) return 0;
@@ -409,7 +409,7 @@ export function revelerLesPassages(get: Get, set: Set, porteur: Combatant, metre
   return portes.length;
 }
 
-/** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 07 l.353 */
+/** Révèle les portes dissimulées qu'atteint un passif `reveler` `passages` d'un membre du groupe, là où il vient de se poser. VDM 07 l.366 */
 export function eclairerLesPassages(get: Get, set: Set): void {
   for (const h of get().party) for (const o of (h.activeEffects ?? []).flatMap((e) => e.passive ?? [])) {
     if (o.op === 'reveler' && o.quoi === 'passages' && typeof o.radiusM === 'number') revelerLesPassages(get, set, h, o.radiusM);

@@ -921,7 +921,7 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
-/** Le mur de l'op `mur`, long de `longueurM` mètres, une ouverture au plus par section de 2 mètres. LDB 48 l.286 ; LDB 47 l.471 ; VDM 04 l.359 */
+/** Le mur de l'op `mur`, long de `longueurM` mètres, une ouverture au plus par section de 2 mètres. LDB 48 l.286 ; LDB 47 l.471 ; VDM 04 l.372 */
 export const formeDuMur = (mur: Pick<Extract<GameOp, { op: 'zone' }>, 'largeurM' | 'dansLAxe' | 'courbeDeg' | 'ouvertures'>, longueurM: number, caster: Combatant, echelle: Echelle, cat: Catalogue): Extract<FormeDeZdE, { kind: 'mur' }> => ({
   kind: 'mur', longueur: porteeEnCases(longueurM, echelle),
   ...(mur.largeurM === undefined ? {} : { largeur: Math.max(1, porteeEnCases(valeurSansTirage(mur.largeurM, caster, cat), echelle)) }), ...(mur.dansLAxe ? { dansLAxe: true } : {}),
@@ -1359,7 +1359,7 @@ export interface CastTestModsContext {
   env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
   dissipe?: SpellLike & Pick<SpellData, 'effects'>;
-  /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 05 l.269 */
+  /** Le Sort que ce Test dissipe vise-t-il le jeteur ? VDM 05 l.282 */
   vise?: boolean;
   /** Ce que teste la dissipation (`voieDuContreSort`) ; absent, Langue (Magick). */
   teste?: CeQueTeste;
@@ -2017,7 +2017,7 @@ export const sortDesVoisins = <S extends Pick<EntreeDuDataset<'spells'>, 'damage
   ({ ...spell, damage: voisins.damage, bypass: voisins.bypass, effects: voisins.effects ?? { kind: 'sequence', etapes: [] } });
 
 /** `spell` tel que le lance l'op `wounds` à `projectile` de son Flow, aux Dégâts `degats` : un Projectile magique nu, sans autre effet ni
- *  cible. LDB 46 l.101 ; VDM 10 l.517 */
+ *  cible. LDB 46 l.101 ; VDM 10 l.511 */
 export const sortDuProjectile = <S extends EntreeDuDataset<'spells'>>(spell: S, op: Extract<GameOp, { op: 'wounds' }>, degats: number): S => ({
   ...spell, missile: true, damage: degats, bypass: op.ignoreAP ? 'all' : op.bypassArmour, ignoreBE: !!op.ignoreTB, effects: { kind: 'sequence', etapes: [] },
   breathAttack: undefined, bonusFromBypass: undefined, missileContre: undefined, voisins: undefined, cibleObjet: undefined, localisationAuChoix: undefined,

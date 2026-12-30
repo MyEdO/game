@@ -8542,125 +8542,6 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
-    "flow": {
-      "kind": "choix",
-      "invite": "Brasser par ton Métier plutôt que par la Focalisation ?",
-      "options": [
-        {
-          "id": "oui",
-          "label": "Oui",
-          "flow": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "metier"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "si",
-              "condition": {
-                "kind": "maladresse"
-              },
-              "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "journal",
-                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                      "adapteDe": {
-                        "book": "vents-de-la-magie",
-                        "page": 34
-                      }
-                    }
-                  },
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "rollTable",
-                          "table": {
-                            "id": "vdm-catastrophes-de-brassage"
-                          },
-                          "drAjoute": "negatif"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        },
-        {
-          "id": "non",
-          "label": "Non",
-          "flow": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "focalisation"
-              },
-              "difficulty": "intermediaire"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "si",
-              "condition": {
-                "kind": "maladresse"
-              },
-              "alors": {
-                "kind": "sequence",
-                "etapes": [
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "journal",
-                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                      "adapteDe": {
-                        "book": "vents-de-la-magie",
-                        "page": 34
-                      }
-                    }
-                  },
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "rollTable",
-                          "table": {
-                            "id": "vdm-catastrophes-de-brassage"
-                          },
-                          "drAjoute": "negatif"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        }
-      ]
-    },
-    "temps": {
-      "activites": 1
-    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -8675,12 +8556,124 @@
         }
       ]
     },
-    "maison": "Le Test de brassage a quatre approches (Métier (Alchimiste)/(Apothicaire)/(Herboriste) ou Focalisation) et sa Difficulté croise l'Instabilité de la potion (VDM 12 folio 160) ; l'Instabilité et la Difficulté de création ne sont pas des champs de la potion — Métier (au choix) + Focalisation, Intermédiaire (+0) par défaut.",
-    "blocked": {
-      "ticket": "#2999",
-      "raison": "Les 14 potions VDM portent en champs leur Emplacement et leur Difficulté des ingrédients, mais Instabilité, Difficulté et coût de création, cuvée restent en PROSE, la table Conditions/Test de brassage (folio 160) manque, et le brassage ne consomme ni ne périme les ingrédients réunis (VDM 12 l.366) ; le gate de laboratoire ou Talent Concocter (VDM 12 l.349-352, l.419) n'a pas de champ sur ActivityDef."
+    "tests": [
+      {
+        "skill": {
+          "id": "focalisation"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "alchimiste"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "herboriste"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "apothicaire"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "ouvrage": {
+      "cote": "brassage"
     },
+    "issues": [
+      {
+        "on": "reussite",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "double"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "cuvee": true,
+                  "count": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": 2
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "cuvee": true,
+                  "count": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "on": "maladresse",
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "drAjoute": "negatif"
+              }
+            ]
+          }
+        },
+        "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
+      }
+    ],
     "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1d10 doses de la potion, le double sur un Critique."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la cuvée est perdue."
+      },
       {
         "genre": "echecCritique",
         "titre": "Maladresse",
@@ -8719,7 +8712,8 @@
               "op": "giveTrapping",
               "objet": {
                 "id": "ingredients-de-potion"
-              }
+              },
+              "provenance": "nature"
             }
           ]
         }
@@ -9245,15 +9239,23 @@
     "issues": [
       {
         "on": "maladresse",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-catastrophes-de-brassage"
-            },
-            "drAjoute": "negatif"
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "drAjoute": "negatif"
+              }
+            ]
           }
-        ],
+        },
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage, aggravé des degrés d’échec."
       }
     ],
@@ -9415,16 +9417,24 @@
     "issues": [
       {
         "on": "maladresse",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-catastrophes-de-brassage"
-            },
-            "mod": 3,
-            "drAjoute": "negatif"
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "vdm-catastrophes-de-brassage"
+                },
+                "target": "heros",
+                "mod": 3,
+                "drAjoute": "negatif"
+              }
+            ]
           }
-        ],
+        },
         "note": "Une Maladresse tire sur le Tableau des Catastrophes de brassage avec 3 de plus, aggravé des degrés d’échec."
       }
     ],

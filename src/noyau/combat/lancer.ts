@@ -149,7 +149,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
- *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.519 ; LDB 48 l.252 */
+ *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.513 ; LDB 48 l.252 */
 export const dureeDeLaZone = (spell: SortJoue, duree: ReturnType<typeof dureeDuLancer>): Duration =>
   Object.keys(duree).length || spell.duration?.kind === 'special' ? durationFromCtx(duree) : { scale: 'rounds', left: 1 };
 
@@ -183,7 +183,7 @@ export function lierLesDesDuSort(spell: SortJoue, caster: Combatant, cat: Catalo
 
 /** Le premier dé que le lancer de `spell` attend encore, un pour toutes ses cibles : celui de sa durée, puis celui de chaque
  *  valeur liée de ses effets ; `garanti`, d'abord celui de la Localisation d'un Projectile, que nul jet ne donne.
- *  VDM 05 l.302 ; HEPG 42 l.163 ; LDB 46 l.101 */
+ *  VDM 05 l.315 ; HEPG 42 l.163 ; LDB 46 l.101 */
 export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, garanti = false): { cle: string; spec: DiceSpec; label: PlayerText } | undefined {
   if (garanti && toucheSansJet(spell) && !spell.localisation && spell.desDuSort?.localisation === undefined) return { cle: 'localisation', spec: DE_CENT, label: tr('step.localisation') };
   const duree = vortexDuSort(spell.effects)?.duration ?? spell.duration;
@@ -413,7 +413,7 @@ export function atteinteDuSort(
 }
 
 /** L'attribut de Domaine du Sort `s`, qui a coûté `blessures` à sa cible, puis le cœur du vortex qui le porte ; le Projectile
- *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.553 */
+ *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.547 */
 export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible, blessures: number): EntreeDuJournal[] {
   const caster = actorIn(get(), s.casterId);
   const cible = actorIn(get(), s.targetId);
@@ -600,7 +600,7 @@ export function resteDuBatiment({ battle, scene, catalogue: cat }: Pick<Jeu, 'sc
 }
 
 /** Un Sort qui n'agit qu'après sa pose : sur ce que ses zones couvrent (`toucheApresSaPose`), ou à son impact différé.
- *  VDM 02 l.78 ; VDM 07 l.465 ; LDB 48 l.147 ; CRB 071 l.237 */
+ *  VDM 02 l.78 ; VDM 07 l.478 ; LDB 48 l.147 ; CRB 071 l.237 */
 export const agitApresSaPose = (spell: SortJoue): boolean => !!spell.impactDiffere || toucheApresSaPose(spell.effects);
 
 /** Pose au point `pose` la zone de l'impact différé du lancer `lancer`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */

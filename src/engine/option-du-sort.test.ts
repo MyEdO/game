@@ -142,7 +142,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
     expect(lire(tireEtSoigne, {}, sous(2))).toEqual([]);
     expect(lire(tireEtSoigne, {}, sous(3))).toEqual([expect.stringContaining('une seule clause d’option')]);
   });
-  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.316)', () => {
+  it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.329)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
     expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);

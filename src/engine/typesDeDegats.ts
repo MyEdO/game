@@ -20,7 +20,7 @@ export function typesDeLArme(arme: Weapon, cat: Catalogue = catalogueDuProcessus
 
 /** La source de Dégâts qu'est un coup de `arme` par `attaquant`, à mains nues sans elle. LDB 85 l.134 ; DPG 34 l.149 */
 export const sourceDuCoup = (arme: Weapon | undefined, attaquant: Combatant | undefined, cat: Catalogue): SourceDeDegats =>
-  ({ types: arme ? typesDeLArme(arme, cat) : [], magique: estMagique(arme, cat), provenance: arme?.type ?? 'melee', ...(attaquant ? { attaquant } : {}) });
+  ({ types: arme ? typesDeLArme(arme, cat) : [], magique: estMagique(arme, cat), provenance: arme?.type ?? 'melee', ...(arme?.matiere ? { matiere: arme.matiere } : {}), ...(attaquant ? { attaquant } : {}) });
 
 /** Les Types des Dégâts du Sort `sortId` lancé au Domaine `domaine` : ceux de ce Domaine, et ceux des États qu'il pose. */
 export function typesDuSort(sortId: string | undefined, domaine: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string[] {

@@ -1,6 +1,6 @@
 /**
- * Ce qu'un sort révèle (`reveler`), et les objets qu'il altère (`prixFeint`, `horsDuMonde`) ou vise au sol. #6255 ; VDM 05 l.340 ;
- * VDM 04 l.527 ; LDB 50 l.23 ; LDB 43 l.22, l.291 ; ISS 13 l.37-39 ; VDM 08 l.476-484
+ * Ce qu'un sort révèle (`reveler`), et les objets qu'il altère (`prixFeint`, `horsDuMonde`) ou vise au sol. #6255 ; VDM 05 l.353 ;
+ * VDM 04 l.540 ; LDB 50 l.23 ; LDB 43 l.22, l.291 ; ISS 13 l.37-39 ; VDM 08 l.476-484
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';

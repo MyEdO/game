@@ -913,7 +913,7 @@ export function payerLaRelance(get: Get, set: SetFn, id: string, e: ActiveEffect
 }
 
 /** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
- *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 04 l.316 */
+ *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 04 l.329 */
 export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {
@@ -1031,7 +1031,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       }
       const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
-      // Trait psy envers une personne CHOISIE (VDM 10 l.326) : la personne est désignée AVANT `applyOps`.
+      // Trait psy envers une personne CHOISIE (VDM 10 l.320) : la personne est désignée AVANT `applyOps`.
       if (node.effet.ops.some(visePersonneChoisie)) return designerLaPersonne(ctx, unit, node.effet, oc, reste);
       // Ops IMPURES `grantFreeAttack` : résolues par `accorderLAttaqueGratuite` (combat/suiteDuCoup) — la frappe
       // vise le TIERS de `ctx.freeAttack` (chargeur/victime), pas `unit` (le porteur). `applyOps` les
@@ -1174,7 +1174,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
   }, catalogue));
 }
 
-/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.363 ; VDM 07 l.481 */
+/** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.357 ; VDM 07 l.494 */
 function idsAutour(ctx: ExecCtx, { de, metres }: NonNullable<NoeudDeRepartition<Effect>['autour']>, lanceur: Combatant, cat: Catalogue): string[] {
   const s = ctx.get(), pivot = de === 'cible' ? ctx.target : lanceur;
   if (!s.scene || !pivot?.pos) return [];
@@ -1623,7 +1623,7 @@ function resolveFlowQuantity(ctx: ExecCtx, node: Extract<Flow, { kind: 'quantite
 }
 
 /**
- * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 10 l.326, « nommer ou désigner ») :
+ * DÉSIGNE la personne d'une feuille portant un Trait psy `envers` (VDM 10 l.320, « nommer ou désigner ») :
  * le décideur (le lanceur) SURFACÉ la choisit à une étape `personneChoisie` — rend l'arrêt, le reste de
  * la pile part avec elle ; sinon elle est désignée d'office (`personneDuDecideurAuto`, #3045) et rend la
  * feuille résolue (`fluxDEnvers`), jouée en tête de pile.
@@ -2001,7 +2001,7 @@ export const TABLES = {
       };
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
-      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) : hero;
+      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
@@ -2079,7 +2079,7 @@ export const TABLES = {
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**
-     * Étape `personneChoisie` (VDM 10 l.326, « nommer ou désigner la personne ») : le décideur a désigné la
+     * Étape `personneChoisie` (VDM 10 l.320, « nommer ou désigner la personne ») : le décideur a désigné la
      * personne (`chosen`) ; la feuille suspendue (`feuilleEnvers`) se joue sur sa cible, Traits envers cette
      * personne (`fluxDEnvers`), puis la continuation `after`, dans le contexte d'ops PORTÉ. Une personne qui
      * n'est plus désignable laisse les Traits sans effet, et le journal le dit.

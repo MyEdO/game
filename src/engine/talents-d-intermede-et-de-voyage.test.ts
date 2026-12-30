@@ -34,7 +34,7 @@ import type { Combatant } from './types';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Combat = NonNullable<Talent['combat']>;
-type OuvragesDeTest = NonNullable<Combat['concoction']>;
+type OuvragesDeTest = Omit<NonNullable<Combat['dosesEnPlus']>, 'doses'>;
 const [TALENT, AUTRE] = [idDeFixture('talent', 'talent-de-fixture'), idDeFixture('talent', 'autre-talent')];
 const [AVEC, SANS] = [idDeFixture('career', 'carriere-au-parcours'), idDeFixture('career', 'carriere-sans-parcours')];
 const COEURS = ['4e', '5e'] as const;

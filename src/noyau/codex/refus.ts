@@ -92,6 +92,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'elanInsuffisant': return `refus.elanInsuffisant.${uniteDElan(cat)}`;
     case 'noFocusSkill': return ventRefuse(r, cat) ? 'refus.noFocusSkill.vent' : 'refus.noFocusSkill';
     case 'plafondDElan': case 'reglesVerrouilleesEnCombat': return `refus.${r.motif}.${uniteDElan(cat)}`;
+    case 'nEntrePas': return `refus.nEntrePas.${r.entree}`;
     case 'gesteFerme': return `refus.gesteFerme.${r.jusqua ?? 'culte'}`;
     case 'doseDejaPrise': return `refus.doseDejaPrise.${r.periode}`;
     case 'preparationRequise': return `refus.preparationRequise.${r.prerequis}`;
@@ -170,6 +171,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
     case 'objetReserveAuxGroupes': return { objet: r.objet, groupes: groupesLabel(r.groupes, cat) };
     case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
+    case 'objetManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),
@@ -193,7 +195,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
     case 'piedATerreRequis': return { action: refLabel('actions', r.action, undefined, cat) };
     case 'mouvementInsuffisant': return { qui: r.qui, cout: distanceEnMots(r.cout, r.echelle) };
-    case 'testSansAction': return { qui: r.qui };
+    case 'testSansAction': case 'nEntrePas': return { qui: r.qui };
     case 'aucunChemin': return { x: r.x, y: r.y, ...(r.etage !== null && { etage: r.etage }) };
     case 'propInerte': return { objet: r.objet ?? t('store.propInerteFallback') };
     case 'toutTrouve': return { objet: r.objet ?? t('store.searchedFallback') };

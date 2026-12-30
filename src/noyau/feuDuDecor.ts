@@ -37,11 +37,11 @@ import { caseDuRegard } from './visionState';
 /** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
 const MINUTES_POUR_RALLUMER = 1;
 
-/** Éteint les flammes nues de `c` qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
+/** Éteint les flammes nues de `c`, et les `abritees`, qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
  *  éteinte (`etatsDObjet.sansFlamme`) le temps de la rallumer, l'effet perd sa lumière. Rend leur nombre. ISS 12 l.10-28 ; DPG 25 l.83 */
-function eteindreSesFlammes(get: Get, c: Combatant, max: number): number {
+function eteindreSesFlammes(get: Get, c: Combatant, max: number, abritees?: true): number {
   const { catalogue: cat, gameTime, forgerUnId } = get();
-  const { objets, effets } = flammesNuesDe(c, cat, max);
+  const { objets, effets } = flammesNuesDe(c, cat, max, abritees);
   for (const it of objets) {
     if (it.kind === 'armor') {
       const eteint = garanti(collectionDuCatalogue('etatsDObjet', cat).find((e) => e.sansFlamme), it.uid, 'état d’un objet éteint');
@@ -66,7 +66,7 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
-/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.311 */
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.305 */
 export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
   feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
 
@@ -103,15 +103,16 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
 
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
  *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
- *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.261-269, l.420-432 ; ISS 12 l.10-28 */
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.255-263, l.414-426 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, battle, party, catalogue } = get();
       if (op.influence) return consumerLesInfluences(get, set, op.influence, ctx.casesDeZone ?? [caseDuRegard(get(), cible) ?? []].flat());
-      const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
-      if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
-      const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
+      const auDecor = decorDeLaScene(scene, cible.id);
+      const point = ctx.centreDeZone ?? (auDecor ? cible.pos : caseDuRegard(get(), cible));
+      if (!scene || !point || (!auDecor && fermetureDe(scene, cible.id, catalogue))) return [];
+      const allume = op.geste === 'allumer', auContact = allume && !auDecor;
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
       const enJeu = zonesEnJeu({ battle, scene });
       if (allume && op.inextinguible) {
@@ -127,9 +128,8 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;
       const restent = liberees.filter((z) => !brulees.includes(z));
       const lieu = battle || restent.length === enJeu.length ? scene : avecLesZonesPosees(scene, restent);
-      const eteints = !op.portes ? 0 : (battle?.combatants ?? party)
-        .filter((c) => (ctx.casesDeZone || decorDeLaScene(scene, cible.id) || c.id === cible.id) && casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue))
-        .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity), 0);
+      const eteints = !op.portes ? 0 : (ctx.casesDeZone || auDecor ? (battle?.combatants ?? party).filter((c) => casesCouvrent(cases, { ...c, pos: caseDuRegard(get(), c) }, scene, catalogue)) : [cible])
+        .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity, op.abritees), 0);
       if (!feux.length && !eteints && !brulees.length) return [];
       set({ ...(feux.length || lieu !== scene ? { scene: poserLesFeux(lieu, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });
       return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length + eteints + brulees.length }];

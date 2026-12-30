@@ -38,7 +38,6 @@ import {
 } from './valeursDOp';
 import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
-import { porteLaCondition } from './regimes';
 
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
@@ -71,9 +70,13 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
-  /** VDM 04 l.495 */
+  /** VDM 04 l.508 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
+  /** VDM 05 l.153 */
+  variante('Sans la Blessure minimale', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sansPlancher'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   /** LDB 48 l.262 ; CRB 071 l.153 */
   variante('Sauvegarde', nommerChamps(z.strictObject({
@@ -94,7 +97,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.447 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
@@ -479,16 +482,22 @@ function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.Ref
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test de l’interlocuteur : \`interlocuteur\` exclut \`${champ}\`.` });
 }
 
-/** Ce que lit chaque Condition d'interlocuteur d'un `modificateurs`, que le Test déclare. */
-const CHAMP_DE_L_INTERLOCUTEUR = { interlocuteur: 'vsGroups', ecartAvecLInterlocuteur: 'vsStatus' } as const;
+/** Les champs du Test que lisent les Conditions d'interlocuteur de `v`, chacun avec la sienne ; la cible du Sort est l'adversaire du Test. */
+function champsDeLInterlocuteur(v: unknown): readonly (readonly [kind: string, champ: 'vsGroups' | 'vsStatus'])[] {
+  if (Array.isArray(v)) return v.flatMap(champsDeLInterlocuteur);
+  if (!v || typeof v !== 'object') return [];
+  const { kind, groupes, echelon } = v as { kind?: unknown; groupes?: unknown; echelon?: unknown };
+  if (kind === 'ecartAvecLInterlocuteur') return [[kind, 'vsStatus']];
+  if (kind === 'interlocuteur') return [...(groupes ? [[kind, 'vsGroups'] as const] : []), ...(echelon ? [[kind, 'vsStatus'] as const] : [])];
+  return Object.values(v).flatMap(champsDeLInterlocuteur);
+}
 
-/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 */
+/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 ; VDM 11 l.152 */
 function decritSonInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (!Array.isArray(v.modificateurs)) return;
   for (const [i, m] of v.modificateurs.entries())
-    for (const [kind, champ] of Object.entries(CHAMP_DE_L_INTERLOCUTEUR))
-      if (v[champ] === undefined && porteLaCondition(m, kind as keyof typeof CHAMP_DE_L_INTERLOCUTEUR))
-        ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
+    for (const [kind, champ] of champsDeLInterlocuteur(m))
+      if (v[champ] === undefined) ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */

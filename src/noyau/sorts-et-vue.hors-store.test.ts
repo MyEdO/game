@@ -1,7 +1,7 @@
 /**
  * Ce que les sorts changent à la vue : qui regarde (`regarde`), la lumière et les ténèbres d'une zone (`zone.lumiere`), la
  * lumière à rayon de formule (`light`), les feux du décor (`feuDuDecor`), le regard prêté (`regardDepuis`).
- * LDB 48 l.335-365 ; LDB 47 l.150-162 ; VDM 08 l.365-374 ; VDM 07 l.343 ; VDM 10 l.261-269 ; ISS 12 l.10-28 ; VDM 11 l.523-533
+ * LDB 48 l.335-365 ; LDB 47 l.150-162 ; VDM 08 l.365-374 ; VDM 07 l.356 ; VDM 10 l.255-263 ; ISS 12 l.10-28 ; VDM 11 l.523-533
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

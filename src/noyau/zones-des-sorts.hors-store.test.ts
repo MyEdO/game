@@ -1,6 +1,6 @@
 /**
  * LES ZONES DES SORTS, jouées par la porte du jeu : ce qu'elles mesurent, ce qu'elles arrêtent et ce qui les défait.
- * VDM 04 l.329-368 ; VDM 06 l.298-340 ; VDM 07 l.467-483 ; VDM 08 l.259-449 ; VDM 10 l.271-285 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
+ * VDM 04 l.342-381 ; VDM 06 l.298-340 ; VDM 07 l.480-496 ; VDM 08 l.259-449 ; VDM 10 l.265-279 ; LDB 42 l.33 ; LDB 43 l.208 ; LDB 47 l.150, l.463 ; LDB 48 l.820 ;
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -86,13 +86,13 @@ describe('Ce que la donnée seule joue', () => {
     expect([atteint(c, esprit.id, 6), narrees('chevaucher-l-obscurite')]).toEqual([true, 0]);
   });
 
-  it.each([['un cheval', 'cheval-de-monte', REUSSIT, true], ['un homme leste', undefined, REUSSIT, false], ['un homme lent', undefined, RATE, true]] as const)('Crevasse : %s y tombe ou non (VDM 04 l.339)', (_, creatureId, de, tombe) => {
+  it.each([['un cheval', 'cheval-de-monte', REUSSIT, true], ['un homme leste', undefined, REUSSIT, false], ['un homme lent', undefined, RATE, true]] as const)('Crevasse : %s y tombe ou non (VDM 04 l.352)', (_, creatureId, de, tombe) => {
     const plus = creatureId ? { groups: [...CAT['creatures.json'].find((x) => x.id === creatureId)!.grantGroups!] } : {};
     const c = lancer(auCombat(E('c', 8, plus as never)), 'crevasse-lumiere', { en: { x: 8, y: 4 }, de });
     expect(perdues(c, 'c') > 0).toBe(tombe);
   });
 
-  it('Tempête de Shemtek : qui la voit et n’est pas des Cieux passe la Peur, allié compris ; la variante, personne (VDM 07 l.479-481)', () => {
+  it('Tempête de Shemtek : qui la voit et n’est pas des Cieux passe la Peur, allié compris ; la variante, personne (VDM 07 l.492-494)', () => {
     const effrayes = (choix: string) => {
       const cieux = { talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
       const c = auCombat(E('a', 4, {}, 'heros'), E('astromancien', 6, cieux, 'heros'), ...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 8 + i)));
@@ -149,29 +149,29 @@ const structure = (c: Combat) => c.banc.getState().battle!.combatants.find((x) =
 const joueCombien = (id: string, option: number) => { const c = lancer(savant(auCombat(E('e', 28))), id, { en: { x: 12, y: 4 }, option, sl: 14 }); return [hauteur(c, 12), colonnes(c).length]; };
 
 describe('Les dimensions d’une zone', () => {
-  it('Crevasse : le fond et la longueur gagnent 1 m par +2 DR, le fond jusqu’à 10 m (VDM 04 l.341)', () => {
+  it('Crevasse : le fond et la longueur gagnent 1 m par +2 DR, le fond jusqu’à 10 m (VDM 04 l.354)', () => {
     // 3 m, 5 m et 10 m de long en cases de 2 m : un rayon de 0, 1 et 2 cases.
     expect([0, 4, 14].map((option) => joueCombien('crevasse-lumiere', option))).toEqual([[-3, 1], [-5, 3], [-10, 5]]);
   });
 
-  it('Édifice érigé : qui vole à sa hauteur passe, et chaque +2 DR l’élève d’1 m ou l’allonge de 5 (VDM 04 l.359-366)', () => {
+  it('Édifice érigé : qui vole à sa hauteur passe, et chaque +2 DR l’élève d’1 m ou l’allonge de 5 (VDM 04 l.372-379)', () => {
     const c = (prises: string[], m: number) => lancer(auCombat(E('e', 5, EN_VOL(m))), 'edifice-erige', { en: { x: 3, y: 4 }, prises });
     const passe = (prises: string[], m: number) => atteint(c(prises, m), 'e', 3);
     expect([passe([], 0), passe([], 1), passe(['hauteur'], 1), passe(['hauteur'], 2)]).toEqual([false, true, false, true]);
     expect(lignes(c(['longueur'], 0)).length).toBeGreaterThan(lignes(c([], 0)).length);
   });
 
-  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 10 l.521)', () => {
+  it('Tempête de flammes : haute de 2 mètres, qui vole plus haut passe, et chaque +2 DR élève la colonne (VDM 10 l.515)', () => {
     const passe = (prises: string[], m: number) => atteint(lancer(auCombat(E('e', 12, EN_VOL(m))), 'tempete-de-flammes', { en: { x: 6, y: 4 }, prises }), 'e', 6);
     expect([passe([], 0), passe([], 1), passe([], 2), passe(['taille'], 2), passe(['taille'], 4)]).toEqual([false, false, true, false, true]);
   });
 
-  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (VDM 10 l.493)', () => {
+  it('Mur de feu : haut d’1 mètre, il ne brûle pas qui le survole (VDM 10 l.487)', () => {
     const enFlammes = (m: number) => { const c = lancer(auCombat(E('e', 8, EN_VOL(m))), 'mur-de-feu', { en: { x: 5, y: 4 } }); mener(c, 'e', 3, 99); return stacks(c.qui('e'), 'en-flammes', CAT) > 0; };
     expect([enFlammes(0), enFlammes(1)]).toEqual([true, false]);
   });
 
-  it('Édifice érigé : à +2 DR il se courbe autour du lanceur, et une ouverture le perce sans rien coûter (VDM 04 l.359)', () => {
+  it('Édifice érigé : à +2 DR il se courbe autour du lanceur, et une ouverture le perce sans rien coûter (VDM 04 l.372)', () => {
     const mur = (prises: string[]) => zones(lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises }))[0].tiles.map(({ x, y }) => [x, y]);
     const [droit, courbe, perce] = [mur(['longueur', 'longueur']), mur(['longueur', 'longueur', 'courbe']), mur(['longueur', 'longueur', 'ouverture'])];
     const milieu = (cases: number[][]) => cases.filter(([, y]) => y === 4);
@@ -179,7 +179,7 @@ describe('Les dimensions d’une zone', () => {
     expect([milieu(droit).length, milieu(perce).length, perce.length]).toEqual([1, 0, droit.length - 1]);
   });
 
-  it('Édifice érigé : chaque +2 DR passe un Round de plus à bâtir, l’Action du lanceur prise à autant de ses tours (VDM 04 l.361)', () => {
+  it('Édifice érigé : chaque +2 DR passe un Round de plus à bâtir, l’Action du lanceur prise à autant de ses tours (VDM 04 l.374)', () => {
     const pris = (prises: string[]) => {
       const c = lancer(auCombat(E('e', 28)), 'edifice-erige', { en: { x: 3, y: 4 }, prises });
       return [0, 1, 2].map(() => { ouvrirLeTourSuivant(c.banc, 'e', 'l'); draineCascade(c.banc.getState, 40); return c.banc.getState().battle!.acted; });
@@ -225,14 +225,14 @@ describe('Une zone qui vaut une Structure', () => {
     crochetDuFeu(getState, setState).onFeuDuDecor({ op: 'feuDuDecor', geste: 'allumer' }, l, { centreDeZone: { x: 14, y: 4 }, casesDeZone: [{ x: 14, y: 4 }] } as never);
     expect([avant, zones(c).some((z) => z.structure)]).toEqual([true, false]);
   });
-  it.each([['sans maçon', {}, 'clock'], ['avec un allié maçon', { skills: [{ id: 'metier', spec: 'macon', characteristic: 'dexterite', advances: 5 }] }, 'permanent']] as const)('Édifice érigé %s (VDM 04 l.361)', (_, plus, scale) => {
+  it.each([['sans maçon', {}, 'clock'], ['avec un allié maçon', { skills: [{ id: 'metier', spec: 'macon', characteristic: 'dexterite', advances: 5 }] }, 'permanent']] as const)('Édifice érigé %s (VDM 04 l.374)', (_, plus, scale) => {
     const c = lancer(auCombat(E('a', 6, plus as never, 'heros')), 'edifice-erige', { en: { x: 3, y: 4 } });
     expect(zones(c)[0].duration.scale).toBe(scale);
   });
 });
 
 describe('Ce qui protège d’une zone et ce qui la chasse', () => {
-  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.279)', (_, plus, sauf) => {
+  it.each([['un mur', { walls: Array.from({ length: 12 }, (_x, y) => ({ x: 10, y, side: 'E', material: { id: 'pierre' } })) }, true], ['un tonneau', { entities: [{ id: 't', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 11, y: 4 } }] }, false]] as const)('Blizzard ardent d’Ygethmor : derrière %s (VDM 10 l.273)', (_, plus, sauf) => {
     const combat = auCombat(E('e', 12), E('nu', 9));
     scene(combat, plus as never);
     const c = lancer(combat, 'blizzard-ardent-d-ygethmor', { en: { x: 8, y: 4 }, de: RATE });

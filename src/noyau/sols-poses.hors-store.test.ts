@@ -1,6 +1,6 @@
 /**
  * Un sol changé en jeu se lit comme celui de la scène : chemins, Mouvement, caches, sauvegarde ; il part avec sa zone, et qui
- * perd son appui tombe. VDM 04 l.262, l.329 ; LDB 15 l.80
+ * perd son appui tombe. VDM 04 l.275, l.342 ; LDB 15 l.80
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

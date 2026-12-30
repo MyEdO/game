@@ -66,7 +66,7 @@ const E = (id: string, x: number, plus: Partial<Combatant> = {}, kind: Combatant
 const narrees = (id: string) => JSON.stringify([sort(id).effects, sort(id).surincantation]).match(/"op":"narrative"/g)?.length ?? 0;
 
 describe('Hysh, le Domaine de la Lumière', () => {
-  it('Assaut de pierre : 20 Dégâts, 10 à qui esquive, et une colline de 5 m qui reste (VDM 04 l.270)', () => {
+  it('Assaut de pierre : 20 Dégâts, 10 à qui esquive, et une colline de 5 m qui reste (VDM 04 l.283)', () => {
     const sous = (de: number) => lancer(auCombat(E('c', 8), E('loin', 20)), 'assaut-de-pierre', { en: { x: 8, y: 4 }, de });
     const rate = sous(RATE), reussi = sous(REUSSIT);
     expect(perdues(rate, 'c') - perdues(reussi, 'c')).toBe(10);
@@ -75,39 +75,39 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(hauteur(rate, 8, 4)).toBe(5);
     expect(narrees('assaut-de-pierre')).toBe(0);
   });
-  it('Assaut de pierre épargne qui n’est pas au contact du sol : en l’air, ou ailé tant qu’il tient debout (VDM 04 l.270)', () => {
+  it('Assaut de pierre épargne qui n’est pas au contact du sol : en l’air, ou ailé tant qu’il tient debout (VDM 04 l.283)', () => {
     const VOL = { traits: [{ id: 'vol', value: 60 }] } as Partial<Combatant>;
     const c = auCombat(E('sol', 8), E('haut', 7, { altitude: 30 } as Partial<Combatant>), E('aile', 9, VOL), E('tombe', 10, { ...VOL, conditions: [{ id: 'a-terre', stacks: 1 }] } as never), E('loin', 20));
     lancer(c, 'assaut-de-pierre', { en: { x: 8, y: 4 }, de: RATE });
     expect(['sol', 'haut', 'aile', 'tombe'].map((id) => perdues(c, id) > 0)).toEqual([true, false, false, true]);
   });
 
-  it('Bibliothécaire instantané : 1 + DR au prochain Test de Recherche, une fois (VDM 04 l.292)', () => {
+  it('Bibliothécaire instantané : 1 + DR au prochain Test de Recherche, une fois (VDM 04 l.305)', () => {
     const { qui, dr } = lancer(auCombat(), 'bibliothecaire-instantane-de-meissner');
     expect(drDesEffets(qui('l'), { skill: { id: 'recherche' } }, CAT).map((l) => l.dr)).toEqual([1 + dr]);
     expect([...drDesEffets(qui('l'), { skill: { id: 'perception' } }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' } }, CAT)]).toEqual([]);
   });
 
-  it('Crevasse : une fosse de 3 m, qui se referme avec le Sort (VDM 04 l.329-345)', () => {
+  it('Crevasse : une fosse de 3 m, qui se referme avec le Sort (VDM 04 l.342-358)', () => {
     const c = lancer(auCombat(E('c', 8)), 'crevasse-lumiere', { en: { x: 8, y: 4 }, de: RATE });
     expect([hauteur(c, 8, 4), hauteur(c, 12, 4), perdues(c, 'c') > 0]).toEqual([-3, 0, true]);
     lever(c, 'crevasse-lumiere');
     expect(hauteur(c, 8, 4)).toBe(0);
   });
 
-  it('Édifice érigé : un mur que rien ne franchit, pour Bonus de Force Mentale + DR jours (VDM 04 l.359-368)', () => {
+  it('Édifice érigé : un mur que rien ne franchit, pour Bonus de Force Mentale + DR jours (VDM 04 l.372-381)', () => {
     const c = lancer(auCombat(), 'edifice-erige', { en: { x: 3, y: 4 } });
     expect(zones(c)).toEqual([expect.objectContaining({ barriere: {}, blocksLoS: true })]);
     expect(zones(c)[0].duration).toMatchObject({ scale: 'clock', until: c.banc.getState().gameTime + (3 + c.dr) * 1440 });
   });
 
-  it.each([['une maison', [], 5], ['une tour', ['tour'], 10], ['un château', ['chateau'], 20]] as const)('Édifice illuminé : %s (VDM 04 l.375)', (_, prises, rayon) => {
+  it.each([['une maison', [], 5], ['une tour', ['tour'], 10], ['un château', ['chateau'], 20]] as const)('Édifice illuminé : %s (VDM 04 l.388)', (_, prises, rayon) => {
     const c = lancer(auCombat(E('m', 14, MORT_VIVANT)), 'edifice-illumine', { en: { x: 3, y: 4 }, prises: [...prises] });
     const bord = 3 + Math.floor(rayon / 2);
     expect([couvre(c, bord), couvre(c, bord + 1), zones(c)[0].lumiere]).toEqual([true, false, expect.anything()]);
   });
 
-  it.each([['raté', RATE, 9, 0], ['réussi', REUSSIT, 5, 1]] as const)('Édifice illuminé : au Test %s, un mort-vivant s’arrête au seuil ou entre brûlé des DR (VDM 04 l.377-380)', (_, de, x, entre) => {
+  it.each([['raté', RATE, 9, 0], ['réussi', REUSSIT, 5, 1]] as const)('Édifice illuminé : au Test %s, un mort-vivant s’arrête au seuil ou entre brûlé des DR (VDM 04 l.390-393)', (_, de, x, entre) => {
     const c = lancer(auCombat(E('m', 9, { ...MORT_VIVANT, characteristics: { 'force-mentale': 30 } as Combatant['characteristics'] }), E('vivant', 10), E('zombie', 11, { ...MORT_VIVANT, characteristics: { 'force-mentale': 0 } as Combatant['characteristics'] })), 'edifice-illumine', { en: { x: 3, y: 4 }, prises: ['tour'] });
     for (const id of ['m', 'vivant']) {
       const depart = c.qui(id).pos!.x, chemin = Array.from({ length: depart - 4 }, (_x, i) => ({ x: depart - i, y: 4 }));
@@ -119,18 +119,18 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(['m', 'vivant', 'zombie'].map((id) => barrierePassee(zones(c), { ...c.qui(id), pos: { x: 11, y: 4 } }, { x: 8, y: 4 }, battle!.combatants, scene, CAT)), 'sans Force Mentale, nul n’entre').toEqual([false, false, true]);
   });
 
-  it.each([['une bougie', 'bougie', 10], ['une lanterne', 'lanterne', 20], ['un brasero', 'brasero', 40]] as const)('Halo purificateur : %s, et qui est dans sa lumière résiste aux maladies (VDM 04 l.416)', (_, choix, m) => {
+  it.each([['une bougie', 'bougie', 10], ['une lanterne', 'lanterne', 20], ['un brasero', 'brasero', 40]] as const)('Halo purificateur : %s, et qui est dans sa lumière résiste aux maladies (VDM 04 l.429)', (_, choix, m) => {
     const c = lancer(auCombat(E('dedans', 4, {}, 'heros'), E('dehors', 3 + m / 2 + 3, {}, 'heros')), 'halo-purificateur', { choix, cible: 'l' });
     const resiste = (id: string) => hasTalent(c.qui(id), 'resistance', CAT);
     expect([resiste('l'), resiste('dedans'), resiste('dehors')]).toEqual([true, true, false]);
   });
 
-  it.each([['bougie', 8], ['torche', 1], ['lampe-a-huile', 4], ['lanterne', 4], ['brasero', 24]] as const)('Halo purificateur : la source « %s » brûle %i heures (VDM 04 l.416)', (choix, heures) => {
+  it.each([['bougie', 8], ['torche', 1], ['lampe-a-huile', 4], ['lanterne', 4], ['brasero', 24]] as const)('Halo purificateur : la source « %s » brûle %i heures (VDM 04 l.429)', (choix, heures) => {
     const c = lancer(auCombat(), 'halo-purificateur', { choix, cible: 'l' });
     expect(dureeEnMinutes(zones(c)[0], c.banc.getState().gameTime)).toBe(heures * 60);
   });
 
-  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.481)', () => {
+  it('Mains de Karkora : qui n’esquive pas est tenu, à la Force Mentale du lanceur (VDM 04 l.494)', () => {
     const c = (de: number, choix: string) => lancer(auCombat(E('c', 8)), 'mains-de-karkora', { en: { x: 8, y: 4 }, de, choix });
     const mains = (x: Combat) => x.banc.getState().battle!.combatants.filter((m) => m.summon);
     expect(mains(c(REUSSIT, 'frapper'))).toEqual([]);
@@ -139,12 +139,12 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(mains(c(RATE, 'etouffer'))[0]?.traits?.map((t) => t.id)).toContain('etreinte-etouffante');
   });
 
-  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 04 l.434)', () => {
+  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 04 l.447)', () => {
     const { qui } = lancer(auCombat(E('i', 5)), 'lever-le-voile');
     expect([hasCapability(qui('l'), 'seesInDark', CAT), vapeursPercees(qui('l'), CAT), vapeursPercees(qui('i'), CAT)]).toEqual([true, 'naturelles', null]);
   });
 
-  it('Manteau miroitant : tant qu’il est actif, son porteur ne se cache pas (VDM 04 l.495)', () => {
+  it('Manteau miroitant : tant qu’il est actif, son porteur ne se cache pas (VDM 04 l.508)', () => {
     const combat = auCombat();
     const cache = () => possesses(combat.qui('l'), { id: 'discretion' }, CAT);
     const avant = cache();
@@ -152,7 +152,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect([avant, cache()]).toEqual([true, false]);
   });
 
-  it('Yeux de Volans : −2 DR à la vue seule, +20 à la Seconde vue (VDM 04 l.533)', () => {
+  it('Yeux de Volans : −2 DR à la vue seule, +20 à la Seconde vue (VDM 04 l.546)', () => {
     const { qui } = lancer(auCombat(), 'yeux-de-volans');
     const dr = (plus: object) => [...drDesEffets(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT), ...drPassifs(qui('l'), { skill: { id: 'perception' }, ...plus }, CAT)].map((x) => x.dr);
     expect([dr({ sense: 'vue' }), dr({ sense: 'ouie' }), dr({ sense: 'vue', contexte: 'secondeVue' })]).toEqual([[-2], [], []]);
@@ -165,7 +165,7 @@ describe('Chamon, le Domaine du Métal', () => {
   const equipe = (items: ItemInstance[], main?: string): Partial<Combatant> => ({ items, ...(main ? { loadouts: [{ id: 's', main }], activeLoadoutId: 's' } : {}) });
   const vetu = (...ids: string[]) => { const combat = auCombat(E('c', 3, equipe(ids.map((id) => objet(id, { equipped: true }))))); recomputeLoadout(combat.qui('c'), CAT); return combat; };
 
-  it.each([['de métal', 'plastron', -2], ['de cuir', 'veste-de-cuir', 0]] as const)('Armure de fer blanc : une armure %s (VDM 05 l.257-259)', (_, id, delta) => {
+  it.each([['de métal', 'plastron', -2], ['de cuir', 'veste-de-cuir', 0]] as const)('Armure de fer blanc : une armure %s (VDM 05 l.270-272)', (_, id, delta) => {
     const combat = vetu(id), pa = () => effectiveArmourAt(combat.qui('c'), 'corps');
     const avant = pa();
     lancer(combat, 'armure-de-fer-blanc', { en: { x: 3, y: 4 } });
@@ -178,7 +178,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect([dr('lieuxMagiques'), dr()]).toEqual([[2], []]);
   });
 
-  it.each([['plie les barreaux', REUSSIT, 'moyenne', 9], ['reste pris', RATE, 'moyenne', 3], ['passe entre eux', RATE, 'tresPetite', 9]] as const)('Cage dorée : le prisonnier %s (VDM 05 l.293)', (_, de, size, x) => {
+  it.each([['plie les barreaux', REUSSIT, 'moyenne', 9], ['reste pris', RATE, 'moyenne', 3], ['passe entre eux', RATE, 'tresPetite', 9]] as const)('Cage dorée : le prisonnier %s (VDM 05 l.306)', (_, de, size, x) => {
     const c = lancer(auCombat(E('c', 3, { size })), 'cage-doree', { en: { x: 3, y: 4 } });
     const depart = c.qui('c').pos!.x, chemin = Array.from({ length: 10 - depart }, (_x, i) => ({ x: depart + i, y: 4 }));
     menerLeCouple(c.banc.getState, c.banc.setState, c.qui('c'), chemin, chemin.slice(1));
@@ -186,7 +186,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect(c.qui('c').pos!.x).toBe(x);
   });
 
-  it('Contact doré : une statue au Bonus d’Endurance de 10, jusqu’à la première Blessure (VDM 05 l.304)', () => {
+  it('Contact doré : une statue au Bonus d’Endurance de 10, jusqu’à la première Blessure (VDM 05 l.317)', () => {
     const combat = lancer(auCombat(E('c', 3)), 'contact-dore', { cible: 'c', de: RATE });
     const lue = () => [bonus(effectiveChar(combat.qui('c'), 'endurance', CAT)), combat.qui('c').wounds.current, !!combat.qui('c').loseNextAction, stacks(combat.qui('c'), COND.aveugle, CAT)];
     expect(lue()).toEqual([10, 74, true, 1]);
@@ -203,13 +203,13 @@ describe('Chamon, le Domaine du Métal', () => {
     return { combat, murs, pa: () => murs.map((w) => effectiveArmourAt(combat.qui(idDeLaStructure(w)), 'corps')) };
   };
 
-  it('Bouclier en acier doré : 4 PA de plus à la paroi couverte (VDM 05 l.269)', () => {
+  it('Bouclier en acier doré : 4 PA de plus à la paroi couverte (VDM 05 l.282)', () => {
     const { combat, pa } = entreDesMurs(), avant = pa();
     lancer(combat, 'bouclier-en-acier-dore', { en: { x: 3, y: 4 } });
     expect(pa().map((n, i) => n - avant[i])).toEqual([4, 0]);
   });
 
-  it('Bouclier en acier doré : ni le feu ni la secousse n’entament la paroi couverte, le coup et le Sort si (VDM 05 l.269)', () => {
+  it('Bouclier en acier doré : ni le feu ni la secousse n’entament la paroi couverte, le coup et le Sort si (VDM 05 l.282)', () => {
     const { combat, murs } = entreDesMurs();
     lancer(combat, 'bouclier-en-acier-dore', { en: { x: 3, y: 4 } });
     const perd = (plus: object) => murs.map((w) => {
@@ -220,7 +220,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect([perd({}), perd({ sourceSpellId: 'carreau' })]).toEqual([[0, 3], [3, 3]]);
   });
 
-  it('Bouclier en acier doré : qui s’y abrite, lanceur ou non, y gagne ; le lanceur au loin, rien (VDM 05 l.269)', () => {
+  it('Bouclier en acier doré : qui s’y abrite, lanceur ou non, y gagne ; le lanceur au loin, rien (VDM 05 l.282)', () => {
     const combat = auCombat(E('a', 5, {}, 'heros'), E('c', 20));
     combat.banc.setState((e) => ({ scene: { ...e.scene!, metresPerTile: 1 } }));
     lancer(combat, 'bouclier-en-acier-dore', { en: { x: 5, y: 4 } });
@@ -228,13 +228,13 @@ describe('Chamon, le Domaine du Métal', () => {
     expect([abri('a'), abri('l')]).toEqual([[2, 1], [0, 0]]);
   });
 
-  it('Cage dorée : elle abat le mur qui l’entrave (VDM 05 l.293)', () => {
+  it('Cage dorée : elle abat le mur qui l’entrave (VDM 05 l.306)', () => {
     const { combat, murs } = entreDesMurs();
     lancer(combat, 'cage-doree', { en: { x: 3, y: 4 } });
     expect(murs.map((w) => structureIsDown(combat.banc.getState().scene!, w))).toEqual([true, false]);
   });
 
-  it('Défaut : l’arme perd ses Atouts et ses Défauts empirent ; magique, elle ne change pas (VDM 05 l.326-328)', () => {
+  it('Défaut : l’arme perd ses Atouts et ses Défauts empirent ; magique, elle ne change pas (VDM 05 l.339-341)', () => {
     const sous = (plus: Partial<ItemInstance>) => {
       const combat = auCombat(E('c', 3, equipe([objet('epee', plus)], 'epee')));
       recomputeLoadout(combat.qui('c'), CAT);
@@ -244,7 +244,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect(sous({ qualities: [{ id: 'magique' }] })).toEqual([]);
   });
 
-  it('Dénouer les nœuds : un indice inconnu se dit, un de plus par option (VDM 05 l.338)', () => {
+  it('Dénouer les nœuds : un indice inconnu se dit, un de plus par option (VDM 05 l.351)', () => {
     const sait = (prises: string[]) => {
       const combat = auCombat();
       combat.banc.setState({ campaignNarratif: { ...combat.banc.getState().campaignNarratif, indices: ['a', 'b', 'c', 'd'].map((id) => ({ id, titre: id, stades: [{ id: 's', prose: 'Texte.' }] })) } as never, clues: {},
@@ -255,7 +255,7 @@ describe('Chamon, le Domaine du Métal', () => {
     expect([sait([]), sait(['indice', 'indice'])]).toEqual([1, 3]);
   });
 
-  it('Réparer du métal : l’objet abîmé est rendu entier, ou fritté, Peu fiable et Volumineux (VDM 05 l.494-496)', () => {
+  it('Réparer du métal : l’objet abîmé est rendu entier, ou fritté, Peu fiable et Volumineux (VDM 05 l.507-509)', () => {
     const sur = (choix: string) => {
       const combat = auCombat(E('c', 3, equipe([objet('plastron', { usure: { corps: 1 } }), objet('veste-de-cuir')])));
       return lancer(combat, 'reparer-du-metal', { cible: 'c', choix }).qui('c').items!;

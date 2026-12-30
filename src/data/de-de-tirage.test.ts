@@ -103,7 +103,7 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'vdm-marques-arcaniques-cieux': { die: { n: 1, sides: 10 }, ref: 'VDM 07 l.142' },
   'vdm-marques-arcaniques-ombres': { die: { n: 1, sides: 10 }, ref: 'VDM 08 l.136' },
   'vdm-marques-arcaniques-mort': { die: { n: 1, sides: 10 }, ref: 'VDM 09 l.134' },
-  'vdm-marques-arcaniques-feu': { die: { n: 1, sides: 10 }, ref: 'VDM 10 l.143' },
+  'vdm-marques-arcaniques-feu': { die: { n: 1, sides: 10 }, ref: 'VDM 10 l.134' },
   'vdm-marques-arcaniques-bete': { die: { n: 1, sides: 10 }, ref: 'VDM 11 l.142' },
   'vdm-maladie-coups-de-poing-maudits': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.918' },
   'vdm-catastrophes-de-brassage': { die: { n: 1, sides: 10 }, ref: 'VDM 12 l.421' },

@@ -47,7 +47,8 @@ import {
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
-import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe, runesGravables } from '../engine/ouvrages';
+import { nomDeLOption, nomDeLOuvrage, runesGravables } from '../engine/ouvrages';
+import { travailAOptions } from '../engine/brassage';
 import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuTravail } from '../engine/repair';
@@ -511,11 +512,11 @@ const lesEntrainements = (s: JeuDesDesignations) => {
 };
 /** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.102 */
 const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
-/** Les options des ouvrages à DR fixe du catalogue, nommées. LSS 42 l.17-41, l.50-73 */
+/** Les options des ouvrages du catalogue (`travailAOptions`), nommées. LSS 42 l.17-41, l.50-73 ; VDM 12 l.345-362 */
 const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
   const cat = catalogueDu(s);
   return collectionDuCatalogue('activities', cat).flatMap((def) => {
-    const o = ouvrageFixeDe(def);
+    const o = travailAOptions(def, cat);
     return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
   });
 };

@@ -1,6 +1,6 @@
 /**
  * L'objet que vise un Sort, choisi par le filtre de sa donnée, détruit ou remis en état ; l'objet au prix feint et l'objet
- * rangé hors du monde. VDM 05 l.411, l.488 ; VDM 08 l.476-484 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
+ * rangé hors du monde. VDM 05 l.424, l.501 ; VDM 08 l.476-484 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -103,7 +103,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     draineCascade(banc.getState);
     expect(['epee', 'eau', 'vin-bouteille'].map((u) => item(banc, 'a', u)!.prixFeint?.facteur)).toEqual([2, undefined, 2]);
   });
-  it('« Défaut » n’altère qu’une arme au moins en partie de métal : VDM 05 l.326', () => {
+  it('« Défaut » n’altère qu’une arme au moins en partie de métal : VDM 05 l.339', () => {
     const arme = (id: string) => {
       const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'ennemi', 1, [objet(id, { equipped: true })])]);
       lancer(banc, 'a', { id: 'defaut-metal' });
@@ -119,7 +119,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect([refus('a'), refus('b'), refus()]).toEqual([null, 'conditionDeLancement', 'conditionDeLancement']);
   });
   const garni = () => [objet('epee'), objet('hallebarde'), objet('dague'), objet('sac-a-dos')];
-  it('les possessions, l’Encombrement selon le DR : VDM 05 l.411', () => {
+  it('les possessions, l’Encombrement selon le DR : VDM 05 l.424', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, garni())]);
     const uids = (dr: number) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, ROUILLE), { drDIncantation: dr }, banc.getState().catalogue).map((o) => o.uid);
     const enc = (id: string) => item(banc, 'a', id)!.enc;
@@ -128,7 +128,7 @@ describe('`cibleObjet` : le filtre des objets visés', () => {
     expect(uids(8)).toContain('hallebarde');
     expect(uids(0)).not.toContain('hallebarde');
   });
-  it('le verre et l’organique : VDM 07 l.412 ; CRB 071 l.444', () => {
+  it('le verre et l’organique : VDM 07 l.425 ; CRB 071 l.444', () => {
     const c = pion('a', 'heros', 1, [objet('miroir-a-main'), objet('bottes'), objet('cape'), objet('dague')]);
     const de = (matiere: 'verre' | 'organique') => objetsVisables(c, { dans: 'possessions', matiere }, catalogueDuJeu5e()).map((x) => x.uid).sort();
     expect([de('verre'), de('organique')]).toEqual([['miroir-a-main'], ['bottes', 'cape']]);
@@ -183,7 +183,7 @@ describe('l’objet visé, détruit ou remis en état', () => {
     draineCascade(banc.getState);
     expect(item(banc, 'a', 'dague')!.destroyed).toBe(true);
   });
-  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 05 l.488 ; ISS 09 l.47', () => {
+  it('la réparation rend son état d’origine à l’armure usée, puis à l’objet brisé : VDM 05 l.501 ; ISS 09 l.47', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, [objet('dague'), objet('plastron', { equipped: true, usure: { corps: 1 } }), objet('epee', { destroyed: true, damageTaken: 2 })]), pion('e', 'ennemi', 9)]);
     const pa = lu(banc, 'a').armour.corps;
     expect(objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, REMISE), undefined, banc.getState().catalogue).map((o) => o.uid)).toEqual(['epee', 'plastron', 'dague']);

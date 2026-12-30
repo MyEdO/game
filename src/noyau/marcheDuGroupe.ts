@@ -28,6 +28,7 @@ import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
 import { applyZoneCrossings, emettreLeDeplacement } from './combatPlacement';
+import { eprouverLeSeuil } from './entree';
 import { barrierePassee, zonesEnJeu, type PoseDeZone } from './monde/zones';
 import { reperesDuReleve } from './monde/reperesDuReleve';
 import { activeCombatant } from './combat/arme';
@@ -70,8 +71,9 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   bus.emit(EVT.SCENE_DIRTY);
   const meneur = meneurDuMonde(get());
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
-  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.386-393
   if (meneur && !memeCase(from, pt)) emettreLeDeplacement(get, set, meneur);
+  eprouverLeSeuil(get, set, scene, from, pt);
   eclairerLesPassages(get, set);
   checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a

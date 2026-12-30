@@ -5,6 +5,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { type MsgKey, deElide, t } from '../../../i18n';
 import { humanizeFormula, humanizeQuantite, plural } from './nombres';
 import { type EnvironnementDeScene, contexteDeTestSchema, environnementDeSceneSchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { matiereDObjetSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { refLabel } from '../../../data/schemas/catalogue/libelles';
@@ -99,6 +100,7 @@ export function porteeDeLAttenuation(contre: Extract<GameOp, { op: 'mitigateInco
     ...(contre.saufTypes ? [t('codex.op.attenuationSubie.sauf', { types: types(contre.saufTypes) })] : []),
     ...(contre.magique === undefined ? [] : [t(contre.magique ? 'codex.op.attenuationSubie.magiques' : 'codex.op.attenuationSubie.nonMagiques')]),
     ...(contre.provenance ? [t(`codex.op.attenuationSubie.${contre.provenance}`)] : []),
+    ...(contre.matiere ? [t('codex.op.attenuationSubie.matiere', { matiere: libelleDeValeur(matiereDObjetSchema, contre.matiere) })] : []),
   ].join(' ; ') });
 }
 

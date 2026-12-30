@@ -138,6 +138,8 @@ export interface CascadeStepMeta {
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
+    | import('../../engine/types').Cuvee
+    | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
     | ToucheDuJet
@@ -479,6 +481,9 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 12 l.387-389 */
+  mondeObjet?: import('./dialogue').ObjetEnJeu;
+  mondeCuvee?: import('../../engine/types').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 15 l.144, l.163 ; LDB 25 l.24 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
@@ -553,13 +558,13 @@ export interface CascadeStepMeta {
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
-  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.326) : jouée, Traits psy `envers` la
+  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.320) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
   /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
    *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
   repartition?: RepartitionEnCours;
-  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.326, #4017). */
+  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.320, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
   quantite?: Extract<Flow, { kind: 'quantite' }>;

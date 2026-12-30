@@ -122,7 +122,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, office: null, echec: false };
 }
 
-/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 07 l.422 */
+/** Le Test `jet` que le porteur `c` jette deux fois (`jetteDeuxFois`). VDM 07 l.435 */
 const deuxJetsDe = (s: PartieLue, c: Combatant | null, jet: JetDUneFiche): Pick<ReturnType<LectureDuPorteur>, 'deuxJets'> =>
   (c && jetteDeuxFois(c, jet, catalogueDu(s)) ? { deuxJets: true } : {});
 

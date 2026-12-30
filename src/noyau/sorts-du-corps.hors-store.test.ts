@@ -149,7 +149,7 @@ describe('Êtres du dessous (VDM 06 l.403)', () => {
   });
 });
 
-describe('Corps de feu (VDM 10 l.341)', () => {
+describe('Corps de feu (VDM 10 l.335)', () => {
   it.each([[1, true], [99, false]] as const)('au Calme de %i, qui l’empoigne tient sa prise : %s', (de, tient) => {
     const b = ouvrir('4e', [mage(), pion('lutteur', 'heros', 6), loin()]);
     lancer(b, 'corps-de-feu');
@@ -160,7 +160,7 @@ describe('Corps de feu (VDM 10 l.341)', () => {
   });
 });
 
-describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.341)', () => {
+describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.335)', () => {
   it.each([['etreinte-glaciale', true], ['tentacules', true], ['morsure', false]] as const)('%s : qui la porte brûle, %s', (trait, brule) => {
     const b = ouvrir('4e', [mage({ aiControlled: true, conditions: [{ id: 'surpris', stacks: 1 }] as never }), pion('e', 'ennemi', 6, { traits: [{ id: trait, value: 5 }] as never, advantage: elanFixe(3), characteristics: { 'capacite-de-combat': 90, force: 30, endurance: 30 } as never }), loin()]);
     lancer(b, 'corps-de-feu', { dr: 2 });
@@ -398,7 +398,7 @@ describe('Parole de Tzeentch (EDOC 13 l.528)', () => {
   });
 });
 
-describe('Projection astrale (VDM 07 l.445)', () => {
+describe('Projection astrale (VDM 07 l.458)', () => {
   const expositionsDe = (etapes: readonly string[]) => etapes.filter((e) => e === 'expositionALaCorruption').length;
   it.each([[true, 0], [false, 1]] as const)('le lanceur rentré (%s) dans son corps à la fin du Sort s’expose %i fois à la Corruption', (rentre, exposition) => {
     const b = ouvrir('4e', [mage(), loin()]);

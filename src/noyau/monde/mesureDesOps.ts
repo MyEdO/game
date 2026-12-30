@@ -278,6 +278,7 @@ function coupsAttenues(op: OpDe<'mitigateIncoming'>, m: Mesurage): number {
     : op.mode === 'plafond' ? Math.max(0, recu - op.blessures) : op.mode === 'blessures' ? Math.min(recu, m.attendu({ dice: op.dice }))
       : op.mode === 'sauvegarde' ? recu * Math.max(0, Math.min(1, (11 - m.attendu(op.trait.value as Formula)) / 10))
         : op.mode === 'drSeul' ? recu * PART_DUNE_TOUCHE
+        : op.mode === 'sansPlancher' ? Math.min(recu, 1)
           : Math.min(recu, m.attendu(op.amount) * PART_DUNE_TOUCHE * (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty) : 1));
   const ciblee = op.mode === 'diviser' ? !viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) : 'contre' in op && !!op.contre;
   return m.rounds * ote * (ciblee ? PART_DUNE_GARDE : 1);
@@ -290,7 +291,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.325-326 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.319-320 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
@@ -466,9 +467,12 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   deityBan: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   sansVoix: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   // Les ordres qu'il ne reçoit plus, ou ne donne plus.
+  facteurDeTemps: () => 0,
   sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
   // Les ordres qu'il donne plus loin.
   porteeDeVoix: () => VALEUR_DUN_TEST,
+  amplifieLesLumieres: () => 0,
+  defenseParCaracteristique: () => 0,
   // Les Talents qu'il tient de son familier au loin.
   porteeDuLien: () => VALEUR_DUN_TEST,
   ventsSurLesSorts: (_op, m) => -m.rounds * magie(m, m.sujet, PART_DUNE_GARDE),
@@ -530,7 +534,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
   // Une échéance d'horloge tombe après le combat, ou au terme d'une prière qui y coûte chaque Action.
   delayed: () => 0,
-  atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
+  atExpiry: (op, m) => (op.surDissipation || op.durationHours !== undefined || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,
   rollThreshold: (op, m) => op.seuils.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),

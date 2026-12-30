@@ -115,7 +115,7 @@ type PartDuDe = { issue: TestResult; part: number };
 const memoDesIssues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly PartDuDe[]>());
 
 /** Les issues distinctes, DR et verdict, d'un jet contre `cible` modulé par `modulation`, et leur part des cent dés ; de deux
- *  jets, le meilleur. CRB 024 l.50-54 ; VDM 07 l.422 */
+ *  jets, le meilleur. CRB 024 l.50-54 ; VDM 07 l.435 */
 function issuesDuDe(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): readonly PartDuDe[] {
   const memo = memoDesIssues(cat);
   const cle = JSON.stringify([cible, modulation]);

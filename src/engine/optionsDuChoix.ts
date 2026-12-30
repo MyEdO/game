@@ -26,7 +26,7 @@ import { enMetal } from './items/inventaire';
 
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }
-/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.382, l.442 ; VDM 08 l.534 ; HEPG 42 l.231 */
+/** Les entrées d'une source lue sur le monde (`faitsDuLieu.entreesDuMonde`). VDM 07 l.395, l.455 ; VDM 08 l.534 ; HEPG 42 l.231 */
 export type EntreesDuMonde = (source: Extract<SourceDOptions, { de: 'objetsPerdus' | 'objetsPoses' | 'navireDuGroupe' | 'personnesConnues' | 'lieuxAuPhenomene' | 'creatures' }>) => readonly Entree[];
 
 /** Les ids des Défauts de l'arme, de la `matiere` dite, que `cible` enchanterait. LDB 48 l.134, l.446 */
@@ -40,7 +40,7 @@ function defautsPortes(cible: Combatant | undefined, { matiere }: Pick<Extract<S
 /** `cible` peut-elle tenter un Test de la Compétence `id` ? */
 const pratique = (cible: Combatant | undefined, id: string, cat: Catalogue): boolean => entreeDe('skills', id, cat)?.acces === 'base' || !!cible?.skills?.some((k) => k.id === id);
 
-/** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 05 l.502-508 */
+/** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 05 l.515-521 */
 function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boolean {
   const groupe = entreeDe('weaponGroups', f.subType?.id, cat);
   return !f.qualities.some((q) => estMagique({ qualities: [q] }, cat)) && !(f.subType && sauf.includes(f.subType.id))

@@ -236,7 +236,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
 }
 
 /** La source d'une Peur ou d'une Terreur que l'effet `source` de l'auteur `auteurId` inspire à `cible` : le Sort lui-même, sinon
- *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.302 ; VDM 10 l.555 */
+ *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.302 ; VDM 10 l.549 */
 function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: string, source: EffectSource | undefined, deLAuteur: boolean, cat: Catalogue): SourceEnVue | undefined {
   if (source?.kind === 'sort' && !deLAuteur) return { genre: 'etiquette', id: idDEtiquetteDeSort(auteurId, source.id), label: refLabel('spells', { id: source.id }, undefined, cat), groups: [] };
   const auteur = auteurId === cible.id ? undefined : inBattleId(battle, auteurId);

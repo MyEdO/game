@@ -86,7 +86,7 @@ export interface DeviationCtx {
   sansFracture?: true;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.582). */
   coup?: CoupDeTouche;
-  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.517 */
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.511 */
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
@@ -177,7 +177,7 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
-  /** Le sort lancé qui frappe. VDM 10 l.517 */
+  /** Le sort lancé qui frappe. VDM 10 l.511 */
   source?: EffectSource;
   /** Le jet qui cause le Critique. LDB 63 l.78 */
   roll: number;

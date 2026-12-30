@@ -44,7 +44,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   pasDeGainDElan: z.boolean().optional(),
   /** VDM 09 l.433 */
   inattaquable: z.boolean().optional(),
-  /** VDM 11 l.504-512 ; VDM 04 l.481-483 */
+  /** VDM 11 l.504-512 ; VDM 04 l.494-496 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
   /** VDM 13 l.514, l.518 */
   etatsDeSourceMagique: refs('etat').optional(),

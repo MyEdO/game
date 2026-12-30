@@ -1,6 +1,6 @@
 /**
  * LE RETRAIT DU JEU qu'un Sort inflige : l'absent n'est ni visé ni compté vaincu, et revient à sa place au terme dit, par la dissipation,
- * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 06 l.403-405 ; VDM 07 l.260 ; VDM 09 l.382-390
+ * l'incantation suivante ou la mort du lanceur. Sorts de fixture. VDM 06 l.403-405 ; VDM 07 l.273 ; VDM 09 l.382-390
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -117,7 +117,7 @@ describe('le combat attend qui revient en Rounds (VDM 09 l.384-390)', () => {
   });
 });
 
-describe('jusqu’à l’incantation suivante (VDM 07 l.260)', () => {
+describe('jusqu’à l’incantation suivante (VDM 07 l.273)', () => {
   it('le même lanceur relance le Sort : le premier retiré revient sans rien subir', () => {
     poser(banc, [pion('mage', 'heros', 1, 1), pion('un', 'ennemi', 6, 1), pion('deux', 'ennemi', 8, 1)], 'mage');
     lancer('mage', ARCHE, 'un');

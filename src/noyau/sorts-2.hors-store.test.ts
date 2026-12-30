@@ -115,7 +115,7 @@ describe('Ghyran, le Domaine de la Vie', () => {
 });
 
 describe('Azyr, le Domaine des Cieux', () => {
-  it('Arche de saphir : qui passe dessous disparaît, et la mort du lanceur le rend Sonné et À Terre (VDM 07 l.260)', () => {
+  it('Arche de saphir : qui passe dessous disparaît, et la mort du lanceur le rend Sonné et À Terre (VDM 07 l.273)', () => {
     const c = lancer(auCombat(E('c', 7), E('d', 20)), 'arche-de-saphir', { en: { x: 5, y: 4 } });
     mener(c, 'c', 3);
     expect([absentDuMonde(c.qui('c')), absentDuMonde(c.qui('d'))]).toEqual([true, false]);
@@ -124,7 +124,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([absentDuMonde(c.qui('c')), stacks(c.qui('c'), COND.sonne, CAT), stacks(c.qui('c'), COND.aTerre, CAT), narrees('arche-de-saphir')]).toEqual([false, 1, 1, 0]);
   });
 
-  it('Arche de saphir : qui vole au-dessus de ses 3 mètres passe (VDM 07 l.260)', () => {
+  it('Arche de saphir : qui vole au-dessus de ses 3 mètres passe (VDM 07 l.273)', () => {
     const passe = (m: number) => {
       const c = lancer(auCombat(E('c', 7, { activeEffects: [{ label: 'Envol', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'altitude', m }] }] } as never), E('d', 20)), 'arche-de-saphir', { en: { x: 5, y: 4 } });
       mener(c, 'c', 3);
@@ -133,23 +133,23 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([passe(2), passe(3)]).toEqual([false, true]);
   });
 
-  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible touchée, dites au lanceur (VDM 07 l.297-299)', (choix, mot) => {
+  it.each([['intentions', 'c veut votre perte.'], ['destinee', 'Aucune destinée n’est écrite pour c.']] as const)('Destin éclairci : %s de la cible touchée, dites au lanceur (VDM 07 l.310-312)', (choix, mot) => {
     const c = lancer(auCombat(E('c', 3, { fate: 2 } as never)), 'destin-eclairci', { cible: 'c', choix });
     expect(dites(c)).toContain(mot);
   });
 
-  it.each([[3, ['destinee', 'intentions']], [5, ['intentions']]])('Destin éclairci : la cible à la colonne %i s’ouvre à %j (VDM 07 l.299)', (x, admises) => {
+  it.each([[3, ['destinee', 'intentions']], [5, ['intentions']]])('Destin éclairci : la cible à la colonne %i s’ouvre à %j (VDM 07 l.312)', (x, admises) => {
     const { banc, qui } = auCombat(E('c', x)), effets = sort('destin-eclairci').effects;
     expect(effets?.kind === 'choix' && optionsAdmises(effets.options, qui('l'), qui('c'), CAT, faitsDuLieu(banc.getState)).map((o) => o.id)).toEqual(admises);
   });
 
-  it('Ennemi prévisible : jamais Surpris, et les ennemis de l’alentour se sentent (VDM 07 l.315)', () => {
+  it('Ennemi prévisible : jamais Surpris, et les ennemis de l’alentour se sentent (VDM 07 l.328)', () => {
     const c = lancer(auCombat(E('c', 9)), 'ennemi-previsible');
     expect(JSON.stringify(c.qui('l').activeEffects)).toContain('"surpris"');
     expect(JSON.stringify(c.qui('l').activeEffects)).toContain('"radiusM":32');
   });
 
-  it('Lames d’Azur : chaque adversaire au contact est frappé trois fois à chaque Round, nul autre (VDM 07 l.333)', () => {
+  it('Lames d’Azur : chaque adversaire au contact est frappé trois fois à chaque Round, nul autre (VDM 07 l.346)', () => {
     const c = lancer(auCombat(E('c', 3), E('loin', 9)), 'lames-d-azur');
     engage(c.qui('l'), c.qui('c'));
     const avant = perdues(c, 'c');
@@ -157,7 +157,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([perdues(c, 'c') - avant, perdues(c, 'loin'), perdues(c, 'l', 40)]).toEqual([15, 0, 0]);
   });
 
-  it.each([['de nuit, dehors', nuit, 'exterieur', [2]], ['de jour', { gameTime: 12 * 60 }, 'exterieur', []], ['de nuit, sous un toit', nuit, 'interieur', []]] as const)('Lentille céleste : les étoiles, %s (VDM 07 l.341)', (_, temps, ambiance, dr) => {
+  it.each([['de nuit, dehors', nuit, 'exterieur', [2]], ['de jour', { gameTime: 12 * 60 }, 'exterieur', []], ['de nuit, sous un toit', nuit, 'interieur', []]] as const)('Lentille céleste : les étoiles, %s (VDM 07 l.354)', (_, temps, ambiance, dr) => {
     const combat = auCombat();
     combat.banc.setState(temps as never);
     scene(combat, { ambiance } as never);
@@ -167,7 +167,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([loin('objetsEloignes'), loin()]).toEqual([[2], []]);
   });
 
-  it('Lueur stellaire : l’invisible proche se voit, pas celui du dehors, et elle éclaire avec le lanceur (VDM 07 l.353)', () => {
+  it('Lueur stellaire : l’invisible proche se voit, pas celui du dehors, et elle éclaire avec le lanceur (VDM 07 l.366)', () => {
     const INVISIBLE = { activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'inapercu', forme: 'invisible' }] }] } as never;
     const c = lancer(auCombat(E('c', 5, INVISIBLE), E('loin', 14, INVISIBLE)), 'lueur-stellaire');
     c.banc.getState().terminerLeTour();
@@ -175,7 +175,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect(c.qui('l').activeEffects?.flatMap((e) => (e.light ? [[e.light.radiusM, e.light.perceLesTenebres]] : []))).toEqual([[15, true]]);
   });
 
-  it('Mistral : les Dégâts au premier Round seulement, un Test d’Exposition à chacun, et il se dirige ailleurs (VDM 07 l.400-402)', () => {
+  it('Mistral : les Dégâts au premier Round seulement, un Test d’Exposition à chacun, et il se dirige ailleurs (VDM 07 l.413-415)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 9)), 'mistral-de-la-stratosphere', { en: { x: 3, y: 4 }, de: RATE });
     const lu = (id: string) => [perdues(c, id), echecsDExpositionPoses(c.qui(id), 'froid').length];
     expect([lu('c'), lu('d')]).toEqual([[9, 3], [0, 0]]);
@@ -186,7 +186,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect(couvre(c, 3)).toBe(false);
   });
 
-  it('Prédiction prodigieuse : la relance aux alliés, ou deux jets aux adversaires, au camp choisi (VDM 07 l.422)', () => {
+  it('Prédiction prodigieuse : la relance aux alliés, ou deux jets aux adversaires, au camp choisi (VDM 07 l.435)', () => {
     const vers = (camp: 'allies' | 'ennemis') => lancer(auCombat(E('a', 4, {}, 'heros'), E('e', 5)), 'prediction-prodigieuse', { avant: ({ banc }) => banc.getState().jetRegler('cascade', 'choixDeCibles', camp, idDeLIncantation(banc.getState())) });
     const relance = (c: Combat, id: string) => c.qui(id).activeEffects?.some((e) => e.freeReroll) ?? false;
     const deux = (c: Combat, id: string) => [jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'incantation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'focalisation' } } } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'langue' } }, contexte: 'dissipation' } as never, CAT), jetteDeuxFois(c.qui(id), { teste: { skill: { id: 'calme' } } } as never, CAT)];
@@ -195,13 +195,13 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([deux(mal, 'e'), deux(mal, 'a'), deux(bien, 'e')]).toEqual([[true, true, true, false], Array(4).fill(false), Array(4).fill(false)]);
   });
 
-  it('Prémonition : le temps du lendemain au Test réussi, la prochaine attaque subie à −10 (VDM 07 l.439-443)', () => {
+  it('Prémonition : le temps du lendemain au Test réussi, la prochaine attaque subie à −10 (VDM 07 l.452-456)', () => {
     const avec = (choix: string, de: number) => lancer(auCombat(), 'premonition', { choix, de });
     expect(dites(avec('moment', REUSSIT)).length).toBeGreaterThan(dites(avec('moment', RATE)).length);
     expect(JSON.stringify(avec('attaque', 50).qui('l').activeEffects)).toContain('"incomingAttackMod"');
   });
 
-  it('Projection astrale : le corps dort, l’esprit va, invisible et muet ; il revient dans son corps (VDM 07 l.453)', () => {
+  it('Projection astrale : le corps dort, l’esprit va, invisible et muet ; il revient dans son corps (VDM 07 l.466)', () => {
     const c = lancer(auCombat(E('e', 9)), 'projection-astrale');
     const [esprit] = invoques(c);
     expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(esprit, CAT), apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'sans-parole', CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, effectiveMovement(c.qui('e'), CAT), false, true, true]);
@@ -210,7 +210,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     expect([tenuSansDefense(c.qui('l'), CAT), invoques(c).filter((x) => !x.exitReason && !x.dead).length]).toEqual([false, 0]);
   });
 
-  it.each([['croix', 8, 1, 4], ['prudente', 4, 0, 1]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.477-481)', (choix, n, sonne, x0) => {
+  it.each([['croix', 8, 1, 4], ['prudente', 4, 0, 1]] as const)('Tempête de Shemtek, %s : des éclairs distincts, le lanceur Sonné ou non (VDM 07 l.490-494)', (choix, n, sonne, x0) => {
     const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: x0 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
     const c = lancer(combat, 'tempete-de-shemtek', { choix });
     expect(Array.from({ length: 9 }, (_x, i) => perdues(c, `e${i}`) > 0).filter(Boolean)).toHaveLength(n);
@@ -386,7 +386,7 @@ describe('Shyish, le Domaine de la Mort', () => {
 
   it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 09 l.361)', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
-    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
+    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne ? 'empoignade' : undefined);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
   });
 });

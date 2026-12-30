@@ -827,7 +827,7 @@ variantes que chaque type admet sont déclarées dans `psychology.json` (`target
   en donnée : les cas du livre sont tous des statblocs.
 - **Op psy** (`beginPsych`, `grantPsychTrait`) : la Cible est un Groupe, `"target": { "id": "nain" }`, dans tout
   document. Seul un Sort vise une personne que son lanceur désigne au lancement : `grantPsychTrait` y porte
-  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.326 ; `noyau/personneChoisie.ts`).
+  `"envers": "personneChoisie"` à la place de la Cible (Colérique, VDM 10 l.320 ; `noyau/personneChoisie.ts`).
   Lectures adoptées à titre révisable (#3045) : deux personnes sont amies
   quand elles sont du même camp ; un lanceur que personne ne pilote désigne, dans le camp de la cible, la
   personne la plus proche d'elle, et prend le plus haut palier offert ; sans personne, le Trait reste sans

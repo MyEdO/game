@@ -41,7 +41,7 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } from '../engine/exposure';
+import { drDExposition, exposureCoatMods, isWeatherWarded, malVetuSansMalus, type ExposureKind } from '../engine/exposure';
 import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -294,9 +294,10 @@ export function exposureWaveBand(
       applique.push(entreeDeSansObjet(nomDe(h), { motif: 'meteoConjuree', volet }));
       continue;
     }
-    const manquantes = equipement
-      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
-    if (equipement?.dispenseSiComplet && !manquantes) continue;
+    const vetements = equipement?.capabilities.filter((c) => !hasCapability(h, c, cat)).length ?? 0;
+    const abri = equipement?.abri && !etape?.abri ? 1 : 0;
+    if (equipement?.dispenseSiComplet && !vetements && !abri) continue;
+    const manquantes = abri + (malVetuSansMalus(h, volet, cat) ? 0 : vetements);
     // CRB 085 l.34 ; CRB 037 l.59
     const surcharge = volet === 'chaleur' && encumbrancePenalties(h, cat).tier > 0 ? ligneDeRegle('encombrement', 'resister-a-l-extenue', undefined, cat) : null;
     if (surcharge && !('sens' in surcharge)) throw new Error('Règle « encombrement » : la rangée « resister-a-l-extenue » en vigueur n’est pas une source de Désavantage.');

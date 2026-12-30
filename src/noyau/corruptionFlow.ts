@@ -250,7 +250,7 @@ export function nAttendQueDesExpositions(s: Pick<Jeu, 'pendingCascade' | 'suspen
 type ExpositionDue = Pick<SourceDExposition, 'niveau' | 'surEchec' | 'mutation' | 'align' | 'origine'>;
 
 /** L'Exposition de `c` au niveau de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
- *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
+ *  de sa protection quand l'abri l'annule. VDM 05 l.282 */
 function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, surEchec, mutation, align, origine }: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined, sortie: Applique): void {
   const niveau = easeExposure(impose, corruptionEaseSteps(c, get().catalogue));
   if (niveau) ouvrirLExposition(get, set, c, { niveau, surEchec, mutation, align, origine }, nature, difficulty, domaine, sortie);

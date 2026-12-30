@@ -238,7 +238,7 @@ export const OPS_DES_ETATS = {
     });
     appliquer(o, duree);
   },
-  // LDB 50 l.81 ; VDM 04 l.349
+  // LDB 50 l.81 ; VDM 04 l.362
   actionSupplementaire: (o, { target, ctx, appliquer }) => {
     if (o.immediate && !o.avantDeMourir && ctx.round === undefined) return;
     const duree = o.round === undefined && !o.avantDeMourir ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);

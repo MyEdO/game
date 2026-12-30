@@ -44,7 +44,7 @@ export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JE
  *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 12 l.23, l.48 */
 export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue): string[] {
   const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
-  const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat));
+  const specs = poolDeSpecs(t, cat).filter((spec) => lie || t.specsSource === 'potions' || sujetDeLObjet(t, spec, cat));
   return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
 }
 

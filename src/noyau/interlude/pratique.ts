@@ -23,6 +23,7 @@ import { activiteALaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import { composantsACommander, activityById, activityRolls } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
+import { brasse } from '../../engine/brassage';
 import { ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { campOf } from '../../engine/relations';
 import { franchirLaPorte } from '../infraction';
@@ -34,7 +35,7 @@ import type { Get, Set } from '../flowTypes';
 import { nomDe } from '../../engine/nom';
 import { conclureLaPrise } from '../interactionsDExploration';
 import { entreeDeDonnee } from '../../engine/journal';
-import { verserLesComposants, graver, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLOuvrageFixe } from './ouvrages';
+import { verserLesComposants, graver, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLeBrassage, commencerLOuvrageFixe } from './ouvrages';
 import { prendreLeTuteur, prendreApresLeTirage } from './entrainement';
 import { reputationSansTest, dressageSansTest } from './reputation';
 import { openCatalogActivity } from './catalogue';
@@ -134,7 +135,7 @@ export function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDAct
 }
 
 /** Engage ou poursuit l'ouvrage de `def` que compose `c` (`chantierVise`) : un objet du catalogue ou une rune s'engage avant ses Tests, sans
- *  en jeter ; un travail à DR fixe se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
+ *  en jeter ; un travail à DR fixe ou un brassage se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
  *  invention planifiée se construit d'abord. LDB 23 l.76, l.102 ; CRB 048 l.169 ; ADE II 04 l.98 ; LSS 42 l.17, l.50 */
 function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
@@ -142,6 +143,7 @@ function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c
   const fixe = ouvrageFixeDe(def);
   const objet = chantier?.ouvrage.objet;
   const rune = ouvrageDeRuneDe(def);
+  if (!chantier && brasse(def)) return openCatalogActivity(get, set, h.id, def, { ...c.cibles, chantier: commencerLeBrassage(get, set, h, def, c).uid });
   if (!chantier && rune) return graver(get, set, h.id, def, rune, c, source);
   if (!chantier && !fixe) return engagerLOuvrage(get, set, h.id, def, c, source);
   if (chantier && objet && !objet.aConstruire && creeUnArtefact(objet, get().catalogue)) return ouvrirLaSeance(get, set, h, def, chantier.ouvrage, c);

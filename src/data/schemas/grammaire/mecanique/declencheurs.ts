@@ -95,6 +95,8 @@ export const effectTriggerSchema = enumNomme({
   onWoundLoss: 'En perdant des PB',
   onSlain: 'À sa mise hors de combat',
   onDeath: 'À sa mort',
+  /** Un être meurt en portant un État (`etat`) dû à un Sort du PORTEUR, quel que soit le tueur (`notifySlain`). VDM 09 l.146 */
+  onMortDUnAffecte: 'À la mort d’un être que son Sort affecte',
   onZeroWounds: 'À 0 Blessure',
   /** Le PORTEUR vient de regagner des Blessures (`applyHealWounds`), au balayage qui suit. ADE2 02 l.863 */
   onBlessuresRegagnees: 'En regagnant des Blessures',
@@ -145,7 +147,7 @@ export const effectTriggerSchema = enumNomme({
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
-  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 10 l.313 */
+  /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 10 l.307 */
   onAsperge: 'Arrosé d’eau',
   /** Une rencontre du voyage survient au groupe du PORTEUR (`jouerLaRencontre`). DSLF 079 l.69 */
   onRencontre: 'À une rencontre du voyage',
@@ -208,10 +210,16 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR a décidé l'issue d'un Test (op `issueDeSeance`), le Test clos : ne joue que les effets de l'entité dont vient
    *  l'usage (`jouerLIssueChoisie`). HEPG 17 l.21 */
   onIssueChoisie: 'Après un Test dont il a décidé l’issue',
+  /** Le PORTEUR va entrer dans un lieu de la nature `entree` (`noyau/entree.ts`). VDM 10 l.142 ; VDM 11 l.147 */
+  onAvantDEntrer: 'Avant d’entrer',
   /** Le PORTEUR vient de commettre un délit (op `delit`, `commettre`, `noyau/justiceFlow.ts`). GF p.120 */
   onDelit: 'En commettant un délit',
 });
 
+
+/** La nature d'un lieu où entre un porteur (`onAvantDEntrer`). VDM 10 l.142 ; VDM 11 l.147 */
+export const natureDEntreeSchema = enumNomme({ batiment: 'un bâtiment', eaux: 'un bateau, ou une grande étendue d’eau' });
+export type NatureDEntree = z.output<typeof natureDEntreeSchema>;
 
 /** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une
  *  feuille `ops` de scène (`EffectOp.on`, `CibleDeRole`). MSRC 07 l.86 ; MDG 15 l.173 */
