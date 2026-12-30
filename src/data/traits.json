@@ -7296,6 +7296,13 @@
       "book": "middenheim",
       "page": 115
     },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 176,
+        "quote": "Hurlement de la Grande Bête"
+      }
+    ],
     "grantsManeuvers": [
       {
         "id": "hurlement-de-la-bete-indomptable"
@@ -8448,6 +8455,1017 @@
         "spec": "magick"
       }
     }
+  },
+  {
+    "id": "descendre-en-cendres",
+    "type": "traits",
+    "label": "Descendre en cendres",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d5ac1659baca032e"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 174,
+      "note": "VDM 13 l.30"
+    },
+    "maison": "VDM 13 l.30 ne dit pas quand le Test se joue : au début de chaque Round, pour ce Round, par chaque ennemi au corps à corps avec lui.",
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": "engages",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible",
+            "label": "Descendre en cendres"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -20,
+                  "skills": [
+                    {
+                      "id": "corps-a-corps"
+                    }
+                  ],
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "don-du-feu",
+    "type": "traits",
+    "label": "Don du feu",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "c2be7d4cd2895adf"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 174,
+      "note": "VDM 13 l.32-34"
+    },
+    "maison": "Le livre laisse l’objet au MJ (VDM 13 l.32) : un porteur au hasard, à 20 mètres, d’huile de lampe, d’une torche, d’alcool, d’allumettes ou d’amadou. Il a le Round pour poser l’objet, sinon il prend feu. La poudre noire (VDM 13 l.34) se jette au début de chaque Round ; elle explose comme une bombe, 12 Dégâts à son porteur et à 5 mètres (LDB 62 l.78), et un tonnelet tue qui le porte.",
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusM": 20,
+          "parmi": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "huile-de-lampe"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "torche"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "alcool"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "allumette"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "boite-a-amadou"
+                }
+              }
+            ]
+          },
+          "auHasard": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollThreshold",
+                "sides": 10,
+                "seuils": [
+                  {
+                    "atLeast": 10,
+                    "ops": [
+                      {
+                        "op": "atExpiry",
+                        "durationRounds": 1,
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "any",
+                            "of": [
+                              {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "possession",
+                                "ref": {
+                                  "id": "huile-de-lampe"
+                                }
+                              },
+                              {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "possession",
+                                "ref": {
+                                  "id": "torche"
+                                }
+                              },
+                              {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "possession",
+                                "ref": {
+                                  "id": "alcool"
+                                }
+                              },
+                              {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "possession",
+                                "ref": {
+                                  "id": "allumette"
+                                }
+                              },
+                              {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "possession",
+                                "ref": {
+                                  "id": "boite-a-amadou"
+                                }
+                              }
+                            ]
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "en-flammes"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusM": 20,
+          "parmi": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "balle-et-poudre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "munitions-improvisees-et-poudre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "petites-munitions-et-poudre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "balle-de-gros-calibre-et-poudre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "bombe-explosive"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "bombe-incendiaire-munition"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "cartouche-en-papier"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "cartouche-et-poudre-de-precision"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "ferraille-et-poudre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "grappin-munition"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poudre-impregnee-d-aqshy"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "cartouchiere-de-mitrailleuse-ratling"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "cuve-de-combustible-a-maleflamme"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "fusee-funeste-munition"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "globe-de-mortier"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "sphere-de-mortier"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "chevrotine-en-malepierre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poudre-et-balles-en-malepierre"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poudre-et-balles-pour-jezail"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "feu-dragon"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "balle-anti-magie"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "torpille-marteau-de-troll"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poire-de-poudre-noire"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poire-de-poudre-noire-amelioree"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "possession",
+                    "ref": {
+                      "id": "poudre-alchimique-de-leonardo"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "possession",
+                      "ref": {
+                        "id": "tonnelet-de-poudre-noire"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "possession",
+                      "ref": {
+                        "id": "tonnelet-de-poudre-noire-amelioree"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollThreshold",
+                "sides": 10,
+                "seuils": [
+                  {
+                    "atLeast": 10,
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "durationRounds": 1,
+                        "effects": [
+                          {
+                            "trigger": "onWoundLoss",
+                            "on": {
+                              "near": "soi",
+                              "radiusM": 5
+                            },
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "any",
+                                "of": [
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "balle-et-poudre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "munitions-improvisees-et-poudre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "petites-munitions-et-poudre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "balle-de-gros-calibre-et-poudre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "bombe-explosive"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "bombe-incendiaire-munition"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "cartouche-en-papier"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "cartouche-et-poudre-de-precision"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "ferraille-et-poudre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "grappin-munition"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poudre-impregnee-d-aqshy"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "cartouchiere-de-mitrailleuse-ratling"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "cuve-de-combustible-a-maleflamme"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "fusee-funeste-munition"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "globe-de-mortier"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "sphere-de-mortier"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "chevrotine-en-malepierre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poudre-et-balles-en-malepierre"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poudre-et-balles-pour-jezail"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "feu-dragon"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "balle-anti-magie"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "torpille-marteau-de-troll"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poire-de-poudre-noire"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poire-de-poudre-noire-amelioree"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "caster",
+                                    "what": "possession",
+                                    "ref": {
+                                      "id": "poudre-alchimique-de-leonardo"
+                                    }
+                                  }
+                                ]
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "wounds",
+                                      "amount": 12,
+                                      "ignoreTB": false,
+                                      "ignoreAP": false,
+                                      "min": 1
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "wounds",
+                        "amount": 12,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1
+                      },
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "vise",
+                        "cibleObjet": {
+                          "dans": "possessions",
+                          "groupe": {
+                            "id": "poudre-noire-et-ingenierie"
+                          },
+                          "count": "tous"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundStart",
+        "on": {
+          "near": "soi",
+          "radiusM": 20,
+          "parmi": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "tonnelet-de-poudre-noire"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "possession",
+                "ref": {
+                  "id": "tonnelet-de-poudre-noire-amelioree"
+                }
+              }
+            ]
+          }
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "rollThreshold",
+                "sides": 10,
+                "seuils": [
+                  {
+                    "atLeast": 10,
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "durationRounds": 1,
+                        "effects": [
+                          {
+                            "trigger": "onSlain",
+                            "on": {
+                              "near": "soi",
+                              "radiusM": 5
+                            },
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "wounds",
+                                    "amount": 12,
+                                    "ignoreTB": false,
+                                    "ignoreAP": false,
+                                    "min": 1
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "devoreur-de-vie",
+    "type": "traits",
+    "label": "Dévoreur de vie",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6e9b93c35653b826"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 13 l.63"
+    },
+    "maison": "Un seul d10 vaut pour toutes les tranches de Blessures de la victime.",
+    "effects": [
+      {
+        "trigger": "onKill",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "attrMod",
+                "attr": "wounds",
+                "mod": {
+                  "tire": "vie",
+                  "de": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "facteur": {
+                        "parTranche": 10,
+                        "of": {
+                          "surLaCible": {
+                            "blessuresMax": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "brouillard-d-amethyste",
+    "type": "traits",
+    "label": "Brouillard d’Améthyste",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "75ccff067213a749"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 13 l.65"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "brouillard-d-amethyste"
+      }
+    ]
+  },
+  {
+    "id": "sablier-de-shyish",
+    "type": "traits",
+    "label": "Sablier de Shyish",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 5,
+          "sum": "32736f3820fae087"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 13 l.67-69"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "sablier-de-shyish"
+      }
+    ]
+  },
+  {
+    "id": "sablier-brise",
+    "type": "traits",
+    "label": "Sablier brisé",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "572d9ab25f7d1323"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 13 l.67"
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "silencieux",
+    "type": "traits",
+    "label": "Silencieux",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 6,
+          "b1": 6,
+          "sum": "5e8f195bf37f945a"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 13 l.71"
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "bonus": 2
+      }
+    ]
   },
   {
     "id": "incantateur-hasardeux",

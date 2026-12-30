@@ -95,6 +95,8 @@ const LIVRE = {
 const CATALOGUE = catalogueAvec(LIVRE as never);
 const PANNEAU = etablissementDeTest('panneau');
 const PRIME = 480;
+/** Les Vapeurs. VDM 12 l.318 */
+const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DATE = '2026-12-22T00:00:00.000Z';
 
 /** La chaîne A-B-C-D-E, un panneau aux lieux `panneaux`. */
@@ -283,6 +285,14 @@ describe('la sommation', () => {
     jouerLeTour(seme.banc);
     expect(seme.issues()).toEqual(['fuite']);
     expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ target: 'r1', lieu: B });
+  });
+
+  it.each([[1, 'pris'], [99, 'fuite']] as const)('sous les Vapeurs, le poursuivant passe un Calme au dé %i, le fuyard aucun : %s (VDM 12 l.318)', (calme, issue) => {
+    const { banc, issues } = traque();
+    for (const id of ['l1', 'r1']) jouer(banc, id, VAPEURS);
+    const jets = poserLesDes({ intimidation: [99], calme: [1, calme], athletisme: [1, 11] });
+    jouerLeTour(banc);
+    expect([jets, issues()]).toEqual([['intimidation', 'calme', 'athletisme', 'calme', 'athletisme'], [issue]]);
   });
 
   it('perdue à charge lourde, il refuse et se battra ; il n’est plus sommé tant que sa compagnie est en lice', () => {

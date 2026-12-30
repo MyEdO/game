@@ -85,6 +85,7 @@ import {
   asTest,
 } from './rollSeam';
 import { secondeLecture } from './testCombine';
+import { entrepris, sansLesGardes } from './gardesDuTest';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeTableDecl } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -1105,7 +1106,8 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
   const p = seq.chargeUtile;
   const jeu = findTavernGameById(p.gameId, cat);
   if (!jeu || !seJoueEnOpposition(jeu) || jeu.sides?.length) return null;
-  const jets = jetsDesCamps(get, p, etape);
+  const jugee = sansLesGardes({ steps: s.pendingCascade?.participants ?? [], index: -1 }, cat).steps.find((x) => x.id === etape.id) ?? etape;
+  const jets = jetsDesCamps(get, p, jugee);
   const issue = jets ? issueDeLaManche(jeu, seq, jets) : null;
   return { joueurId: p.challengerId, adversaireId: idAdverse(p), issue };
 }
@@ -1373,7 +1375,7 @@ function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: stri
     const { chargeUtile } = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours');
     const jets = jetsDesCamps(get, chargeUtile, step);
     const camp = porteur.id === chargeUtile.challengerId ? CAMP_PLAYER : CAMP_OPPONENT;
-    if (!jets?.[camp].isDouble) continue;
+    if (!jets?.[camp].isDouble || step.participants?.some((r) => r.id !== porteur.id && r.decidee?.issue === 'echec')) continue;
     const gagne = issueDeLaManche(game, seq, jets).gagnant === camp;
     const etape = surfaceDuChoix(get, porteur.id) ? choiceStep({
       id: `${TAVERN_REROLL_KIND}-${step.id}-${porteur.id}`,
@@ -1761,7 +1763,8 @@ function egaliteRemisee(ctx: SequenceCloseCtx<TavernPayload>, p: TavernPayload):
  * Ne mute rien : les effets de manche déclarés (famille 4) sont DÉCLENCHÉS par le socle sur les
  * porteurs que le verdict nomme.
  */
-function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
+function tavernClose(close: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
+  const ctx = { ...close, mancheClose: { participants: sansLesGardes({ steps: close.mancheClose.participants, index: -1 }, close.get().catalogue).steps } };
   const { seq } = ctx;
   const p = seq.chargeUtile;
   const game = findTavernGameById(p.gameId, ctx.get().catalogue);
@@ -2062,7 +2065,8 @@ function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: Cascade
     ...(jet.base != null ? { base: jet.base } : {}),
   };
   const turn: SequenceThrowTurn = {
-    roll: tr.roll,
+    // Un échec décidé n'a pas de dé : aucun chiffre à lire. NADJ 16 l.97
+    roll: jet.decidee?.issue === 'echec' ? 0 : tr.roll,
     // Le DR du lancer, plafond de manche et Bonus de Caractéristique compris (l.42 : « ajoutez votre
     // Bonus de Capacité de Tir au nombre de DR obtenus ») — l'effet ne voit que ce total.
     sl: roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, p.opponentValue),
@@ -2654,10 +2658,10 @@ export const TABLES = {
   appliers: {
     /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
      *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`). */
-    [TAVERN_ROUND_KIND]: (get, set, step) => {
+    [TAVERN_ROUND_KIND]: entrepris((get, set, step) => {
       if (!relancerLesAdverses(get, set, step)) offrirLaRemise(get, set, step);
       return step.participants ? { applique: torchonRate(get, set, step.participants) } : {};
-    },
+    }),
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
      *  les rangées ne peuvent être montées qu'une fois toutes les options connues (la Difficulté et la
      *  Compétence de chaque rangée en dépendent). « Déclaration AVANT jets » : personne ne lance avant que
@@ -2679,8 +2683,8 @@ export const TABLES = {
       }
       return {};
     },
-    [TAVERN_REROLL_KIND]: (get, set, step) => {
-      const manche = garanti(get().pendingCascade?.participants.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
+    [TAVERN_REROLL_KIND]: (get, set, step, _hero, ctx) => {
+      const manche = garanti(sansLesGardes(ctx, get().catalogue).steps.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
       const porteur = garanti(step.actorId, step.id, 'porteur de la relance');
       if (step.chosen === 'relancer') relancerLAdverse(get, set, manche, porteur);
       if (!relancerLesAdverses(get, set, manche, porteur)) offrirLaRemise(get, set, manche);
@@ -2725,7 +2729,7 @@ export const TABLES = {
      *  l.97) et une SAISIE dans une plage (« autant de points que vous le souhaitez, entre 1 et 100 »,
      *  l.97 — interaction `'quantite'` de la coquille). La décision, elle, est appliquée par la clôture,
      *  seul juge du tour. */
-    [TAVERN_THROW_KIND]: (get, set, step) => {
+    [TAVERN_THROW_KIND]: entrepris((get, set, step) => {
       const seq = activeSequence<TavernPayload>(get);
       if (!seq) return {};
       const lu = volleyTurnOf(get, seq, step);
@@ -2756,7 +2760,7 @@ export const TABLES = {
         if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
       }
       return {};
-    },
+    }),
     /** APPLIERS des CHOIX d'une volée (ligne visée, gain) et du camp mené : ils n'appliquent rien — le
      *  choix committé est LU par la clôture, seul juge (patron du réducteur unique). */
     [TAVERN_AIM_KIND]: () => ({}),

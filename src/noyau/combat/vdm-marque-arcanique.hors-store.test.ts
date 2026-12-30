@@ -10,7 +10,7 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { hasTalent, testDuLancement } from '../../engine/magic';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { testScene } from '../../scenes/test-fixture';
-import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { skillDRBonus, talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
 import { bonus } from '../../engine/characteristics';
@@ -396,7 +396,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       marque(H);
       banc.setState({ battle: null, party: [live(H.id)], pendingCascade: null, gameTime: 400 * 1440 + 22 * 60 });
       const passer = (heures: number) => { banc.actions.avancerLHorloge(heures * 60); draineCascade(banc.getState); };
-      const malus = (characteristic: 'intelligence' | 'agilite' = 'intelligence', difficulte: Parameters<typeof lignesDuTesteur>[2] = 'intermediaire') =>
+      const malus = (characteristic: 'intelligence' | 'agilite' = 'intelligence', difficulte: Parameters<typeof lignesDuTesteur>[2] = DIFFICULTE_PAR_DEFAUT) =>
         lignesDuTesteur(banc.getState().party[0], { characteristic }, difficulte, banc.getState().catalogue).mods.reduce((n, l) => n + l.value, 0);
       voir(false);
       const suite = Array.from({ length: 6 }, () => { passer(24); return malus(); });

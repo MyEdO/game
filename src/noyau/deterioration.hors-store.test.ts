@@ -19,6 +19,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { deteriorationDe } from '../engine/deterioration';
 import { resolveFormula } from '../engine/formule';
 import { attenuationsSubies } from '../engine/mitigation';
+import { charDRBonusOf } from '../engine/ops/passifs';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { woundsFromHit } from '../engine/woundsCalc';
@@ -42,7 +43,7 @@ import { groupesDe, groupesPercus } from '../engine/groups';
 import { effetsAgissants } from '../engine/suspension';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { fireTriggers } from './triggeredEffects';
-import type { Combatant, HitLocation, ItemInstance } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -179,7 +180,7 @@ describe('chaque effet du tableau, bu (VDM 12 l.185-328)', () => {
     ['Vapeurs', 'mineure', 77, 0, H, ['calme', 'accessible', 'loseTurn']],
     ['Vents impétueux', 'moderee', 41, 0, H, ['endurance', 'complexe', 'perturbant', 'mouvementOuAction']],
     ['Changement de voix', 'mineure', 85, 0, 5, ['changement-de-voix']],
-    ['Verrues', 'mineure', 89, 0, J, ['dexterite']],
+    ['Verrues', 'mineure', 89, 0, J, ['dexterite', 'verrues']],
     ['Kystes', 'mineure', 93, 0, 5 * J, ['tete', 'resistance', 'difficile', 'blessure-purulente']],
     ['Hémodilution', 'majeure', 13, 0, 5 * J, ['mitigateIncoming']],
     ['Mycose', 'extreme', 9, 5 * J, 10 * J, ['agilite', 'dexterite', '-4']],
@@ -283,9 +284,10 @@ describe('les renvois et les retards (VDM 12 l.218-275)', () => {
   });
 
   it('un renvoi tire dans l’autre colonne, et « deux lancers » en font deux', () => {
-    expect(effets(boire('musc-de-sanglier', [1, 97, 45]))).toEqual(['Verrues']);
-    expect(effets(boire('musc-de-sanglier', [1, 100, 85, 89]))).toEqual(['Changement de voix', 'Verrues']);
-    expect(effets(boire('l-ami-debauche', [1, 99, 43, 45, 15]))).toEqual(['Changement de voix', 'Verrues', 'Grosses gouttes']);
+    const maux = (banc: Banc) => [...new Set(effets(banc))];
+    expect(maux(boire('musc-de-sanglier', [1, 97, 45]))).toEqual(['Verrues']);
+    expect(maux(boire('musc-de-sanglier', [1, 100, 85, 89]))).toEqual(['Changement de voix', 'Verrues']);
+    expect(maux(boire('l-ami-debauche', [1, 99, 43, 45, 15]))).toEqual(['Changement de voix', 'Verrues', 'Grosses gouttes']);
   });
 
   it('« À Retardement » fait naître l’effet Extrême 1d10 jours plus tard, son Test compris', () => {
@@ -428,6 +430,18 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     };
     expect(drSociaux('cicatrice-spectaculaire')).toEqual([[1, 0], [0, 0], [1, 0]]);
     expect(drSociaux('cicatrice-nez-casse')).toEqual([[1, -1], [0, 0], [1, -1]]);
+  });
+
+  it.each([['mineure', 89], ['moderee', 45], ['moderee', 81]] as const)('le Nectar de beauté efface les Verrues, Instabilité %s, face %i (VDM 12 l.332, l.486)', (g, face) => {
+    const { activeEffects } = lui(subir(g, face));
+    const banc = boire('nectar-de-beaute', [100], { heros: { activeEffects } });
+    draineCascade(banc.getState, 50, () => 5);
+    const dexterite = () => sommeDesModificateursDR(charDRBonusOf(lui(banc), 'dexterite'));
+    const avant = dexterite();
+    passer(banc, H);
+    const pendant = dexterite();
+    passer(banc, 5 * H);
+    expect([avant, pendant, dexterite()]).toEqual([-1, 0, -1]);
   });
 
   it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 12 l.486)', () => {
@@ -675,6 +689,48 @@ describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () =
       return [mener(banc, calme), lui(banc).sinPoints ?? 0];
     });
     expect(issues).toEqual([[['priere', 'calme'], 0], [['priere', 'calme'], 1]]);
+  });
+
+  /** Le buveur joue au jeu de taverne `jeu` contre un habitué, ses Tests réussis et ses Calmes tombés sur `calme` ; les
+   *  Compétences qu'il a jetées. */
+  const attabler = (jeu: string, calme: number, sauf: Record<string, number> = {}): [Banc, string[]] => {
+    const banc = vapeurs();
+    const fort = { intelligence: 80, initiative: 80, 'capacite-de-tir': 80, 'force-mentale': 60 };
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, characteristics: { ...h.characteristics, ...fort }, skills: [{ id: 'projectiles', spec: 'lancer', characteristic: 'capacite-de-tir', advances: 0 }] })) }));
+    banc.getState().jouerALaTaverne('A', { gameId: jeu as never, opponent: { nature: 'profil', id: 'humain' as never } });
+    const vus: string[] = [];
+    draineCascade(banc.getState, 60, (e) => {
+      const cle = e.participants?.some((r) => r.id === 'A') || e.actorId === 'A' ? (e.participants?.[0].teste ?? e.teste)?.skill?.id : undefined;
+      if (cle) vus.push(cle);
+      return cle === 'calme' ? calme : sauf[cle ?? ''] ?? 1;
+    });
+    return [banc, vus];
+  };
+  const bilan = ([banc]: [Banc, unknown]) => { const r = garanti(banc.getState().tavernGames?.result, 'partie', 'bilan').resultat; return [r.winner, r.dr.joueur]; };
+
+  it('une manche de dominos : le Calme raté la perd', () => {
+    const [tenue, manquee] = [5, 90].map((calme) => attabler('dominos', calme));
+    expect([tenue[1], bilan(tenue)]).toEqual([['pari', 'calme'], ['joueur', 9]]);
+    expect([manquee[1], bilan(manquee)]).toEqual([['pari', 'calme'], ['adversaire', 0]]);
+  });
+
+  it('un lancer : chaque boule attend son Calme, et le Calme raté la perd', () => {
+    const [tenue, manquee] = [5, 90].map((calme) => attabler('boules', calme));
+    const passage = Array.from({ length: 3 }, () => ['projectiles', 'calme']).flat();
+    expect([tenue[1], bilan(tenue)]).toEqual([passage, ['joueur', 6]]);
+    expect([manquee[1], bilan(manquee)]).toEqual([passage, ['adversaire', 0]]);
+  });
+
+  it('une fléchette que le Calme retient ne marque aucun point, faute de dé à lire (NADJ 16 l.97)', () => {
+    const [banc] = attabler('flechettes', 90);
+    expect(banc.getState().sequence?.cumuls.joueur).toBe(0);
+  });
+
+  it('le Cerevis : le Calme raté manque les deux lectures du Test combiné, et le Test de boisson, subi, n’a pas de garde (LDB 12 l.206)', () => {
+    const [banc, vus] = attabler('cerevis', 90);
+    expect(vus.slice(0, 7)).toEqual(['pari', 'calme', 'pari', 'calme', 'pari', 'calme', 'resistance-a-l-alcool']);
+    expect(vus[7]).not.toBe('calme');
+    expect(banc.getState().journal.filter((e) => e.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' && e.compte.quoi === 'gorgee' && e.compte.joueur.id === 'A').length).toBeGreaterThanOrEqual(3);
   });
 
   it('un Test subi ne se garde pas', () => {

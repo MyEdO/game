@@ -34469,6 +34469,22 @@
                 "when": {
                   "kind": "has",
                   "who": "target",
+                  "what": "effet",
+                  "effet": "verrues"
+                },
+                "passive": [
+                  {
+                    "op": "charDRBonus",
+                    "characteristic": "dexterite",
+                    "bonus": 1
+                  }
+                ]
+              },
+              {
+                "op": "tantQue",
+                "when": {
+                  "kind": "has",
+                  "who": "target",
                   "what": "sequelle",
                   "ref": {
                     "id": "cicatrice-spectaculaire"
@@ -34533,7 +34549,7 @@
         "jours": 16
       }
     },
-    "maison": "VDM 12 l.486 réserve le bonus aux Personnages « qui seraient d’ordinaire attirés par sa race et son genre » : aucun Personnage du jeu ne porte ses attirances. Valeur maison, révisable : le bonus vaut envers tous. Les cicatrices disparaissent le temps de l’effet, et leurs modificateurs avec elles."
+    "maison": "VDM 12 l.486 réserve le bonus aux Personnages « qui seraient d’ordinaire attirés par sa race et son genre » : aucun Personnage du jeu ne porte ses attirances. Valeur maison, révisable : le bonus vaut envers tous. Les verrues et les cicatrices disparaissent le temps de l’effet, et leurs modificateurs avec elles."
   },
   {
     "id": "nectar-de-veracite",
@@ -59804,7 +59820,7 @@
   {
     "id": "coeur-de-pierre",
     "type": "trappings",
-    "label": "Cœur-de-pierre",
+    "label": "Cœur-de-pierre de bête des marais",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {

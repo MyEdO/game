@@ -12,8 +12,7 @@
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`travelFlow`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (op du groupe
- *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
- *    EDOC 08 l.90, l.131, l.133, l.195
+ *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan). EDOC 08 l.90, l.131, l.133, l.195
  */
 import { maxBy } from '../engine/pick';
 import {
@@ -111,7 +110,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
-import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeHeros, IdDeRoute } from './designations';
 import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
@@ -138,7 +137,6 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';

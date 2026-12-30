@@ -14,6 +14,7 @@ import { t } from '../i18n';
 import { attendSonDestin } from './combat/hitModifiers';
 import { combatConditionCtx } from './combat/flowEval';
 import { etapeDeGarde } from './combat/protection';
+import { emitCombatEvent } from './combatEvents';
 import { journaliser } from './combatLog';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
@@ -26,7 +27,7 @@ import { toitsLeves } from './monde/volume/volume';
 import type { GesteRetenu } from './pendings/cloture';
 import { ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
 import { estJete } from '../engine/tests';
-import { effectSourcesOf, fireTriggers } from './triggeredEffects';
+import { effectSourcesOf } from './triggeredEffects';
 
 /** Ce que lit le refus d'entrer : le groupe, l'heure et ceux dont le destin se décide. */
 type EtatDuSeuil = Pick<Jeu, 'party' | 'gameTime' | 'campaignNarratif' | 'pendingFateSave' | 'fateSaveQueue'> & Partial<CatalogueDeLaPartie>;
@@ -71,7 +72,7 @@ export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, ges
 /** Joue, sur chacun de `qui`, le groupe d'office, qui entre dans un lieu de nature `entree`, ses effets qui ne le retiennent pas. VDM 11 l.147 */
 export function eprouverLEntree(get: Get, set: SetFn, entree: NatureDEntree, qui?: readonly Combatant[]): void {
   const lignes: EntreeDuJournal[] = [];
-  for (const { h } of eprouvesPar(get(), entree, qui)) lignes.push(...fireTriggers(get, h, 'onAvantDEntrer', { set, entree }));
+  for (const { h } of eprouvesPar(get(), entree, qui)) emitCombatEvent('onAvantDEntrer', { get, set, battle: get().battle, self: h, sink: (e) => { lignes.push(e); }, triggerCtx: { entree } });
   if (lignes.length) journaliser(get, set, lignes, 'etat');
 }
 

@@ -3,7 +3,8 @@
  * entreprend hors combat. `entrepris`, à la déclaration d'un genre d'étape, les passe seul.
  * VDM 12 l.189, l.318, l.498
  */
-import { aggregateBatchStep, deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
+import { aggregateBatchStep } from './agregatDeBande';
+import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
 import { groupeDUnSeul, monoStep } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -11,6 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
@@ -35,7 +37,7 @@ const testsDeLEtape = (etape: CascadeStep) => etape.participants?.map((r) => ({ 
 function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
-  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = 'intermediaire', contexte: cadre, requireSL }) => {
+  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = DIFFICULTE_PAR_DEFAUT, contexte: cadre, requireSL }) => {
     const c = porteurParId(get(), id);
     if (!c || !estJete(result) || result.statuQuo) return [];
     if (!enPlusieursRounds(etape) && !issueDeTest(result, { requis: requireSL ?? 0 }, catalogue).reussi) return [];
@@ -95,6 +97,15 @@ export function sansLesGardes<C extends Parameters<CascadeApplier>[4]>({ steps, 
   return { steps: rendues, index: rang };
 }
 
+/** Rend à la bande jetée dont `jugee` est le Test jugé, parmi `steps`, ce que chacune de ses rangées a subi. EDOC 08 l.176 */
+function rendreLesRangees(steps: readonly CascadeStep[], jugee: CascadeStep): void {
+  for (const rangee of steps.find((s) => s.id === jugee.id)?.participants ?? []) {
+    const { outcome, faits } = jugee.participants?.find((r) => r.id === rangee.id) ?? {};
+    if (outcome) rangee.outcome = outcome;
+    if (faits) rangee.faits = faits;
+  }
+}
+
 /**
  * L'applier d'un genre dont le Test de Compétence est ENTREPRIS : les gardes de ses porteurs se jettent une fois par Test, puis
  * `applier` juge le Test, manqué par qui a manqué la sienne. Un Test manqué qui laisse un choix le rend à son joueur.
@@ -117,6 +128,7 @@ export function entrepris(applier: CascadeApplier): CascadeApplier {
     const { meta } = jugee;
     const out = applier(get, set, jugee, etape.actorId ? porteurParId(get(), etape.actorId) : undefined, sansLesGardes(ctx, cat));
     if (jugee.meta !== meta) step.meta = { ...step.meta, ...jugee.meta };
+    if (retenu) rendreLesRangees(ctx.steps, jugee);
     return out;
   };
 }

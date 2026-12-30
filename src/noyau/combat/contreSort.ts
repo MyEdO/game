@@ -65,7 +65,19 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { enfilerAuJournal } from '../effets/journal';
 import { tenuParUnHumain } from '../sieges';
 import { sourceDuPassif } from '../../engine/reverseToken';
-import { campSansSiege, idDansLaSequence, pushChoice, choiceStep, pushBand, participantsDuJet, testeurDOffice, testeurPrevu, type CampSansSiege, candidatsDuTest, composerLeJet } from '../rollSeam';
+import {
+  campSansSiege,
+  idDansLaSequence,
+  pushChoice,
+  choiceStep,
+  pushBand,
+  participantsDuJet,
+  testeurDOffice,
+  testeurPrevu,
+  type CampSansSiege,
+  candidatsDuTest,
+  composerLeJet,
+} from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneNonPosee } from '../targetingHolder';
 import { inversionsDeLIncantation, chancesDuJet } from '../soldeDuJet';

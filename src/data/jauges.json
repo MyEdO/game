@@ -4032,7 +4032,20 @@
         "max": 0,
         "id": "apaise-ciel",
         "label": "Apaisé",
-        "desc": "Il a eu, il y a peu, sous les yeux ce qu’il aime contempler.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 94,
@@ -4044,7 +4057,20 @@
         "max": 1,
         "id": "manque-ciel-1",
         "label": "Manque du ciel (1)",
-        "desc": "Un cran plus dur : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4072,7 +4098,20 @@
         "max": 2,
         "id": "manque-ciel-2",
         "label": "Manque du ciel (2)",
-        "desc": "Deux crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4100,7 +4139,20 @@
         "max": 3,
         "id": "manque-ciel-3",
         "label": "Manque du ciel (3)",
-        "desc": "Trois crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4128,7 +4180,20 @@
         "max": 4,
         "id": "manque-ciel-4",
         "label": "Manque du ciel (4)",
-        "desc": "Quatre crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4156,7 +4221,20 @@
         "max": 5,
         "id": "manque-ciel-5",
         "label": "Manque du ciel (5)",
-        "desc": "Cinq crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4184,7 +4262,20 @@
         "max": 6,
         "id": "manque-ciel-6",
         "label": "Manque du ciel (6)",
-        "desc": "Six crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-azyr",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Marque",
+              "sum": "51a711da90d947f7"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4228,7 +4319,20 @@
         "max": 0,
         "id": "apaise-feu",
         "label": "Apaisé",
-        "desc": "Il a eu, il y a peu, sous les yeux ce qu’il aime contempler.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "source": {
           "book": "vents-de-la-magie",
           "page": 130,
@@ -4240,7 +4344,20 @@
         "max": 1,
         "id": "manque-feu-1",
         "label": "Manque du feu (1)",
-        "desc": "Un cran plus dur : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4268,7 +4385,20 @@
         "max": 2,
         "id": "manque-feu-2",
         "label": "Manque du feu (2)",
-        "desc": "Deux crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4296,7 +4426,20 @@
         "max": 3,
         "id": "manque-feu-3",
         "label": "Manque du feu (3)",
-        "desc": "Trois crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4324,7 +4467,20 @@
         "max": 4,
         "id": "manque-feu-4",
         "label": "Manque du feu (4)",
-        "desc": "Quatre crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4352,7 +4508,20 @@
         "max": 5,
         "id": "manque-feu-5",
         "label": "Manque du feu (5)",
-        "desc": "Cinq crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
@@ -4380,7 +4549,20 @@
         "max": 6,
         "id": "manque-feu-6",
         "label": "Manque du feu (6)",
-        "desc": "Six crans plus durs : ses Tests de Force Mentale et d’Intelligence, jusqu’à Très Difficile.",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "marques-arcaniques-d-aqshy",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Marque",
+              "sum": "780c90a0e0be0443"
+            }
+          ]
+        },
         "passive": [
           {
             "op": "testMod",
