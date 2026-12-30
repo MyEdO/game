@@ -15,6 +15,7 @@ import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { AUX_ORDRES, PREDICTION, SUITES } from './joueurDeCampagne.testkit';
+import { vecue } from './joueurDeCampagne/semaineZero';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 /** Le geste de la carte qui ouvre la page de la semaine au camp. */
@@ -125,6 +126,7 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
         relais: () => 'http://localhost:8787', fetch: roomOuverte, compression, minuterie: minuterieDuTest, stockage,
         socket: siege === 0 ? relais.socketDeLHote : relais.socketDuSiege(siege), panne: (erreur) => { throw erreur; },
       }, vie.signal);
+      vecue.choisir('faite');
       entreeDeLAccueil(racine, 'salon')!.click();
     };
     const $ = (sel: string) => racine.querySelector<HTMLElement>(`.joueur-de-campagne:not([hidden]) ${sel}`);

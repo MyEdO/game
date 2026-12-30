@@ -113,6 +113,9 @@ export function dangersDeLaRoute(carte: WorldMap, route: Pick<MapRoute, 'id'>, c
 export const placeDeLAdversaire = (scene: Scene, rencontre: Pick<EncounterDef, 'adversaire' | 'members'>): Pt | undefined =>
   rencontre.members?.length ? undefined : rencontre.adversaire && scene.entryPoints?.[rencontre.adversaire.id];
 
+/** La scène `scene` d'un combat, sans les gens qui y tiennent un établissement (`SceneEntity.etablissement`). PUR. MyEdO/game#5215 */
+export const sansSesTenanciers = (scene: Scene): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.kind !== 'personnage' || !e.etablissement) });
+
 /** Une rencontre et ses adversaires, par profil et par nombre, sous leurs gabarits. */
 export type RencontreAuxAdversaires = Pick<AuthoredEncounter, 'id' | 'surprise'> & { adversaires: readonly { readonly id: string; readonly count: number; readonly gabarits?: GabaritApplique[] }[] };
 

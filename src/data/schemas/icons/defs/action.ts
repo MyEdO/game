@@ -98,6 +98,16 @@ export const icons: IconFamily = [
       `<path ${K} d="M17.4 4.9 L19 3.1 M19.6 7.2 L21.9 6.6 M15.9 2.9 L16.2 1.6"/>`,
   },
   {
+    id: 'action/escalader',
+    label: 'Escalader',
+    trace: '<path d="M4.500 20.500V4.500M11 20.500V4.500M4.500 8h6.500M4.500 12.500h6.500M4.500 17h6.500M17.500 19V6M14.500 9l3-3 3 3M14.500 16l3 3 3-3"/>',
+  },
+  {
+    id: 'action/sauter-en-bas',
+    label: 'Sauter en bas',
+    trace: '<path d="M3 7.500h7.500V20.500M10.500 4.500c5 0 7 3 7 9M14.500 11l3 3 3-3M14 20.500h7"/>',
+  },
+  {
     id: 'action/monter-en-selle',
     label: 'Monter en selle',
     trace: '<path d="M5 20v-6l4-6.500 5-3.500 1 3.500 4 3-2 3-4-1-2.500 3V20"/>',
@@ -187,5 +197,20 @@ export const icons: IconFamily = [
     id: 'action/changer-d-arme',
     label: 'Changer d’arme',
     trace: '<path d="M4.500 8.500h13l-3.500-3.500M19.500 15.500h-13l3.500 3.500"/>',
+  },
+  {
+    id: 'action/tir-immobile',
+    label: 'Tir immobile',
+    trace: '<circle cx="9" cy="5.500" r="2.500"/><path d="M8.500 8v7M8.500 15h6v5.500M8.500 15l-2 5.500H3M8.500 10.500H21M17.500 7v7"/>',
+  },
+  {
+    id: 'action/tir-dans-le-tas',
+    label: 'Tirer dans le tas',
+    trace: '<circle cx="7" cy="14" r="2"/><circle cx="17" cy="14" r="2"/><circle cx="12" cy="16" r="2"/><path d="M3 21c0-5 8-5 8 0M13 21c0-5 8-5 8 0M4 3l7.500 7.500M11.500 7v3.500H8"/>',
+  },
+  {
+    id: 'action/distraire',
+    label: 'Distraire',
+    trace: '<path d="M6 16C7 10 5 8 3 9c1-5 5-5 7-2l2-4 2 4c2-3 6-3 7 2-2-1-4 1-3 7zM6 19.500h12"/>',
   },
 ];

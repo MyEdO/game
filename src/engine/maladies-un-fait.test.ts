@@ -46,7 +46,7 @@ const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 const contexte = { idNeuf: idsDeTest, onTempsDeMaladie: auxDes(desDuTest, catalogue), auteurId: null, catalogue };
-const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', ...over });
+const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', ...over });
 const portee = (id: string, jours: number, over: Partial<Disease> = {}): Disease =>
   ({ ...contractDisease(id, { incubation: 'instant', duration: enJours(jours) }, catalogue)!, phase: 'active', minutesLeft: jours * MINUTES_PER_DAY, ...over });
 /** Le seul fait de `a`, quand `a` ne porte que lui. */

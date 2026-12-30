@@ -67,10 +67,10 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     expect([marc.titre(), ...invites.map((j) => j.$(AUX_ORDRES) !== null)], 'la semaine 3 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 3 }), true, true]);
 
     await anna.ordonner();
+    // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst.
     changer(monde(), (s) => {
       const tenant = { faction: { id: s.compagnies.map((c) => c.faction).find((f) => f === SIGMAR)! } };
-      // Sans la Fosse : tenue avec le reste, la cité aurait un maître au bout des huit jours de la semaine.
-      return { tenants: Object.fromEntries(s.worldMap!.places.filter((p) => p.id !== 'fosse').map((p) => [p.id, tenant])), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
+      return { tenants: Object.fromEntries(s.worldMap!.places.flatMap((p) => (p.id === IA_EN_LIGNE.garde ? [] : [[p.id, tenant]]))), scheduledEffects: s.scheduledEffects.map((e) => ({ ...e, executeAt: s.gameTime + 60 })) };
     });
     await lireSaFin(MITTHERBST.perdu, carl, marc, anna);
     await lireSaFin(MITTHERBST.gagne, anna, marc, carl);

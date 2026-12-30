@@ -56,7 +56,7 @@ function clinique(edition: CritDoc['jeu'], repetition?: typeof recidive): CritDo
 }
 
 const cat = catalogueDeTest({ ...livreDe(base), 'criticals.json': [clinique('ldb', recidive), clinique('aa', recidive)] });
-const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', wounds: blessuresDeBase(10), ...over });
+const C = (over: Partial<Combatant> = {}) => combattantDeTest({ camp: 'groupe', wounds: blessuresDeBase(10), ...over });
 const hasCondOp = (ops: ReturnType<typeof spellOps>, id: string) =>
   ops.some((o) => o.op === 'condition' && o.id.id === id);
 

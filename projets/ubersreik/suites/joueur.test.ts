@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { EN_SCENE, partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
@@ -10,13 +10,12 @@ import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
-import { sansEvenementDInterlude } from '../../../src/noyau/cascade.testkit';
 import { demarrer } from '../page';
 import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire', 'La Marktplatz', sansEvenementDInterlude);
+verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire', 'La Marktplatz');
 
 describe('La ville en guerre ouverte', () => {
   let paix: () => void;
@@ -45,7 +44,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     expect(etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
     clic('[data-jeu*="fiche"]:enabled');
     expect(etat().pendingCascade, 'jouée sans le joueur').toBeNull();
-    expect(section.querySelector('[data-piece="sections-du-heros"]'), 'la fiche demandée').not.toBeNull();
+    expect(section.querySelector('.gs-fiche'), 'la fiche demandée').not.toBeNull();
     ouverte!.partie.fermer();
     section.remove();
   }, 120000);
@@ -58,7 +57,7 @@ describe('La promenade de la partie joueur', () => {
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
     recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');
-    expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
+    expect(page.querySelector(`${EN_SCENE} [data-parcourir]`)).not.toBeNull();
     page.remove();
   }, 60000);
 });
@@ -97,13 +96,12 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     return { section, $, stockage, retour, avant, etat: () => ouverte!.partie.etat() };
   }
 
-  it('mort, la bannière « Le groupe a péri » couvre la carte, sans le lieu ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
+  it('mort, la bannière « Le groupe a péri » tient la page ; « Retour au menu » quitte la partie joueur, dont la sauvegarde reste celle d’avant la mort (MyEdO/game#7404)', () => {
     const { section, $, stockage, retour, avant, etat } = tourDuGroupeFrappe([{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }]);
     expect(etat().partyWiped, 'témoin : le groupe anéanti').toBe(true);
     const banniere = $('.vue [data-jeu*="aneantissement"]:enabled');
     expect(banniere?.textContent).toContain('Retour au menu');
     expect(section.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
-    expect([$('.lieu-ouvert'), $('.carte-du-tour')!.hidden], 'sur la carte, sans le lieu').toEqual([null, false]);
     expect(retour).not.toHaveBeenCalled();
     banniere!.click();
     expect(retour, 'la partie joueur quittée').toHaveBeenCalledTimes(1);
@@ -114,7 +112,8 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
   it('sauvé par son Destin, il se réveille à l’aube et le tour suivant s’offre (LDB 17 l.31 ; MyEdO/game#7743)', () => {
     const { section, $, etat } = tourDuGroupeFrappe([{ op: 'kill' }]);
     expect([etat().partyWiped, etat().tourDeCampagne!.numero, etat().party.map((h) => h.conditions.some((c) => c.id === 'inconscient'))]).toEqual([false, 2, [false]]);
-    expect($('[data-tour]:enabled')).not.toBeNull();
+    $('[data-bilan-lu]')!.click();
+    expect($(`${EN_SCENE} [data-tour]`)).not.toBeNull();
     section.remove();
   }, 120000);
 });

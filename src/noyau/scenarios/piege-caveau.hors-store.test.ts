@@ -30,7 +30,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
   const herse = scene.triggers.find((t) => t.id === 'herse')!;
   const dalle = scene.triggers.find((t) => t.id === 'dalle-piegee')!;
   const cleDuCaveau = scenarioConstruit.narratif!.objets[0];
-  const withKey = [combattantDeTest({ id: 'h', label: 'h', kind: 'heros', items: [{ trappingId: cleDuCaveau.id } as never] })];
+  const withKey = [combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', items: [{ trappingId: cleDuCaveau.id } as never] })];
   const at = (flags: Record<string, boolean>, party: ConditionCtx['party'] = []) =>
     evalCondition(herse.when!, { flags, gameTime: 0, party });
 

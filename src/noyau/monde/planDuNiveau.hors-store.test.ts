@@ -340,10 +340,10 @@ describe('plans de carrière livrés', () => {
       expect(sortsMineursGratuits(etapes)).toEqual([]);
     });
 
-    it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf au plan', () => {
+    it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf, ni à l’achat ni au plan (LDB 10 l.715)', () => {
       const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan'), 2, IDS, sourceDeLaGraine);
       const releve: Combatant = { ...porte, characteristics: { ...porte.characteristics, 'force-mentale': porte.characteristics['force-mentale'] + 20 } };
-      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.famille === 'mineure'), 'prémisse : un sort mineur est gratuit').toBe(true);
+      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.famille === 'mineure')).toBe(false);
       expect(sortsMineursGratuits(planDuNiveau(releve, sourceDeLaGraine))).toEqual([]);
     });
   });

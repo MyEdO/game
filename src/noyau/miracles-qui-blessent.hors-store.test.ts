@@ -32,7 +32,7 @@ poserLesSorts(...MIRACLES, ARCANE, PROJECTILE);
 
 const CIBLES = ['a', 'b', 'c'];
 const partie = (talents: Combatant['talents']) => {
-  const b = ouvrir('4e', [mage({ talents }), ...CIBLES.map((id, i) => pion(id, 'ennemi', 7 + i)), loin()], true);
+  const b = ouvrir('4e', [mage({ talents }), ...CIBLES.map((id, i) => pion(id, 'ennemis', 7 + i)), loin()], true);
   tourDe(b, 'mage');
   return b;
 };

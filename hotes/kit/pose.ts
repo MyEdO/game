@@ -4,7 +4,7 @@
  * (`data-zone-posee`) dont la chaîne change ; un gabarit sans zones se remplace entier. Ce que l'utilisateur tient lui
  * reste : le clic commencé (la pose attend qu'il finisse), la frappe et le curseur (le champ n'est pas remplacé), le
  * focus, les `details` qu'il a ouverts ou fermés, le défilement tant que l'identité (`data-cle`) est la même.
- * `poserLesCouches`, `poserLeDialogue` et `poserLImpression` posent le reste d'une page.
+ * `poserLesCouches`, `poserLeDessin`, `poserLeDialogue` et `poserLImpression` posent le reste d'une page.
  */
 import { dialogue } from './dialogues';
 import { ajusterLaScene } from './ecran';
@@ -359,6 +359,11 @@ export function poserLesCouches<N extends string>(racine: HTMLElement, couches: 
   });
   racine.replaceChildren(...posees.map(([, el]) => el));
   return Object.fromEntries(posees) as Record<string, HTMLElement> as Record<N, HTMLElement>;
+}
+
+/** Pose dans `support`, à la place de ce qu'il tenait, le `dessin` d'un calque de la page : un tracé, ou des pièces du kit. */
+export function poserLeDessin(support: Element, dessin: string): void {
+  support.innerHTML = dessin;
 }
 
 /** Ce qui tenait le focus à l'ouverture du dialogue de chaque couche, et la clé qui le retrouve redessiné. */

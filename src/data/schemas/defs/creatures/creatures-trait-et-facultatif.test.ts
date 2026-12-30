@@ -26,6 +26,19 @@ describe('creatures.json — un Trait au profil ou en Facultatif', () => {
   });
 });
 
+describe('creatures.json — une Compétence désignée s’écrit une fois (#6798)', () => {
+  it('refuse la même Compétence à deux valeurs, à la forme de base comme à celle d’une variante', () => {
+    const calme = [{ id: 'calme', value: 50 }, { id: 'calme', value: 40 }];
+    expect(fautes([], [], { skills: calme })).toEqual([expect.stringMatching(/^0\.skills\.1 .*« calme »/)]);
+    expect(fautes([], [], { variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, skills: calme }] }))
+      .toEqual([expect.stringMatching(/^0\.variants\.0\.skills\.1 .*« calme »/)]);
+  });
+  it('accepte deux spécialisations, et deux emplacements au choix', () => {
+    expect(fautes([], [], { skills: [{ id: 'savoir', spec: 'plantes', value: 50 }, { id: 'savoir', spec: 'science', value: 45 },
+      { id: 'savoir', choix: true, value: 55 }, { id: 'savoir', choix: true, value: 50 }] })).toEqual([]);
+  });
+});
+
 describe('creatures.json — la Résistance à la Magie exclut les lanceurs sous le cœur 5e (CRB 115 l.174 ; CRB 021 l.394)', () => {
   const CRB = { source: { book: 'core-rulebook-5e', page: 1 } };
   const lanceur = { skills: [{ id: 'focalisation', value: 40 }] };

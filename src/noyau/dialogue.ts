@@ -53,7 +53,7 @@ import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
 /** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
-const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
+const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'revelerLesObjectifs', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
 
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
 function aDistance(d: Dialogue): Dialogue {
@@ -122,7 +122,7 @@ export interface TestAnnonce {
  *  le Test que jette l'interlocuteur ou l'équipage, le Test secret et celui de chacun. LDB 09 l.30 ; CRB 020 l.17 */
 function refusHorsDePortee(test: FlowTest, ctx: ContexteDuTest): RaisonDuRefus | null {
   if (!test.skill || !ctx.groupe?.length || test.interlocuteur || test.crewTestType || test.secret || test.chacun) return null;
-  const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.trajet?.savoirs ?? []);
+  const voies = voiesDuTestDeFlux(test, ctx.cc.monde?.savoirs() ?? []);
   return ctx.groupe.some((h) => voies.some((v) => peutTenter(h, v, catalogueDu(ctx)))) ? null : refusPersonneNePeutTenter({ skill: test.skill });
 }
 
@@ -295,7 +295,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
 export function libelleDuTestAnnonce(test: TestAnnonce, cat: Catalogue = catalogueDuProcessus()): string {
   const quoi = testSkillLabel(test, cat) ?? '';
   const diff = libelleDeDifficulte(test.difficulty, coeurDeLaPartie(cat));
-  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, dr: test.drCible });
+  if (test.drCible != null) return t('dlg.testTagCumul', { quoi, diff, cumul: t('jet.compteDR', { n: test.drCible }) });
   return t(test.interlocuteur ? 'dlg.testTagInterlocuteur' : 'dlg.testTag', { quoi, diff });
 }
 

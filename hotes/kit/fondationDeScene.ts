@@ -1,8 +1,8 @@
 /**
  * LA BANDE QUI SE RECRUTE, EN SCÈNE (MyEdO/game#5215 ; MyEdO/game#7875) : sans chef, ceux qui peuvent la mener, debout devant leur lieu ;
  * avec lui, ses recrues, puis ses membres, chacun à son onglet ; à droite la fiche de celui que le joueur regarde et le geste qui le prend.
- * La même page sert à la fondation et au camp. Zones de `src/hote/fondation.ts`. Chaînes HTML que dessinent `piecesDeScene.css` et
- * `grandeScene.css`.
+ * La même page sert à la fondation, au camp et au groupe qui se compose (MyEdO/game#7801). Zones de `src/hote/fondation.ts`. Chaînes
+ * HTML que dessinent `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { Bouton, Entite, Puce } from '../../src/hote/elements';
 import type { comptesDeLaFondation, ZonesDeLaFondation } from '../../src/hote/fondation';
@@ -13,6 +13,7 @@ import { ecu } from './ecu';
 import {
   appelDeScene,
   bourseDeScene,
+  demandeDeScene,
   ligneDeScene,
   modesDeScene,
   outilsDeScene,
@@ -22,6 +23,7 @@ import {
   pucesDeScene,
   scoresDeScene,
   type GesteDeScene,
+  type ValeurDeScene,
 } from './piecesDeScene';
 
 export interface VueDeLaFondation {
@@ -33,10 +35,19 @@ export interface VueDeLaFondation {
   geste: GesteDePage | null;
   retour: GesteDePage;
   refus: string | null;
+  /** Comment la page nomme ceux que le joueur a pris ; par défaut, sa bande. */
+  equipe?: string;
+  /** Les gestes de la page à côté de celui qui la quitte, et le choix qu'elle offre tant que personne n'est pris. */
+  outils?: readonly GesteDeScene[];
+  choix?: readonly ValeurDeScene[];
+  /** Ce qui se demande avant de perdre le groupe : rien d'autre ne se joue. */
+  demande?: Parameters<typeof demandeDeScene>[0];
+  /** Les dés de qui vient d'entrer tiennent la main devant la page, qui ne montre alors la fiche de personne. */
+  sousLesDes?: boolean;
 }
 
 /** Ce que le kit écrit lui-même à la page. */
-const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', aNommer: 'lieutenant à nommer' };
+const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', sorts: 'Sorts et prières', aNommer: 'lieutenant à nommer' };
 
 /** Le rang de `e` dans la bande, celui qu'il y tient ou celui qu'il y prendra. */
 const rangDe = (e: Entite): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id.startsWith('rang-de-bande/'));
@@ -70,44 +81,46 @@ function attaque(a: Entite): string {
     + pucesDeScene(qualites.map((q) => ({ nom: q.libelle, apercu: apercuDe(q.apercu) })));
 }
 
-/** La fiche de `e` : son rang et ce qu'il vaut, son profil, ses Attaques, ses Compétences, ses Talents et ses Traits, chacun à son aperçu. */
+/** La fiche de `e` : son rang et ce qu'il vaut, son profil, ses Attaques, ses sorts et ses prières, ses Compétences, ses Talents et ses Traits, chacun à son aperçu. */
 function fiche(e: Entite): string {
   const rang = rangDe(e);
   const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x !== rang);
   const parmi = (...genres: string[]) => puces.filter((p) => genres.some((g) => p.id.startsWith(`${g}/`)));
   const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${pucesDeScene(liste.map((p) => ({ nom: p.libelle, valeur: p.valeur, apercu: apercuDe(p.apercu) })))}` : '');
   const attaques = e.elements.filter((x): x is Entite => x.type === 'entite' && x.id.startsWith('arme/'));
-  const suite = parmi('competence', 'talent', 'trait');
-  return (rang ? ligneDeScene({ nom: rang.libelle, precision: rang.detail }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
+  const suite = parmi('competence', 'talent', 'trait', 'sort');
+  return (rang ? ligneDeScene({ nom: rang.libelle, dit: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6)
     + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map(attaque).join('')}` : '')
-    + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
+    + enPuces(MOTS.sorts, parmi('sort')) + enPuces(MOTS.competences, parmi('competence')) + enPuces(MOTS.talents, parmi('talent', 'trait'));
 }
 
-export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, refus }: VueDeLaFondation, d: DessinsDeLHote): string {
+export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, refus, equipe = MOTS.bande, outils = [], choix, demande, sousLesDes }: VueDeLaFondation, d: DessinsDeLHote): string {
   const titre = z['fondation.titre'][0], chefs = z['fondation.chefs'], membres = z['fondation.membres'], recrues = z['fondation.recrues'];
   const prets = chefs.filter(portrait);
   // Un membre renvoyé laisse la main au premier de la bande.
   const membre = membres.find((e) => e.id === regardee) ?? (regardee?.startsWith('membre/') ? membres[0] : undefined);
-  const aPrendre = membres.length ? recrues : prets;
+  const aPrendre = membres.length || !chefs.length ? recrues : prets;
   const vu = membre ?? aPrendre.find((e) => e.id === regardee) ?? aPrendre.find((e) => prise(e).refus === null) ?? aPrendre[0];
   const partir = geste && { nom: geste.libelle, designe: `data-id="${esc(geste.id)}"`, attrs: `data-geste="${esc(geste.id)}"`, fermee: geste.refus };
-  const prendre = vu && !membre ? appelDeScene({ ...gesteDe(prise(vu)), touche: 'Entrée' }) : '';
-  const enBande = [...(membre ? boutons(membre).map(gesteDe) : []), ...(prendre && membres.length && partir ? [{ ...partir, touche: 'E' }] : [])];
   const { effectif } = comptes;
+  const complet = !!effectif && effectif.membres >= effectif.max;
+  const prendre = vu && !membre && !(complet && partir) ? appelDeScene({ ...gesteDe(prise(vu)), touche: 'Entrée' }) : '';
+  const siens = vu ? boutons(vu).slice(0, membre ? undefined : -1).map(gesteDe) : [];
+  const enBande = [...siens, ...(prendre && membres.length && partir ? [{ ...partir, touche: 'E' }] : [])];
   const aNommer = membres.some((e) => !rangEnPied(e) && elementDe(e.elements, 'bouton', 'lieutenant')?.refus === null);
-  const pied = outilsDeScene(enBande) + (prendre || (partir ? appelDeScene({ ...partir, touche: 'Entrée' }) : ''));
+  const pied = demande ? demandeDeScene(demande) : outilsDeScene(enBande) + (prendre || (partir ? appelDeScene({ ...partir, touche: 'Entrée' }) : ''));
   return pageDeScene({
     classe: 'gs-compagnie gs-fondation', titre: texte(titre, 'etape'), refus,
     sous: `<p class="gs-devise">${titre.blason ? ecu(titre.blason, d) : ''}${esc([titre.nom, effectif && `${effectif.membres} sur ${effectif.max}`].filter(Boolean).join(' · '))}</p>${membres.length ? modesDeScene([
-      { nom: MOTS.recrues, attrs: 'data-regarde=""', tenue: !membre }, { nom: MOTS.bande, marque: aNommer ? MOTS.aNommer : undefined, attrs: `data-regarde="${esc(membres[0].id)}"`, tenue: !!membre },
-    ]) : ''}${bourseDeScene({ argent: comptes.argent, precision: comptes.gages }, d)}`,
-    outils: [{ nom: retour.libelle, touche: 'Échap', attrs: `data-geste="${esc(retour.id)}"`, fermee: retour.refus }],
+      { nom: MOTS.recrues, attrs: 'data-regarde=""', tenue: !membre }, { nom: equipe, marque: aNommer ? MOTS.aNommer : undefined, attrs: `data-regarde="${esc(membres[0].id)}"`, tenue: !!membre },
+    ]) : choix?.length ? modesDeScene(choix) : ''}${bourseDeScene({ argent: comptes.argent, precision: comptes.gages }, d)}`,
+    outils: [...outils, ...(demande ? [] : [{ nom: retour.libelle, touche: 'Échap', attrs: `data-geste="${esc(retour.id)}"`, fermee: retour.refus }])],
     corps: (membre ? rangDeCompagnons(membres.map((e) => debout(e, rangEnPied(e) ? rangDe(e)!.libelle : texte(e, 'metier'), e === vu, rangEnPied(e), d)).join(''), membres.length, 6)
-      : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, membres.length ? 'prix' : 'metier'), e === vu, undefined, d)).join('')
-        + chefs.filter((e) => !portrait(e)).map((e) => aCreer(e, portrait(prets[0]), d)).join(''), membres.length ? recrues.length : chefs.length, 6))
-      + panneauDeScene(vu ? {
+      : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, 'prix') || texte(e, 'metier'), e === vu, undefined, d)).join('')
+        + chefs.filter((e) => !portrait(e)).map((e) => aCreer(e, portrait(prets[0]), d)).join(''), aPrendre.length + chefs.filter((e) => !portrait(e)).length, 6))
+      + (sousLesDes ? '' : panneauDeScene(vu ? {
         titre: vu.nom, rang: membre && rangEnPied(membre), cle: vu.id, corps: fiche(vu), pied,
-        sousTitre: (membre || !membres.length ? [texte(vu, 'metier'), texte(vu, 'gages')] : [texte(vu, 'reste'), `${texte(vu, 'prix')}, ${texte(vu, 'gages')}`]).filter(Boolean).join(' · '),
-      } : { titre: MOTS.recrues, cle: 'recrues', corps: `<p>${MOTS.complet}</p>`, pied }, d),
+        sousTitre: [texte(vu, 'metier'), texte(vu, 'espece'), texte(vu, 'reste'), [texte(vu, 'prix'), texte(vu, 'gages')].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+      } : { titre: MOTS.recrues, cle: 'recrues', corps: `<p>${MOTS.complet}</p>`, pied }, d)),
   });
 }

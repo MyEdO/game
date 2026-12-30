@@ -14,7 +14,7 @@ export const scenario: TestScenario = {
   construire: (idNeuf, cat) => ({
     party: groupeVitrineDeScenario(idNeuf),
     scene: chasseAuNautilus('test-nautilus-ennemi', 'Traqué par un Nautilus', 'Une cogue chassée par un Nautilus en eau profonde (échelle MER 10 m/case).',
-      'Un Nautilus fait surface à 150 mètres. Tire avant qu’il ne plonge : sous l’eau, tes canons ne l’atteignent plus et ses torpilles, si.', 'ennemi')(cat),
+      'Un Nautilus fait surface à 150 mètres. Tire avant qu’il ne plonge : sous l’eau, tes canons ne l’atteignent plus et ses torpilles, si.', 'ennemis')(cat),
   }),
   autoCombat: 'chasse',
 };

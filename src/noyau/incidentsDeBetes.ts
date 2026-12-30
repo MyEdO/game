@@ -15,7 +15,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { pushStep, purposeDeLaCascadeEnCours, type CascadeApplier } from './cascade';
 import { positionDuGroupe } from './compagnies';
-import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetesDInterlude } from './dressageDInterlude';
+import { animauxDuHeros, specialisationDeLaBete, type EtatDesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, monoStep, stepDetail } from './rollSeam';
@@ -26,7 +26,7 @@ type Bete = Extract<Possession, { nature: 'bete' }>;
 
 /** Les bêtes du héros que vise l'incident, restreintes à la bête liée `bete` quand la liste en porte une. LDB 22 l.24,
  *  l.103 ; LDB 09 l.200-204 */
-function betesVisees(s: EtatDesBetesDInterlude, heros: Combatant, incident: IncidentDeBete, bete: string | undefined): Bete[] {
+function betesVisees(s: EtatDesBetes, heros: Combatant, incident: IncidentDeBete, bete: string | undefined): Bete[] {
   const betes = animauxDuHeros(s, heros).filter((b) => bete === undefined || b.uid === bete);
   if (incident.target === 'animal') return betes;
   return betesQuiPeuventLePorter(heros, betes).filter((b) =>
@@ -47,7 +47,7 @@ function testDeLaBete(get: Get, heros: Combatant, incident: IncidentDeBete, rang
     actor: heros,
     difficulty: incident.difficulty,
     ligne: { test, ...(peutTenter(heros, test) ? {} : { refus: refusNePeutTenter(heros, test) }) },
-    stake: combatStakeRef('interlude-rangee-test', { entryId: rangee }),
+    stake: combatStakeRef('rangee-test', { entryId: rangee }),
     meta: { incidentDeBete: [incident], rangeeDeLIncident: rangee, beteLiee: bete.uid },
   });
 }

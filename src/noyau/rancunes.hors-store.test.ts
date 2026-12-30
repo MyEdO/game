@@ -229,7 +229,7 @@ describe('le sang versé (DPG 22 l.53)', () => {
   type Adversaire = { id: string; groups?: string[]; par?: string; etat?: Partial<Combatant> };
   /** Gagne un combat où chaque adversaire est tombé sous les coups de `par` (défaut `e1`), puis relit. */
   const vaincre = (banc: Banc, ...adversaires: Adversaire[]) => {
-    const E = adversaires.map(({ id, groups = [], par = 'e1', etat = { dead: true } }) => combattantDeTest({ id, label: id, kind: 'ennemi', groups, misHorsDeCombatPar: par, ...etat }));
+    const E = adversaires.map(({ id, groups = [], par = 'e1', etat = { dead: true } }) => combattantDeTest({ id, label: id, camp: 'ennemis', groups, misHorsDeCombatPar: par, ...etat }));
     const combatants = [...banc.getState().party.map((h) => structuredClone(h)), ...E];
     const ordre = combatants.map((c) => c.id);
     banc.setState({ battle: { combatants, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never });

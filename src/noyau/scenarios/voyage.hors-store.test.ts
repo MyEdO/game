@@ -121,7 +121,7 @@ describe('16-voyage — la piste de Federholz mène à l’embuscade du sous-boi
     naitreDOffice(banc.getState);
     expect(banc.getState().battle).toBeNull();
     poserLeGroupe(banc.getState, banc.setState, { x: 5, y: 4 });
-    const ennemis = banc.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+    const ennemis = banc.getState().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
     expect(ennemis).toEqual(['enemy-enc-vembuscade-0', 'enemy-enc-vembuscade-1']);
   });
 });

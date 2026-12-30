@@ -34,6 +34,7 @@ import { openPartyTest, participantsDuJet, sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { fixtureText } from '../i18n/fixtureText';
 
 type Bete = Possession & { nature: 'bete' };
 const TALENT = 'assistant-animal';
@@ -101,7 +102,7 @@ const focaliser = (maitre: Combatant) => {
 /** Le Test du groupe en scène, par ses deux portes : le monteur de jet sans état, et le Flow de scène. */
 const PORTES = [
   ['le monteur de jet', (skill: string) => {
-    openPartyTest(g, banc.setState, { skill: { id: skill }, actionLabel: 'Test', difficulty: 'intermediaire', stake: { category: 'regles', id: 'soutien' } as never }, 'marchandage' as never);
+    openPartyTest(g, banc.setState, { skill: { id: skill }, actionLabel: fixtureText('Test'), difficulty: 'intermediaire', stake: { category: 'regles', id: 'soutien' } as never }, 'marchandage' as never);
     return etape();
   }],
   ['le Flow de scène', (skill: string) => {
@@ -297,7 +298,7 @@ describe('le Contre-sort', () => {
   /** Un ennemi lance Carreau sur le maître ; le jet tombé, l'hôte cède la main au Contre-sort. */
   const subirLeCarreau = (maitre: Combatant) => {
     const { battle } = g();
-    const ennemi = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const ennemi = battle!.combatants.find((c) => c.camp === 'ennemis')!;
     Object.assign(ennemi, { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }], spells: ['carreau'], pos: { ...lu(maitre.id).pos!, y: lu(maitre.id).pos!.y + 2 } });
     ennemi.characteristics.intelligence = 40;
     imposerLesD100(31);

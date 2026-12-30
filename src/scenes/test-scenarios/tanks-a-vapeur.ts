@@ -60,7 +60,7 @@ const champ = (cat: Catalogue): Scene => buildScene({
   encounters: [{
     id: ENC,
     members: [
-      { entityId: { id: 'notre-tank' }, side: 'allie' },
+      { entityId: { id: 'notre-tank' }, camp: 'groupe' },
       { entityId: { id: 'tank-adverse' } },
       ...[...MECANICIENS, ...FANTASSINS].map(({ id }) => ({ entityId: { id } })),
     ],

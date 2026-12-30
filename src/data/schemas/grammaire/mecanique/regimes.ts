@@ -51,9 +51,10 @@ export type ChampReserve = { [K in keyof DeclarationsDOps & string]: ChampsReser
  *  `ecartAvecLInterlocuteur` que dans les `modificateurs` d'un Test qui décrit son interlocuteur (`vsGroups`, `vsStatus`) et
  *  dans les rangées de la règle du Statut (`regles.json`) ; `objetIdentifie` et `respectDesExigences` qu'à
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
- *  porteur (`matchApplies`, `conditionsTenues`).
+ *  porteur (`matchApplies`, `conditionsTenues`) ; `lieuTenu` qu'à une rencontre, dont la scène porte la zone nommée
+ *  (`conditionDeRencontreSchema`).
  *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 04 l.159-167 ; LDB 10 l.19 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos'] as const;
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {

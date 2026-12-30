@@ -232,12 +232,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
+    if (log.length) pushReveal(get, set, { kind: 'round', title: t('upkeep.quotidien'), lines: log });
     enfilerLEntretien(get, set, steps);
   } else {
-    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
+    if (steps.length) openSequence(get, set, { title: t('upkeep.quotidien'), icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, { kind: 'round', title: t('upkeep.quotidien'), lines: log }, { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }

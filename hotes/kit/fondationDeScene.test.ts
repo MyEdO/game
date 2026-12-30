@@ -58,7 +58,7 @@ describe('la bande qui se fonde, en scène', () => {
     expect([renvoi.getAttribute('aria-disabled'), renvoi.dataset.bulle]).toEqual(['true', 'Il mène.']);
   });
 
-  it('le rang de chacun se lit sous son pied et s’explique à droite ; un lieutenant à nommer se dit à l’onglet', () => {
+  it('le rang de chacun se lit sous son pied et s’explique au survol, à droite ; un lieutenant à nommer se dit à l’onglet', () => {
     const rang = (id: string, nom: string) => puce(`rang-de-bande/${id}`, nom, null, `Ce que vaut un ${nom}.`);
     const avec = (e: Entite, ...elements: Entite['elements']): Entite => ({ ...e, elements: [...e.elements, ...elements] });
     const zones = (refus: string | null) => ({
@@ -66,12 +66,29 @@ describe('la bande qui se fonde, en scène', () => {
       'fondation.recrues': [recrue('r')],
     });
     const page = lire(zones(null), { regardee: 'membre/bas' });
-    expect([texte(page, '.gs-compagnon > span:not(.gs-pied)'), texte(page, '.gs-corps .gs-ligne')[0]]).toEqual([['Chef', 'Voleur'], 'Homme de mainCe que vaut un Homme de main.']);
+    expect([texte(page, '.gs-compagnon > span:not(.gs-pied)'), texte(page, '.gs-corps .gs-ligne')[0], page.querySelector<HTMLElement>('.gs-corps .gs-ligne')!.dataset.bulle]).toEqual([['Chef', 'Voleur'], 'Homme de main', 'Ce que vaut un Homme de main.']);
     expect([texte(page, '.gs-modes em'), texte(lire(zones('Au complet.')), '.gs-modes em')]).toEqual([['lieutenant à nommer'], []]);
   });
 
   it('au camp, la même page sans geste qui fasse partir la bande', () => {
     const page = lire({ 'fondation.membres': [membre('chef')], 'fondation.recrues': [recrue('r')] }, { geste: null });
     expect([gestes(page, '.gs-appel'), page.querySelector('[data-geste="commencer"]')]).toEqual([['engager/r'], null]);
+  });
+
+  it('le groupe qui se compose : le choix de la page tant que nul n’est pris, le nom de son équipe, les autres gestes d’une recrue ; au complet, Entrée fait partir', () => {
+    const choix = [{ nom: 'Règles 4e', attrs: 'data-edition="4e"', tenue: true }, { nom: 'Règles 5e', attrs: 'data-edition="5e"', tenue: false }];
+    const seul = lire({ 'fondation.recrues': [recrue('r')] }, { equipe: 'Votre groupe', choix });
+    expect([texte(seul, '.gs-modes button'), gestes(seul, '.gs-appel')]).toEqual([['Règles 4e', 'Règles 5e'], ['engager/r']]);
+    const avec = { 'fondation.membres': [membre('un')], 'fondation.recrues': [{ ...recrue('r'), elements: [bouton('retirer', 'Le retirer', RIEN), ...recrue('r').elements] }] };
+    const page = lire(avec, { equipe: 'Votre groupe', choix, comptes: { ...VUE.comptes, effectif: { membres: 1, max: 2 } } });
+    expect([texte(page, '.gs-modes button')[1], gestes(page, '.gs-panneau footer button')]).toEqual(['Votre groupe', ['retirer', 'commencer', 'engager/r']]);
+    expect(gestes(lire(avec, { comptes: { ...VUE.comptes, effectif: { membres: 2, max: 2 } } }), '.gs-appel')).toEqual(['commencer']);
+  });
+
+  it('une demande tient seule la main ; sous les dés d’un engagé, la fiche s’efface', () => {
+    const zones = { 'fondation.membres': [membre('un')], 'fondation.recrues': [recrue('r')] };
+    const demandee = lire(zones, { demande: { question: 'Quitter ce groupe ?', oui: { nom: 'Quitter', attrs: 'data-geste="quitter"' }, non: { nom: 'Rester', attrs: 'data-geste="rester"' } } });
+    expect([texte(demandee, '.gs-demande > p'), demandee.querySelector('[data-geste="factions"]'), gestes(demandee, '.gs-panneau footer button')]).toEqual([['Quitter ce groupe ?'], null, ['rester', 'quitter']]);
+    expect(lire(zones, { sousLesDes: true }).querySelector('.gs-panneau')).toBeNull();
   });
 });

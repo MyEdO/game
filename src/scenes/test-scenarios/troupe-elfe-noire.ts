@@ -24,7 +24,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     id: m.id, kind: 'personnage', creature: { id: m.creature }, pos: { x: m.x, y: m.y }, facing: 'O',
     combat: { gabarits: [gabaritDeScenario(m.gabarit, m.creature, cat)] },
   })),
-  encounters: [{ id: 'enc-troupe-elfe-noire', members: TROUPE.map((m) => ({ entityId: { id: m.id }, side: 'ennemi' as const })) }],
+  encounters: [{ id: 'enc-troupe-elfe-noire', members: TROUPE.map((m) => ({ entityId: { id: m.id }, camp: 'ennemis' as const })) }],
 }, cat);
 
 export const scenario: TestScenario = {

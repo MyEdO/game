@@ -29,6 +29,8 @@ import { REGLAGE } from '../noyau/tourDeCampagne.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { plateauEnVue, projeter } from './projection';
 import { composerLeJeu } from './catalogue';
+import { mondeEnVue } from '../noyau/carteEnVue';
+import { carteEnScene, lieuxVoisins } from './carteEnScene';
 import { enScene, groupeEnScene } from './enScene';
 import { preparatifsEnScene } from './preparatifsEnScene';
 import { departEnVue } from '../noyau/preparerLeDepart';
@@ -159,6 +161,30 @@ describe('les sorties de la scène', () => {
     expect(banc.getState().scene!.id).toBe('ruine');
     const [{ pos }] = sorties(banc);
     expect([pos.x, banc.getState().partyPos.x], 'la sortie vers l’ouest, et trois pas au-delà').toEqual([1, 4]);
+  });
+});
+
+describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
+  const carte = (banc: Banc, choisi?: string) => carteEnScene(partie(banc), mondeEnVue(partie(banc))!, choisi)!;
+  const gestes = (vue: ReturnType<typeof carte>) => vue.choisi.gestes.map((g) => g.id);
+
+  it('marque le lieu du groupe et celui qu’une route y relie, ses jours dessous ; les autres restent au loin', () => {
+    const banc = auPort();
+    expect([...lieuxVoisins(partie(banc))]).toEqual([RUINE]);
+    const etats = Object.fromEntries(carte(banc).lieux.map((l) => [l.nom, [l.etat, l.dessous]]));
+    const { jours } = departVers(partie(banc), RUINE)!;
+    expect(etats['Le Port']).toEqual(['camp', t('ecran.voyage.ici')]);
+    expect(etats['La Ruine']).toEqual(['offert', t('ecran.carte.jours', { n: jours, s: 's' })]);
+    expect(etats['La Ville haute']?.[0] ?? 'loin').toBe('loin');
+  });
+
+  it('s’ouvre au lieu du groupe, sinon à celui de l’objectif voisin ; un lieu choisi se rejoint une fois, au plus court', () => {
+    const banc = auPort();
+    expect([carte(banc).choisi.titre, gestes(carte(banc))], 'de son lieu, que la carte marque, on choisit où aller').toEqual([t('ecran.voyage.ouAller'), []]);
+    const ruine = carte(banc).lieux.find((l) => l.nom === 'La Ruine')!.id;
+    expect([carte(banc, ruine).choisi.titre, gestes(carte(banc, ruine))]).toEqual(['La Ruine', ['partir']]);
+    jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
+    expect(carte(banc).choisi.titre).toBe('La Ruine');
   });
 });
 

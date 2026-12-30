@@ -31,10 +31,10 @@ function siege() {
   lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
   const etat = banc.getState() as unknown as Jeu;
   const combattants = etat.battle!.combatants;
-  const ennemis = combattants.filter((c) => c.kind === 'ennemi' && c.weapons[0]?.type === 'melee');
+  const ennemis = combattants.filter((c) => c.camp === 'ennemis' && c.weapons[0]?.type === 'melee');
   return {
     banc,
-    heros: combattants.find((c) => c.kind === 'heros')!,
+    heros: combattants.find((c) => c.camp === 'groupe')!,
     cache: ennemis.find((c) => !combattantEnVue(etat, c))!,
     vu: ennemis.find((c) => combattantEnVue(etat, c))!,
   };

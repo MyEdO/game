@@ -55,7 +55,7 @@ const REUSSITE = 1;
 const ECHEC = 100;
 
 const active = (id: string) => contractDisease(id, { incubation: 'instant' }, CATALOGUE)!;
-const heros = (id: string, ...maladies: string[]): Combatant => combattantDeTest({ id, kind: 'heros', label: id, diseases: maladies.map(active) });
+const heros = (id: string, ...maladies: string[]): Combatant => combattantDeTest({ id, camp: 'groupe', label: id, diseases: maladies.map(active) });
 const portees = (h: Combatant): string[] => (h.diseases ?? []).map((d) => d.id);
 
 const LIEU = lieuDeTest('lieu-de-test');
@@ -237,7 +237,7 @@ describe('le groupe au pas ordinaire', () => {
     banc.setState({ battle: { combatants: copies, order: copies.map((c) => c.id), turn: 0, round: 1, log: [], over: null } as never });
     banc.getState().avancerLeTemps(5);
     expect(banc.getState().deferredUpkeepQueue.flatMap((e) => e.participants?.map((r) => [e.kind, r.id]) ?? [])).toEqual([['contagion', 'sain']]);
-    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
+    openCombatEndCascade(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const { battle } = banc.getState();
     exposes(banc, ECHEC);
     expect(battle!.combatants.map(portees)).toEqual([[TOUX], [TOUX]]);

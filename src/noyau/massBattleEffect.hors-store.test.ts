@@ -53,7 +53,7 @@ function battleEffect(spec: Partial<MassBattleSpec> = {}): Extract<Effect, { typ
 
 function apply(effects: Effect[]) {
   seedBattleRng(1234);
-  banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], battle: null, massBattle: null });
+  banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })], battle: null, massBattle: null });
   applyEffects(banc.getState, banc.setState, effects);
 }
 

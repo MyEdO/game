@@ -35,9 +35,9 @@ describe('Lot 4b — Sort à Test interne (Chute) cadence-aware en contexte d’
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const W = b.combatants.find((c) => c.kind === 'heros' && c.label === 'W')!;
-    const A = b.combatants.find((c) => c.kind === 'heros' && c.label === 'A')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const W = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'W')!;
+    const A = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'A')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     W.pos = { x: 10, y: 10 }; A.pos = { x: 11, y: 10 }; E.pos = { x: 12, y: 10 };
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });

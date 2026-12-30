@@ -118,7 +118,7 @@ export function premierJeuDuHeros(
   const { net, participantsDeCampagne, joueurLocal, succession } = s;
   const etat = { net, participantsDeCampagne, joueurLocal, succession };
   const { titulaireParHeros, droits } = succession;
-  if (heros.dead || heros.kind !== 'heros' || heros.aiControlled || heros.patron !== undefined
+  if (heros.dead || heros.camp !== 'groupe' || heros.aiControlled || heros.patron !== undefined
     || !estUnHeros(heros) || Object.prototype.hasOwnProperty.call(titulaireParHeros, heros.id)) {
     return { heros, etat };
   }

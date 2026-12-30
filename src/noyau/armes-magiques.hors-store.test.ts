@@ -57,12 +57,12 @@ const arme = (uid: string, kind: 'melee' | 'distance', ...ids: string[]): ItemIn
 
 /** Un héros qui tient `tenue`, porte `fourreau` dans un autre set et garde `sac` hors de ses sets. */
 function porteur(cat: Catalogue, tenue: ItemInstance | undefined, { fourreau, sac, ...over }: { fourreau?: ItemInstance; sac?: ItemInstance } & Partial<Combatant> = {}): Combatant {
-  const c = combattantDeTest({ id: 'h', kind: 'heros', items: [tenue, fourreau, sac].filter((i) => i !== undefined),
+  const c = combattantDeTest({ id: 'h', camp: 'groupe', items: [tenue, fourreau, sac].filter((i) => i !== undefined),
     loadouts: [{ id: 'main', main: tenue?.uid }, { id: 'autre', main: fourreau?.uid }] as Combatant['loadouts'], activeLoadoutId: 'main', ...over });
   recomputeLoadout(c, cat);
   return c;
 }
-const ennemi = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'e', kind: 'ennemi', ...over });
+const ennemi = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'e', camp: 'ennemis', ...over });
 
 describe.each(COEURS)('ce que la Qualité donne selon le type de l’arme (ADE II 04 l.224, l.233), cœur %s', (_nom, cat) => {
   it('au corps à corps : la Qualité conférée et la Caractéristique ; à distance : ni l’une ni l’autre', () => {
@@ -210,7 +210,7 @@ describe.each(COEURS)('ce que l’arme change au tour, cœur %s', (_nom, cat) =>
 
   it('sans siège qui le tienne, le porteur prend le premier Atout qui manque à l’arme', () => {
     const m = porteur(cat, arme('m', 'melee', 'changeante-fx', 'prompte-fx'));
-    auTour({ ...m, kind: 'ennemi' });
+    auTour({ ...m, camp: 'ennemis' });
     fireTriggers(banc.getState, vif(), 'onRoundStart', { set: banc.setState });
     expect(hasQuality(vif().weapons[0], 'lourde-fx' as never, cat)).toBe(true);
   });

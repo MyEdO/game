@@ -24,9 +24,9 @@ function catalogue(coeur: '4e' | '5e', aa: boolean, regles: Composition['regles'
   });
 }
 
-const heros = () => blesseDeTest(3, { id: 'h', kind: 'heros', characteristics: { endurance: 30 } });
+const heros = () => blesseDeTest(3, { id: 'h', camp: 'groupe', characteristics: { endurance: 30 } });
 const adversaire = (profil: SurchargeDeCombattant = {}) =>
-  blesseDeTest(3, { id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, ...profil });
+  blesseDeTest(3, { id: 'e', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, ...profil });
 
 describe.each([
   { coeur: '4e', aa: false, chute: true, saignement: true, figurantHorsCombat: false },

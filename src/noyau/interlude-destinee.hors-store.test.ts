@@ -28,7 +28,7 @@ const poserLeDe: PoseDe = (e) => e.kind === 'evenementDInterlude' ? 52 : poseSan
 
 function bancDeLaPredictrice(brass: number, avecDestinee = false) {
   const combattant = combattantDeTest({
-    id: 'h', label: 'Héros de test', kind: 'heros', progression: '5e',
+    id: 'h', label: 'Héros de test', camp: 'groupe', progression: '5e',
     ...(avecDestinee ? { talents: [{ talentId: TALENT, times: 1 }], destinee: PRECEDENTE } : {}),
   });
   const h = withBourseMoney(combattant, fromBrass(brass), idsDeTest);
@@ -46,7 +46,7 @@ function bancDeLaPredictrice(brass: number, avecDestinee = false) {
 
 describe('Destinée (CRB 021 l.203)', () => {
   it('le propriétaire propose, le monde refuse ou approuve et le texte reste stable jusqu’à sa décision', () => {
-    const heros = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
+    const heros = combattantDeTest({ id: 'h', camp: 'groupe', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
     const partie = creerPartie({
       ...etatInitialDuJeu(),
       party: [heros],
@@ -87,7 +87,7 @@ describe('Destinée (CRB 021 l.203)', () => {
   });
 
   it('en solo, la proposition et son accord traversent séparément la sauvegarde', () => {
-    const h = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
     const banc = ouvrirLeBanc({ etat: { party: [h] } });
     banc.actions.ecrireLHistorique('h', { destinee: PRECEDENTE.texte });
     chargerSurLeBanc(banc, sauverLeBanc(banc));
@@ -103,7 +103,7 @@ describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
     [undefined, 'destinee', 'tableau-des-destinees'],
     ['5e', TALENT, TABLE],
   ] as const)('un héros au cœur %s tire à la table de son Talent, la garde sur sa fiche et ne retire pas', (progression, talentId, tableId) => {
-    const h = combattantDeTest({ id: 'h', kind: 'heros', progression, talents: [{ talentId, times: 1 }] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', progression, talents: [{ talentId, times: 1 }] });
     const banc = ouvrirLeBanc({ etat: { party: [h] } });
     const tirer = () => ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer;
     expect(tirer()).toEqual({ geste: { verbe: 'tirerLaDestinee', args: ['h'] }, refus: null });
@@ -120,7 +120,7 @@ describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
 
   it('un second tirage demandé avant que le premier ne tombe est refusé ; la Destinée tirée va au roster de l’hôte', () => {
     const persistes: unknown[] = [];
-    const h = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1 }] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', talents: [{ talentId: 'destinee', times: 1 }] });
     const banc = ouvrirLeBanc({ etat: { party: [h] }, persisterLeHeros: ({ id, destinee }) => persistes.push([id, destinee]) });
     banc.actions.tirerLaDestinee('h');
     expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer?.refus).toEqual({ motif: 'mainTenue' });
@@ -131,8 +131,8 @@ describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
   });
 
   it('la Destinée convenue est déjà la sienne ; sans le Talent, rien ne se tire', () => {
-    const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1 }], destinee: PRECEDENTE });
-    const sans = combattantDeTest({ id: 's', kind: 'heros' });
+    const nomme = combattantDeTest({ id: 'h', camp: 'groupe', talents: [{ talentId: 'destinee', times: 1 }], destinee: PRECEDENTE });
+    const sans = combattantDeTest({ id: 's', camp: 'groupe' });
     const banc = ouvrirLeBanc({ etat: { party: [nomme, sans] } });
     expect(ficheDuPorteur(banc.getState(), 'h')?.destinee).toMatchObject({ prediction: PRECEDENTE, tirer: null, proposer: null });
     expect(ficheDuPorteur(banc.getState(), 's')?.destinee).toBeUndefined();

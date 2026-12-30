@@ -28,6 +28,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { pushReveal } from './effets/journal';
 import { suspendActiveCascade } from './cascade';
 import { fenetreDuJeu } from './combatAuto';
+import { fixtureText } from '../i18n/fixtureText';
 
 const SORTE = 'sorte-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Sorte de test' }] });
@@ -54,7 +55,7 @@ function scene(id: string): Scene {
   return s;
 }
 
-const EN_ROUTE: TravelPlan = { routeId: 'route', fromPlaceId: X, toPlaceId: Y, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 10, kmDone: 1, interrupted: false };
+const EN_ROUTE: TravelPlan = { routeId: 'route', fromPlaceId: X, toPlaceId: Y, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 10, kmDone: 1, diseasesAtStart: [], interrupted: false };
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -129,7 +130,7 @@ describe('jouer une autre compagnie depuis l’écran du lieu', () => {
   });
 
   it('refuse tant que l’entretien quotidien attend, l’écran du lieu tenant la main', () => {
-    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: fixtureText('Entretien quotidien'), lines: [] }, { purpose: 'upkeep' });
     suspendActiveCascade(g, banc.setState);
     expect([fenetreDuJeu(g())?.cle, refusDuChoix(g(), 'ecranDuLieu', 'jouer', C)]).toEqual(['ecranDuLieu', { motif: 'jetFerme', fermeture: 'etapesDues' }]);
   });

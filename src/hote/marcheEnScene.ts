@@ -45,7 +45,7 @@ function acheter(s: Partie, m: MarcheEnVue, { choisi: vu }: RegardAuComptoir, ca
     rayons: { cote: false, liste: [{ nom: t('ecran.marche.prixParEnc'), tuiles }] },
     vide: m.offres.length ? null : t('ecran.marche.vide'),
     choisi: o ? {
-      cle: o.id, nom: o.nom, faits: t('ecran.marche.parPointDEnc', { prix: argentEnMots(o.prixParEnc) }), qualites: [], membres: null,
+      cle: o.id, nom: o.nom, faits: t('ecran.marche.parPointDEnc', { prix: argentEnMots(o.prixParEnc) }), mesures: [], qualites: [], membres: null,
       gestes: o.evaluer ? [{ nom: t('ecran.marche.evaluer'), precision: null, jeu: appel(o.evaluer.geste), refus: humanizeRefus(o.evaluer.refus, cat) }] : [],
       ...(achat ? { contrat: {
         termes: [
@@ -92,7 +92,7 @@ function vendre(m: MarcheEnVue, { choisi: vu }: RegardAuComptoir, cat: Catalogue
     rayons: { cote: false, liste: m.cargaison.filter((p) => p.lots.length).map((p) => ({ nom: p.nom, tuiles: p.lots.map((x) => (
       { id: x.uid, nom: x.nom, precision: enc(x.enc), prix: x.prixDeBase, mention: x.nature, tenue: x === l, pale: x.vendre.refus !== null })) })) },
     vide: l ? null : t('ecran.marche.rienAVendre'),
-    choisi: l ? { cle: l.uid, nom: l.nom, faits: t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) }), qualites: [], membres: null, gestes } : null,
+    choisi: l ? { cle: l.uid, nom: l.nom, faits: t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) }), mesures: [], qualites: [], membres: null, gestes } : null,
     lignes: null,
     annonce: devis ? t(devis.cible === null ? 'ecran.marche.acheteurConnu' : devis.ragot ? 'ecran.marche.chancesApresRagot' : 'ecran.marche.chances', { cible: devis.cible ?? 0 }) : null,
     suite: l ? { touche: 'Entrée', nom: devis ? t('ecran.comptoir.vendre', { prix: argentEnMots(devis.estimation) }) : t('ecran.marche.vendre'), precision: null, jeu: appel(l.vendre.geste), refus: humanizeRefus(l.vendre.refus, cat) } : null,

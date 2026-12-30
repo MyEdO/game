@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => setCadence('manuel'));
 
 const g = () => banc.getState();
-const surprisDuGroupe = (): string[] => g().battle!.combatants.filter((c) => c.kind === 'heros' && c.conditions.some((k) => k.id === 'surpris')).map((c) => c.id);
+const surprisDuGroupe = (): string[] => g().battle!.combatants.filter((c) => c.camp === 'groupe' && c.conditions.some((k) => k.id === 'surpris')).map((c) => c.id);
 
 describe('Round 1 : la pause de début de Round', () => {
   for (const cadence of ['manuel', 'rapide', 'auto'] as const) {

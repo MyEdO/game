@@ -36,9 +36,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 function heroes(): Combatant[] {
   // À Mouvement égal, le plus lent se départage au DR de la manche (LDB 15 l.105-108).
   const party = [
-    combattantDeTest({ id: 'alix', label: 'Alix', kind: 'heros', movement: 4 }),
-    combattantDeTest({ id: 'brun', label: 'Brun', kind: 'heros', movement: 4 }),
-    combattantDeTest({ id: 'cott', label: 'Cott', kind: 'heros', movement: 4 }),
+    combattantDeTest({ id: 'alix', label: 'Alix', camp: 'groupe', movement: 4 }),
+    combattantDeTest({ id: 'brun', label: 'Brun', camp: 'groupe', movement: 4 }),
+    combattantDeTest({ id: 'cott', label: 'Cott', camp: 'groupe', movement: 4 }),
   ];
   banc.setState({ party });
   return party;

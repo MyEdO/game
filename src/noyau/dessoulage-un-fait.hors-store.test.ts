@@ -49,7 +49,7 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
   it('au DR 3 : le fait ivresse −1 et ses 7 h ; l’ivresse tient jusqu’à l’échéance, puis part, la gueule de bois jouée', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const h = combattantDeTest({
-      id: 'h1', label: 'Hardi', kind: 'heros', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
+      id: 'h1', label: 'Hardi', camp: 'groupe', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     applyOps(h, [{ op: 'intoxicate', tantQuIvre: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] }],
