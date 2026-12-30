@@ -1,8 +1,8 @@
 /**
  * Un objet inanimé (`isInanimate` : structure, véhicule, objet, pièce inerte) ne lance que le Test de sa
- * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 12 l.87 ; MDG 13 l.125, l.649 ; MDG 16 l.329) ; un
+ * Caractéristique d'objet, l'Endurance, sans Compétence (MDG 54 l.86 ; MDG 62 l.15, MDG 69 l.15 ; MDG 91 l.50) ; un
  * Test opposé exige que les deux adversaires fassent un Test (LDB 12 l.160) ; une attaque contre le bateau hors
- * équipage touche automatiquement (MDG 13 l.610). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
+ * équipage touche automatiquement (MDG 68 l.47). Ni Distraire, ni Intimider, ni Commandement ne visent une coque ;
  * un `choix` qui ouvre un Test que la coque ne lance pas n'est ni offert ni pris ; une coque ne se défend pas d'une
  * manœuvre de créature ; le Test d'Endurance d'une coque se jette toujours. #6613
  */
@@ -36,14 +36,14 @@ const coque = (id: string, camp: Combatant['camp'], pos: Combatant['pos']): Comb
 /** Les États qu'une branche `echec` pose sur la cible du Test. */
 const poser = (id: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
 const RIEN: Flow = { kind: 'sequence', etapes: [] };
-/** Déstabilisante (AA 08 l.83) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
+/** Déstabilisante (AA 49 l.7) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
 const RENVERSER: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') } }, { id: 'non', label: 'Non' }] };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
 const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'complexe' }, reussite: RIEN, echec: poser('empoisonne') };
-/** Le Test d'Endurance d'une coque (trident de Triton, MDG 16 l.329). */
+/** Le Test d'Endurance d'une coque (trident de Triton, MDG 91 l.50). */
 const ENDURER: Flow = { kind: 'test', test: { characteristic: 'endurance', difficulty: 'complexe' }, reussite: RIEN, echec: poser('a-terre') };
 
-/** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.331). */
+/** Un sort que sa cible oppose par sa Force Mentale (Fauche-démon, LDB 48 l.329). */
 const SORT_OPPOSE = 'sort-oppose-de-test';
 const SORT: NonNullable<LivreDeTest['spells.json']>[number] = {
   id: SORT_OPPOSE, type: 'spells', label: SORT_OPPOSE, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
@@ -96,7 +96,7 @@ const jouer = (caster: Combatant, target: Combatant, flow: Flow) =>
 const ids = (cs: readonly Combatant[]) => cs.map((c) => c.id);
 
 describe('un objet inanimé ne lance que le Test de sa Caractéristique d’objet (#6613)', () => {
-  it('Distraire (Athlétisme/Calme, LDB 10 l.364) : la coque n’est pas une cible, l’ennemi l’est', () => {
+  it('Distraire (Athlétisme/Calme, LDB 10 l.362) : la coque n’est pas une cible, l’ennemi l’est', () => {
     const { h, e, e2 } = terrain();
     expect(ids(distraireFoes(banc.getState().scene, h, banc.getState().battle!))).toEqual([e.id, e2.id]);
   });
@@ -138,14 +138,14 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
     expect([stacks(lu(coqueEnnemie.id), 'empoisonne', cat), stacks(lu(e2.id), 'empoisonne', cat)]).toEqual([0, 1]);
   });
 
-  it('témoin : le Test d’Endurance sans Compétence (MDG 16 l.329) se jette toujours par la coque', () => {
+  it('témoin : le Test d’Endurance sans Compétence (MDG 91 l.50) se jette toujours par la coque', () => {
     const { e, coqueEnnemie, lu } = terrain();
     imposerLesD100(100);
     jouer(e, coqueEnnemie, ENDURER);
     expect(stacks(lu(coqueEnnemie.id), 'a-terre', banc.getState().catalogue)).toBe(1);
   });
 
-  describe.each(MANOEUVRES.map((m) => [m.defense, m.id] as const))('manœuvre de créature à défense %s (MDG 13 l.610 ; LDB 12 l.160)', (_defense, id) => {
+  describe.each(MANOEUVRES.map((m) => [m.defense, m.id] as const))('manœuvre de créature à défense %s (MDG 68 l.47 ; LDB 12 l.160)', (_defense, id) => {
     /** Joue la manœuvre `id` de `attaquant` contre `cible` par le résolveur réel. */
     const manoeuvrer = (attaquant: Combatant, cible: Combatant) => {
       const livre = livreDe(banc.getState().catalogue);

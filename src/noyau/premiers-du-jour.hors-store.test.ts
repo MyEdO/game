@@ -1,4 +1,4 @@
-/** Le premier évité du jour se rouvre au changement de jour, pas avant. ADE II 04 l.485, l.503 */
+/** Le premier évité du jour se rouvre au changement de jour, pas avant. ADE II 21 l.483, l.501 */
 import { expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';

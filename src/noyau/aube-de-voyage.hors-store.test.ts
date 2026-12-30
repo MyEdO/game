@@ -77,7 +77,7 @@ function lendemain(veille: Id<'forceDeVent'>, faces: number[], imposees?: MeteoI
 const METEO = ['ciel-precipitations-mer-des-griffes', 'ciel-temperature-mer-des-griffes', 'ciel-visibilite-mer-des-griffes', 'ciel-vent-mer-des-griffes', 'mer-vent-direction'];
 const temps = (precipitations: CielDeMer['precipitations'], temperature: CielDeMer['temperature'], visibilite: CielDeMer['visibilite'], vent: CielDeMer['vent']): CielDeMer => ({ precipitations, temperature, visibilite, vent });
 
-describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 13 l.164-182, l.249-259)', () => {
+describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 63 l.5-23, l.89-96)', () => {
   it.each<[Season, number[], CielDeMer, string]>([
     ['ete', [1, 1, 1, 1, 3], temps('aucune', 'caniculaire', 'degage', 'calme-plat'), 'ouest'],
     ['ete', [5, 9, 10, 2, 7], temps('aucune', 'froide', 'puree-de-pois', 'legere-brise'), 'nord'],
@@ -91,7 +91,7 @@ describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 
     });
   });
 
-  it('une mer chaude ôte 2, au moins 1, à la Température et à la Visibilité (l.166) ; hors de sa région, rien', () => {
+  it('une mer chaude ôte 2, au moins 1, à la Température et à la Visibilité (MDG 63 l.7) ; hors de sa région, rien', () => {
     const chaude: WorldMap = {
       ...carteDeMer,
       regions: [{ id: regionDeTest('mer-du-sud'), label: 'Mer du Sud', merChaude: true }, { id: regionDeTest('golfe'), label: 'Golfe', parent: { id: regionDeTest('mer-du-sud') } }],
@@ -109,7 +109,7 @@ describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 
     expect(get().travelPlan!.sea).toMatchObject({ weather, windFrom, meteoDue: true, daysAtSea: 1 });
   });
 
-  it('la traversée rapide ne tire aucune météo (MDG 15 l.25-28)', () => {
+  it('la traversée rapide ne tire aucune météo (MDG 78 l.25-28)', () => {
     aQuai();
     startFastVoyage(get, set, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0]);
     expect(get().travelPlan!.sea!.weather).toBeUndefined();
@@ -117,7 +117,7 @@ describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 
   });
 });
 
-describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.271)', () => {
+describe('la force du vent se met à jour quatre fois par jour (MDG 63 l.108)', () => {
   it.each<[string, Id<'forceDeVent'>, number[], [string, number][], string]>([
     ['aucun 1', 'vent-modere', [5, 7, 2, 10], [['vent-variable', 0]], 'vent-modere'],
     ['deux 1, deux fois plus fort', 'brise-fraiche', [1, 6, 1, 9, 3, 5], [['vent-variable', 2], ['vent-variable-direction', 2]], 'vent-violent'],
@@ -129,7 +129,7 @@ describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.271)', 
   });
 });
 
-describe('une météo imposée au navire (MDG 15 l.152, l.155, l.247)', () => {
+describe('une météo imposée au navire (MDG 79 l.73, l.76, l.167)', () => {
   it('fixe son axe, dont aucun dé ne se tire', () => {
     expect(enMer([1, 1, 1, 1], { imposees: [{ meteo: { vent: { id: 'vent-violent' } } }] })).toEqual({
       des: [[METEO[0], 1], [METEO[1], 1], [METEO[2], 1], [METEO[4], 1]], weather: temps('aucune', 'caniculaire', 'degage', 'vent-violent'), windFrom: 'ouest', meteoDue: undefined,
@@ -141,20 +141,20 @@ describe('une météo imposée au navire (MDG 15 l.152, l.155, l.247)', () => {
     expect(lendemain('vent-modere', [1, 1, 1, 5, 5, 5, 5, 1], [{ label: 'Échue', jusqua: get().gameTime, meteo: { vent: { id: 'calme-plat' } } }]).vent).toBe('vent-modere');
   });
 
-  it.each([[7, 'vent-violent'], [8, 'violente-tempete']])('Tempête : 1d10 chaque matin, %i donne « %s » (l.248)', (de, vent) => {
+  it.each([[7, 'vent-violent'], [8, 'violente-tempete']])('Tempête : 1d10 chaque matin, %i donne « %s » (MDG 79 l.167)', (de, vent) => {
     const imposees: Omit<MeteoImposeeDuNavire, 'label' | 'jusqua'>[] = [{ meteo: { vent: { id: 'vent-violent' } }, aggravation: { de: { dice: { n: 1, sides: 10 } }, seuil: 8, meteo: { vent: { id: 'violente-tempete' } } } }];
     const { des, weather } = enMer([1, 1, 1, de, 1], { imposees });
     expect(des[3]).toEqual(['mer-meteo-imposee', de]);
     expect(weather!.vent).toBe(vent);
   });
 
-  it('Vents inhabituels : le vent dominant vient de l’est, les autres directions restent (l.196-197)', () => {
+  it('Vents inhabituels : le vent dominant vient de l’est, les autres directions restent (MDG 79 l.76)', () => {
     const vient = (direction: number) => enMer([1, 1, 1, 1, direction], { imposees: [{ ventInverse: true }] }).windFrom;
     expect([1, 6, 7, 8, 9, 10].map(vient)).toEqual(['est', 'est', 'nord', 'sud', 'ouest', 'est']);
   });
 });
 
-describe('le vent d’une descente (MSRC 07 l.21-33)', () => {
+describe('le vent d’une descente (MSRC 28 l.5-17)', () => {
   /** Le premier jour d'une descente en barge aux dés `faces`. */
   function surLeFleuve(faces: number[]) {
     aQuai('ete', { ...carteDeMer, routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 400, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 }] });

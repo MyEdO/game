@@ -108,7 +108,7 @@ describe('buildSeaPlan — appareillage sur le navire de campagne', () => {
     expect(() => planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550 })).toThrow(/seaHeading/);
   });
 
-  it('la traversée en vue compte en milles, la distance de la route telle quelle (MDG 13/15 l.57-78)', () => {
+  it('la traversée en vue compte en milles, la distance de la route telle quelle (MDG 78 l.56-78)', () => {
     set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])! });
     expect(voyageEnVue(get())).toMatchObject({ voie: 'maritime', unite: 'milles', km: 550, fait: 0 });
   });
@@ -181,8 +181,8 @@ describe('journée en mer — la journée est UNE cascade `purpose:travelDay` (#
       if (cur) kinds.push(cur.kind);
       stepCascade();
     }
-    expect(kinds).toContain('equipage-progression'); // Test quotidien de Progression (MDG 14 l.61, ch.15 l.78)
-    expect(kinds).toContain('equipage-orientation'); // « un Test par jour de voyage » (MDG 13 l.310)
+    expect(kinds).toContain('equipage-progression'); // Test quotidien de Progression (MDG 73 l.7, MDG 78 l.77)
+    expect(kinds).toContain('equipage-orientation'); // « un Test par jour de voyage » (MDG 64 l.7)
     expect(get().pendingRest).toBeTruthy(); // halte de nuit — machinerie de repos EXISTANTE
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
     // La journée de mer s'arrête au CRÉPUSCULE (18:00) : la nuit de sommeil (halte) enjambe minuit —
@@ -194,7 +194,7 @@ describe('journée en mer — la journée est UNE cascade `purpose:travelDay` (#
 describe('progression — cause « encalminé »/« affalé » pilotée par la STRUCTURE (sailsDown / m===null), pas par le libellé FR du vent', () => {
   beforeEach(freshState);
 
-  // Mer calme (calme-plat → cellule `encalmine` sur TOUS les aspects, ch.13 l.276) → eff.m === null,
+  // Mer calme (calme-plat → cellule `encalmine` sur TOUS les aspects, MDG 63 l.117) → eff.m === null,
   // indépendamment de `sailsDown` (posé par un jour de vent violent PRÉCÉDENT, ne dépend pas de la météo courante).
   function planAtProgression(sailsDown: boolean) {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
@@ -215,7 +215,7 @@ describe('progression — cause « encalminé »/« affalé » pilotée par la S
   });
 });
 
-describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 13 l.293, l.261-269)', () => {
+describe('voiles affalées sans ancre : la dérive est créditée le long du trajet (MDG 63 l.130, l.98-106)', () => {
   function derive(windFrom: 'ouest' | 'est' | 'nord', upgrades?: { id: string }[]): { miles: number; cause: SeaVoyageState['causeDuJour'] } {
     freshState();
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
@@ -243,7 +243,7 @@ describe('voiles affalées sans ancre : la dérive est créditée le long du tra
   });
 });
 
-// MDG 13 l.293, l.297 ; sea-navigation.json `vent.encalmine.maison` (#6869)
+// MDG 63 l.130, l.134 ; sea-navigation.json `vent.encalmine.maison` (#6869)
 describe('le jour de mer clos porte la cause de sa Progression dans son chrome, la distance dans kmFrom/kmTo', () => {
   beforeEach(freshState);
 
@@ -266,7 +266,7 @@ describe('le jour de mer clos porte la cause de sa Progression dans son chrome, 
     expect(jour.kmTo).toBe(jour.kmFrom);
   });
 
-  it('encalminé, son embarcation de bord le remorque au Mouvement 1 (MDG 13 l.299)', () => {
+  it('encalminé, son embarcation de bord le remorque au Mouvement 1 (MDG 63 l.136)', () => {
     const jour = jourClos((sea) => ({ weather: { ...sea.weather!, vent: 'calme-plat' } }), [{ id: 'embarcation-de-bord' }]);
     expect(jour.sea!.progression).toEqual({ cause: 'remorque' });
     const [avance, aUn] = [jour.kmTo - jour.kmFrom, seaMilesPerDay(1, true, 0, get().catalogue)];
@@ -311,14 +311,14 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
 
   it.each(([
     ['en haute mer', {}],
-    ['contre le courant d’un Détroit (MDG 13 l.505)', { detroit: { id: 'faible' }, courantDuDetroit: 'ouest' }],
+    ['contre le courant d’un Détroit (MDG 67 l.43)', { detroit: { id: 'faible' }, courantDuDetroit: 'ouest' }],
   ] as [string, Pick<MapRoute, 'detroit' | 'courantDuDetroit'>][]).flatMap(([eaux, detroit]) => [1, 3, 4, 6].map((graine) => [eaux, graine, detroit] as const)))(
     '%s, graine %i : une journée par jour de mer, chacune où la veille a fini, la dernière au récit de l’arrivée, jusqu’au port', (_eaux, graine, detroit) => {
     seedBattleRng(graine);
     set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], ...detroit }] } });
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
-    // imposé au navire (MDG 15 l.152) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
-    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.330.
+    // imposé au navire (MDG 79 l.73) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
+    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 64 l.27.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ annee: EPOCH_YEAR, mois: debut.mois, jour: debut.jour, heure: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: CielEcrit = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };

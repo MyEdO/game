@@ -1687,7 +1687,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 87,
-      "note": "Tableau des Classes et Carrières aléatoires, NADJ 14 l.81-125"
+      "note": "Tableau des Classes et Carrières aléatoires, NADJ 50 l.26-70"
     },
     "entries": [
       {
@@ -1919,7 +1919,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 18,
-      "note": "Tableau des Classes et Carrières aléatoires, ADE II 02 l.128-154"
+      "note": "Tableau des Classes et Carrières aléatoires, ADE II 08 l.27-53"
     },
     "entries": [
       {
@@ -2690,10 +2690,10 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 53 l.13-46 (folio 148), MCLB 54 l.19-52 (folio 149)"
     },
     "tableauDuLdb": true,
-    "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
+    "maison": "Seconds jets d’AA 10 l.5 et de VDM 14 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 10 l.7) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 54 l.5) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
     "entries": [
       {
         "id": "apothicaire",
@@ -2994,10 +2994,10 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 53 l.13-46 (folio 148), MCLB 54 l.19-52 (folio 149)"
     },
     "tableauDuLdb": true,
-    "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
+    "maison": "Seconds jets d’AA 10 l.5 et de VDM 14 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 10 l.7) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 54 l.5) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
     "entries": [
       {
         "id": "apothicaire",
@@ -3328,10 +3328,10 @@
     "source": {
       "book": "middenheim",
       "page": 148,
-      "note": "Tableau des Classes et Carrières aléatoires, MCLB 09 l.13-46 (folio 148), l.65-98 (folio 149)"
+      "note": "Tableau des Classes et Carrières aléatoires, MCLB 53 l.13-46 (folio 148), MCLB 54 l.19-52 (folio 149)"
     },
     "tableauDuLdb": true,
-    "maison": "Seconds jets d’AA 02 l.109 et de VDM 03 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 02 l.111) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 09 l.51) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
+    "maison": "Seconds jets d’AA 10 l.5 et de VDM 14 l.17 étendus à cette colonne : les Carrières y sont « toutes communes à l’Empire » (AA 10 l.7) et « les Middenlanders ont le même type d’occupation que les Reiklanders » (Middenheim 54 l.5) ; proposé au ticket #3908 (https://github.com/MyEdO/game/issues/3908#issuecomment-6841841671)",
     "entries": [
       {
         "id": "apothicaire",
@@ -3662,7 +3662,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 57,
-      "note": "Carrières norses, MDG 07 l.271-303"
+      "note": "Carrières norses, MDG 35 l.11-43"
     },
     "entries": [
       {
@@ -3833,7 +3833,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "La classe Côtier, MDG 09 l.9, l.21-30"
+      "note": "La classe Côtier, MDG 39 l.9, l.21-30"
     },
     "entries": [
       {
@@ -3939,7 +3939,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "La classe Côtier, MDG 09 l.9, l.21-30"
+      "note": "La classe Côtier, MDG 39 l.9, l.21-30"
     },
     "entries": [
       {
@@ -4005,7 +4005,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "La classe Côtier, MDG 09 l.9, l.21-30"
+      "note": "La classe Côtier, MDG 39 l.9, l.21-30"
     },
     "entries": [
       {
@@ -4081,7 +4081,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "La classe Côtier, MDG 09 l.9, l.21-30"
+      "note": "La classe Côtier, MDG 39 l.9, l.21-30"
     },
     "entries": [
       {
@@ -4157,7 +4157,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "La classe Côtier, MDG 09 l.9, l.21-30"
+      "note": "La classe Côtier, MDG 39 l.9, l.21-30"
     },
     "entries": [
       {
@@ -4197,7 +4197,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4227,7 +4227,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4272,7 +4272,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4302,7 +4302,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4357,7 +4357,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4387,7 +4387,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4417,7 +4417,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "Nouvelles Carrières, Jet optionnel, AA 02 l.109-128"
+      "note": "Nouvelles Carrières, Jet optionnel, AA 10 l.5-24"
     },
     "entries": [
       {
@@ -4447,7 +4447,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
-      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 03 l.23-31"
+      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 14 l.23-31"
     },
     "entries": [
       {
@@ -4477,7 +4477,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
-      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 03 l.23-31"
+      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 14 l.23-31"
     },
     "entries": [
       {
@@ -4507,7 +4507,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
-      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 03 l.23-31"
+      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 14 l.23-31"
     },
     "entries": [
       {
@@ -4537,7 +4537,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 35,
-      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 03 l.23-31"
+      "note": "Obtenir aléatoirement les nouvelles Carrières, Second lancer, VDM 14 l.23-31"
     },
     "entries": [
       {
@@ -8741,9 +8741,9 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
-      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 39 l.9, l.21-30"
     },
-    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 39 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
     "entries": [
       {
         "id": "artilleur-de-navire",
@@ -8985,9 +8985,9 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
-      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 39 l.9, l.21-30"
     },
-    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 39 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
     "entries": [
       {
         "id": "marin-cotier",
@@ -9234,9 +9234,9 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
-      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 39 l.9, l.21-30"
     },
-    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 39 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
     "entries": [
       {
         "id": "artilleur-de-navire",
@@ -9469,9 +9469,9 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
-      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 39 l.9, l.21-30"
     },
-    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 39 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
     "entries": [
       {
         "id": "artilleur-de-navire",
@@ -9718,9 +9718,9 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 58,
-      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 09 l.9, l.21-30"
+      "note": "Seafaring Asur, HEPG 25 l.27 ; MDG 39 l.9, l.21-30"
     },
-    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 09 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
+    "maison": "Le livre renvoie les Asurs de cette table aux carrières maritimes des Hauts elfes (MDG 39 l.21-30) sans en donner les plages : elles prennent la place des Riverains de la colonne, à la proportion de la table de La Mer des Griffes.",
     "entries": [
       {
         "id": "artilleur-de-navire",

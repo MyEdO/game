@@ -64,21 +64,21 @@ type EmplacementDObjetMagique = Extract<EmplacementDeDotation, { sorte: 'objetMa
 type EmplacementAtout = Extract<EmplacementDeDotation, { sorte: 'atout' }>;
 type EmplacementDeSpecialisation = Extract<EmplacementDeDotation, { sorte: 'specialisation' }>;
 
-/** Les dotations de la classe de la carrière `careerId`. LDB 05 l.552 */
+/** Les dotations de la classe de la carrière `careerId`. LDB 06 l.236 */
 export function dotationsDeLaClasse(careerId: string, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
   return entreeDe('classes', entreeDe('careers', careerId, cat)?.class.id, cat)?.trappings ?? [];
 }
 
-/** Les dotations de Classe et de Carrière du héros `p`, échangeables selon sa race. LDB 05 l.552, l.572 ; EDO 11 l.19 ; DPG 20 l.31-43 */
+/** Les dotations de Classe et de Carrière du héros `p`, échangeables selon sa race. LDB 06 l.236, l.256 ; EDO 79 l.15 ; DPG 20 l.31-43 */
 export function dotationsDuHeros(p: PorteurDEchange, careerId: string, careerLevel: number = 1, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
   return dotationsEchangeables([...dotationsDeLaClasse(careerId, cat), ...dotationsDesNiveaux(ligneDuHeros(p, careerId, cat), careerLevel)], p, cat);
 }
 
-/** Les dotations des Niveaux `levels` jusqu'au rang `niveau`. LDB 05 l.572 */
+/** Les dotations des Niveaux `levels` jusqu'au rang `niveau`. LDB 06 l.256 */
 export const dotationsDesNiveaux = (levels: readonly NiveauDeCarriere[], niveau: number): TrappingRef[] =>
   levels.filter((l) => l.niveau <= niveau).flatMap((l) => l.trappings);
 
-/** EDO 11 l.19 */
+/** EDO 79 l.15 */
 export const dotationsDuPnj = (careerId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] =>
   dotationsDesNiveaux(levelsForCareer(careerId, cat), niveau);
 
@@ -220,7 +220,7 @@ function multiEnsembles(atouts: readonly string[], n: number, depuis: number, ca
 }
 
 /** Les capacités magiques du genre d'artefact de l'objet `id`, une par cible pour celle qui en demande une (`specsSource`), sans celles
- *  que ses qualités de fiche refusent (`qualiteSuperflue`). ADE II 04 l.216-251, l.245 */
+ *  que ses qualités de fiche refusent (`qualiteSuperflue`). ADE II 21 l.214-249, l.243 */
 function capacitesProposees(id: string, cat: Catalogue): CombinaisonDAtouts[] {
   const t = garanti(entreeDe('trappings', id, cat), id, 'objet à enchanter');
   const porteur = { subType: groupeDeLArme(t, cat), qualities: t.qualities.map(qualityInstance) };
@@ -270,7 +270,7 @@ export const porteurDeLEspece = (sp: EntreeDuDataset<'species'>, cat: Catalogue 
 export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: tailleDuProfil(cr, cat), groups: groupsFor({ creature: cr }, cat) });
 
 /** L'arme `a` est offerte au porteur `p` quand elle naîtrait à sa Taille chez lui (`tailleALaNaissance`) et qu'elle n'est pas
- *  réservée à un autre peuple. ADE II 2 l.649, l.651, l.750 ; #4110 (2026-11-15, 2026-11-16) ; #4091 (2026-12-20) */
+ *  réservée à un autre peuple. ADE II 12 l.5, l.7, l.108 ; #4110 (2026-11-15, 2026-11-16) ; #4091 (2026-12-20) */
 const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme, cat: Catalogue): boolean =>
   possessionASaTaille(tailleALaNaissance({ armure: false, famille: a.groupe, sizeFor: a.sizeFor }, p.size, cat), p.size)
   && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));

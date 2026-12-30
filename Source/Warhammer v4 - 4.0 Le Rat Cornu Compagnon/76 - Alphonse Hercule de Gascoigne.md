@@ -89,6 +89,4 @@ Perception 40
 
 **Talents :** Combat déloyal, Dur à Cuire
 
-**Traits :** Arme (Coup-de-poing +6, Épée +7), Armure 1 **Possessions :** veste de cuir, arme simple (épée), coup-de-
-
-poing, bourse contenant 2d10 sous de cuivre
+**Traits :** Arme (Coup-de-poing +6, Épée +7), Armure 1 **Possessions :** veste de cuir, arme simple (épée), coup-de-poing, bourse contenant 2d10 sous de cuivre

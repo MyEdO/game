@@ -16,11 +16,11 @@ export interface WeaponLoadState {
   loadedAmmoUid?: string;
   /** L'arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
   loaded?: boolean;
-  /** DR cumulés du Test étendu de Projectiles vers son Indice `reload` (pas des Actions). LDB 62 l.335 */
+  /** DR cumulés du Test étendu de Projectiles vers son Indice `reload` (pas des Actions). LDB 62 l.333 */
   reloadProgress?: number;
   /** Les Actions qui dégagent et rechargent l'arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
   degagement?: number;
-  /** À répétition (Indice) : munitions restantes dans le chargeur. LDB 62 l.229, l.231 */
+  /** À répétition (Indice) : munitions restantes dans le chargeur. LDB 62 l.227, l.229 */
   chambered?: number;
   /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
   atoutEntame?: string;
@@ -74,24 +74,24 @@ export function loadRegister(c: Combatant, weapon: Weapon, mode: 'lecture' | 'ec
 }
 
 /** CETTE arme est-elle prête à tirer : une PIÈCE non renseignée est réputée amorcée (`loaded !== false`), une arme
- *  personnelle chargée (`loaded === true`). LDB 62 l.335 */
+ *  personnelle chargée (`loaded === true`). LDB 62 l.333 */
 export function weaponLoaded(c: Combatant, weapon: Weapon): boolean {
   const reg = loadRegister(c, weapon);
   if ((weapon.reload ?? 0) <= 0) return true;
   return reg === c.mannedPoste ? reg.loaded !== false : reg.loaded === true;
 }
 
-/** CETTE arme à distance a-t-elle un cycle de charge à faire (`weaponLoaded` faux). LDB 62 l.335 */
+/** CETTE arme à distance a-t-elle un cycle de charge à faire (`weaponLoaded` faux). LDB 62 l.333 */
 export function aRecharger(c: Combatant, weapon: Weapon): boolean {
   return weapon.type === 'distance' && (weapon.reload ?? 0) > 0 && !weaponLoaded(c, weapon);
 }
 
-/** La chambre de CETTE arme est-elle pleine (`weaponLoaded`). LDB 62 l.335 */
+/** La chambre de CETTE arme est-elle pleine (`weaponLoaded`). LDB 62 l.333 */
 export function chambrePleine(c: Combatant, weapon: Weapon): boolean {
   return (weapon.reload ?? 0) > 0 && weaponLoaded(c, weapon);
 }
 
-/** Le cumul du rechargement de CETTE arme : DR au Test étendu, ou Actions. LDB 62 l.335 ; CRB 086 l.296 */
+/** Le cumul du rechargement de CETTE arme : DR au Test étendu, ou Actions. LDB 62 l.333 ; CRB 086 l.296 */
 export function reloadProgressOf(c: Combatant, weapon: Weapon): number {
   return loadRegister(c, weapon).reloadProgress ?? 0;
 }
@@ -103,7 +103,7 @@ export function isWeaponActive(c: { weapons?: readonly { uid?: string }[] }, uid
   return uid != null && (c.weapons ?? []).some((w) => w.uid === uid);
 }
 
-/** Arme de l'un des sets de `c` qu'il ne tient pas (`isWeaponActive`) : au fourreau. ADE II 04 l.212 */
+/** Arme de l'un des sets de `c` qu'il ne tient pas (`isWeaponActive`) : au fourreau. ADE II 21 l.210 */
 export function estAuFourreau(c: { weapons?: readonly { uid?: string }[]; loadouts?: readonly WeaponLoadout[] }, uid?: string): boolean {
   return uid != null && !isWeaponActive(c, uid) && !!c.loadouts?.some((lo) => lo.main === uid || lo.secondaire === uid);
 }

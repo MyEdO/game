@@ -95,13 +95,13 @@ export const TYPES = {
   // CRB 046 l.9
   god: { espace: 'gods.json', catalogue: 'dieux' },
   species: { espace: 'species.json', catalogue: 'espèces' },
-  // LDB 05 l.594-768 ; #5892
+  // LDB 06 l.278-452 ; #5892
   race: { espace: 'races.json', catalogue: 'races' },
   // LDB 05 l.214 : `species.json › refCareer` nomme sa colonne du Tableau des Classes et Carrières aléatoires.
   carrieresAleatoires: { espace: 'carrieres-aleatoires.json', catalogue: 'colonnes du Tableau des Classes et Carrières aléatoires' },
   talentsAleatoires: { espace: 'talents-aleatoires.json', catalogue: 'tables de Talents aléatoires' },
   navalTrait: { espace: 'naval-traits.json', catalogue: 'traits navals' },
-  // PORT du catalogue naval : `MapPlace.port.ref` résout AU PARSE, toutes les réfs mortes nommées.
+  // PORT du catalogue naval : `MapPlace.port.navalPort` résout AU PARSE, toutes les réfs mortes nommées.
   navalPort: { espace: 'naval-ports.json', catalogue: 'ports' },
   station: { espace: 'stations.json', catalogue: 'stations à bord' },
   crewRole: { espace: 'crew-roles.json', catalogue: 'rôles d’équipage' },
@@ -132,10 +132,11 @@ export const TYPES = {
   tavernGame: { espace: 'tavernGames.json', catalogue: 'jeux de taverne' },
   // PSYCHOLOGIE (#1595) : `traits.json › capabilities.psychType` résout AU PARSE.
   psychology: { espace: 'psychology.json', catalogue: 'psychologies' },
+  phaseDuJour: { espace: 'calendarPhases.json', catalogue: 'phases du jour' },
   regle: { espace: 'regles.json', catalogue: 'règles' },
-  // LDB 46 l.34-80 ; VDM 02 l.218-263 : la règle « Incantations Imparfaites » nomme ses tables en vigueur.
+  // LDB 46 l.34-83 ; VDM 10 l.218-267 : la règle « Incantations Imparfaites » nomme ses tables en vigueur.
   tableDImparfaite: { espace: 'miscast.json', catalogue: 'tables d’Incantation Imparfaite' },
-  // VDM 02 l.205-215 ; CRB 070 l.81-91 : la règle « Surincantation » nomme sa table en vigueur.
+  // VDM 10 l.205-215 ; CRB 070 l.81-91 : la règle « Surincantation » nomme sa table en vigueur.
   tableDeSurincantation: { espace: 'surincantation.json', catalogue: 'tables de Surincantation' },
   // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
   groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
@@ -143,27 +144,27 @@ export const TYPES = {
   etatDObjet: { espace: 'etats-d-objet.json', catalogue: 'états d’un objet' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
   characteristic: { espace: 'characteristics.json', catalogue: 'caractéristiques' },
-  // MDG 13 l.473-497, l.512-535 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
+  // MDG 67 l.11-35, l.55-78 : le péril d'une op `perilDeMer` et l'évitement d'une op `navireMod` résolvent AU PARSE.
   riverPeril: { espace: 'river-perils.json#perils', catalogue: 'périls fluviaux' },
   seaHazard: { espace: 'sea-perils.json#hazards', catalogue: 'périls en mer' },
   fallHeightTable: { espace: 'tables-de-coque.json#[navire].tablesDeChute', catalogue: 'tables de hauteur de chute' },
-  // EDOC 07 l.157-174 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
+  // EDOC 043 l.22-39 : la séquelle d'une monte (`Possession.mountInjuries`) et l'op `sequelleDeMonte` résolvent AU PARSE.
   incidentDeMonte: { espace: 'incidents-monture.json#entries', catalogue: 'incidents de monte' },
-  // EDOC 07 l.259-264 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
+  // EDOC 044 l.78-83 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
   problemeDeVehicule: { espace: 'problemes-vehicule.json#entries', catalogue: 'problèmes de véhicule' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
-  // MDG 13 l.170, l.187-242 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
+  // MDG 63 l.11, l.28-83 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
   precipitation: { espace: 'weather.json#precipitations', catalogue: 'précipitations' },
   visibilite: { espace: 'weather.json#visibilites', catalogue: 'visibilités' },
   forceDeVent: { espace: 'weather.json#vents', catalogue: 'forces de vent' },
-  // EDOC 08 l.52-59 : le temps qu'il fait en un lieu (`Scene.meteo`).
+  // EDOC 052 l.7-14 : le temps qu'il fait en un lieu (`Scene.meteo`).
   weatherCondition: { espace: 'weather.json#conditions', catalogue: 'conditions météo' },
-  // MDG 13 l.202-224 ; EDOC 08 l.90 : la température d'un ciel et d'une condition de météo.
+  // MDG 63 l.43-65 ; EDOC 052 l.43 : la température d'un ciel et d'une condition de météo.
   temperature: { espace: 'weather.json#temperatures', catalogue: 'températures' },
-  // EDOC 08 l.52-59 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
+  // EDOC 052 l.7-14 ; Lustria 83 l.21 : les saisons dont un profil de voyage tire la météo d'Étape.
   saisonDeMeteo: { espace: 'weather.json#saisons', catalogue: 'saisons de météo' },
-  // VDM 14 l.7-24 ; EER 084 l.7 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
+  // VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 : l'état magique d'un lieu, son palier de Saturation et ses phénomènes.
   palierDeSaturation: { espace: 'arcane-phenomena.json#saturationLevels', catalogue: 'paliers de Saturation' },
   phenomeneArcanique: { espace: 'arcane-phenomena.json#phenomena', catalogue: 'phénomènes arcaniques' },
   // APPARENCE d'objet (#2948) : `trappings.json › shape`/`formChoices` résolvent AU PARSE contre les
@@ -181,13 +182,13 @@ export const TYPES = {
   // GARDE-ROBE des éléments 3D (#3114) : un type, trois sous-listes discriminées par `kind`
   // (`idDe('gardeRobe', 'piece')`, patron `material`).
   gardeRobe: { espace: 'garde-robe.json', catalogue: 'garde-robe' },
-  // EDOC 12 l.217, l.234 ; LDB 85 l.120, l.164
+  // EDOC 084 l.166, l.183 ; LDB 85 l.120, l.164
   groupe: { espace: 'groups.json', catalogue: 'groupes' },
-  // EDOC 13 l.237 ; LDB 85 l.322
+  // EDOC 100 l.12 ; LDB 85 l.322
   breathType: { espace: 'breath-types.json', catalogue: 'types de Souffle' },
   // LDB 85 l.174
   damageType: { espace: 'damage-types.json', catalogue: 'types de Dégâts' },
-  // VDM 13 l.61 ; ZI 08 l.28
+  // VDM 80 l.53 ; ZI 35 l.27
   domain: { espace: 'domains.json', catalogue: 'domaines' },
   book: { espace: 'books.json', catalogue: 'livres' },
   trauma: { espace: 'traumas.json', catalogue: 'séquelles' },
@@ -206,19 +207,19 @@ export const TYPES = {
   activity: { espace: 'activities.json', catalogue: 'activités' },
   sceneDeBataille: { espace: 'activities.json?sceneKind', catalogue: 'scènes de bataille' },
   location: { espace: 'locations.json', catalogue: 'lieux' },
-  // EDOC 13 l.79 ; #5473
+  // EDOC 091 l.9 ; #5473
   faction: { espace: 'factions.json', catalogue: 'factions' },
-  // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
+  // VDM 75 l.40 ; MSRC 07 l.17-38 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   jourIntercalaire: { espace: 'calendarIntercalary.json', catalogue: 'jours intercalaires' },
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
-  // MDG 12 l.133-135 ; MDG 13 l.17-19 ; #7491
+  // MDG 55 l.26-28 ; MDG 60 l.7-9 ; #7491
   propulsion: { espace: 'propulsions.json', catalogue: 'propulsions' },
-  // MSRC 07 l.11-17 ; MDG 13 l.9 ; #7491
+  // MSRC 27 l.5-11 ; MDG 59 l.9 ; #7491
   localisationDeCoque: { espace: 'localisations-de-coque.json', catalogue: 'localisations de coque' },
   tableDeCoque: { espace: 'tables-de-coque.json', catalogue: 'tables de coque' },
   voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
-  // EDOC 08 l.25 ; MyEdO/game#6498
+  // EDOC 050 l.7 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   reseauRoutier: { espace: 'reseau-routier.json', catalogue: 'réseau routier' },
   // HEPG 51
@@ -228,18 +229,18 @@ export const TYPES = {
   especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
-  // ADE II 04 l.25-36 ; MyEdO/game#738
+  // ADE II 21 l.25-36 ; MyEdO/game#738
   artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
-  // ADE II 04 l.167 ; MyEdO/game#738
+  // ADE II 21 l.167 ; MyEdO/game#738
   astre: { espace: 'astres.json', catalogue: 'astres' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // DSLF 043-053
   contact: { espace: 'contacts.json', catalogue: 'contacts' },
-  // LDB 05 l.431-443
+  // LDB 06 l.115-127
   motivation: { espace: 'motivations.json', catalogue: 'motivations' },
-  // LDB 05 l.793-841
+  // LDB 06 l.475-523
   sorteDAmbition: { espace: 'sortesDAmbition.json', catalogue: 'sortes d’Ambition' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
@@ -1273,6 +1274,11 @@ export function declarationDeRefASpecialisation(noeud: unknown): { type: TypeEnt
   return type && { type, regime: produit.role as RegimeDeSpec, extra: Object.keys(produit.clesDExtra) };
 }
 
+/** La spécialisation que désigne une référence. */
+export const specDesigneeSchema = z.string().min(1);
+/** L'emplacement de spécialisation qu'une référence laisse au choix. */
+const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
+
 /** Nœud `{ id, spec?, choix?, …extra }` + validation de la spécialisation, au `regime` du porteur. */
 function noeudASpecialisation<T extends TypeEntite>(
   type: T,
@@ -1292,8 +1298,8 @@ function noeudASpecialisation<T extends TypeEntite>(
   };
   const champs = {
     id: feuille,
-    spec: z.string().min(1).optional(),
-    choix: z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]).optional(),
+    spec: specDesigneeSchema.optional(),
+    choix: specAuChoix.optional(),
     ...((extra ?? {}) as Record<string, z.ZodType>),
   };
   const { choix: _choix, ...designe } = champs;

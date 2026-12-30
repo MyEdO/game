@@ -27,9 +27,9 @@ const jeterAuDR = (dr: number) => avanceEtapeCascade(banc.getState, (e) => garan
 
 /** La dissipation d'un Sort durable, Test de groupe de la cascade (C6 de #6586) : le lanceur et les lanceurs du même
  *  Domaine qui ont encore leur Action en sont les candidats, le plus fort jette (LDB 12 l.189), le DR de l'équipe
- *  s'ajoute au plus haut cumul des participants et s'écrit sur chacun (maison, LDB 46 l.162 ; VDM 02 l.184), et chaque
+ *  s'ajoute au plus haut cumul des participants et s'écrit sur chacun (maison, LDB 46 l.165 ; VDM 10 l.184), et chaque
  *  participant dépense son Action (arbitrage du 2026-12-09 au ticket #6561). */
-describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', () => {
+describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.161-165)', () => {
   const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
   const mk = (id: string, int: number, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
     id, name: id, camp: 'groupe',
@@ -64,7 +64,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(etape().target).toBe(80 + 10); // Int 60 + 20 avances de Langue, + Soutien
   });
 
-  it('aucun aidant n’est retenu d’office : le jet proposé est le lanceur seul, et l’autre garde son Action (LDB 46 l.160)', () => {
+  it('aucun aidant n’est retenu d’office : le jet proposé est le lanceur seul, et l’autre garde son Action (LDB 46 l.163)', () => {
     setup();
     dissiper();
     expect(participantsDuJet(etape())).toEqual(['A']);
@@ -137,7 +137,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(vivant('B').dispel).toBeUndefined();
   });
 
-  it('un octroi de Chance dissipé : le journal porte le fait du retrait réel (LDB 46 l.160 ; LDB 48 l.165)', () => {
+  it('un octroi de Chance dissipé : le journal porte le fait du retrait réel (LDB 46 l.163 ; LDB 48 l.165)', () => {
     const cible = mk('cible', 30, { talents: [], pos: { x: 5, y: 5 }, fortune: 2,
       activeEffects: [{ label: 'Premier Signe d’Amul', bonus: 0, duration: { scale: 'rounds', left: 5 }, grantedFortune: 1,
         spell: { spellId: 'premier-signe', ni: 2, casterId: 'ennemi', label: 'Premier Signe d’Amul' } }] } as unknown as Partial<Combatant>);
@@ -156,7 +156,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect(banc.getState().refus?.raison).toEqual({ motif: 'pasAidant', qui: nomDe(vivant('B')), jeteur: nomDe(vivant('A')) });
   });
 
-  it('le porteur du seul Trait Lanceur de Sorts dissipe, sur sa seule Intelligence (LDB 46 l.160 ; LDB 85 l.205-207)', () => {
+  it('le porteur du seul Trait Lanceur de Sorts dissipe, sur sa seule Intelligence (LDB 46 l.163 ; LDB 85 l.205-207)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
     banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [{
       id: 'lanceur-de-sorts-de-test', type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 }, capabilities: { spellcaster: true },
@@ -169,7 +169,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
     expect([etape().actorId, etape().target]).toEqual(['A', 40]);
   });
 
-  // Dissiper son PROPRE Sort (`VDM 02 l.186`) : mesuré OFF puis ON sur un jet de même DR.
+  // Dissiper son PROPRE Sort (`VDM 10 l.186`) : mesuré OFF puis ON sur un jet de même DR.
   it('dissipe son propre Sort : +1 DR cumulé seulement sous `magie-vdm-incantation`', () => {
     const roundDR = (rule: boolean) => {
       const battle = { combatants: [mk('A', 40, { activeEffects: maudit(3, 'A').activeEffects })], order: ['A'], turn: 0, round: 1, acted: false, over: false, log: [] } as unknown as BattleState;
@@ -183,7 +183,7 @@ describe('C6 — Dissipation permanente, un Test de groupe (LDB 46 l.158-162)', 
         if (rule) retablirLaPartie('magie-vdm-incantation');
       }
     };
-    expect(roundDR(false)).toBe(1); // LDB 46 l.154-162
-    expect(roundDR(true)).toBe(2); // VDM 02 l.186
+    expect(roundDR(false)).toBe(1); // LDB 46 l.157-165
+    expect(roundDR(true)).toBe(2); // VDM 10 l.186
   });
 });

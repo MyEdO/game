@@ -5,7 +5,7 @@ import { REACH_LABELS, REACH_VARIABLE } from '../../../../engine/types';
 import { ref } from '../ref';
 import { enumNomme } from './enums';
 
-/** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.156-164) ou
+/** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.154-162) ou
  *  « Variable » (Arme improvisée, l.31). Vocabulaire FERMÉ, validé au CHARGEMENT (fail-fast) : hors de
  *  cette liste, `reachIdOf` ne rendrait aucun rang et toute règle d'Allonge se tairait en silence. */
 export const reachSchema = z.enum([REACH_VARIABLE, ...Object.values(REACH_LABELS)]);

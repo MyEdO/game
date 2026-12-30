@@ -2,7 +2,7 @@
  * #458 : le DR (SL) d'un Test de consommable HORS COMBAT doit atteindre les ops de succès du Flow —
  * chaîne utiliserLObjet→runSceneConsumableFlow→openSkillTest→jetValider('test')→runFlow→applyEffectsLoot→
  * applyEffects→handler 'ops' (`effets/effets.ts`), symétrique au chemin combat (`applyTriggeredTestBranch`
- * de `combat/triggeredTest.ts` → `runPureFlowLines`, contexte `{ sl: t.sl }`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 4 l.186) —
+ * de `combat/triggeredTest.ts` → `runPureFlowLines`, contexte `{ sl: t.sl }`). Donnée réelle : Gesundheit (`trappings.json`, MSRC 10 l.91) —
  * `reduceDiseaseDays.joursParDR` sur `blessure-purulente`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,7 +32,7 @@ function giveItem(h: Combatant, trappingId: string, uid: string): void {
 
 function sickHero(): Combatant {
   const h = hero('h1');
-  h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; // MSRC 04 l.81
+  h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; // MSRC 09 l.11
   h.diseases = [{
     id: 'blessure-purulente', symptoms: [], phase: 'active',
     minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY,

@@ -1,7 +1,7 @@
 /**
  * LA CARACTÉRISTIQUE INEXISTANTE — celle que le profil d'origine d'un porteur note « – ». Elle vaut 0, et ni passif, ni
  * effet, ni parcours, ni Augmentation ne la fait exister : seul le peut ce que le livre dit la donner
- * (`caracteristiqueInexistante`). Seule couture de ce fait. LDB 77 l.109 ;
+ * (`caracteristiqueInexistante`). Seule couture de ce fait. LDB 77 l.107 ;
  * LDB 85 l.142 ; CRB 115 l.70 ; MyEdO/game#5912
  */
 import type { Characteristics, CharKey, Combatant } from './types';
@@ -23,7 +23,7 @@ export function sansCaracteristique(c: PorteurDeProfil, char: CharKey, cat: Cata
 }
 
 /** `c` n'a-t-il pas la Caractéristique `char` : son profil d'origine la note « – » (`sansCaracteristique`) et rien ne la lui
- *  a donnée depuis, un gabarit (EERC 027 l.17), une copie (LDB 48 l.353), une variante (ZI 02 l.140-142) ou le bonus
+ *  a donnée depuis, un gabarit (EERC 027 l.17), une copie (LDB 48 l.351), une variante (ZI 13 l.17-19) ou le bonus
  *  tiré d'un Trait appris (LDB 85 l.106) ? */
 export const caracteristiqueInexistante = (c: PorteurDeProfil & { characteristics: Characteristics } & Partial<Pick<Combatant, 'liveTraits'>>, char: CharKey, cat: Catalogue): boolean =>
   c.characteristics[char] === 0 && sansCaracteristique(c, char, cat)

@@ -26,7 +26,7 @@
 - [Talents liés à un Test : bonus de DR](#talents-liés-à-un-test--bonus-de-dr)
 - [Inversion de dé par Talent (variante du raté→réussi)](#inversion-de-dé-par-talent-variante-du-ratéréussi)
 - [Jeux de Taverne — mécaniques NADJ (doubles, relance, DR, résolution rapide)](#jeux-de-taverne--mécaniques-nadj-doubles-relance-dr-résolution-rapide)
-- [Middenball — MCLB 8](#middenball--mclb-8)
+- [Middenball — MCLB 52](#middenball--mclb-52)
 
 ---
 
@@ -268,11 +268,11 @@ Si aucune Difficulté n'est indiquée pour un **Test opposé**, on considère qu
 
 #### Difficulté › Plusieurs bonus ou malus
 
-- **Plusieurs malus** : additionne-les, jusqu'à −30. (LDB 14 l.95)
-- **Plusieurs bonus** : additionne-les, jusqu'à +60. (LDB 14 l.95)
-- **Bonus et malus** : fais la somme. (LDB 14 l.96)
+- **Plusieurs malus** : additionne-les, jusqu'à −30. (LDB 14 l.93)
+- **Plusieurs bonus** : additionne-les, jusqu'à +60. (LDB 14 l.93)
+- **Bonus et malus** : fais la somme. (LDB 14 l.94)
 
-**Exemple.** De la neige jusqu'à la taille (−30), un adversaire À Terre (+20) : −10 au Test. (LDB 14 l.96)
+**Exemple.** De la neige jusqu'à la taille (−30), un adversaire À Terre (+20) : −10 au Test. (LDB 14 l.94)
 
 ### Preuves
 
@@ -286,15 +286,15 @@ Quand **plusieurs facteurs** affectent un même test, on **somme** leurs modific
 - Brouillard (−20) + Localisation précise (−20) = −40 → plafonné à **Très Difficile (−30)**.
 - Neige jusqu'à la taille (−30) + adversaire *À Terre* (+20) = **Difficile (−10)** (−30 + 20).
 
-> « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme des différents modificateurs sans dépasser **Très Difficile -30**. […] si la situation implique l'addition de deux bonus, faites la somme des modificateurs jusqu'à un maximum de **+60** ou **Très Facile**. » — `LDB 14 l.95`
+> « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme des différents modificateurs sans dépasser **Très Difficile -30**. […] si la situation implique l'addition de deux bonus, faites la somme des modificateurs jusqu'à un maximum de **+60** ou **Très Facile**. » — `LDB 14 l.93`
 
 **Extension EDO** : dans *L'Ennemi Intérieur*, le plafond des pénalités cumulées passe à **−50** (Impossible) — voir [Extensions de Difficulté](#extensions-de-difficulté--presque-impossible-et-impossible-edo).
 
-**Portée de la règle** : le plafond borne la **combinaison des circonstances** — celles que le chapeau de la table énumère (« les effets dus au terrain, aux conditions météorologiques et à tout un tas d'autres facteurs », `LDB 14 l.48`) et dont les deux exemples chiffrés (l.95-96) sont exclusivement composés. Il ne borne PAS les modificateurs portés par le **jeteur** : les États (« si vous avez 3 États *Exténué*, vous subissez une pénalité de -30 à tous vos Tests », `LDB 16 l.11` — une accumulation qui s'annulerait au 4ᵉ pion si le plafond mordait), le Soutien (`LDB 12 l.189`), l'Avantage. La **liste codifiée des modificateurs circonstanciels de combat** (viser, portée, taille, supériorité numérique, couverture, État *de la cible* — À Terre `l.64`, `l.93`…) est dans [`combat.md` § Difficultés de Combat](combat.md). Note d'implémentation : la frontière vit sur la ligne de modificateur (`ModLine.famille`, `circonstance` vs `jet`), et `combineMods` (`src/engine/combat.ts`) ne combine que les circonstances.
+**Portée de la règle** : le plafond borne la **combinaison des circonstances** — celles que le chapeau de la table énumère (« les effets dus au terrain, aux conditions météorologiques et à tout un tas d'autres facteurs », `LDB 14 l.48`) et dont les deux exemples chiffrés (l.92-94) sont exclusivement composés. Il ne borne PAS les modificateurs portés par le **jeteur** : les États (« si vous avez 3 États *Exténué*, vous subissez une pénalité de -30 à tous vos Tests », `LDB 16 l.11` — une accumulation qui s'annulerait au 4ᵉ pion si le plafond mordait), le Soutien (`LDB 12 l.189`), l'Avantage. La **liste codifiée des modificateurs circonstanciels de combat** (viser, portée, taille, supériorité numérique, couverture, État *de la cible* — À Terre `l.64`, `l.93`…) est dans [`combat.md` § Difficultés de Combat](combat.md). Note d'implémentation : la frontière vit sur la ligne de modificateur (`ModLine.famille`, `circonstance` vs `jet`), et `combineMods` (`src/engine/combat.ts`) ne combine que les circonstances.
 
 **Sources RAW** :
-- `LDB 14 l.91-96` — Combiner les Difficultés (somme, plafonds par sens, mélange algébrique)
-- `EDO App.2 l.157-165` (rappel) — plafond des pénalités cumulées porté à −50
+- `LDB 14 l.89-94` — Combiner les Difficultés (somme, plafonds par sens, mélange algébrique)
+- `EDO 81 l.56-64` (rappel) — plafond des pénalités cumulées porté à −50
 
 **Voir aussi** : [Difficulté — table complète](#difficulté--table-complète), [Modificateurs de test](#modificateurs-de-test), [Extensions de Difficulté (EDO)](#extensions-de-difficulté--presque-impossible-et-impossible-edo)
 **Implémente :** [État calculé](../implemente.generated.md#4etestscombiner-les-difficultes-cumul-et-plafonds)
@@ -606,16 +606,16 @@ Sans cette règle optionnelle, la valeur cible est plafonnée à 99 pour les cal
 
 #### Difficulté › Difficultés extrêmes
 
-**Deux niveaux de plus :** (EDO 11 l.158) <!-- option: Difficultés extrêmes --> <!-- remplace: pas-extreme -->
+**Deux niveaux de plus :** (EDO 81 l.57) <!-- option: Difficultés extrêmes --> <!-- remplace: pas-extreme -->
 
-- **Presque Impossible** : −40 au Test. (EDO 11 l.162) <!-- option: Difficultés extrêmes -->
-- **Impossible** : −50 au Test. (EDO 11 l.163) <!-- option: Difficultés extrêmes -->
+- **Presque Impossible** : −40 au Test. (EDO 81 l.61) <!-- option: Difficultés extrêmes -->
+- **Impossible** : −50 au Test. (EDO 81 l.62) <!-- option: Difficultés extrêmes -->
 
-**Le total des malus** s'arrête alors à −50. (EDO 11 l.158) <!-- 4e --> <!-- option: Difficultés extrêmes -->
+**Le total des malus** s'arrête alors à −50. (EDO 81 l.57) <!-- 4e --> <!-- option: Difficultés extrêmes -->
 
-**Garde les réussites automatiques** : un 01 à 05 réussit toujours. (EDO 11 l.158) <!-- option: Difficultés extrêmes -->
+**Garde les réussites automatiques** : un 01 à 05 réussit toujours. (EDO 81 l.57) <!-- option: Difficultés extrêmes -->
 
-**Lis « Très Difficile »** partout où un livre écrit « Presque Impossible » ou « Impossible ». (EDO 11 l.165) <!-- id: pas-extreme -->
+**Lis « Très Difficile »** partout où un livre écrit « Presque Impossible » ou « Impossible ». (EDO 81 l.64) <!-- id: pas-extreme -->
 
 ### Preuves
 
@@ -632,10 +632,10 @@ La campagne **L'Ennemi dans l'Ombre** introduit deux niveaux de Difficulté supp
 
 **Si ces niveaux ne sont pas utilisés** : remplacer simplement Presque Impossible (−40) et Impossible (−50) par Très Difficile (−30) dans tous les modules de la campagne.
 
-> « Cela signifie également que -50 est désormais la pénalité maximale lors de la combinaison de Difficultés, comme expliqué sur page 162 du Livre de Règles. » — `EDO App.2 l.158`
+> « Cela signifie également que -50 est désormais la pénalité maximale lors de la combinaison de Difficultés, comme expliqué sur page 162 du Livre de Règles. » — `EDO 81 l.57`
 
 **Sources RAW** :
-- `EDO App.2 l.157-165` — table des deux niveaux supplémentaires, plafond à −50, recommandation sur les bandes automatiques
+- `EDO 81 l.56-64` — table des deux niveaux supplémentaires, plafond à −50, recommandation sur les bandes automatiques
 - `LDB 12 l.133-137` (rappel) — règle de base sur la combinaison de Difficultés
 
 **Voir aussi** : [Difficulté — table complète](#difficulté--table-complète), [Succès et échec automatiques](#succès-et-échec-automatiques)
@@ -704,15 +704,15 @@ Autrement dit : chaque fois qu'un personnage *réussit* un test utilisant une Co
 | Talent | Compétence liée | Effet supplémentaire notable |
 |--------|----------------|------------------------------|
 | Attirant | Charme (envers ceux qui vous trouvent attirant) | Sur réussite, choisir entre DR du jet ou chiffre des unités (`LDB 10 l.89`) |
-| Ergoteur | Charme (débattre) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.411`) |
-| Coopératif | Compétences sociales (envers un supérieur) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.263`) |
-| Maîtrise des Dés | Pari / Escamotage (jeux de dés) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.759`) |
-| Grand Orateur | Charme (parler en public) | Bonus de DR = niveaux du Talent à tout Test de Charme en public (`LDB 10 l.520`) |
-| Menaçant | Intimidation | Bonus de DR = niveaux du Talent (`LDB 10 l.787`) |
+| Ergoteur | Charme (débattre) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.409`) |
+| Coopératif | Compétences sociales (envers un supérieur) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.261`) |
+| Maîtrise des Dés | Pari / Escamotage (jeux de dés) | Sur réussite, choisir entre DR ou chiffre des unités (`LDB 10 l.755`) |
+| Grand Orateur | Charme (parler en public) | Bonus de DR = niveaux du Talent à tout Test de Charme en public (`LDB 10 l.518`) |
+| Menaçant | Intimidation | Bonus de DR = niveaux du Talent (`LDB 10 l.783`) |
 | Artilleur | Test étendu de rechargement Poudre noire | Ajoute un DR = niveau du Talent à chaque test du test étendu (`LDB 10 l.62`) |
-| Feinte | Corps à corps (Escrime) pour la Feinte | Si réussi, ajoute le DR de la Feinte à l'attaque suivante contre la même cible (`LDB 10 l.453`) |
+| Feinte | Corps à corps (Escrime) pour la Feinte | Si réussi, ajoute le DR de la Feinte à l'attaque suivante contre la même cible (`LDB 10 l.451`) |
 | Bonnes Jambes | Athlétisme (Saut) | Ajoute niveau du Talent au DR (`LDB 10 l.123`) |
-| Infatigable | Tests opposés de Force | Ajoute niveaux au DR dans les tests opposés de Force (`LDB 10 l.605`) |
+| Infatigable | Tests opposés de Force | Ajoute niveaux au DR dans les tests opposés de Force (`LDB 10 l.603`) |
 
 **Remarque** : le mécanisme « choisir entre DR du jet ou chiffre des unités » (Attirant, Ergoteur, Coopératif, Maîtrise des Dés) est une forme d'amplification de DR conditionnelle — il ne remplace pas la relance ou l'inversion, mais permet de lire le dé différemment sur une réussite.
 
@@ -721,13 +721,13 @@ Autrement dit : chaque fois qu'un personnage *réussit* un test utilisant une Co
 - `LDB 10 l.62` — Artilleur : Test étendu rechargement
 - `LDB 10 l.89` — Attirant : DR ou chiffre des unités
 - `LDB 10 l.123` — Bonnes Jambes : +DR Saut
-- `LDB 10 l.263` — Coopératif : DR ou chiffre des unités (social/supérieur)
-- `LDB 10 l.411` — Ergoteur : DR ou chiffre des unités (débattre)
-- `LDB 10 l.453` — Feinte : DR de la feinte ajouté à l'attaque
-- `LDB 10 l.520` — Grand Orateur : +DR en public
-- `LDB 10 l.605` — Infatigable : +DR Force opposée
-- `LDB 10 l.759` — Maîtrise des Dés : DR ou chiffre des unités
-- `LDB 10 l.787` — Menaçant : +DR Intimidation
+- `LDB 10 l.261` — Coopératif : DR ou chiffre des unités (social/supérieur)
+- `LDB 10 l.409` — Ergoteur : DR ou chiffre des unités (débattre)
+- `LDB 10 l.451` — Feinte : DR de la feinte ajouté à l'attaque
+- `LDB 10 l.518` — Grand Orateur : +DR en public
+- `LDB 10 l.603` — Infatigable : +DR Force opposée
+- `LDB 10 l.755` — Maîtrise des Dés : DR ou chiffre des unités
+- `LDB 10 l.783` — Menaçant : +DR Intimidation
 
 **Voir aussi** : [Degrés de Réussite (DR)](#degrés-de-réussite-dr), [Tests étendus](#tests-étendus)
 **Implémente :** [État calculé](../implemente.generated.md#4eteststalents-lies-a-un-test-bonus-de-dr)
@@ -744,26 +744,26 @@ Talents concernés (LDB 10) :
 
 | Talent | Compétence(s) | Condition | Plafond DR |
 |--------|--------------|-----------|-----------|
-| Chat de Gouttière | Discrétion (Urbaine) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.176`) |
-| Pansement de Fortune | Guérison (avec Bandages, pendant le combat) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.899`) |
-| Pilote | Ramer / Voile (eaux dangereuses) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.966`) |
-| Pharmacologie | Métier (Apothicaire) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.950`) |
-| Noctambule | Résistance à l'alcool | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.834`) |
-| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.635`) |
+| Chat de Gouttière | Discrétion (Urbaine) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.174`) |
+| Pansement de Fortune | Guérison (avec Bandages, pendant le combat) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.895`) |
+| Pilote | Ramer / Voile (eaux dangereuses) | Test raté → inverser si succès | +1 DR max (`LDB 10 l.962`) |
+| Pharmacologie | Métier (Apothicaire) | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.946`) |
+| Noctambule | Résistance à l'alcool | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.830`) |
+| Lecture Rapide | Recherche | Test raté → inverser si succès | Aucun plafond mentionné (`LDB 10 l.633`) |
 
-> « Quand vous utilisez Discrétion (Urbaine), vous pouvez inverser le lancer de n'importe quel Test raté si cela entraîne un Succès. » — `LDB 10 l.176` (Chat de Gouttière)
+> « Quand vous utilisez Discrétion (Urbaine), vous pouvez inverser le lancer de n'importe quel Test raté si cela entraîne un Succès. » — `LDB 10 l.174` (Chat de Gouttière)
 
-> « Si vous ratez un Test de Guérison quand vous utilisez des Bandages, vous pouvez inverser le résultat si cela entraîne un succès ; cependant, si vous le faites, vous ne pouvez pas obtenir plus de +1 DR. » — `LDB 10 l.899` (Pansement de Fortune)
+> « Si vous ratez un Test de Guérison quand vous utilisez des Bandages, vous pouvez inverser le résultat si cela entraîne un succès ; cependant, si vous le faites, vous ne pouvez pas obtenir plus de +1 DR. » — `LDB 10 l.895` (Pansement de Fortune)
 
 **Note de cohérence** : le plafond à +1 DR ne s'applique qu'à Pansement de Fortune et Pilote, qui précisent explicitement « car vous vous concentrez sur la vitesse plutôt que sur la précision ». Pour les autres Talents (Chat de Gouttière, Pharmacologie, Noctambule, Lecture Rapide), le DR calculé normalement après inversion s'applique.
 
 **Sources RAW** :
-- `LDB 10 l.176` — Chat de Gouttière
-- `LDB 10 l.635` — Lecture Rapide
-- `LDB 10 l.834` — Noctambule
-- `LDB 10 l.899` — Pansement de Fortune
-- `LDB 10 l.950` — Pharmacologie
-- `LDB 10 l.966` — Pilote
+- `LDB 10 l.174` — Chat de Gouttière
+- `LDB 10 l.633` — Lecture Rapide
+- `LDB 10 l.830` — Noctambule
+- `LDB 10 l.895` — Pansement de Fortune
+- `LDB 10 l.946` — Pharmacologie
+- `LDB 10 l.962` — Pilote
 
 **Voir aussi** : [Relance et inversion du dé](#relance-et-inversion-du-dé)
 **Implémente :** [État calculé](../implemente.generated.md#4etestsinversion-de-de-par-talent-variante-du-rate-reussi)
@@ -776,22 +776,22 @@ Talents concernés (LDB 10) :
 
 #### Jeux de taverne › Jouer vite <!-- option: Jeux de taverne rapides -->
 
-**Un Test opposé Intermédiaire (+0)** de la Compétence du jeu, ou de Pari s'il n'en a pas. Le plus de DR gagne. (NADJ 16 l.11)
+**Un Test opposé Intermédiaire (+0)** de la Compétence du jeu, ou de Pari s'il n'en a pas. Le plus de DR gagne. (NADJ 54 l.11)
 
-**Dans ces jeux, un Critique** est un double sur un Test réussi. (NADJ 16 l.7)
+**Dans ces jeux, un Critique** est un double sur un Test réussi. (NADJ 54 l.7)
 
-**Un client de l'auberge peut tenir la table.** Mercinelline joue *L'Impératrice écarlate* contre quiconque le propose, pour 1 pistole de mise par partie. (NADJ 04 l.72)
+**Un client de l'auberge peut tenir la table.** Mercinelline joue *L'Impératrice écarlate* contre quiconque le propose, pour 1 pistole de mise par partie. (NADJ 14 l.84)
 
 #### Jeux de taverne › Bras de fer
 
-**Test opposé de Force Intermédiaire (+0), à chaque tour.** Ajoute ton Bonus de Force à tes DR. Le premier à 10 gagne. (NADJ 16 l.34)
+**Test opposé de Force Intermédiaire (+0), à chaque tour.** Ajoute ton Bonus de Force à tes DR. Le premier à 10 gagne. (NADJ 57 l.7)
 
-- **Gagner un tour** : 1 Avantage pour cette partie. (NADJ 16 l.34)
-- **Tous les Bonus d'Endurance tours** : 1 État Exténué, qui part en 5 minutes. (NADJ 16 l.34)
+- **Gagner un tour** : 1 Avantage pour cette partie. (NADJ 57 l.7)
+- **Tous les Bonus d'Endurance tours** : 1 État Exténué, qui part en 5 minutes. (NADJ 57 l.7)
 
 #### Jeux de taverne › Al-zahr
 
-**Un jeu de dés.** Chacun met une mise au pot, et le premier joueur choisit un nombre de 7 à 15. À ton tour, lance 2d10 : (NADJ 16 l.17)
+**Un jeu de dés.** Chacun met une mise au pot, et le premier joueur choisit un nombre de 7 à 15. À ton tour, lance 2d10 : (NADJ 55 l.7)
 
 | 2d10 | Résultat |
 |---|---|
@@ -801,32 +801,32 @@ Talents concernés (LDB 10) :
 | 3–6 | Remets une mise, ou quitte la manche |
 | 2 | Tu quittes la manche |
 
-(NADJ 16 l.17)
+(NADJ 55 l.7)
 
-- **La manche finit** quand le pot est vide ou quand il reste un joueur, qui le prend. (NADJ 16 l.17)
-- **1 point de Chance** relance ton jet. *Maîtrise des dés* te donne 1 dé de plus par niveau : garde les 2 que tu veux. (NADJ 16 l.19)
+- **La manche finit** quand le pot est vide ou quand il reste un joueur, qui le prend. (NADJ 55 l.7)
+- **1 point de Chance** relance ton jet. *Maîtrise des dés* te donne 1 dé de plus par niveau : garde les 2 que tu veux. (NADJ 55 l.9)
 
 #### Jeux de taverne › Fléchettes
 
-**Trois fléchettes par tour**, un Test de Projectiles (Lancer) Intermédiaire (+0) chacune. Le premier à 501 tout juste gagne. (NADJ 16 l.97)
+**Trois fléchettes par tour**, un Test de Projectiles (Lancer) Intermédiaire (+0) chacune. Le premier à 501 tout juste gagne. (NADJ 62 l.7)
 
-- **Réussi** : les unités ou les dizaines de ton jet, au choix, ou dix fois l'un des deux. Un 26 donne 2, 6, 20 ou 60. (NADJ 16 l.97)
-- **Raté** : tes unités. Un 73 donne 3. (NADJ 16 l.97)
-- **Critique** : de 1 à 100, au choix. **Maladresse** : rien. (NADJ 16 l.97)
-- **Au-delà de 501** : ta dernière fléchette ne compte pas, et ton tour finit. (NADJ 16 l.97)
-- ***Tireur d'élite*** : ajoute ou enlève 1 à tes unités. (NADJ 16 l.99)
+- **Réussi** : les unités ou les dizaines de ton jet, au choix, ou dix fois l'un des deux. Un 26 donne 2, 6, 20 ou 60. (NADJ 62 l.7)
+- **Raté** : tes unités. Un 73 donne 3. (NADJ 62 l.7)
+- **Critique** : de 1 à 100, au choix. **Maladresse** : rien. (NADJ 62 l.7)
+- **Au-delà de 501** : ta dernière fléchette ne compte pas, et ton tour finit. (NADJ 62 l.7)
+- ***Tireur d'élite*** : ajoute ou enlève 1 à tes unités. (NADJ 62 l.9)
 
 #### Jeux de taverne › Boules
 
-**Trois boules chacun**, un Test de Projectiles (Lancer) Intermédiaire (+0) par boule. Note ses DR, 6 au plus. Ratée, elle est hors-jeu. (NADJ 16 l.57)
+**Trois boules chacun**, un Test de Projectiles (Lancer) Intermédiaire (+0) par boule. Note ses DR, 6 au plus. Ratée, elle est hors-jeu. (NADJ 59 l.7)
 
-- **Pousser une boule adverse**, si tu fais autant de DR qu'elle ou plus : dépense tes DR pour lui en enlever autant. (NADJ 16 l.57)
-- **À la fin**, la boule qui a le plus de DR gagne. (NADJ 16 l.57)
-- **Aux points** : 1 par boule meilleure que la meilleure d'en face, sur trois manches. (NADJ 16 l.57)
+- **Pousser une boule adverse**, si tu fais autant de DR qu'elle ou plus : dépense tes DR pour lui en enlever autant. (NADJ 59 l.7)
+- **À la fin**, la boule qui a le plus de DR gagne. (NADJ 59 l.7)
+- **Aux points** : 1 par boule meilleure que la meilleure d'en face, sur trois manches. (NADJ 59 l.7)
 
 #### Jeux de taverne › L'Arène
 
-**Cinq anneaux à lancer.** Choisis une cible, puis fais un Test de Projectiles (Lancer). Le plus de points gagne : (NADJ 16 l.70)
+**Cinq anneaux à lancer.** Choisis une cible, puis fais un Test de Projectiles (Lancer). Le plus de points gagne : (NADJ 60 l.7)
 
 | Points | Bâton sur… | Difficulté |
 |---|---|---|
@@ -838,16 +838,16 @@ Talents concernés (LDB 10) :
 | 75 | la barbe | Difficile (−20) |
 | 100 | la gorge | Très Difficile (−30) |
 
-(NADJ 16 l.72-80)
+(NADJ 60 l.9-17)
 
-- **Critique** : tu touches la cible suivante du tableau. (NADJ 16 l.70)
-- ***Tireur d'élite*** : tous ces Tests sont plus faciles d'un cran. (NADJ 16 l.82)
+- **Critique** : tu touches la cible suivante du tableau. (NADJ 60 l.7)
+- ***Tireur d'élite*** : tous ces Tests sont plus faciles d'un cran. (NADJ 60 l.19)
 
 #### Jeux de taverne › La Bête parmi les Tailleurs
 
-**Trois coups pour 16 quilles.** Test de Capacité de Tir Très Facile (+60). Tes DR + ton Bonus de Capacité de Tir, c'est le nombre de quilles tombées. Un Critique les couche toutes. (NADJ 16 l.42)
+**Trois coups pour 16 quilles.** Test de Capacité de Tir Très Facile (+60). Tes DR + ton Bonus de Capacité de Tir, c'est le nombre de quilles tombées. Un Critique les couche toutes. (NADJ 58 l.9)
 
-Ensuite, la Difficulté dépend de ce qui reste : (NADJ 16 l.42)
+Ensuite, la Difficulté dépend de ce qui reste : (NADJ 58 l.9)
 
 | Quilles debout | Difficulté |
 |---|---|
@@ -858,101 +858,101 @@ Ensuite, la Difficulté dépend de ce qui reste : (NADJ 16 l.42)
 | 3 à 5 | Complexe (−10) |
 | 2 | Difficile (−20) |
 
-(NADJ 16 l.44-51)
+(NADJ 58 l.11-18)
 
 #### Jeux de taverne › Dominos
 
-**Test opposé de Pari Accessible (+20).** À égalité, les unités les plus basses gagnent. (NADJ 16 l.105)
+**Test opposé de Pari Accessible (+20).** À égalité, les unités les plus basses gagnent. (NADJ 63 l.7)
 
 #### Jeux de taverne › L'Impératrice écarlate
 
-**Un jeu de cartes, de 2 à 6 joueurs.** Chacun met une mise, puis fait un Test de Pari Accessible (+20). Le gagnant prend le pot. À égalité, tous remettent une mise ou se couchent, et on recommence. (NADJ 16 l.135-137)
+**Un jeu de cartes, de 2 à 6 joueurs.** Chacun met une mise, puis fait un Test de Pari Accessible (+20). Le gagnant prend le pot. À égalité, tous remettent une mise ou se couchent, et on recommence. (NADJ 68 l.5-7)
 
-***Tour des souvenirs*** : ce Test devient Facile (+40). (NADJ 16 l.139)
+***Tour des souvenirs*** : ce Test devient Facile (+40). (NADJ 68 l.9)
 
 #### Jeux de taverne › Cerevis
 
-**Un jeu à boire.** À chaque tour, un seul jet comparé à ton Initiative et à ton Pari, Accessible (+20). (NADJ 16 l.90)
+**Un jeu à boire.** À chaque tour, un seul jet comparé à ton Initiative et à ton Pari, Accessible (+20). (NADJ 61 l.9)
 
-- **Le moins de DR en Pari** : tu perds le tour et tu dessines une chouette. Une demi-chope l'efface. (NADJ 16 l.88-90)
-- **Initiative ratée** : tu dis le vrai nom d'une carte, donc une gorgée. (NADJ 16 l.90)
-- **Tous les 3 Tests d'Initiative ratés, et toutes les 2 chouettes effacées** : Test de Résistance à l'alcool Intermédiaire (+0). (NADJ 16 l.90)
+- **Le moins de DR en Pari** : tu perds le tour et tu dessines une chouette. Une demi-chope l'efface. (NADJ 61 l.7-9)
+- **Initiative ratée** : tu dis le vrai nom d'une carte, donc une gorgée. (NADJ 61 l.9)
+- **Tous les 3 Tests d'Initiative ratés, et toutes les 2 chouettes effacées** : Test de Résistance à l'alcool Intermédiaire (+0). (NADJ 61 l.9)
 
 #### Jeux de taverne › Les Moulins et les Pierres
 
-**Moulins** : Test opposé d'Intelligence Facile (+40) à chaque tour. Ajoute ton Bonus d'Intelligence à tes DR. Le premier à 9 gagne ; tous les deux le même tour, match nul. (NADJ 16 l.125)
+**Moulins** : Test opposé d'Intelligence Facile (+40) à chaque tour. Ajoute ton Bonus d'Intelligence à tes DR. Le premier à 9 gagne ; tous les deux le même tour, match nul. (NADJ 66 l.7)
 
-**Pierres** : Test opposé d'Intelligence Accessible (+20) à chaque tour. Le premier à 10 DR gagne. Après 10 tours, égalité. (NADJ 16 l.145)
+**Pierres** : Test opposé d'Intelligence Accessible (+20) à chaque tour. Le premier à 10 DR gagne. Après 10 tours, égalité. (NADJ 69 l.7)
 
 #### Jeux de taverne › Alvatafl
 
-**Des Nains encerclent un prince elfe**, 48 pièces contre 13. À chaque tour, Test d'Intelligence ou de Savoir (Art de la Guerre) Intermédiaire (+0). Ajoute ton Bonus d'Intelligence à tes DR. (NADJ 16 l.23-25)
+**Des Nains encerclent un prince elfe**, 48 pièces contre 13. À chaque tour, Test d'Intelligence ou de Savoir (Art de la Guerre) Intermédiaire (+0). Ajoute ton Bonus d'Intelligence à tes DR. (NADJ 56 l.5-7)
 
-- **L'elfe** prend autant de pièces naines. **Le nain**, le quart, arrondi au-dessus. (NADJ 16 l.25)
-- **Le premier** à prendre plus de la moitié des pièces adverses gagne. Tous les deux le même tour, match nul. (NADJ 16 l.28)
-- **Critique** : le nain gagne si ses unités ne dépassent pas les pièces qu'il a déjà prises. L'elfe, si ses unités × 4 ne les dépassent pas. (NADJ 16 l.25-28)
+- **L'elfe** prend autant de pièces naines. **Le nain**, le quart, arrondi au-dessus. (NADJ 56 l.7)
+- **Le premier** à prendre plus de la moitié des pièces adverses gagne. Tous les deux le même tour, match nul. (NADJ 56 l.10)
+- **Critique** : le nain gagne si ses unités ne dépassent pas les pièces qu'il a déjà prises. L'elfe, si ses unités × 4 ne les dépassent pas. (NADJ 56 l.7-10)
 
 #### Jeux de taverne › Questions et réponses
 
-**Sept tours, par équipe.** Chacun fait un Test d'Intelligence, Très Facile (+60) au premier tour et Très Difficile (−30) au dernier. Un Savoir qui va avec le sujet remplace l'Intelligence. (NADJ 16 l.131)
+**Sept tours, par équipe.** Chacun fait un Test d'Intelligence, Très Facile (+60) au premier tour et Très Difficile (−30) au dernier. Un Savoir qui va avec le sujet remplace l'Intelligence. (NADJ 67 l.7)
 
-**Une réussite dans l'équipe** : 1 point pour le tour. À égalité, un tour de plus, Très Difficile (−30). (NADJ 16 l.131)
+**Une réussite dans l'équipe** : 1 point pour le tour. À égalité, un tour de plus, Très Difficile (−30). (NADJ 67 l.7)
 
 #### Jeux de taverne › Le torchon trempé
 
-**Deux équipes de 12.** Lance ton torchon plein de bière sur un danseur au hasard : Test de Projectiles (Lancer) opposé à son Esquive. (NADJ 16 l.109-111)
+**Deux équipes de 12.** Lance ton torchon plein de bière sur un danseur au hasard : Test de Projectiles (Lancer) opposé à son Esquive. (NADJ 64 l.5-7)
 
-- **Réussi** : la jambe, 1 point. **À +3 DR**, le corps, 2 points. **À +6 DR**, la tête, 3 points. (NADJ 16 l.111)
-- **Raté** : une pinte, et un Test de Résistance à l'alcool Intermédiaire (+0). Raté encore, ton équipe perd 1 point. (NADJ 16 l.111)
-- **À la fin**, chaque joueur qui n'est pas Ivre fait perdre 1 point à son équipe. (NADJ 16 l.111)
+- **Réussi** : la jambe, 1 point. **À +3 DR**, le corps, 2 points. **À +6 DR**, la tête, 3 points. (NADJ 64 l.7)
+- **Raté** : une pinte, et un Test de Résistance à l'alcool Intermédiaire (+0). Raté encore, ton équipe perd 1 point. (NADJ 64 l.7)
+- **À la fin**, chaque joueur qui n'est pas Ivre fait perdre 1 point à son équipe. (NADJ 64 l.7)
 
 #### Jeux de taverne › Middenball, en vite
 
-**Deux équipes de 11, six tours.** Chacun fait un Test de Corps à corps (Bagarre) Accessible (+20) ou d'Athlétisme Intermédiaire (+0). Additionnez les DR de l'équipe. (NADJ 16 l.117-119)
+**Deux équipes de 11, six tours.** Chacun fait un Test de Corps à corps (Bagarre) Accessible (+20) ou d'Athlétisme Intermédiaire (+0). Additionnez les DR de l'équipe. (NADJ 65 l.7-9)
 
-- **La meilleure** gagne 1 Avantage pour le tour suivant. (NADJ 16 l.119)
-- **À +25 ou plus**, elle marque aussi un but. (NADJ 16 l.119)
+- **La meilleure** gagne 1 Avantage pour le tour suivant. (NADJ 65 l.9)
+- **À +25 ou plus**, elle marque aussi un but. (NADJ 65 l.9)
 
 ### Preuves
 
 Le supplément **Nuits Agitées & Dures Journées** précise l'interprétation des doubles dans les jeux de taverne et, par extension, dans tout contexte hors combat où une règle renvoie à un « Critique » :
 
-> « Remarque : si l'une de ces règles se réfère à un Critique, cela signifie le fait d'avoir obtenu un double sur un Test réussi, comme décrit dans le Livre de Règles à la page 159, même s'il ne s'agit pas d'une situation de combat. » — `NADJ 16 l.7`
+> « Remarque : si l'une de ces règles se réfère à un Critique, cela signifie le fait d'avoir obtenu un double sur un Test réussi, comme décrit dans le Livre de Règles à la page 159, même s'il ne s'agit pas d'une situation de combat. » — `NADJ 54 l.7`
 
 Cela confirme que la définition du Critique par double (LDB 12 l.124-127 — règle optionnelle) s'applique *textuellement identique* hors combat, notamment dans les jeux de taverne. Un **double sur un test réussi = Critique** (traité comme Succès Stupéfiant, DR 6+). Un double sur un test raté = Maladresse (Échec Stupéfiant, DR −6 ou moins) selon la même règle optionnelle.
 
-NADJ utilise également les **Points de Chance pour relancer** dans les jeux de taverne (`NADJ 16 l.19`) — confirmation que la relance (LDB 17 l.23) s'applique dans tout contexte.
+NADJ utilise également les **Points de Chance pour relancer** dans les jeux de taverne (`NADJ 55 l.9`) — confirmation que la relance (LDB 17 l.23) s'applique dans tout contexte.
 
 **Option — Jeux de Taverne Rapides** : pour les groupes qui ne souhaitent pas dérouler les règles complètes de chaque jeu, NADJ propose une résolution par un unique **test opposé Intermédiaire (+0)** utilisant la Compétence indiquée pour ce jeu. Si aucune Compétence n'est précisée (par exemple Al-zahr), on effectue un **Test opposé de Pari (+0)**. Celui qui obtient le DR le plus élevé remporte la partie.
 
-> « Effectuez un Test opposé de Compétence Intermédiaire (+0) en utilisant la Compétence indiquée dans la section "Jeu" du jeu en question. Si aucune Compétence n'est indiquée, faites plutôt un Test opposé de Pari Intermédiaire (+0). Celui qui obtient le nombre le plus élevé de DR remporte la partie. » — `NADJ 16 l.11`
+> « Effectuez un Test opposé de Compétence Intermédiaire (+0) en utilisant la Compétence indiquée dans la section "Jeu" du jeu en question. Si aucune Compétence n'est indiquée, faites plutôt un Test opposé de Pari Intermédiaire (+0). Celui qui obtient le nombre le plus élevé de DR remporte la partie. » — `NADJ 54 l.11`
 
-**Extensions de la mécanique DR dans les jeux de taverne** (NADJ 16) : plusieurs jeux montrent des variantes non présentes dans le LDB 12 :
+**Extensions de la mécanique DR dans les jeux de taverne** (NADJ 54) : plusieurs jeux montrent des variantes non présentes dans le LDB 12 :
 
-- **Ajouter le Bonus de Caractéristique au DR** : au Bras de Fer (Force) et à l'Alvatafl (Intelligence), le score obtenu est le DR du test *plus* le Bonus de la Caractéristique concernée. Exemple : DR +2 au Test de Force + Bonus de Force 4 = 6 points ce tour (`NADJ 16 l.34` Bras de Fer ; `NADJ 16 l.25` Alvatafl).
-- **Lire le dé des unités ou des dizaines au choix** : aux Fléchettes, sur un test *réussi*, le joueur choisit de marquer des points égaux au chiffre des unités, au chiffre des dizaines, à 10× le chiffre des unités, ou à 10× le chiffre des dizaines (`NADJ 16 l.97`). C'est une lecture alternative du dé (distincte de l'inversion), uniquement disponible sur réussite.
-- **DR plafonné à 6 (ou objectif) dans un test étendu** : aux Boules, le DR maximal par lancer est 6 (contact avec la cible). Un échec signifie que la boule est hors-jeu (`NADJ 16 l.57`).
-- **Spécial lié à un Talent** : à l'Arène, « si vous avez le Talent Tireur d'élite, vous pouvez compter tous ces Tests comme étant un cran plus faciles » (`NADJ 16 l.82`). Le cran ne vaut que pour le joueur qui a le Talent, jamais pour son adversaire.
-- **Cérévis** : « Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. » (`NADJ 16 l.90`). Le [Test de Résistance à l’alcool](competences.md#résistance-à-lalcool-e--base) applique les conséquences de l’échec (`LDB 09 l.475`).
-- **Départage propre au jeu** : aux Dominos, « chaque joueur effectue un Test opposé de **Pari Accessible (+20)**. En cas d'égalité, les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le plus bas gagne » (`NADJ 16 l.105`). La clause remplace le départage par la Compétence (LDB 12 l.160) : arbitrage #1921 : DR puis dé d’unités.
-- **Égalité remisée** : à l'Impératrice écarlate, « En cas d'égalité, tous les joueurs ajoutent une autre mise ou abandonnent la partie. Cela continue jusqu'à ce qu'on ait un gagnant incontesté, qui empoche alors tout le pot » (`NADJ 16 l.137`). Le Test de **Pari Accessible (+20)** « devient **Facile (+40)** » pour qui a le Talent Tour des souvenirs (`NADJ 16 l.139`).
+- **Ajouter le Bonus de Caractéristique au DR** : au Bras de Fer (Force) et à l'Alvatafl (Intelligence), le score obtenu est le DR du test *plus* le Bonus de la Caractéristique concernée. Exemple : DR +2 au Test de Force + Bonus de Force 4 = 6 points ce tour (`NADJ 57 l.7` Bras de Fer ; `NADJ 56 l.7` Alvatafl).
+- **Lire le dé des unités ou des dizaines au choix** : aux Fléchettes, sur un test *réussi*, le joueur choisit de marquer des points égaux au chiffre des unités, au chiffre des dizaines, à 10× le chiffre des unités, ou à 10× le chiffre des dizaines (`NADJ 62 l.7`). C'est une lecture alternative du dé (distincte de l'inversion), uniquement disponible sur réussite.
+- **DR plafonné à 6 (ou objectif) dans un test étendu** : aux Boules, le DR maximal par lancer est 6 (contact avec la cible). Un échec signifie que la boule est hors-jeu (`NADJ 59 l.7`).
+- **Spécial lié à un Talent** : à l'Arène, « si vous avez le Talent Tireur d'élite, vous pouvez compter tous ces Tests comme étant un cran plus faciles » (`NADJ 60 l.19`). Le cran ne vaut que pour le joueur qui a le Talent, jamais pour son adversaire.
+- **Cérévis** : « Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. » (`NADJ 61 l.9`). Le [Test de Résistance à l’alcool](competences.md#résistance-à-lalcool-e--base) applique les conséquences de l’échec (`LDB 09 l.473`).
+- **Départage propre au jeu** : aux Dominos, « chaque joueur effectue un Test opposé de **Pari Accessible (+20)**. En cas d'égalité, les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le plus bas gagne » (`NADJ 63 l.7`). La clause remplace le départage par la Compétence (LDB 12 l.160) : arbitrage #1921 : DR puis dé d’unités.
+- **Égalité remisée** : à l'Impératrice écarlate, « En cas d'égalité, tous les joueurs ajoutent une autre mise ou abandonnent la partie. Cela continue jusqu'à ce qu'on ait un gagnant incontesté, qui empoche alors tout le pot » (`NADJ 68 l.7`). Le Test de **Pari Accessible (+20)** « devient **Facile (+40)** » pour qui a le Talent Tour des souvenirs (`NADJ 68 l.9`).
 
-**Mise d'une partie** : « Most games are played for stakes determined by the status of the venue. » (`TAV 24 l.7`). Tout jeu se joue pour une mise, ou pour le plaisir ; l'Al-zahr et l'Impératrice écarlate en exigent une (`NADJ 16 l.17`, `NADJ 16 l.137`). Nul ne mise plus que sa bourse. Le perdant paie le gagnant, et qui abandonne perd ce qu'il a engagé. Montants par rang : [Taverne engendrée](economie.md#taverne-engendrée-tav).
+**Mise d'une partie** : « Most games are played for stakes determined by the status of the venue. » (`TAV 24 l.7`). Tout jeu se joue pour une mise, ou pour le plaisir ; l'Al-zahr et l'Impératrice écarlate en exigent une (`NADJ 55 l.7`, `NADJ 68 l.7`). Nul ne mise plus que sa bourse. Le perdant paie le gagnant, et qui abandonne perd ce qu'il a engagé. Montants par rang : [Taverne engendrée](economie.md#taverne-engendrée-tav).
 
 Ces mécaniques constituent des extensions légitimes du système de DR dans des contextes hors combat, autorisées par les livres de la liste VF.
 
 **Sources RAW** :
-- `NADJ 16 l.7` — Critique hors combat = double sur réussite (même règle que LDB)
-- `NADJ 16 l.11` — Option Jeux Rapides : test opposé Compétence (ou Pari)
-- `NADJ 16 l.19` — Points de Chance = relance dans les jeux de taverne
-- `NADJ 16 l.25` — Alvatafl : ajouter Bonus d'Intelligence au DR
-- `NADJ 16 l.34` — Bras de Fer : test étendu Force + Bonus de Force au DR par tour
-- `NADJ 16 l.57` — Boules : DR plafonné à 6 par lancer (test étendu)
-- `NADJ 16 l.82` — Arène : Tireur d'élite, tous les Tests un cran plus faciles pour son porteur
-- `NADJ 16 l.88-90` — Cérévis : Test combiné, chouettes et échéances de Résistance à l’alcool
-- `NADJ 16 l.97` — Fléchettes : choisir unités/dizaines/×10 sur réussite
-- `NADJ 16 l.105` — Dominos : Pari Accessible (+20) ; égalité de DR départagée par le dé d'unités le plus bas
-- `NADJ 16 l.137-139` — L'Impératrice écarlate : égalité remisée, Spécial du Talent Tour des souvenirs
+- `NADJ 54 l.7` — Critique hors combat = double sur réussite (même règle que LDB)
+- `NADJ 54 l.11` — Option Jeux Rapides : test opposé Compétence (ou Pari)
+- `NADJ 55 l.9` — Points de Chance = relance dans les jeux de taverne
+- `NADJ 56 l.7` — Alvatafl : ajouter Bonus d'Intelligence au DR
+- `NADJ 57 l.7` — Bras de Fer : test étendu Force + Bonus de Force au DR par tour
+- `NADJ 59 l.7` — Boules : DR plafonné à 6 par lancer (test étendu)
+- `NADJ 60 l.19` — Arène : Tireur d'élite, tous les Tests un cran plus faciles pour son porteur
+- `NADJ 61 l.7-9` — Cérévis : Test combiné, chouettes et échéances de Résistance à l’alcool
+- `NADJ 62 l.7` — Fléchettes : choisir unités/dizaines/×10 sur réussite
+- `NADJ 63 l.7` — Dominos : Pari Accessible (+20) ; égalité de DR départagée par le dé d'unités le plus bas
+- `NADJ 68 l.7-9` — L'Impératrice écarlate : égalité remisée, Spécial du Talent Tour des souvenirs
 - `TAV 24 l.7` — mise d'une partie
 - `LDB 12 l.124-127` (rappel) — règle optionnelle Critiques/Maladresses sur tous tests
 
@@ -961,29 +961,29 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 
 ---
 
-## Middenball — MCLB 8
+## Middenball — MCLB 52
 
-**Source :** MCLB 08 l.13-45, MCLB 08 l.53-64, MCLB 08 l.71, MCLB 08 l.75-80, MCLB 08 l.84, MCLB 08 l.88-97, MCLB 08 l.104-118, MCLB 08 l.122-130, MCLB 08 l.134-148, MCLB 08 l.153-161, MCLB 08 l.165-170, MCLB 08 l.174-183, MCLB 08 l.187, MCLB 08 l.191-202, MCLB 08 l.206, MCLB 08 l.210-214, MCLB 08 l.218-232
+**Source :** MCLB 52 l.13-45, MCLB 52 l.53-64, MCLB 52 l.71, MCLB 52 l.75-80, MCLB 52 l.84, MCLB 52 l.88-97, MCLB 52 l.104-118, MCLB 52 l.122-130, MCLB 52 l.134-148, MCLB 52 l.153-161, MCLB 52 l.165-170, MCLB 52 l.174-183, MCLB 52 l.187, MCLB 52 l.191-202, MCLB 52 l.206, MCLB 52 l.210-214, MCLB 52 l.218-232
 
 ### Règle
 
 #### Le jeu › Les règles du terrain
 
-**Deux équipes de 11 joueurs et 2 remplaçants, un ballon, deux buts.** On marque en faisant passer toute la balle derrière la ligne, sans qu'un attaquant la touche encore. (MCLB 08 l.53, MCLB 08 l.63)
+**Deux équipes de 11 joueurs et 2 remplaçants, un ballon, deux buts.** On marque en faisant passer toute la balle derrière la ligne, sans qu'un attaquant la touche encore. (MCLB 52 l.53, MCLB 52 l.63)
 
-- **Deux mi-temps de 30 minutes**, 15 minutes de pause. En cas d'égalité, deux fois 10 minutes de plus. (MCLB 08 l.58)
-- **Le terrain** : 60 mètres sur 25. Buts de 3,5 mètres de large et 2 de haut. (MCLB 08 l.54)
-- **À chaque engagement**, chacun est dans sa moitié. (MCLB 08 l.55)
-- **Interdit** : les armes, frapper un joueur à terre, les sorts et les Bénédictions. (MCLB 08 l.59, MCLB 08 l.60, MCLB 08 l.62)
-- **Comme métal**, une coiffe de mailles et rien d'autre. (MCLB 08 l.59)
-- **Devant chaque but**, un seul défenseur dans une zone de 3,5 mètres sur 1,2. (MCLB 08 l.61)
+- **Deux mi-temps de 30 minutes**, 15 minutes de pause. En cas d'égalité, deux fois 10 minutes de plus. (MCLB 52 l.58)
+- **Le terrain** : 60 mètres sur 25. Buts de 3,5 mètres de large et 2 de haut. (MCLB 52 l.54)
+- **À chaque engagement**, chacun est dans sa moitié. (MCLB 52 l.55)
+- **Interdit** : les armes, frapper un joueur à terre, les sorts et les Bénédictions. (MCLB 52 l.59, MCLB 52 l.60, MCLB 52 l.62)
+- **Comme métal**, une coiffe de mailles et rien d'autre. (MCLB 52 l.59)
+- **Devant chaque but**, un seul défenseur dans une zone de 3,5 mètres sur 1,2. (MCLB 52 l.61)
 
 #### Le jeu › Un match en vite
 
-**Six Rounds de 10 minutes, trois par mi-temps.** Chaque joueur fait un Test de Corps à corps (Bagarre) Accessible (+20) ou d'Athlétisme Intermédiaire (+0). Additionnez les DR de l'équipe. (MCLB 08 l.71)
+**Six Rounds de 10 minutes, trois par mi-temps.** Chaque joueur fait un Test de Corps à corps (Bagarre) Accessible (+20) ou d'Athlétisme Intermédiaire (+0). Additionnez les DR de l'équipe. (MCLB 52 l.71)
 
-- **La meilleure** gagne 1 Avantage pour le Round suivant. (MCLB 08 l.71)
-- **À +25 ou plus**, elle marque aussi un but. (MCLB 08 l.71)
+- **La meilleure** gagne 1 Avantage pour le Round suivant. (MCLB 52 l.71)
+- **À +25 ou plus**, elle marque aussi un but. (MCLB 52 l.71)
 
 #### Le jeu › Les joueurs
 
@@ -1005,24 +1005,24 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | Bagarre | 67 | 48 | 62 |
 | Esquive | 45 | 65 | 40 |
 
-(MCLB 08 l.13-43)
+(MCLB 52 l.13-43)
 
-**Tous** portent du cuir : 2 PA. (MCLB 08 l.21, MCLB 08 l.33, MCLB 08 l.45)
+**Tous** portent du cuir : 2 PA. (MCLB 52 l.21, MCLB 52 l.33, MCLB 52 l.45)
 
 #### Un match complet › Un tour
 
-**Dix tours de 3 minutes par mi-temps.** À chaque tour : (MCLB 08 l.75)
+**Dix tours de 3 minutes par mi-temps.** À chaque tour : (MCLB 52 l.75)
 
-1. **L'équipe** : un jet sur la table d'Athlétisme, un sur celle de Brutalité. (MCLB 08 l.77, MCLB 08 l.97)
-2. **Le mouvement** des joueurs importants. (MCLB 08 l.78)
-3. **Leur action.** (MCLB 08 l.79)
-4. **Un événement au hasard.** (MCLB 08 l.80)
+1. **L'équipe** : un jet sur la table d'Athlétisme, un sur celle de Brutalité. (MCLB 52 l.77, MCLB 52 l.97)
+2. **Le mouvement** des joueurs importants. (MCLB 52 l.78)
+3. **Leur action.** (MCLB 52 l.79)
+4. **Un événement au hasard.** (MCLB 52 l.80)
 
-**Les joueurs importants** : les Personnages, celui qui a la balle, un adversaire pour chacun d'eux, et les joueurs libres. (MCLB 08 l.165-170)
+**Les joueurs importants** : les Personnages, celui qui a la balle, un adversaire pour chacun d'eux, et les joueurs libres. (MCLB 52 l.165-170)
 
 #### Un match complet › Le terrain
 
-**Six bandes, du but de l'équipe à domicile à celui des visiteurs** : Arrière, Mi-arrière, Milieu domicile, Milieu visiteurs, Mi-avant, Avant. (MCLB 08 l.84)
+**Six bandes, du but de l'équipe à domicile à celui des visiteurs** : Arrière, Mi-arrière, Milieu domicile, Milieu visiteurs, Mi-avant, Avant. (MCLB 52 l.84)
 
 | Distance | Lancer | Frapper du pied | Avance dans une poursuite |
 |---|---|---|---|
@@ -1031,20 +1031,20 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | Une bande entre les deux | Difficile (−20) | Très Difficile (−30) | 6 |
 | Deux bandes entre les deux | – | Futile (−40) | – |
 
-(MCLB 08 l.84)
+(MCLB 52 l.84)
 
 #### Un match complet › Les scores A et B
 
-**A pour Athlétisme, B pour Brutalité**, en additionnant toute l'équipe : (MCLB 08 l.90)
+**A pour Athlétisme, B pour Brutalité**, en additionnant toute l'équipe : (MCLB 52 l.90)
 
 | Joueur | A | B |
 |---|---|---|
 | Athlète | 2 | 1 |
 | Brute ou Nain | 1 | 2 |
 
-(MCLB 08 l.92-93)
+(MCLB 52 l.92-93)
 
-**Un Personnage** compte comme Brute avec 50 ou plus en Corps à corps (Bagarre), comme Athlète avec 50 ou plus en Athlétisme, au choix s'il a les deux. Sinon, 1 et 1. (MCLB 08 l.95)
+**Un Personnage** compte comme Brute avec 50 ou plus en Corps à corps (Bagarre), comme Athlète avec 50 ou plus en Athlétisme, au choix s'il a les deux. Sinon, 1 et 1. (MCLB 52 l.95)
 
 | Équipe de Middenheim | A | B |
 |---|---|---|
@@ -1058,11 +1058,11 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | Ingénieurs, tous Nains | 13 | 26 |
 | Loups de Middenheim | 17 | 22 |
 
-(MCLB 08 l.153-161)
+(MCLB 52 l.153-161)
 
 #### Un match complet › Table d'Athlétisme
 
-**Lance 1d100, ajoute le A de l'équipe à domicile, retire celui des visiteurs.** Un joueur bien placé peut tirer dans le tour s'il reçoit une passe. (MCLB 08 l.104, MCLB 08 l.108)
+**Lance 1d100, ajoute le A de l'équipe à domicile, retire celui des visiteurs.** Un joueur bien placé peut tirer dans le tour s'il reçoit une passe. (MCLB 52 l.104, MCLB 52 l.108)
 
 | 1d100 | Ce qui arrive |
 |---|---|
@@ -1078,11 +1078,11 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | 91–98 | Un joueur à domicile est bien placé en Mi-avant |
 | 99–00 | Un joueur à domicile est bien placé en Avant |
 
-(MCLB 08 l.106-118)
+(MCLB 52 l.106-118)
 
 #### Un match complet › Table de Brutalité
 
-**Lance 1d100, ajoute le B de l'équipe à domicile, retire celui des visiteurs.** (MCLB 08 l.134)
+**Lance 1d100, ajoute le B de l'équipe à domicile, retire celui des visiteurs.** (MCLB 52 l.134)
 
 | 1d100 | Ce qui arrive |
 |---|---|
@@ -1098,46 +1098,46 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | 91–98 | Un visiteur est gravement blessé : 1 de moins en A et en B |
 | 99–00 | Un visiteur sort, Blessure critique |
 
-(MCLB 08 l.136-148)
+(MCLB 52 l.136-148)
 
-- **Un joueur qui sort** emporte ses A et B. Sans remplaçant, un adversaire devient joueur libre. (MCLB 08 l.138)
-- **Qui est touché ?** 1d10 : 1 à 6 un Athlète, 7 à 9 une Brute, 10 un Nain. Jamais un Personnage ni celui qui a la balle. (MCLB 08 l.122, MCLB 08 l.126-130)
+- **Un joueur qui sort** emporte ses A et B. Sans remplaçant, un adversaire devient joueur libre. (MCLB 52 l.138)
+- **Qui est touché ?** 1d10 : 1 à 6 un Athlète, 7 à 9 une Brute, 10 un Nain. Jamais un Personnage ni celui qui a la balle. (MCLB 52 l.122, MCLB 52 l.126-130)
 
 #### Un match complet › Le mouvement
 
-**Au coup d'envoi**, Test opposé d'Athlétisme entre deux joueurs. Le gagnant a la balle, dans son milieu de terrain. (MCLB 08 l.174)
+**Au coup d'envoi**, Test opposé d'Athlétisme entre deux joueurs. Le gagnant a la balle, dans son milieu de terrain. (MCLB 52 l.174)
 
-**Chacun choisit, dans cet ordre, puis par Initiative :** (MCLB 08 l.176)
+**Chacun choisit, dans cet ordre, puis par Initiative :** (MCLB 52 l.176)
 
-1. **Marquer** un adversaire à deux bandes ou moins. S'il veut l'éviter, une poursuite de 3 Rounds. Rattrapé, il est marqué, et les deux ne bougent plus. (MCLB 08 l.178)
-2. **Changer de place.** Test d'Athlétisme Intermédiaire (+0) : une bande par DR, au plus ton Mouvement. (MCLB 08 l.180)
-3. **Défendre.** Jusqu'à deux bandes, pour te mettre entre la balle et le but ou un joueur. (MCLB 08 l.181)
-4. **Prendre la balle perdue**, à deux bandes ou moins. (MCLB 08 l.182)
-5. **Ne pas bouger.** +10 aux Tests de Capacité de Tir de ce tour. (MCLB 08 l.183)
+1. **Marquer** un adversaire à deux bandes ou moins. S'il veut l'éviter, une poursuite de 3 Rounds. Rattrapé, il est marqué, et les deux ne bougent plus. (MCLB 52 l.178)
+2. **Changer de place.** Test d'Athlétisme Intermédiaire (+0) : une bande par DR, au plus ton Mouvement. (MCLB 52 l.180)
+3. **Défendre.** Jusqu'à deux bandes, pour te mettre entre la balle et le but ou un joueur. (MCLB 52 l.181)
+4. **Prendre la balle perdue**, à deux bandes ou moins. (MCLB 52 l.182)
+5. **Ne pas bouger.** +10 aux Tests de Capacité de Tir de ce tour. (MCLB 52 l.183)
 
-- **Après une poursuite**, le gagnant choisit une bande voisine du départ : la cible qui s'échappe, ou le poursuivant qui gagne du terrain. (MCLB 08 l.178)
-- **Dribbler** : tu peux encore tirer du pied, mais −10 aux Tests d'Athlétisme. (MCLB 08 l.178, MCLB 08 l.180)
-- **Les joueurs libres** marquent celui qui a la balle, ou défendent. Pour éviter le second après le premier, réussis un Test de Résistance Intermédiaire (+0), ou gagne un État Exténué. (MCLB 08 l.187)
+- **Après une poursuite**, le gagnant choisit une bande voisine du départ : la cible qui s'échappe, ou le poursuivant qui gagne du terrain. (MCLB 52 l.178)
+- **Dribbler** : tu peux encore tirer du pied, mais −10 aux Tests d'Athlétisme. (MCLB 52 l.178, MCLB 52 l.180)
+- **Les joueurs libres** marquent celui qui a la balle, ou défendent. Pour éviter le second après le premier, réussis un Test de Résistance Intermédiaire (+0), ou gagne un État Exténué. (MCLB 52 l.187)
 
 #### Un match complet › L'action
 
-**Chacun choisit, dans cet ordre, puis par Initiative :** (MCLB 08 l.191)
+**Chacun choisit, dans cet ordre, puis par Initiative :** (MCLB 52 l.191)
 
-1. **Lancer la balle**, à un joueur ou au but. Test de Capacité de Tir selon la distance. (MCLB 08 l.193)
-2. **Attaquer.** Un Round à mains nues. Si tu donnes *Empêtré* à celui qui a la balle, tu peux le lâcher et la prendre. (MCLB 08 l.194)
-3. **Frapper la balle du pied**, si tu n'as pas bougé ou si tu as dribblé. (MCLB 08 l.197)
-4. **Tirer aussitôt**, si tu reçois la balle bien placé. Comme une frappe du pied. (MCLB 08 l.198)
+1. **Lancer la balle**, à un joueur ou au but. Test de Capacité de Tir selon la distance. (MCLB 52 l.193)
+2. **Attaquer.** Un Round à mains nues. Si tu donnes *Empêtré* à celui qui a la balle, tu peux le lâcher et la prendre. (MCLB 52 l.194)
+3. **Frapper la balle du pied**, si tu n'as pas bougé ou si tu as dribblé. (MCLB 52 l.197)
+4. **Tirer aussitôt**, si tu reçois la balle bien placé. Comme une frappe du pied. (MCLB 52 l.198)
 
-- **Pour recevoir**, réussis un Test d'Athlétisme. (MCLB 08 l.193)
-- **Au but** : +10. S'il y a un gardien, il s'oppose avec Athlétisme. Avec 1 DR d'avance, tu marques. Avec 1 DR d'avance pour lui, il a la balle. (MCLB 08 l.200)
-- **Résultat douteux** : la balle tombe à mi-chemin, à personne. (MCLB 08 l.202)
-- **Chaque défenseur** donne −10 à ce Test de Capacité de Tir. S'il est raté, un défenseur prend la balle avec un Test d'Athlétisme, Intermédiaire (+0) si elle est lancée, Complexe (−10) si elle est frappée. (MCLB 08 l.206)
+- **Pour recevoir**, réussis un Test d'Athlétisme. (MCLB 52 l.193)
+- **Au but** : +10. S'il y a un gardien, il s'oppose avec Athlétisme. Avec 1 DR d'avance, tu marques. Avec 1 DR d'avance pour lui, il a la balle. (MCLB 52 l.200)
+- **Résultat douteux** : la balle tombe à mi-chemin, à personne. (MCLB 52 l.202)
+- **Chaque défenseur** donne −10 à ce Test de Capacité de Tir. S'il est raté, un défenseur prend la balle avec un Test d'Athlétisme, Intermédiaire (+0) si elle est lancée, Complexe (−10) si elle est frappée. (MCLB 52 l.206)
 
 #### Un match complet › La fin
 
-- **À la mi-temps**, 15 minutes pour soigner les blessés. (MCLB 08 l.210)
-- **Égalité** : six tours de plus, puis les tirs au but. Un jet sur la table d'Athlétisme : jusqu'à 50, les visiteurs gagnent. (MCLB 08 l.212)
-- **Toute une équipe blessée** : elle perd. (MCLB 08 l.214)
+- **À la mi-temps**, 15 minutes pour soigner les blessés. (MCLB 52 l.210)
+- **Égalité** : six tours de plus, puis les tirs au but. Un jet sur la table d'Athlétisme : jusqu'à 50, les visiteurs gagnent. (MCLB 52 l.212)
+- **Toute une équipe blessée** : elle perd. (MCLB 52 l.214)
 
 #### Un match complet › Événement du tour
 
@@ -1155,199 +1155,199 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 | 90–95 | **Le public chante** pour l'équipe à domicile : 5 à son B au tour suivant |
 | 96–00 | **Le public chante** pour les visiteurs : 5 à leur B au tour suivant |
 
-(MCLB 08 l.220-232)
+(MCLB 52 l.220-232)
 
-**Au hasard**, de 80 à 89 : jamais un Personnage ni celui qui a la balle. (MCLB 08 l.228-230)
+**Au hasard**, de 80 à 89 : jamais un Personnage ni celui qui a la balle. (MCLB 52 l.228-230)
 
 ### Preuves
 
-Les quatre phases du tour : `MCLB 08 l.77-80`.
+Les quatre phases du tour : `MCLB 52 l.77-80`.
 
-Le schéma du terrain (MCLB 08, page 144 du livre) n'est qu'une image : le texte extrait n'en porte rien. Lancer dans la même bande +20, dans la bande voisine +0, par-dessus une bande −20 ; tir au pied +0, −10, −30, et −40 par-dessus deux bandes ; avance au départ d'une poursuite 1, 4 ou 6.
+Le schéma du terrain (MCLB 52, page 144 du livre) n'est qu'une image : le texte extrait n'en porte rien. Lancer dans la même bande +20, dans la bande voisine +0, par-dessus une bande −20 ; tir au pied +0, −10, −30, et −40 par-dessus deux bandes ; avance au départ d'une poursuite 1, 4 ou 6.
 
-| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 08 l.15 |
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 52 l.15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 47 | 32 | 42 | 42 | 35 | 35 | 35 | 30 | 30 | 30 | 15 | MCLB 08 l.17 |
+| 4 | 47 | 32 | 42 | 42 | 35 | 35 | 35 | 30 | 30 | 30 | 15 | MCLB 52 l.17 |
 
-> « **Compétences :** Athlétisme 45, Corps à corps (Bagarre) 67, Esquive 45 » — MCLB 08 l.19
+> « **Compétences :** Athlétisme 45, Corps à corps (Bagarre) 67, Esquive 45 » — MCLB 52 l.19
 
-Traits : Armure (Cuir) 2 : `MCLB 08 l.21`.
+Traits : Armure (Cuir) 2 : `MCLB 52 l.21`.
 
-| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 08 l.25 |
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 52 l.25 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5 | 38 | 44 | 35 | 35 | 45 | 45 | 45 | 30 | 40 | 30 | 13 | MCLB 08 l.27 |
+| 5 | 38 | 44 | 35 | 35 | 45 | 45 | 45 | 30 | 40 | 30 | 13 | MCLB 52 l.27 |
 
-> « **Compétences :** Athlétisme 65, Corps à corps (Bagarre) 48, » — MCLB 08 l.29
+> « **Compétences :** Athlétisme 65, Corps à corps (Bagarre) 48, » — MCLB 52 l.29
 
-Esquive 65 : `MCLB 08 l.31`.
+Esquive 65 : `MCLB 52 l.31`.
 
-Traits : Armure (Cuir) 2 : `MCLB 08 l.33`.
+Traits : Armure (Cuir) 2 : `MCLB 52 l.33`.
 
-| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 08 l.37 |
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B | MCLB 52 l.37 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 | 47 | 34 | 38 | 45 | 30 | 25 | 35 | 30 | 50 | 20 | 16 | MCLB 08 l.39 |
+| 3 | 47 | 34 | 38 | 45 | 30 | 25 | 35 | 30 | 50 | 20 | 16 | MCLB 52 l.39 |
 
-> « **Compétences :** Athlétisme 35, Corps à corps (Bagarre) 62, » — MCLB 08 l.41
+> « **Compétences :** Athlétisme 35, Corps à corps (Bagarre) 62, » — MCLB 52 l.41
 
-Esquive 40 : `MCLB 08 l.43`.
+Esquive 40 : `MCLB 52 l.43`.
 
-Traits : Armure (Cuir) 2 : `MCLB 08 l.45`.
+Traits : Armure (Cuir) 2 : `MCLB 52 l.45`.
 
-> « *Le jeu se joue entre 2 équipes de 11 joueurs ; 2 joueurs supplémentaires peuvent remplacer des joueurs qui quittent le terrain.* » — MCLB 08 l.53
+> « *Le jeu se joue entre 2 équipes de 11 joueurs ; 2 joueurs supplémentaires peuvent remplacer des joueurs qui quittent le terrain.* » — MCLB 52 l.53
 
-> « *Le terrain mesure 60 mètres de long sur 25 mètres de large. Des buts de 3,5 mètres de large sur 2 mètres de haut sont placés à chaque extrémité.* » — MCLB 08 l.54
+> « *Le terrain mesure 60 mètres de long sur 25 mètres de large. Des buts de 3,5 mètres de large sur 2 mètres de haut sont placés à chaque extrémité.* » — MCLB 52 l.54
 
-> « *Avant le début de la partie, au début de chaque mi-temps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.* » — MCLB 08 l.55
+> « *Avant le début de la partie, au début de chaque mi-temps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.* » — MCLB 52 l.55
 
-> « *La balle est placée au centre du terrain au début de la partie, et le match commence au coup de sifflet.* » — MCLB 08 l.56
+> « *La balle est placée au centre du terrain au début de la partie, et le match commence au coup de sifflet.* » — MCLB 52 l.56
 
-> « *Les balles réglementaires sont fabriquées en cuir et rembourrées de plumes. Leur circonférence ne doit pas dépasser 60 cm et elles ne doivent pas peser plus d'un demi-kilo.* » — MCLB 08 l.57
+> « *Les balles réglementaires sont fabriquées en cuir et rembourrées de plumes. Leur circonférence ne doit pas dépasser 60 cm et elles ne doivent pas peser plus d'un demi-kilo.* » — MCLB 52 l.57
 
-> « *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mi-temps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.* » — MCLB 08 l.58
+> « *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mi-temps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.* » — MCLB 52 l.58
 
-> « *Les armes sont interdites et les joueurs ne sont autorisés à porter comme armure métallique qu'une coiffe de mailles.* » — MCLB 08 l.59
+> « *Les armes sont interdites et les joueurs ne sont autorisés à porter comme armure métallique qu'une coiffe de mailles.* » — MCLB 52 l.59
 
-> « *Aucun sort et aucune bénédiction ne peuvent être utilisés pour affecter le déroulement du jeu.* » — MCLB 08 l.60
+> « *Aucun sort et aucune bénédiction ne peuvent être utilisés pour affecter le déroulement du jeu.* » — MCLB 52 l.60
 
-> « *Une zone appelée le box, qui mesure 3,5 mètres de large et 1,2 mètre de profondeur, est tracée directement devant le but. Cette zone ne peut être occupée que par un seul joueur défensif à la fois (généralement appelé le Gardien).* » — MCLB 08 l.61
+> « *Une zone appelée le box, qui mesure 3,5 mètres de large et 1,2 mètre de profondeur, est tracée directement devant le but. Cette zone ne peut être occupée que par un seul joueur défensif à la fois (généralement appelé le Gardien).* » — MCLB 52 l.61
 
-> « *Il est interdit de s'attaquer à un joueur déjà à terre.* » — MCLB 08 l.62
+> « *Il est interdit de s'attaquer à un joueur déjà à terre.* » — MCLB 52 l.62
 
-> « *Si une partie de l'anatomie d'un joueur attaquant se trouve au contact de la balle au moment où elle passe la ligne de but, le but n'est pas valide.* » — MCLB 08 l.63
+> « *Si une partie de l'anatomie d'un joueur attaquant se trouve au contact de la balle au moment où elle passe la ligne de but, le but n'est pas valide.* » — MCLB 52 l.63
 
-> « S'il s'avère nécessaire d'enterrer un joueur décédé en cours de jeu, cela doit se faire sans entraver le bon déroulement de la partie. » — MCLB 08 l.64
+> « S'il s'avère nécessaire d'enterrer un joueur décédé en cours de jeu, cela doit se faire sans entraver le bon déroulement de la partie. » — MCLB 52 l.64
 
-> « Tous les joueurs effectuent un Test de **Corps à corps (Bagarre) Accessible (+20)** ou un Test d'**Athlétisme Intermédiaire (+0)** à chaque Round, et additionnent le DR total pour chaque équipe. L'équipe avec le total le plus élevé gagne +1 Avantage pour le Round suivant (règles d'Avantage normales, voir **WFJDR** p. 164) et marque un but si son total est supérieur ou égal à +25. Un match dure 2 mi-temps de 3 Rounds (chaque Round correspondant à 10 minutes). » — MCLB 08 l.71
+> « Tous les joueurs effectuent un Test de **Corps à corps (Bagarre) Accessible (+20)** ou un Test d'**Athlétisme Intermédiaire (+0)** à chaque Round, et additionnent le DR total pour chaque équipe. L'équipe avec le total le plus élevé gagne +1 Avantage pour le Round suivant (règles d'Avantage normales, voir **WFJDR** p. 164) et marque un but si son total est supérieur ou égal à +25. Un match dure 2 mi-temps de 3 Rounds (chaque Round correspondant à 10 minutes). » — MCLB 52 l.71
 
-> « Si des personnages importants comme des Personnages se trouvent sur le terrain, il peut être recommandé d'accorder un peu plus d'attention au jeu. Dans ce cas, chaque mi-temps de 30 minutes est découpée en 10 tours représentant environ 3 minutes de jeu chacun. Ces tours se divisent en quatre phases. » — MCLB 08 l.75
+> « Si des personnages importants comme des Personnages se trouvent sur le terrain, il peut être recommandé d'accorder un peu plus d'attention au jeu. Dans ce cas, chaque mi-temps de 30 minutes est découpée en 10 tours représentant environ 3 minutes de jeu chacun. Ces tours se divisent en quatre phases. » — MCLB 52 l.75
 
-> « Le terrain est divisé en six bandes comme illustré ci-dessous, avec le but de l'équipe à domicile à gauche et le but de l'équipe visiteuse à droite. » — MCLB 08 l.84
+> « Le terrain est divisé en six bandes comme illustré ci-dessous, avec le but de l'équipe à domicile à gauche et le but de l'équipe visiteuse à droite. » — MCLB 52 l.84
 
-> « La phase d'équipe détermine la performance générale de chaque équipe. Avant le début du match, choisissez une équipe qui sera l'équipe à domicile, et l'autre qui sera l'équipe visiteuse (si aucune équipe ne joue à domicile, cela n'a pas d'importance, la distinction est uniquement effectuée par souci de clarté). » — MCLB 08 l.88
+> « La phase d'équipe détermine la performance générale de chaque équipe. Avant le début du match, choisissez une équipe qui sera l'équipe à domicile, et l'autre qui sera l'équipe visiteuse (si aucune équipe ne joue à domicile, cela n'a pas d'importance, la distinction est uniquement effectuée par souci de clarté). » — MCLB 52 l.88
 
-> « Chaque équipe comporte deux statistiques : A (pour Athlétisme) et B (pour Brutalité). » — MCLB 08 l.90
+> « Chaque équipe comporte deux statistiques : A (pour Athlétisme) et B (pour Brutalité). » — MCLB 52 l.90
 
-> « A (Athlétisme) = 2 par Athlète et 1 par Brute ou Nain » — MCLB 08 l.92
+> « A (Athlétisme) = 2 par Athlète et 1 par Brute ou Nain » — MCLB 52 l.92
 
-> « B (Brutalité) = 2 par Brute ou Nain et 1 par Athlète » — MCLB 08 l.93
+> « B (Brutalité) = 2 par Brute ou Nain et 1 par Athlète » — MCLB 52 l.93
 
-> « Si un Personnage souhaite prendre la place d'un joueur de Middenball, il peut choisir de jouer le rôle d'une Brute si sa Compétence de Corps à corps (Bagarre) est supérieure ou égale à 50, ou d'un Athlète si sa Compétence d'Athlétisme est supérieure ou égale à 50. Il ne peut pas choisir de jouer les deux rôles, et s'il ne passe aucun des deux seuils de Compétence, il ajoute seulement 1 aux scores d'Athlétisme et de Brutalité de l'équipe. » — MCLB 08 l.95
+> « Si un Personnage souhaite prendre la place d'un joueur de Middenball, il peut choisir de jouer le rôle d'une Brute si sa Compétence de Corps à corps (Bagarre) est supérieure ou égale à 50, ou d'un Athlète si sa Compétence d'Athlétisme est supérieure ou égale à 50. Il ne peut pas choisir de jouer les deux rôles, et s'il ne passe aucun des deux seuils de Compétence, il ajoute seulement 1 aux scores d'Athlétisme et de Brutalité de l'équipe. » — MCLB 52 l.95
 
-> « Pendant la phase d'équipe, chaque équipe effectue un lancer sur la Table d'Athlétisme et sur la Table de Brutalité. Les résultats générés ne doivent pas être contradictoires. Si un joueur de l'équipe à domicile se positionne pour un tir alors qu'un autre est sorti sur blessure, il ne doit pas s'agir du même joueur, dans la mesure du possible. » — MCLB 08 l.97
+> « Pendant la phase d'équipe, chaque équipe effectue un lancer sur la Table d'Athlétisme et sur la Table de Brutalité. Les résultats générés ne doivent pas être contradictoires. Si un joueur de l'équipe à domicile se positionne pour un tir alors qu'un autre est sorti sur blessure, il ne doit pas s'agir du même joueur, dans la mesure du possible. » — MCLB 52 l.97
 
-> « Lancez un d100 et ajoutez le score A de l'équipe à domicile, puis soustrayez le score A de l'équipe visiteuse. Si vous le souhaitez, vous pouvez aussi choisir de déterminer la différence entre les deux scores, puis de l'ajouter ou de la soustraire du résultat du d100, selon le cas. » — MCLB 08 l.104
+> « Lancez un d100 et ajoutez le score A de l'équipe à domicile, puis soustrayez le score A de l'équipe visiteuse. Si vous le souhaitez, vous pouvez aussi choisir de déterminer la différence entre les deux scores, puis de l'ajouter ou de la soustraire du résultat du d100, selon le cas. » — MCLB 52 l.104
 
-| D100 | Résultat | MCLB 08 l.106 |
+| D100 | Résultat | MCLB 52 l.106 |
 |---|---|---|
-| 01–02 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Arrière du terrain. S'il reçoit une passe lors de ce ; tour, il peut tirer. | MCLB 08 l.108 |
-| 03–10 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Mi-arrière du terrain. S'il reçoit une passe lors de ; ce tour, il peut tirer. | MCLB 08 l.109 |
-| 11–20 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Milieu domicile du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 08 l.110 |
-| 21-35 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Milieu visiteurs du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 08 l.111 |
-| 36–46 | L'équipe visiteuse domine légèrement. Ajoutez 5 à son ; score A au tour suivant. | MCLB 08 l.112 |
-| 47–54 | Aucun effet pour ce tour. | MCLB 08 l.113 |
-| 55-65 | L'équipe à domicile domine légèrement. Ajoutez 5 à son ; score A au tour suivant. | MCLB 08 l.114 |
-| 66–80 | Un joueur de l'équipe à domicile est positionné dans la ; zone Milieu domicile du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 08 l.115 |
-| 81–90 | Un joueur de l'équipe à domicile est positionné dans ; la zone Milieu visiteurs du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 08 l.116 |
-| 91–98 | Un joueur de l'équipe à domicile est positionné dans la ; zone Mi-avant du terrain. S'il reçoit une passe lors de ; ce tour, il peut tirer. | MCLB 08 l.117 |
-| 99–00 | Un joueur de l'équipe à domicile est positionné dans la ; zone Avant du terrain. S'il reçoit une passe lors de ce ; tour, il peut tirer. | MCLB 08 l.118 |
+| 01–02 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Arrière du terrain. S'il reçoit une passe lors de ce ; tour, il peut tirer. | MCLB 52 l.108 |
+| 03–10 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Mi-arrière du terrain. S'il reçoit une passe lors de ; ce tour, il peut tirer. | MCLB 52 l.109 |
+| 11–20 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Milieu domicile du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 52 l.110 |
+| 21-35 | Un joueur de l'équipe visiteuse est positionné dans la ; zone Milieu visiteurs du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 52 l.111 |
+| 36–46 | L'équipe visiteuse domine légèrement. Ajoutez 5 à son ; score A au tour suivant. | MCLB 52 l.112 |
+| 47–54 | Aucun effet pour ce tour. | MCLB 52 l.113 |
+| 55-65 | L'équipe à domicile domine légèrement. Ajoutez 5 à son ; score A au tour suivant. | MCLB 52 l.114 |
+| 66–80 | Un joueur de l'équipe à domicile est positionné dans la ; zone Milieu domicile du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 52 l.115 |
+| 81–90 | Un joueur de l'équipe à domicile est positionné dans ; la zone Milieu visiteurs du terrain. S'il reçoit une passe ; lors de ce tour, il peut tirer. | MCLB 52 l.116 |
+| 91–98 | Un joueur de l'équipe à domicile est positionné dans la ; zone Mi-avant du terrain. S'il reçoit une passe lors de ; ce tour, il peut tirer. | MCLB 52 l.117 |
+| 99–00 | Un joueur de l'équipe à domicile est positionné dans la ; zone Avant du terrain. S'il reçoit une passe lors de ce ; tour, il peut tirer. | MCLB 52 l.118 |
 
-> « S'il y a plusieurs types de joueurs dans l'équipe, il peut être nécessaire de déterminer aléatoirement qui est blessé, ou qui est parvenu à une bonne position depuis laquelle tirer. Les Athlètes sont généralement meilleurs pour trouver des positions, mais ils sont aussi blessés plus souvent. Effectuez un lancer sur cette table, en choisissant le premier type de joueur auquel appliquer l'effet. Si le premier type de joueur ne s'applique pas (par exemple, si l'équipe n'a pas d'Athlète disponible), choisissez le deuxième type, et ainsi de suite. » — MCLB 08 l.122
+> « S'il y a plusieurs types de joueurs dans l'équipe, il peut être nécessaire de déterminer aléatoirement qui est blessé, ou qui est parvenu à une bonne position depuis laquelle tirer. Les Athlètes sont généralement meilleurs pour trouver des positions, mais ils sont aussi blessés plus souvent. Effectuez un lancer sur cette table, en choisissant le premier type de joueur auquel appliquer l'effet. Si le premier type de joueur ne s'applique pas (par exemple, si l'équipe n'a pas d'Athlète disponible), choisissez le deuxième type, et ainsi de suite. » — MCLB 52 l.122
 
-| D10 | Joueur pertinent | MCLB 08 l.124 |
+| D10 | Joueur pertinent | MCLB 52 l.124 |
 |---|---|---|
-| 1–6 | Athlète, Brute, Nain | MCLB 08 l.126 |
-| 7–9 | Brute, Nain, Athlète | MCLB 08 l.127 |
-| 10 | Nain, Athlète, Brute | MCLB 08 l.128 |
+| 1–6 | Athlète, Brute, Nain | MCLB 52 l.126 |
+| 7–9 | Brute, Nain, Athlète | MCLB 52 l.127 |
+| 10 | Nain, Athlète, Brute | MCLB 52 l.128 |
 
-> « **Note :** certains personnages ne sont pas immédiatement affectés par les résultats obtenus sur les tables Athlétisme et Brutalité. Il s'agit des Personnages Joueurs, et/ou du personnage en possession de la balle. » — MCLB 08 l.130
+> « **Note :** certains personnages ne sont pas immédiatement affectés par les résultats obtenus sur les tables Athlétisme et Brutalité. Il s'agit des Personnages Joueurs, et/ou du personnage en possession de la balle. » — MCLB 52 l.130
 
-> « Lancez un d100 et ajoutez le score B de l'équipe à domicile, puis soustrayez le score B de l'équipe visiteuse. Si vous le souhaitez, vous pouvez aussi choisir de déterminer la différence entre les deux scores, puis de l'ajouter ou de la soustraire du résultat du d100, selon le cas. » — MCLB 08 l.134
+> « Lancez un d100 et ajoutez le score B de l'équipe à domicile, puis soustrayez le score B de l'équipe visiteuse. Si vous le souhaitez, vous pouvez aussi choisir de déterminer la différence entre les deux scores, puis de l'ajouter ou de la soustraire du résultat du d100, selon le cas. » — MCLB 52 l.134
 
-| D100 | Résultat | MCLB 08 l.136 |
+| D100 | Résultat | MCLB 52 l.136 |
 |---|---|---|
-| 01–02 | Un joueur de l'équipe à domicile souffre d'une blessure ; critique et quitte le jeu. Soustrayez les scores A et B ; de ce joueur du total de l'équipe. S'il n'y a pas de ; remplaçants disponibles, l'un des joueurs de l'équipe ; visiteuse devient un joueur libre. | MCLB 08 l.138 |
-| 03–10 | Un joueur de l'équipe à domicile est grièvement blessé. ; Réduisez les scores A et B de l'équipe de 1 chacun. | MCLB 08 l.139 |
-| 11–20 | Un joueur de l'équipe à domicile est sonné. Réduisez ; les scores A et B de l'équipe de 1 chacun pour 1 tour. | MCLB 08 l.140 |
-| 21–35 | Un joueur de l'équipe visiteuse s'interpose entre le ; joueur en possession de la balle et le but. Cela compte ; comme une Défense, ou peut être utilisé pour annuler ; les effets d'une Défense existante (selon ce qui bénéficie ; le plus à l'équipe visiteuse). | MCLB 08 l.141 |
-| 36–46 | L'équipe visiteuse se montre plus agressive. Ajoutez 5 à ; son score B au tour suivant. | MCLB 08 l.142 |
-| 47–54 | Aucun effet pour ce tour. | MCLB 08 l.143 |
-| 55–65 | L'équipe à domicile se montre plus agressive. Ajoutez 5 ; à son score B au tour suivant. | MCLB 08 l.144 |
-| 66–80 | Un joueur de l'équipe à domicile s'interpose entre le ; joueur en possession de la balle et le but. Cela compte ; comme une Défense, ou peut être utilisé pour annuler ; les effets d'une Défense existante (selon ce qui bénéficie ; le plus à l'équipe à domicile). | MCLB 08 l.145 |
-| 81–90 | Un joueur de l'équipe visiteuse est sonné. Réduisez les ; scores A et B de l'équipe de 1 chacun pour 1 tour. | MCLB 08 l.146 |
-| 91–98 | Un joueur de l'équipe visiteuse est grièvement blessé. ; Réduisez les scores A et B de l'équipe de 1 chacun. | MCLB 08 l.147 |
-| 99–00 | Un joueur de l'équipe visiteuse souffre d'une blessure ; critique et quitte le jeu. Soustrayez les scores A et ; B de ce joueur du total de l'équipe. S'il n'y a pas de ; remplaçants disponibles, l'un des joueurs de l'équipe à ; domicile devient un Joueur libre. | MCLB 08 l.148 |
+| 01–02 | Un joueur de l'équipe à domicile souffre d'une blessure ; critique et quitte le jeu. Soustrayez les scores A et B ; de ce joueur du total de l'équipe. S'il n'y a pas de ; remplaçants disponibles, l'un des joueurs de l'équipe ; visiteuse devient un joueur libre. | MCLB 52 l.138 |
+| 03–10 | Un joueur de l'équipe à domicile est grièvement blessé. ; Réduisez les scores A et B de l'équipe de 1 chacun. | MCLB 52 l.139 |
+| 11–20 | Un joueur de l'équipe à domicile est sonné. Réduisez ; les scores A et B de l'équipe de 1 chacun pour 1 tour. | MCLB 52 l.140 |
+| 21–35 | Un joueur de l'équipe visiteuse s'interpose entre le ; joueur en possession de la balle et le but. Cela compte ; comme une Défense, ou peut être utilisé pour annuler ; les effets d'une Défense existante (selon ce qui bénéficie ; le plus à l'équipe visiteuse). | MCLB 52 l.141 |
+| 36–46 | L'équipe visiteuse se montre plus agressive. Ajoutez 5 à ; son score B au tour suivant. | MCLB 52 l.142 |
+| 47–54 | Aucun effet pour ce tour. | MCLB 52 l.143 |
+| 55–65 | L'équipe à domicile se montre plus agressive. Ajoutez 5 ; à son score B au tour suivant. | MCLB 52 l.144 |
+| 66–80 | Un joueur de l'équipe à domicile s'interpose entre le ; joueur en possession de la balle et le but. Cela compte ; comme une Défense, ou peut être utilisé pour annuler ; les effets d'une Défense existante (selon ce qui bénéficie ; le plus à l'équipe à domicile). | MCLB 52 l.145 |
+| 81–90 | Un joueur de l'équipe visiteuse est sonné. Réduisez les ; scores A et B de l'équipe de 1 chacun pour 1 tour. | MCLB 52 l.146 |
+| 91–98 | Un joueur de l'équipe visiteuse est grièvement blessé. ; Réduisez les scores A et B de l'équipe de 1 chacun. | MCLB 52 l.147 |
+| 99–00 | Un joueur de l'équipe visiteuse souffre d'une blessure ; critique et quitte le jeu. Soustrayez les scores A et ; B de ce joueur du total de l'équipe. S'il n'y a pas de ; remplaçants disponibles, l'un des joueurs de l'équipe à ; domicile devient un Joueur libre. | MCLB 52 l.148 |
 
-| AltquEst | Classe ouvrière ; de l'Altquartier | 8 Brutes, ; 5 Athlètes | 18 | 21 | MCLB 08 l.153 |
+| AltquEst | Classe ouvrière ; de l'Altquartier | 8 Brutes, ; 5 Athlètes | 18 | 21 | MCLB 52 l.153 |
 |---|---|---|---|---|---|
-| Pitbulls | Classe ouvrière ; de l'Altquartier | 10 Brutes, ; 3 Athlètes | 16 | 23 | MCLB 08 l.154 |
-| Aigles de ; Freiburg | Étudiants et ; Érudits | 4 Brutes, ; 8 Athlètes, ; 1 Nain | 21 | 18 | MCLB 08 l.155 |
-| Porteurs de ; Marteaux | Temple de ; Sigmar | 6 Brutes, ; 7 Athlètes | 20 | 19 | MCLB 08 l.156 |
-| Chevaliers et ; Tours du Palais ; Écuyers |  | 8 Brutes, ; 5 Athlètes | 18 | 21 | MCLB 08 l.157 |
-| Griffes ; Classe ouvrière ; sanglantes ; d'Ostwald |  | 7 Brutes, ; 6 Athlètes | 19 | 20 | MCLB 08 l.158 |
-| Éreinteurs de la ; Manouvriers ; Porte Sud |  | 7 Brutes, ; 3 Athlètes, ; 3 Nains | 16 | 23 | MCLB 08 l.159 |
-| Ingénieurs | Nains | 13 Nains | 13 | 26 | MCLB 08 l.160 |
-| Loups de ; Temple d'Ulric ; Middenheim |  | 9 Brutes, ; 4 Athlètes | 17 | 22 | MCLB 08 l.161 |
+| Pitbulls | Classe ouvrière ; de l'Altquartier | 10 Brutes, ; 3 Athlètes | 16 | 23 | MCLB 52 l.154 |
+| Aigles de ; Freiburg | Étudiants et ; Érudits | 4 Brutes, ; 8 Athlètes, ; 1 Nain | 21 | 18 | MCLB 52 l.155 |
+| Porteurs de ; Marteaux | Temple de ; Sigmar | 6 Brutes, ; 7 Athlètes | 20 | 19 | MCLB 52 l.156 |
+| Chevaliers et ; Tours du Palais ; Écuyers |  | 8 Brutes, ; 5 Athlètes | 18 | 21 | MCLB 52 l.157 |
+| Griffes ; Classe ouvrière ; sanglantes ; d'Ostwald |  | 7 Brutes, ; 6 Athlètes | 19 | 20 | MCLB 52 l.158 |
+| Éreinteurs de la ; Manouvriers ; Porte Sud |  | 7 Brutes, ; 3 Athlètes, ; 3 Nains | 16 | 23 | MCLB 52 l.159 |
+| Ingénieurs | Nains | 13 Nains | 13 | 26 | MCLB 52 l.160 |
+| Loups de ; Temple d'Ulric ; Middenheim |  | 9 Brutes, ; 4 Athlètes | 17 | 22 | MCLB 52 l.161 |
 
-> « Une fois que la phase d'équipe est terminée, la phase de mouvement commence. Le MJ se concentre sur les joueurs importants et détermine comment ils évoluent. Le nombre de joueurs concernés est à la discrétion du MJ, mais il est recommandé d'utiliser un nombre réduit afin de limiter la complexité. Les joueurs suivants doivent cependant être pris en compte. » — MCLB 08 l.165
+> « Une fois que la phase d'équipe est terminée, la phase de mouvement commence. Le MJ se concentre sur les joueurs importants et détermine comment ils évoluent. Le nombre de joueurs concernés est à la discrétion du MJ, mais il est recommandé d'utiliser un nombre réduit afin de limiter la complexité. Les joueurs suivants doivent cependant être pris en compte. » — MCLB 52 l.165
 
-> « Tout Personnage Joueur impliqué dans le match. » — MCLB 08 l.167
+> « Tout Personnage Joueur impliqué dans le match. » — MCLB 52 l.167
 
-Le joueur en possession de la balle : `MCLB 08 l.168`.
+Le joueur en possession de la balle : `MCLB 52 l.168`.
 
-> « Un joueur de l'équipe adverse pour chaque Personnage et/ ou le joueur en possession de la balle. » — MCLB 08 l.169
+> « Un joueur de l'équipe adverse pour chaque Personnage et/ ou le joueur en possession de la balle. » — MCLB 52 l.169
 
-> « Les Joueurs libres sont déterminés en fonction du résultat de la phase d'équipes. » — MCLB 08 l.170
+> « Les Joueurs libres sont déterminés en fonction du résultat de la phase d'équipes. » — MCLB 52 l.170
 
-> « Au coup d'envoi, un joueur de chaque équipe est choisi pour tenter de s'emparer de la balle. Ces deux joueurs effectuent un Test opposé d'Athlétisme. Le vainqueur devient le joueur en possession de la balle et commence à jouer dans sa bande du milieu. » — MCLB 08 l.174
+> « Au coup d'envoi, un joueur de chaque équipe est choisi pour tenter de s'emparer de la balle. Ces deux joueurs effectuent un Test opposé d'Athlétisme. Le vainqueur devient le joueur en possession de la balle et commence à jouer dans sa bande du milieu. » — MCLB 52 l.174
 
-> « Lors de la phase de mouvement, les joueurs impliqués décident d'effectuer l'une des actions suivantes. Les actions sont résolues dans l'ordre indiqué. Si deux joueurs effectuent la même action, ils agissent dans l'Ordre d'Initiative. » — MCLB 08 l.176
+> « Lors de la phase de mouvement, les joueurs impliqués décident d'effectuer l'une des actions suivantes. Les actions sont résolues dans l'ordre indiqué. Si deux joueurs effectuent la même action, ils agissent dans l'Ordre d'Initiative. » — MCLB 52 l.176
 
-> « **1. Se déplacer au marquage.** Le joueur se déplace vers un joueur adverse situé à deux bandes d'écart ou moins de lui. Ce joueur peut essayer de l'esquiver. Dans ce cas, une poursuite de 3 Rounds s'ensuit (voir **WFJDR** p. 166 et se reporter au schéma ci-dessus pour déterminer l'avance). Si la cible souhaite dribbler la balle en se déplaçant, elle peut le faire, mais subit un malus de –10 aux Tests d'Athlétisme. Si la cible parvient à semer le poursuivant, elle peut choisir une bande adjacente à sa position initiale et les joueurs s'arrêtent à cet endroit. Si le poursuivant gagne du terrain sur la cible mais ne parvient pas à l'attraper, il peut choisir une bande adjacente à la position initiale de la cible et les joueurs s'arrêtent à cet endroit. Si le poursuivant attrape la cible, les deux joueurs se marquent mutuellement à la position initiale de la cible. Cela met fin à la phase de mouvement pour les deux joueurs. Le second joueur peut décider de rester immobile, auquel cas les deux joueurs se marquent mutuellement à la position du second joueur. » — MCLB 08 l.178
+> « **1. Se déplacer au marquage.** Le joueur se déplace vers un joueur adverse situé à deux bandes d'écart ou moins de lui. Ce joueur peut essayer de l'esquiver. Dans ce cas, une poursuite de 3 Rounds s'ensuit (voir **WFJDR** p. 166 et se reporter au schéma ci-dessus pour déterminer l'avance). Si la cible souhaite dribbler la balle en se déplaçant, elle peut le faire, mais subit un malus de –10 aux Tests d'Athlétisme. Si la cible parvient à semer le poursuivant, elle peut choisir une bande adjacente à sa position initiale et les joueurs s'arrêtent à cet endroit. Si le poursuivant gagne du terrain sur la cible mais ne parvient pas à l'attraper, il peut choisir une bande adjacente à la position initiale de la cible et les joueurs s'arrêtent à cet endroit. Si le poursuivant attrape la cible, les deux joueurs se marquent mutuellement à la position initiale de la cible. Cela met fin à la phase de mouvement pour les deux joueurs. Le second joueur peut décider de rester immobile, auquel cas les deux joueurs se marquent mutuellement à la position du second joueur. » — MCLB 52 l.178
 
-> « **2. Changer de position.** Le joueur effectue un Test d'Athlétisme Intermédiaire (+0) et se déplace de 1 bande par DR (jusqu'à un maximum égal à son Mouvement). Un joueur en possession de la balle peut dribbler de manière à être prêt à tirer. Cela entraîne une pénalité de –10 aux Tests d'Athlétisme. » — MCLB 08 l.180
+> « **2. Changer de position.** Le joueur effectue un Test d'Athlétisme Intermédiaire (+0) et se déplace de 1 bande par DR (jusqu'à un maximum égal à son Mouvement). Un joueur en possession de la balle peut dribbler de manière à être prêt à tirer. Cela entraîne une pénalité de –10 aux Tests d'Athlétisme. » — MCLB 52 l.180
 
-> « **3. Se déplacer en défense.** Un joueur peut se déplacer jusqu'à 2 bandes afin de s'interposer entre le joueur en possession de la balle et le but ou un autre joueur. » — MCLB 08 l.181
+> « **3. Se déplacer en défense.** Un joueur peut se déplacer jusqu'à 2 bandes afin de s'interposer entre le joueur en possession de la balle et le but ou un autre joueur. » — MCLB 52 l.181
 
-> « **4. Se déplacer pour s'emparer de la balle.** Si personne n'est en possession de la balle, et si la balle est sur le terrain à 2 bandes ou moins du joueur, celui-ci peut se déplacer à cet endroit et devient le joueur en possession de la balle. » — MCLB 08 l.182
+> « **4. Se déplacer pour s'emparer de la balle.** Si personne n'est en possession de la balle, et si la balle est sur le terrain à 2 bandes ou moins du joueur, celui-ci peut se déplacer à cet endroit et devient le joueur en possession de la balle. » — MCLB 52 l.182
 
-> « **5. Rester immobile.** Le joueur ne se déplace pas, mais peut bénéficier d'un bonus de +10 aux Tests de Capacité de Tir qu'il effectue ce tour-ci. » — MCLB 08 l.183
+> « **5. Rester immobile.** Le joueur ne se déplace pas, mais peut bénéficier d'un bonus de +10 aux Tests de Capacité de Tir qu'il effectue ce tour-ci. » — MCLB 52 l.183
 
-> « S'il y a un déséquilibre au niveau du nombre de joueurs sur le terrain, les Joueurs libres choisiront presque toujours de se déplacer au marquage du joueur en possession de la balle ou de se déplacer en Défense. Cela peut signifier que deux joueurs essaient de marquer le joueur ayant la possession. Si ce joueur esquive le premier, il peut essayer d'esquiver également le second, mais il doit d'abord réussir un Test de **Résistance Intermédiaire (+0)**. S'il échoue, il subit un État *Exténué*. » — MCLB 08 l.187
+> « S'il y a un déséquilibre au niveau du nombre de joueurs sur le terrain, les Joueurs libres choisiront presque toujours de se déplacer au marquage du joueur en possession de la balle ou de se déplacer en Défense. Cela peut signifier que deux joueurs essaient de marquer le joueur ayant la possession. Si ce joueur esquive le premier, il peut essayer d'esquiver également le second, mais il doit d'abord réussir un Test de **Résistance Intermédiaire (+0)**. S'il échoue, il subit un État *Exténué*. » — MCLB 52 l.187
 
-> « Une fois que le mouvement est résolu, les joueurs impliqués décident d'effectuer l'une des actions suivantes. Les actions sont résolues dans l'ordre indiqué. Si deux joueurs effectuent la même action, ils agissent dans l'ordre d'Initiative. » — MCLB 08 l.191
+> « Une fois que le mouvement est résolu, les joueurs impliqués décident d'effectuer l'une des actions suivantes. Les actions sont résolues dans l'ordre indiqué. Si deux joueurs effectuent la même action, ils agissent dans l'ordre d'Initiative. » — MCLB 52 l.191
 
-> « **1. Lancer la balle.** Un joueur en possession de la balle peut la lancer vers le but ou vers un autre joueur. Pour déterminer si le lancer est précis, effectuez un Test de Capacité de Tir. La difficulté de ce Test dépend de la distance, comme illustré sur le schéma ci-dessus. Un joueur à la réception de la balle doit réussir un Test d'Athlétisme pour devenir le nouveau joueur en possession de la balle. » — MCLB 08 l.193
+> « **1. Lancer la balle.** Un joueur en possession de la balle peut la lancer vers le but ou vers un autre joueur. Pour déterminer si le lancer est précis, effectuez un Test de Capacité de Tir. La difficulté de ce Test dépend de la distance, comme illustré sur le schéma ci-dessus. Un joueur à la réception de la balle doit réussir un Test d'Athlétisme pour devenir le nouveau joueur en possession de la balle. » — MCLB 52 l.193
 
-> « **2. Attaquer.** Un joueur peut en attaquer un autre. Cette action est résolue avec un Round de combat à mains nues. Si l'attaquant inflige un État *Empêtré* (voir les règles d'*Empoignade*, **WFJDR** page 163) au joueur en possession de la balle, il peut choisir de libérer le joueur, ce qui a pour effet de mettre fin à l'État *Empêtré*, mais de lui permettre de s'emparer de la balle. » — MCLB 08 l.194
+> « **2. Attaquer.** Un joueur peut en attaquer un autre. Cette action est résolue avec un Round de combat à mains nues. Si l'attaquant inflige un État *Empêtré* (voir les règles d'*Empoignade*, **WFJDR** page 163) au joueur en possession de la balle, il peut choisir de libérer le joueur, ce qui a pour effet de mettre fin à l'État *Empêtré*, mais de lui permettre de s'emparer de la balle. » — MCLB 52 l.194
 
-> « **3. Frapper la balle du pied.** Cette action peut uniquement être effectuée par des joueurs qui ne se sont pas déplacés, ou qui ont dribblé en se déplaçant. Un joueur en possession de la balle peut la frapper vers le but ou vers un autre joueur. Pour déterminer si la frappe est précise, effectuez un Test de Capacité de Tir. La difficulté de ce Test dépend de la distance, comme illustré sur le schéma ci-dessus. Un joueur à la réception de la balle doit réussir un Test d'Athlétisme pour devenir le nouveau joueur en possession de la balle. » — MCLB 08 l.197
+> « **3. Frapper la balle du pied.** Cette action peut uniquement être effectuée par des joueurs qui ne se sont pas déplacés, ou qui ont dribblé en se déplaçant. Un joueur en possession de la balle peut la frapper vers le but ou vers un autre joueur. Pour déterminer si la frappe est précise, effectuez un Test de Capacité de Tir. La difficulté de ce Test dépend de la distance, comme illustré sur le schéma ci-dessus. Un joueur à la réception de la balle doit réussir un Test d'Athlétisme pour devenir le nouveau joueur en possession de la balle. » — MCLB 52 l.197
 
-> « **4. Tirer.** Si un joueur ayant reçu la balle se trouve dans une bonne position pour tirer selon la table d'Athlétisme, il peut tenter un tir immédiatement. Ce tir est résolu comme une Frappe du pied. » — MCLB 08 l.198
+> « **4. Tirer.** Si un joueur ayant reçu la balle se trouve dans une bonne position pour tirer selon la table d'Athlétisme, il peut tenter un tir immédiatement. Ce tir est résolu comme une Frappe du pied. » — MCLB 52 l.198
 
-> « Les Tests de **Capacité de Tir** effectués pour marquer un but bénéficient d'un bonus de +10, étant donné que la cible est grande. Cependant, chaque équipe désigne généralement l'un de ses membres qui joue le rôle de Gardien. Si un Gardien occupe le but, les Tests de **Capacité de Tir** effectués pour marquer un but doivent être opposés à la Compétence **Athlétisme** du Gardien. Si le Gardien gagne le Test de 1 DR ou plus, il devient le joueur en possession de la balle. Si le joueur effectuant le tir réussit par 1 DR ou plus, il marque un but. » — MCLB 08 l.200
+> « Les Tests de **Capacité de Tir** effectués pour marquer un but bénéficient d'un bonus de +10, étant donné que la cible est grande. Cependant, chaque équipe désigne généralement l'un de ses membres qui joue le rôle de Gardien. Si un Gardien occupe le but, les Tests de **Capacité de Tir** effectués pour marquer un but doivent être opposés à la Compétence **Athlétisme** du Gardien. Si le Gardien gagne le Test de 1 DR ou plus, il devient le joueur en possession de la balle. Si le joueur effectuant le tir réussit par 1 DR ou plus, il marque un but. » — MCLB 52 l.200
 
-> « Des résultats ambigus ou incertains au moment de passer la balle ou de tirer au but signifient que plus aucun joueur n'est en possession de la balle, qui se retrouve à mi-chemin entre le tireur ou lanceur et la cible visée. » — MCLB 08 l.202
+> « Des résultats ambigus ou incertains au moment de passer la balle ou de tirer au but signifient que plus aucun joueur n'est en possession de la balle, qui se retrouve à mi-chemin entre le tireur ou lanceur et la cible visée. » — MCLB 52 l.202
 
-> « Le joueur en possession de la balle soustrait –10 aux Tests de **Capacité de Tir** pour chaque joueur comptant comme défendant un but ou un autre joueur. Si le joueur en possession de la balle échoue à un Test de **Capacité de Tir** alors que des joueurs défendent la cible, ces joueurs peuvent effectuer un Test d'**Athlétisme Intermédiaire (+0)** pour une balle lancée ou un Test d'**Athlétisme Complexe (–10)** pour une balle frappée du pied. S'ils réussissent le Test, ils prennent possession de la balle. » — MCLB 08 l.206
+> « Le joueur en possession de la balle soustrait –10 aux Tests de **Capacité de Tir** pour chaque joueur comptant comme défendant un but ou un autre joueur. Si le joueur en possession de la balle échoue à un Test de **Capacité de Tir** alors que des joueurs défendent la cible, ces joueurs peuvent effectuer un Test d'**Athlétisme Intermédiaire (+0)** pour une balle lancée ou un Test d'**Athlétisme Complexe (–10)** pour une balle frappée du pied. S'ils réussissent le Test, ils prennent possession de la balle. » — MCLB 52 l.206
 
-> « La mi-temps intervient après 10 tours. Cela n'a aucun effet particulier sur le jeu, mais les Personnages ont 15 minutes pour soigner les blessures et remettre totalement leur équipe sur pied, si possible. » — MCLB 08 l.210
+> « La mi-temps intervient après 10 tours. Cela n'a aucun effet particulier sur le jeu, mais les Personnages ont 15 minutes pour soigner les blessures et remettre totalement leur équipe sur pied, si possible. » — MCLB 52 l.210
 
-> « Le jeu reprend ensuite pour dix tours. En cas d'égalité après ces dix tours, six tours supplémentaires peuvent être joués. Si le score est toujours à égalité, une séance de tirs au but a lieu pour déterminer un vainqueur. Résolvez cette séance en effectuant un lancer sur la Table d'Athlétisme, en tenant compte de la différence entre les scores A des deux équipes. Un résultat de 01–50 signifie que l'équipe visiteuse l'emporte, alors qu'un résultat de 51–00 signifie que l'équipe à domicile l'emporte. » — MCLB 08 l.212
+> « Le jeu reprend ensuite pour dix tours. En cas d'égalité après ces dix tours, six tours supplémentaires peuvent être joués. Si le score est toujours à égalité, une séance de tirs au but a lieu pour déterminer un vainqueur. Résolvez cette séance en effectuant un lancer sur la Table d'Athlétisme, en tenant compte de la différence entre les scores A des deux équipes. Un résultat de 01–50 signifie que l'équipe visiteuse l'emporte, alors qu'un résultat de 51–00 signifie que l'équipe à domicile l'emporte. » — MCLB 52 l.212
 
-> « Si à n'importe quel moment du match tous les joueurs d'une équipe donnée se retrouvent blessés, l'autre équipe est déclarée vainqueur. » — MCLB 08 l.214
+> « Si à n'importe quel moment du match tous les joueurs d'une équipe donnée se retrouvent blessés, l'autre équipe est déclarée vainqueur. » — MCLB 52 l.214
 
-> « À la fin de chaque tour, effectuez un lancer sur la table suivante pour déterminer si des événements inattendus affectent le déroulement du match. » — MCLB 08 l.218
+> « À la fin de chaque tour, effectuez un lancer sur la table suivante pour déterminer si des événements inattendus affectent le déroulement du match. » — MCLB 52 l.218
 
-| D100 | Résultat | MCLB 08 l.220 |
+| D100 | Résultat | MCLB 52 l.220 |
 |---|---|---|
-| 01–33 | Rien de particulièrement inhabituel ne se produit lors ; de ce tour. | MCLB 08 l.222 |
-| 34 | La balle s'ouvre, envoyant des plumes valser dans tous ; les sens. Si un snotling est utilisé, la créature parvient à ; se libérer de ses liens et peut attaquer ses tortionnaires ; ou tenter de s'échapper. Le match est interrompu le ; temps de trouver une balle de substitution. | MCLB 08 l.223 |
-| 35–40 | Un fan donne un coup de poing à un joueur proche. ; Résolvez 3 rounds de combat à mains nues entre un ; joueur choisi aléatoirement et un humain standard (voir ; WFJDR, p. 311). | MCLB 08 l.224 |
-| 41–60 | Les conditions météo se dégradent. Un temps froid et/ ; ou humide entraîne une pénalité de –10 pour tous les ; Tests d'Athlétisme et de Capacité de Tir effectués au ; tour suivant. | MCLB 08 l.225 |
-| 61–75 | Si les équipes n'ont pas le même nombre de joueurs, ; le Gardien de l'équipe comptant le moins de joueurs ; abandonne le but. | MCLB 08 l.226 |
-| 76-79 | Un fan lance un objet en direction d'un joueur choisi ; aléatoirement. Le joueur doit réussir un Test de Résistance ; Facile (+40) ou il subit un État Assommé. | MCLB 08 l.227 |
-| 80–83 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de ; la balle) glisse dans la boue, se tord la cheville et est ; forcé de se retirer. | MCLB 08 l.228 |
-| 84-86 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de ; la balle) a bu dans une flasque. Déterminez le joueur et ; effectuez un Test de Résistance à l'alcool Difficile (–20) ; pour lui. | MCLB 08 l.229 |
-| 87-89 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de la ; balle) a pris un stimulant améliorant les performances. Il ; commence à bénéficier (et ensuite à souffrir) des effets ; du Délice de Ranald (voir WFJDR, p. 306). | MCLB 08 l.230 |
-| 90–95 | Les fans de l'équipe à domicile commencent à chanter ; pour encourager leurs joueurs. L'équipe à domicile ; bénéficie de +5 B au tour suivant. | MCLB 08 l.231 |
-| 96–00 | Les fans de l'équipe visiteuse donnent de la voix. L'équipe ; visiteuse bénéficie de +5 B au tour suivant. | MCLB 08 l.232 |
+| 01–33 | Rien de particulièrement inhabituel ne se produit lors ; de ce tour. | MCLB 52 l.222 |
+| 34 | La balle s'ouvre, envoyant des plumes valser dans tous ; les sens. Si un snotling est utilisé, la créature parvient à ; se libérer de ses liens et peut attaquer ses tortionnaires ; ou tenter de s'échapper. Le match est interrompu le ; temps de trouver une balle de substitution. | MCLB 52 l.223 |
+| 35–40 | Un fan donne un coup de poing à un joueur proche. ; Résolvez 3 rounds de combat à mains nues entre un ; joueur choisi aléatoirement et un humain standard (voir ; WFJDR, p. 311). | MCLB 52 l.224 |
+| 41–60 | Les conditions météo se dégradent. Un temps froid et/ ; ou humide entraîne une pénalité de –10 pour tous les ; Tests d'Athlétisme et de Capacité de Tir effectués au ; tour suivant. | MCLB 52 l.225 |
+| 61–75 | Si les équipes n'ont pas le même nombre de joueurs, ; le Gardien de l'équipe comptant le moins de joueurs ; abandonne le but. | MCLB 52 l.226 |
+| 76-79 | Un fan lance un objet en direction d'un joueur choisi ; aléatoirement. Le joueur doit réussir un Test de Résistance ; Facile (+40) ou il subit un État Assommé. | MCLB 52 l.227 |
+| 80–83 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de ; la balle) glisse dans la boue, se tord la cheville et est ; forcé de se retirer. | MCLB 52 l.228 |
+| 84-86 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de ; la balle) a bu dans une flasque. Déterminez le joueur et ; effectuez un Test de Résistance à l'alcool Difficile (–20) ; pour lui. | MCLB 52 l.229 |
+| 87-89 | Un joueur choisi aléatoirement (il ne peut pas s'agir ; d'un Personnage Joueur ou du joueur en possession de la ; balle) a pris un stimulant améliorant les performances. Il ; commence à bénéficier (et ensuite à souffrir) des effets ; du Délice de Ranald (voir WFJDR, p. 306). | MCLB 52 l.230 |
+| 90–95 | Les fans de l'équipe à domicile commencent à chanter ; pour encourager leurs joueurs. L'équipe à domicile ; bénéficie de +5 B au tour suivant. | MCLB 52 l.231 |
+| 96–00 | Les fans de l'équipe visiteuse donnent de la voix. L'équipe ; visiteuse bénéficie de +5 B au tour suivant. | MCLB 52 l.232 |

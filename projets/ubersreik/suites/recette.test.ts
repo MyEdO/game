@@ -61,7 +61,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
   });
 
-  // MSRC 13 l.237
+  // MSRC 40 l.231
   it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
     const quais = adresses.find((a) => a.id === 'quais')!;
     const { scenes, worldMap } = paquetDuJeu(ubersreik);

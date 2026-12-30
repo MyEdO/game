@@ -4,20 +4,20 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import type { CodexTarget } from './ruleRefs';
 
-/** La catégorie Codex des rangées de Critique de Structure : celle du tirage, de la table à tirer et de l'enjeu. AA 10 l.116-127 */
+/** La catégorie Codex des rangées de Critique de Structure : celle du tirage, de la table à tirer et de l'enjeu. AA 77 l.24-35 */
 export const CATEGORIE_DES_CRITIQUES_DE_STRUCTURE = 'structureCriticals' satisfies CleCodex;
 
 /** Un Critique de Structure tel que le journal le dit : sa rangée désignée au Codex, Triviale ou Effondrement gelés au
- *  tirage (#4574). AA 10 l.116-127 */
+ *  tirage (#4574). AA 77 l.24-35 */
 export interface CritiqueDeStructure { rangee: CodexTarget; triviale?: true; effondree?: true }
 
 export interface StructureCriticalResolved {
   critique: CritiqueDeStructure;
-  /** AA 10 l.116-127 */
+  /** AA 77 l.24-35 */
   wounds: number;
 }
 
-/** AA 10 l.116-127 */
+/** AA 77 l.24-35 */
 export function lireCritiqueDeStructure(roll: number, cat: Catalogue): StructureCriticalResolved {
   const entry = findTableEntry(tableDesCritiquesDeStructure(cat), roll);
   const critique: CritiqueDeStructure = {

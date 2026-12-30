@@ -1,6 +1,6 @@
 /**
  * `panoplieDeLIA` (combat/pieces), que l'IA prend par `prendreLaPanoplie` en tête de `runEnemyAI`, de façon synchrone : on lit le
- * set actif juste après l'appel. LDB 18 l.263
+ * set actif juste après l'appel. LDB 18 l.261
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -106,7 +106,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     expect([weaponsOf(id).includes('distance'), banc.getState().battle!.combatants.find((c) => c.id === id)!.sinPoints ?? 0]).toEqual([prise, 0]);
   });
 
-  it('arme de tir refusée faute de Spécialisation → garde la mêlée ; déchargée → la dégaine pour la recharger (LDB 62 l.180, l.335)', () => {
+  it('arme de tir refusée faute de Spécialisation → garde la mêlée ; déchargée → la dégaine pour la recharger (LDB 62 l.178, l.333)', () => {
     const sansSpe = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === sansSpe)!;
     ael.skills = ael.skills.filter((s) => s.id !== 'projectiles');

@@ -1,4 +1,4 @@
-/** LDB 05 l.744 */
+/** LDB 06 l.428 */
 import { document, sousTirage } from '../../grammaire/document';
 
 export const file = 'eyes.json';

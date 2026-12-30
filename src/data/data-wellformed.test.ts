@@ -92,7 +92,7 @@ function walk(node: unknown, file: string, path: string, scan: Scan): void {
         if (!(ff in o)) continue;
         const v = o[ff];
         if (isTemplate(v, file, `${path}.${ff}`)) continue; // template de trait substitué par withArg
-        if (op === 'rollTable' && sinPointsSchema.safeParse(v).success) continue; // lié au lancer (`lierLePeche`). MDG 10 l.284
+        if (op === 'rollTable' && sinPointsSchema.safeParse(v).success) continue; // lié au lancer (`lierLePeche`). MDG 50 l.55
         if (!isValidFormula(v)) scan.badFormulas.push({ file, path: `${path}.${ff}`, detail: `Formule invalide (op '${op}') : ${JSON.stringify(v)}` });
       }
     }
@@ -139,8 +139,8 @@ describe('Intégrité des données src/data/*.json', () => {
     };
     expect(probe('traits.json', '$arg'), 'un Trait porte un `$arg` : `withArg` le substitue.').toEqual([]);
     expect(probe('traits.json', '$indice'), 'un Trait porte un `$indice`.').toEqual([]);
-    expect(probe('qualities.json', '$indice'), 'une qualité porte son Indice (`AA 08 l.87`).').toEqual([]);
-    expect(probe('qualities.json', '$arg'), 'une qualité porte son argument (ADE II 04 l.118-133).').toEqual([]);
+    expect(probe('qualities.json', '$indice'), 'une qualité porte son Indice (`AA 49 l.11`).').toEqual([]);
+    expect(probe('qualities.json', '$arg'), 'une qualité porte son argument (ADE II 21 l.118-133).').toEqual([]);
     expect(probe('spells.json', '$arg'), 'un sort n’a pas d’argument d’instance.').toHaveLength(1);
     expect(probe('spells.json', '$indice'), 'un template hors des deux fichiers porteurs doit rester un placeholder.').toHaveLength(1);
   });
@@ -162,8 +162,8 @@ describe('Intégrité des données src/data/*.json', () => {
  * Un État PORTÉ par un canal passif (op `condition` dans `passive`/`passiveBySeverity`/`visiblePassive`)
  * peut venir de N'IMPORTE quel porteur : ce qu'une dépense de Détermination y fait est dit par l'OP
  * elle-même (`resolveWindow`), plus par un drapeau de son porteur. Ce que cette garde tient encore :
- * chaque op porteuse doit déclarer une fenêtre DÉCLARABLE — `'none'` (refus, LDB 20 l.188), une durée
- * authorée (LDB 20 l.170), ou RIEN, auquel cas le défaut de LDB 16 l.117 (un Round) s'applique.
+ * chaque op porteuse doit déclarer une fenêtre DÉCLARABLE — `'none'` (refus, LDB 20 l.182), une durée
+ * authorée (LDB 20 l.164), ou RIEN, auquel cas le défaut de LDB 16 l.117 (un Round) s'applique.
  */
 describe('États portés par un canal PASSIF — la fenêtre de Détermination est DÉCLARABLE (#1599)', () => {
   // Tout canal PASSIF, quel que soit le schéma qui le déclare (`passive`, `passiveBySeverity`,

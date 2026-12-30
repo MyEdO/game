@@ -2,10 +2,10 @@
  * LA RENCONTRE RÉSUMÉE (MyEdO/game#7010) : sous un réglage du tour qui résume ses rencontres (`ReglageDuTour.rencontres`),
  * une rencontre qu'aucun siège ne tient se résout sans combat : la Puissance de départ de ses deux camps, un Round de deux
  * Tests spectaculaires de Puissance à la porte des jets, les pertes, l'issue au journal avec sa règle pour cause, puis la
- * suite d'une rencontre jouée. ADE II 08 l.120-124.
+ * suite d'une rencontre jouée. ADE II 29 l.11-15.
  *
  * Carte et scènes CONSTRUITES (`tourDeCampagne.testkit.ts`) ; la table des Puissances de bataille est une fixture posée
- * par la bibliothèque de l'hôte : force égale 50 contre 50, écrasante 160 contre 30 (issue décidée, l.47).
+ * par la bibliothèque de l'hôte : force égale 50 contre 50, écrasante 160 contre 30 (issue décidée, ADE II 27 l.34).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
@@ -87,11 +87,11 @@ const destins = (o: PartieAuGroupe, ids: readonly string[]) =>
   new Map(ids.map((id) => [id, new Map(effectifDeLaCompagnie(o.partie.etat(), id).map((h) => [h.id, h.fate ?? 0]))]));
 
 /** Les membres frappés attendus d'un camp de `n` membres debout, au Test `soi` et au Test adverse `autre` : la part de sa
- *  Puissance perdue, arrondie au plus proche (règle maison de la fiche). ADE II 08 l.120 */
+ *  Puissance perdue, arrondie au plus proche (règle maison de la fiche). ADE II 29 l.11 */
 const attendus = (n: number, soi: JetDePuissance, autre: JetDePuissance): number =>
   Math.round((n * (soi.cible - clampMight(soi.cible - mightReduction(autre.dr)))) / soi.cible);
 
-/** La Puissance restante de `soi` après le Test adverse `autre`. ADE II 08 l.120 */
+/** La Puissance restante de `soi` après le Test adverse `autre`. ADE II 29 l.11 */
 const restante = (soi: JetDePuissance, autre: JetDePuissance): number => clampMight(soi.cible - mightReduction(autre.dr));
 
 /** La guilde (3 membres) et la ligue (3 membres), sans pilote, tenant toutes deux à D, la guilde tenante. */
@@ -102,7 +102,7 @@ function deuxCampsAuLieu(o: PartieAuGroupe, lieu = LIEUX[3], prefixe = '') {
   return { g, l };
 }
 
-describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => {
+describe('la rencontre résumée (MyEdO/game#7010, ADE II 29 l.11-15)', () => {
   it('une rencontre de lieu aux dés du monde sous `resumees` : aucun combat, deux Tests de Puissance à la porte, des frappés proportionnels à la Puissance perdue, l’issue avec sa règle, la prise et le repli d’une rencontre jouée ; la sauvegarde rouverte relit l’issue', () => {
     const { o, jets, modules, fermer } = partie(RESUMEES);
     let rouverte: PartieAuGroupe | undefined;

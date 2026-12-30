@@ -41,7 +41,7 @@ const tableDeSaison = (saison: 'printemps' | 'ete', entries: { id: string; min: 
   ({ id: `cargaisons-${saison}`, type: 'cargaisons-aleatoires', label: `Cargaisons ${saison}`, voie: 'mer', saison, die: { n: 1, sides: 100 }, source, entries }) as const;
 
 /** Le livre du commerce maritime : l'Humeur de Manann, les Événements de port, le Voyage rapide, le commerce et ses cargaisons
- *  (MDG 15 l.21-37, l.83-128, l.308-435), aux valeurs mécaniques du chapitre. */
+ *  (MDG 78 l.21-37, MDG 79 l.5-50, MDG 81 l.3-128), aux valeurs mécaniques du chapitre. */
 const cat = catalogueDeTest({
   'sea-events.json': {
     id: 'sea-events', type: 'sea-events', label: 'Événements du témoin', source,
@@ -162,7 +162,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
   }
 });
 
-describe('événements de port (MDG 15 l.128)', () => {
+describe('événements de port (MDG 79 l.50)', () => {
   it('l’Humeur décale le dé de ±1 selon son signe, et ce décalage choisit la rangée', () => {
     expect([-10, 0, 15].map((humeur) => modDeLEvenementDePort(humeur, cat))).toEqual([-1, 0, 1]);
     const rangee = (humeur: number, de: number) => findTableEntry(evenementsDePort(cat), de + modDeLEvenementDePort(humeur, cat)).id;
@@ -171,7 +171,7 @@ describe('événements de port (MDG 15 l.128)', () => {
   });
 });
 
-describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
+describe('longs voyages très rapides (MDG 78 l.21-37)', () => {
   const palier = (de: number, crewDR = 0, humeur = 0, semaines = 0) =>
     findTableEntry(paliersDeVoyageRapide(cat), de + modDuVoyageRapide(crewDR, humeur, semaines)).id;
 
@@ -179,38 +179,38 @@ describe('longs voyages très rapides (MDG 15 l.21-37)', () => {
     expect([7, 10, 4].map((de) => palier(de))).toEqual(['sans-encombre', 'parfait', 'difficile']);
   });
 
-  it('−1 par semaine en mer (l.28) : deux semaines abaissent un d10 de 1 à −1 → désastreux', () => {
+  it('−1 par semaine en mer (MDG 78 l.28) : deux semaines abaissent un d10 de 1 à −1 → désastreux', () => {
     expect(modDuVoyageRapide(0, 0, 2)).toBe(-2);
     expect(palier(1, 0, 0, 2)).toBe('desastreux');
   });
 
-  it('dizaine SIGNÉE de l’Humeur de Manann (l.26) : +30 → +3, −23 → −2', () => {
+  it('dizaine SIGNÉE de l’Humeur de Manann (MDG 78 l.26) : +30 → +3, −23 → −2', () => {
     expect([30, -23].map((humeur) => modDuVoyageRapide(0, humeur, 0))).toEqual([3, -2]);
     expect([palier(7, 0, 30), palier(5, 0, -23)]).toEqual(['parfait', 'difficile']);
   });
 
-  it('les DR du Test de Rude épreuve s’ajoutent (l.28) : +5 DR remonte un d10 raté', () => {
+  it('les DR du Test de Rude épreuve s’ajoutent (MDG 78 l.28) : +5 DR remonte un d10 raté', () => {
     expect([palier(1, 5), palier(5, -4)]).toEqual(['sans-encombre', 'ereintant']);
   });
 });
 
-describe('marché d’un port altéré (MDG 15 l.251, l.257, l.261)', () => {
+describe('marché d’un port altéré (MDG 79 l.171, l.177, l.181)', () => {
   const alteration = (a: Partial<AlterationDuMarche>): AlterationDuMarche => ({ placeId: 'P', jusqua: 'escale', ...a } as AlterationDuMarche);
 
-  it('Pénuries : la Production n’est plus disponible, le Surplus passe en Production, les marqueurs restent (l.253)', () => {
+  it('Pénuries : la Production n’est plus disponible, le Surplus passe en Production, les marqueurs restent (MDG 79 l.171)', () => {
     const p = profilDuMarche(salzenmund, [alteration({ colonnes: 'penurie' })], cat);
     expect(p.production).toEqual(['commerce-temoin', 'luxe-temoin']);
     expect(p.surplus).toEqual({});
     expect(p.demande).toEqual(salzenmund.demande);
   });
 
-  it('Saturation : la Production passe en Surplus à +1, le Surplus double (l.263)', () => {
+  it('Saturation : la Production passe en Surplus à +1, le Surplus double (MDG 79 l.181)', () => {
     const p = profilDuMarche({ ...salzenmund, surplus: { 'luxe-temoin': 2 } }, [alteration({ colonnes: 'saturation' })], cat);
     expect(p.production).toEqual(['commerce-temoin']);
     expect(p.surplus).toEqual({ 'bois-temoin': 1, 'luxe-temoin': 4 });
   });
 
-  it('Rumeurs commerciales : la Demande de la cargaison croît, absente elle naît (l.259)', () => {
+  it('Rumeurs commerciales : la Demande de la cargaison croît, absente elle naît (MDG 79 l.177)', () => {
     const p = profilDuMarche(salzenmund, [alteration({ demande: { cargoId: 'armes-temoin', delta: 2 } }), alteration({ demande: { cargoId: 'sel-temoin', delta: 2 } })], cat);
     expect(p.demande).toEqual({ 'armes-temoin': 3, 'cereales-temoin': 1, 'sel-temoin': 2 });
     expect(sellChance(p, 'sel-temoin', 0, cat).cible).toBeGreaterThan(sellChance(salzenmund, 'sel-temoin', 0, cat).cible);
@@ -223,13 +223,13 @@ describe('marché d’un port altéré (MDG 15 l.251, l.257, l.261)', () => {
   });
 });
 
-describe('commerce maritime (MDG 15 l.308-435)', () => {
-  it('cargaison aléatoire par SAISON (l.402-418) : d100 50 → Laine au printemps, Vin en été', () => {
+describe('commerce maritime (MDG 81 l.3-128)', () => {
+  it('cargaison aléatoire par SAISON (MDG 81 l.95-111) : d100 50 → Laine au printemps, Vin en été', () => {
     expect(rollRandomCargo('printemps', auxDes(seq(50)), cat).id).toBe('laine-temoin');
     expect(rollRandomCargo('ete', auxDes(seq(50)), cat).id).toBe('vin-temoin');
   });
 
-  it('prix de base par saison ; le Vin roule 3d10 CO (l.429/436)', () => {
+  it('prix de base par saison ; le Vin roule 3d10 CO (MDG 81 l.121/128)', () => {
     const ble = rollRandomCargo('printemps', auxDes(seq(3)), cat);
     expect(ble.id).toBe('cereales-temoin');
     expect(cargoBasePrice(ble, 'printemps', auxDes(desDuTest), cat)).toBe(2);
@@ -238,24 +238,24 @@ describe('commerce maritime (MDG 15 l.308-435)', () => {
     expect(cargoBasePrice(vin, 'ete', auxDes(seq(4, 5, 6)), cat)).toBe(15);
   });
 
-  it('disponibilité (l.323-331) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple de Salzenmund (l.329-331)', () => {
+  it('disponibilité (MDG 81 l.18-26) : (Taille + Richesse + Surplus) × 1d10 × 10 ; d10 = 1 → rien — exemple de Salzenmund (MDG 81 l.23-25)', () => {
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(4)), cat).enc).toBe(320); // (4+4) × 40
     expect(rollCargoAvailability(salzenmund, 'luxe-temoin', auxDes(seq(4)), cat).enc).toBe(360); // (4+4+1) × 40
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', auxDes(seq(1)), cat).enc).toBe(0);
   });
 
-  it('marchand : 3d10+40, Négociateur sur deux 10 ; Marienburg/Lothern 3d10+55, un seul 10 suffit (l.337/349)', () => {
+  it('marchand : 3d10+40, Négociateur sur deux 10 ; Marienburg/Lothern 3d10+55, un seul 10 suffit (MDG 81 l.31/43)', () => {
     expect(rollMerchantSkill(false, auxDes(seq(10, 10, 2)), cat)).toEqual({ value: 62, negotiator: true });
     expect(rollMerchantSkill(false, auxDes(seq(10, 3, 2)), cat)).toEqual({ value: 55, negotiator: false });
     expect(rollMerchantSkill(true, auxDes(seq(10, 3, 2)), cat)).toEqual({ value: 70, negotiator: true });
   });
 
-  it('+DR du vendeur à l’achat : lot partiel +1, Surplus +1 (l.339-341)', () => {
+  it('+DR du vendeur à l’achat : lot partiel +1, Surplus +1 (MDG 81 l.34-36)', () => {
     expect(buySellerDR(true, true, cat)).toBe(2);
     expect(buySellerDR(false, false, cat)).toBe(0);
   });
 
-  it('vente (l.355-397) : relation du port au bien → nombre visé + DR du vendeur', () => {
+  it('vente (MDG 81 l.50-91) : relation du port au bien → nombre visé + DR du vendeur', () => {
     // Salzenmund a « commerce » en Production → toujours 'sansProduction' ; armes en Demande +1.
     expect(sellRelation(salzenmund, 'bois-temoin', cat)).toBe('sansProduction');
     const armes = sellChance(salzenmund, 'armes-temoin', 500, cat);
@@ -269,12 +269,12 @@ describe('commerce maritime (MDG 15 l.308-435)', () => {
     expect(far.cible).toBe(30);
     expect(far.drDuVendeur).toBe(-2);
     const near = sellChance(producer, 'poisson-temoin', 50, cat);
-    expect(near.ragot?.difficulty).toBe('tresDifficile'); // l.368 : « comme … un Surplus »
+    expect(near.ragot?.difficulty).toBe('tresDifficile'); // MDG 81 l.61 : « comme … un Surplus »
     expect(near.cible).toBe(15);
     expect(near.drDuVendeur).toBe(-3);
   });
 
-  it('prix d’offre (l.374-383) : Richesse+Taille+Demande ≥ 4 → 100 % ; 2 → 75 % ; brader = 25 % (l.399)', () => {
+  it('prix d’offre (MDG 81 l.68-77) : Richesse+Taille+Demande ≥ 4 → 100 % ; 2 → 75 % ; brader = 25 % (MDG 81 l.92)', () => {
     expect(offerPricePct(salzenmund, 'armes-temoin', cat)).toBe(100);
     const hamlet: PortProfile = { taille: 1, richesse: 1, production: [] };
     expect(offerPricePct(hamlet, 'bois-temoin', cat)).toBe(75);
@@ -282,7 +282,7 @@ describe('commerce maritime (MDG 15 l.308-435)', () => {
     expect(dumpingPricePct(hamlet, 'laine-temoin', cat)).toBeNull();
   });
 
-  it('commerce d’opportunité (l.276-286) : échec de 6 DR → 0 % ; échec → 50 % ; succès → 110 % ; +6 DR → 120 %', () => {
+  it('commerce d’opportunité (MDG 80 l.13-23) : échec de 6 DR → 0 % ; échec → 50 % ; succès → 110 % ; +6 DR → 120 %', () => {
     expect(opportunityTradePct(4, cat)).toBe(0);
     expect(opportunityTradePct(7, cat)).toBe(50);
     expect(opportunityTradePct(12, cat)).toBe(110);

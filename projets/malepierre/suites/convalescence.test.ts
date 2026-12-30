@@ -1,5 +1,5 @@
 /** La Convalescence dans la semaine de la bande : le Trait qu'elle retire se choisit, et elle ne se donne d'office qu'à qui
- *  porte un Trait acquis. ADE II 09 l.33 ; MyEdO/game#7875 */
+ *  porte un Trait acquis. ADE II 34 l.11 ; MyEdO/game#7875 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ciblePsy, identiteDeCiblage } from '../../../src/engine/psych/ciblage';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -34,7 +34,7 @@ const boutons = (v: SemaineEnVue) => v.choix.precisions.flatMap((e) => (e.id ===
 /** L'identité de chacun, et s'il est retenu. */
 const traits = (v: SemaineEnVue) => boutons(v).map((b) => [(b.jeu as Appel).args[2], b.presse]);
 
-describe('la Convalescence de la semaine (ADE II 09 l.33)', () => {
+describe('la Convalescence de la semaine (ADE II 34 l.11)', () => {
   sousLaCadence('auto');
 
   it('le Trait de son profil ne la donne jamais d’office ; choisie, elle attend le Trait à retirer', () => {

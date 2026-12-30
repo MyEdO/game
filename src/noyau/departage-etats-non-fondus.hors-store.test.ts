@@ -51,7 +51,7 @@ const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers
 const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
 const LOT_ENC = 40;
 
-/** Port + navire + offre ; le lot est acheté EN ENTIER (aucun +DR de lot partiel, MDG 15 l.338-340). */
+/** Port + navire + offre ; le lot est acheté EN ENTIER (aucun +DR de lot partiel, MDG 81 l.33-35). */
 function setupPort(party: Combatant[]): void {
   set({
     party, scene,
@@ -104,7 +104,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
   });
 });
 
-// ── Marché TERRESTRE (MSRC 13 l.127-131) : même départage ─────────────────────────────────────
+// ── Marché TERRESTRE (MSRC 40 l.124-128) : même départage ─────────────────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>

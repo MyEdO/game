@@ -1,0 +1,50 @@
+*Pages PDF 4-5*
+
+# <span id="page-3-0" data-folio="4"></span>INTRODUCTION
+
+Bienvenue dans **Mort sur le Reik**, le deuxième volume du « Director's Cut » de la campagne **L'Ennemi Intérieur**. Même s'il est possible d'y jouer sans connaître le reste de la campagne, sachez qu'il a été conçu pour être joué après avoir terminé **L'Ennemi dans l'Ombre**.
+
+Ce livre comprend huit chapitres, ainsi qu'un préambule qui résume les différentes intrigues auxquelles les aventuriers seront confrontés. Certaines d'entre elles prennent fin avec ce livre, tandis que d'autres ne font que poser les bases d'aventures à venir. Le livre compagnon de cette aventure propose du contenu et des aventures supplémentaires que vous pouvez utiliser pour rendre ce chapitre de **L'Ennemi Intérieur** encore plus intéressant.
+
+Dans cette aventure, les Personnages en apprennent plus sur le culte de la Main Pourpre, la menace qu'il représente pour l'Empire, et et pourquoi il semble autant s'intéresser à eux. Ils font également la rencontre d'un culte rival, la Couronne Rouge, qui diffère de la Main Pourpre tant par ses méthodes que par ses objectifs.
+
+La malepierre joue un rôle majeur dans cette aventure. Cette substance minérale est composée de pure essence de Chaos. Issue d'une forte concentration de magie noire, on dit qu'elle viendrait à l'origine de Morrslieb, l'inquiétante deuxième lune du Vieux Monde. Elle est très recherchée par les adeptes du Chaos, surtout par le peuple des hommes-rats, les skavens.
+
+Les skavens creusent des tunnels un peu partout sous la surface du monde, mais ils sont rarement aperçus. Beaucoup pensent qu'il ne s'agit que de mythes, et les dirigeants de l'Empire entretiennent délibérément cette croyance afin d'éviter la panique générale.
+
+Les Personnages s'aperçoivent vite que la plupart des gens refusent de croire à leurs récits de rencontres avec des skavens, et que certains essaient même activement de les faire taire.
+
+Au cours de leurs pérégrinations sur les fleuves de l'Empire, les Personnages récoltent plusieurs indices. Ceux-ci les conduisent à Middenheim, la célèbre cité du Loup Blanc. Ils y apprennent l'existence d'un schisme religieux qui menace de déchirer l'Empire, d'un noble en fuite dont la famille entretient des contacts douteux, et d'agents secrets de la Main Pourpre à l'œuvre dans la ville fortifiée. Toutes ces intrigues les mènent à l'aventure du volume suivant, **Le Pouvoir derrière le Trône**.
+
+Le voyage entrepris par les aventuriers les amènera à naviguer sur les fleuves, véritables artères du transport et de l'économie dans l'Empire. Ils en apprendront plus sur le commerce, et pourraient très bien faire fortune en devenant négociants. Ils rencontreront les peuples de l'Empire sous toutes ses formes : les urbains et les ruraux, les nobles et les roturiers, les gens respectueux des lois et les criminels, et bien d'autres encore. Les aventuriers en herbe qui se sont mis en route pour Altdorf dans le but d'y faire fortune dans **L'Ennemi dans l'Ombre** deviennent des voyageurs aguerris et des vétérans endurcis par leurs périples dans **Mort sur le Reik**.
+
+### **Déroulement de l'aventure**
+
+**Mort sur le Reik** offre aux joueurs une très grande liberté. Ils peuvent partir dans toutes sortes de directions et se rendre dans des endroits sur lesquels vous ne disposez d'aucune information. Même si certains MJ apprécient ce genre de défis, il existe plusieurs moyens de minimiser ce risque pour ceux qui le souhaitent :
+
+### VIE FLUVIALE ET RÈGLES DE COMMERCE
+
+Les lecteurs familiers des premières versions de **Mort sur le Reik** remarqueront sans doute (et peut-être avec inquiétude) que le supplément *La vie fluviale dans l'Empire* et les règles de commerce ne figurent pas dans ce livre. Comme le disait le philosophe classique Bibulus Maximus : *nil perspirandum\**. Vous retrouverez tous ces suppléments dans **Mort sur le Reik - Compagnon**.
+
+Cela libère de l'espace ici pour améliorer l'aventure en ajoutant plus d'options pour vous, plus de texte de clarification sur les événements, et plus de conseils pour accompagner les aventuriers jusqu'à la fin de leurs exploits sur le fleuve. Ces modifications comprennent également l'ajout de la première partie de « *Charogne sur le Reik* ».
+
+Il nous paraissait plus cohérent d'inclure les règles de navigation et de commerce, ainsi que les rencontres optionnelles sur la rivière, dans un livre compagnon qui contient les bonus du « Director's Cut ». Cela ne signifie pas que nous avons oublié le serment prêté il y a trente ans, à la naissance de *L'Ennemi Intérieur* : chacun de nos produits inclut un contenu durable et réutilisable même une fois l'aventure terminée. Par exemple, malgré son histoire tourmentée et ses habitants étranges, les cartes et fonctions basiques des salles du château Wittgenstein peuvent servir de modèle pour un château impérial de petite ou moyenne taille dans l'une de vos aventures faites maison.
+
+*\* Celui qui boit beaucoup : pas de problèmes*
+
+- <span id="page-4-0" data-folio="5"></span>Encouragez les joueurs à planifier leurs objectifs pour la session de jeu suivante avant que le groupe ne se disperse à la fin de la session. Cela vous donnera le temps de détailler les lieux qui ne sont pas décrits dans ces pages.
+- Essayez de comprendre ce que les joueurs souhaitent pour leurs Personnages. Par exemple, si un membre du groupe souhaite devenir Initié, faites courir la rumeur que des initiés sont actuellement ordonnés dans une ville qui se trouve justement sur la route que doivent emprunter les aventuriers. Si vous préférez retarder la transition de carrière, alors les aventuriers arrivent trop tard : les prêtres ordonnateurs sont partis, ou bien il y a trop de postulants.
+- Une rumeur déplaisante peut décourager les aventuriers de visiter un endroit qu'il vaut mieux laisser de côté pour le moment. Une maladie mystérieuse et meurtrière, par exemple, ou bien des mutants et autres hommes-bêtes semant la panique pourront vous être utiles.
+- Si malgré ces stratagèmes, vous vous retrouvez (temporairement) à court d'idées, des rencontres aléatoires peuvent occuper une session de jeu et vous faire gagner suffisamment de temps pour rattraper votre retard. Bien utilisées, les rencontres aléatoires peuvent également donner l'illusion que vous connaissez les moindres recoins de l'Empire et que vous êtes paré à toute éventualité, peu importe les lieux où vos aventuriers décident de se rendre. Cette impression de votre génie mérite d'être cultivée.
+
+Quand l'action se déroule dans une ville, petite ou grande, nul besoin de cartes détaillées ou de profils pour chacun des habitants. L'essentiel est de décrire l'apparence générale de l'endroit : prospère ou austère, en bon ou en mauvais état, grouillante de vie ou quasiment déserte, etc. Les aventuriers y trouveront un hébergement sous forme d'auberges ; ils pourront acheter des biens et des services en fonction de la taille et de la prospérité de la ville ; et la plupart des lieux pourront être décrits en une phrase ou deux.
+
+### LES HORDES DU CHAOS
+
+Si la situation a mal tourné à Bögenhafen, il est probable que la ville ait été entièrement détruite par l'ouverture d'un Portail mineur du Chaos, qui a continué depuis à déverser des hordes de démons et autres abominations en ce monde. Un tel résultat ne sera évidemment pas sans conséquence pour la présente aventure.
+
+Le changement le plus significatif sera une augmentation nette du trafic militaire sur les routes et sur le fleuve en direction de Bögenhafen. Toutes les routes menant à la ville seront bondées de troupes lourdement armées, et les aventuriers devraient croiser au moins une compagnie d'infanterie ou de cavalerie se hâtant vers Bögenhafen chaque jour. Ils rencontreront aussi des sorciers au service de l'Empire et des clercs des religions majeures cheminant dans la même direction.
+
+À l'inverse, les aventuriers seront rattrapés ou dépassés par des colonnes de réfugiés fuyant Bögenhafen. L'hébergement sera plus difficile à trouver, et plus onéreux. Le Chaos approche peut-être, mais les affaires vont bon train pour ceux qu'il n'affecte pas encore... Tandis que la rumeur de la catastrophe se répand, les PNJ rencontrés n'auront quasiment plus que ce sujet à la bouche. Du moment que les aventuriers ne dévoilent pas leur implication dans ces évènements, toute information qu'ils pourront fournir sera précieuse aux yeux de ceux qu'ils rencontrent.
+
+Les négociants de la région se font toujours un plaisir d'arnaquer les voyageurs naïfs, et la Garde est tout aussi ravie de les jeter en prison à la moindre infraction. Les miliciens cupides leur font ensuite payer une amende exorbitante pour être libérés et conduits aux portes de la ville, avec la stricte interdiction d'y remettre les pieds. Mis à part les villes qui ont un rôle spécifique dans l'aventure, elles se ressemblent toutes plus ou moins : les aventuriers ne sont pas vraiment les bienvenus, mais leur argent, oui.

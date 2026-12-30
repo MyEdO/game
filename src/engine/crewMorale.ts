@@ -1,9 +1,9 @@
 /**
  * MORAL et TESTS D'ÉQUIPAGE d'un navire. Le Moral est la jauge que désigne `crew-morale.json` (`jaugeDuMoral`, tenue et
- * recalculée par `jauges.ts`), dont ce document dit aussi les paies et les constats du bord. MDG 14 l.133-202
+ * recalculée par `jauges.ts`), dont ce document dit aussi les paies et les constats du bord. MDG 74 l.3-71
  *
  * Le Test d'équipage additionne les DR de jets distincts, le rôle essentiel doublé, là où le Test Soutenu ajoute à un seul
- * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 14 l.7-19
+ * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 72 l.3-15
  */
 import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -28,10 +28,10 @@ import { effetsAgissants } from './suspension';
 
 type CrewRoleData = EntreeDuDataset<'crewRoles'>;
 type Paie = Catalogue['crew-morale.json']['paies'][number];
-/** Ce que le jeu constate à bord et qui suscite un facteur de Moral. MDG 14 l.156, l.160, l.166, l.171, l.172 */
-export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][number]['fait'];
+/** Ce que le jeu constate à bord et qui suscite un facteur de Moral. MDG 74 l.26, l.30, l.36, l.41, l.42 */
+export type ConstatDuBord = Catalogue['crew-morale.json']['circonstances'][number]['constatDuBord'];
 
-/** La jauge du Moral d'équipage. MDG 14 l.141-202 */
+/** La jauge du Moral d'équipage. MDG 74 l.11-71 */
 export const jaugeDuMoral = (cat: Catalogue): Jauge => jaugeDuCatalogue(garanti(cat['crew-morale.json'], 'crew-morale.json', 'Moral d’équipage').jauge.id, cat);
 
 /** Le score de Moral parmi les jauges `portees` d'un navire. */
@@ -40,13 +40,13 @@ export const scoreDuMoral = (portees: JaugesPortees | undefined, cat: Catalogue)
 const paies = (cat: Catalogue): readonly Paie[] => cat['crew-morale.json']?.paies ?? [];
 const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).find((p) => p.facteur.id === facteur);
 
-/** Les facteurs de Moral (ids) que suscite chaque constat du bord que retient `retenu`. MDG 14 l.156, l.160, l.166, l.171, l.172 */
+/** Les facteurs de Moral (ids) que suscite chaque constat du bord que retient `retenu`. MDG 74 l.26, l.30, l.36, l.41, l.42 */
 export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat: Catalogue): string[] =>
-  (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.fait)).map((c) => c.facteur.id);
+  (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.constatDuBord)).map((c) => c.facteur.id);
 
 /** Les facteurs de Moral (ids) que suscite le nombre des officiers à bord : les membres d'équipage que mène chacun, parmi les
  *  inscrits `inscrits`, les officiers comptés à part (`encadrement.officier`), les vivants de `personnages` parmi eux sous la règle maison
- *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 14 l.143, l.154, l.169, l.178 */
+ *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 74 l.13, l.24, l.39, l.48 */
 export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
   const encadrement = cat['crew-morale.json']?.encadrement;
   if (!encadrement) return [];
@@ -60,13 +60,13 @@ export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnage
 }
 
 /** Un Personnage vivant de `personnages` porte-t-il une maladie contagieuse déclarée (`contagiousDiseases`), sous la règle
- *  maison `mer-moral-maladie-contagieuse-a-bord` ? MDG 14 l.143, l.172, l.208 */
+ *  maison `mer-moral-maladie-contagieuse-a-bord` ? MDG 74 l.13, l.42, MDG 75 l.7 */
 function contagionABord(personnages: readonly Combatant[], cat: Catalogue): boolean {
   return regle('mer-moral-maladie-contagieuse-a-bord', cat) && personnages.some((p) => !p.dead && contagiousDiseases(p, cat).length > 0);
 }
 
 /** Une maladie fait-elle rage à bord (constat `maladie`) : une maladie déclarée du porteur collectif de l'équipage
- *  (`porteursABord`), ou la contagion d'un Personnage (`contagionABord`). MDG 14 l.172 */
+ *  (`porteursABord`), ou la contagion d'un Personnage (`contagionABord`). MDG 74 l.42 */
 export function maladieFaitRage(personnages: readonly Combatant[], equipage: PorteurDeMaladies | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (equipage?.diseases ?? []).some(maladieDeclaree) || contagionABord(personnages, cat);
 }
@@ -78,7 +78,7 @@ export interface PayChoice {
 }
 
 /** Les choix de paie offerts au Conseil de bord hebdomadaire (`paies` de `crew-morale.json`), dans l'ordre de la donnée ; le
- *  barème hebdomadaire (`weeklyCrewWageBrass`) vaut la paie régulière (×1). MDG 14 l.151-177 ; #229 */
+ *  barème hebdomadaire (`weeklyCrewWageBrass`) vaut la paie régulière (×1). MDG 74 l.21-47 ; #229 */
 export function payChoices(cat: Catalogue = catalogueDuProcessus()): PayChoice[] {
   return paies(cat).map((p) => ({ factorId: p.facteur.id, wageMul: p.foisLaSolde }));
 }
@@ -113,7 +113,7 @@ export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Cat
   return Math.round(Math.max(0, wageBrass) * (paie(factorId, cat)?.foisLaSolde ?? 0));
 }
 
-/** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
+/** Pénalité de MANQUE DE BRAS d'un navire (MDG 72 l.50). */
 export interface UndercrewPenalty {
   /** Tranches de 10 % d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
   tranches: number;
@@ -123,25 +123,25 @@ export interface UndercrewPenalty {
   capSuccesMinime: boolean;
 }
 
-/** DR d'un Test d'équipage joué SOUS l'effectif minimal (MDG 14 l.55) : −2 DR. */
+/** DR d'un Test d'équipage joué SOUS l'effectif minimal (MDG 72 l.50) : −2 DR. */
 export const UNDERCREW_DR = -2;
-/** Plafonne un total de DR d'équipage au Succès Minime — MDG 14 l.55, bande LDB 12 l.110 (« 0 ou 1 |
+/** Plafonne un total de DR d'équipage au Succès Minime — MDG 72 l.50, bande LDB 12 l.110 (« 0 ou 1 |
  *  Succès Minime ») : le plafond est le HAUT de la bande, 1 DR (arbitrage utilisateur [entériné 2026-08-03], #1019).
  *  SOURCE UNIQUE : aucun `total > 0 ? 0` en dur ailleurs. PUR. */
 export const SUCCES_MINIME_CAP = 1;
 export function capToSuccesMinime(total: number): number { return Math.min(SUCCES_MINIME_CAP, total); }
 
 /**
- * SUCCÈS d'un Test d'équipage à partir de son total de DR (MDG 14 l.13) — SOURCE UNIQUE : aucun
+ * SUCCÈS d'un Test d'équipage à partir de son total de DR (MDG 72 l.9) — SOURCE UNIQUE : aucun
  * `total >= 1` en dur ailleurs (moteur, flux de voyage, combat, modale). La règle optionnelle
- * `equipage-zero-dr-succes` (l.13, seconde phrase) abaisse le seuil à 0. PUR.
+ * `equipage-zero-dr-succes` (MDG 72 l.9, seconde phrase) abaisse le seuil à 0. PUR.
  */
 export function crewTestSuccess(total: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   return total >= (regle('equipage-zero-dr-succes', cat) ? 0 : 1);
 }
 
 /** Manque de bras d'un navire dont `present` gens tiennent un minimum requis de `minimum` : une tranche dès le premier
- *  bras manquant d'un petit équipage, une par tranche de 10 % manquante d'un `grandNavire`. MDG 14 l.55 ; PUR. */
+ *  bras manquant d'un petit équipage, une par tranche de 10 % manquante d'un `grandNavire`. MDG 72 l.50 ; PUR. */
 export function undercrewPenalty(minimum: number, present: number, grandNavire: boolean): UndercrewPenalty {
   const manquants = Math.max(0, minimum - present);
   const tranches = !manquants ? 0 : grandNavire ? Math.floor((manquants * 10) / minimum) : 1;
@@ -149,14 +149,14 @@ export function undercrewPenalty(minimum: number, present: number, grandNavire: 
 }
 
 /** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle, et ce qu'il reste de Blessures à
- *  chacun de ses blessés. #216 ; LDB 18 l.294-296 */
+ *  chacun de ses blessés. #216 ; LDB 18 l.292-294 */
 export interface CrewHire {
   role: string;
   count: number;
   blessures?: number[];
 }
 
-/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.160 */
+/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 79 l.81 */
 export type CrewHireATerme = CrewHire & { jusqua?: number };
 
 /** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une
@@ -173,14 +173,14 @@ export function ajouterAuRoster(
   return lignes.flatMap((h, i) => i === premiere ? [{ role: roleId, count, ...(jusqua === undefined ? {} : { jusqua }), ...blessures }] : meme(h) ? [] : [h]);
 }
 
-/** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
+/** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 77 l.11-20 #216 */
 export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuDataset<'creatures'>['embauche'], { daily: unknown }> | undefined {
   const embauche = entreeDe('creatures', role.profil.id, cat)?.embauche;
   return embauche && 'daily' in embauche ? embauche : undefined;
 }
 
 /** Solde HEBDOMADAIRE due par un roster salarié (Σ count × coût hebdomadaire du rôle), en sous de
- *  cuivre (MDG 14 l.293-302). Un rôle sans barème ne coûte rien. PUR. #216 */
+ *  cuivre (MDG 77 l.11-20). Un rôle sans barème ne coûte rien. PUR. #216 */
 export function weeklyCrewWageBrass(crew: CrewHire[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (crew ?? []).reduce((s, h) => {
     const role = entreeDe('crewRoles', h.role, cat);
@@ -189,14 +189,14 @@ export function weeklyCrewWageBrass(crew: CrewHire[] | undefined, cat: Catalogue
   }, 0);
 }
 
-/** Delta de MORAL d'un Test d'équipage de RUDE ÉPREUVE (MDG 14 l.110 : « Si le total de ce Test donne
+/** Delta de MORAL d'un Test d'équipage de RUDE ÉPREUVE (MDG 73 l.55 : « Si le total de ce Test donne
  *  un ou plusieurs DR négatifs, réduisez le Moral d'un nombre égal au nombre de ces DR ») — un total
  *  négatif RETIRE autant de Moral ; un total ≥ 0 n'en rend PAS. PUR. */
 export function rudeEpreuveMoraleDelta(total: number): number {
   return total < 0 ? total : 0;
 }
 
-/** Assignation d'un membre d'équipage à un rôle, pour un Test d'équipage piloté par les rôles (MDG 14). */
+/** Assignation d'un membre d'équipage à un rôle, pour un Test d'équipage piloté par les rôles (MDG 71-77). */
 export interface CrewAssignment {
   /** Le Combattant d'équipage qui tient le rôle. */
   crew: Combatant;
@@ -205,7 +205,7 @@ export interface CrewAssignment {
 }
 
 /** COMPOSANTES du modificateur « Test d'équipage » porté par les effets ACTIFS du marin (op
- *  `crewTestMod` — chanson « Naviguons tous ensemble », MDG 09 l.224 : « un modificateur de +10 sur
+ *  `crewTestMod` — chanson « Naviguons tous ensemble », MDG 41 l.73 : « un modificateur de +10 sur
  *  les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage »). Chaque part
  *  tire son NOM de l'effet émetteur (`ActiveEffect.label`) et sa fiche de `effectRef` : la rangée
  *  d'équipage nomme la chanson, elle n'affiche pas un +10 anonyme. PUR. */
@@ -221,13 +221,13 @@ export function crewTestModOf(c: Combatant): number {
 }
 
 /** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
- *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
+ *  MDG 60 l.7-9 ; MDG 56 l.115. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
   collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.skill, ref));
 
 /** Compétences du rôle `role` à bord d'un navire de Compétence de Navigation `navigation`
  *  (`PropulsionDuNavire.skill`) : un rôle à une seule Compétence de propulsion teste `navigation` ; un rôle qui en a
- *  plusieurs garde son choix, celle du navire à sa Spécialisation (MDG 13 l.17-19, l.97 ; MDG 14 l.24-32). PUR. */
+ *  plusieurs garde son choix, celle du navire à sa Spécialisation (MDG 60 l.7-9, MDG 61 l.60 ; MDG 72 l.20-28). PUR. */
 export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const deNavigation = (role.skills ?? []).filter((s) => estCompetenceDePropulsion(s, cat));
   if (deNavigation.length === 1) return role.skills.map((s) => (s === deNavigation[0] ? navigation : s));
@@ -238,7 +238,7 @@ export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, c
  *  PLUS le modificateur « Test d'équipage » de ses effets actifs (`crewTestModOf` — chansons de marin).
  *  SEUL point de valeur des Tests d'équipage (manœuvre, bordée, générique, fiche du navire). `sense`
  *  (optionnel) : sens NARRATIVEMENT sollicité par CE Test précis (ex. Vigie qui « voit la lumière d'un
- *  phare », MDG 13 l.336 — visuel, transmis par l'appelant) ; restreint les `skillMod` sense-scopés
+ *  phare », MDG 64 l.33 — visuel, transmis par l'appelant) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18) via `testValue`. Absent = comportement historique. PUR. */
 export function crewRoleValue(
   crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
@@ -263,7 +263,7 @@ export type CrewRoleValue =
   | { value: number; used: RefDesignee; refus?: undefined }
   | { value?: undefined; used?: RefDesignee; refus: RefusNonTentable };
 
-/** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
+/** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 72 l.48. */
 export function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
 }

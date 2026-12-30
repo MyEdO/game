@@ -130,7 +130,7 @@ describe('l’IA tranche « How Did That Miss? » sans siège : #6166', () => {
   }
 });
 
-describe('une touche sans prise n’empoigne pas : LDB 14 l.159 ; LDB 85 l.98 ; CRB 025 l.25', () => {
+describe('une touche sans prise n’empoigne pas : LDB 14 l.157 ; LDB 85 l.98 ; CRB 025 l.25', () => {
   const TOUCHE_SANS_PRISE = (sansPrise: AttackResult['sansPrise']): AttackResult => ({
     hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 0, damage: 0, sansPrise,
     issue: MANQUE_DE_TEST,

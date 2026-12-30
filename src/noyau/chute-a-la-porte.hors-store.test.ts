@@ -53,7 +53,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 // #1508 T2 — LA CHUTE PASSE PAR LA PORTE. Les deux dés d'une chute du gréement (hauteur `2d10 m`,
-// MDG 13 l.682-686 ; Dégâts `1d10`, LDB 15 l.80) ne tombent pas SOUS `applyOps` : le moteur les
+// MDG 70 l.33-37 ; Dégâts `1d10`, LDB 15 l.80) ne tombent pas SOUS `applyOps` : le moteur les
 // DEMANDE (`demandesDeDes`), le noyau les OUVRE en étapes à dé nu appendues à la séquence en
 // cours (`operationsDe`/`chuteDe`), et ce qui est tombé revient à l'op par `OpsCtx.des`.
 //
@@ -72,7 +72,7 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,
   });
 
-/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 12 l.128) ; le nid-de-pie est une Amélioration d'instance. */
+/** Le patrouilleur : 25 m → Taille MOYENNE (MDG 55 l.21) ; le nid-de-pie est une Amélioration d'instance. */
 const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */
@@ -91,7 +91,7 @@ describe('(i) le moteur DEMANDE ses dés — `demandesDeDes` sur les ops RÉELLE
   it('un gabier sur une coque MOYENNE : DEUX dés — la hauteur (2d10 m) puis les Dégâts (1d10)', () => {
     const d = demandesDeDes(ops, marin('gabier', { station: 'greement' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     expect(d.map((x) => x.cle)).toEqual([cleDeDe(0, 'hauteur'), cleDeDe(0, 'degats')]);
-    expect(d[0].spec, 'MDG 13 l.685 : Moyenne à Grande → 2d10 mètres').toEqual({ n: 2, sides: 10 });
+    expect(d[0].spec, 'MDG 70 l.36 : Moyenne à Grande → 2d10 mètres').toEqual({ n: 2, sides: 10 });
     expect(d[0].unite).toBe('m');
     expect(d[1].spec, 'LDB 15 l.80 : +1d10 Dégâts').toEqual({ n: 1, sides: 10 });
     expect(d[1].unite, 'des Blessures se lisent nues').toBeUndefined();
@@ -212,7 +212,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     banc.getState().jetImposerLeResultat('cascadeTirage', 9, st.id);
     const pose = banc.getState().pendingCascade!.participants[0];
     expect(pose.de!.result).toEqual({ roll: 9, total: 9 });
-    expect(pose.de!.unite, 'la hauteur se lit en mètres (MDG 13 l.682)').toBe('m');
+    expect(pose.de!.unite, 'la hauteur se lit en mètres (MDG 70 l.33)').toBe('m');
     expect(pose.fixed, 'dé SAISI : la rangée le marque').toBe(true);
   });
 
@@ -471,11 +471,11 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
 
 describe('(vi) CONTEXTE de la feuille : la reprise applique le MÊME contexte que le chemin direct', () => {
   // Une feuille différée se reprend depuis une étape SÉRIALISÉE : son contexte doit traverser. Le
-  // reconstruire « de mémoire » perdait `{woundsDealt}` (Absorption, EDO 11 l.222), qui tombait à 0.
+  // reconstruire « de mémoire » perdait `{woundsDealt}` (Absorption, EDO 82 l.53), qui tombait à 0.
   const ops = () => [...opsDeChute(), { op: 'wounds', amount: { woundsDealt: true }, ignoreTB: true, ignoreAP: true }] as GameOp[];
   const CTX = () => ({ hull: coque(), woundsDealt: 7 });
 
-  it('`{woundsDealt}` (EDO 11 l.222) survit à la porte : même perte des deux côtés', () => {
+  it('`{woundsDealt}` (EDO 82 l.53) survit à la porte : même perte des deux côtés', () => {
     const direct = marin('direct', { station: 'nid-de-pie' } as Partial<Combatant>);
     applyOps(direct, ops(), { auteurId: null, idNeuf: idsDeTest, ...CTX(), des: new Map([[cleDeDe(0, 'degats'), 5]]) });
 
@@ -1045,7 +1045,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     raterLeTest();
     // LE POINT : la conséquence du Test raté n'est pas une ligne, c'est un DÉ.
     expect(etape().kind).toBe('operationsDe');
-    expect(etape().de!.spec, 'gréement d’une coque MOYENNE : 2d10 m (MDG 13 l.682)').toEqual({ n: 2, sides: 10 });
+    expect(etape().de!.spec, 'gréement d’une coque MOYENNE : 2d10 m (MDG 70 l.33)').toEqual({ n: 2, sides: 10 });
     const parId = () => banc.getState().party.find((c) => c.id === 'ott')!;
     expect(parId().wounds.current, 'RIEN encaissé tant que les dés n’ont pas parlé').toBe(200);
     poser(11); // hauteur
@@ -1200,7 +1200,7 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
 });
 
 describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible et SON contexte', () => {
-  // Nid-de-pie : hauteur entière (25 m), un seul dé, celui des Dégâts (MDG 13 l.682-686, LDB 15 l.80).
+  // Nid-de-pie : hauteur entière (25 m), un seul dé, celui des Dégâts (MDG 70 l.33-37, LDB 15 l.80).
   const vigie = (id: string, pv: number): Combatant =>
     ({ ...marin(id, { camp: 'groupe', wounds: { current: pv, max: 200 } } as Partial<Combatant>), station: 'nid-de-pie' }) as Combatant;
   const chuteSur = (on: 'caster' | 'target'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: opsDeChute() } } as unknown as Flow);
@@ -1221,7 +1221,7 @@ describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible e
     expect({ C: pv('C'), T: pv('T') }).toEqual({ C: 190 - PERTE, T: 150 });
   });
 
-  it('le CONTEXTE de la pile survit au dé : `{woundsDealt}` (EDO 11 l.222) vaut après la reprise ce qu’il valait avant', () => {
+  it('le CONTEXTE de la pile survit au dé : `{woundsDealt}` (EDO 82 l.53) vaut après la reprise ce qu’il valait avant', () => {
     const h = vigie('H', 190);
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], party: [h, coque()] });
     runCombatFlow({ get: banc.getState, set: banc.setState, target: h, caster: h, label: 'sonde', opsCtx: { hull: coque(), woundsDealt: 7 } },

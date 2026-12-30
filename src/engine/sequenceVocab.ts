@@ -35,7 +35,7 @@ export type DepartageDeSequence = (typeof DEPARTAGES)[number];
 export type ScoreDeSequence = (typeof SCORES_DE_SEQUENCE)[number];
 
 /** UNE LIGNE de table de score par PLAGE de DR — lue par `findTableEntry` (`engine/tables.ts`).
- *  Torchon trempé (NADJ 16 l.111) : jambe 1 point, corps 2 points à partir de 3 DR, tête 3 points à
+ *  Torchon trempé (NADJ 64 l.7) : jambe 1 point, corps 2 points à partir de 3 DR, tête 3 points à
  *  partir de 6 DR. `label` est de l'AFFICHAGE (la logique lit `points`). */
 export interface SequenceTableRow extends BandeOuverte {
   points: number;
@@ -44,7 +44,7 @@ export interface SequenceTableRow extends BandeOuverte {
 
 /** EFFETS PAR MANCHE, en DONNÉE : `winner` va au vainqueur de la manche ; `attrition` va à TOUS les
  *  participants toutes les `attritionEvery` manches — nombre fixe, ou Bonus de Caractéristique DU
- *  PORTEUR (Bras de fer NADJ 16 l.34 : « Pour chaque Bonus d'Endurance tours qui passent sans que
+ *  PORTEUR (Bras de fer NADJ 57 l.7 : « Pour chaque Bonus d'Endurance tours qui passent sans que
  *  personne n'ait gagné, vous gagnez + 1 État *Exténué* »). */
 export interface SequenceRoundOps {
   winner?: readonly GameOp[];
@@ -53,7 +53,7 @@ export interface SequenceRoundOps {
 }
 
 /** PHASES d'une séquence (mi-temps, sets) : `count` phases de `rounds` manches chacune. Middenball
- *  NADJ 16 l.119 : « Une partie dure deux mi-temps de trois tours chacune ». */
+ *  NADJ 65 l.9 : « Une partie dure deux mi-temps de trois tours chacune ». */
 export interface SequencePhases {
   count: number;
   rounds: number;
@@ -62,7 +62,7 @@ export interface SequencePhases {
 /* ── FAMILLE (5) : MISE, POT, ABANDON, ÉLIMINATION ───────────────────────────────────────────────
  * Une séquence où l'on ne compte pas des DR mais de l'ARGENT : chaque joueur ALIMENTE un pot, un
  * tour de dés le fait grossir, se vider ou changer de mains, et un joueur peut en SORTIR (de son gré
- * ou contraint). Premier client : l'Al-zahr (`NADJ 16 l.17`).
+ * ou contraint). Premier client : l'Al-zahr (`NADJ 55 l.7`).
  *
  * FORME — directive utilisateur du 2026-08-13 (verbatim au ticket #1279) : « Comme les games iOS
  * [GameOps], rendre le vocabulaire le plus générique et parametrable possible ». D'où : aucun champ
@@ -133,7 +133,7 @@ export interface SequencePotOutcome {
 
 /* ── FAMILLE (7) : VOLÉE — un PASSAGE de lancers en nombre fixe ──────────────────────────────────
  * Une séquence où l'on ne s'oppose pas manche par manche : chacun son PASSAGE de N lancers, chaque
- * lancer rapporte, et le total décide. Premiers clients : `NADJ 16 l.42`, `l.70`, `l.97`, `l.57`.
+ * lancer rapporte, et le total décide. Premiers clients : `NADJ 58 l.9`, `NADJ 60 l.7`, `NADJ 62 l.7`, `NADJ 59 l.7`.
  *
  * FORME — directive utilisateur du 2026-08-13 (verbatim au ticket #1279) : « Comme les games iOS
  * [GameOps], rendre le vocabulaire le plus générique et parametrable possible ». D'où : aucun champ
@@ -168,9 +168,9 @@ export interface SequenceVolleyRules {
   rows?: readonly SequenceVolleyRow[];
   /** Effet DÉCLARÉ d'un lancer ORDINAIRE (table `lancers`). */
   gain: Lancer;
-  /** Effet DÉCLARÉ d'une réussite EXCEPTIONNELLE — un double sur un Test réussi (`NADJ 16 l.7`). */
+  /** Effet DÉCLARÉ d'une réussite EXCEPTIONNELLE — un double sur un Test réussi (`NADJ 54 l.7`). */
   critique?: Lancer;
-  /** Effet DÉCLARÉ d'un échec EXCEPTIONNEL — un double sur un Test raté (`NADJ 16 l.7`). */
+  /** Effet DÉCLARÉ d'un échec EXCEPTIONNEL — un double sur un Test raté (`NADJ 54 l.7`). */
   maladresse?: Lancer;
   /** PLAGE d'un gain que le lanceur fixe LIBREMENT (lue par l'effet qui l'offre). */
   libre?: { min: number; max: number };
@@ -181,7 +181,7 @@ export interface SequenceVolleyRules {
   depassement?: Lancer;
   /** Passages complets PRÉVUS par la règle. */
   manches?: number;
-  /** ORDRE de passage : DÉCLARÉ (le challenger ouvre) ou TIRÉ AU SORT (`NADJ 16 l.97` : « jetez une
+  /** ORDRE de passage : DÉCLARÉ (le challenger ouvre) ou TIRÉ AU SORT (`NADJ 62 l.7` : « jetez une
    *  pièce de monnaie pour déterminer qui joue en premier »). */
   ordre?: 'declare' | 'tirage';
   /** BORNE en passages, quand la règle n'en fixe aucun (séquence à cible EXACTE). Ce n'est PAS une
@@ -219,7 +219,7 @@ export interface SequenceThrowOutcome {
   /** Le LANCEUR tranche son gain parmi ces valeurs (le RAW lui en laisse la main). */
   choix?: readonly number[];
   /** Le LANCEUR fixe LIBREMENT son gain dans cette PLAGE (« autant de points que vous le souhaitez,
-   *  entre 1 et 100 points », `NADJ 16 l.97`) — distinct de `choix` : une plage n'est pas une liste
+   *  entre 1 et 100 points », `NADJ 62 l.7`) — distinct de `choix` : une plage n'est pas une liste
    *  de valeurs, et l'énumérer en ferait 100 boutons. Le domaine la sert en SAISIE numérique
    *  (interaction `'quantite'` de la coquille de cascade). */
   libre?: { min: number; max: number };
@@ -228,7 +228,7 @@ export interface SequenceThrowOutcome {
 /* ── FAMILLE (8) : CAMPS ASYMÉTRIQUES — chacun sa CONVERSION et sa prise ─────────────────────────
  * Une séquence où les deux camps ne jouent pas le même jeu : le total d'une manche s'y CONVERTIT en
  * prises sur l'adversaire, selon un diviseur propre au camp, et la partie se gagne quand un camp a
- * pris plus de la moitié des pièces d'en face (`NADJ 16 l.25-28`). */
+ * pris plus de la moitié des pièces d'en face (`NADJ 56 l.7-10`). */
 export interface SequenceSide {
   /** Id du camp (donnée : écrit dans les saves). */
   id: string;
@@ -243,21 +243,21 @@ export interface SequenceSide {
 
 /* ── FAMILLE (9) : TEST COMBINÉ À CONSÉQUENCES DISTINCTES ────────────────────────────────────────
  * UN seul dé, DEUX lectures, et chacune sa conséquence propre (`LDB 12 l.202-208` : « Faire un seul Test, en
- * comparant donc un unique jet de pourcentage avec la valeur de ces deux Compétences » ; `NADJ 16 l.90`). La première lecture
+ * comparant donc un unique jet de pourcentage avec la valeur de ces deux Compétences » ; `NADJ 61 l.9`). La première lecture
  * est le Test que la séquence joue déjà (Compétence/Difficulté de l'entrée) ; la seconde est déclarée
  * ici, avec ce qu'elle coûte quand elle échoue et le RYTHME auquel ce coût se paie. */
 export interface SequenceCombinedRules {
   /** La SECONDE valeur confrontée au même dé (Compétence ou Caractéristique). */
   second: { skill?: RefASpecialisation; characteristic?: CharKey };
-  /** Tous les combien d'échecs de la SECONDE lecture le Test échoit (`NADJ 16 l.90` : « Pour
+  /** Tous les combien d'échecs de la SECONDE lecture le Test échoit (`NADJ 61 l.9` : « Pour
    *  chaque 3 Tests d'Initiative auxquels vous échouez »). 0/absent : à chaque échec. */
   echecsParEcheance?: number;
-  /** Tous les combien de MARQUES effacées le Test échoit (`l.90` : « pour chaque 2 chouettes que
+  /** Tous les combien de MARQUES effacées le Test échoit (`NADJ 61 l.9` : « pour chaque 2 chouettes que
    *  vous effacez »). */
   effacementsParEcheance?: number;
-  /** NADJ 16 l.90 */
+  /** NADJ 61 l.9 */
   test?: JetFixe;
-  /** LDB 09 l.475 */
+  /** LDB 09 l.473 */
   ops?: readonly GameOp[];
   /** Ce que la réussite du Test à échéance applique au buveur. CRB 028 l.212 */
   opsSurReussite?: readonly GameOp[];
@@ -272,16 +272,16 @@ export interface SequenceCombinedRules {
 
 /* ── FAMILLE (10) : SANCTION DU LANCEUR QUI MANQUE ───────────────────────────────────────────────
  * Une manche à UN lanceur (`roundShape: 'thrower'`) dont le coup manqué se paie : un Test de plus,
- * ce que son échec applique au lanceur, et ce qu'il coûte à son camp (`NADJ 16 l.111`). Rien ici ne
+ * ce que son échec applique au lanceur, et ce qu'il coûte à son camp (`NADJ 64 l.7`). Rien ici ne
  * nomme son premier client — un second jeu à lanceurs dont la sanction diffère est une entrée JSON.
  */
 export interface SequenceThrowerPenalty {
   /** Le Test que doit passer le lanceur qui a manqué (« un Test de **Résistance à l'alcool
-   *  Intermédiaire (+0)** », `NADJ 16 l.111`). */
+   *  Intermédiaire (+0)** », `NADJ 64 l.7`). */
   test: JetFixe<'difficulty'>;
   /** Intitulé du geste qui accompagne ce Test — AFFICHAGE (« Descendre une pinte »). */
   label?: string;
-  /** Points RETIRÉS au camp du lanceur quand ce Test échoue (l.111 : « votre équipe perd 1 point »).
+  /** Points RETIRÉS au camp du lanceur quand ce Test échoue (NADJ 64 l.7 : « votre équipe perd 1 point »).
    *  Absent/0 : l'échec ne coûte aucun point. */
   points?: number;
   /** Ce que l'échec applique au LANCEUR (`GameOp[]`). */

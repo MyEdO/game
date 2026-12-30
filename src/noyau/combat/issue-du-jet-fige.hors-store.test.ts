@@ -1,6 +1,6 @@
 /**
  * Le jet figé de l'adversaire est un Test comme un autre : son issue se joue une fois, à la clôture de l'opposition, et au
- * Désengagement son dé tombe au choix de l'Esquive. LDB 12 l.160 ; LDB 14 l.161 ; LDB 15 l.49 ; LDB 62 l.176 ; #1474
+ * Désengagement son dé tombe au choix de l'Esquive. LDB 12 l.160 ; LDB 14 l.159 ; LDB 15 l.49 ; LDB 62 l.174 ; #1474
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';

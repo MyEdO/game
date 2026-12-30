@@ -23,7 +23,7 @@ import type { ToucheDeProjectile } from '../pendings/coup';
 export const causeDuProjectile = (t: Pick<ToucheDeProjectile, 'critWound'>): CauseCoupCritique | null => (t.critWound ? 'incantation-critique' : null);
 
 /** Le compte d'une touche de Projectile sur la cible après `n` Déviations, ses Blessures relues à PA−n à sa
- *  Localisation : LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 63 l.78. */
+ *  Localisation : LDB 63 l.30, l.32 ; LDB 18 l.53 ; LDB 63 l.76. */
 function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Combatant, cible: Combatant, n: number, cat: Catalogue, usee: boolean): CompteDuCoup {
   const { mres, spell, overcastDamageSteps } = touche;
   // CRB 070 l.15+31
@@ -49,7 +49,7 @@ function compterLesCritiquesDuProjectile(touche: ToucheDeProjectile, caster: Com
 }
 
 /** Le compte d'un coup suspendu après `n` Déviations, relu sur la cible intacte : arme, Projectile, ou touche sans jet propre,
- *  sans `attaquant` quand elle n'a pas d'auteur (MDG 13 l.582 ; MDG 12 l.351-354). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
+ *  sans `attaquant` quand elle n'a pas d'auteur (MDG 68 l.20 ; MDG 56 l.155-158). Sous `usee`, chacune a usé sa pièce (`apresDeviations`). */
 export function recompteurDuCoup(attaquant: Combatant | undefined, cible: Combatant, coup: CoupSuspendu, cat: Catalogue): (n: number, usee?: boolean) => CompteDuCoup {
   const touche = coup.mode === 'sansJet' ? coup.sansJet : coup;
   return touche.mode === 'melee'

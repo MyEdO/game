@@ -3,7 +3,7 @@
     "id": "pnj-de-l-empire",
     "type": "generateurs",
     "label": "PNJ de l’Empire",
-    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison ; ses traits de caractère viennent de l’écran du meneur (GMI 01 l.38-64), dont le trait et la manie se voient, la motivation et l’ambition se cachent.",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 79 l.13-17) ; son Niveau et son sexe se tirent sur des tables maison ; ses traits de caractère viennent de l’écran du meneur (GMI 01 l.38-64), dont le trait et la manie se voient, la motivation et l’ambition se cachent.",
     "source": {
       "book": "livre-de-base",
       "page": 24,
@@ -6263,7 +6263,7 @@
       "book": "gm-screen-individual-pages",
       "note": "GMI 01 l.38-64"
     },
-    "maison": "Le livre tire quatre colonnes ; un héros choisit lui-même sa Motivation (LDB 05 l.431-443) et ses Ambitions (LDB 05 l.793-841), le jeu ne tire que son trait et sa manie.",
+    "maison": "Le livre tire quatre colonnes ; un héros choisit lui-même sa Motivation (LDB 06 l.115-127) et ses Ambitions (LDB 06 l.475-523), le jeu ne tire que son trait et sa manie.",
     "etapes": [
       {
         "id": "trait",

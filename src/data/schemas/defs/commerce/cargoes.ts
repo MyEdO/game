@@ -1,15 +1,15 @@
 /**
  * Schéma de `cargoes.json` — LE catalogue des cargaisons (#1684), consommé comme `CargoEntry[]`
- * (`src/engine/cargo.ts`, porte `datasetDe`) : les cargaisons maritimes (MDG 15 l.419-433) et terrestres/fluviales
- * (MSRC 13 l.80-90), chaque entrée PORTANT sa voie. Leur disponibilité saisonnière vit dans les documents
+ * (`src/engine/cargo.ts`, porte `datasetDe`) : les cargaisons maritimes (MDG 81 l.112-126) et terrestres/fluviales
+ * (MSRC 40 l.78-88), chaque entrée PORTANT sa voie. Leur disponibilité saisonnière vit dans les documents
  * de `cargaisons-aleatoires.json`, un par colonne imprimée. Les règles de négoce de chaque livre restent dans
  * leur document (`sea-cargo.json`, `land-cargo.json`) : deux livres, deux barèmes.
  *
  * UNE SEULE FORME D'ENTRÉE, deux disjonctions bornées au parse :
  *  - par `voie` (`espace.chargeParDiscriminant`, `refusDeCharge`) : `wine` n'appartient qu'à la voie
- *    terrestre (MSRC 13 l.93-104) ;
+ *    terrestre (MSRC 40 l.91-102) ;
  *  - par `echangeable` (`affinerEntree`) : une MARCHANDISE porte son prix, un MARQUEUR de colonne
- *    Production/Produits (`echangeable: false`, MDG 15 l.320, MSRC 13 l.24-28, l.119) n'en porte aucun
+ *    Production/Produits (`echangeable: false`, MDG 81 l.15, MSRC 40 l.23-27, l.116) n'en porte aucun
  *    et seul il porte `hint` et `tradeHub`. Porter un prix (`espace.marqueurs`) désigne donc les
  *    marchandises, seules admises aux rangées de `cargaisons-aleatoires.json`.
  */
@@ -55,21 +55,21 @@ const doc = document(
     echangeable: z.boolean().optional(),
     price: z.union([prixSaisonnierSchema, tirageSchema]).optional(),
     aliment: z.literal(true).optional(),
-    /** MSRC 13 l.93-104 */
+    /** MSRC 40 l.91-102 */
     wine: z.boolean().optional(),
-    /** MDG 15 l.305, l.417, l.433 */
+    /** MDG 80 l.43, MDG 81 l.110, l.126 */
     shipParts: z.literal(true).optional(),
-    /** MDG 13 l.670 ; MSRC 7 l.105 */
+    /** MDG 70 l.21 ; MSRC 29 l.61 */
     etanche: z.literal(true).optional(),
-    /** MDG 13 l.590 */
+    /** MDG 68 l.28 */
     resisteAuFeu: z.literal(true).optional(),
-    /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 13 l.28 ; MSRC 13 l.119 */
+    /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 40 l.27 ; MSRC 40 l.116 */
     hint: z.string().optional(),
-    /** MDG 15 l.320 ; MSRC 13 l.24-28 */
+    /** MDG 81 l.15 ; MSRC 40 l.23-27 */
     tradeHub: z.literal(true).optional(),
   },
   {
-    voie: { label: 'Voie', hint: 'Le livre dont la table porte la cargaison : maritime (MDG 15) ou terrestre et fluviale (MSRC 13)' },
+    voie: { label: 'Voie', hint: 'Le livre dont la table porte la cargaison : maritime (MDG 81) ou terrestre et fluviale (MSRC 40)' },
     echangeable: { label: 'Échangeable', hint: 'Faux sur un marqueur de colonne Production/Produits (Commerce, Minimum vital, Subsistance)' },
     price: { label: 'Prix' },
     aliment: { label: 'Aliment' },

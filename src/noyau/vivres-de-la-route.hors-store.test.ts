@@ -1,6 +1,6 @@
 /**
  * Les postes que donne une route selon les vivres de ses marcheurs (`postesDeLaRoute`) et ce qu'en dit la vue des rôles
- * (`marcheursEnVue`). LDB 09 l.562-564 ; LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; MyEdO/game#7616
+ * (`marcheursEnVue`). LDB 09 l.560-562 ; LDB 18 l.336 ; LDB 51 l.195 ; Lustria 88 l.68 ; MyEdO/game#7616
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

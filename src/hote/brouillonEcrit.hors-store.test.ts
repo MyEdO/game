@@ -41,7 +41,7 @@ describe('la porte du brouillon écrit (#7426)', () => {
     ['une variante d’id inconnu', { ...d, variante: { facultatif: 'inconnu' } }, null],
     ['un ascendant d’id inconnu', { ...d, ascendant: 'inconnu' }, null],
     ['une Compétence d’espèce d’id inconnu', { ...d, speciesPlus5: [{ id: 'inconnu' }, ...d.speciesPlus5.slice(1)] }, null],
-    ['un Talent d’id inconnu', { ...d, careerTalent: { id: 'inconnu' } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.'],
+    ['un Talent d’id inconnu', { ...d, careerTalent: { id: 'inconnu' } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.'],
   ])('%s : un écart et sa phrase de jeu, sans lever', (_, brut, refus) => {
     expect(brouillonALaForme(brut, CAT)).toEqual({ ecart: expect.any(String), refus });
   });

@@ -1,8 +1,8 @@
 /**
  * Modèles de progression par PX : le héros porte sa clé (`Combatant.progression`, absent = `'4e'`), choisie par clé
  * comme `bodyShape` choisit sa table de localisation (`hitLocationByShape`) ; chaque modèle porte en DONNÉE ce qui
- * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.66-72, l.132-136 ; CRB 018 l.19-27, l.67-73 ;
- * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; LDB 05 l.793-841 ;
+ * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.64-70, l.130-134 ; CRB 018 l.19-27, l.67-73 ;
+ * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138 ; LDB 06 l.475-523 ;
  * CRB 017 l.13-25, l.70
  */
 import type { z } from 'zod';
@@ -37,7 +37,7 @@ export type PassageDeNiveau =
   | { type: 'cases'; seuils: readonly number[]; cout: number };
 
 /** Prix du tuteur d'Entraînement avant le doublement d'une Compétence avancée, en sous de cuivre : le coût en PX de
- *  l'Augmentation, plus `des`d`faces` (`des: 0`, sans dé). LDB 23 l.136 ; CRB 048 l.216 */
+ *  l'Augmentation, plus `des`d`faces` (`des: 0`, sans dé). LDB 23 l.134 ; CRB 048 l.216 */
 export type TuteurDEntrainement = { des: number; faces: number };
 
 /** Champs du héros qui portent ses réserves (CRB 116 l.35). */
@@ -66,8 +66,8 @@ const RECOMPENSES_4E = {
   'finDAventure/insuffisante': 100, 'finDAventure/bonne': 150, 'finDAventure/exceptionnelle': 200,
   'finDeCampagne/insuffisante': 150, 'finDeCampagne/bonne': 200, 'finDeCampagne/exceptionnelle': 250,
   bonus: [25, 50],
-  'ambition/courte': 50, // LDB 05 l.795, l.837
-  'ambition/longue': 500, // LDB 05 l.799, l.841
+  'ambition/courte': 50, // LDB 06 l.477, l.519
+  'ambition/longue': 500, // LDB 06 l.481, l.523
 } as const satisfies Readonly<Record<string, Recompense>>;
 
 /** Barème de récompense en PX de la 5e. CRB 076 l.129-138 */
@@ -90,7 +90,7 @@ export type EspecesDuModele = { type: 'ldb' } | { type: 'crb'; pointsDesLangues:
 
 export interface ModeleDeProgression {
   especes: EspecesDuModele;
-  /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.109 ; CRB 102 l.19 */
+  /** Un profil à 5 ou moins a-t-il sa propre variation (`variationAleatoire`). LDB 77 l.107 ; CRB 102 l.19 */
   clauseDuCinq: boolean;
   /** Points ajoutés à la valeur par Augmentation. */
   pas: number;
@@ -127,15 +127,15 @@ export interface ModeleDeProgression {
   voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
   /** Le barème de récompense en PX de l'édition. */
   recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
-  /** Le héros a-t-il une Motivation, dont les actes lui rendent sa Détermination ? LDB 05 l.431-443 ; LDB 17 l.81 ;
+  /** Le héros a-t-il une Motivation, dont les actes lui rendent sa Détermination ? LDB 06 l.115-127 ; LDB 17 l.81 ;
    *  CRB 116 l.35 */
   motivation: boolean;
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
   '4e': {
-    especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 05 l.337
-    clauseDuCinq: true, // LDB 77 l.109
+    especes: { type: 'ldb' }, // LDB 04 l.91 ; LDB 06 l.21
+    clauseDuCinq: true, // LDB 77 l.107
     pas: 1, // LDB 07 l.47
     coutDuTalent: { base: 100, parPrise: 100 }, // LDB 07 l.105
     porteeDesTalents: 'niveau', // LDB 07 l.103
@@ -144,13 +144,13 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     changement: { complete: 100, incomplet: 200, autreClasse: 100, descente: true }, // LDB 07 l.118, l.137, l.144
     reglesOptionnelles: true, // LDB 07 l.89, l.140
     conserverLesApparences: true, // LDB 08 l.93-101
-    entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.136
-    apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
+    entrainement: { tuteur: { des: 1, faces: 10 }, avancee: 2 }, // LDB 23 l.134
+    apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.64-70
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
-    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: { source: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' }, groupe: 'elfe', sousRegle: 'interlude-devoir-elfique', semainesMin: 3 } }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
+    intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation' }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: { source: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' }, groupe: 'elfe', sousRegle: 'interlude-devoir-elfique', semainesMin: 3 } }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.52-54, l.139
     voyage: { tablesDuJour: { route: ['peripeties'] }, cadence: { die: { n: 1, sides: 10 } } }, // LDB 51 l.208
     recompenses: RECOMPENSES_4E,
-    motivation: true, // LDB 05 l.431-443 ; LDB 17 l.81
+    motivation: true, // LDB 06 l.115-127 ; LDB 17 l.81
   },
   '5e': {
     especes: { type: 'crb', pointsDesLangues: 30 }, // CRB 006 l.5 ; CRB 008 l.55

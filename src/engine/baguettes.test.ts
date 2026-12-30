@@ -1,5 +1,5 @@
 /** Un objet tenu en main principale qui multiplie la Portée et la Durée des Sorts (op passive `multiplieLesSorts`).
- *  ADE II 04 l.440-449 ; MyEdO/game#741 */
+ *  ADE II 21 l.438-447 ; MyEdO/game#741 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';

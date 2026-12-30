@@ -47,10 +47,10 @@ const MINUIT = 0;
 export const prochaineRevueDuVent = (minute: number, cat: Catalogue = catalogueDuProcessus()): number =>
   minute + Math.min(...[dawnMinute(cat), MIDI, duskMinute(cat), MINUIT].map((heure) => minutesUntilNext(minute, heure) || MINUTES_PER_DAY));
 
-/** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 07 l.21. PUR. */
+/** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 28 l.5. PUR. */
 export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => basculesDeForce(riverForces(cat), force, [forcit]);
 
-/** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 07 l.21. PUR. */
+/** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 28 l.5. PUR. */
 export const deuxSensPossibles = (force: string, cat: Catalogue): boolean =>
   forceApresLaBascule(force, true, cat) !== forceApresLaBascule(force, false, cat);
 
@@ -133,7 +133,7 @@ export function lignesDeDRDuPilote(
   const lignes: LigneDeDR[] = [];
   if (savoir && !possesses(pilote, savoir.skill, cat))
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.skill, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.skill.id } });
-  lignes.push(...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'airNavigation' }));
+  lignes.push(...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'air-navigation' }));
   for (const cle of coque.critEntriesSuffered ?? []) {
     const dr = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: competence }, cat);
     const { id, label } = entreeDuCritiqueDeNavire(cle, cat).entree;

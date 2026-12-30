@@ -147,7 +147,7 @@ describe('lumiereDeLaScene', () => {
 
   it('un ton de lumière hors catalogue se voit au ton d’alarme, sans emprunter la flamme', () => {
     const s = emptyScene('scene-test', 4, 4, CAT);
-    s.entities = [{ id: 'lampe', kind: 'prop', pos: { x: 1, y: 1 }, light: { radiusM: 4, tone: 'forge-de-neant' } }];
+    s.entities = [{ id: 'lampe', kind: 'prop', pos: { x: 1, y: 1 }, light: { radiusM: 4, tone: { id: 'forge-de-neant' } } }];
     const [source] = lumiereDeLaScene(etat(s, MIDI), 'tactique', CAT).sources;
     expect(source.couleur).toBe(MISSING_TONE);
     expect(source.scintillement).toBeNull();

@@ -1,6 +1,6 @@
 /**
  * `resolveQualities`, point unique de lecture : une Qualité ne compte qu'une fois sauf `repetable`, et les Qualités conférées
- * (`confere`) sont dépliées ; deux arguments font deux Qualités. LDB 60 l.26 ; ADE II 04 l.118-133, l.216, l.239
+ * (`confere`) sont dépliées ; deux arguments font deux Qualités. LDB 60 l.26 ; ADE II 21 l.118-133, l.214, l.237
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -25,7 +25,7 @@ const cat = catalogueDeTest({
 const lues = (qualities: QualityInstance[], retraits: { removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[] } = {}) =>
   resolveQualities({ qualities, ...retraits }, cat).map((r) => [r.id, r.indice]);
 
-describe('resolveQualities — Qualités conférées (ADE II 04 l.216)', () => {
+describe('resolveQualities — Qualités conférées (ADE II 21 l.214)', () => {
   it('une Qualité donne celles qu’elle confère, Indice compris', () => {
     expect(lues([{ id: 'plaies-738' }])).toEqual([['plaies-738', undefined], ['impact-738', undefined], ['solide-738', 2]]);
   });
@@ -41,7 +41,7 @@ describe('resolveQualities — Qualités conférées (ADE II 04 l.216)', () => {
   });
 });
 
-describe('resolveQualities — une Qualité, une fois (LDB 60 l.26 ; ADE II 04 l.216)', () => {
+describe('resolveQualities — une Qualité, une fois (LDB 60 l.26 ; ADE II 21 l.214)', () => {
   it('imprimée et attachée, une Qualité non répétable ne donne qu’une fois son bonus', () => {
     expect(lignesDAttaqueDeLObjet({ label: 'Arme', qualities: [{ id: 'juste-738' }, { id: 'juste-738' }] }, { attaquant: undefined, cible: null }, cat).map((l) => l.value)).toEqual([10]);
   });
@@ -50,7 +50,7 @@ describe('resolveQualities — une Qualité, une fois (LDB 60 l.26 ; ADE II 04 l
   });
 });
 
-describe('resolveQualities — l’argument d’une Qualité (ADE II 04 l.118-133)', () => {
+describe('resolveQualities — l’argument d’une Qualité (ADE II 21 l.118-133)', () => {
   const deux: QualityInstance[] = [{ id: 'remede-738', arg: 'toux-738' }, { id: 'remede-738', arg: 'fievre-738' }];
   const soignes = (qualities: QualityInstance[]) => resolveQualities({ qualities }, cat).flatMap((r) => r.data?.passive ?? []);
   const soigne = (id: string) => ({ op: 'suppressSymptom', symptom: { id } });

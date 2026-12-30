@@ -1,4 +1,4 @@
-/** LDB 13 l.137-145 ; LDB 76 l.15-29 ; AA 09 l.92-106. */
+/** LDB 13 l.137-145 ; LDB 76 l.15-29 ; AA 68 l.29-43. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { rangeeDeCorpsSchema } from '../../grammaire/localisation';

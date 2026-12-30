@@ -13,41 +13,41 @@ import { idDeFixture } from './idDeFixture.testkit';
  * Baseline gelée au recensement (2026-07-11) : 6 Talents / 11 Sorts.
  *
  * Triage RAW #326 (2026-07-11) — DESCEND à 1 Talent / 0 Sort, verdict par entrée :
- * - `sang-neuf` (ADE I 6 « Guide de la Laurelorn » l.185-193) : Talent réservé au lignage Éonir
+ * - `sang-neuf` (ADE I 34 l.61-69) : Talent réservé au lignage Éonir
  *   Harioth (« si un Joueur souhaite relever le défi, il peut… ajouter à son Personnage Harioth un
  *   Talent spécial »/« traitée avec condescendance par les Éonirs des autres lignages ») — l'espèce
  *   Éonir n'est PAS jouable dans `species.json` (0 entrée). Contenu de référence, `codexOnly:true`.
- * - `benediction-de-tzeentch`/`disciple-du-changement`/`double-vie` (EDOC 13 « La Main pourpre »
+ * - `benediction-de-tzeentch`/`disciple-du-changement`/`double-vie` (EDOC 085-106 « La Main pourpre »
  *   l.81-101) : « Les Talents suivants sont parfois accordés aux cultistes de Tzeentch, mais ne sont
  *   pas accessibles à d'autres personnes dans des circonstances normales » (l.83) — RAW lui-même les
  *   déclare hors progression PJ standard. `codexOnly:true`.
- * - `empreint-de-la-magie` (EDOC 13 « Influence Maléfique de Tzeentch » l.248-258) : octroyé comme
+ * - `empreint-de-la-magie` (EDOC 101 « Influence Maléfique de Tzeentch » l.248-258) : octroyé comme
  *   effet d'Incantation imparfaite dans une zone influencée par Tzeentch — mécanique de scène de
  *   campagne (« Main pourpre ») non authorée dans `src/scenes/`. `codexOnly:true`.
- * - `magie-du-chaos` (LDB 10 l.703-711 ; carrière concrète EDOC 13 l.137 « Magus du Culte de
+ * - `magie-du-chaos` (LDB 10 l.699-707 ; carrière concrète EDOC 095 l.7 « Magus du Culte de
  *   Tzeentch — destinée uniquement aux PNJ … utilisée par les PJ avec la permission du MJ ») : AUCUNE
  *   carrière/mutation de nos livres ne l'accorde à un PJ (vérifié `careerLevels.json`/mutations table
- *   Physique+Mentale EDOC 12 — aucune entrée « Magie du Chaos », seule « Fuite aethyrique » octroie
+ *   Physique+Mentale EDOC 084 — aucune entrée « Magie du Chaos », seule « Fuite aethyrique » octroie
  *   le Talent DISTINCT `sorcier`). `codexOnly:true` — cascade sur les 10 Sorts `famille:'chaos'` orphelins
  *   (`allure-demoniaque`, `aspect-sublime`, `decharge-de-corruption`, `dechirer-l-aethyr`,
  *   `esclave-des-tenebres`, `explosion-de-corruption`, `obsession`, `odieux-messager`,
  *   `pouvoir-du-chaos`, `flot-de-corruption`) + `consentement` : exemptés via le même flag
  *   (`obtainabilityGraph.ts` exclut la famille `chaos` de `spellNever` quand `magie-du-chaos` est
  *   `codexOnly`), pas un silence par-sort.
- * - `talent-aleatoire` (LDB 05 l.484) : entrée MÉTA de la table de tirage, `codexOnly:true`.
+ * - `talent-aleatoire` (LDB 06 l.168) : entrée MÉTA de la table de tirage, `codexOnly:true`.
  *
- * Curation VDM (#734, 2026-07-26) — +8 : `assistant-magique` (`VDM 13 l.487`) et les 7 `empreint-*`
- * neufs (`VDM 13 l.461`), sans source d'octroi à leur arrivée : plafond monté de 1 → 9, DETTE
+ * Curation VDM (#734, 2026-07-26) — +8 : `assistant-magique` (`VDM 83 l.128`) et les 7 `empreint-*`
+ * neufs (`VDM 83 l.102`), sans source d'octroi à leur arrivée : plafond monté de 1 → 9, DETTE
  * explicite à solder par les lots qui curèrent ces sources.
  *
  * Curation VDM (#731, 2026-07-26) — −1 : `assistant-magique` est octroyé par le gabarit `familier-de-pouvoir`
- * (`VDM 13 l.270`, `creatures.json`) → 9 → 8. Les 7 `empreint-*` restent dus : les gabarits de familier
- * l'impriment « Empreint de (Vent au choix) » (`VDM 13 l.256/270/282`) et `CreatureData.talents`
+ * (`VDM 82 l.90`, `creatures.json`) → 9 → 8. Les 7 `empreint-*` restent dus : les gabarits de familier
+ * l'impriment « Empreint de (Vent au choix) » (`VDM 82 l.76/90/102`) et `CreatureData.talents`
  * (`TalentRef` = `{ id, spec?, times? }`) n'a AUCUN vocabulaire de choix — pas de `{choice}`/`{wildcard}`
  * comme `AdvancementRef` (espèces/carrières).
  *
  * Curation VDM (#734, 2026-07-26) — −7 : les 8 tables « Marques Arcaniques de <Vent> » (`tables.json`,
- * `VDM 04 l.156` … `VDM 11 l.144`) octroient chacune son Talent *Empreint* en rangée 10 (op
+ * `VDM 25 l.17` … `VDM 67 l.17`) octroient chacune son Talent *Empreint* en rangée 10 (op
  * `grantTalent`) → 8 → 1. Le graphe lit `tables.json` comme source d'octroi
  * (`obtainabilityGraph.ts`, tag `table:<id>`) ; câblage prouvé par `vdm-marques-arcaniques.test.ts`.
  * `talent-aleatoire` passe `codexOnly` (cf. ci-dessus) → 1 → 0.

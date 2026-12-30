@@ -1,12 +1,12 @@
 """Données de la Guilde des Charpentiers (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.62-66 : la façade aux volutes de feuilles entre deux grands chênes sculptés (`chene-sculpte`,
+D'après BIU 09 l.20-22 : la façade aux volutes de feuilles entre deux grands chênes sculptés (`chene-sculpte`,
 `fronton-aux-charpentiers`, `banniere-des-charpentiers`) et les chefs-d'œuvre de la Salle des Maîtres (`lambris-aux-feuilles`, `chaire-du-maitre`,
 `armoire-de-maitrise`, `maquette-de-charpente`, `escalier-de-chef-d-oeuvre`), avec l'ouvrage en cours (`etabli-de-charpentier`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.62-66",)
+REFERENCES = ("BIU 09 l.20-22",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

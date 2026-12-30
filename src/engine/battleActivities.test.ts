@@ -42,33 +42,33 @@ function chains(def: ActivityDef, res: BattleResolution): string[] {
 }
 const total = (ds: { amount: number }[]) => ds.reduce((s, d) => s + d.amount, 0);
 
-describe('Activités de préparation de bataille (ADE II 08 l.79-110) — données RAW', () => {
+describe('Activités de préparation de bataille (ADE II 28 l.23-54) — données RAW', () => {
   it('les 6 Activités de préparation existent (contexte bataille)', () => {
     const ids = activitiesFor('bataille').map((a) => a.id).sort();
     expect(ids).toEqual(['infiltration', 'inspire', 'planification', 'rassembler-des-forces', 'reperage', 'sabotage'].sort());
   });
 
-  it('Planification (l.79-89) : Savoir (Guerre), assistée ; Succès +10 / Stupéfiant +20 aux Tests alliés', () => {
+  it('Planification (ADE II 28 l.23-33) : Savoir (Guerre), assistée ; Succès +10 / Stupéfiant +20 aux Tests alliés', () => {
     const plan = activityById('planification')!;
     expect(testsDeLActivite(plan)).toEqual([{ skill: { id: 'savoir', spec: 'guerre' } }]);
     expect(plan.assisted).toBe(true);
     expect(plan.grantsFlag).toBe('planned');
-    // Succès (DR < 6) : +10 permanent (l.81).
+    // Succès (DR < 6) : +10 permanent (ADE II 28 l.25).
     expect(matchBattleOutcomes(plan, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ target: 'allyTestMod', echelle: 'fixed', amount: 10 }]);
-    // Succès Stupéfiant (DR ≥ 6) : +20 (l.89).
+    // Succès Stupéfiant (DR ≥ 6) : +20 (ADE II 28 l.33).
     expect(matchBattleOutcomes(plan, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ target: 'allyTestMod', echelle: 'fixed', amount: 20 }]);
   });
 
-  it('Infiltration (l.75) : combiné Discrétion+Perception, ou Divertissement (Interprétation)+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
+  it('Infiltration (ADE II 28 l.19) : combiné Discrétion+Perception, ou Divertissement (Interprétation)+Perception, requiert la Planification ; Succès = +20 à la Planification', () => {
     const inf = activityById('infiltration')!;
     expect(inf.combined).toBe(true);
     expect(voiesCombinees(testsDeLActivite(inf)).map((voie) => voie.map(({ skill }) => skill))).toEqual([[{ id: 'discretion' }, { id: 'perception' }], [{ id: 'divertissement', spec: 'interpretation' }, { id: 'perception' }]]);
     expect(inf.requires).toEqual(['planned']);
-    // RAW ADE II 8 l.75 : « En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. »
+    // RAW ADE II 28 l.19 : « En cas de Succès, le Personnage obtient un bonus de +20 à l'Activité Planification. »
     expect(matchBattleOutcomes(inf, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 20 }]);
   });
 
-  it('Repérage (l.100-102) : combiné Chevaucher+Perception, octroie scouted ; Succès +10 à la Planification', () => {
+  it('Repérage (ADE II 28 l.44-46) : combiné Chevaucher+Perception, octroie scouted ; Succès +10 à la Planification', () => {
     const rep = activityById('reperage')!;
     expect(rep.combined).toBe(true);
     expect(testsDeLActivite(rep)).toEqual([{ skill: { id: 'chevaucher' } }, { skill: { id: 'perception' } }]);
@@ -76,19 +76,19 @@ describe('Activités de préparation de bataille (ADE II 08 l.79-110) — donné
     expect(matchBattleOutcomes(rep, testRes(true, 1)).flatMap((b) => b.battle!)).toEqual([{ target: 'planningBonus', echelle: 'fixed', amount: 10 }]);
   });
 
-  it('Sabotage (l.104-106) : requiert le Repérage ; ennemi −5 (Succès) / −10 (Stupéfiant) de départ', () => {
+  it('Sabotage (ADE II 28 l.48-50) : requiert le Repérage ; ennemi −5 (Succès) / −10 (Stupéfiant) de départ', () => {
     const sab = activityById('sabotage')!;
     expect(sab.requires).toEqual(['scouted']);
     expect(matchBattleOutcomes(sab, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -5 }]);
     expect(matchBattleOutcomes(sab, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ side: 'ennemi', target: 'startMight', echelle: 'fixed', amount: -10 }]);
   });
 
-  it('Rassembler des forces (l.94-96) : +5 (Succès) / +10 (Stupéfiant) / −10 (Éch. Stupéfiant) de départ allié', () => {
+  it('Rassembler des forces (ADE II 28 l.38-40) : +5 (Succès) / +10 (Stupéfiant) / −10 (Éch. Stupéfiant) de départ allié', () => {
     const ras = activityById('rassembler-des-forces')!;
     expect(ras.tests!.map((o) => o.skill?.id)).toEqual(['commandement', 'charme', 'intimidation']);
     expect(matchBattleOutcomes(ras, testRes(true, 2)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 5 }]);
     expect(matchBattleOutcomes(ras, testRes(true, 6)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: 10 }]);
-    // Échec Stupéfiant (DR ≤ −6) : −10 (mutinerie/désertion, l.96).
+    // Échec Stupéfiant (DR ≤ −6) : −10 (mutinerie/désertion, ADE II 28 l.40).
     expect(matchBattleOutcomes(ras, testRes(false, -6)).flatMap((b) => b.battle!)).toEqual([{ side: 'allie', target: 'startMight', echelle: 'fixed', amount: -10 }]);
     // Échec ordinaire : aucun effet.
     expect(matchBattleOutcomes(ras, testRes(false, -2)).flatMap((b) => b.battle ?? [])).toEqual([]);
@@ -120,7 +120,7 @@ describe('références des enchaînements de bataille', () => {
   });
 });
 
-describe('Scènes cinématiques de bataille (ADE II 08 l.137-225) — données RAW', () => {
+describe('Scènes cinématiques de bataille (ADE II 29 l.28-116) — données RAW', () => {
   it('les 12 Scènes existent (contexte bataille-round) + le Rassemblement', () => {
     const ids = activitiesFor('bataille-round').map((a) => a.id);
     expect(ids).toEqual(expect.arrayContaining([
@@ -129,26 +129,26 @@ describe('Scènes cinématiques de bataille (ADE II 08 l.137-225) — données R
     ]));
   });
 
-  it('Motivation (l.149) : ally +DR', () => {
+  it('Motivation (ADE II 29 l.40) : ally +DR', () => {
     const m = activityById('motivation')!;
     expect(m.sceneKind).toBe('test');
     expect(total(deltas(m, testRes(true, 4)))).toBe(4);
     expect(total(deltas(m, testRes(false, -2)))).toBe(0);
   });
 
-  it('Charge (l.139) : −1/touche ET −2/kill (5 touches + 1 kill = −7)', () => {
+  it('Charge (ADE II 29 l.30) : −1/touche ET −2/kill (5 touches + 1 kill = −7)', () => {
     const charge = activityById('charge')!;
     expect(charge.sceneKind).toBe('combat');
     expect(total(deltas(charge, combatWin(5, 1, 1)))).toBe(-7);
   });
 
-  it('Ligne de mire (l.208) : −5, et −5 de PLUS quand le général tombe (bande generalDown)', () => {
+  it('Ligne de mire (ADE II 29 l.99) : −5, et −5 de PLUS quand le général tombe (bande generalDown)', () => {
     const ldm = activityById('ligne-de-mire')!;
     expect(total(deltas(ldm, testRes(true, 2)))).toBe(-5);
     expect(total(deltas(ldm, testRes(true, 2, true)))).toBe(-10); // generalDown → −5 de plus
   });
 
-  it('Survol (l.217) : −5, et −15 de PLUS quand le général tombe ; Échec Stupéfiant → Charge', () => {
+  it('Survol (ADE II 29 l.108) : −5, et −15 de PLUS quand le général tombe ; Échec Stupéfiant → Charge', () => {
     const survol = activityById('survol')!;
     expect(total(deltas(survol, testRes(true, 2)))).toBe(-5);
     expect(total(deltas(survol, testRes(true, 6, true)))).toBe(-20); // −5 −15 generalDown
@@ -156,24 +156,24 @@ describe('Scènes cinématiques de bataille (ADE II 08 l.137-225) — données R
     expect(chains(survol, testRes(false, -2))).toEqual([]);
   });
 
-  it('Duel (l.223-225) : −20 solo, −10 + Charge si intervention, −20 ALLIÉ si le champion PERD', () => {
+  it('Duel (ADE II 29 l.114-116) : −20 solo, −10 + Charge si intervention, −20 ALLIÉ si le champion PERD', () => {
     const duel = activityById('duel')!;
     expect(total(deltas(duel, combatWin(3, 1, 1)))).toBe(-20); // solo (noIntervention)
     expect(chains(duel, combatWin(3, 1, 1))).toEqual([]);
     expect(total(deltas(duel, combatWin(4, 1, 2)))).toBe(-10); // intervention
     expect(chains(duel, combatWin(4, 1, 2))).toEqual(['charge']);
-    // Défaite : le camp ALLIÉ perd −20 (l.223, symétrique) ; pas de Charge.
+    // Défaite : le camp ALLIÉ perd −20 (ADE II 29 l.116, symétrique) ; pas de Charge.
     expect(deltas(duel, combatLoss(2, 1))).toEqual([{ side: 'allie', amount: -20 }]);
     expect(chains(duel, combatLoss(2, 1))).toEqual([]);
   });
 
-  it('Compte à rebours (l.167) : ennemi −10 ; échec → Motivation imposée', () => {
+  it('Compte à rebours (ADE II 29 l.58) : ennemi −10 ; échec → Motivation imposée', () => {
     const cr = activityById('compte-a-rebours')!;
     expect(total(deltas(cr, testRes(true, 3)))).toBe(-10);
     expect(chains(cr, testRes(false, -2))).toEqual(['motivation']);
   });
 
-  it('Percée (l.173) : COMBAT, victoire → ally +10 ; défaite → Charge (pas de +10)', () => {
+  it('Percée (ADE II 29 l.64) : COMBAT, victoire → ally +10 ; défaite → Charge (pas de +10)', () => {
     const percee = activityById('percee')!;
     expect(percee.sceneKind).toBe('combat');
     expect(deltas(percee, combatWin(4, 2, 1))).toEqual([{ side: 'allie', amount: 10 }]);
@@ -182,20 +182,20 @@ describe('Scènes cinématiques de bataille (ADE II 08 l.137-225) — données R
     expect(chains(percee, combatLoss(2, 1))).toEqual(['charge']);
   });
 
-  it('Tenez votre position (l.161) : sceneKind hold + paramètres du Point de rupture ; issue −2 ennemi', () => {
+  it('Tenez votre position (ADE II 29 l.52) : sceneKind hold + paramètres du Point de rupture ; issue −2 ennemi', () => {
     const t = activityById('tenez-votre-position')!;
     expect(t.sceneKind).toBe('hold');
     expect(t.hold).toEqual({ breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 });
-    expect(total(deltas(t, testRes(true, 0)))).toBe(-2); // −2 Puissance ennemie par Round tenu (l.163)
+    expect(total(deltas(t, testRes(true, 0)))).toBe(-2); // −2 Puissance ennemie par Round tenu (ADE II 29 l.54)
   });
 
-  it('Intrus (l.219) : sceneKind threat, pénalité −20 aux autres Scènes', () => {
+  it('Intrus (ADE II 29 l.110) : sceneKind threat, pénalité −20 aux autres Scènes', () => {
     const intrus = activityById('intrus')!;
     expect(intrus.sceneKind).toBe('threat');
     expect(intrus.threat?.penalty).toBe(-20);
   });
 
-  it('Rassemblement (l.122) : sceneKind rally, Test de Résistance — sa résolution passe par le genre de Scène', () => {
+  it('Rassemblement (ADE II 29 l.13) : sceneKind rally, Test de Résistance — sa résolution passe par le genre de Scène', () => {
     const r = activityById('rassemblement')!;
     expect(r.sceneKind).toBe('rally');
     expect(r.tests).toEqual([{ skill: { id: 'resistance' }, difficulty: 'intermediaire' }]);

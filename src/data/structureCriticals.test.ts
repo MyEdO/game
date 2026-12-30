@@ -8,15 +8,15 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const cat = catalogueDuBanc();
 
-describe('Blessures critiques sur une Structure (AA 10 l.116-127) — 3ᵉ famille du modèle de coque', () => {
-  it('le schéma accepte la table, et REFUSE une rangée du milieu sans plafond (AA 10 l.116-127)', () => {
+describe('Blessures critiques sur une Structure (AA 77 l.24-35) — 3ᵉ famille du modèle de coque', () => {
+  it('le schéma accepte la table, et REFUSE une rangée du milieu sans plafond (AA 77 l.24-35)', () => {
     expect(validateDataset('structure-criticals.json', structureCriticalsJson, cat)).toBeNull();
     const trouee = structuredClone(structureCriticalsJson);
     trouee.entries[1].max = null;
     expect(validateDataset('structure-criticals.json', trouee, cat)).toMatch(/la rangée « secouee » n'a pas de borne haute/);
   });
 
-  it('dernière bande « 96 ou plus » sans plafond (AA 10 l.127), chaque entrée nommée + id + note', () => {
+  it('dernière bande « 96 ou plus » sans plafond (AA 77 l.35), chaque entrée nommée + id + note', () => {
     for (const x of collectionDuCatalogue('structureCriticals', cat)) expect(x.id && x.label && x.note).toBeTruthy();
     expect(findTableEntry(tableDesCritiquesDeStructure(cat), 140).id, 'un dé effectif au-delà de 100 lit l’Effondrement').toBe('effondrement');
   });

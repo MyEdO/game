@@ -95,7 +95,7 @@ describe('les ponts d’un navire, lus dans sa fiche (#6523)', () => {
     expect(ponts(['test-belier'])).toEqual(sans);
   });
 
-  it('un Plat-bord ferme tout le pourtour du pont, la trappe au bord de la coque comprise (MSRC 12 l.111)', () => {
+  it('un Plat-bord ferme tout le pourtour du pont, la trappe au bord de la coque comprise (MSRC 39 l.107)', () => {
     const plat = [['+-+-+', '|c c|', '+ + +', '|c c|', '+-+-+'].join('\n'), ['+ + +', ' p p ', '+ + +', ' p p ', '+ + +'].join('\n')];
     const aTrappe = [plat[0].replace('|c c|\n+-+-+', '|cHt|\n+-+-+'), plat[1].replace(' p p \n+ + +\n p p ', ' p p \n+ + +\n p   ')];
     for (const cartes of [plat, aTrappe]) {

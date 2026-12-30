@@ -1,6 +1,5 @@
 /** LSS 42 l.52-73 */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import { executeesDe } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
@@ -9,7 +8,7 @@ import { drunkennessOutcomeSchema } from './valeurs/enums';
 
 /** Ce qu'une Qualité de boisson change au verre bu : au Test de Résistance à l'alcool, réussi ou raté, et à l'ivresse qui
  *  le suit. LSS 42 l.52-73 */
-export const particulariteDeBoissonSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const particulariteDeBoissonSchema = nommerChamps(z.strictObject({
   reussite: executeesDe().optional(),
   echec: executeesDe().optional(),
   epargne: z.array(charKeySchema).min(1).optional(),
@@ -27,6 +26,6 @@ export const particulariteDeBoissonSchema = structureDuDomaine(nommerChamps(z.st
   malusDoubles: { label: 'malus de Caractéristique doublés' },
   demiEndurance: { label: 'moitié du Bonus d’Endurance', hint: 'Au compte des Tests ratés qui rendent Ivre' },
   gueuleDeBoisEnJours: { label: 'gueule de bois en jours' },
-}), { raison: 'ce qu’une Qualité change à la boisson qui l’a : seul `qualities` la compose', ticket: 7490 });
+});
 
 export type ParticulariteDeBoisson = z.output<typeof particulariteDeBoissonSchema>;

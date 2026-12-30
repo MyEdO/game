@@ -109,7 +109,7 @@ describe('la fiche montre la Corruption et les maladies', () => {
     expect(fiche).toContain(`${m.label} · incubation · 4 j`);
   });
 
-  it('les Poux durent jusqu’à leur traitement, et leur incubation se décompte (LDB 20 l.13 ; MSR 08 l.74)', () => {
+  it('les Poux durent jusqu’à leur traitement, et leur incubation se décompte (LDB 20 l.13 ; MSR 53 l.23)', () => {
     const e = nouvellePartie(8);
     const h = e.roster[0];
     const surLaFiche = () => rendre(ecranDuHeros({ e, congediement: null }, h.c.id, null));
@@ -120,7 +120,7 @@ describe('la fiche montre la Corruption et les maladies', () => {
     expect(surLaFiche()).toContain(`${m.label} · déclarée · jusqu’au traitement`);
   });
 
-  it('guérie, la maladie qui garde un symptôme jusqu’à la perte de sa Localisation se dit guérie, sans jours (LDB 20 l.176)', () => {
+  it('guérie, la maladie qui garde un symptôme jusqu’à la perte de sa Localisation se dit guérie, sans jours (LDB 20 l.170)', () => {
     const e = nouvellePartie(8);
     const h = e.roster[0];
     contracter(h.c, 'fievre-du-rongeur', 4, 20);

@@ -81,8 +81,8 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
 });
 
 describe('Horloge — un TRAIT et une MUTATION passent par le MÊME dispatcher, sans chemin par kind', () => {
-  // Porteur unique de DEUX kinds : le Trait Désespoir (VDM 09 — Exténué `onWake`) et la Mutation
-  // Haine sporadique (EDOC 8 — re-ciblage `onHorloge`). Aucun des deux n'a de code dédié.
+  // Porteur unique de DEUX kinds : le Trait Désespoir (VDM 52-57 — Exténué `onWake`) et la Mutation
+  // Haine sporadique (EDOC 048-054 — re-ciblage `onHorloge`). Aucun des deux n'a de code dédié.
   const doubleporteur = (): Combatant => mk({ traits: [{ id: 'desespoir' }], mutations: [{ id: 'haine-sporadique' }] } as never);
 
   it('effectSourcesOf énumère `trait:desespoir` et `mutation:haine-sporadique` côte à côte', () => {
@@ -205,7 +205,7 @@ describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e
     return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
   };
 
-  /** La Force jouée en 4e, selon qui pose le Trait. EDO 11 l.15 */
+  /** La Force jouée en 4e, selon qui pose le Trait. EDO 79 l.11 */
   it.each([['profil', 30], ['auteur', 40]] as const)('posé par : %s', (porte, force) => {
     expect({ '4e': joue('4e', porte), '5e': joue('5e', porte) }).toEqual({
       '4e': { porte: true, sonne: 1, force }, '5e': { porte: true, sonne: 0, force: 30 },

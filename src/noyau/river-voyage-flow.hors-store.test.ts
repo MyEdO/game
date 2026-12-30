@@ -92,7 +92,7 @@ import { aguerrir, equipageDeBarge, mettreAQuai, perilsAEchouageCertain, type Tr
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
- * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
+ * VOYAGE FLUVIAL (MSRC 26) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
  * les jets du JOUR (Agilité, Navigation, Louvoyage, sauvegardes de vent, évitement des périls)
  * passent par la MÊME cascade influençable (Chance/Pacte/Résilience) que la nuit — aucune auto-résolution
  * inline. La cascade du jour (`purpose:'travelDay'`) se clôt sur le calcul des km puis enchaîne la
@@ -111,12 +111,12 @@ function enjeuDe(etape: CascadeStep['stake']) {
 }
 
 
-/** La ligne de DR du Savoir (Voies fluviales). MSRC 7 l.13 */
+/** La ligne de DR du Savoir (Voies fluviales). MSRC 27 l.7 */
 const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 'savoir', spec: 'voies-fluviales' }, undefined, get().catalogue), famille: 'jet', dr, ref: { category: 'skills', id: 'savoir' } });
 
 const launch = (...trajet: TrajetDuBanc) => mettreAQuai(banc, ...trajet);
 
-/** La Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 7 l.142-144 */
+/** La Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 31 l.25-27 */
 function rateLaDetection(): ReturnType<typeof appliquerEnChaine> {
   const detect = {
     id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
@@ -126,7 +126,7 @@ function rateLaDetection(): ReturnType<typeof appliquerEnChaine> {
 }
 
 /** Le péril `check` du jour, sa chance tombée au plus bas, derrière les étapes `avant` : ce que ses appliers ont dit, et le
- *  Test qui attend un joueur. MSRC 7 l.119-166 */
+ *  Test qui attend un joueur. MSRC 31 l.3-33, MSRC 32 l.3-17 */
 const survenir = (check: CascadeStep, avant: CascadeStep[] = [], lire = get) => appliquerEnChaine(lire, set, check, deMin, { avant });
 
 describe('buildRiverPlan — la descente exige un batelier et une embarcation', () => {
@@ -155,7 +155,7 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
     }
   });
 
-  // MSRC 07 l.74, l.90
+  // MSRC 29 l.31, l.47
   it('coque à 0 Blessure + batelier → descente jouée ; sans batelier → repli', () => {
     const r = get().worldMap!.routes[0];
     set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), wounds: { current: 0, max: 60 } } });
@@ -251,7 +251,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       expect(get().travelPlan!.river).toMatchObject({ windForce: vent.force, windDir: vent.direction, daysAfloat: 0 });
       expect(des.mock.calls).toEqual([[1, 10], [1, 10]]);
       des.mockClear().mockImplementation(aucunDe.int);
-      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
+      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
       const cascade = get().pendingCascade!;
       expect(cascade.purpose).toBe('travelDay');
       const nav = cascade.participants[cascade.cursor];
@@ -395,7 +395,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(malus(premier)).toEqual([]);
     const cible = pilote.value + modificateurDeDifficulte(redressement, '4e');
     expect(premier.target).toBe(cible);
-    // MSRC 7 l.13
+    // MSRC 27 l.7
     for (const st of [greement, chavirage, premier, evitement]) expect(st.modsDR, st.kind).toEqual([savoirFluvial(second ? 3 : 1)]);
     // LDB 12 l.13, l.94
     expect(appliquer(premier, 0)?.insert, 'un échec à 0 DR reste un échec').toHaveLength(1);
@@ -407,7 +407,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
 });
 
 describe('devis et départ fluviaux', () => {
-  // MSRC 07 l.174, l.176 ; LDB 51 l.178, l.193-195
+  // MSRC 32 l.23, l.25 ; LDB 51 l.178, l.193-195
   it.each([
     { mode: 'barque-fluviale', speed: undefined, kmh: 4, baseKm: 24 },
     { mode: 'barge-fluviale', speed: undefined, kmh: 8, baseKm: 48 },
@@ -437,7 +437,7 @@ describe('devis et départ fluviaux', () => {
     applyEffects(get, set, [
       { type: 'setVessel', navire: { id: 'barge-fluviale' }, hullMax: 60, hullCurrent: 41 },
       { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc: 3 }] },
-      { type: 'givePossession', nature: 'vehicule', ref: { type: 'vehicle', id: 'charrette' } },
+      { type: 'givePossession', nature: 'vehicule', possession: { type: 'vehicle', id: 'charrette' } },
     ]);
     draineCascade(get);
     const [lot] = get().vessel!.cargo!;
@@ -500,7 +500,7 @@ describe('devis et départ fluviaux', () => {
   });
 });
 
-// LDB 09 l.30 ; MSRC 07 l.41
+// LDB 09 l.30 ; MSRC 28 l.25
 describe('jour fluvial sans personne qui sache : les refus sont des entrées `refus`', () => {
   beforeEach(() => launch());
 
@@ -546,7 +546,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     expect(cur.result ?? null).toBeNull();
   });
 
-  // MSRC 07 l.11-17 ; MDG 12 l.89, l.91
+  // MSRC 27 l.5-11 ; MDG 54 l.88, l.90
   it.each([
     ['barge-fluviale', { id: 'voile', spec: 'chaland' }, 48],
     ['barque-fluviale', { id: 'ramer' }, 24],
@@ -582,25 +582,25 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     draineCascade(get);
     const j = get().journal.map((e) => redigerLEntree(e) ?? '').join('\n');
-    expect(j).toContain('Vent du jour'); // table des vents (l.21)
+    expect(j).toContain('Vent du jour'); // table des vents (MSRC 28 l.5)
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B').toBeTruthy();
   });
 
-  it('sur une barque, le rameur tient la Navigation (MSRC 7 l.13)', () => {
+  it('sur une barque, le rameur tient la Navigation (MSRC 27 l.7)', () => {
     launch(false, 45, { modes: ['barque-fluviale', 'pied'] });
     get().partirEnVoyage('r-reik', 'barque-fluviale', { cadence: 'jourParJour' });
     const pc = get().pendingCascade!;
     expect(pc.participants.find((s) => s.kind === 'fleuveNavigation')?.label).toBe(composeRollLabel(undefined, t('step.navigation'), { skill: { id: 'ramer' } }));
   });
 
-  it('un pilote doté de Savoir (Voies fluviales) le voit nommé au Test de Navigation (+1 DR, MSRC 7 l.13)', () => {
+  it('un pilote doté de Savoir (Voies fluviales) le voit nommé au Test de Navigation (+1 DR, MSRC 27 l.7)', () => {
     launch(true);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     expect(garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR).toEqual([savoirFluvial(1)]);
   });
 
-  it('le navire de campagne trop chargé perd 1 DR par tranche de 10 %, la barge louée non (MSRC 07 l.182)', () => {
+  it('le navire de campagne trop chargé perd 1 DR par tranche de 10 %, la barge louée non (MSRC 32 l.31)', () => {
     const navigation = (enc?: number) => {
       launch(false, 45);
       if (enc !== undefined) {
@@ -615,12 +615,12 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     };
     const contenance = garanti(profilNavalDe({ bodyShape: 'vehicule', creatureId: 'barge-fluviale' }, get().catalogue)?.capacity, 'barge-fluviale', 'contenance');
     expect(navigation(contenance * 0.5)).toBeUndefined();
-    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } })]);
+    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'river-navigation' } })]);
     expect(navigation()).toBeUndefined();
   });
 });
 
-/** Le Bonus d'Endurance de la coque de la barge fluviale, déduit de chaque Dégât qu'elle subit. MSRC 07 l.46 */
+/** Le Bonus d'Endurance de la coque de la barge fluviale, déduit de chaque Dégât qu'elle subit. MSRC 29 l.5 */
 const BE_DE_LA_BARGE = 4;
 
 /**
@@ -642,7 +642,7 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     expect(get().pendingRest).toBeTruthy(); // halte de nuit (45 km non atteints en un jour)
   });
 
-  it('seed 9 / débris (chance 100 %) → 12 km, coque 48/60 (deux chocs de 10 Dégâts, le BE de la coque déduit de chacun, MSRC 07 l.46)', () => {
+  it('seed 9 / débris (chance 100 %) → 12 km, coque 48/60 (deux chocs de 10 Dégâts, le BE de la coque déduit de chacun, MSRC 29 l.5)', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'debris', chance: 100 }] });
     seedBattleRng(9);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
@@ -659,7 +659,7 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
     const plan0 = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: { ...plan0, river: { ...plan0.river!, windForce: 'tres-fort', windDir: 'cote' } }, journal: [] });
     runRiverDays(get, set);
-    // Chavirage évité : aucun Round de redressement inséré. MSRC 7 l.40
+    // Chavirage évité : aucun Round de redressement inséré. MSRC 28 l.24
     expect(draineCascade(get)).toEqual(['fleuveNavigation', 'fleuveChavirage']);
     const plan = get().travelPlan!;
     expect(hasCondition(plan.vehicle!, 'naufrage', get().catalogue)).toBe(false);
@@ -709,10 +709,10 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
 });
 
 /**
- * BARRAGE de débris (MSRC 7 l.128) — CHOIX joueur : forcer au bélier (+10 Dégâts à la coque) ou déblayer
+ * BARRAGE de débris (MSRC 31 l.11) — CHOIX joueur : forcer au bélier (+10 Dégâts à la coque) ou déblayer
  * à la main (3d10 objets × 4d10 Enc, coque intacte, temps perdu). Aucun défaut : la décision revient au joueur.
  */
-describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main', () => {
+describe('barrage fluvial (MSRC 31 l.11) — forcer au bélier OU déblayer à la main', () => {
   /** Déroule la cascade, tranchant chaque étape « choix » avec `key`. */
   function drainChoosing(key: string): void {
     draineCascade(get, 300, undefined, () => key);
@@ -727,7 +727,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     const cur = pc.participants[pc.cursor];
     expect(cur.kind).toBe('fleuveChoixDObstacle');
     expect(cur.options!.map((o) => o.key).sort()).toEqual(['deblayer', 'forcer']);
-    expect(cur.defaultChoice, 'MSRC 7 l.128 : le choix revient aux Personnages').toBeUndefined();
+    expect(cur.defaultChoice, 'MSRC 31 l.11 : le choix revient aux Personnages').toBeUndefined();
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', 'le jour est suspendu au choix').toBeFalsy();
     drainChoosing('forcer');
     expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B', `journal :\n${get().journal.map((e) => texteRedige(e)).join('\n')}`).toBeTruthy();
@@ -755,7 +755,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     { endurance: 3, blessures: 7, coups: 1 },
     { endurance: 3, blessures: 8, coups: 2 },
     { endurance: 9, blessures: 3, coups: 3 },
-  ])('FORCER au bélier : un barrage de BE $endurance et $blessures Blessures cède au coup $coups, dix Dégâts à la coque chaque fois, son BE déduit (l.128 ; MSRC 07 l.46)', ({ endurance, blessures: tirees, coups }) => {
+  ])('FORCER au bélier : un barrage de BE $endurance et $blessures Blessures cède au coup $coups, dix Dégâts à la coque chaque fois, son BE déduit (MSRC 31 l.11 ; MSRC 29 l.5)', ({ endurance, blessures: tirees, coups }) => {
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chance: 100 }] });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!, journal: [] });
     const check = buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril')!;
@@ -778,7 +778,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     })));
   });
 
-  it('un barrage dont le BE vaut les Dégâts du bélier ne se force pas : l’option le refuse, le déblayage reste (EDO 11 l.95)', () => {
+  it('un barrage dont le BE vaut les Dégâts du bélier ne se force pas : l’option le refuse, le déblayage reste (EDO 80 l.17)', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chance: 100 }] });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!, journal: [] });
     const check = buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril')!;
@@ -786,7 +786,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
     expect(choix.options!.map((o) => [o.key, o.refus])).toEqual([['deblayer', undefined], ['forcer', { motif: 'belierSansEffet', degats: 10, bonusDEndurance: 10 }]]);
   });
 
-  it('DÉBLAYER à la main → coque INTACTE ; les objets, puis leur Encombrement, se tirent au monde, et leurs heures amputent le jour (MSRC 7 l.128)', () => {
+  it('DÉBLAYER à la main → coque INTACTE ; les objets, puis leur Encombrement, se tirent au monde, et leurs heures amputent le jour (MSRC 31 l.11)', () => {
     setDesFixes(true);
     onTestFinished(() => setDesFixes(false));
     launch(false, 45, { riverPerils: [{ perilId: 'barrage', chance: 100 }] });
@@ -813,7 +813,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
   });
 });
 
-describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dans le malus de Force', () => {
+describe('renflouage à l\'échouage (MSRC 29 l.55) — l\'Enc de la CARGAISON entre dans le malus de Force', () => {
   /** La Détection ratée d'Eaux peu profondes échoue le bateau, cargaison `cargoEnc` embarquée : rend son issue. */
   function strand(cargoEnc: number) {
     launch();
@@ -830,7 +830,7 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     const issue = rateLaDetection();
     return { applique: issue.applique, renflouage: issue.ouvertes.find((st) => st.kind === 'fleuveEchouageForce') };
   }
-  /** Le malus de renflouage de l'Encombrement `enc` (bateau et cargaison). MSRC 7 l.99 */
+  /** Le malus de renflouage de l'Encombrement `enc` (bateau et cargaison). MSRC 29 l.55 */
   const malusDEnc = (enc: number) => expect.objectContaining({ value: -enc, famille: 'circonstance', ref: RULE_REF['navigation-echouage'] });
 
   it('une barge vide s’échoue : l’État « Échoué » sur la coque au camp du groupe, et le renflouage porte le malus de son propre Encombrement', () => {
@@ -842,7 +842,7 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     expect(renflouage?.mods).toContainEqual(malusDEnc(100));
   });
 
-  it('CHARGÉE lourdement → Force Intermédiaire, malus = Enc totale (bateau + cargaison), l.99', () => {
+  it('CHARGÉE lourdement → Force Intermédiaire, malus = Enc totale (bateau + cargaison), MSRC 29 l.55', () => {
     const { renflouage } = strand(80);
     expect(renflouage?.difficulty).toBe('intermediaire');
     expect(renflouage?.mods).toContainEqual(malusDEnc(180));
@@ -853,7 +853,7 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     expect(strand(120).renflouage?.mods).toContainEqual(malusDEnc(220));
   });
 
-  it('la coque encaisse 12 Dégâts à l\'échouage (l.99), son BE déduit, cargaison ou non', () => {
+  it('la coque encaisse 12 Dégâts à l\'échouage (MSRC 29 l.55), son BE déduit, cargaison ou non', () => {
     strand(50);
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(60 - (12 - BE_DE_LA_BARGE));
   });
@@ -878,7 +878,7 @@ describe('influence effective — Résilience sur un jet du jour fluvial', () =>
   });
 });
 
-describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur puis Test de Résistance par héros', () => {
+describe('exposition hydrique de la descente (MSRC 53 l.5-9, MSRC 54 l.3-5) — dé d’auteur puis Test de Résistance par héros', () => {
   /** Les entrées de dé du Test d'Exposition (Résistance). */
   const lignesDeResistance = () => get().journal.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e));
 
@@ -929,7 +929,7 @@ describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur
     expect(get().travelPlan?.interrupted).toBe(false);
   });
 
-  it('un héros peut CONTRACTER la maladie sur échec du Test d\'Exposition (contraction directe, MSRC 16)', () => {
+  it('un héros peut CONTRACTER la maladie sur échec du Test d\'Exposition (contraction directe, MSRC 55)', () => {
     launch(false, 45, { riverExposure: { source: 'grande-ville-marais', mode: 'ingestion', chance: 100 } });
     set({ party: get().party.map((h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 1 } })) });
     seedBattleRng(1);
@@ -940,7 +940,7 @@ describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur
   });
 });
 
-describe('entretien du jour de voyage — la Faim se résout À LA HALTE, après le repas (LDB 18 l.337-343)', () => {
+describe('entretien du jour de voyage — la Faim se résout À LA HALTE, après le repas (LDB 18 l.335-341)', () => {
   const stripRations = () => set({ party: get().party.map((h) => ({ ...h, items: (h.items ?? []).filter((i) => i.trappingId !== 'ration'), hunger: undefined })) });
 
   it('AUCUN Test de Faim n\'est roulé EAGER pendant le jour de descente (avant la halte)', () => {
@@ -1003,7 +1003,7 @@ describe('descente end-to-end — le Reik jusqu\'à Altdorf (cascades jour + nui
 });
 
 /**
- * #270 / #1657 B3-2 — CONSÉQUENCE d'un Critique au gréement sur les personnes à bord (MSRC 07 l.78 :
+ * #270 / #1657 B3-2 — CONSÉQUENCE d'un Critique au gréement sur les personnes à bord (MSRC 29 l.35 :
  * « Toute personne présente sur le pont doit faire un Test d'Initiative ou subir +5 Dégâts, et gagner
  * un État *Empêtré* »). Le jet ne se dérive plus au voyage : c'est le MÊME nœud `test` de la rangée
  * que lit le combat naval, ouvert par la PORTE canonique. La SURFACE reste la seule variable, et elle
@@ -1016,7 +1016,7 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
       result: { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) } }], { title: fixtureText('Journée'), purpose: 'travelDay' });
   }
 
-  /** MSRC 07 l.78 : « Toute personne présente sur le pont » — la rangée vise la STATION, et personne
+  /** MSRC 29 l.35 : « Toute personne présente sur le pont » — la rangée vise la STATION, et personne
    *  n'y est sans épinglage joueur (`Combatant.station`, aucun défaut inféré). */
   const surLePont = () => set({ party: get().party.map((x) => ({ ...x, station: 'pont' })) });
 
@@ -1048,7 +1048,7 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
     set({ pendingCascade: riggingFailStep(h.id) as never });
     get().jetValider('cascade');
     expect(get().pendingCascade).toBeNull(); // 1 seule étape, tout résolu inline → cascade close
-    // MSRC 07 l.72-78
+    // MSRC 29 l.29-35
     expect(critiquesDeNavireDe(get().journal).map((c) => c.localisation)).toEqual(['greement']);
     // Le journal est la SEULE surface d'un porteur que personne ne tient : il PORTE le jet (une ligne
     // par personne à bord), au lieu de ne rendre que son issue.
@@ -1058,8 +1058,8 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
 });
 
 /** Qui tient la barre : à la voile, le groupe le désigne ; aux avirons, le rameur qui a le plus de points de Compétence.
- *  MSRC 7 l.13 */
-describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () => {
+ *  MSRC 27 l.7 */
+describe('barre fluviale — qui jette le Test de Navigation (MSRC 27 l.7)', () => {
   const VOILE = { skill: { id: 'voile', spec: 'chaland' } };
 
   it('à la voile, chaque marin qui peut tenter est candidat, le meilleur proposé', () => {
@@ -1083,7 +1083,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(nav.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([['r-otto', ['r-gunnar']]]);
   });
 
-  // MSRC 12 l.255 ; MDG 12 l.311
+  // MSRC 39 l.248 ; MDG 56 l.115
   it('à la vapeur, le vent ne pèse sur rien : ni pourcentage, ni dérive, ni Test qu’il impose ; la barre est à l’Ingénieur', () => {
     const VAPEUR = [{ id: 'propulsion-a-vapeur' as const }];
     const journee = (upgrades: typeof VAPEUR | undefined, windForce: string, windDir: string) => {
@@ -1128,7 +1128,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(issue(true)).toEqual({ rendu: undefined, derive: false });
   });
 
-  it('le louvoyage raté perd le pourcentage du vent, réussi le garde, sans redite au journal (MSRC 7 l.39)', () => {
+  it('le louvoyage raté perd le pourcentage du vent, réussi le garde, sans redite au journal (MSRC 28 l.23)', () => {
     launch(false, 45);
     const plan = garanti(planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
     const issue = (reussi: boolean) => {
@@ -1143,7 +1143,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(issue(true)).toMatchObject({ rendu: undefined, garde: true });
   });
 
-  it('hors de contrôle, le bateau dérive à 25 % de sa vitesse, plus le vent, sans louvoyer (MSRC 7 l.39, l.41)', () => {
+  it('hors de contrôle, le bateau dérive à 25 % de sa vitesse, plus le vent, sans louvoyer (MSRC 28 l.23, l.25)', () => {
     launch(false, 500);
     const plan = garanti(planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale'), 'r-reik', 'plan');
     const descendre = (force: string, dir: 'arriere' | 'cote' | 'contraire', etats: string[]) => {
@@ -1173,7 +1173,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
       set({ pendingRest: null, pendingCascade: null, travelPlan: { ...plan, river: { ...plan.river!, windForce: force, windDir: dir } } });
     };
 
-    it('le gréement perdu dans la journée pèse −20 sur l’évitement du péril qui suit (MSRC 7 l.41)', () => {
+    it('le gréement perdu dans la journée pèse −20 sur l’évitement du péril qui suit (MSRC 28 l.25)', () => {
       sousLeVent('tres-fort', 'contraire', 500, { riverPerils: [{ perilId: 'debris', chance: 100 }] });
       const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
       const peril = garanti(steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
@@ -1184,7 +1184,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
       expect(malus(evitement).map((m) => m.value)).toEqual([-20]);
     });
 
-    it('le vent ne pèse ni sur la barre ni sur la dérive d’un bateau à vapeur (MSRC 12 l.255)', () => {
+    it('le vent ne pèse ni sur la barre ni sur la dérive d’un bateau à vapeur (MSRC 39 l.248)', () => {
       const vapeur = (etats: string[]) => {
         set({ party: get().party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, { id: 'metier', spec: 'ingenieur', advances: 20 }] as Combatant['skills'] })) });
         set({ travelPlan: { ...get().travelPlan!, vehicle: { ...get().travelPlan!.vehicle!, upgrades: [{ id: 'propulsion-a-vapeur' }] } } });
@@ -1201,7 +1201,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
       expect(vapeur(['hors-de-controle'])).toEqual([[-20], 25]);
     });
 
-    it('réparé au matin, il descend sans malus sous tout son vent, et trouve son écluse (MSRC 7 l.41, l.115)', () => {
+    it('réparé au matin, il descend sans malus sous tout son vent, et trouve son écluse (MSRC 28 l.25, MSRC 30 l.11)', () => {
       const matin = (roll: number) => {
         sousLeVent('fort', 'contraire', 60, { ecluses: 1 });
         for (const id of ['derive', 'hors-de-controle']) poserSurLaCoqueDuTrajet(banc, id);
@@ -1222,7 +1222,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     });
   });
 
-  it('sans personne à la barre, les débris heurtent la coque et le journal dit le refus du Test (MSRC 7 l.125 ; LDB 09 l.30)', () => {
+  it('sans personne à la barre, les débris heurtent la coque et le journal dit le refus du Test (MSRC 31 l.9 ; LDB 09 l.30)', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'debris', chance: 100 }] });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
     const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
@@ -1235,7 +1235,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(get().travelPlan!.vehicle!.wounds.current).toBeLessThan(avant);
   });
 
-  it('le timonier du jour, qui a jeté la Navigation, connaît le passage des rochers (MSRC 7 l.136)', () => {
+  it('le timonier du jour, qui a jeté la Navigation, connaît le passage des rochers (MSRC 31 l.19)', () => {
     launch(false, 45, { riverPerils: [{ perilId: 'rochers', chance: 100 }] });
     set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
     const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
@@ -1308,7 +1308,7 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
 });
 
 /**
- * #1104(a) — REDRESSEMENT d'un bateau renversé (MSRC 7 l.40) : « Les Personnages peuvent faire un seul
+ * #1104(a) — REDRESSEMENT d'un bateau renversé (MSRC 28 l.24) : « Les Personnages peuvent faire un seul
  * Test de Navigation Accessible (+20) par Round […] ; chaque Test échoué ajoute un malus de -5 au Test
  * suivant. S'il n'est pas redressé, le bateau coule en un nombre de tours égal à son Bonus d'Endurance. »
  * Un Round = UNE étape influençable (jamais des sous-jets synchrones invisibles).
@@ -1352,7 +1352,7 @@ describe('chavirage — le redressement s’ouvre Round par Round (#1104a)', () 
     const out0 = applierDe('fleuveRedressement')!(get, set, round0, undefined, { steps: [round0], index: 0 });
     const round1 = out0?.insert?.find((s) => s.kind === 'fleuveRedressement');
     expect(round1, 'le Round 2 s’insère tant qu’il reste des Rounds (BE)').toBeTruthy();
-    // MSRC 7 l.40
+    // MSRC 28 l.24
     expect(lignesDe(round1!.mods, RULE_REF['navigation-chavirage']))
       .toEqual([{ label: t('fleuve.cumulDeRedressement', { n: 2 }), value: -5, famille: 'circonstance', ref: RULE_REF['navigation-chavirage'] }]);
     const pilote2 = testeurPrevu({ membres: get().party }, { skill: { id: 'voile', spec: 'chaland' } })!;
@@ -1399,8 +1399,8 @@ const NAV_RULE_IDS = new Set([RULE_REF['navigation-derive'].id, RULE_REF['naviga
 const malus = (s: CascadeStep) => (s.mods ?? []).filter((m) => m.ref && NAV_RULE_IDS.has(m.ref.id));
 
 /**
- * #1112 — le Test de Navigation du jour DIT sa Difficulté (RAW l.15) et NOMME ses malus : la dérive
- * (l.38, −10) et le hors-de-contrôle (l.41, −20) sont des MODIFICATEURS, pas des Difficultés.
+ * #1112 — le Test de Navigation du jour DIT sa Difficulté (RAW MSRC 27 l.9) et NOMME ses malus : la dérive
+ * (MSRC 28 l.22, −10) et le hors-de-contrôle (MSRC 28 l.25, −20) sont des MODIFICATEURS, pas des Difficultés.
  */
 describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)', () => {
   it('sans dérive : Difficulté RAW du Test, aucune chip', () => {
@@ -1426,7 +1426,7 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
     expect(inexplique(nav)).toBe(0);
   });
 
-  it('le gouvernail brisé pèse −30 sur la Navigation du jour, nommé dans la cible (MSRC 7 l.86)', () => {
+  it('le gouvernail brisé pèse −30 sur la Navigation du jour, nommé dans la cible (MSRC 29 l.43)', () => {
     launch(false, 45);
     const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
@@ -1436,7 +1436,7 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
     expect(inexplique(nav)).toBe(0);
   });
 
-  it.each([['bouteur', 20], ['greement-de-course', -10]] as const)('%s : %i nommé dans la cible de la Navigation du jour (MSRC 12 l.66, l.140)', (id, value) => {
+  it.each([['bouteur', 20], ['greement-de-course', -10]] as const)('%s : %i nommé dans la cible de la Navigation du jour (MSRC 39 l.65, l.135)', (id, value) => {
     launch(false, 45);
     const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: { ...plan, vehicle: { ...plan.vehicle!, upgrades: [{ id }] }, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
@@ -1448,9 +1448,9 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
 
 /**
  * #1112 (audit) — le Test d'ÉVITEMENT d'un péril porte les MÊMES malus NOMMÉS que celui du jour :
- * dérive (l.38, « les Tests de **Navigation** subissent un malus de –10 » — général) et hors de
- * contrôle (l.41, « les Tests de **Navigation** pour tenter de diriger le bateau »), l'évitement d'une
- * collision (l.125) étant tenu pour un Test de direction — lecture déclarée, l.125 ne dit pas « diriger ».
+ * dérive (MSRC 28 l.22, « les Tests de **Navigation** subissent un malus de –10 » — général) et hors de
+ * contrôle (MSRC 28 l.25, « les Tests de **Navigation** pour tenter de diriger le bateau »), l'évitement d'une
+ * collision (MSRC 31 l.9) étant tenu pour un Test de direction — lecture déclarée, MSRC 31 l.9 ne dit pas « diriger ».
  */
 describe('péril fluvial — l’évitement porte les malus de dérive/hors-contrôle (#1112)', () => {
   it('hors de contrôle : l’étape insérée porte la chip NOMMÉE et une cible qui l’inclut', () => {
@@ -1555,7 +1555,7 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
 /**
  * #1117 (arbitrage user, recette 4) — la RÈGLE d'une étape est à UN CLIC : le gabarit d'enjeu porte
  * sa fiche (`stakes.json` → `rule`), l'étape la transporte (`stakeRule`), et `CascadeModal`
- * compose `CodexRef`. Les fiches de navigation sont créées AU VERBATIM (MSRC 7), taguées à leur source.
+ * compose `CodexRef`. Les fiches de navigation sont créées AU VERBATIM (MSRC 26-32), taguées à leur source.
  */
 describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
   it('les étapes du jour fluvial portent la référence de leur règle', () => {
@@ -1586,9 +1586,9 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
       expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
-      const chapitre = /^MSRC 0?(\d) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
-      expect(['6', '7'], 'le chapitre du voyage ou des écluses').toContain(chapitre);
-      expect(f.descRef).toMatchObject({ book: f.source.book, ch: `0${chapitre}` });
+      const chapitre = /^MSRC (\d+) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
+      expect(['24', '28', '29', '30', '31'], 'un chapitre du voyage ou des écluses').toContain(chapitre);
+      expect(f.descRef).toMatchObject({ book: f.source.book, ch: chapitre });
       expect(f.desc?.length, 'le verbatim est résolu à la Source').toBeGreaterThan(60);
     }
   });
@@ -1683,7 +1683,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
 });
 
 describe('l’accostage joue la fin de voyage commune (MyEdO/game#4155)', () => {
-  it.each([true, false])('par Étapes (%s), la maladie prise sur le fleuve se déclare, et la Phase d’arrivée se joue ; EDOC 09 l.21, l.23', (etapes) => {
+  it.each([true, false])('par Étapes (%s), la maladie prise sur le fleuve se déclare, et la Phase d’arrivée se joue ; EDOC 055 l.13, l.15', (etapes) => {
     launch(false, 20);
     reglerLaPartie('voyage-etapes', etapes);
     poserLArrivee({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } });
@@ -1879,7 +1879,7 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   if (issue === 'naufrage') expect(lieuDuGroupe(get())?.id, 'le groupe s’échoue au lieu le plus proche').toBe(lieuDeTest('A'));
 });
 
-// MSRC 07 l.38-41, l.72-105 ; #4574 L2
+// MSRC 28 l.22-25, MSRC 29 l.29-61 ; #4574 L2
 describe('États du bateau fluvial : la coque du trajet en porte la seule vérité', () => {
   const coque = () => get().travelPlan!.vehicle!;
   const faitsDEtat = (a: readonly EntreeDuJournal[] | undefined) => (a ?? []).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' ? [e] : []));
@@ -1912,7 +1912,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
     const { steps } = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     expect(reparationDeCommande(get)?.kind).toBe('fleuveReparationDeCommande');
-    expect(malus(steps.find((s) => s.kind === 'fleuveNavigation')!).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['navigation-greement'], -20]]); // MSRC 07 l.41
+    expect(malus(steps.find((s) => s.kind === 'fleuveNavigation')!).map((m) => [m.ref, m.value])).toEqual([[RULE_REF['navigation-greement'], -20]]); // MSRC 28 l.25
   });
 
   it('chavirage raté : « Chaviré » +1 sur la coque ; le redressement réussi le lève (−1)', () => {
@@ -1937,7 +1937,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     ]);
   });
 
-  describe('la mémoire des Critiques du navire de campagne (MSRC 07 l.72-117)', () => {
+  describe('la mémoire des Critiques du navire de campagne (MSRC 29 l.29-61, MSRC 30 l.3-13)', () => {
     const embarquer = () => set({ travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
     const subir = (localisation: string) => {
       subirLesCritiques(banc, { coqueId: coque().id, file: [{ id: localisation }] });
@@ -1972,7 +1972,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       expect(coque().critEntriesSuffered).toEqual(['coque-fluvial']);
     });
 
-    it('arrivé la commande brisée, il repart à la dérive tant qu’elle n’est pas réparée ; réparée, il repart libre (MSRC 07 l.78-82)', () => {
+    it('arrivé la commande brisée, il repart à la dérive tant qu’elle n’est pas réparée ; réparée, il repart libre (MSRC 29 l.35-39)', () => {
       subir('greement');
       const repartir = () => { set({ travelPlan: null }); embarquer(); };
       const etats = () => coque().conditions.map((e) => e.id);
@@ -1984,14 +1984,14 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       expect(etats()).toEqual([]);
     });
 
-    it('le gouvernail brisé l’est encore au départ suivant (MSRC 07 l.86)', () => {
+    it('le gouvernail brisé l’est encore au départ suivant (MSRC 29 l.43)', () => {
       subir('gouvernail');
       set({ travelPlan: null });
       embarquer();
       expect(coque().conditions.map((e) => e.id)).toEqual(['gouvernail-brise']);
     });
 
-    it('la superstructure ne laisse pas d’avarie : rien au registre, aucune réparation à payer au port (MSRC 07 l.92-94)', () => {
+    it('la superstructure ne laisse pas d’avarie : rien au registre, aucune réparation à payer au port (MSRC 29 l.49-51)', () => {
       expect(ouvrirLesCritiques(get, set, { coqueId: coque().id, file: [{ id: 'superstructure' }] }).filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
       set({ pendingCascade: null });
       expect(get().vessel!.criticals ?? []).toEqual([]);
@@ -2001,7 +2001,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     });
   });
 
-  it('échoué, renflouage raté : la journée ne progresse pas, son relevé le dit, et le renflouage se rouvre ; sa réussite lève « Échoué » (MSRC 7 l.99)', () => {
+  it('échoué, renflouage raté : la journée ne progresse pas, son relevé le dit, et le renflouage se rouvre ; sa réussite lève « Échoué » (MSRC 29 l.55)', () => {
     poserSurLaCoqueDuTrajet(banc, 'echoue');
     runRiverDays(get, set);
     expect(draineCascade(get, 50, () => 100)).toContain('fleuveEchouageForce');
@@ -2027,7 +2027,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       result: rate, meta: { perilId: 'rochers' },
     };
     const { applique } = appliquerEnChaine(get, set, detect, deMin);
-    expect(get().vessel!.cargo, 'l’eau gâte la laine, pas le vin en tonneau (MSRC 7 l.105)').toEqual([lots[0]]);
+    expect(get().vessel!.cargo, 'l’eau gâte la laine, pas le vin en tonneau (MSRC 29 l.61)').toEqual([lots[0]]);
     expect(faitsDe(applique).filter((f) => f.genre === 'chargement')).toMatchObject([{ cible: 'navire-1', contenu: 'cargaison', valeur: -7, total: 5 }]);
     expect(draineEtapes(get).map((e) => [e.kind, !!e.result]), 'le calfatage est jeté d’office').toEqual([['fleuveReparationDeBreche', true]]);
     const [calfatage] = get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
@@ -2046,7 +2046,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
 });
 
 
-describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
+describe('les écluses de la route (MSRC 24 l.5-36 ; MyEdO/game#7624)', () => {
   const embarquer = (ecluses: number, km = 45) => {
     launch(false, km, { ecluses });
     get().partirEnVoyage('r-reik', 'barge-fluviale');
@@ -2081,7 +2081,7 @@ describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
     return applierDe('fleuve-ecluse-travaux')!(get, set, step, undefined, { steps: [step], index: 0 })?.insert ?? [];
   };
 
-  it('chaque écluse franchie tire une fois la table que la route nomme (MSRC 06 l.87-89 ; MyEdO/game#6595)', () => {
+  it('chaque écluse franchie tire une fois la table que la route nomme (MSRC 25 l.3-5 ; MyEdO/game#6595)', () => {
     embarquer(2);
     expect(manoeuvre(0, true)).toMatchObject({ genres: [], franchies: 1 });
     embarquer(2);

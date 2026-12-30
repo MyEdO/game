@@ -91,7 +91,7 @@ export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly P
 export const traitsPsyProjetes = (passifs: readonly PassiveMod[] | undefined): PsychTrait[] =>
   (passifs ?? []).flatMap(({ op, de }) => (op.op === 'grantPsychTrait' && op.envers === 'porteur' && de !== undefined ? [{ type: traitOctroye(op).type, cible: ciblePsy.individu(de) }] : []));
 
-/** VDM 10 l.326 */
+/** VDM 63 l.78 */
 export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   const { type, cible } = traitOctroye(op);
   const vise = op.groupeAdverse ? 'groupeAdverse' : op.envers;

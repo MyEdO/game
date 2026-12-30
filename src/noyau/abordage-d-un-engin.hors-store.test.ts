@@ -1,6 +1,6 @@
 /**
  * Monter sur un véhicule ennemi : les places nues de son bord ouvert, le Test, la chute ; frapper l'équipage par la trappe que nul ne
- * garde plus ; l'IA, l'écran, la reprise et la table à plusieurs. EW 16 l.11-15 ; EW 19 l.13-15, l.116 ; EDOC 07 l.326-330 ; #7491
+ * garde plus ; l'IA, l'écran, la reprise et la table à plusieurs. EW 16 l.11-15 ; EW 19 l.13-15, l.116 ; EDOC 047 l.17-21 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Combatant } from '../engine/types';

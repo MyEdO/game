@@ -23,7 +23,7 @@ const aider = (id: string, label: string, brass: number, carriere: string, aide:
 /**
  * « Mercenaires à l'interlude » (MyEdO/game#7489) : un Charlatan (Bronze 5) mène *Observer une cible* contre un marchand attablé ou y aide ; un
  * Coureur (Bronze 3) mène *Dernières nouvelles* ou aide à *Réputation*. La sortie de la taverne ouvre l'interlude.
- * LDB 75 l.5 ; LDB 23 l.199-234
+ * LDB 75 l.5 ; LDB 23 l.197-232
  */
 const construireTaverne = (cat: Catalogue): Scene => buildScene({
   id: 'test-mercenaires-a-l-interlude',

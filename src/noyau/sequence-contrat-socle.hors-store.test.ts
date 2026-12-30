@@ -912,7 +912,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
     H.wounds = blessuresDeBase(99, 99, H); E.wounds = blessuresDeBase(99, 99, E);
     if (ia) b.turn = b.order.indexOf(E.id);
-    // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.156
+    // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.159
     if (ia) H.dispelledThisRound = true;
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return ia ? { lanceur: E, cible: H } : { lanceur: H, cible: E };
@@ -1141,7 +1141,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   describe('#4255 lot 2 — toute tentative de ZdE se résout par `applyCast`', () => {
     const rate: CastResult = { cast: false, roll: 77, target: 40, sl: drFixe(-3), isCritical: false, isFumble: false };
 
-    it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.132)', () => {
+    it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.135)', () => {
       const { heros } = duel();
       heros.focus = { spell: PROJECTILE_DE_ZONE.id, dr: 4 };
       incanteZone(heros, rate);
@@ -1152,7 +1152,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       expect(genres()).toEqual(['incantation[C]', 'tableDIncantationImparfaite']);
     });
 
-    it('ZdE non posée en Maladresse : l’hôte validé, le Tableau d’Imparfaite suit dans la cascade (LDB 46 l.85)', () => {
+    it('ZdE non posée en Maladresse : l’hôte validé, le Tableau d’Imparfaite suit dans la cascade (LDB 46 l.88)', () => {
       const { heros } = duel();
       incanteZone(heros, { ...rate, roll: 99, isFumble: true });
       banc.getState().jetValider('cascade');
@@ -1171,7 +1171,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       expect({ h: heros.wounds.current, e: ennemi.wounds.current }, 'personne n’est touché').toEqual(avant);
     });
 
-    it('ZdE posée dans une zone vide : le composant est consumé (LDB 46 l.111), l’Action consommée, personne n’est touché', () => {
+    it('ZdE posée dans une zone vide : le composant est consumé (LDB 46 l.114), l’Action consommée, personne n’est touché', () => {
       const { heros, ennemi } = duel();
       heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };

@@ -1,6 +1,6 @@
 /**
- * LES LIGNES DE GRAPPIN (MSRC 14 l.159-161) : les lanceurs d'une rencontre (`EncounterDef.grappins`) jettent chacun une
- * corde sur le pont de la coque visée à l'ouverture du combat ; chaque corde est un objet noté BE et B (EDO 11 l.91),
+ * LES LIGNES DE GRAPPIN (MSRC 43 l.68-70) : les lanceurs d'une rencontre (`EncounterDef.grappins`) jettent chacun une
+ * corde sur le pont de la coque visée à l'ouverture du combat ; chaque corde est un objet noté BE et B (EDO 80 l.13),
  * qui se brise à 0 Blessure. Tant qu'une corde tient, la coque des lanceurs est halée vers la coque visée à chaque fin de
  * Round, au contact en 4 Rounds ; les deux coques amarrées ne manœuvrent pas ; un lanceur tient sa ligne. Toutes les
  * cordes rompues avant le contact, la rencontre se termine sur l'échappée.
@@ -26,7 +26,7 @@ import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { manoeuvrerLeNavirePose } from './shipManeuver';
 import type { FragmentDeTables } from './tablesPosees';
 
-/** MSRC 14 l.161 */
+/** MSRC 43 l.70 */
 const ROUNDS_DU_RAPPROCHEMENT = 4;
 
 /** La corde `id` est-elle en bataille et entière ? */
@@ -40,20 +40,20 @@ const tientSesCoques = (battle: Pick<BattleState, 'combatants'>, a: Amarrage): b
   a.reunies || a.cordes.some((c) => tient(battle, c.corde));
 
 /** La coque `coque` est-elle amarrée : liée par un amarrage dont une corde tient ou dont les coques sont réunies ?
- *  MSRC 14 l.161 */
+ *  MSRC 43 l.70 */
 export function estAmarree(battle: Pick<BattleState, 'combatants' | 'amarrages'>, coque: string): boolean {
   return (battle.amarrages ?? []).some((a) => (a.coque === coque || a.cible === coque) && tientSesCoques(battle, a));
 }
 
-/** Les lignes que tiennent leurs lanceurs : chaque corde entière, les coques séparées. MSRC 14 l.159 */
+/** Les lignes que tiennent leurs lanceurs : chaque corde entière, les coques séparées. MSRC 43 l.68 */
 const lignesTenues = (battle: Pick<BattleState, 'combatants' | 'amarrages'>): Amarrage['cordes'] =>
   (battle.amarrages ?? []).flatMap((a) => (a.reunies ? [] : a.cordes.filter((c) => tient(battle, c.corde))));
 
-/** Le lanceur `id` tient-il sa ligne (`lignesTenues`) ? MSRC 14 l.159 */
+/** Le lanceur `id` tient-il sa ligne (`lignesTenues`) ? MSRC 43 l.68 */
 export const tientSaLigne = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, id: string): boolean =>
   lignesTenues(battle).some((c) => c.lanceur === id);
 
-/** Le lanceur qui tient la ligne de la corde `corde` (`lignesTenues`), aucun sans elle. MSRC 14 l.159 */
+/** Le lanceur qui tient la ligne de la corde `corde` (`lignesTenues`), aucun sans elle. MSRC 43 l.68 */
 export const lanceurDeLaCorde = (battle: Pick<BattleState, 'combatants' | 'amarrages'>, corde: string): string | undefined =>
   lignesTenues(battle).find((c) => c.corde === corde)?.lanceur;
 
@@ -67,7 +67,7 @@ const casesDe = (table: ReadonlyMap<string, string>, navire: string): Required<P
 /** Les cordes des lignes de grappin `grappins` de la rencontre, posées sur des cases distinctes du pont de la coque visée,
  *  à l'étage de leur lanceur, à ciel ouvert (`plafondDe`) et en vue de lui (`lineOfSightCover`), les plus proches de la coque des lanceurs, et les
  *  amarrages qu'elles tiennent. Un lanceur absent de `combatants` ou sans case libre ne pose rien. PUR.
- *  MSRC 14 l.159-161 ; EDO 11 l.91 ; LDB 13 l.114 */
+ *  MSRC 43 l.68-70 ; EDO 80 l.13 ; LDB 13 l.114 */
 export function poserLesGrappins(grappins: EncounterDef['grappins'], scene: Scene, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): { cordes: Combatant[]; amarrages: Amarrage[] } {
   const { cases, flottaison } = provenanceDesNavires(scene, cat);
   const cordes: Combatant[] = [];
@@ -116,7 +116,7 @@ function ecartDesCoques(scene: Scene, coque: string, cible: string, cat: Catalog
 
 /** Hale chaque coque d'un amarrage qui tient vers sa cible : `⌈écart ÷ Rounds restants⌉` rangées par la pose contrôlée
  *  (`manoeuvrerLeNavirePose`), tout l'écart au-delà du délai ; un refus la laisse en place ce Round. Au contact, les coques
- *  sont réunies. MSRC 14 l.161 */
+ *  sont réunies. MSRC 43 l.70 */
 function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: EntreeDuJournal) => void): void {
   for (const a of battle.amarrages ?? []) {
     if (a.reunies || !tientSesCoques(battle, a)) continue;
@@ -138,7 +138,7 @@ function halerLesCoques(get: Get, set: Set, battle: BattleState, sink: (e: Entre
 }
 
 /** Retire de la bataille chaque corde rompue, et dit si un amarrage a perdu toutes ses cordes avant le contact : la
- *  rencontre se termine sur l'échappée. Balayage de `checkBattleOver`. MSRC 14 l.161 ; EDO 11 l.95 */
+ *  rencontre se termine sur l'échappée. Balayage de `checkBattleOver`. MSRC 43 l.70 ; EDO 80 l.17 */
 export function balayerLesGrappins(battle: BattleState): { journal: EntreeDuJournal[]; echappee: boolean } {
   const journal: EntreeDuJournal[] = [];
   const rompues = new Set<string>();
@@ -157,7 +157,7 @@ export function balayerLesGrappins(battle: BattleState): { journal: EntreeDuJour
   return { journal, echappee };
 }
 
-/** Le halage de fin de Round. MSRC 14 l.161 */
+/** Le halage de fin de Round. MSRC 43 l.70 */
 const halage: CombatHook = {
   id: 'grappins-halage',
   phase: 'onRoundEnd',

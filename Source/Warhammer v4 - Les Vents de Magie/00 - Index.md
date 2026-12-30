@@ -1,17 +1,101 @@
-# Les Vents de Magie — Index
+# Warhammer v4 - Les Vents de Magie — Index
 
-- [Contes de sorcellerie](<01 - Contes de sorcellerie.md>) — folio 6
-- [Révisions des règles d'incantation](<02 - Revisions des regles d'incantation.md>) — folio 19
-- [Travaux arcaniques](<03 - Travaux arcaniques.md>) — folio 35
-- [Hysh — Domaine de la Lumière](<04 - Hysh - Domaine de la Lumiere.md>) — folio 54
-- [Chamon — Domaine du Métal](<05 - Chamon - Domaine du Metal.md>) — folio 66
-- [Ghyran — Domaine de la Vie](<06 - Ghyran - Domaine de la Vie.md>) — folio 78
-- [Azyr — Domaine des Cieux](<07 - Azyr - Domaine des Cieux.md>) — folio 90
-- [Ulgu — Domaine des Ombres](<08 - Ulgu - Domaine des Ombres.md>) — folio 102
-- [Shyish — Domaine de la Mort](<09 - Shyish - Domaine de la Mort.md>) — folio 114
-- [Aqshy — Domaine du Feu](<10 - Aqshy - Domaine du Feu.md>) — folio 126
-- [Ghur — Domaine de la Bête](<11 - Ghur - Domaine de la Bete.md>) — folio 138
-- [Artefacts magiques](<12 - Artefacts magiques.md>) — folio 151
-- [Créatures magiques](<13 - Creatures magiques.md>) — folio 173
-- [Les Vents à l'œuvre](<14 - Les Vents a l'oeuvre.md>) — folio 189
-- [Némésis et aventures magiques](<15 - Nemesis et aventures magiques.md>) — folio 208
+- [01 - Couverture](<01 - Couverture.md>) — p.1-4
+- [02 - CREDITS](<02 - CREDITS.md>) — p.5-6
+- [03 - SOMMAIRE](<03 - SOMMAIRE.md>) — p.7
+- [04 - UN VENT DE REFORME](<04 - UN VENT DE REFORME.md>) — p.8-9
+- [05 - CONTES DE SORCELLERIE](<05 - CONTES DE SORCELLERIE.md>) — p.10
+- [06 - Les fragments de cristal de Tzeentch](<06 - Les fragments de cristal de Tzeentch.md>) — p.10-13
+- [07 - La persecution des Sorciers avant Magnus](<07 - La persecution des Sorciers avant Magnus.md>) — p.14-15
+- [08 - Magnus et Teclis, et la fondation des Colleges de Magie](<08 - Magnus et Teclis, et la fondation des Colleges de Magie.md>) — p.16-18
+- [09 - La magie aujourd'hui](<09 - La magie aujourd'hui.md>) — p.18-22
+- [10 - Revisions des regles d'incantation](<10 - Revisions des regles d'incantation.md>) — p.22-29
+- [11 - Nouveaux sorts d'arcane](<11 - Nouveaux sorts d'arcane.md>) — p.29-31
+- [12 - La Magie rituelle](<12 - La Magie rituelle.md>) — p.31-37
+- [13 - Nouvelles Activites](<13 - Nouvelles Activites.md>) — p.37-38
+- [14 - Travaux arcaniques](<14 - Travaux arcaniques.md>) — p.38-39
+- [15 - Alchimiste ordinaire](<15 - Alchimiste ordinaire.md>) — p.39-41
+- [16 - Bedeau](<16 - Bedeau.md>) — p.42-43
+- [17 - Devin](<17 - Devin.md>) — p.44-45
+- [18 - Magister Vigilant](<18 - Magister Vigilant.md>) — p.45-48
+- [19 - Augure](<19 - Augure.md>) — p.48-51
+- [20 - Psychometrie](<20 - Psychometrie.md>) — p.51-52
+- [21 - Alchimie](<21 - Alchimie.md>) — p.52-57
+- [22 - Hysh - Domaine de la Lumiere](<22 - Hysh - Domaine de la Lumiere.md>) — p.57-58
+- [23 - L'Ordre Lumineux](<23 - L'Ordre Lumineux.md>) — p.58-59
+- [24 - Hierophante](<24 - Hierophante.md>) — p.60-61
+- [25 - Le Vent Lumineux](<25 - Le Vent Lumineux.md>) — p.61-63
+- [26 - Ashamira Dib](<26 - Ashamira Dib.md>) — p.63-65
+- [27 - Le Domaine de la Lumiere](<27 - Le Domaine de la Lumiere.md>) — p.65-69
+- [28 - Chamon - Domaine du Metal](<28 - Chamon - Domaine du Metal.md>) — p.69-70
+- [29 - L'Ordre Dore](<29 - L'Ordre Dore.md>) — p.70-71
+- [30 - Alchimiste](<30 - Alchimiste.md>) — p.72-73
+- [31 - Le Vent Dore](<31 - Le Vent Dore.md>) — p.73-75
+- [32 - Patriarche Balthasar Gelt](<32 - Patriarche Balthasar Gelt.md>) — p.76-77
+- [33 - Le Domaine du Metal](<33 - Le Domaine du Metal.md>) — p.77-81
+- [34 - Ghyran - Domaine de la Vie](<34 - Ghyran - Domaine de la Vie.md>) — p.81-82
+- [35 - L'Ordre de Jade](<35 - L'Ordre de Jade.md>) — p.82-83
+- [36 - Druide](<36 - Druide.md>) — p.84-85
+- [37 - Le Vent de Jade](<37 - Le Vent de Jade.md>) — p.85-87
+- [38 - Tochter Grunfeld](<38 - Tochter Grunfeld.md>) — p.87-89
+- [39 - Le Domaine de la Vie](<39 - Le Domaine de la Vie.md>) — p.89-93
+- [40 - Azyr - Domaine des Cieux](<40 - Azyr - Domaine des Cieux.md>) — p.93-94
+- [41 - L'Ordre Celeste](<41 - L'Ordre Celeste.md>) — p.94-95
+- [42 - Astromancien](<42 - Astromancien.md>) — p.96-97
+- [43 - Le Vent Celeste](<43 - Le Vent Celeste.md>) — p.97-99
+- [44 - Magister Raphael Julevno](<44 - Magister Raphael Julevno.md>) — p.100-101
+- [45 - Le Domaine des Cieux](<45 - Le Domaine des Cieux.md>) — p.101-105
+- [46 - Ulgu - Domaine des Ombres](<46 - Ulgu - Domaine des Ombres.md>) — p.105-106
+- [47 - L'Ordre Gris](<47 - L'Ordre Gris.md>) — p.106-107
+- [48 - Umbramancien](<48 - Umbramancien.md>) — p.108-109
+- [49 - Le Vent Gris](<49 - Le Vent Gris.md>) — p.109-111
+- [50 - Gardien Gris Immanuel-Ferrand](<50 - Gardien Gris Immanuel-Ferrand.md>) — p.112-113
+- [51 - Le Domaine des Ombres](<51 - Le Domaine des Ombres.md>) — p.113-117
+- [52 - Shyish - Domaine de la Mort](<52 - Shyish - Domaine de la Mort.md>) — p.117-118
+- [53 - L'Ordre d'Amethyste](<53 - L'Ordre d'Amethyste.md>) — p.118-119
+- [54 - Spirite](<54 - Spirite.md>) — p.120-121
+- [55 - Le Vent d'Amethyste](<55 - Le Vent d'Amethyste.md>) — p.121-123
+- [56 - Elspeth von Draken](<56 - Elspeth von Draken.md>) — p.123-125
+- [57 - Le Domaine de la Mort](<57 - Le Domaine de la Mort.md>) — p.125-129
+- [58 - Aqshy - Domaine du Feu](<58 - Aqshy - Domaine du Feu.md>) — p.129-130
+- [59 - L'Ordre Flamboyant](<59 - L'Ordre Flamboyant.md>) — p.130-131
+- [60 - Pyromancien](<60 - Pyromancien.md>) — p.132-133
+- [61 - Le Vent Flamboyant](<61 - Le Vent Flamboyant.md>) — p.133-135
+- [62 - Sergov Pfeiffer](<62 - Sergov Pfeiffer.md>) — p.135-137
+- [63 - Le Domaine du Feu](<63 - Le Domaine du Feu.md>) — p.137-141
+- [64 - Ghur - Domaine de la Bete](<64 - Ghur - Domaine de la Bete.md>) — p.141-142
+- [65 - L'Ordre d'Ambre](<65 - L'Ordre d'Ambre.md>) — p.142-143
+- [66 - Chamane](<66 - Chamane.md>) — p.144-145
+- [67 - Le Vent d'Ambre](<67 - Le Vent d'Ambre.md>) — p.145-147
+- [68 - Gregor Martak](<68 - Gregor Martak.md>) — p.147-149
+- [69 - Le Domaine de la Bete](<69 - Le Domaine de la Bete.md>) — p.149-153
+- [70 - Forme bestiale et autres Sorts de transformation](<70 - Forme bestiale et autres Sorts de transformation.md>) — p.154
+- [71 - Artefacts magiques](<71 - Artefacts magiques.md>) — p.154-155
+- [72 - Robes de sorcier](<72 - Robes de sorcier.md>) — p.155
+- [73 - Baton enchante](<73 - Baton enchante.md>) — p.156
+- [74 - Parchemins](<74 - Parchemins.md>) — p.157-158
+- [75 - Potions magiques](<75 - Potions magiques.md>) — p.158-167
+- [76 - Grimoires](<76 - Grimoires.md>) — p.167-170
+- [77 - Pierres de pouvoir](<77 - Pierres de pouvoir.md>) — p.170-173
+- [78 - Objets Maudits](<78 - Objets Maudits.md>) — p.173-176
+- [79 - Creatures magiques](<79 - Creatures magiques.md>) — p.176-177
+- [80 - Elementaires incarnes](<80 - Elementaires incarnes.md>) — p.177-180
+- [81 - Fabriques par magie](<81 - Fabriques par magie.md>) — p.180-183
+- [82 - Familiers](<82 - Familiers.md>) — p.183-187
+- [83 - Jouer un familier](<83 - Jouer un familier.md>) — p.187-192
+- [84 - Les Vents a l'oeuvre](<84 - Les Vents a l'oeuvre.md>) — p.192-193
+- [85 - Les Niveaux de Saturation environnementale](<85 - Les Niveaux de Saturation environnementale.md>) — p.193-196
+- [86 - Les lignes de force et les pierres gardiennes](<86 - Les lignes de force et les pierres gardiennes.md>) — p.196-200
+- [87 - Le Grand Vortex](<87 - Le Grand Vortex.md>) — p.200-203
+- [88 - La forge de Henoth](<88 - La forge de Henoth.md>) — p.203-204
+- [89 - La taverne d'Uli et l'Arene des Debats](<89 - La taverne d'Uli et l'Arene des Debats.md>) — p.204-205
+- [90 - La colonne de Paranoth](<90 - La colonne de Paranoth.md>) — p.205-206
+- [91 - Le Labyrinthe de l'ombre](<91 - Le Labyrinthe de l'ombre.md>) — p.207-209
+- [92 - Le val de la Necromancienne](<92 - Le val de la Necromancienne.md>) — p.209-210
+- [93 - Le complexe Cairnapan](<93 - Le complexe Cairnapan.md>) — p.210-211
+- [94 - Nemesis et aventures magiques](<94 - Nemesis et aventures magiques.md>) — p.211-212
+- [95 - Egrimm van Horstmann](<95 - Egrimm van Horstmann.md>) — p.212-215
+- [96 - Les Scribes Bleus de Tzeentch](<96 - Les Scribes Bleus de Tzeentch.md>) — p.215-218
+- [97 - Mona Mimn](<97 - Mona Mimn.md>) — p.218-221
+- [98 - La vente aux encheres](<98 - La vente aux encheres.md>) — p.221-222
+- [99 - L'apprentie](<99 - L'apprentie.md>) — p.222-228

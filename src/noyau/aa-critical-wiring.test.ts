@@ -19,9 +19,9 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
  * #38 — BRANCHEMENTS runtime du système ALTERNATIF de Blessures d'Aux Armes (`combat-aa-blessures=aa`).
  * Prouve que le toggle change le comportement de bout en bout au SITE DE RÉSOLUTION (`applyCriticalToTarget`)
  * et à la CONDITION DE MORT (`inDeathCondition`) :
- *  - un Critique TRIVIAL (« T », AA 07 l.77-79) n'incrémente PAS `criticalWounds` (pas compté pour la mort) ;
- *  - un Coup Critique sur DOUBLE s'applique même s'il RESTE des Blessures (AA 07 l.29 ≡ LDB 13 l.183) ;
- *  - la mort par accumulation (AA 07 l.73) route par `aaDeathByCriticalCount` en mode AA.
+ *  - un Critique TRIVIAL (« T », AA 46 l.11-13) n'incrémente PAS `criticalWounds` (pas compté pour la mort) ;
+ *  - un Coup Critique sur DOUBLE s'applique même s'il RESTE des Blessures (AA 45 l.9 ≡ LDB 13 l.183) ;
+ *  - la mort par accumulation (AA 46 l.7) route par `aaDeathByCriticalCount` en mode AA.
  */
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
@@ -45,7 +45,7 @@ function subirEnPartie(cible: Combatant, loc: HitLocation, crit: CriticalResolve
 describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)', () => {
   afterEach(() => resetRule('combat-aa-blessures'));
 
-  it('Critique TRIVIAL (« T », l.79) : n’incrémente PAS criticalWounds', () => {
+  it('Critique TRIVIAL (« T », AA 46 l.13) : n’incrémente PAS criticalWounds', () => {
     seedBattleRng(1);
     setRule('combat-aa-blessures', 'aa');
     const target = mk();
@@ -66,7 +66,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     expect(target.criticalWounds ?? 0).toBe(1);
   });
 
-  it('Coup Critique sur DOUBLE même avec PB restants (l.29) : crit appliqué, il reste des Blessures', () => {
+  it('Coup Critique sur DOUBLE même avec PB restants (AA 45 l.9) : crit appliqué, il reste des Blessures', () => {
     seedBattleRng(1);
     setRule('combat-aa-blessures', 'aa');
     const target = mk({ wounds: blessuresDeBase(10) });
@@ -77,7 +77,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
     expect(target.wounds.current).toBeGreaterThan(0);    // … alors qu’il RESTE des Blessures (PB > 0)
   });
 
-  it("#125 — « Choc au bras » (l.113) appliqué de bout en bout : main inutilisable N Rounds → cannotWieldTwoHanded VRAI, PAS permanent", () => {
+  it("#125 — « Choc au bras » (AA 46 l.45) appliqué de bout en bout : main inutilisable N Rounds → cannotWieldTwoHanded VRAI, PAS permanent", () => {
     seedBattleRng(3);
     setRule('combat-aa-blessures', 'aa');
     const target = mk({ camp: 'groupe' });
@@ -135,7 +135,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
   });
 });
 
-describe('#38 — mort par accumulation de Blessures Critiques (inDeathCondition, l.73)', () => {
+describe('#38 — mort par accumulation de Blessures Critiques (inDeathCondition, AA 46 l.7)', () => {
   afterEach(() => resetRule('combat-aa-blessures'));
 
   const dying = (cw: number): Combatant =>
@@ -148,7 +148,7 @@ describe('#38 — mort par accumulation de Blessures Critiques (inDeathCondition
     expect(inDeathCondition(mk({ wounds: blessuresDeBase(10, 5), conditions: [{ id: 'inconscient', value: 1 }] as never, criticalWounds: 4 }))).toBe(false); // PB > 0
   });
 
-  it('même formule qu’en LDB (l.34 ≡ l.73) : comportement identique', () => {
+  it('même formule qu’en LDB (AA 46 l.7 ≡ AA 46 l.7) : comportement identique', () => {
     resetRule('combat-aa-blessures');
     expect(inDeathCondition(dying(4))).toBe(true);
     expect(inDeathCondition(dying(3))).toBe(false);

@@ -87,14 +87,14 @@ La plupart des lames suintantes prennent la forme de couteaux ou d'épées, mais
 | Arme                | Enc.                    | Disponibilité           | Allonge      | Dégâts | Atouts et Défauts                                            |
 |---------------------|-------------------------|-------------------------|--------------|--------|--------------------------------------------------------------|
 |                     |                         |                         | ARMES D'HAST |        |                                                              |
-| Aiguillon           | 3                       | Moulder<br>uniquement   | Longue       | BF+4   | Zzap !                                                       |
+| Aiguillon           | 3                       | Moulder uniquement      | Longue       | BF+4   | Zzap !                                                       |
 | Attrape-choses      | 3                       | Skavens uniquement      | Longue       | BF+2   | Immobilisante                                                |
 |                     |                         |                         | BASE         |        |                                                              |
 | Arme caudale        | 0                       | Skavens uniquement      | Courte       | BF+1   | Perturbante, Imprécise                                       |
 | Dague coup-de-poing | 0                       | Eshin uniquement        | Très courte  | BF+1   | Défensive, Rapide                                            |
 | Griffes de rat      | 0                       | Eshin uniquement        | Très courte  | BF+2   | Défensive, Rapide                                            |
 |                     |                         |                         | FLÉAU        |        |                                                              |
-| Encensoir à peste   | 3                       | Pestilens<br>uniquement | Longue       | BF+4   | Épuisante, Imprécise, Malepierre,<br>Percutante, Perturbante |
+| Encensoir à peste   | 3                       | Pestilens uniquement    | Longue       | BF+4   | Épuisante, Imprécise, Malepierre, Percutante, Perturbante    |
 
 # EXPOSITION À UN ENCENSOIR À PESTE
 
@@ -134,9 +134,9 @@ Certaines étoiles de jet à malepierre sont des lames suintantes (voir encadré
 
 | 1d100 | Résultat                                                                                                                                                                                                   |
 |-------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 01–33 | Pétard mouillé : la fusée-funeste touche sa cible, mais n'explose pas. Ses Dégâts sont réduits à +6 et perdent<br>l'Atout Explosion.                                                                       |
-| 34–89 | Hors trajectoire : un élément s'est détaché et la fusée-funeste dévie de sa trajectoire. Elle frappe à 2d10 mètres de<br>sa cible. Lancez 1d10 pour déterminer sa direction (1–5 à gauche, 6–10 à droite). |
-| 90–00 | Explosion ! : la fusée-funeste explose prématurément, infligeant 2d10+5 Dégâts à toutes les Créatures situées dans<br>un rayon de 5 mètres autour de l'utilisateur.                                        |
+| 01–33 | Pétard mouillé : la fusée-funeste touche sa cible, mais n'explose pas. Ses Dégâts sont réduits à +6 et perdent l'Atout Explosion.                                                                          |
+| 34–89 | Hors trajectoire : un élément s'est détaché et la fusée-funeste dévie de sa trajectoire. Elle frappe à 2d10 mètres de sa cible. Lancez 1d10 pour déterminer sa direction (1–5 à gauche, 6–10 à droite).    |
+| 90–00 | Explosion ! : la fusée-funeste explose prématurément, infligeant 2d10+5 Dégâts à toutes les Créatures situées dans un rayon de 5 mètres autour de l'utilisateur.                                           |
 
 #### <span id="page-38-0" data-folio="35"></span>**Filet (Eshin et clans alliés uniquement)**
 
@@ -170,9 +170,9 @@ Innovation du clan Skryre, ces petites sphères de verre creuses contiennent un 
 
 | 1d10 | Résultat                                                                                                                                |
 |------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| 1    | Vous faites tomber le globe de vent toxique à vos<br>pieds, mais miraculeusement, il ne se brise pas.                                   |
-| 2–9  | Le globe de vent toxique tombe à 1d10 mètres de la<br>cible. En cas d'extrême incompétence, il peut même<br>tomber derrière le lanceur. |
-| 10   | Vous faites tomber le globe de vent toxique à vos<br>pieds et il se brise.                                                              |
+| 1    | Vous faites tomber le globe de vent toxique à vos pieds, mais miraculeusement, il ne se brise pas.                                      |
+| 2–9  | Le globe de vent toxique tombe à 1d10 mètres de la cible. En cas d'extrême incompétence, il peut même tomber derrière le lanceur.       |
+| 10   | Vous faites tomber le globe de vent toxique à vos pieds et il se brise.                                                                 |
 
 Lorsque le globe se brise, il libère un nuage de gaz toxique de 3 mètres de diamètre sur 3 mètres de haut. Le nuage persiste pendant 1d10–1 Round (un lancer de 1 indique qu'un courant d'air ou une brise assez forte permet de le disperser instantanément). Tout Personnage se trouvant dans le nuage doit réussir un Test d'**Endurance Intermédiaire (+0)**, modifié par son éventuelle
 
@@ -198,9 +198,9 @@ Comme presque toutes les inventions du clan Skryre, le lance-maleflamme est une 
 
 | 1d10 | Résultat                                                                                                                                                                                                                                                                                                             |
 |------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1    | Boom ! Le lance-feu explose, infligeant 2d10+5 Dégâts<br>à toutes les créatures situées dans un rayon de<br>5 mètres autour de lui.                                                                                                                                                                                  |
-| 2–9  | Fuite de combustible : un combustible hautement<br>ignifiable s'échappe de l'arme et s'enflamme. Toutes<br>les créatures situées dans un rayon de 3 mètres autour<br>du lance-feu, y compris son équipe, gagnent deux<br>États En flammes ; celles situées dans un rayon de<br>3 à 6 mètres n'en gagnent qu'un seul. |
-| 10   | Pouf ! L'arme ne parvient pas à faire feu, mais pourra<br>tirer au Round suivant.                                                                                                                                                                                                                                    |
+| 1    | Boom ! Le lance-feu explose, infligeant 2d10+5 Dégâts à toutes les créatures situées dans un rayon de 5 mètres autour de lui.                                                                                                                                                                                        |
+| 2–9  | Fuite de combustible : un combustible hautement ignifiable s'échappe de l'arme et s'enflamme. Toutes les créatures situées dans un rayon de 3 mètres autour du lance-feu, y compris son équipe, gagnent deux États En flammes ; celles situées dans un rayon de 3 à 6 mètres n'en gagnent qu'un seul.                |
+| 10   | Pouf ! L'arme ne parvient pas à faire feu, mais pourra tirer au Round suivant.                                                                                                                                                                                                                                       |
 
 #### **Mitrailleuse ratling (Skryre et clans alliés uniquement)**
 
@@ -245,24 +245,24 @@ Les armes énumérées précédemment sont assez courantes : on les rencontre au
 | Arme                             | Enc. | Disponibilité           | Portée        | Dégâts     | Atouts et Défauts                                           |
 |----------------------------------|----|-------------------------|---------------|------------|-------------------------------------------------------------|
 |                                  |    | ENTRAVES                |               |            |                                                             |
-| Électro-fouet                    | 0  | Moulder<br>uniquement   | 6             | +BF+2      | Immobilisante, Zzap !                                       |
+| Électro-fouet                    | 0  | Moulder uniquement      | 6             | +BF+2      | Immobilisante, Zzap !                                       |
 | Filet                            | 0  | Eshin uniquement        | 4             | –          | Immobilisante                                               |
 |                                  |    | INGÉNIERIE              |               |            |                                                             |
-| Foreuse à malepierre             | 2* | Skryre uniquement       | 5             | +12        | Épuisante, Lente, Malepierre,<br>Perforante                 |
+| Foreuse à malepierre             | 2* | Skryre uniquement       | 5             | +12        | Épuisante, Lente, Malepierre, Perforante                    |
 | Fusée-funeste                    | 4  | Skryre uniquement       | 50            | +12        | Dangereuse, Percutante                                      |
 | Lance-maleflamme                 | 2* | Skryre uniquement       | 30            | +12        | Dangereuse, Malepierre                                      |
 | Mitrailleuse ratling             | 3* | Skryre uniquement       | 20            | +9         | Dangereuse, Recharge 4                                      |
 | Mortier à globes de vent toxique | 3* | Skryre uniquement       | 100 (min. 20) | Spécial*** | Spécial***                                                  |
 |                                  |    | LANCER                  |               |            |                                                             |
-| Bombe infernale                  | 0  | Eshin uniquement        | BF            | +12        | Dangereuse, Explosion 5,<br>Percutante, Retardement**       |
+| Bombe infernale                  | 0  | Eshin uniquement        | BF            | +12        | Dangereuse, Explosion 5, Percutante, Retardement**          |
 | Étoile de jet à malepierre       | 0  | Eshin uniquement        | BFx2          | +BF+3      | Dévastatrice, Malepierre                                    |
 | Fumigène                         | 0  | Eshin uniquement        | BFx3          | –          | –                                                           |
 | Globe de vent toxique            | 0  | Skryre uniquement       | BFx3          | Spécial    | –                                                           |
 | Sphère de mort                   | 1  | Skryre uniquement       | BFx2          | Spécial    | –                                                           |
 |                                  |    | POUDRE NOIRE            |               |            |                                                             |
-| Jezaïl à malepierre              | 4  | Skryre uniquement       | 100           | +12        | Dangereuse, Malepierre,<br>Perforante, Recharge 3           |
+| Jezaïl à malepierre              | 4  | Skryre uniquement       | 100           | +12        | Dangereuse, Malepierre, Perforante, Recharge 3              |
 | Mousquet à malepierre            | 1  | Skryre uniquement       | 40            | +8         | Dangereuse, Recharge 2                                      |
-| Pistolet à malepierre            | 1  | Skryre uniquement       | 30            | +9         | Dangereuse, Malepierre,<br>Perforante, Pistolet, Recharge 1 |
+| Pistolet à malepierre            | 1  | Skryre uniquement       | 30            | +9         | Dangereuse, Malepierre, Perforante, Pistolet, Recharge 1    |
 
 \*Ces armes nécessitent de grosses munitions ou d'autres composants séparés et requièrent donc une équipe d'au moins deux personnes pour être utilisées correctement. Le nombre figurant ici est l'Encombrement supporté par l'artilleur principal (le skaven qui vise avec l'arme et appuie sur la détente). Le *Tableau des munitions* ci-dessous indique la charge supplémentaire que doit porter le second skaven de l'équipe.
 
@@ -271,8 +271,8 @@ Les armes énumérées précédemment sont assez courantes : on les rencontre au
 | Munition                                    | Enc. | Disponibilité | Portée       | Dégâts | Atouts et Défauts                    |
 |---------------------------------------------|---|---------------|--------------|--------|--------------------------------------|
 | INGÉNIERIE                                  |   |               |              |        |                                      |
-| Cartouchière de mitrailleuse<br>ratling (4) | 2 | Exotique      | –            | –      | À répétition 1d10**, Malepierre      |
-| Cuve de combustible à<br>maleflamme (1)     | 2 | Exotique      | –            | –      | Explosion 2*, Malepierre             |
+| Cartouchière de mitrailleuse ratling (4)    | 2 | Exotique      | –            | –      | À répétition 1d10**, Malepierre      |
+| Cuve de combustible à maleflamme (1)        | 2 | Exotique      | –            | –      | Explosion 2*, Malepierre             |
 | Fusée-funeste (1)                           | 1 | Exotique      | –            | –      | Explosion 5                          |
 |                                             |   |               | POUDRE NOIRE |        |                                      |
 | Chevrotine en malepierre                    | 1 | Exotique      | –            | –      | Explosion +1, Malepierre             |
@@ -316,10 +316,10 @@ Les effets du breuvage skaven persistent pendant 2d10 - Bonus d'Endurance Rounds
 | BREUVAGE SKAVEN |                                                                                                                                                                                                                                                                                                                         |
 |-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | d100            | Résultat                                                                                                                                                                                                                                                                                                                |
-| 01–29           | Frelaté : le buveur subit 2 États Empoisonné. Le<br>breuvage n'a aucun autre effet.                                                                                                                                                                                                                                     |
-| 30–59           | Haineux : le buveur gagne le Trait Haine envers tous<br>ses ennemis.                                                                                                                                                                                                                                                    |
+| 01–29           | Frelaté : le buveur subit 2 États Empoisonné. Le breuvage n'a aucun autre effet.                                                                                                                                                                                                                                        |
+| 30–59           | Haineux : le buveur gagne le Trait Haine envers tous ses ennemis.                                                                                                                                                                                                                                                       |
 | 60–89           | Frénétique : le buveur gagne le Trait Frénésie.                                                                                                                                                                                                                                                                         |
-| 90–100          | Enragé : le métabolisme du buveur est poussé à<br>un niveau d'hyperactivité fébrile. Il gagne le Trait<br>Frénésie, avec les modifications suivantes :<br>- Ajoutez +2<br>au Bonus de Force pour le calcul<br>des Dégâts de toutes les attaques.<br>- L'effort physique provoque automatiquement<br>1 Blessure par Round. |
+| 90–100          | Enragé : le métabolisme du buveur est poussé à un niveau d'hyperactivité fébrile. Il gagne le Trait Frénésie, avec les modifications suivantes :<br>- Ajoutez +2 au Bonus de Force pour le calcul des Dégâts de toutes les attaques.<br>- L'effort physique provoque automatiquement 1 Blessure par Round.                |
 
 #### **Condensateur d'énergie (Skryre et clans alliés uniquement)**
 

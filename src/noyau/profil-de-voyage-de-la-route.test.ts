@@ -1,6 +1,6 @@
 /**
  * LE PROFIL DE VOYAGE D'UNE ROUTE (MyEdO/game#6498) : une route lit le profil de la plus interne des régions de sa lignée
- * qui en déclare un ; sans déclaration, le profil `parDefaut`. EDOC 08 l.25 ; Lustria 83 l.15
+ * qui en déclare un ; sans déclaration, le profil `parDefaut`. EDOC 050 l.7 ; Lustria 83 l.15
  */
 import { describe, expect, it } from 'vitest';
 import { emptyWorldMap, profilDeVoyageDeLaRoute, profilDeVoyageIci, type WorldMap } from './worldMap';

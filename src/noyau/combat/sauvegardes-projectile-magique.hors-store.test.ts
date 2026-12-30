@@ -39,7 +39,7 @@ const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}):
 
 /** Projectile arcane MINIMAL (non curé → aucun Flow) : Dégâts 8 + DR + BFM. */
 const missileSpell = (): never =>
-  ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+  ({ id: 'flechette', label: 'Fléchette', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -85,7 +85,7 @@ describe('LDB 85 l.98 — « après chaque coup reçu » : le Projectile magique
   });
 });
 
-describe('LDB 47 l.410 — le Dôme couvre contre les attaques MAGIQUES, et son Indice vient de la DONNÉE', () => {
+describe('LDB 47 l.408 — le Dôme couvre contre les attaques MAGIQUES, et son Indice vient de la DONNÉE', () => {
   it('Dôme d’Indice 1, lanceur DEHORS : le Projectile est dévié', () => {
     const warden = mk('groupe', 'gardien', { pos: { x: 5, y: 5 }, activeEffects: dome(1) });
     const cible = mk('groupe', 'couvert', { pos: { x: 6, y: 5 } });

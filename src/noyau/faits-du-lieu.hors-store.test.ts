@@ -1,6 +1,6 @@
 /**
  * Les Conditions du lieu dans un sort, et les passifs que le lieu tient ou retire (op `tantQue`, Trait prêté).
- * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 15 l.335-339 ; LDB 48 l.780-787
+ * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 97 l.101-105 ; LDB 48 l.776-783
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

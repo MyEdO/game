@@ -37,7 +37,7 @@ export function lireTitreDeNiveau(ligne) {
 }
 
 /** Titre ATX dont la ligne est un gras seul, glyphe compris : forme d'un titre de niveau SANS statut
- *  imprimé (familiers, VDM `13` l.574). */
+ *  imprimé (familiers, VDM `83` l.215). */
 const EN_GRAS = new RegExp(`^${ANCRES}#{1,6}\\s+${ANCRES}(?:${GLYPHE}\\s*)?${ANCRES}\\*\\*([^*]*?\\S)\\*\\*\\s*$`)
 
 /**

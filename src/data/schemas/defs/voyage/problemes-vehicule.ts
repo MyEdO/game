@@ -1,4 +1,4 @@
-/** Problèmes de véhicule : EDOC 07 l.259-286 ; SWC 05 l.91-95, l.169-174 */
+/** Problèmes de véhicule : EDOC 044 l.78-105 ; SWC 05 l.91-95, l.169-174 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
@@ -16,16 +16,16 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...champsDeRangeeDeVoyage,
   /** Le livre de la rangée quand ce n'est pas celui de la table. */
   source: sourceRefSchema.optional(),
-  /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 07 l.284 */
+  /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 044 l.103 */
   nonMaitrise: z.string().optional(),
-  /** La même, au pas. EDOC 07 l.284 */
+  /** La même, au pas. EDOC 044 l.103 */
   nonMaitriseAuPas: z.string().optional(),
-  /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 07 l.276 */
+  /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 044 l.95 */
   plusViteQueLaMarche: z.string().optional(),
   vehicleOps: executeesDe().optional(),
   /** SWC 05 l.171-174 */
   arrete: z.literal(true).optional(),
-  /** EDOC 07 l.255, l.274 ; SWC 05 l.95, l.165, l.171-174 */
+  /** EDOC 044 l.74, l.93 ; SWC 05 l.95, l.165, l.171-174 */
   victimes: z.array(shipCrewHitSchema).min(1).optional(),
 }).partial({ min: true, max: true }), { type: 'problemes-vehicule', exigeProse: true }), {
   ...metaDeRangeeDeVoyage,

@@ -2,7 +2,7 @@
  * Un Test d'Exposition, quelle que soit sa route : la nuit lit volet et Difficulté de la température du temps du lieu,
  * le rang d'un échec se lit des effets d'Exposition persistés du héros, la protection magique dispense du Test, le
  * manteau manquant est la même ligne nommée, et l'équipement qui protège d'une température se lit sur son entrée.
- * LDB 18 l.326-334 ; LDB 65 l.44 ; EDOC 08 l.90, l.92
+ * LDB 18 l.324-332 ; LDB 65 l.44 ; EDOC 052 l.43, l.45
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -151,7 +151,7 @@ const FROID_2 = ['agilite', 'capacite-de-combat', 'capacite-de-tir', 'dexterite'
 const blessures = (id: string) => get().party.find((h) => h.id === id)!.wounds.current;
 const bonusDExposition = (id: string) => (get().party.find((h) => h.id === id)!.activeEffects ?? []).filter((e) => e.expiresOnRespite).map((e) => e.bonus);
 
-describe('la nuit dehors joue la suite d’un échec que porte la température, sous sa règle optionnelle. LDB 18 l.330 ; MyEdO/game#6655', () => {
+describe('la nuit dehors joue la suite d’un échec que porte la température, sous sa règle optionnelle. LDB 18 l.328 ; MyEdO/game#6655', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   const extenue = (id: string) => stacks(get().party.find((h) => h.id === id)!, 'extenue', get().catalogue);
 
@@ -167,7 +167,7 @@ describe('la nuit dehors joue la suite d’un échec que porte la température, 
   }
 });
 
-describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou non, et le journal dit l’échec avant elle. LDB 18 l.330-332 ; MyEdO/game#6655', () => {
+describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou non, et le journal dit l’échec avant elle. LDB 18 l.328-330 ; MyEdO/game#6655', () => {
   const aveugle = (id: string) => stacks(get().party.find((h) => h.id === id)!, 'aveugle', get().catalogue);
   const sac = { uid: 'sac-de-test', trappingId: idDeFixture('trapping', 'sac-de-test'), label: 'Sac de test', kind: 'misc', qualities: [], equipped: true, enc: 3 };
 
@@ -200,7 +200,7 @@ describe('l’échec de chaleur joue sa suite, la possession lourde gardée ou n
   });
 });
 
-describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la maladie de la suite, elle prolonge celle qui court. EDOC 08 l.92, l.122', () => {
+describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la maladie de la suite, elle prolonge celle qui court. EDOC 052 l.45, l.75', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   /** Sous les temps de la suite météo, l'option « Attraper froid » allumée, au premier jour de jeu dont la saison du
    *  calendrier est `froide` ou non ; aucun trajet en cours. */
@@ -233,7 +233,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
   });
 });
 
-describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N heures sans Test. LDB 18 l.330, l.334', () => {
+describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N heures sans Test. LDB 18 l.328, l.332', () => {
   it('trois nuits de givre, un échec par nuit : rang 1, rang 2, puis des Dégâts, jamais −20', () => {
     banc.setState({ party: [heros('a')] });
     nuitDehors(GIVRE, (n) => n !== 1);
@@ -290,7 +290,7 @@ describe('une seule mémoire d’escalade, qui se dissipe d’un bloc passé N h
   });
 });
 
-describe('la peau de phoque portée ajoute son DR, l’échec reste un échec. MDG 14 l.279 ; LDB 12 l.13, l.94', () => {
+describe('la peau de phoque portée ajoute son DR, l’échec reste un échec. MDG 76 l.45 ; LDB 12 l.13, l.94', () => {
   const peau = { uid: 'peau-1', trappingId: 'peau-de-phoque', name: 'Peau de phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } } as never;
 
   it('le héros à la peau et le héros sans peau ratent du même dé : la rangée nomme le DR, les deux sont frappés', () => {
@@ -336,7 +336,7 @@ const etapeSous = (temps: Weather, index = 0, season: StageContext['season'] = '
   ({ index, weather: temps, season, livingIds: get().party.map((h) => h.id), results: [], relevesDuCamp: [], ravitailles: {} });
 
 /** La fin de l'Étape `stage` : le Test d'Exposition qu'elle monte, joué dans une séquence, chaque rangée au d100 `d100`.
- *  Rend la bande montée. EDOC 08 l.90 */
+ *  Rend la bande montée. EDOC 052 l.43 */
 function finDEtape(stage: StageContext, d100: number): CascadeStep[] {
   const { bande, applique } = buildExposureSteps(get(), 'groupe', stage, 'fin');
   if (applique.length) get().ecrireAuJournal(applique);
@@ -352,11 +352,11 @@ const sansManteauSur = (rangee: NonNullable<CascadeStep['participants']>[number]
 /** Les rangées de la bande, porteur et Difficulté. */
 const rangees = (bande: CascadeStep[]) => bande.flatMap((b) => b.participants!.map((r) => [r.id, r.difficulty]));
 
-describe('l’équipement qui protège d’une température, en donnée de son entrée, lu par la fabrique héros par héros. EDOC 08 l.90 ; LDB 65 l.44', () => {
+describe('l’équipement qui protège d’une température, en donnée de son entrée, lu par la fabrique héros par héros. EDOC 052 l.43 ; LDB 65 l.44', () => {
   beforeEach(() => { banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue)); reglerLaPartie('voyage-attraper-froid', true); });
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
 
-  it('sous la Pluie, le héros sans manteau, le groupe sous tente : Test à la Difficulté nue, avec la ligne « Sans manteau ». LDB 18 l.334 ; LDB 65 l.44', () => {
+  it('sous la Pluie, le héros sans manteau, le groupe sous tente : Test à la Difficulté nue, avec la ligne « Sans manteau ». LDB 18 l.332 ; LDB 65 l.44', () => {
     banc.setState({ party: [equipe('a', [tente]), equipe('b', [manteau('b')])] });
     const bande = finDEtape(etapeSous('pluie'), 1);
     expect(rangees(bande)).toEqual([['a', 'intermediaire']]);
@@ -407,7 +407,7 @@ describe('l’équipement qui protège d’une température, en donnée de son e
   });
 });
 
-describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de la suite se contracte sous une Étape froide, pas sous une Étape chaude ni hors Étape. EDOC 08 l.92', () => {
+describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de la suite se contracte sous une Étape froide, pas sous une Étape chaude ni hors Étape. EDOC 052 l.45', () => {
   afterEach(() => retablirLaPartie('voyage-attraper-froid'));
   /** Le premier jour de jeu dont la saison du calendrier n'est PAS froide, et une saison du calendrier `froide` ou non. */
   const jourChaud = () => { let j = 0; while (entreeDe('weather', currentSeason(j * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide) j++; return j * MINUTES_PER_DAY + 8 * 60; };
@@ -432,7 +432,7 @@ describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de
   });
 });
 
-describe('l’échec d’Exposition au froid se dit par son fait de privation, puis par son aggravation. LDB 18 l.334 ; #6952', () => {
+describe('l’échec d’Exposition au froid se dit par son fait de privation, puis par son aggravation. LDB 18 l.332 ; #6952', () => {
   it('cœur 4e, 1er puis 2e échec de l’effet de scène', () => {
     const h = heros('a');
     banc.setState({ party: [h] });
@@ -445,7 +445,7 @@ describe('l’échec d’Exposition au froid se dit par son fait de privation, p
     froidDeScene(() => 100);
     expect([premier, entrees]).toEqual([
       [de, E({ genre: 'privation', ...H, besoin: 'froid', valeur: 1 })],
-      // LDB 18 l.334
+      // LDB 18 l.332
       [de, E({ genre: 'privation', ...H, besoin: 'froid', valeur: 1, aggrave: true }),
         E({ genre: 'blessures', ...H, valeur: -1 }), E({ genre: 'blessures', ...H, valeur: -2 }), E({ genre: 'blessures', ...H, valeur: -1 })],
     ]);

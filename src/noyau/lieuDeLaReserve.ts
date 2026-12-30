@@ -195,7 +195,7 @@ export interface PlaceDeLaBete extends PlaceDuMembre, Pick<BeteEntretenue, 'poss
 /** La place de chaque bête ou serviteur entretenu (`betesEntretenues`) à la borne `minute` (absente : maintenant), les logements lus sur
  *  `reserve` : avec un maître, le logement de celui-ci (`lieuALaBorne`), sinon sa compagnie, à l'écurie si ce maître est de ceux
  *  qui dorment `aLAuberge` ; déposée à un lieu, le logement de ce lieu (`logementDuLieu`), sinon la compagnie de son maître si
- *  elle y campe, sinon le lieu. AA 09 l.15 ; LDB 66 l.14 ; #7726 */
+ *  elle y campe, sinon le lieu. AA 66 l.9 ; LDB 66 l.14 ; #7726 */
 export function placesDesBetes(
   s: Jeu & CatalogueDeLaPartie, reserve: readonly MembreDeLaReserve[] = reserveSoumiseALEntretien(s), minute = Infinity,
   aLAuberge: readonly string[] = [],
@@ -243,7 +243,7 @@ export function membresALaSceneDuGroupe(s: Jeu & CatalogueDeLaPartie): MembreLog
 }
 
 /** Les membres de la réserve suivie, et les bêtes et serviteurs hors du groupe, qui partagent un lieu à la minute courante, par lieu : la
- *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ;
+ *  scène de leur établissement, sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.199-200 ;
  *  MyEdO/game#5315 ; #7726 */
 export function membresAuMemeLieu(s: Jeu & CatalogueDeLaPartie): Combatant[][] {
   const reserve = reserveSoumiseALEntretien(s);

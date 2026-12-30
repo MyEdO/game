@@ -4,7 +4,7 @@
  * est refusé, ET le dit, avant toute consommation ; avec son objet, le produit se boit. La raison est celle du
  * prédicat unique `opSansObjet`, que l'application des ops tait ; un produit dont la condition, jugée sur le buveur,
  * ne pose rien est refusé sans effet. Le verdict est celui que rend le geste `utiliser` de `gestesDeLObjet`.
- * LDB 16, LDB 72 l.20, LDB 72 l.24, MSRC 04 l.184-186
+ * LDB 16, LDB 72 l.20, LDB 72 l.24, MSRC 10 l.89-91
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -29,7 +29,7 @@ import type { ItemInstance } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { refusDeConsommer } from './verdictDeConsommation';
 
-/** Verse le Vétéran en Métier (Herboriste). MSRC 04 l.81 */
+/** Verse le Vétéran en Métier (Herboriste). MSRC 09 l.11 */
 const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; };
 
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
@@ -112,7 +112,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
     expect(banc.getState().party[0].woundDressed).toBe(true);
   });
 
-  it('Cataplasme de guérison sur une Épaule luxée reçue hors de toute rencontre : appliqué, l’Aide Médicale est donnée (LDB 18 l.306-311)', () => {
+  it('Cataplasme de guérison sur une Épaule luxée reçue hors de toute rencontre : appliqué, l’Aide Médicale est donnée (LDB 18 l.304-309)', () => {
     const { banc } = avecLeProduit('cataplasme-de-guerison');
     const h = () => banc.getState().party[0];
     h().wounds.current = 0;

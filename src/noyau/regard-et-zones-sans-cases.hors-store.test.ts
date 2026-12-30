@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), la Ligne de Vue, le couvert, les zones, la Dispersion et ce que le groupe voit se lisent au
- * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.142-151 ; LDB 48 l.286 ; LDB 85 l.331
+ * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.140-149 ; LDB 48 l.284 ; LDB 85 l.331
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -95,7 +95,7 @@ describe('le regard', () => {
     const ronde = en(26, 12.4, 2), pres = en(26, 4), rue = en(26, 1), derriere = en(26, 20);
     expect(vues(scene, ronde, rue, pres, derriere)).toEqual(['none', 'moyenne', 'cachée']);
     expect(vue(scene, rue, ronde)).toEqual({ blocked: false, cover: 'totale' });
-    // Qui ne se sert pas de la Structure n'en a pas le couvert, et elle arrête toujours le tir. AA 10 l.23
+    // Qui ne se sert pas de la Structure n'en a pas le couvert, et elle arrête toujours le tir. AA 76 l.15
     const nu = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], SANS_VOILE, cat, true);
     expect(nu(rue, ronde)).toEqual({ blocked: false, cover: 'none' });
     expect(nu(rue, derriere).blocked).toBe(true);

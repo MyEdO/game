@@ -1,12 +1,9 @@
 /**
  * L'INTRIGUE (`methodes-d-intrigue.json`) : ce qu'une méthode déclare, et le vocabulaire clos des effets que ses issues et
  * ses complications partagent. HEPG 51 ; HEPG 52 ; SWC 07 l.165-189 ; MyEdO/game#7489
- *
- * Structures du domaine (`structureDuDomaine`) : seule la méthode d'intrigue les compose.
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { conditionCondCtxSchema } from './campagne';
 import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
 import { rangeeDeMethodeSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
@@ -20,9 +17,7 @@ import { diceSpecSchema } from './valeurs/des';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme, idDIconeSchema, issueDuTestSchema } from './valeurs/enums';
 import { maisonSchema } from './valeurs/source';
-import { plageEntiereSchema } from './valeurs/plages';
-
-const DE_L_INTRIGUE = { raison: 'une forme de la méthode d’intrigue, qu’elle seule compose', ticket: 7489 } as const;
+import { bandeDeDR, plageSchema } from './valeurs/plages';
 
 /** Les complexités d'une méthode, dans l'ordre. HEPG 51 l.65-79 */
 export const COMPLEXITES_D_INTRIGUE = { collection: 'complexites', catalogue: 'complexités de la méthode' } as const satisfies PorteeLocale;
@@ -49,24 +44,24 @@ const adressee = <S extends z.ZodRawShape>(champs: S) =>
 export const opsDeLIntrigantSchema = executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp);
 
 /** Ce qu'on sait d'un levier. HEPG 51 l.151-160 */
-const revelationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const revelationSchema = nommerChamps(z.strictObject({
   precision: enumNomme({ indice: 'Un indice', raison: 'La raison', degre: 'La raison et son degré' }),
   contrecoup: z.number().int().min(0).max(100),
-}), { precision: { label: 'Précision' }, contrecoup: { label: 'Contrecoup (%)', hint: 'La chance que le levier se retourne' } }), DE_L_INTRIGUE);
+}), { precision: { label: 'Précision' }, contrecoup: { label: 'Contrecoup (%)', hint: 'La chance que le levier se retourne' } });
 
 /** Ce que l'intrigant lit d'une réponse attendue. HEPG 51 l.210-219 */
 const divinationSchema = enumNomme({ humeur: 'L’humeur de la cible', tout: 'La réponse entière' });
 
 /** Les effets d'une issue ou d'une complication sur l'intrigue. HEPG 51 l.151-219 ; HEPG 52 l.21-41 */
-const effetsDIntrigueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const effetsDIntrigueSchema = nommerChamps(z.strictObject({
   complexite: z.union([
     ref(COMPLEXITES_D_INTRIGUE),
-    structureDuDomaine(nommerChamps(z.strictObject({ crans: drSigneSchema }), { crans: { label: 'Crans' } }, { label: 'De tant de crans' }), DE_L_INTRIGUE),
+    nommerChamps(z.strictObject({ crans: drSigneSchema }), { crans: { label: 'Crans' } }, { label: 'De tant de crans' }),
   ]).optional(),
   adhesion: ref(ADHESIONS_D_INTRIGUE).optional(),
   conclut: z.literal(true).optional(),
   demasque: z.literal(true).optional(),
-  modificateur: structureDuDomaine(nommerChamps(z.strictObject({
+  modificateur: nommerChamps(z.strictObject({
     dr: drSigneSchema,
     tactique: ref(TACTIQUES_D_INTRIGUE).optional(),
     lAuteur: z.literal(true).optional(),
@@ -76,14 +71,14 @@ const effetsDIntrigueSchema = structureDuDomaine(nommerChamps(z.strictObject({
     tactique: { ...TACTIQUE, hint: 'La seule qu’il touche ; vide, toutes' },
     lAuteur: { label: 'Pour l’intrigant seul' },
     label: { label: 'Libellé', hint: 'Le nom de sa ligne au jet', texte: DESIGNATION },
-  }), DE_L_INTRIGUE).optional(),
+  }).optional(),
   tactiqueSourde: ref(TACTIQUES_D_INTRIGUE).optional(),
   revele: revelationSchema.optional(),
   levierNeuf: z.literal(true).optional(),
   devine: divinationSchema.optional(),
-  rival: structureDuDomaine(nommerChamps(z.strictObject({ tests: z.union([
+  rival: nommerChamps(z.strictObject({ tests: z.union([
     nommerNoeud(z.number().int().min(1), { label: 'Un nombre' }), nommerNoeud(diceSpecSchema, { label: 'Un jet de dés' }),
-  ]) }), { tests: { label: 'Tests du rival' } }), DE_L_INTRIGUE).optional(),
+  ]) }), { tests: { label: 'Tests du rival' } }).optional(),
   sansRival: z.literal(true).optional(),
 }).refine((e) => Object.keys(e).length > 0, 'aucun effet : le champ s’omet.'), {
   complexite: { label: 'Complexité', hint: 'Celle où passe l’intrigue, ou les crans dont elle varie' },
@@ -97,16 +92,16 @@ const effetsDIntrigueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   devine: { label: 'Devine', hint: 'Ce que l’intrigant lit de la réponse attendue' },
   rival: { label: 'Rival' },
   sansRival: { label: 'Écarte le rival' },
-}), DE_L_INTRIGUE);
+});
 export type EffetsDIntrigue = z.output<typeof effetsDIntrigueSchema>;
 
 /** Une complexité. HEPG 51 l.65-79 */
-export const complexitesDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee(nomDeRangee), { ...META_DE_RANGEE, ...META_PROSE, maison: MAISON }), DE_L_INTRIGUE), 'id', { min: { taille: 1, message: 'une méthode a au moins une complexité.' } });
+export const complexitesDIntrigueSchema = listeCle(nommerChamps(adressee(nomDeRangee), { ...META_DE_RANGEE, ...META_PROSE, maison: MAISON }), 'id', { min: { taille: 1, message: 'une méthode a au moins une complexité.' } });
 /** Une adhésion. HEPG 51 l.57-63 */
-export const adhesionsDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee(nomDeRangee), { ...META_DE_RANGEE, ...META_PROSE, maison: MAISON }), DE_L_INTRIGUE), 'id', { min: { taille: 1, message: 'une méthode a au moins une adhésion.' } });
+export const adhesionsDIntrigueSchema = listeCle(nommerChamps(adressee(nomDeRangee), { ...META_DE_RANGEE, ...META_PROSE, maison: MAISON }), 'id', { min: { taille: 1, message: 'une méthode a au moins une adhésion.' } });
 
 /** Une tactique : ses Tests au choix, et son DR tant qu'aucun levier n'est connu. HEPG 51 l.81-99 */
-export const tactiquesDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee({
+export const tactiquesDIntrigueSchema = listeCle(nommerChamps(adressee({
   ...nomDeRangee,
   tests: z.array(sujetDuJetSchema).min(1),
   sansLevier: drSigneSchema.optional(),
@@ -114,30 +109,29 @@ export const tactiquesDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps
   ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
   tests: { label: 'Tests au choix' },
   sansLevier: { label: 'DR sans levier', hint: 'Tant qu’aucun levier n’est connu' },
-}), DE_L_INTRIGUE), 'id', { min: { taille: 1, message: 'une méthode a au moins une tactique.' } });
+}), 'id', { min: { taille: 1, message: 'une méthode a au moins une tactique.' } });
 
 /** Une rangée de la table des leviers. HEPG 51 l.107-135 */
-export const leviersDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee({
-  ...plageEntiereSchema.shape, ...nomDeRangee,
+export const leviersDIntrigueSchema = listeCle(nommerChamps(adressee({
+  ...plageSchema.shape, ...nomDeRangee,
   tactique: ref(TACTIQUES_D_INTRIGUE),
   dr: z.number().int().min(1),
 }), {
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }), ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
+  ...metaDesChamps(plageSchema, { exigees: true }), ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
   tactique: TACTIQUE, dr: { label: 'DR' },
-}), DE_L_INTRIGUE), 'id');
+}), 'id');
 
 /** Un rival : son Test, sa valeur, et ce que sa réussite fait à l'intrigue. HEPG 52 l.40-41 ; SWC 07 l.211 */
-export const rivalDIntrigueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const rivalDIntrigueSchema = nommerChamps(z.strictObject({
   test: sujetDuJetSchema, value: z.number().int().min(1), effects: effetsDIntrigueSchema,
-}), { test: { label: 'Test' }, value: { label: 'Valeur du Test' }, effects: { label: 'Effets de sa réussite' } }), DE_L_INTRIGUE);
+}), { test: { label: 'Test' }, value: { label: 'Valeur du Test' }, effects: { label: 'Effets de sa réussite' } });
 
 const TACTIQUES_REQUISES = { label: 'Tactiques', hint: 'Celles qui l’ouvrent ; vide, toutes', texte: TECHNIQUE } as const satisfies MetaChamp;
 
 /** Une issue d'un acte, lue au DR final. HEPG 51 l.151-160, l.197-219 */
-const issueDActeSchema = structureDuDomaine(nommerChamps(adressee({
+const issueDActeSchema = nommerChamps(adressee({
   on: issueDuTestSchema.optional(),
-  drMin: z.number().int().optional(),
-  drMax: z.number().int().optional(),
+  ...bandeDeDR,
   complexite: ref(COMPLEXITES_D_INTRIGUE).optional(),
   tactiques: refs(TACTIQUES_D_INTRIGUE).min(1).optional(),
   label: z.string().min(1),
@@ -151,16 +145,16 @@ const issueDActeSchema = structureDuDomaine(nommerChamps(adressee({
   label: LIBELLE,
   effects: { label: 'Effets sur l’intrigue' },
   ops: OPS_DE_L_INTRIGANT,
-}), DE_L_INTRIGUE);
+});
 
 /** Un acte de l'intrigant. HEPG 51 l.137, l.174-219 ; SWC 07 l.169-177 */
-export const actesDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee({
+export const actesDIntrigueSchema = listeCle(nommerChamps(adressee({
   ...nomDeRangee,
   icon: idDIconeSchema.optional(),
   contextes: z.array(enumNomme({ jeu: 'En cours de jeu', interlude: 'Entre deux aventures' })).min(1),
-  test: structureDuDomaine(nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, second: sujetDuJetSchema.optional() }), {
+  test: nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, second: sujetDuJetSchema.optional() }), {
     ...metaDesChamps(sujetDuJetSchema, { exigees: true }), second: { label: 'Second Test combiné' },
-  }), DE_L_INTRIGUE).optional(),
+  }).optional(),
   parTactique: z.literal(true).optional(),
   difficulty: difficultySchema,
   opposition: sujetDuJetSchema.optional(),
@@ -184,20 +178,20 @@ export const actesDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adr
   attendUneReponse: { label: 'Sonde une réponse', hint: 'Ne se joue que si une réponse est attendue' },
   complique: { label: 'Appelle une complication', hint: 'Tirée si l’intrigue continue' },
   issues: { label: 'Issues' },
-}), DE_L_INTRIGUE), 'id', { min: { taille: 1, message: 'une méthode a au moins un acte.' } });
+}), 'id', { min: { taille: 1, message: 'une méthode a au moins un acte.' } });
 
 /** Une rangée de la table des complications. HEPG 52 l.17-41 */
-export const complicationsDIntrigueSchema = listeCle(structureDuDomaine(nommerChamps(adressee({
-  ...plageEntiereSchema.shape, ...nomDeRangee,
+export const complicationsDIntrigueSchema = listeCle(nommerChamps(adressee({
+  ...plageSchema.shape, ...nomDeRangee,
   tactiques: refs(TACTIQUES_D_INTRIGUE).min(1).optional(),
   effects: effetsDIntrigueSchema.optional(),
   consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
 }), {
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }), ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
+  ...metaDesChamps(plageSchema, { exigees: true }), ...META_DE_RANGEE, ...META_PROSE, maison: MAISON,
   tactiques: TACTIQUES_REQUISES,
   effects: { label: 'Effets sur l’intrigue' },
   consequence: { label: 'Conséquence pour l’intrigant' },
-}), DE_L_INTRIGUE), 'id');
+}), 'id');
 
 /** Ce que l'auteur pose d'une intrigue. HEPG 51 l.15-35, l.139-168 */
 export const champsDeLIntrigue = {

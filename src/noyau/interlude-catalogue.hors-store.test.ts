@@ -4,7 +4,7 @@
  * réussite n'aurait rien à changer (Pénitence sans Péché), un Entraînement sans option, une Faveur Importante,
  * une préparation de bataille déjà faite ou un retrait de Mécénat hors d'Altdorf sont refusés, ET le disent ;
  * aucune Activité consommée, aucun jet en attente. Aucune Activité d'interlude n'est MUETTE.
- * ACE 12 l.13-55, ADE II 09 l.33, LDB 23 l.147-151, ADE II 8 l.67
+ * ACE 93 l.13-55, ADE II 34 l.11, LDB 23 l.145-149, ADE II 28 l.11
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -161,7 +161,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 });
 
-describe('Catalogue — la Flamme éternelle (ADE II 04 l.291-297)', () => {
+describe('Catalogue — la Flamme éternelle (ADE II 21 l.289-295)', () => {
   const HACHE = { ...COUTEAU_DE_HARALD, uid: 'hache', trappingId: 'arme-simple', label: 'Hache', requiresMastery: undefined } as ItemInstance;
   it('l’arme choisie, et elle seule, reçoit la capacité du dé divisé par deux, pour 1d100 jours ; le temple prend 4 CO et une Activité', () => {
     const { banc, heroId } = auLieu({ items: [HACHE, { ...HACHE, uid: 'autre' }] }, () => [], 'middenheim');
@@ -196,7 +196,7 @@ describe('Catalogue — réussite sans objet', () => {
   });
 });
 
-describe('Convalescence — le Trait psychologique est une cible choisie (ADE II 09 l.33)', () => {
+describe('Convalescence — le Trait psychologique est une cible choisie (ADE II 34 l.11)', () => {
   const TRAITS: PsychTrait[] = [{ type: 'frenesie' }, { type: 'peur' }];
 
   it('sans Trait psychologique : refusée et dite', () => {
@@ -274,7 +274,7 @@ describe('Préparation de bataille', () => {
   });
 });
 
-describe('Mécénat — le retrait s’ouvre comme son Activité (ACE 12 l.47-49)', () => {
+describe('Mécénat — le retrait s’ouvre comme son Activité (ACE 93 l.47-49)', () => {
   it('hors d’Altdorf : l’écran et le geste disent le même refus, rien n’est soldé', () => {
     const { banc, heroId } = auLieu();
     banc.actions.deposerALaBanque(heroId, 'mecenat', 1200);

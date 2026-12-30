@@ -1,0 +1,9 @@
+*Pages PDF 17*
+
+### <span id="page-16-0" data-folio="17"></span>**LE PLÉNIPOTENTIAIRE IMPÉRIAL**
+
+En tant que *Freistadt*, ou ville libre, Kemperbad ne rend des comptes qu'à l'Empereur. La plupart du temps, le conseil qui dirige la ville dispose d'une grande marge de manœuvre. Mais de temps en temps, l'Empereur envoie un Plénipotentiaire lui faire un rapport sur la situation. Naturellement, cela ne fait pas plaisir aux membres du conseil, qui s'efforcent de faire bonne figure malgré tout : un rapport défavorable pourrait pousser l'Empereur à nommer un membre permanent pour administrer la ville en son nom, ou mettre sa direction entre les mains de l'un des seigneurs locaux qui se battent depuis des années pour recevoir ce privilège (et les impôts qui vont avec).
+
+Connaître un Plénipotentiaire impérial peut être un avantage considérable pour les aventuriers, surtout à mesure que la campagne progresse. Les Plénipotentiaires évoluent dans des cercles très huppés, et peuvent présenter aux Personnages (que ce soit en personne ou par le biais d'une lettre de recommandation) toutes sortes de PNJ utiles à connaître dans **Le Pouvoir derrière le Trône**.
+
+Le comte Otto Boormann a été envoyé à Kemperbad pour étudier la vieille charte de la ville. L'Empereur (ou plutôt, la tête de son conseil des finances) s'est rendu compte qu'une somme d'argent considérable était « perdue » chaque année à cause d'une clause de la charte trop avantageuse pour les barons du commerce de Kemperbad, et l'objectif du comte Otto est de trouver le moyen de la contourner. Il est accompagné par plusieurs clercs et plaideurs, qui se chargeront du vrai travail de recherche pendant que le Comte passera son temps à manger au restaurant aux frais du contribuable, prêt à user de tout son pouvoir et influence si quiconque fait mine de mettre des bâtons dans les roues de ses employés.

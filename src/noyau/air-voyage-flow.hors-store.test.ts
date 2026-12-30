@@ -79,7 +79,7 @@ function aQuai({ km = 100, pilotes = 2, charbon = 80, heure = AUBE, navire = MOY
 
 const REUSSI = 3;
 const RATE = 99;
-/** Force et direction du vent du départ, au d10 de leur table (MSRC 07 l.21-33). */
+/** Force et direction du vent du départ, au d10 de leur table (MSRC 28 l.5-17). */
 const VENT = { calme: 1, modere: 5, fort: 7, tresFort: 9 } as const;
 const SOUFFLE = { arriere: 1, cote: 5, contraire: 9 } as const;
 type Vent = [force: keyof typeof VENT, direction: keyof typeof SOUFFLE];
@@ -212,7 +212,7 @@ describe('le décollage', () => {
     expect(sol.minutes).toBeGreaterThanOrEqual(HEURE);
     expect(vol.propulsion).toBe('turbine-aeronautique');
     expect(sol.minutes + vol.minutes).toBe(7 * HEURE);
-    expect(get().vessel?.wounds, 'le dé de 10, moins le BE 4 d’une coque de 20 (MSRC 07 l.46)').toEqual({ current: 14, max: 20 });
+    expect(get().vessel?.wounds, 'le dé de 10, moins le BE 4 d’une coque de 20 (MSRC 29 l.5)').toEqual({ current: 14, max: 20 });
   });
 });
 
@@ -395,7 +395,7 @@ describe('la tempête', () => {
     expect(tranches()[1].km).toBeGreaterThan(0);
   });
 
-  it('le télescope du guetteur lui donne 20 de plus à son guet (VDM 03 l.730)', () => {
+  it('le télescope du guetteur lui donne 20 de plus à son guet (VDM 21 l.109)', () => {
     const cible = (items: ItemInstance[]) => {
       aQuai({ km: 500 });
       set({ party: get().party.map((h) => ({ ...h, items })) });

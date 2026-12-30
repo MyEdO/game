@@ -21,7 +21,7 @@ const RULE_BY_ID = new Map<string, (typeof regles)[number]>(regles.map((r) => [r
 const NIGHT_STAKES = STAKES.filter((e) => e.cascade === 'nuit');
 const NIGHT_RULE_IDS = new Set(NIGHT_STAKES.flatMap((e) => (e.rule?.type === 'regle' ? [e.rule.id] : [])));
 
-/** Lignes du fichier de CHAPITRE cité par une note (`LDB 18 l.294-300` → `18 - Traumatisme.md`). */
+/** Lignes du fichier de CHAPITRE cité par une note (`LDB 18 l.292-298` → `18 - Traumatisme.md`). */
 const chapterCache = new Map<string, string[]>();
 function chapterLines(bookId: string, note: string): string[] {
   const chap = /^\S+\s+(\d+)/.exec(note)?.[1];

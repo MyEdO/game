@@ -1,11 +1,11 @@
 """Données de l'Imprimerie Engbart, à Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après Aventures à Ubersreik II, ch. 25 l.106 et l.150 : le journal d'Ottokar, « imprimé hors caution par l'Imprimerie Engbart », dans la ruelle derrière
+D'après AU2 25 l.106 et l.150 : le journal d'Ottokar, « imprimé hors caution par l'Imprimerie Engbart », dans la ruelle derrière
 l'auberge de la Maison du Pont."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Aventures à Ubersreik II, ch. 25 l.106-150",)
+REFERENCES = ("AU2 25 l.106-150",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

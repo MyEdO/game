@@ -1,5 +1,5 @@
 /**
- * Une coque de navire sous les coups personnels, lue par `applyHit` (`combat.ts`). MDG 13 l.601-603, l.608-635 ; LDB 85
+ * Une coque de navire sous les coups personnels, lue par `applyHit` (`combat.ts`). MDG 68 l.39-41, l.45-72 ; LDB 85
  */
 import type { Combatant, Weapon } from './types';
 import type { ShipSize } from '../data';
@@ -11,7 +11,7 @@ import { SIZE_ORDER, effectiveSize, type SizeCategory } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Ce que le tableau des Tailles fait du Bonus d'Endurance de la coque : `mult`, `flat`, `null` sans Dégât. MDG 13 l.612, l.616-635 */
+/** Ce que le tableau des Tailles fait du Bonus d'Endurance de la coque : `mult`, `flat`, `null` sans Dégât. MDG 68 l.49, l.53-72 */
 export function meleeVsHullBE(shipSize: ShipSize, attackerSize: SizeCategory): { mult: number } | { flat: number } | null {
   const gap = SIZE_ORDER[effectiveSize(attackerSize)] - SHIP_SIZE_ORDER[shipSize];
   switch (gap) {
@@ -21,17 +21,17 @@ export function meleeVsHullBE(shipSize: ShipSize, attackerSize: SizeCategory): {
     case 4: return { flat: 0 };
     case 5: return { flat: -1 };
     case 6: return { flat: -2 };
-    default: return null; // MDG 13 l.612
+    default: return null; // MDG 68 l.49
   }
 }
 
-/** `w` est-elle une pièce d'artillerie (`ammoFamily`) ? MDG 13 l.603 */
+/** `w` est-elle une pièce d'artillerie (`ammoFamily`) ? MDG 68 l.41 */
 export function isArtilleryWeapon(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   return ammoFamily(w.subType, cat) === 'artillerie';
 }
 
 /** Ce que la table de la coque `target` fait d'un coup personnel : `null` sans `comparaisonDesTailles` ; `blocked`, sans
- *  Blessure ; `extraTB`, ajouté au Bonus d'Endurance encaissé. MDG 13 l.603, l.612 ; LDB 13 l.159-163 ; DPG 28 l.23 */
+ *  Blessure ; `extraTB`, ajouté au Bonus d'Endurance encaissé. MDG 68 l.41, l.49 ; LDB 13 l.159-163 ; DPG 28 l.23 */
 export function hullHitAdjust(attackerSize: SizeCategory | undefined, weapon: Weapon, target: Combatant, cat: Catalogue = catalogueDuProcessus()):
   | { blocked: 'petites-armes' | 'taille' }
   | { extraTB: number }
