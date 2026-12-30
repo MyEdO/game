@@ -1612,6 +1612,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'tapi'
   | 'tas'
   | 'taverne'
+  | 'teinte'
   | 'teleportation'
   | 'temoins'
   | 'tempete'

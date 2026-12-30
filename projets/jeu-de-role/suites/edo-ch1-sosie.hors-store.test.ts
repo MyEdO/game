@@ -61,8 +61,8 @@ describe('EDO 16 l.17 — la fouille du cadavre ouvre la désignation du sosie',
   });
 
   it('la désignation ne s’annule pas : elle survit au changement de scène', () => {
-    get().quitterLaScene('altdorf-porte-du-loup');
-    expect(get().scene?.id).toBe('altdorf-porte-du-loup');
+    get().quitterLaScene('altdorf-konigsplatz');
+    expect(get().scene?.id).toBe('altdorf-konigsplatz');
     expect(get().pendingDesignationHeros?.etat).toBe(SOSIE);
   });
 

@@ -4,7 +4,7 @@ import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCas
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
-import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow, type Condition } from '../../engine/flowCore';
+import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow, type CheminDeFlow, type Condition } from '../../engine/flowCore';
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';
@@ -69,13 +69,23 @@ function validerLaSuite({ signaler }: SceneValidee, etapes: readonly Flow[], ref
     signaler('error', scope, refId, `Un combat ou un dialogue s’ouvre avant un changement de scène dans la même suite (« ${refId} ») : la scène quittée l’emporte. Placez le changement de scène avant.`);
 }
 
+/** Le Flow à `chemin` dans `effet` est-il celui d'un effet déclenché (`effetsDeclenches`), que joue la porte de son événement,
+ *  jamais le marcheur de scène ? */
+function estDeclenche(effet: Effect, chemin: CheminDeFlow): boolean {
+  let noeud: unknown = effet;
+  return chemin.some((cle) => {
+    noeud = (noeud as Record<string | number, unknown>)[cle];
+    return (noeud as { op?: unknown }).op === 'effetsDeclenches';
+  });
+}
+
 /** Valide l'arbre `flow` et ceux que portent ses effets, trouvés par la forme (`carriedFlows`) : leurs références, et l'enjeu de
  *  chaque jet (`FlowTest.stake`, #1117, #1262), qu'un enjeu blanc ne dit pas plus qu'un enjeu absent. */
 function validerLArbre(v: SceneValidee, flow: Flow, refId: string, scope: Portee, ouverts: Set<string>): void {
   walkFlow(flow, (node) => {
     if (node.kind === 'effet') {
       validerLEffet(v, node.effet, refId, scope, ouverts);
-      for (const porte of carriedFlows(node.effet)) validerLArbre(v, porte.flow, refId, scope, ouverts);
+      for (const porte of carriedFlows(node.effet)) if (!estDeclenche(node.effet, porte.chemin)) validerLArbre(v, porte.flow, refId, scope, ouverts);
     }
     if (node.kind === 'sequence') validerLaSuite(v, node.etapes, refId, scope);
     if (node.kind !== 'test') return;
@@ -154,6 +164,7 @@ export function validerLesRencontres(v: SceneValidee): void {
     // `flattenFlow` applique `onVictory` à plat à la victoire (`finishVictory`), et lève sur un nœud interactif.
     if (e.onVictory && flowHasTest(e.onVictory)) signaler('error', 'encounter', e.id, `Rencontre « ${e.id} » : onVictory ne peut pas contenir de jet interactif (Test/Choix) — il est appliqué à plat à la victoire`);
     if (e.onVictory) validerLeMoment(v, 'horsDuCombat', e.onVictory, e.id, 'encounter', `Rencontre « ${e.id} », à la victoire`);
+    if (e.onDefeat) validerLeMoment(v, 'horsDuCombat', e.onDefeat, e.id, 'encounter', `Rencontre « ${e.id} », sans la victoire du groupe`);
     for (const { round, flow } of e.auRound ?? []) validerLeMoment(v, 'enCombat', flow, e.id, 'encounter', `Rencontre « ${e.id} », ${round === undefined ? 'évènement sous condition' : `Round ${round}`}`);
     for (const { entityId } of e.members ?? []) {
       const membre = parId.get(entityId.id);

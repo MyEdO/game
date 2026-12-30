@@ -254,6 +254,14 @@ export interface DetailDeReserve {
 }
 
 /**
+ * Le détail d'une conséquence de genre `teinte`.
+ */
+export interface DetailDeTeinte {
+  /** La couleur prise, au nuancier. */
+  couleur: { id: string };
+}
+
+/**
  * Le détail d'une conséquence de genre `peche`.
  */
 export interface DetailDePeche {
@@ -584,6 +592,8 @@ export type DetailDeConsequence =
   | DetailDeReserve
   /** Genre `peche`. */
   | DetailDePeche
+  /** Genre `teinte`. */
+  | DetailDeTeinte
   /** Genre `prix`. */
   | DetailDePrix
   /** Genre `objet`. */

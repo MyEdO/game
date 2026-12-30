@@ -97,7 +97,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   aLAutreEnSelle: 'hostile', augmentationsPerdues: 'hostile', difficulteEnversLesFideles: 'hostile', perdreUnAcquis: 'hostile', retraitDiffere: 'hostile',
   plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
   crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
-  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
+  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre', teinter: 'neutre',
   sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
   traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', serrureDuGraveur: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
   teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',

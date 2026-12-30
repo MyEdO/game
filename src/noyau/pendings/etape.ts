@@ -382,6 +382,8 @@ export interface CascadeStepMeta {
   ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 43 l.72-74 */
   bande?: import('../../engine/relations').Camp;
+  /** L'État que l'échec de ce Test donne à chacun de ses hommes. EDO 36 l.27 */
+  etatDeLEchec?: string;
   /** Ce qui a admis le geste dont l'étape jette le Test ou choisit l'issue. LDB 40 l.25-31 */
   passe?: LaissezPasser;
   /** Le geste que retient l'étape `infraction`, et ce que persister consent (`cleDuConsentement`). LDB 40 l.25-31 */

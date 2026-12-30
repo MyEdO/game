@@ -48,7 +48,7 @@ const T1 = 'route-la-diligence-croisee';
 const T1B = 'route-croisee-route-principale';
 const T2 = 'route-route-principale-sept-rayons';
 const T3 = 'route-sept-rayons-altdorf';
-const PORTE_DU_LOUP = 'altdorf-porte-du-loup';
+const ALTDORF = 'altdorf-konigsplatz';
 
 const ctx = (...flags: string[]): ConditionCtx => ({ flags: tableTotale(flags, () => true), gameTime: 0 });
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -110,7 +110,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
   const get = () => banc.getState();
 
   it('le `when` de la clôture est le drapeau du producteur', () => {
-    expect(paquet.narratif?.clotures.map((c) => c.when)).toEqual([{ kind: 'flag', expr: CLOS }]);
+    expect(paquet.narratif?.clotures[0].when).toEqual({ kind: 'flag', expr: CLOS });
   });
 
   it('du relais à la porte du Loup, les gestes du groupe posent les drapeaux et la clôture solde les deux objectifs', () => {
@@ -170,7 +170,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     try {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       const s = partie.etat();
-      expect(s.scene).toMatchObject({ id: PORTE_DU_LOUP, label: 'Altdorf — la porte du Loup' });
+      expect(s.scene).toMatchObject({ id: ALTDORF });
       expect(s.flags[CLOS]).toBe(true);
       expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.clotures[0].titre);
       expect(s.pendingChapterRecap?.objectifs)
@@ -229,7 +229,7 @@ describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur d
       expect(get().flags[p.flag]).toBe(true);
     });
 
-  const PAS = [{ scene: PORTE_DU_LOUP, trigger: 'edo-ch1-entree-altdorf', flag: CLOS, arriveeDedans: true }];
+  const PAS = [{ scene: ALTDORF, trigger: 'edo-ch3-arrivee', flag: CLOS, arriveeDedans: true }];
 
   for (const p of PAS)
     it(`${p.scene} › ${p.trigger} pose \`${p.flag}\``, () => {

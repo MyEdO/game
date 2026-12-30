@@ -6,21 +6,23 @@
  * (`CampDeBataille.deroute`), et sa Condition de fuite (`CampDeBataille.fuite`) ; la morale de la rencontre
  * (`EncounterDef.deroute`), celle des adversaires du groupe, remplace pour eux en entier les règles optionnelles
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
- * la bande est à l'abordage. MSRC 43 l.72-74 ; AU1 24 l.74 ; LDB 13 l.19 ; LDB 75 l.7
+ * la bande est à l'abordage. La première Blessure d'un de ses hommes peut aussi faire tester ce Commandement, dont l'échec
+ * leur donne à chacun un État (`aLaBlessure`). MSRC 43 l.72-74 ; EDO 36 l.27 ; AU1 24 l.74 ; LDB 13 l.19 ; LDB 75 l.7
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { francTireur } from '../engine/gages';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { adverseAuGroupe, bandeDe, campOf, type Camp } from '../engine/relations';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
 import { flowStakeRef } from '../data';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { blocDuCamp, deboutDeLaBande, enBataille, marinsEnReserve, membresDe } from './blocs';
 import { conditionCtxDe } from './bourseFlow';
@@ -46,6 +48,9 @@ const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehi
 
 /** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure, jamais qui est parti debout. MSRC 43 l.72 */
 const estUnePerte = (c: Combatant, cat: Catalogue): boolean => !partiDebout(c) && (isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0));
+
+/** Un membre qui a perdu des Blessures. */
+const estBlesse = (c: Combatant): boolean => !!c.wounds && c.wounds.current < c.wounds.max;
 
 /** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 43 l.74 */
 const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
@@ -99,6 +104,30 @@ function fuir(membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
 /** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
 const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
 
+/** Le chef `chef` de la bande `meta.bande` teste son Commandement ; sous `meta.etatDeLEchec`, son échec le donne à ses hommes au lieu de
+ *  les faire fuir. MSRC 43 l.72 ; EDO 36 l.27 */
+function testerLeChef(get: Get, set: Set, battle: BattleState, chef: Combatant, debout: Combatant[], meta: { bande: Camp; etatDeLEchec?: string }, difficulty: Difficulty): void {
+  pushMono(set, (index) => ({
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty,
+    label: t('deroute.test'), meta, stake: meta.etatDeLEchec === undefined ? flowStakeRef('deroute-test')
+      : flowStakeRef('deroute-blessure', { values: { etat: garanti(entreeDe('etats', meta.etatDeLEchec, get().catalogue), meta.etatDeLEchec, 'État de la bande').label } }),
+  }));
+}
+
+/** À la première Blessure d'un homme de la bande `camp`, son chef debout teste son Commandement (`aLaBlessure`), une seule étape à la fois.
+ *  EDO 36 l.27 */
+function peserLesBlessures(get: Get, set: Set, battle: BattleState, camp: Camp): void {
+  const regle = moraleDe(battle, camp).aLaBlessure;
+  if (!regle) return;
+  const bande = battle.bandes![camp]!, cat = get().catalogue;
+  const debout = deboutDeLaBande(battle, camp, cat);
+  const chef = chefDe(get(), camp, debout);
+  const neufs = membresDe(battle, camp).filter((c) => c.id !== chef?.id && !partiDebout(c) && estBlesse(membrePese(get(), c)) && !bande.blesses?.includes(c.id));
+  if (!neufs.length) return;
+  bande.blesses = [...bande.blesses ?? [], ...neufs.map((c) => c.id)];
+  if (chef && !etapeEnAttente(get(), camp)) testerLeChef(get, set, battle, chef, debout, { bande: camp, etatDeLEchec: regle.etat.id }, regle.difficulty);
+}
+
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
  *  chaque membre debout et de son camp est immunisé à la Psychologie ne fait ni l'un ni l'autre. Rend les faits de la fuite.
@@ -119,11 +148,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const pertes = peses.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);
-  if (!chef) return [];
-  pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulty ?? morale.difficulty,
-    label: t('deroute.test'), meta: { bande: camp }, stake: flowStakeRef('deroute-test'),
-  }));
+  if (chef) testerLeChef(get, set, battle, chef, debout, { bande: camp }, abordage?.difficulty ?? morale.difficulty);
   return [];
 }
 
@@ -140,6 +165,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
     if (doitFuir(get(), battle, camp)) return fuir(membresDe(battle, camp), camp, get().catalogue);
+    peserLesBlessures(get, set, battle, camp);
     const bande = battle.bandes![camp]!;
     const neuves = membresDe(battle, camp).filter((c) => estUnePerte(membrePese(get(), c), get().catalogue) && !bande.pertes.includes(c.id));
     if (!neuves.length) return [];
@@ -162,6 +188,7 @@ const figerLesBandes: CombatHook = {
       const bande = (bandes[camp] ??= { effectif: [], pertes: [] });
       bande.effectif.push(c.id);
       if (estUnePerte(c, cat)) bande.pertes.push(c.id);
+      if (estBlesse(c)) (bande.blesses ??= []).push(c.id);
     }
     const reserve = battle.scenario?.reserve;
     if (reserve && !battle.bandes) (bandes[reserve.camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
@@ -189,11 +216,16 @@ export const GENRES_D_ETAPE = [DEROUTE] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le Test raté fait fuir la bande. MSRC 43 l.72 ; LDB 13 l.19 */
+    /** Le Test raté fait fuir la bande, ou donne `meta.etatDeLEchec` à chacun des hommes du chef. MSRC 43 l.72 ; LDB 13 l.19 ; EDO 36 l.27 */
     [DEROUTE]: (get, _set, step) => {
       const battle = get().battle;
       const camp = step.meta?.bande;
       if (!battle || !camp || !step.result || step.result.success) return {};
+      const etat = step.meta?.etatDeLEchec;
+      if (etat !== undefined) {
+        const cat = get().catalogue;
+        return { applique: deboutDeLaBande(battle, camp, cat).filter((c) => c.id !== step.actorId).flatMap((c) => poserLEtat(c, etat, 1, cat, { auteur: null })) };
+      }
       return { applique: fuir(membresDe(battle, camp), camp, get().catalogue) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

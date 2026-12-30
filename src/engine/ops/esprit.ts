@@ -148,6 +148,10 @@ export const OPS_DE_L_ESPRIT = {
     if (target.sinPoints > before && ctx.now !== undefined) target.dernierPeche = dayIndex(ctx.now);
     emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
   },
+  teinter: (o, { target, emettre, sur }) => {
+    target.appearanceOverride = { ...target.appearanceOverride, couleurs: { ...target.appearanceOverride?.couleurs, [o.slot]: { id: o.couleur.id } } };
+    emettre(target, { genre: 'teinte', ...sur(target), valeur: 0, couleur: { id: o.couleur.id } });
+  },
   consacrerLeCorps: (o, { target, ctx, appliquer }) => {
     if (o.ame) target.ameBannie = true;
     else if (o.domain) target.corpsConsacre = [...(target.corpsConsacre ?? []), o.domain.id];

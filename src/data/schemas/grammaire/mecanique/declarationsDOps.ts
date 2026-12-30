@@ -2,6 +2,7 @@ import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInsta
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, objetDonneSchema, objetDonneSpecialisableSchema, sortTireSchema, mainSchema } from '../valeurs/objets';
+import { slotSchema } from '../valeurs/apparence';
 import { blessureNommeeSchema } from '../valeurs/combat';
 import {
   effetDurableSchema,
@@ -863,6 +864,8 @@ export const DECLARATIONS_D_OPS = {
   /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien
    *  qui l'améliore (`difficulteEnversLesFideles`, `engine/magic.ts`). LDB 40 l.83, l.85 */
   difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté" } }),
+  /** Une couleur du nuancier que prend l'apparence de la cible, à demeure. EDO 21 l.28, l.30 */
+  teinter: nommerChamps(z.strictObject({ op: z.literal('teinter'), slot: slotSchema, couleur: ref('material', undefined, 'couleur') }), { op: { label: 'opération' }, slot: { label: 'emplacement' }, couleur: { label: 'couleur' } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),

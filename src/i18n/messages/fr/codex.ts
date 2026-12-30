@@ -624,6 +624,7 @@ export const codex = {
   'codex.op.corruption': 'gagne {n} point{s} de Corruption',
   'codex.op.corruption.nature': ' (mutation qui suit : {nature})',
   'codex.op.corruption.perd': 'perd {n} point{s} de Corruption',
+  'codex.op.teinte': 'change une couleur de l’apparence : {couleur}',
   'codex.op.peche.gagne': 'gagne {n} point{s} de Péché',
   'codex.op.peche.perd': 'perd {n} point{s} de Péché',
   'codex.op.expositionALaCorruption': 'est exposé à une influence corruptrice',

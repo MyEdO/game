@@ -300,7 +300,7 @@ export type ZoneArea = z.infer<typeof zoneAreaSchema>;
 /** ZONE D'EFFET authorée (piège/hasard/aura environnementale). Payload = `GameOp[]` partagé avec les
  *  zones de Sort (vocabulaire unique, appliqué par `applyOps`). `onCross` se déclenche à la TRAVERSÉE
  *  (une case du chemin est dans l'aire), `perRound` au franchissement de Round pour qui STATIONNE dedans.
- *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
+ *  Tous les champs mécaniques (`onCross`/`perRound`/`crossTest`/`roundTest`/`barriere`/`blocksLoS`) sont OPTIONNELS —
  *  une zone `{id,label,area}` sans aucun d'eux est DESCRIPTIVE (nom de pièce, #782) : inerte au combat,
  *  affichée seulement (`isDescriptiveZone`).
  *  RESTE MANUSCRIT : `tiles` NOMME `Pt` (`noyau/monde/path`), là où le schéma compose `ptSchema` — divergence NOMINALE seule,
@@ -321,6 +321,8 @@ export interface SceneEffectZone {
   perRound?: z.output<typeof sceneEffectZoneSchema.shape.perRound>;
   /** Le Test de traversée, dont l'échec joue `onCross` (`sceneZonesToBattle`). */
   crossTest?: z.output<typeof sceneEffectZoneSchema.shape.crossTest>;
+  /** Le Test de chaque Round, dont l'échec joue `perRound` (`sceneZonesToBattle`). EDO 32 l.89 */
+  roundTest?: z.output<typeof sceneEffectZoneSchema.shape.roundTest>;
   /** Le seul sens où `onCross` prend (cf. `BattleZone.franchit`). LDB 49 l.31 */
   franchit?: z.output<typeof sceneEffectZoneSchema.shape.franchit>;
   /** Son bord arrête qui veut entrer, et sortir sous `deuxSens` ; sous `test`, le Test franchit (cf. `BattleZone.barriere`). */

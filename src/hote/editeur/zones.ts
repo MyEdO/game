@@ -424,7 +424,7 @@ export interface ZonesDeLEditeur {
    * entrée des fiches que l'hôte sert qu'il ne couvre pas (`SessionDEdition.entreesDeFiche`), à couvrir ;
    *
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
-   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
+   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`) et de leur Test (`roundTest`), de qui elle concerne (`qui`)
    * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
    * joue sa réussite (`barriere.test`, `barriere.reussite`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet

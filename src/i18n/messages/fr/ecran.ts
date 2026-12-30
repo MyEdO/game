@@ -96,6 +96,7 @@ export const ecran = {
   'ecran.geole.amende': 'Captif : {ou}, {montant} pour sa liberté.',
   'ecran.geole.rancon': 'Captif de guerre : {ou}, {montant} de rançon.',
   'ecran.geole.guerre': 'Captif de guerre : {ou}.',
+  'ecran.teinte': 'Couleur',
   'ecran.mortSuspendue': 'Mort suspendue',
   'ecran.presence.fuite': 'Fuite',
   'ecran.presence.reddition': 'Reddition',

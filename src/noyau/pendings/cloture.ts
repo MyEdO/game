@@ -241,6 +241,8 @@ export type Cloture =
   | { verbe: 'reprendreLePilote'; sequence: SequenceDuPilote }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
+  /** Teardown du combat que le groupe n'a pas gagné : reprise de la séquence parquée, puis l'anéantissement de la partie de campagne. */
+  | { verbe: 'teardownDuRepli' }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié

@@ -196,6 +196,13 @@ export interface FaitDeReserve extends FaitSurUneCible {
   duree?: DureeDuFait;
 }
 
+/** L'apparence qui prend une couleur du nuancier (op `teinter`). EDO 21 l.28 */
+export interface FaitDeTeinte extends FaitSurUneCible {
+  genre: 'teinte';
+  valeur: 0;
+  couleur: { id: string };
+}
+
 /** Points de Péché gagnés ou retirés. LDB 40 l.25, l.46, l.50 */
 export interface FaitDePeche extends FaitSurUneCible {
   genre: 'peche';
@@ -647,7 +654,7 @@ export interface FaitDeMartyr extends FaitSurUneCible {
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDeTeinte | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 

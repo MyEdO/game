@@ -251,14 +251,17 @@ du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
-par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
+par défaut, duel). `onVictory` = un `Flow` (aplati en Effets). `onDefeat` = un `Flow` entier, Tests et choix
+compris, joué quand le groupe quitte le terrain battu ou en fuite, son écran d'issue fermé ; sans lui, le groupe reste où il est, à terre.
+`rixe: true` = chacun retient ses coups et nul ne tire (`LDB 18 l.30`).
 
 **Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
 
 - `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
   battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
 - `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
-  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale).
+  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale : le quart des pertes, la part de fuite, et
+  `aLaBlessure`, l'État que prend chaque homme si le chef rate son Commandement à la première Blessure de l'un d'eux, `EDO 36 l.27`).
 - Deux Conditions lisent un camp en combat : `forceDuCamp` (la part de ses combattants encore en lice) et `lieuTenu` (une zone
   qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
   zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
@@ -278,8 +281,8 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
   Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
   et, son Round passé, joue à l'ouverture du suivant.
 - `startCombat` dans l'un de ces Flows fait entrer la rencontre visée en **renfort** : ses membres pas encore en lice, posés à
-  leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Son
-  `onVictory` s'ajoute à celui de la bataille ; ses autres circonstances (`surprise`, `victoryCondition`, Avantage initial)
+  leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Ses
+  `onVictory` et `onDefeat` s'ajoutent à ceux de la bataille ; ses autres circonstances (`surprise`, `victoryCondition`, Avantage initial)
   ne valent qu'à l'ouverture. Un renfort attendu par `auRound` tient son camp en lice jusqu'à son Round.
 - Un effet qui quitte le combat (`transition`, `transitionBack`, `startDialogue`, `openWorldMap`, `rest`, `interlude`,
   `startMassBattle`, champ `horsDuCombat` de son handler) est une erreur de l'éditeur dans ces Flows ; `onVictory` le garde
@@ -724,8 +727,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `etat`), à son chemin complet : entités de scène (`presetId`), chaque site de
   Condition et d'Effet du paquet par l'énumérateur unique `sitesDuPaquet`
   (`src/data/schemas/defs-scenes/sites-de-paquet.ts` : `when` des déclencheurs, évènements de Round, choix, lieux, routes et
-  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `auRound` — avec leurs
-  `si`, `when`/`difficultyBy` de `test`, feuilles et Flows portés ; `crossTest` des zones ; périls de
+  clôture ; racines de Flow — déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `onDefeat`, `auRound` — avec leurs
+  `si`, `when`/`difficultyBy` de `test`, feuilles et Flows portés ; `crossTest` et `roundTest` des zones ; périls de
   route), `indices[].affaireId` et `stades[].documentId` du narratif. Une référence `etat` est en outre
   confrontée à la forme de son état (`fautesDUsageDEtat`). Tous ses lecteurs le partagent : la FK de `projetSchema` (`refsNarrativesPendantes`, scènes
   et carte), le raffinage de `narratifSchema` (références internes au narratif), le contrat des

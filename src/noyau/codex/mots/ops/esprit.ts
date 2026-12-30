@@ -24,6 +24,7 @@ export const MOTS_DE_L_ESPRIT = {
       + (o.natureDeLaMutation ? t('codex.op.corruption.nature', { nature: libelleDeValeur(mutationKindSchema, o.natureDeLaMutation) }) : '');
   },
   consacrerLeCorps: (o, cat) => o.ame ? t('codex.op.corps.ame') : o.domain === undefined ? t(o.jours === undefined ? 'codex.op.corps.perdu' : 'codex.op.corps.perdu.jours', { n: o.jours ?? 0 }) : t('codex.op.corps.interdit', { domaine: refLabel('domains', o.domain, undefined, cat) }),
+  teinter: (o, cat) => t('codex.op.teinte', { couleur: refLabel('materials', o.couleur, undefined, cat) }),
   sinMod: (o) => t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount), s: plural(o.amount, '', 's') }),
   corruptionExposure: (o, cat) => o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) })
     : o.contenue ? t('codex.op.corruptionContenue', { diff: libelleDeDifficulte(garanti(o.difficulty, 'corruptionExposure', 'contenue'), coeurDeLaPartie(cat)) })

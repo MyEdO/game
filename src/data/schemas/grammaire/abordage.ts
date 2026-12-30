@@ -29,12 +29,18 @@ export const grappinsDeRencontreSchema = nommerChamps(z.strictObject({
 const moraleALAbordageSchema = nommerChamps(z.strictObject({ difficulty: difficultySchema, fuiteDesAbordeurs: pourcentageSchema }),
   { difficulty: { label: 'Difficulté à l’abordage' }, fuiteDesAbordeurs: { label: 'fuite à ce pourcentage d’abordeurs tués' } });
 
+/** L'État que chaque membre de la bande gagne quand l'un d'eux est blessé et que son chef rate son Commandement. EDO 36 l.27 */
+const moraleALaBlessureSchema = nommerChamps(z.strictObject({ difficulty: difficultySchema, etat: ref('etat') }),
+  { difficulty: { label: 'Difficulté du Test' }, etat: { label: 'État de chacun de ses hommes', texte: { regime: 'technique' } } });
+
 /** La morale que le texte d'une rencontre chiffre, qui remplace les règles optionnelles `deroute-*` : le seuil du premier
  *  Test de Commandement et sa Difficulté, le seuil de la fuite sans Test (absent, aucune), et, la coque de la bande au
- *  contact d'une coque adverse, sa morale à l'abordage. MSRC 43 l.72-74 */
+ *  contact d'une coque adverse, sa morale à l'abordage ; à la première Blessure de chacun de ses hommes, l'État que leur
+ *  vaut son échec. MSRC 43 l.72-74 ; EDO 36 l.27 */
 export const moraleDeRencontreSchema = nommerChamps(z.strictObject({
   premierTest: pourcentageSchema,
   difficulty: difficultySchema,
   fuite: pourcentageSchema.optional(),
   abordage: moraleALAbordageSchema.optional(),
-}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulty: { label: 'Difficulté du Test' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' } });
+  aLaBlessure: moraleALaBlessureSchema.optional(),
+}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulty: { label: 'Difficulté du Test' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' }, aLaBlessure: { label: 'à la blessure de l’un d’eux' } });

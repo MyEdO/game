@@ -1,0 +1,2351 @@
+{
+  "lecture": {
+    "date": "2026-12-30",
+    "commit": "8b4c41f80bdf1fe288eb2777c65efb7d92371419"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Il est temps pour les héros de quitter Altdorf et de se diriger vers Bögenhafen, où la suite de la campagne les attend. Josef s'y rend, ils peuvent voyager gratuitement et recevoir un peu d'argent ; la lettre des juristes à « Kastor Lieberung » et la Schaffenfest sont leurs raisons d'y aller.",
+      "ref": [
+        "EDO 29 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Si Adolphus survit à l'attaque, les Personnages ne trouvent pas la lettre tout de suite : ils ne mettent la main dessus qu'une fois son piège déclenché à Bögenhafen.",
+      "ref": [
+        "EDO 32 l.105"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Tant que la lettre n'est pas trouvée, les Personnages doivent rester perplexes.",
+      "ref": [
+        "EDO 32 l.107"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Si le combat tourne en sa défaveur, Adolphus abandonne ses hommes, disparaît sans laisser de traces et réapparaîtra à Bögenhafen.",
+      "ref": [
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les Personnages doivent continuer à suivre la piste de l'héritage jusqu'à Bögenhafen : Josef et les autres PNJ servent à apaiser leurs inquiétudes.",
+      "ref": [
+        "EDO 34 l.7"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Contrainte pour le retour : quand les Personnages reviendront à Altdorf, les véritables coupables du meurtre du noble auront été appréhendés et la pression sera retombée.",
+      "ref": [
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Contrainte pour la suite : si la patrouille attaquée rompt le combat et rallie Altdorf avec le nom du Bérébéli et des descriptions, le groupe est pourchassé par les patrouilleurs routiers à travers tout le Reikland.",
+      "ref": [
+        "EDO 31 l.21"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Meurtre dans la nuit : le Guet recherche les Personnages",
+      "statut": "optionnel",
+      "preuveDuStatut": "Élément à utiliser seulement si les Personnages semblent vouloir s'attarder à Altdorf (« vous pouvez utiliser l'élément suivant »), EDO 29 l.7",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 29 l.7",
+        "EDO 29 l.11",
+        "EDO 29 l.13",
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Quitter Altdorf : le Kaiser Reik et le Reiksport",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage de la section ne qualifie ce départ d'obligatoire ou d'optionnel.",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 30 l.5",
+        "EDO 30 l.7",
+        "EDO 30 l.11",
+        "EDO 30 l.15"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Entrée dans le canal de Weissbruck à l'écluse de Lethov",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le passage décrit le péage et l'entrée du canal sans les qualifier.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 31 l.5"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Bonjour à vous, voyageurs : la patrouille du sergent Glucker",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la rencontre ; seul son but est dit (rendre les joueurs nerveux).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.17",
+        "EDO 31 l.19",
+        "EDO 31 l.21"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Vers Weissbruck : bateliers en colère et bénédiction de Bögenhauer",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le passage raconte le trajet sans le qualifier ; l'explication sur Bögenhauer ne vient que si un Personnage la demande.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 31 l.25",
+        "EDO 31 l.29",
+        "EDO 31 l.31"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Trois jours sous la pluie et soirées aux auberges d'écluse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ces soirées ; les aventuriers « peuvent » s'y détendre et entendre des rumeurs.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Arrivée à Weissbruck : un homme à l'arbalète devant l'Or noir",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'arrivée ni l'apparition d'Adolphus.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 32 l.9",
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Recherche d'Adolphus à l'Or noir et choix du groupe",
+      "statut": "optionnel",
+      "preuveDuStatut": "La poursuite est l'une des trois options ouvertes aux Personnages (poursuivre, partir aussitôt, passer la nuit sur leurs gardes), EDO 32 l.17",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.13",
+        "EDO 32 l.17"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L'auberge de la Trompette : surprendre Adolphus et ses voyous",
+      "statut": "optionnel",
+      "preuveDuStatut": "N'a lieu que si les Personnages se rendent à la Trompette, dans la branche de poursuite ouverte par EDO 32 l.17",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.37",
+        "EDO 32 l.39",
+        "EDO 32 l.41",
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Variations pour Trompette : chambre piégée, fausses adresses, entrepôt sur les quais",
+      "statut": "optionnel",
+      "preuveDuStatut": "Présentées comme des façons d'aborder différemment cette partie pour des joueurs expérimentés, EDO 32 l.21",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.21",
+        "EDO 32 l.25",
+        "EDO 32 l.29",
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Une situation compromettante : la descente à la Trompette",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous voulez à la fois embarrasser les Personnages et les frustrer », EDO 32 l.47",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.47",
+        "EDO 32 l.49",
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Filature d'Adolphus qui change d'auberge",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionnée : Adolphus s'aperçoit que son adresse est connue et les aventuriers « peuvent » le suivre, EDO 32 l.59",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.59",
+        "EDO 32 l.61"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Le plan du chasseur de primes : assaut sur le Bérébéli",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le passage énonce le plan d'Adolphus sans le qualifier d'obligatoire ou d'optionnel.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "EDO 32 l.65",
+        "EDO 32 l.67"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Une nuit tranquille : attaque différée à un mouillage isolé",
+      "statut": "optionnel",
+      "preuveDuStatut": "Suggestion pour modifier l'action d'Adolphus, EDO 32 l.71",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.71",
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Un informateur anonyme : les soldats et la patrouille fluviale",
+      "statut": "optionnel",
+      "preuveDuStatut": "Suggestion pour modifier l'action d'Adolphus, EDO 32 l.71",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.79",
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Gain de temps : l'embuscade reportée à Bögenhafen",
+      "statut": "optionnel",
+      "preuveDuStatut": "Suggestion pour modifier l'action d'Adolphus, EDO 32 l.71",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.85"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Enfumés : assaut par la fumée et l'huile enflammée, puis extinction des feux",
+      "statut": "optionnel",
+      "preuveDuStatut": "Rangé sous les suggestions pour modifier l'action d'Adolphus, EDO 32 l.71",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 32 l.89",
+        "EDO 32 l.91",
+        "EDO 32 l.93",
+        "EDO 32 l.97",
+        "EDO 32 l.99"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "La lettre trouvée sur Adolphus",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie la découverte ; elle dépend de la mort d'Adolphus et de la fouille.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 32 l.111",
+        "EDO 32 l.123"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Mais qu'est-ce que ça veut dire : tirer les conclusions",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie ce temps de déduction.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 33 l.5",
+        "EDO 33 l.12"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Voyage jusqu'à Bögenhafen",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le trajet de quatre jours se déroule sans incident (sauf réparations) et n'est pas qualifié.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 34 l.5"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Apaiser les inquiétudes avant Bögenhafen",
+      "statut": "optionnel",
+      "preuveDuStatut": "Seulement si les Personnages ont l'air nerveux à l'idée de s'y rendre, EDO 34 l.7",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 34 l.7",
+        "EDO 34 l.9",
+        "EDO 34 l.10",
+        "EDO 34 l.11",
+        "EDO 34 l.12",
+        "EDO 34 l.13"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Traque insistante si les Personnages évitent Bögenhafen",
+      "statut": "optionnel",
+      "preuveDuStatut": "Seulement si les Personnages insistent pour éviter Bögenhafen, EDO 34 l.15",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Le destin d'Adolphus : tué, capturé ou en fuite dans les ruelles de Weissbruck",
+      "statut": "optionnel",
+      "preuveDuStatut": "La section est un encart intitulé « OPTIONS : LE DESTIN D'ADOLPHUS », et l'issue y est confiée au MJ (« Vous pouvez gérer cette situation avec plus de subtilité »), EDO 33 l.14 et EDO 33 l.16",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 33 l.14",
+        "EDO 33 l.16",
+        "EDO 33 l.18",
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Interroger les vaincus : aveux de Bengt, Gurt ou Willie, mensonges d'Adolphus capturé",
+      "statut": "optionnel",
+      "preuveDuStatut": "Seulement si des adversaires sont pris : « S'ils sont pris par les Personnages, ils peuvent être convaincus », EDO 36 l.27 ; « Si Adolphus a été capturé et interrogé », EDO 34 l.11",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDO 36 l.27",
+        "EDO 34 l.11"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Utiliser ou non le meurtre du noble pour hâter le départ d'Altdorf.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 29 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "La patrouille ne soupçonne personne, à moins que la nervosité des Personnages soit si évidente qu'elle éveille les soupçons : le seuil n'est pas fixé.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 31 l.17"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Les Personnages peuvent apprendre, ou non, où loge Adolphus, selon la façon dont le MJ souhaite gérer la suite.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "C'est un piège : l'adresse de la Trompette n'est connue que parce qu'Adolphus le veut ; chambre piégée puis embuscade à la sortie.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.25"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "N'habite pas à l'adresse indiquée : Adolphus a soudoyé des habitués pour désigner la Trompette ; personne ne sait où il séjourne.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.29"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Longue est la route : toutes les auberges sont de fausses pistes, Adolphus est dans un entrepôt sur les quais avec Bengt, Gurt et Willie.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Faire de la Trompette un établissement sulfureux, avec descente des autorités et nuit en cellule.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 32 l.47",
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "La Trompette sulfureuse pourrait même être la façade d'une secte de Slaanesh (rebondissement jugé prévisible).",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 32 l.49"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Personne à la maison : loger Adolphus dans une autre auberge de Weissbruck, prise sur la carte ou créée par le MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.55",
+        "EDO 32 l.57"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Une nuit tranquille : Adolphus n'attaque pas à Weissbruck mais la première ou la deuxième nuit, dans un endroit isolé.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Un informateur anonyme : au lieu d'attaquer, Adolphus dénonce le groupe comme pirates aux autorités.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.79"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Gain de temps : Adolphus n'attaque pas avant Bögenhafen et part préparer son embuscade.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.85"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Enfumés : si les Personnages restent à bord sans monter la garde, assaut par enfumage et huile enflammée, proposé comme suggestion.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDO 32 l.71",
+        "EDO 32 l.89"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Si des joueurs ne comprennent pas l'importance de la lettre, le MJ peut leur accorder un Test d'Intelligence livrant les informations une à une.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 33 l.5"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Les Personnages peuvent choisir d'éviter Bögenhafen, ou juger que les bureaux de Lock, Stock et Barl sont leur seule piste.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 33 l.12"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Le destin d'Adolphus n'est pas imposé : il peut mourir sans rien gâcher, ou fuir si le combat tourne mal ; le MJ gère avec subtilité.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 33 l.16",
+        "EDO 33 l.18",
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Choisir parmi plusieurs arguments, portés par Josef et les autres PNJ, pour maintenir le groupe sur la piste de l'héritage.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 34 l.7"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Si les Personnages refusent Bögenhafen, le MJ improvise ou modifie des aventures, perturbées par la traque jusqu'à ce qu'ils s'y rendent.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Récompenser en PX un Personnage ayant accompli quelque chose de particulièrement remarquable, avec les montants listés comme indication.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 35 l.12"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Les aventuriers peuvent entendre une ou deux rumeurs aux auberges d'écluse : le livre renvoie à une liste hors chapitre (page 57, EDO 43 l.33) et laisse au MJ lesquelles faire entendre.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Si le groupe part aussitôt pour Bögenhafen, Adolphus le suit et attaque « à un moment opportun au cours du voyage » : ni le jour ni le lieu ne sont fixés.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDO 32 l.65"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Ceux qui font face à l'embuscade à bord sont Surpris « à moins qu'ils n'aient préparé quelque chose de spécial » : ce qui compte comme préparation suffisante n'est pas dit.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 32 l.67"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Variante de l'informateur : si le Bérébéli a été fortifié, les aventuriers doivent être « particulièrement persuasifs » face aux soldats ; ni Test, ni conséquence d'un échec ne sont donnés.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Montant exact des PX dans les fourchettes du livre (5-10 pour la poursuite d'Adolphus, 10-20 pour l'attaque), et PX d'interprétation non chiffrés.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "EDO 35 l.7",
+        "EDO 35 l.9",
+        "EDO 35 l.10"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Un Test de Perception permet de reconnaître l'homme trapu comme celui qui a fait venir à lui les hommes aux gestes étranges de la Königsplatz ; ces deux hommes ont été tués par des carreaux d'arbalète la veille du départ, et il porte une arbalète.",
+      "ref": [
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Par Subornation ou Ragot à l'Or noir : l'homme est un chasseur de primes arrivé à Weissbruck tard la nuit précédente, et peut-être son lieu de logement.",
+      "ref": [
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "La conversation surprise à la Trompette (Lire sur les lèvres, Sens aiguisé ou Discrétion) révèle qu'Adolphus fait surveiller et suivre le Bérébéli.",
+      "ref": [
+        "EDO 32 l.37",
+        "EDO 32 l.39",
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les deux voyous qui ne sont pas de faction quittent la Trompette quelques minutes après et peuvent être suivis jusqu'à l'Or noir, où ils passent deux heures ; le troisième, parti aussitôt, surveille le chaland depuis la berge sans être vu.",
+      "ref": [
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les hommes de main capturés peuvent révéler les plans d'Adolphus (Intimidation ou Subornation).",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Sur le corps d'Adolphus : la lettre ordonnant de rechercher Kastor Lieberung, avec un croquis ressemblant au Personnage qui se fait passer pour lui ; signature réduite aux initiales Q.F.",
+      "ref": [
+        "EDO 32 l.103"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Document 7 : Adolphus voulait retrouver le Magister impedimentae d'une société non nommée, qui utilise le nom de Kastor Lieberung et devait gagner Altdorf par la route de Middenheim.",
+      "ref": [
+        "EDO 32 l.121",
+        "EDO 32 l.123",
+        "EDO 32 l.129"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Une enquête auprès du Guet ou d'autres représentants de la loi apprend qu'Adolphus Kuftsos était un chasseur de primes réputé.",
+      "ref": [
+        "EDO 33 l.7"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Qui lit le Classique sait que Magister impedimentae signifie « maître des biens » : acquisition et gestion de biens.",
+      "ref": [
+        "EDO 33 l.8"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Les tatouages en forme de main pourpre sur les corps désignent la société secrète mentionnée dans la lettre.",
+      "ref": [
+        "EDO 33 l.11"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Les joueurs peuvent comprendre ou soupçonner que la lettre de Lock, Stock et Barl est un appât conçu par Adolphus.",
+      "ref": [
+        "EDO 33 l.12"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "La lettre dit que Lieberung doit se rendre à Altdorf par la route de Middenheim vers la fin de Jahrdrung « en accord avec vos plans » : son voyage faisait peut-être partie d'un plan d'Adolphus.",
+      "ref": [
+        "EDO 32 l.123",
+        "EDO 33 l.10"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Le sergent Glucker annonce qu'un jeune noble et deux artisans ont été tués la nuit dernière sur les quais d'Altdorf.",
+      "ref": [
+        "EDO 31 l.17"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Les Personnages sont soupçonnés à tort du meurtre du noble, tué au Taureau noir ; les véritables coupables seront appréhendés avant leur retour à Altdorf.",
+      "ref": [
+        "EDO 29 l.11",
+        "EDO 29 l.13",
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Adolphus Kuftsos a vu le Bérébéli entrer sur le canal et l'a devancé à cheval jusqu'à Weissbruck.",
+      "ref": [
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Adolphus compte attaquer de nuit par surprise ; il réside dans une auberge où l'attendent les voyous du coin qu'il a engagés.",
+      "ref": [
+        "EDO 32 l.15",
+        "EDO 32 l.65"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "L'auteur de la lettre Q.F. est le Professeur Quintus Fassbinder.",
+      "ref": [
+        "EDO 32 l.103"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "C'est Adolphus qui a tué les deux hommes d'Altdorf.",
+      "ref": [
+        "EDO 33 l.11"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La lettre de Lock, Stock et Barl est fausse : Adolphus l'a utilisée pour tendre un piège à Bögenhafen ; l'impatience l'a poussé à attaquer plus tôt celui qu'il prend pour le Magister impedimentae.",
+      "ref": [
+        "EDO 33 l.18"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Capturé, Adolphus jure que l'héritage existe pour attirer les Personnages à Bögenhafen, espérant que son piège fonctionnera et que ses alliés feront tomber le Magister impedimentae.",
+      "ref": [
+        "EDO 34 l.11"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Adolphus est au service de Dame Emmanuelle Nacht, noble du Reikland qui l'a engagé à Ubersreik pour traquer la Main Pourpre.",
+      "ref": [
+        "EDO 36 l.9"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Bengt, Gurt et Willie sont des débardeurs des quais de Weissbruck, engagés par Adolphus, ni brillants ni loyaux.",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "La patrouille du sergent Glucker n'est pas à la recherche des Personnages, qui l'ignorent : elle répond à un signalement de bandits.",
+      "ref": [
+        "EDO 31 l.15"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Kastor Lieberung, l'homme sur le corps duquel les Personnages ont trouvé la lettre pour Bögenhafen, était le Magister impedimentae d'une société secrète.",
+      "ref": [
+        "EDO 33 l.8",
+        "EDO 33 l.9"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Adolphus ignorait avoir été aperçu sur la Königsplatz ; il a battu en retraite dès qu'il s'en est rendu compte.",
+      "ref": [
+        "EDO 32 l.15"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un affrontement au Taureau noir coûte la vie à l'un des deux jeunes nobles ; le Guet recherche les Personnages et Josef les presse de quitter la ville.",
+      "condition": "« Après avoir quitté le Batelier » ; « Dès le lendemain matin » (élément employé si les Personnages s'attardent à Altdorf).",
+      "ref": [
+        "EDO 29 l.7",
+        "EDO 29 l.11",
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "La patrouille routière du sergent Glucker rattrape le chaland et interroge ceux du pont.",
+      "condition": "« Au matin du premier jour sur le canal ».",
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.17"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "La pluie se remet à tomber et le voyage sur le canal dure quasiment trois jours.",
+      "condition": "« Puis la pluie se remet à tomber », au cours du trajet vers Weissbruck.",
+      "ref": [
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Adolphus observe l'amarrage depuis la porte de l'Or noir, puis s'esquive.",
+      "condition": "« En préparant l'amarrage de leur chaland » ; il se retire « avant que quiconque puisse l'approcher ».",
+      "ref": [
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Bengt, Gurt et Willie patrouillent à tour de rôle et signalent les Personnages à Adolphus.",
+      "condition": "Variante de l'entrepôt : « toutes les 20 minutes environ », « Dès qu'ils les apercevront ».",
+      "ref": [
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les autorités de la ville, menées par un prêtre de Sigmar, font une descente à la Trompette.",
+      "condition": "« juste après que les Personnages commencent leurs investigations sur place » (variante de l'établissement sulfureux).",
+      "ref": [
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Adolphus et ses hommes attaquent le Bérébéli, ou le suivent et l'assaillent en route.",
+      "condition": "« pendant qu'il est amarré pour la nuit, et que la majeure partie de son équipage est endormie » ; si le groupe part aussitôt, « à un moment opportun au cours du voyage ».",
+      "ref": [
+        "EDO 32 l.65"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Adolphus et ses hommes montent à bord et guettent le retour des Personnages.",
+      "condition": "« Si l'embarcation est laissée sans surveillance ».",
+      "ref": [
+        "EDO 32 l.67"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Adolphus suit le chaland hors de Weissbruck et lance son assaut.",
+      "condition": "Variante : « la première ou la deuxième nuit », à un mouillage isolé.",
+      "ref": [
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Adolphus dénonce anonymement le groupe comme bandits ; soldats et patrouille fluviale interviennent.",
+      "condition": "Variante : « Au lieu d'attaquer avec ses hommes de main ».",
+      "ref": [
+        "EDO 32 l.79",
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Adolphus quitte Weissbruck pour préparer son embuscade à Bögenhafen.",
+      "condition": "Variante : « le soir même ».",
+      "ref": [
+        "EDO 32 l.85"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Adolphus et ses hommes se faufilent à bord, enfument les occupants et jettent de l'huile enflammée.",
+      "condition": "« Si les Personnages restent à bord du Bérébéli et ne montent pas la garde », « au cours de la nuit » ; avec un garde sur le pont, il est d'abord visé à l'arbalète.",
+      "ref": [
+        "EDO 32 l.89",
+        "EDO 32 l.91",
+        "EDO 32 l.93"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Josef, Wolmar et Gilda éteignent les flammes puis tentent de larguer les amarres.",
+      "condition": "« Pendant que les Personnages s'occupent d'Adolphus et de ses hommes » ; au moins 20 Rounds, 6 en coupant les cordes.",
+      "ref": [
+        "EDO 32 l.97"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Adolphus abandonne ses hommes et s'enfuit dans les ruelles de Weissbruck.",
+      "condition": "« si le combat tourne en sa défaveur ».",
+      "ref": [
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Des inconnus font des gestes étranges, des mots apparaissent sur les oreillers et les vêtements, avec des demandes de moins en moins aimables.",
+      "condition": "« Si les Personnages insistent pour éviter Bögenhafen ».",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Les survivants de la patrouille attaquée rompent l'échange et galopent jusqu'à Altdorf demander des renforts, avec le nom du Bérébéli et la description des Personnages.",
+      "condition": "« Si les Personnages passent à l'attaque » et « si le combat dure plus de 5 Rounds ».",
+      "ref": [
+        "EDO 31 l.21"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Adolphus et ses hommes suivent les Personnages dans la Trompette et leur tendent une embuscade.",
+      "condition": "Variante « C'est un piège ! » : « quand ces derniers ressortiront de la chambre piégée, meurtris et les mains vides ».",
+      "ref": [
+        "EDO 32 l.25"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Un voyou part se poster sur la berge pour surveiller le chaland ; les deux autres finissent leur verre, passent deux heures à l'Or noir et doivent revenir voir Adolphus.",
+      "condition": "Après la conversation à la Trompette : le premier « immédiatement », les deux autres « quelques minutes plus tard », avec instruction de revenir « plus tard dans la soirée ».",
+      "ref": [
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Adolphus quitte la Trompette par la porte de derrière et se rend dans une autre auberge.",
+      "condition": "« Si Adolphus s'est aperçu que les Personnages connaissent l'endroit où il réside ».",
+      "ref": [
+        "EDO 32 l.59"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Adolphus tente de tuer la personne qui le suit.",
+      "condition": "« toute personne seule qu'il surprendra en train de le suivre » ; il évite de se battre « si elles sont deux ou plus ».",
+      "ref": [
+        "EDO 32 l.61"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Josef",
+      "role": "Capitaine du Bérébéli. Il emmène les Personnages à Bögenhafen et les guide pendant le voyage.",
+      "motivation": "Il se rend à Bögenhafen, où il a des marchandises à livrer et des contrats à honorer, et veut y faire réparer son bateau. Il ne souhaite pas retourner à Altdorf. Il déconseille la violence contre la patrouille et presse les Personnages de fuir un procès expéditif.",
+      "ref": [
+        "EDO 29 l.5",
+        "EDO 29 l.15",
+        "EDO 31 l.19",
+        "EDO 34 l.12"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Wolmar",
+      "role": "Membre de l'équipage du Bérébéli. Pendant l'attaque, il tente avec Josef et Gilda d'éteindre les flammes et de larguer les amarres.",
+      "motivation": "Le chapitre ne lui prête que cette action : éteindre le feu et libérer le chaland.",
+      "ref": [
+        "EDO 32 l.97",
+        "EDO 32 l.99"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Gilda",
+      "role": "Membre de l'équipage du Bérébéli. Pendant l'attaque, elle tente avec Josef et Wolmar d'éteindre les flammes et de larguer les amarres.",
+      "motivation": "Le chapitre ne lui prête que cette action : éteindre le feu et libérer le chaland.",
+      "ref": [
+        "EDO 32 l.97",
+        "EDO 32 l.99"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Adolphus Kuftsos",
+      "role": "Chasseur de primes, antagoniste du chapitre. Il repère le Bérébéli, précède le groupe à Weissbruck, engage trois voyous et attaque le chaland, ou diffère son attaque.",
+      "motivation": "Au service de Dame Emmanuelle Nacht, qui l'a engagé à Ubersreik pour poursuivre la Main Pourpre sans relâche. Il est opiniâtre et use de tous les moyens pour livrer sa proie à la justice ou la tuer. Il vise celui qu'il prend pour le Magister impedimentae, veut le surprendre de nuit, et n'est pas téméraire.",
+      "ref": [
+        "EDO 36 l.9",
+        "EDO 32 l.11",
+        "EDO 32 l.15",
+        "EDO 32 l.61",
+        "EDO 32 l.65",
+        "EDO 33 l.18",
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Bengt, Gurt et Willie",
+      "role": "Trois voyous, débardeurs occasionnels, engagés par Adolphus : ils surveillent le Bérébéli et les quais, puis participent à l'attaque.",
+      "motivation": "Des hommes de main engagés, ni particulièrement brillants ni loyaux, qui parlent avec le fort accent populaire du Reikland et peuvent être amenés à révéler les plans.",
+      "ref": [
+        "EDO 36 l.27",
+        "EDO 32 l.33",
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Sergent Glucker",
+      "role": "Chef de la patrouille routière qui rattrape le chaland sur le canal.",
+      "motivation": "De bonne humeur, il prévient que des bandits ont été signalés et qu'il y a eu des meurtres sur les quais. La patrouille se dirige vers la maison d'éclusier d'Hartsklein et ne soupçonne personne à bord.",
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.17"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Patrouilleurs routiers",
+      "role": "Escorte du sergent Glucker sur le chemin de halage, adversaires possibles si les Personnages attaquent.",
+      "motivation": "Suivre le signalement de bandits. Attaqués, ils se défendent, et après 5 Rounds les survivants vont chercher des renforts à Altdorf.",
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.21"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Les deux jeunes nobles",
+      "role": "Ils ont eu un comportement odieux au Batelier. L'affrontement au Taureau noir, où l'un d'eux est tué, lance la fuite d'Altdorf.",
+      "motivation": "Le chapitre n'en donne pas. Ils ont provoqué la colère de plus en plus de gens.",
+      "ref": [
+        "EDO 29 l.11"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les bateliers croisés sur le canal",
+      "role": "Capitaines gênés par la largeur du Bérébéli, qui invectivent Josef.",
+      "motivation": "Mécontents de croiser un bateau trop large pour le canal.",
+      "ref": [
+        "EDO 31 l.25",
+        "EDO 31 l.27",
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Habitués de l'Or noir et de l'Homme heureux (variante)",
+      "role": "Ils renvoient quiconque cherche Adolphus vers l'auberge de la Trompette.",
+      "motivation": "Soudoyés par Adolphus. Ils croient à des associés attendus ou à un tour joué à des amis, et aucun ne sait où il loge.",
+      "ref": [
+        "EDO 32 l.29"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Les personnes présentes à l'Or noir",
+      "role": "Sources d'information sur Adolphus, obtenue par Subornation ou Ragot.",
+      "motivation": "Le chapitre n'en donne pas.",
+      "ref": [
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Prêtre de Sigmar (variante de la Trompette)",
+      "role": "Il mène, en chantant des cantiques, la descente des autorités de la ville dans l'établissement.",
+      "motivation": "Arrêter les personnes présentes, poursuivies pour immoralité.",
+      "ref": [
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Magistrats de Weissbruck (variante de la Trompette)",
+      "role": "Les personnes arrêtées sont traînées devant eux le lendemain matin.",
+      "motivation": "Le chapitre n'en donne pas. Les personnes arrêtées sont poursuivies pour immoralité.",
+      "ref": [
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Soldats et patrouille fluviale (variante de l'informateur anonyme)",
+      "role": "Deux unités de soldats et un bateau de la patrouille fluviale viennent contrôler le Bérébéli.",
+      "motivation": "Répondre à la dénonciation anonyme d'un groupe de dangereux bandits préparant une campagne de piraterie.",
+      "ref": [
+        "EDO 32 l.79",
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Professeur Quintus Fassbinder (Q.F.)",
+      "role": "Auteur de la lettre qui lance Adolphus sur la piste de Kastor Lieberung. Il n'apparaît pas en scène.",
+      "motivation": "Il confirme à Adolphus ses soupçons sur le Magister impedimentae, lui transmet le nom, l'itinéraire et un portrait, et se dit son fidèle serviteur.",
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 32 l.123",
+        "EDO 32 l.125",
+        "EDO 32 l.127"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Dame Emmanuelle Nacht",
+      "role": "Importante noble du Reikland, commanditaire d'Adolphus. Elle n'apparaît pas en scène.",
+      "motivation": "Faire poursuivre la Main Pourpre sans relâche.",
+      "ref": [
+        "EDO 36 l.9"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Kastor Lieberung (Magister impedimentae)",
+      "role": "Homme mort dont l'identité est la cible de la chasse, et pour qui un Personnage se fait passer.",
+      "motivation": "Le chapitre n'en donne pas. Il le présente comme membre d'une société secrète, chargé de l'acquisition et de la gestion de biens.",
+      "ref": [
+        "EDO 33 l.8",
+        "EDO 33 l.9",
+        "EDO 32 l.103"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Le Guet d'Altdorf",
+      "role": "Recherche les Personnages après le meurtre du noble (élément optionnel).",
+      "motivation": "Quelqu'un semble penser que les aventuriers ont suivi leurs tourmenteurs et se sont vengés ; vu le rang de la victime, un procès équitable est peu probable.",
+      "ref": [
+        "EDO 29 l.11",
+        "EDO 29 l.13"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Les gardes du corps des deux nobles",
+      "role": "Escorte des nobles, en fuite lors de l'affrontement au Taureau noir (rapporté).",
+      "motivation": "Le chapitre n'en donne pas : ils se sont enfuis.",
+      "ref": [
+        "EDO 29 l.11"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Les personnes liées au groupe lors de son passage au Batelier",
+      "role": "Conseillent, avec Josef, de quitter la ville au plus tôt (si les Personnages se sont liés avec quelqu'un).",
+      "motivation": "Éviter aux Personnages un procès expéditif et une exécution sommaire.",
+      "ref": [
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "La famille Gruber",
+      "role": "Dirige Weissbruck et gère le canal au nom des trois maisons nobles propriétaires ; n'apparaît pas en scène.",
+      "motivation": "Le chapitre n'en donne pas. Récemment anoblie et enrichie par les mines des collines de Skaag, elle garde un prestige mince.",
+      "ref": [
+        "EDO 31 l.11",
+        "EDO 32 l.5"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Les deux hommes aux gestes étranges de la Königsplatz",
+      "role": "Victimes d'Adolphus à Altdorf, abattues à l'arbalète ; leurs corps portent un tatouage en forme de main pourpre.",
+      "motivation": "Le chapitre n'en donne pas ; leur tatouage est le signe de la société secrète de la lettre.",
+      "ref": [
+        "EDO 32 l.11",
+        "EDO 33 l.11"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Les inconnus aux gestes étranges",
+      "role": "Traquent les Personnages qui évitent Bögenhafen : gestes dans la foule, mots sur les oreillers ou les vêtements.",
+      "motivation": "Obtenir du Magister impedimentae qu'il transmette des informations sur Bögenhafen et l'héritage.",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Les alliés et agents d'Adolphus",
+      "role": "Cités par Adolphus capturé ou prêts à reprendre sa mission ; n'apparaissent pas en scène dans ce chapitre.",
+      "motivation": "Mener à bien la mission d'Adolphus et faire tomber le Magister impedimentae, même s'il meurt.",
+      "ref": [
+        "EDO 34 l.11"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le Batelier et le quartier des quais d'Altdorf, où la nouvelle du meurtre se répand au matin.",
+      "ref": [
+        "EDO 29 l.11",
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Le Taureau noir, l'un des pires bouges des quais d'Altdorf, lieu de l'affrontement mortel (rapporté).",
+      "ref": [
+        "EDO 29 l.11"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Le pont du chaland Bérébéli : départ, voyage, patrouille, amarrages et attaque.",
+      "ref": [
+        "EDO 30 l.5",
+        "EDO 31 l.17",
+        "EDO 32 l.65"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "L'intérieur du Bérébéli de nuit, avec le poêle, la cheminée, les portes et les fenêtres : enfumage et incendie.",
+      "ref": [
+        "EDO 32 l.89",
+        "EDO 32 l.91"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Le Kaiser Reik, bras le plus large traversant Altdorf, au largage des amarres.",
+      "ref": [
+        "EDO 30 l.5"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le Reiksport, immense port hors les murs d'Altdorf : embarcadères, chantiers navals, flotte de guerre et prisons flottantes.",
+      "ref": [
+        "EDO 30 l.7",
+        "EDO 30 l.9",
+        "EDO 30 l.13"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "La grande écluse d'entrée du canal de Weissbruck, près du village de Lethov, où se paient les droits de passage.",
+      "ref": [
+        "EDO 31 l.5"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Le canal de Weissbruck et son chemin de halage, étroit, avec points de passage, barges tirées par des chevaux et embouteillages.",
+      "ref": [
+        "EDO 31 l.9",
+        "EDO 31 l.11",
+        "EDO 31 l.15",
+        "EDO 31 l.25"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "La deuxième maison d'éclusier, près du village d'Hartsklein, destination de la patrouille.",
+      "ref": [
+        "EDO 31 l.15"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Les auberges près des écluses, où l'on amarre pour la nuit : bon feu, boisson, spécialité locale et rumeurs.",
+      "ref": [
+        "EDO 31 l.11",
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Weissbruck, bourgade en plein essor au bord de la Bögen, aux entrepôts le long du canal et des berges.",
+      "ref": [
+        "EDO 32 l.5",
+        "EDO 32 l.7"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La dernière écluse, l'embarcadère et les quais de Weissbruck, où le chaland s'amarre en soirée.",
+      "ref": [
+        "EDO 32 l.9",
+        "EDO 32 l.11",
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "L'auberge de l'Or noir, voisine de l'amarrage, avec sa porte de derrière.",
+      "ref": [
+        "EDO 32 l.11",
+        "EDO 32 l.13",
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "L'auberge de l'Homme heureux, l'une des fausses pistes.",
+      "ref": [
+        "EDO 32 l.29",
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "L'auberge de la Trompette : salle principale, chambre piégée, porte de derrière, et en variante établissement sulfureux.",
+      "ref": [
+        "EDO 32 l.25",
+        "EDO 32 l.37",
+        "EDO 32 l.47",
+        "EDO 32 l.59"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Un entrepôt sur les quais, poste d'observation d'Adolphus et de ses hommes (variante).",
+      "ref": [
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "La berge où un voyou surveille le chaland sans être vu.",
+      "ref": [
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Les ruelles de Weissbruck, par lesquelles Adolphus s'enfuit.",
+      "ref": [
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "La cellule et le tribunal des magistrats, après la descente (variante).",
+      "ref": [
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Un endroit isolé de la berge de la rivière, où le chaland est amarré la première ou la deuxième nuit (variante d'attaque).",
+      "ref": [
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "La rivière Bögen entre Weissbruck et Bögenhafen, trajet de quatre jours.",
+      "ref": [
+        "EDO 32 l.9",
+        "EDO 32 l.75",
+        "EDO 34 l.5"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Une autre auberge de Weissbruck, choisie sur la carte ou créée par le MJ, où loge ou se replie Adolphus (variante).",
+      "ref": [
+        "EDO 32 l.55",
+        "EDO 32 l.57",
+        "EDO 32 l.59"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Raisons de partir pour Bögenhafen : voyage gratuit et payé avec Josef, lettre des juristes promettant richesse et anoblissement, Schaffenfest propice à trouver du travail.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 29 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Meurtre dans la nuit : l'affrontement au Taureau noir, le noble tué, la rumeur au matin et la recherche des Personnages par le Guet.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 29 l.11"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Soupçon de vengeance pesant sur les Personnages et peu d'espoir d'un procès équitable (révélé par un Test de Savoir).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 29 l.13"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Josef (et tout ami fait au Batelier) conseille vivement de quitter la ville pour éviter un procès expéditif et une exécution sommaire.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Appareillage du Bérébéli : amarres larguées, ordres du capitaine, voiles gonflées, descente sur le Kaiser Reik puis arrivée au Reiksport.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 30 l.5",
+        "EDO 30 l.7"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Le spectacle du Reiksport : vaisseaux de la Première Flotte Impériale, fanions, canons, et la taxe de Marienburg qui retient la flotte sur le fleuve.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 30 l.9"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Josef, buvant à la barre, commente le port : l'Empereur Wilhelm III qui n'a jamais quitté le Reiksport, et les prisons flottantes sans doute dirigées par leurs prisonniers.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 30 l.11",
+        "EDO 30 l.13"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Cap au sud vers le canal de Weissbruck, passage de l'écluse de Lethov contre droits de passage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 30 l.15",
+        "EDO 31 l.5"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Histoire et usage du canal de Weissbruck : achèvement, fret des mines, étroitesse, points de passage, gestion par les Gruber et droits de passage.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 31 l.9",
+        "EDO 31 l.11"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Au matin, des patrouilleurs routiers suivent le chaland sur le chemin de halage, puis trottent à ses côtés.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.17"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Le sergent Glucker bavarde avec le pont et prévient : bandits signalés, un jeune noble et deux artisans tués sur les quais la nuit dernière.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 31 l.17"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Josef déconseille le recours à la violence face à la patrouille.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 31 l.19"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Lente progression sur le canal : le Bérébéli s'arrête souvent pour laisser passer barges et chalands, à la grande humeur des capitaines.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 31 l.25"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Cris des bateliers : « Dégage ta barge du Weissbruck ! », « T'es trop gros ! », « Rentre chez toi ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 31 l.27"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Josef salue tout le monde d'un sourire, boit et accorde la bénédiction de Bögenhauer.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 31 l.29"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Réplique de Josef sur Bögenhauer, dieu de la rivière Bögen, à qui l'on jette un légume dans le canal.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 31 l.31"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "La pluie, près de trois jours de voyage, et les soirées près du feu aux auberges des écluses avec boisson et rumeurs.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Description de Weissbruck : essor, famille Gruber, constructions, entrepôts de charbon, fer, laine et vin.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.5",
+        "EDO 32 l.7"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Arrivée à Weissbruck : dernière écluse, remontée de la Bögen, péniches amarrées, trafic dense et auberges visibles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.9"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Un individu trapu aux vêtements salis par le voyage, arbalète au dos, observe l'amarrage depuis l'Or noir puis rentre. Un Test de Perception fait reconnaître l'homme de la Königsplatz.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Ce qu'on apprend à l'Or noir : l'homme est un chasseur de primes arrivé tard la nuit dernière, et peut-être où il loge.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Indication des habitués soudoyés : Adolphus résiderait à la Trompette (variante).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 32 l.29"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "La chambre piégée de la Trompette, d'où l'on ressort meurtri et les mains vides pour tomber dans l'embuscade.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.25"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Adolphus en grande conversation avec trois voyous dans la salle. S'ils sont surpris à écouter, ils se taisent et fixent l'intrus, prêts à se défendre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.37",
+        "EDO 32 l.41"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Ordres d'Adolphus surpris : un homme surveille et suit le Bérébéli et signale son départ, les deux autres reviendront plus tard.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 32 l.43"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Variante sulfureuse : la nature de l'établissement qui horrifie ou embarrasse, puis la descente menée par un prêtre de Sigmar, la cellule et les magistrats.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.47",
+        "EDO 32 l.49",
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Dénonciation anonyme d'Adolphus aux autorités : de dangereux bandits préparent une péniche pour une campagne de piraterie (variante).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 32 l.79"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Attaque de nuit : montée à bord, enfumage par la cheminée, quintes de toux, pots d'huile enflammée à la sortie.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.89",
+        "EDO 32 l.91"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Tir d'arbalète embusqué contre la sentinelle, puis les hommes arrivent du côté opposé avec l'huile pour faire du bateau un brasier.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.93"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Josef, Wolmar et Gilda éteignent les feux et larguent les amarres. Les dégâts seront réparés le lendemain par Josef.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.97",
+        "EDO 32 l.99"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Découverte sur le corps d'Adolphus de la lettre, accompagnée d'un croquis ressemblant au Personnage qui se fait passer pour Lieberung, avec les seules initiales Q.F.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 32 l.103"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Document 7 : la lettre de Q.F. à Herr Adolphus Kuftsos (adresse à l'auberge-relais des Neuf Etoiles, corps et signature).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 32 l.109",
+        "EDO 32 l.111",
+        "EDO 32 l.113",
+        "EDO 32 l.115",
+        "EDO 32 l.117",
+        "EDO 32 l.119",
+        "EDO 32 l.121",
+        "EDO 32 l.123",
+        "EDO 32 l.125",
+        "EDO 32 l.127",
+        "EDO 32 l.129"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Déductions tirées de la lettre : identité d'Adolphus, Magister impedimentae (« maître des biens »), Lieberung, les deux morts d'Altdorf, la main pourpre, et le soupçon d'un appât à Bögenhafen.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 33 l.7",
+        "EDO 33 l.8",
+        "EDO 33 l.9",
+        "EDO 33 l.10",
+        "EDO 33 l.11",
+        "EDO 33 l.12"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Adolphus, en difficulté, abandonne ses hommes et disparaît dans les ruelles de Weissbruck.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Trajet de quatre jours vers Bögenhafen, sans incident, ou avec réparations constantes si le Bérébéli a brûlé.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 34 l.5"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Arguments de Josef et des autres PNJ pour poursuivre : sécurité ou piste Adolphus, réparations et contrats à Bögenhafen, enquête sur la main pourpre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 34 l.9",
+        "EDO 34 l.10",
+        "EDO 34 l.12",
+        "EDO 34 l.13"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Adolphus capturé jure que l'héritage existe et pousse le groupe à aller à Bögenhafen, espérant que son piège fonctionne.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 34 l.11"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Si le groupe évite Bögenhafen : partout, des inconnus font des gestes étranges puis disparaissent dans la foule.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Mots laissés sur les oreillers ou les vêtements : « Quelles nouvelles de Bögenhafen ? » et « Qu'en est-il de l'héritage ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Portrait d'Adolphus Kuftsos : apparence banale, cicatrice livide au cou, voix lente, sifflante et sinistre, grognements constants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDO 36 l.9"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Aveux des hommes de main capturés sur les plans d'Adolphus, avec un fort accent populaire du Reikland.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Demandes de moins en moins aimables pour que le Magister impedimentae transmette des informations (si le groupe évite Bögenhafen).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Contrôle du Bérébéli par les soldats et la patrouille fluviale, soupçonnant le groupe d'armer et de renforcer le bateau pour la piraterie (variante de l'informateur).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Rumeurs entendues aux auberges d'écluse : le chapitre n'en donne pas le texte et renvoie à la page 57 (EDO 43 l.33).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDO 31 l.33"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Comprendre qu'un procès équitable est peu probable après le meurtre du noble (élément optionnel pour hâter le départ).",
+      "competence": "Savoir (Loi) ou Savoir (Reikland ou Altdorf)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 29 l.13"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Reconnaître en l'homme à l'arbalète, devant l'Or noir, celui qui a fait venir les hommes aux gestes étranges sur la Königsplatz.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 32 l.11"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Obtenir des informations sur Adolphus auprès des clients de l'Or noir : chasseur de primes arrivé tard la nuit précédente, et éventuellement son logement.",
+      "competence": "Subornation ou Ragot",
+      "difficulte": "Non précisée par le livre",
+      "ref": [
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Se faufiler à l'auberge de la Trompette pour entendre la conversation d'Adolphus et des trois voyous.",
+      "competence": "Discrétion (Urbaine)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 32 l.39"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "En surveillant la Trompette, voir Adolphus quitter les lieux.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 32 l.59"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Suivre Adolphus sans se faire remarquer.",
+      "competence": "Discrétion (Urbaine) contre Perception",
+      "difficulte": "Test Opposé",
+      "ref": [
+        "EDO 32 l.59"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Enfumés à bord : à chaque Round, résister à la fumée ou subir un État Exténué, qu'une Action peut retirer.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 32 l.89"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Les agresseurs lancent des pots d'huile enflammée sur qui ouvre porte ou fenêtre : attaque à distance, à laquelle on s'oppose avec Esquive ; dégâts +7 et 2 États En flammes ; avec un Échec Impressionnant (-4 DR) ou pire, le lanceur s'inflige 2 États En flammes.",
+      "competence": "Capacité de Tir (opposable par Esquive)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 32 l.91"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Tirer les conclusions de la lettre pour les joueurs en difficulté : une information, puis une de plus par tranche de +2 DR.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDO 33 l.5"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Faire révéler les plans d'Adolphus à Bengt, Gurt ou Willie capturés.",
+      "competence": "Intimidation ou Subornation",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Si l'un des hommes de main est blessé au combat, Adolphus teste ; en cas d'échec chaque malfrat acquiert un État Brisé.",
+      "competence": "Commandement",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Patrouilleurs routiers du sergent Glucker sur le chemin de halage (effectif non chiffré) : rencontre non hostile par défaut. Attaqués, ils se défendent ; après plus de 5 Rounds, les survivants galopent chercher des renforts à Altdorf.",
+      "ref": [
+        "EDO 31 l.15",
+        "EDO 31 l.17",
+        "EDO 31 l.21"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Trompette : Adolphus en conversation avec trois voyous dans la salle principale ; ils ne recourent pas à la violence à moins d'être attaqués.",
+      "ref": [
+        "EDO 32 l.37",
+        "EDO 32 l.41"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Variante « C'est un piège » : chambre piégée à la Trompette, puis embuscade d'Adolphus et de ses hommes de main quand les Personnages ressortent meurtris.",
+      "ref": [
+        "EDO 32 l.25"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Filature d'Adolphus : il tente de tuer une personne seule qui le suit, et évite le combat à deux ou plus.",
+      "ref": [
+        "EDO 32 l.61"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Attaque du Bérébéli amarré de nuit par Adolphus et ses hommes ; s'il est laissé sans surveillance, ils l'attendent à bord et ceux qui leur font face subissent un État Surpris, sauf préparation particulière.",
+      "ref": [
+        "EDO 32 l.65",
+        "EDO 32 l.67"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Option « Une nuit tranquille » : l'attaque est reportée à la première ou deuxième nuit, sur une berge isolée de la rivière.",
+      "ref": [
+        "EDO 32 l.75"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Option « Enfumés » : fumée par le poêle ou des chiffons huilés, pots d'huile enflammée, puis attaque des sortants par Adolphus et ceux de ses hommes qui ne brûlent pas. Si un garde est sur le pont, Adolphus tente d'abord de l'abattre à l'arbalète depuis une embuscade.",
+      "ref": [
+        "EDO 32 l.89",
+        "EDO 32 l.91",
+        "EDO 32 l.93"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Pendant le combat, Josef, Wolmar et Gilda éteignent les flammes et larguent les amarres : au moins 20 Rounds, 6 Rounds en coupant les cordes (6 Points de Blessure, Bonus d'Endurance 4).",
+      "ref": [
+        "EDO 32 l.97"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Option « Un informateur anonyme » : à la place de l'attaque, deux unités de soldats appuyées par un bateau de la patrouille fluviale, à convaincre.",
+      "ref": [
+        "EDO 32 l.79",
+        "EDO 32 l.81"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Adolphus Kuftsos, maître chasseur de primes humain (Argent 5) : M4 CC48 CT58 F51 E55 I35 Ag57 Dex35 Int30 FM34 Soc27 B18 ; Arbalète +9 (60), Épée +9, Armure 2. Si le combat tourne mal, il abandonne ses hommes et s'enfuit.",
+      "ref": [
+        "EDO 36 l.11",
+        "EDO 36 l.15",
+        "EDO 36 l.21",
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Bengt, Gurt et Willie, trois voyous (porteur humain, Bronze 3) : M4 CC33 CT33 F36 E43 I32 Ag43 Dex27 Int24 FM25 Soc27 B13 ; Massues +7, Armure (Cuir) 1, Préjugé (Gens riches).",
+      "ref": [
+        "EDO 36 l.27",
+        "EDO 36 l.29",
+        "EDO 36 l.33",
+        "EDO 36 l.35"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Variante « Une situation compromettante » : descente à la Trompette des autorités de la ville, menées par un prêtre de Sigmar (effectif non chiffré) ; toutes les personnes présentes passent la nuit en cellule.",
+      "ref": [
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Variante « Longue est la route » : Adolphus, Bengt, Gurt et Willie, installés dans un entrepôt sur les quais, les trois hommes se relayant en patrouille toutes les 20 minutes environ.",
+      "ref": [
+        "EDO 32 l.33"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Adolphus Kuftsos, complément de statbloc : Discrétion (Urbaine) 77, Perception 55, Projectiles (Arbalète) 73, Corps-à-corps (Base) 63, Résistance 85, Commandement 37 ; Talents Coup puissant, Discret 2, Frappe assommante, Haine (Cultistes), Impitoyable, Infatigable, Sprinter, Tireur de précision, Destinée.",
+      "ref": [
+        "EDO 36 l.17",
+        "EDO 36 l.19"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Voyage gratuit avec Josef jusqu'à Bögenhafen, et même un peu d'argent (montant non chiffré dans ce passage).",
+      "ref": [
+        "EDO 29 l.5"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "PX d'interprétation et de bons moments, à la fin de la séance, en plus des PX ci-dessous (non chiffrés).",
+      "ref": [
+        "EDO 35 l.7"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "5 à 10 PX pour avoir poursuivi Adolphus Kuftsos.",
+      "ref": [
+        "EDO 35 l.9"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "10 à 20 PX chacun pour avoir survécu à l'attaque du Bérébéli.",
+      "ref": [
+        "EDO 35 l.10"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Accomplissement particulièrement remarquable d'un Personnage : PX à l'échelle des montants ci-dessus.",
+      "ref": [
+        "EDO 35 l.12"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Objet : la lettre de Q.F. (Document 7) avec un croquis, trouvée sur Adolphus mort et fouillé ; s'il survit à l'attaque, elle n'est récupérée qu'après son piège à Bögenhafen.",
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 32 l.105"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Possessions d'Adolphus, butin possible s'il est vaincu (le livre ne le dit pas butin) : arbalète avec 40 carreaux, cheval, 20 mètres de corde, épée, 3 paires de menottes en fer avec serrures et clés.",
+      "ref": [
+        "EDO 36 l.23"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Les Personnages détiennent la lettre des juristes promettant richesse et anoblissement à « Kastor Lieberung ».",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 29 l.5",
+        "EDO 33 l.9"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Un Personnage se fait passer pour Kastor Lieberung (le croquis lui ressemble fort).",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 34 l.13"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Josef se rend à Bögenhafen et présente la Schaffenfest comme un bon endroit où trouver du travail.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 29 l.5"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Des Personnages ont pu intégrer l'équipage du Bérébéli ; Josef sera très déçu s'ils ne tiennent pas leurs engagements.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 30 l.5",
+        "EDO 34 l.12"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Les Personnages ont subi le comportement des deux jeunes nobles au Batelier, où ils ont pu se lier avec des personnes présentes.",
+      "sens": "lu",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 29 l.11",
+        "EDO 29 l.15"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Épisode de la Königsplatz : hommes aux gestes étranges, retrouvés morts, abattus à l'arbalète, la nuit précédant le départ.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 32 l.11",
+        "EDO 33 l.11"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Les Personnages ont pu fouiller les corps et découvrir les tatouages en forme de main pourpre.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDO 33 l.11"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Les Personnages sont recherchés par le Guet d'Altdorf pour le meurtre d'un noble (élément optionnel) ; à leur retour, les vrais coupables auront été appréhendés.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 29 l.11",
+        "EDO 29 l.15",
+        "EDO 34 l.12"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Patrouille attaquée et combat de plus de 5 Rounds : nom du Bérébéli et signalements transmis, groupe pourchassé par les patrouilleurs routiers dans tout le Reikland.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 31 l.21"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Après avoir aperçu Adolphus : le chercher, partir aussitôt pour Bögenhafen, ou passer la nuit à Weissbruck avec des précautions.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.17",
+        "EDO 32 l.65"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Adolphus sait que les Personnages connaissent son logement : il quitte la Trompette par derrière pour une autre auberge.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.59"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Option « Une situation compromettante » : descente des autorités, nuit en cellule et poursuites pour immoralité.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.47",
+        "EDO 32 l.51"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Le Bérébéli est endommagé ou brûlé : réparations pendant le trajet, et d'autres à faire à Bögenhafen.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 32 l.99",
+        "EDO 34 l.5",
+        "EDO 34 l.12"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Sort d'Adolphus : mort, vivant, ou capturé et interrogé (il pousse alors à aller à Bögenhafen).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 34 l.9",
+        "EDO 34 l.10",
+        "EDO 34 l.11"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Adolphus en fuite (ou temporisant) réapparaît à Bögenhafen, où il prépare son piège.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 33 l.20",
+        "EDO 32 l.85"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "La lettre de Q.F. est trouvée, ou reste hors d'atteinte jusqu'au piège de Bögenhafen.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 32 l.103",
+        "EDO 32 l.105"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Connaissances acquises : identité d'Adolphus, société secrète, Kastor Lieberung était le Magister impedimentae, la main pourpre en serait le signe, la lettre de Lock, Stock et Barl est peut-être un appât.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 33 l.7",
+        "EDO 33 l.9",
+        "EDO 33 l.11",
+        "EDO 33 l.12"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Les Personnages vont à Bögenhafen ou refusent d'y aller (le livre prévoit alors une traque insistante qui les y ramène).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "EDO 33 l.12",
+        "EDO 34 l.15"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Un Personnage a reconnu en l'homme de l'Or noir celui de la Königsplatz, ou a appris qu'il est chasseur de primes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.11",
+        "EDO 32 l.13"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Des hommes de main capturés ont révélé les plans d'Adolphus.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 36 l.27"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Variante de l'informateur : le groupe est dénoncé comme pirate aux autorités de Weissbruck et doit les convaincre du contraire.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDO 32 l.79",
+        "EDO 32 l.81"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "D'Altdorf au Reiksport : moins d'une heure.",
+      "ref": [
+        "EDO 30 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Sous la pluie, le voyage sur le canal de Weissbruck (90 km) dure quasiment trois jours, avec peu d'incidents.",
+      "ref": [
+        "EDO 31 l.9",
+        "EDO 31 l.33"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "De Weissbruck à Bögenhafen : quatre jours, sans incident sauf si le Bérébéli a été brûlé (réparations constantes).",
+      "ref": [
+        "EDO 34 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Dangerosité d'Adolphus : il veut attaquer de nuit par surprise, n'est pas téméraire, et s'enfuit si le combat tourne mal. Le livre invite à traiter sa mort ou sa fuite avec souplesse plutôt qu'à truquer les dés.",
+      "ref": [
+        "EDO 32 l.15",
+        "EDO 32 l.61",
+        "EDO 33 l.16",
+        "EDO 33 l.20"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Public visé par les encarts : des joueurs expérimentés, qui connaissent la Trompette ou s'attendent à l'attaque ; les variantes servent à préserver la surprise.",
+      "ref": [
+        "EDO 32 l.21",
+        "EDO 32 l.71"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Si le groupe évite Bögenhafen : deux ou trois aventures perturbées par la traque avant que la plupart des joueurs ne renoncent.",
+      "ref": [
+        "EDO 34 l.15"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

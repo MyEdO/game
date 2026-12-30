@@ -70,6 +70,13 @@ describe('sceneZonesToBattle — zones authorées → BattleZone PERMANENTES', (
     expect(z.tiles).toEqual([{ x: 4, y: 4 }]);
     expect(spellEffectOps(z.onCross)[0]).toMatchObject({ op: 'wounds', amount: 7 });
   });
+  // EDO 32 l.89
+  it('le Test de chaque Round (`roundTest`) décide de `perRound` : son échec seul le joue', () => {
+    const [z] = sceneZonesToBattle([
+      { id: 'fumee', label: 'Fumée', area: { kind: 'rect', x: 4, y: 4, w: 1, h: 1 }, roundTest: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, perRound: [{ op: 'condition', id: { id: 'extenue' } }] },
+    ]);
+    expect(z.perRound).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' } }, reussite: { etapes: [] }, echec: { effet: { ops: [{ op: 'condition' }] } } });
+  });
   it('liste absente → []', () => {
     expect(sceneZonesToBattle(undefined)).toEqual([]);
   });

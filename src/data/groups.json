@@ -1888,5 +1888,65 @@
       "page": 20,
       "note": "ADE II 08 l.164"
     }
+  },
+  {
+    "id": "ceux-qui-semblent-faibles",
+    "type": "groups",
+    "label": "Ceux qui semblent faibles",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 41,
+      "note": "EDO 28 l.45"
+    }
+  },
+  {
+    "id": "pauvres",
+    "type": "groups",
+    "label": "Pauvres",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 41,
+      "note": "EDO 28 l.63"
+    }
+  },
+  {
+    "id": "roturiers",
+    "type": "groups",
+    "label": "Roturiers",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 41,
+      "note": "EDO 28 l.63"
+    }
+  },
+  {
+    "id": "ceux-que-leurs-employeurs-n-aiment-pas",
+    "type": "groups",
+    "label": "Tous ceux que leurs employeurs n'aiment pas",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 41,
+      "note": "EDO 28 l.85"
+    }
+  },
+  {
+    "id": "radins",
+    "type": "groups",
+    "label": "Radins",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 42,
+      "note": "EDO 28 l.127"
+    }
+  },
+  {
+    "id": "clients-desagreables",
+    "type": "groups",
+    "label": "Clients désagréables",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 42,
+      "note": "EDO 28 l.127"
+    }
   }
 ]

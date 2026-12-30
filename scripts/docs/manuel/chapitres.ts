@@ -82,7 +82,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
   };
   for (const { reponse, dit, qui } of repliques) for (const e of effetsDe(reponse.flow)) if (e.type === 'setFlag') noter(e.flag, dit, qui);
   for (const o of narratif.origines ?? []) for (const e of effetsDe(o.flow)) if (e.type === 'setFlag') noter(e.flag, `l’origine « ${o.titre} »`, null);
-  for (const s of scenes) for (const c of s.encounters ?? []) for (const e of effetsDe(c.onVictory)) if (e.type === 'setFlag') noter(e.flag, `une victoire sur ${enListe((c.members ?? []).map((m) => ('entityId' in m && m.entityId ? nomDe(m.entityId.id) : 'l’adversaire')), 'et')}`, null);
+  for (const s of scenes) for (const c of s.encounters ?? []) for (const [suite, dit] of [[c.onVictory, 'une victoire'], [c.onDefeat, 'une défaite ou une fuite']] as const) for (const e of effetsDe(suite)) if (e.type === 'setFlag') noter(e.flag, `${dit} ${dit === 'une victoire' ? 'sur' : 'devant'} ${enListe((c.members ?? []).map((m) => ('entityId' in m && m.entityId ? nomDe(m.entityId.id) : 'l’adversaire')), 'et')}`, null);
 
   const laMarque = (marque: string, chez: string | null): string => {
     const [premiere, ...autres] = poses.get(marque) ?? [];

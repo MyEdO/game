@@ -244,7 +244,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   prendreLesPostures(scene, combatants, get().catalogue);
   const battle: BattleState = {
     ...batailleOuverte(ouverture, combatants, surprise?.embusque),
-    onVictory: victoire ?? enc.onVictory, auRound: enc.auRound, ...sortieDePoursuite, amarrages, gensDuBord,
+    onVictory: victoire ?? enc.onVictory, onDefeat: enc.onDefeat, auRound: enc.auRound, ...sortieDePoursuite, amarrages, gensDuBord,
     // Pièges et hasards authorés de la scène : des zones de bataille PERMANENTES.
     zones,
   };
@@ -265,15 +265,21 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   bus.emit(EVT.SCENE_DIRTY);
 }
 
+/** Les suites `flows` d'une bataille en une seule, dans l'ordre. */
+const enchainer = (...flows: (Flow | undefined)[]): Flow | undefined => {
+  const etapes = flows.filter((f) => f !== undefined);
+  return etapes.length > 1 ? { kind: 'sequence', etapes } : etapes[0];
+};
+
 /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qu'elle attend encore (`membresAttendus`) :
- *  enrôlés et posés comme à l'ouverture, inscrits (`prendrePart`), puis accueillis (`accueillirLesRenforts`). Ses `onVictory` et
- *  `auRound` s'ajoutent à ceux de la bataille. MSR 21 l.39 ; MyEdO/game#5211 */
+ *  enrôlés et posés comme à l'ouverture, inscrits (`prendrePart`), puis accueillis (`accueillirLesRenforts`). Ses `onVictory`,
+ *  `onDefeat` et `auRound` s'ajoutent à ceux de la bataille. MSR 21 l.39 ; MyEdO/game#5211 */
 export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string): void {
   const { scene, catalogue: cat } = get();
   const battle = batailleEnCours(get());
   if (!scene || !battle || refusDEngagerLaRencontre(get(), encounterId)) return;
   if (confierAuxNaissances(get, set, [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: encounterId } } } }])) return;
-  const { onVictory, auRound = [], camps: declares } = structuredClone(garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')); // #2097
+  const { onVictory, onDefeat, auRound = [], camps: declares } = structuredClone(garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')); // #2097
   if (declares) battle.camps = campsALEntree(declares, battle);
   const o: Enrolement = { get, scene, cat, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat), sortie: [] };
   const { corps } = enrolerLesMembres(o, { id: encounterId, members: membresAttendus(scene, battle, encounterId) });
@@ -290,7 +296,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
     flags: ouverteUneFois(get().flags, garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')),
     battle: {
       ...battle, auRound: [...battle.auRound ?? [], ...auRound],
-      ...(onVictory ? { onVictory: battle.onVictory ? { kind: 'sequence', etapes: [battle.onVictory, onVictory] } : onVictory } : {}),
+      onVictory: enchainer(battle.onVictory, onVictory), onDefeat: enchainer(battle.onDefeat, onDefeat),
       log: prolonger(get(), battle.log, evLines([...corps.map((c) => entreeEnPresence(c, 'renfort')), ...o.sortie, ...loges], 'etat')),
     },
     scene: releaseSeatsOfCombatants(get().scene, corps, get().party),
@@ -542,7 +548,7 @@ function batailleOuverte({ get, cat, enc, camps, sortie }: OuvertureDuCombat, co
     movementUsed: 0, movedPreAction: false, acted: false, over: null, objetsUtilises: [],
     log: prolonger(get(), [], [ev('round', entreeDeJalon({ flux: 'combat', moment: 'ouverture' })), ...evLines(sortie, 'etat')]),
     victoryCondition: enc.victoryCondition,
-    ...(rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
+    ...(enc.rixe || rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
     camps, siege: enc.siege, dangereuse: enc.dangereuse, butinDesVaincus: enc.butinDesVaincus, deroute: enc.deroute,
     advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, { ...enc, camps }) : undefined,
   };

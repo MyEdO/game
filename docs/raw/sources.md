@@ -122,10 +122,17 @@ développe. Chaque ligne nomme le passage et ce qu'il fonde.
 | `MSR 55 l.123`, `MSR 57 l.94`, `MSR 58 l.13`, `MSR 64 l.30`, `MSR 69 l.7` | hors-la-loi et château von Wittgenstein |
 | `NADJ 46 l.31` | la gravin Maria-Ulrike et ses rivaux |
 
-### Chapitres 1 et 2 de L'Ennemi dans l'Ombre
+### Chapitres 1 à 4 de L'Ennemi dans l'Ombre
 
 `EDO 06 l.5-7`, `EDO 07 l.7`, `EDO 08 l.3-57`, `EDO 14 l.5-45`, `EDO 16 l.15-68` et `EDO 17 l.5-9` : l'auberge, la route,
 le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » (dossiers du projet du jeu de rôle).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `EDO 21 l.17-30` | l'arrivée à Altdorf, et ce que la ville fait aux nouveaux venus et à leur Sixième Sens |
+| `EDO 24 l.5-25`, `EDO 26 l.5-121` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
+| `EDO 32 l.5-105` | Weissbruck, et l'attaque du Bérébéli : fumée de la cabine, pots d'huile enflammée, amarre |
+| `EDO 36 l.9-35` | Adolphus Kuftsos et ses hommes de main, que sa blessure et un Commandement raté laissent Brisés |
 
 ## EXCLU des règles
 

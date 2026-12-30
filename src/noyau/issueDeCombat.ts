@@ -1,6 +1,6 @@
 /** Issue d'un combat : victoire, défaite, fuite, butin, vol de cargaison (#327). */
 import { entreeDeSansObjet } from '../engine/journal';
-import { applyEffects, harvestVictoryCreature } from './effets/effets';
+import { applyEffects, harvestVictoryCreature, runFlow } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { attribuerLaLigne, destinerLaLigne, livrerLeButin } from './effets/butin';
 import * as massBattleFlow from './massBattleFlow';
@@ -51,8 +51,10 @@ export function choixDuButin(get: Get, set: Set) {
 }
 
 /** Quitte le combat que le groupe n'a pas gagné : le sort du convoi (#327), l'exploration, et le lieu du groupe, sa scène
- *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
+ *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505) ; puis
+ *  la suite de l'auteur (`EncounterDef.onDefeat`), que clôt `teardownDuRepli`. */
 function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuCamp, 'victoire'>): void {
+  const suite = get().battle?.onDefeat;
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
   if (issue === 'fuite') semerAuCombat(get, set);
   if (get().scene) set({ mode: 'exploration', battle: null });
@@ -65,8 +67,7 @@ function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuCamp, 'victo
     if (refuge !== lieu) set(avecLaPosition(get(), { lieu: refuge.id }));
     if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
   }
-  resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
-  if (get().tourDeCampagne && get().party.every((h) => h.dead)) checkPartyWiped(get, set);
+  cloturer(get, set, suite && runFlow(get, set, suite), [{ verbe: 'teardownDuRepli' }]);
 }
 
 /** Les sorties des fenêtres de fin de combat : la victoire, la défaite, la fuite, le butin. */
@@ -153,6 +154,10 @@ export const TABLES = {
       // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant ; un combat
       // que la victoire ouvre la garde jusqu'à sa propre sortie (`reprendreLaPile`). #4123
       reprendreLaPile(get, set);
+    },
+    teardownDuRepli: (get, set) => {
+      reprendreLaPile(get, set);
+      if (get().tourDeCampagne && get().party.every((h) => h.dead)) checkPartyWiped(get, set);
     },
   },
 } satisfies FragmentDeTables;
