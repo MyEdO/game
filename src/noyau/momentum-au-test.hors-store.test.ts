@@ -169,9 +169,9 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
     }
   });
 
-  it('cœur 5e : le vainqueur gagne le Momentum, le perdant le perd (CRB 037 l.11, l.17)', () => {
+  it('cœur 5e : la règle n’y est pas, le geste est refusé et l’élan ne bouge pas (CRB 086 l.45-47)', () => {
     const cat = catalogueAvec({}, { regles, coeur: '5e' });
-    expect(apresAuContact(cat, 'reussite', [0, 1]), 'le héros l’emporte').toEqual([1, 0]);
-    expect(apresAuContact(cat, 'echec', [1, 0]), 'l’ennemi l’emporte').toEqual([0, 1]);
+    expect(apresAuContact(cat, 'reussite', [0, 1])).toEqual([0, 1]);
+    expect(apresAuContact(cat, 'echec', [1, 0])).toEqual([1, 0]);
   });
 });

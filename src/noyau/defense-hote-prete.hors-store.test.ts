@@ -126,9 +126,9 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
   });
 
   it('hors de l’étape de défense, ses gestes sont refusés (`sansJet`) : la fenêtre ne se joue que depuis son étape', () => {
-    // Graine 2, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
+    // Graine 14, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
     // suivant est posée quand le curseur est sur l'étape `critique`.
-    const { tireur, ours } = setup(2, { destabilisante: false });
+    const { tireur, ours } = setup(14, { destabilisante: false });
     expect(ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], { passe: PASSE }, ours.chargedThisTurn)).toBe(true);
     g().jetLancer('cascade', idDeLaDefense(g()));
     expect(defenseEnCours(g())?.result?.hit).toBe(true);
