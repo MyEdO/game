@@ -163,7 +163,7 @@ function etatQueSonActionRetire(c: Readonly<Combatant>, cat: Catalogue): string 
 
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte, ou un compte de Rounds depuis la pose qu'il avance ? */
 function porteUneDureeEnRounds(c: Combatant): boolean {
-  return (c.activeEffects ?? []).some((e) => e.duration.scale === 'rounds' || e.roundsDepuisLaPose != null)
+  return (c.activeEffects ?? []).some((e) => e.duration.scale === 'rounds')
     || c.conditions.some((x) => x.roundsLeft != null || x.roundsDepuisLaPose != null || x.pionsLies?.some((p) => p.roundsLeft != null))
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null)
     || c.focus?.roundsLeft != null;

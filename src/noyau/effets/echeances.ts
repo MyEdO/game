@@ -50,9 +50,10 @@ export function eteindreLeFoyer(get: Get, set: SetFn, { caster, source }: Schedu
   for (const line of changerLesZones(get, set, zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id))) get().ecrireAuJournal(line);
 }
 
-/** Les ops d'un soin différé, ce qu'elles lisent de `lanceur` et du DR de son lancer résolu quand il se programme. LDB 43 l.20 ; CRB 067 l.245 */
+/** Les ops d'un soin différé, ce qu'elles lisent de `lanceur` et du DR de son lancer résolu quand il se programme. LDB 43 l.20, l.97 ; CRB 067 l.245, l.296 */
 const soinsDuLanceur = (ops: readonly GameOp[], lanceur: Combatant, drs: DrsDuCtx, cat: Catalogue): GameOp[] => ops.map((o) => {
   if (o.op === 'heal') { const { parDR, ...soin } = o; return { ...soin, amount: resolveFormula(o.amount, lanceur, undefined, undefined, undefined, undefined, undefined, drs, cat) + slBonus(drs, parDR) }; }
+  if (o.op === 'cureCriticalWound') { const { countParDR, ...soin } = o; return { ...soin, count: (o.count ?? 1) + slBonus(drs, countParDR) }; }
   return o;
 });
 
