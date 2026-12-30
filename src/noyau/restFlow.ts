@@ -828,7 +828,7 @@ function tirerLaTableDeLaNuit(
   const { label, icon } = TABLES_DE_LA_NUIT[tableId];
   const id = `${tableId}-${meta?.beteLiee ?? actorId}`;
   const table = tableStep({ id, kind: 'tableDuRepos', label: t(label), icon, actorId, table: { tableId }, stake: enjeuDuTirage(tableId, cat), ...(meta ? { meta } : {}) });
-  return table ? [table, coutureStep({ id: `${id}-fin`, kind: 'suiteDuRepos', label: t('rf.nuit') })] : [];
+  return table ? [table, coutureStep({ id: `${id}-fin`, kind: 'suiteDuRepos', label: t('rf.nuit'), actorId })] : [];
 }
 
 /** Les voleurs de la nuit réglée `p` : leur table pour le dormeur de la chambre commune, le dé qui le désigne d'abord

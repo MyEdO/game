@@ -117,7 +117,7 @@ function deDeLaTable(etat: Partie): string {
 
 /** Un autre jet de la même étape, sous le premier : qui le jette, son nom s'il en diffère, son dé, et ce qu'il lit s'il en dit plus. */
 const autreJet = (premier: Jet, e: Jet): string =>
-  [e.qui, e.libelle === premier.libelle ? null : e.libelle, e.resultat, e.verdict === e.resultat ? null : e.verdict].filter(Boolean).join(t('ecran.separateur'));
+  [e.qui, e.libelle === premier.libelle ? null : e.libelle, e.resultat, e.verdict === e.resultat || e.verdict === e.libelle ? null : e.verdict].filter(Boolean).join(t('ecran.separateur'));
 
 /** Un tirage sans seuil : qui tire à gauche ; au large, son dé et ce qu'il lit, ou la table qu'il tire, sous son
  *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. Une table que
