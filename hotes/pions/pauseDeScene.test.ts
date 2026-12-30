@@ -120,24 +120,36 @@ describe('les options en scène', () => {
     expect([regles(place).length, fermer.mock.calls.length]).toEqual([toutes, 0]);
   });
 
-  it('une règle changée marque sa famille ; la valeur de départ l’y rend', () => {
+  /** Presse, dans la tuile de la règle `id`, une valeur qu'elle n'a pas. */
+  const changer = (place: HTMLElement, id: string) => place.querySelector<HTMLElement>(`.gs-reglage:has([data-regle="${id}"]) .gs-modes > [aria-pressed="false"]`)!.click();
+  const auPanneau = (place: HTMLElement) => [...place.querySelectorAll<HTMLElement>('.gs-panneau:last-of-type .gs-ligne')];
+
+  it('une règle que sa tuile règle ne redit pas ses valeurs au panneau ; changée, elle marque sa famille et offre le retour au départ', () => {
     const { place, presser } = pause('options');
     presser('[data-regle="penurie-d-eau"]');
     expect(place.querySelector('.gs-panneau:last-of-type h2')!.textContent).toBe('Pénurie d’eau');
-    const valeurs = () => [...place.querySelectorAll<HTMLElement>('.gs-panneau:last-of-type .gs-ligne')];
     const changees = () => place.querySelectorAll('.gs-changee').length;
-    expect(changees()).toBe(0);
-    valeurs().find((v) => !v.classList.contains('tenu'))!.click();
-    expect(changees()).toBe(1);
-    valeurs().find((v) => v.textContent!.includes('réglage de départ') || v.textContent!.includes('Ce que dit le livre'))!.click();
-    expect(changees()).toBe(0);
+    expect([changees(), auPanneau(place).length]).toEqual([0, 0]);
+    changer(place, 'penurie-d-eau');
+    expect([changees(), auPanneau(place).length]).toEqual([1, 1]);
+    auPanneau(place)[0]!.click();
+    expect([changees(), auPanneau(place).length]).toEqual([0, 0]);
+  });
+
+  it('une règle trop longue pour sa tuile n’y montre que sa valeur, et les offre toutes au panneau', () => {
+    const { place, presser } = pause('options');
+    const sansBoutons = [...place.querySelectorAll<HTMLElement>('.gs-reglage:has([data-regle]):not(:has(.gs-modes, .gs-curseur)) [data-regle]')].map((r) => r.dataset.regle!);
+    expect(sansBoutons.length).toBeGreaterThan(0);
+    for (const id of sansBoutons) {
+      presser(`[data-regle="${id}"]`);
+      expect([id, auPanneau(place).length > 1]).toEqual([id, true]);
+    }
   });
 
   it('« Remettre les règles de départ » n’existe qu’avec une règle changée, et demande', () => {
-    const { place, presser, touche } = pause('options');
+    const { place, touche } = pause('options');
     expect(place.querySelector('[data-pause="remettre"]')).toBeNull();
-    presser('[data-regle="penurie-d-eau"]');
-    [...place.querySelectorAll<HTMLElement>('.gs-panneau:last-of-type .gs-ligne')].find((v) => !v.classList.contains('tenu'))!.click();
+    changer(place, 'penurie-d-eau');
     touche('x');
     expect(place.querySelectorAll('.gs-changee')).toHaveLength(1);
     touche('Enter');

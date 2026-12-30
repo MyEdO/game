@@ -453,10 +453,6 @@ export const VARIABLE_ZONE = 'WFRP_TEST_ZONE'
  *  la tranche se prend dans la suite sans eux ; absente ou vide, dans la suite entière. */
 export const VARIABLE_ECARTES = 'WFRP_TEST_ECARTES'
 
-/** La variable du dossier où les workers d'un lancement se partagent ce que l'un a déjà fait : les compositions de jeu jugées et
- *  les départs de campagne (`src/hote/partageSurDisque.testkit.ts`), effacé avec l'atelier du lanceur (#5041). */
-export const VARIABLE_PARTAGE = 'WFRP_TESTS_PARTAGE'
-
 /** Partie demandée : `null` quand la variable est ABSENTE, `{ i, k }` pour `i/K` avec 1 ≤ i ≤ K, sinon
  *  `{ refus }` nommé. Une valeur vide est MAL FORMÉE, jamais absente. */
 export function partieDe(valeur) {

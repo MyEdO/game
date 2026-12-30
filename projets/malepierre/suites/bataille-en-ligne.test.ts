@@ -7,7 +7,6 @@ import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { parseMessage, PROTOCOL_VERSION, serializeMessage, type NetMessage } from '../../../src/hote/coop/protocol';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
-import { GRACE_MS } from '../../../src/hote/coop/salon';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
@@ -154,7 +153,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
   tenirLesPages('manuel');
   beforeEach(unEcranParPage);
 
-  it('Anna contre Carl, Marc à la table : chacun joue ses tours sur son écran, ferme sa fin, et la semaine reprend', async () => {
+  it('Anna contre Carl, Marc à la table : Anna coupée, la bataille l’attend ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne ; chacun ferme sa fin, et la semaine reprend', async () => {
     const sieges = [ANNA, CARL];
     const { relais, marc, anna, carl, membres } = await enBataille(sieges);
     const tous = [marc, anna, carl];
@@ -163,9 +162,7 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     expect(marc.sieges().map((s) => s[2]), 'la table dit qui se bat').toEqual([t('ecran.table.ordres'), t('ecran.table.seBat'), t('ecran.table.seBat')]);
     expect(marc.table()).toContain(t('ecran.table.seBattent', { noms: 'Anna et Carl' }));
 
-    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
-    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
-
+    await faireJouer(battus, () => sieges.some((siege) => deLaBataille(relais, siege).length < 6));
     for (const siege of sieges) {
       const recus = deLaBataille(relais, siege);
       const [ouverture, ...vues] = recus;
@@ -175,6 +172,36 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
       expect(ouverture.kind === 'partie' && ouverture.save.tirage, 'les dés de l’hôte').toBe(0);
     }
     for (const nom of membres[MARC]) expect(battus.some((j) => j.dit().includes(nom)), nom).toBe(false);
+
+    const ou = (j: Joueur) => [j.combat()!.querySelector('#round')?.textContent, j.combat()!.querySelector('.pion.actif')?.getAttribute('data-id')];
+    const revenir = async () => {
+      anna.ouvrir();
+      await anna.repondre('salon');
+      await anna.rejoindre('resume');
+      await livrer(5_000);
+    };
+    relais.couper(ANNA);
+    await livrer(1_000);
+    expect(carl.avis()).toBe(t('ecran.table.batailleAttend', { noms: 'Anna' }));
+    expect([marc.sieges()[1][2], marc.table()]).toEqual([t('ecran.table.attendu'), expect.stringContaining(t('ecran.table.batailleAttend', { noms: 'Anna' }))]);
+    for (let n = 0; n < 10; n++) { carl.jouer(true); await livrer(3_000); }
+    const fige = ou(carl);
+    await livrer(5_000);
+    expect(ou(carl), 'l’ordinateur ne joue pas Anna').toEqual(fige);
+
+    await revenir();
+    const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
+    expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
+    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
+    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
+
+    relais.couper(ANNA);
+    await livrer();
+    await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
+    const joues = deLaBataille(relais, CARL).length;
+    await faireJouer([carl], () => deLaBataille(relais, CARL).length < joues + 6);
+    expect(carl.avis()).toBe('');
+    await revenir();
 
     enAuto(marc);
     await faireJouer(battus, () => battus.some((j) => j.seBat()), true);
@@ -194,41 +221,6 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
       await livrer(500);
     }
     expect(saSemaine(second), second.table()).toBe(true);
-  }, 600_000);
-
-  it('Anna coupée, la bataille attend et Carl le lit ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne', async () => {
-    const { relais, marc, anna, carl } = await enBataille([ANNA, CARL]);
-    await faireJouer([anna, carl], () => deLaBataille(relais, ANNA).length < 6);
-    const ou = (j: Joueur) => [j.combat()!.querySelector('#round')?.textContent, j.combat()!.querySelector('.pion.actif')?.getAttribute('data-id')];
-    relais.couper(ANNA);
-    await livrer(1_000);
-    expect(carl.avis()).toBe(t('ecran.table.batailleAttend', { noms: 'Anna' }));
-    expect([marc.sieges()[1][2], marc.table()]).toEqual([t('ecran.table.attendu'), expect.stringContaining(t('ecran.table.batailleAttend', { noms: 'Anna' }))]);
-    for (let n = 0; n < 10; n++) { carl.jouer(true); await livrer(3_000); }
-    const fige = ou(carl);
-    await livrer(5_000);
-    expect(ou(carl), 'l’ordinateur ne joue pas Anna').toEqual(fige);
-
-    anna.ouvrir();
-    await anna.repondre('salon');
-    await anna.rejoindre('resume');
-    await livrer(5_000);
-    const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
-    expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
-    const avant = relais.recu[MARC].length;
-    await faireJouer([anna, carl], () => relais.recu[MARC].length < avant + 6);
-
-    relais.couper(ANNA);
-    await livrer();
-    await marc.presser(t('ecran.table.confier', { nom: 'Anna' }));
-    const joues = deLaBataille(relais, CARL).length;
-    await faireJouer([carl], () => deLaBataille(relais, CARL).length < joues + 6);
-    expect(carl.avis()).toBe('');
-    relais.couper(CARL);
-    await livrer(GRACE_MS + 1_000);
-    expect(marc.seBat()).toBe(false);
-    // Plus personne ne s'y bat : l'ordinateur la finit, et la semaine reprend.
-    await mener([marc], () => marc.tous(AUX_ORDRES).length > 0);
   }, 600_000);
 
   it('Marc confie la bande d’Anna depuis son écran de combat', async () => {

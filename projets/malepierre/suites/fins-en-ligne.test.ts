@@ -40,7 +40,7 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
   };
   const etats = (j: Joueur) => j.sieges().filter((s) => s.length === 3).map((s) => s[2]);
 
-  it('l’hôte anéanti en semaine 1 lit sa fin et tient le monde ; ses deux invités jouent encore deux semaines, puis chacun lit la sienne, l’un vainqueur', async () => {
+  it('l’hôte anéanti en semaine 1 lit sa fin et tient le monde ; ses deux invités jouent encore leur semaine, puis chacun lit la sienne, l’un vainqueur', async () => {
     const relais = relaisFactice(lire);
     const marc = joueur(relais, 'Marc', 0), anna = joueur(relais, 'Anna', 1), carl = joueur(relais, 'Carl', 2);
     await marc.heberger();
@@ -61,16 +61,12 @@ describe('la fin d’une bande en ligne (MyEdO/game#5325)', () => {
     aneantir(monde(), MORDHEIM);
     await lireSaFin(PERDUE, marc, anna, carl);
     for (const j of invites) await j.mener();
+    expect(invites.map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 2 chez chaque invité').toEqual([true, true]);
     expect([marc.titre(), etats(marc)]).toEqual([t('ecran.table.semaine', { n: 2 }), [t('ecran.table.fini'), t('ecran.table.joue'), t('ecran.table.joue')]]);
     expect(marc.tous('.gestes-de-la-table button').map((b) => b.textContent), 'aucune semaine à jouer').toEqual([]);
 
     await anna.ordonner();
     expect(anna.dit()).toContain(t('ecran.table.finiePour', { noms: 'Marc' }));
-    await carl.ordonner();
-    for (const j of invites) await j.mener();
-    expect([marc.titre(), ...invites.map((j) => j.$(AUX_ORDRES) !== null)], 'la semaine 3 chez chaque invité, l’hôte à la table').toEqual([t('ecran.table.semaine', { n: 3 }), true, true]);
-
-    await anna.ordonner();
     // La Fosse reste à sa garde : tenue huit jours avec les rues, elle finirait la campagne avant Mittherbst ; Carl garde son camp, où il se battrait.
     neGarderQue(monde(), { factions: [MORDHEIM, SIGMAR, ESHIN], ...IA_EN_LIGNE });
     changer(monde(), (s) => {

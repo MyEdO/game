@@ -31,7 +31,7 @@ const REGLES = [
   { cle: 'domainIds', nom: 'domains' },
   { cle: 'wind', nom: 'ventDeMagie' },
   { cle: 'winds', nom: 'ventsDeMagie' },
-  { cle: 'vents', nom: 'ventsDeMagie', ou: sauf(jeu('sea-weather')) },
+  { cle: 'vents', nom: 'ventsDeMagie', ou: sauf(jeu('sea-weather', 'weather')) },
   { cle: 'sort', nom: 'devenir', ou: op('lotsIllicites') },
   { cle: 'sort', nom: 'valeursDuSort', ou: valeursDeSort },
   { cle: 'sort', nom: 'spell' },

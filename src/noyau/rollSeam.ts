@@ -15,7 +15,7 @@
  * `portFlow`, `voyageEnMer/`, `tavernFlow` ; les autres flux montent leurs étapes par les mints de ce module. Aucun
  * dé ne se tire hors de la porte (`murs/porte-du-jet`, `oxlint.config.mjs`) ; chemins : `docs/registre-jets.md`.
  */
-import type { Weather } from '../engine/travelStages';
+import type { Ciel } from '../engine/ciel';
 import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
@@ -716,8 +716,7 @@ export interface LigneDuGroupe {
   adversaire?: Combatant;
   psychGroups?: SujetContextualise['psychGroups'];
   surLaCible?: ModLine[];
-  pont?: string;
-  temps?: (actor: Combatant) => Weather | undefined;
+  ciel?: (actor: Combatant) => Ciel | undefined;
   whenHolds?: RollLineSpec['whenHolds'];
   /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
   combat?: Extract<RollLineCombat, { kind: 'test' }>;
@@ -794,8 +793,7 @@ export function candidatsDuTest(
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR } : {}),
-        ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
-        temps: ligne.temps?.(actor),
+        ciel: ligne.ciel?.(actor),
         whenHolds: ligne.whenHolds,
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };

@@ -40,7 +40,7 @@ import { avecSigne } from '../../../../lib/avecSigne';
 import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { testDeReperageLisible } from './objets';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
-import { seaWeatherLabel } from '../../../../engine/seaWeather';
+import { libelleDuCiel } from '../../../../engine/ciel';
 import { rangeeChoisie } from '../../../../engine/faitsDOp';
 
 /** Ce qu'une op `restriction` ôte à son porteur, un acte par champ. */
@@ -207,7 +207,7 @@ export const MOTS_DE_LA_DUREE = {
   tempsSuspendu: () => t('codex.op.tempsSuspendu'),
   revele: () => t('codex.op.revele'),
   vent: (o, cat) => [
-    ...(o.force ? [t('codex.op.vent.force', { force: seaWeatherLabel({ vent: o.force.id }, cat) })] : []),
+    ...(o.force ? [t('codex.op.vent.force', { force: libelleDuCiel({ vent: o.force.id }, cat) })] : []),
     ...(o.cran ? [t('codex.op.vent.cran', { n: avecSigne(o.cran) })] : []),
     ...(o.favorable ? [t('codex.op.vent.favorable')] : []),
   ].join(', '),
