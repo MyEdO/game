@@ -174,6 +174,9 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
 export type Availability = (typeof AVAILABILITIES)[number];
 /** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.76 ; DPG 33 l.29 */
 export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
+/** La cuvée qu'un Test de brassage vient de trancher : la potion, ce qu'en gardent ses doses, celles que ses Talents y ajoutent, si
+ *  sa voie se passe de laboratoire, et le Talent qui ne la fait durer qu'un interlude. VDM 12 l.387-389 ; CRB 021 l.149, l.482 */
+export interface Cuvee { potion: Id<'trapping'>; preparee: NonNullable<ItemInstance['preparee']>; dosesEnPlus?: number; sansAtelier?: true; concoction?: string }
 /** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
  *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
  *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.76-102 ; LSS 42 l.15-73 ; DPG 33 l.7 */
@@ -185,9 +188,9 @@ export interface OuvrageEnCours {
   /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
    *  dépouille (ZI 13 l.446-465, l.803) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
    *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
-   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
+   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `brassage`, la voie d'une potion (VDM 12 l.345-352) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
    *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
-  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string; sort?: 'pris' | 'rouvert'; enc?: number; sansAleas?: true };
+  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string; brassage?: { voie: string }; sort?: 'pris' | 'rouvert'; enc?: number; sansAleas?: true };
   /** La rune, son argument, la phrase qu'elle retient et le défaut pris contre des DR, sur l'exemplaire `objet`. DPG 33 l.7, l.49 ;
    *  DPG 34 l.53, l.271 */
   rune?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
@@ -1729,8 +1732,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
    *  `synchroniserLesPiecesRecoltees`. ZI 13 l.387-399 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 13 l.446-465 */
-  preparee?: { le: number; etat: Conservation };
+  /** Une préparation : sa minute, l'état qu'avait son composant (ZI 13 l.446-465), et d'une cuvée brassée ses DR et sa voie (VDM 12 l.154-202) ; des ingrédients de potion, la minute où ils furent réunis (VDM 12 l.366) */
+  preparee?: { le: number; etat?: Conservation; dr?: number; voie?: string };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */

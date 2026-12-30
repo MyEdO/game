@@ -20,6 +20,7 @@ import {
   type Weapon,
   type WeaponEnchant,
   effectRef,
+  type Cuvee,
 } from '../types';
 import { type Applique, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
@@ -204,6 +205,8 @@ export interface OpsCtx {
    *  et `taillerLObjet` ; dans une même liste d'ops, ceux que des `giveTrapping` qui se suivent viennent de donner, d'une
    *  rangée tirée comprise (`onDon`). ADE II 04 l.23-36, l.150-183, l.308-337, l.434-438 */
   objet?: string | readonly string[];
+  /** La cuvée que donne `giveTrapping` sous `cuvee`. VDM 12 l.387, l.424 */
+  cuvee?: Cuvee;
   /** Le graveur de la rune que pose `poserDesQualites`, et sa phrase. DPG 34 l.271 */
   gravure?: GravureDeRune;
   /** Reçoit le lot que donne une liste d'ops imbriquée. ADE II 04 l.23-36 */
@@ -761,7 +764,7 @@ export function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'sortDissipe', 'lancement', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'cuvee', 'gravure', 'sansMunitions', 'nonIdentifie', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'defaultDuree', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'overcastDamageSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'miracleCompte', 'defenses', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'emplacement', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'affliction', 'cibleEnVue',

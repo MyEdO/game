@@ -62,7 +62,17 @@ import {
 } from './clock';
 import type { StageOutcome } from './activities';
 import type { Status } from './money';
-import { memeLancer, type BodyShape, type CharKey, type Combatant, type ContexteDeTest, type Difficulty, type EffectSource, type HitLocation } from './types';
+import {
+  memeLancer,
+  type BodyShape,
+  type CharKey,
+  type Combatant,
+  type ContexteDeTest,
+  type Cuvee,
+  type Difficulty,
+  type EffectSource,
+  type HitLocation,
+} from './types';
 import { relationBetween, type Camp } from './relations';
 import { abattusVises, type Abattu } from './abattus';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -420,6 +430,8 @@ export interface ConditionCtx {
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
+  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 12 l.389 */
+  cuvee?: Pick<Cuvee, 'sansAtelier'>;
   /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
    *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse; lieuxDits: readonly IdDeLieu[] };
@@ -637,7 +649,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const { target, caster } = ctx;
       const porteurs = cond.provenance ? (target ? [{ items: caster?.objets?.filter((i) => i.provenance === target.id) }] : [])
         : cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
-      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id) >= need;
+      return unitesDuTrapping(cond.duTrajet ? objetsDuTrajet(porteurs ?? [], ctx.monde?.trajet) : porteurs ?? [], id, cat) >= need;
     }
     case 'money': {
       const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
@@ -738,6 +750,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'brassageSansAtelier': return ctx.cuvee?.sansAtelier === true;
     case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);

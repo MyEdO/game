@@ -5,6 +5,7 @@
  * (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
  * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
  */
+import type { PorteurDuFlow } from './pendings/dialogue';
 import type { Applique } from '../engine/faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
@@ -28,9 +29,9 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`
  *  (`ContexteDuMonde.bete`), le reste sur la bête liée (`applyLeafOps`) ou, sans elle, par la feuille de scène `ops` sur
- *  chaque héros, puis sa conséquence (`consequence`, Test et choix compris) sous `porteur` (`runFlow`). Rend les lignes
+ *  chaque héros, puis sa conséquence (`consequence`, Test et choix compris) sous `porteur` (`runFlow`), sur ce que met en jeu qui l'a tirée (`enJeu`). Rend les lignes
  *  de journal des ops du monde et de la bête. */
-export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string): Applique {
+export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string, enJeu: Pick<PorteurDuFlow, 'objet' | 'cuvee'> = {}): Applique {
   if (!heros.length) return [];
   const source = ev.id ? { source: ev.id } : {};
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
@@ -46,7 +47,7 @@ export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Co
   const consequence = consequenceDeLaRangee(ev, get().catalogue);
   for (const h of heros) {
     if (bete === undefined && reste.length) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: [...reste], ...(ev.label ? { label: ev.label } : {}) }], undefined, undefined, { heroId: h.id, ...source }));
-    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source }));
+    if (consequence && porteur === 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: h.id, ...source, ...enJeu }));
   }
   if (consequence && porteur !== 'chaqueHeros') jouerFlowEntier(runFlow(get, set, consequence, ev.label, { heroId: porteur.referent, ...source, pourSaCompagnie: true }));
   return sortie;

@@ -5777,12 +5777,29 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Avariée : Vous créez la potion, mais elle est avariée. Effectuez un lancer sur le Tableau des Effets de détérioration"
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "cuvee": true,
+                "count": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "etat": {
+                  "id": "avarie"
+                }
+              }
+            ]
           }
-        ]
+        }
       },
       {
         "id": "en-fumee-et-enfume",
@@ -5824,12 +5841,31 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Empoté : Vous gâchez la cuvée de la potion en renversant du verre à un moment crucial. Le réparer ou le remplacer coûte 5 % du prix total du laboratoire."
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "brassageSansAtelier"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "verre-brise"
+                  }
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "migraines",
@@ -5850,12 +5886,36 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Migraines : Vous ratez la cuvée et devez effectuer un Test de Résistance Complexe (−10) ou bien subir un État Empoisonné."
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe",
+            "label": "Migraines"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empoisonne"
+                  }
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "brulures-acides",
@@ -5876,23 +5936,85 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Brûlures acides : Vous êtes éclaboussé par des réactifs caustiques. Vous subissez 1d10 Dégâts et, à moins que vous ne bénéficiiez de soins au cours de la prochaine heure, vous êtes définitivement balafré. Beaucoup d'apothicaires et d'alchimistes voient ces cicatrices comme des distinctions honorifiques."
-          },
-          {
-            "op": "wounds",
-            "amount": {
-              "dice": {
-                "n": 1,
-                "sides": 10
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false
+              },
+              {
+                "op": "effetDurable",
+                "effet": "brulure-acide",
+                "sansEcheance": true
+              },
+              {
+                "op": "atExpiry",
+                "durationHours": 1,
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "brulure-acide"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "brulure-acide"
+                        },
+                        {
+                          "op": "poserLaSequelle",
+                          "trauma": {
+                            "id": "cicatrice-spectaculaire"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "durationHours": 1,
+                "effects": [
+                  {
+                    "trigger": "onBlessuresRegagnees",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "brulure-acide"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
-            },
-            "ignoreTB": false,
-            "ignoreAP": false
+            ]
           }
-        ]
+        }
       },
       {
         "id": "explosion-sans-importance",
@@ -5913,24 +6035,66 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Explosion sans importance ! : Votre matériel est abîmé et son remplacement ou sa réparation équivaut à 10 % du prix total du laboratoire. Vous subissez 1d10 + 2 Dégâts."
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "brassageSansAtelier"
           },
-          {
-            "op": "wounds",
-            "amount": {
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "plus": 2
-              }
-            },
-            "ignoreTB": false,
-            "ignoreAP": false
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      },
+                      "facteur": 0.5
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "abime"
+                  }
+                },
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": 2
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "explosion",
@@ -5951,24 +6115,66 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Explosion ! : Votre matériel est abîmé. Le remplacer ou le réparer coûte 20 % de l'ensemble du laboratoire. Vous subissez 1d10 + 4 Dégâts."
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "brassageSansAtelier"
           },
-          {
-            "op": "wounds",
-            "amount": {
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "plus": 4
-              }
-            },
-            "ignoreTB": false,
-            "ignoreAP": false
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10,
+                          "plus": 4
+                        }
+                      },
+                      "facteur": 0.5
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "tres-abime"
+                  }
+                },
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": 4
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "au-feu",
@@ -5989,12 +6195,41 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Au feu ! : Votre laboratoire prend feu, abîmant votre matériel. Son remplacement ou sa réparation correspondent à 30 % du coût total du laboratoire."
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "brassageSansAtelier"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "vise"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "poserLEtatDeLObjet",
+                  "etat": {
+                    "id": "brule"
+                  }
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "grosse-explosion",
@@ -6015,24 +6250,64 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "Grosse explosion ! : Votre laboratoire est détruit. Vous subissez 1d10 + 6 Dégâts."
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "brassageSansAtelier"
           },
-          {
-            "op": "wounds",
-            "amount": {
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "plus": 6
-              }
-            },
-            "ignoreTB": false,
-            "ignoreAP": false
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10,
+                          "plus": 6
+                        }
+                      },
+                      "facteur": 0.5
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "vise"
+                },
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": 6
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
           }
-        ]
+        }
       }
     ]
   },

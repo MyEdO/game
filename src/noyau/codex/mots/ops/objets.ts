@@ -68,6 +68,7 @@ export const MOTS_DES_OBJETS = {
     if (o.aChoisir) return t('codex.op.objetAComposer') + terme;
     if (o.aComposer) return 'plafond' in o.aComposer ? t('codex.op.objetAComposer') : t('codex.op.objetAComposer.introuvable', { fois: o.aComposer.foisSonPrix });
     const { compte, echelle } = quantiteRemise(o, cat);
+    if (o.cuvee) return t('codex.op.remiseDeCuvee', { fois: compte && `${compte}× `, etat: o.etat ? t('codex.op.remiseDeCuvee.etat', { etat: refLabel('etatsDObjet', o.etat, undefined, cat) }) : '' });
     return t('codex.op.remiseDObjet', { fois: compte && `${compte}× `, objet: giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat)), echelle })
       + (!o.sortTire ? '' : 'ni' in o.sortTire
         ? t('codex.op.remiseDObjet.sortTire', { domaine: o.sortTire.domain ? refLabel('domains', o.sortTire.domain, undefined, cat) : libelleDeValeur(familleDuSortTireSchema, o.sortTire.famille), ni: o.sortTire.ni })

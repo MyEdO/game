@@ -171,6 +171,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
     case 'objetReserveAuxGroupes': return { objet: r.objet, groupes: groupesLabel(r.groupes, cat) };
     case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
+    case 'objetManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),

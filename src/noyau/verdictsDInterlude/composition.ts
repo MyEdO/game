@@ -92,6 +92,8 @@ import { refusDuMetier, concoctionEnCours } from './metier';
 import { refusDeLOuvrageFixe, refusDActivite } from './revenus';
 import { activiteDeLEdition, refusDeLaGeole } from './accueil';
 import { coutDeLActivite } from './offre';
+import { avecLOffreDuTalent, refusDeBrasser } from './brassage';
+import { brasse } from '../../engine/brassage';
 
 /** La Possession `t` se commande-t-elle en artefact : d'un genre au prix et au temps de création donnés, elle peut
  *  recevoir une capacité, ou elle est un artefact entier sans elle. ADE II 04 l.36, l.71, l.79 */
@@ -321,7 +323,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
 }
 
 /** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand elle n'en poursuit aucun (`chantierVise`,
- *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDeGraver`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
+ *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDeGraver`, `refusDeBrasser`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
  *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`), puis un dé en vol à la porte (le prix d'un tuteur pris,
  *  #5489 ; le tirage des Revenus, Salzenmund 71 l.69) ou le Test d'une Activité prise. Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage à poursuivre ou à commencer, option, Talent, cible) ne le
  *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
@@ -347,6 +349,11 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
     .some((uid) => refusDeComposer(s, heroId, { ...c, cibles: { ...c.cibles, chantier: uid } }, false) === null)) return null;
   const enCours = chantier?.ouvrage.objet;
   if (h && !chantier && ouvrageDeRuneDe(def)) return refusDeGraver(s, h, def, c, conclue);
+  if (h && brasse(def)) {
+    const sous = chantier ? s : avecLOffreDuTalent(s, h, c.cibles.parTalent, conclue);
+    return refusDeLActivite(sous, heroId, def, { concoction: enCours?.concoction }) ?? refusDeBrasser(s, h, def, chantier, c, conclue)
+      ?? (conclue ? refusDOuvertureDActivite(sous, heroId, def, c.cibles, conclue) : null);
+  }
   if (fabriqueDuCatalogue(def) && !enCours) return refusDArtisanat(s, heroId, def, c, conclue) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
   if (chantier && enCours?.aConstruire) return refusDeConstruction(s, chantier.proprietaire, def, chantier.ouvrage.uid);
   if (h && enCours && creeUnArtefact(enCours, catalogueDu(s))) return refusDeLaSeance(s, h, def, enCours.id, c, conclue);

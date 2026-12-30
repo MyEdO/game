@@ -512,6 +512,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le héros doit un devoir cet intermède', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('devoirDIntermede') }), { kind: { label: "type" } }), 'conditionDe', 'condition.devoirDIntermede')),
     // DPG 33 l.49
     variante('L’ouvrage du héros est inachevé et sans défaut', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ouvrageSansDefaut') }), { kind: { label: "type" } }), 'conditionDe', 'condition.ouvrageSansDefaut')),
+    variante('La potion se brasse sans laboratoire', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('brassageSansAtelier') }), { kind: { label: "type" } }), 'conditionDe', 'condition.brassageSansAtelier')),
     // Lustria 87 l.75
     variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
     // ADE3 17 l.49-53

@@ -2530,6 +2530,20 @@
               }
             }
           ]
+        },
+        "combat": {
+          "concoction": {
+            "metiers": [
+              {
+                "id": "metier",
+                "spec": "apothicaire"
+              },
+              {
+                "id": "metier",
+                "spec": "alchimiste"
+              }
+            ]
+          }
         }
       },
       {
@@ -2576,7 +2590,8 @@
             "groupes": [
               "herbes-et-potions",
               "drogues-et-poisons"
-            ]
+            ],
+            "dureUnInterlude": true
           }
         }
       }

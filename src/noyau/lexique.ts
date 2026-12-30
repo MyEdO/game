@@ -527,6 +527,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'cumules'
   | 'cumuls'
   | 'curseur'
+  | 'cuvee'
   | 'd'
   | 'danger'
   | 'dans'

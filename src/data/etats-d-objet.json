@@ -225,5 +225,71 @@
       "page": 88,
       "note": "DSLF 079 l.25"
     }
+  },
+  {
+    "id": "avarie",
+    "type": "etats-d-objet",
+    "label": "Avarié",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.424"
+    }
+  },
+  {
+    "id": "verre-brise",
+    "type": "etats-d-objet",
+    "label": "Verre brisé",
+    "reparation": 5,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.426"
+    }
+  },
+  {
+    "id": "abime",
+    "type": "etats-d-objet",
+    "label": "Abîmé",
+    "reparation": 10,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.429"
+    }
+  },
+  {
+    "id": "tres-abime",
+    "type": "etats-d-objet",
+    "label": "Très abîmé",
+    "reparation": 20,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.430"
+    }
+  },
+  {
+    "id": "brule",
+    "type": "etats-d-objet",
+    "label": "Brûlé",
+    "reparation": 30,
+    "defautARabais": {
+      "id": "peu-fiable"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 161,
+      "note": "VDM 12 l.431"
+    }
   }
 ]

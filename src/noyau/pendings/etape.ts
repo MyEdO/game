@@ -138,6 +138,8 @@ export interface CascadeStepMeta {
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
+    | import('../../engine/types').Cuvee
+    | import('./dialogue').ObjetEnJeu
     | LigneDeDR[]
     | ManeuverDefenseFreeze
     | ToucheDuJet
@@ -479,6 +481,9 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 12 l.387-389 */
+  mondeObjet?: import('./dialogue').ObjetEnJeu;
+  mondeCuvee?: import('../../engine/types').Cuvee;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 15 l.144, l.163 ; LDB 25 l.24 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),

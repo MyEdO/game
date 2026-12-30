@@ -3,7 +3,16 @@
  * Alchimie demande Seconde vue, la substance ordinaire puis ses DR. VDM 03 l.634-744
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
+import { cleDuTravail } from '../engine/repair';
+import { orderCatalog } from '../engine/activities';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { applyEffects } from './effets/effets';
+import { emptyScene } from './monde/scene';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setDesFixes } from '../engine/fixedDie';
@@ -16,8 +25,10 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDe } from './choixDesFenetres';
+import { validerLeLotDeDes } from './cargaison.testkit';
+import { refusDeCommande } from './verdictsDInterlude/commande';
 import { avecLaPosition } from './compagnies';
-import { pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import { expertDeTest, pratiquer, tirerSansEffet, type Composee, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 
 const [VILLE, BOURG] = ['ville', 'bourg'].map(lieuDeTest);
@@ -33,8 +44,8 @@ const alchimiste = (talents: string[] = [], items: ItemInstance[] = [objet('labo
   }, { gold: 50, silver: 0, brass: 0 }, idsDeTest);
 
 /** Un interlude de quatre semaines du héros au lieu `ici`, une ville et son marché ou un bourg. */
-function monter(h: Combatant, ici = VILLE): Banc {
-  const banc = ouvrirLeBanc({ graine: 7701, desFixes: true, etat: { party: [h] } });
+function monter(h: Combatant, ici = VILLE, catalogue?: Catalogue): Banc {
+  const banc = ouvrirLeBanc({ graine: 7701, desFixes: true, ...(catalogue ? { catalogue } : {}), etat: { party: [h] } });
   const lieu = (id: typeof VILLE, taille: number) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille, richesse: 3, services: [{ kind: { id: 'marche' }, label: 'Marché' }, { kind: { id: 'guilde' }, label: 'Guilde' }] });
   banc.setState((s) => ({ worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(VILLE, 4), lieu(BOURG, 2)] }, ...avecLaPosition(s, { lieu: ici }), screen: 'interlude' }) as never);
   banc.actions.ouvrirLInterlude(4);
@@ -131,5 +142,171 @@ describe('la Haute Alchimie (VDM 03 l.732-744)', () => {
     seance(banc, HAUTE, -1, { options: ['produit|prisme'] });
     expect(seance(banc, HAUTE, 3)).toBe('intermediaire');
     expect(seance(banc, HAUTE, 3)).toBe('difficile');
+  });
+});
+
+describe('le brassage d’une potion (VDM 12 l.341-433)', () => {
+  const [BRASSER, POTION, CINQUIEME, LABO] = ['brasser-une-potion', 'potion-de-test', 'cinquieme', 'laboratoire-alchimique'];
+  const reel = catalogueDuBanc();
+  const net = <T,>(x: T): T => structuredClone(x);
+  const regle = net(garanti(entreeDe('regles', 'brassage-de-potion', reel), 'brassage-de-potion', 'fiche'));
+  const { voies } = garanti(regle.brassage, regle.id, 'brassage');
+  const modele = net(garanti(entreeDe('trappings', 'l-ami-debauche', reel), 'l-ami-debauche', 'potion'));
+  const potion = (id: string, brassage: object) => ({ ...modele, id, label: id, fabrication: { brassage: { instabilite: 'mineure', ingredients: { gold: 3, silver: 0, brass: 0 }, dr: 0, jours: 1, ...brassage } } });
+  const CAT = catalogueAvec({
+    'trappings.json': [potion(POTION, {}), potion('potion-longue', { dr: -2, jours: 66 })],
+    'regles.json': [{ ...regle, brassage: { ...regle.brassage, voies: [...voies, { ...voies.find((v) => v.id === 'herboristerie'), id: CINQUIEME, label: 'Cinquième', skill: { id: 'intimidation' }, objets: ['corde'], perduAuFeu: { id: 'corde' } }] } }],
+  } as never, { regles: { 'magie-vdm-incantation': true } }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+  const SAVOIRS = [['focalisation', 'aqshy'], ['metier', 'alchimiste'], ['metier', 'herboriste'], ['metier', 'apothicaire'], ['intimidation', undefined]] as const;
+  const PAR_VOIE = { magie: 0, alchimie: 1, herboristerie: 2, apothicaire: 3, [CINQUIEME]: 4 } as Record<string, number>;
+  const sac = (id: string, champs: Partial<ItemInstance> = {}, spec?: string): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT), id, 'objet'), ...(spec === undefined ? {} : { spec }), ...champs });
+  const RECETTES = [POTION, 'potion-longue'].map((p) => () => sac('recette-de-potion', {}, p));
+  const MATERIEL = () => [sac(LABO), sac('pilon-et-mortier'), sac('marmite'), sac('corde'), ...RECETTES.map((f) => f())];
+  const brasseur = (voie: string, items: ItemInstance[] = MATERIEL(), talents: string[] = []): Combatant => {
+    const [id, spec] = SAVOIRS[PAR_VOIE[voie]];
+    return withBourseMoney({
+      ...combattantDeTest({ id: 'A', label: 'A', kind: 'heros', skills: [{ id, ...(spec ? { spec } : {}), characteristic: 'dexterite', advances: 20 }], items }), talents: talents.map((x) => ({ talentId: x, times: 1 })),
+    }, { gold: 50, silver: 0, brass: 0 }, idsDeTest);
+  };
+  /** Brasse par le geste du siège, pose l'issue du Test, puis chaque dé qui s'ouvre à `faces`, le dernier répété. */
+  const brasser = (banc: Banc, { roll = 2, dr = 1, reussi = dr >= 0 }: { roll?: number; dr?: number; reussi?: boolean }, faces: number[] = [4], c: Composee = {}) => {
+    pratiquer(banc.getState, 'A', BRASSER, { ouvrage: POTION, ...c });
+    const refuses = (['activite', 'ouvrage', 'ajouterLOption', 'pratiquer'] as const).flatMap((axe) => (reglageDuChoixDeFenetre(banc.getState(), 'interlude', axe, 'A', CAT).valeurs ?? []).filter((v) => v.refus && [BRASSER, POTION, true].includes(v.valeur as never)).map((v) => v.refus));
+    const { difficulty } = garanti(activiteOuverte(banc.getState()) ?? undefined, JSON.stringify(refuses), 'brassage ouvert');
+    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
+    banc.setState((s) => issueDActivite(s, { roll, success: verdictFixe(reussi), sl: drFixe(dr) }));
+    banc.actions.jetValider('cascade');
+    for (let i = 0; i < 12 && banc.getState().pendingCascade; i++) {
+      const face = faces[Math.min(i, faces.length - 1)];
+      avanceEtapeCascade(banc.getState, (etape) => (etape.target != null && !etape.result ? face : poseSurDeNonTombe(face)(etape)));
+    }
+    return difficulty;
+  };
+  const banc = (h: Combatant, ici = VILLE) => monter(h, ici, CAT);
+  const doses = (b: Banc, id = POTION) => (lui(b).items ?? []).find((i) => i.trappingId === id);
+  const refus = (b: Banc, axe: AxeDe<'interlude'>, valeur: unknown) => reglageDuChoixDeFenetre(b.getState(), 'interlude', axe, 'A', CAT).valeurs?.find((v) => v.valeur === valeur)?.refus?.motif ?? null;
+
+  it.each(Object.keys(PAR_VOIE))('par la voie %s : 1d10 doses datées de leur DR et de leur voie, les ingrédients payés, l’Activité prise', (voie) => {
+    const b = banc(brasseur(voie));
+    const [avant, activites] = [brass(b), reste(b)];
+    brasser(b, { dr: 3 });
+    expect(doses(b)).toMatchObject({ qty: 4, preparee: { dr: 3, voie } });
+    expect([avant - brass(b), activites - reste(b), lui(b).ouvrages ?? []]).toEqual([(voie === 'magie' ? 3 : 6) * 240, 1, []]);
+  });
+
+  it('un Critique double les doses, un échec n’en rend aucune', () => {
+    const [critique, rate] = [banc(brasseur('alchimie')), banc(brasseur('alchimie'))];
+    brasser(critique, { roll: 11, dr: 2 });
+    brasser(rate, { roll: 87, dr: -2 });
+    expect([doses(critique)?.qty, doses(rate)]).toEqual([8, undefined]);
+  });
+
+  /** Une Maladresse à `-dr` DR, son dé de table à `face`, puis les dés de la rangée ; rend le héros. */
+  const catastrophe = (voie: string, face: number, dr = 0, des: number[] = [4]) => {
+    const b = banc(brasseur(voie));
+    brasser(b, { roll: 88, dr: -dr, reussi: false }, [face, ...des]);
+    return { b, h: lui(b), labo: lui(b).items!.find((i) => i.trappingId === LABO) };
+  };
+  it('Avariée : 1d10 doses gâtées ; En fumée : rien', () => {
+    expect(doses(catastrophe('alchimie', 1).b)).toMatchObject({ qty: 4, etat: { id: 'avarie' } });
+    expect(doses(catastrophe('alchimie', 4).b)).toBeUndefined();
+  });
+  it.each([[5, 'verre-brise'], [8, 'abime'], [9, 'tres-abime'], [10, 'brule']])('à %i, le laboratoire est %s', (face, etat) => {
+    expect(catastrophe('alchimie', face).labo).toMatchObject({ etat: { id: etat } });
+  });
+  it('11 et plus, atteint par les degrés d’échec : le laboratoire est détruit', () => {
+    const { labo, h } = catastrophe('alchimie', 9, 3);
+    expect([labo === undefined || labo.destroyed === true, h.wounds.current < h.wounds.max]).toEqual([true, true]);
+  });
+  it('sans laboratoire, le verre ne se brise pas, le feu prend la marmite et une explosion blesse de moitié', () => {
+    expect(catastrophe('herboristerie', 5).labo?.etat).toBeUndefined();
+    const feu = catastrophe('herboristerie', 10);
+    expect([feu.labo?.etat, feu.h.items!.some((i) => i.trappingId === 'marmite' && !i.destroyed), feu.h.items!.some((i) => i.trappingId === LABO)]).toEqual([undefined, false, true]);
+    const perdues = (voie: string) => { const { h } = catastrophe(voie, 8, 0, [10]); return h.wounds.max - h.wounds.current; };
+    expect(perdues('alchimie')).toBeGreaterThan(perdues('herboristerie'));
+  });
+  it('Migraines : la Résistance ratée empoisonne', () => {
+    const { h, labo } = catastrophe('alchimie', 6, 0, [99]);
+    expect([h.conditions.map((c) => c.id), labo?.etat]).toEqual([['empoisonne'], undefined]);
+  });
+  it('Brûlures acides : des Blessures, puis une cicatrice, qu’un soin dans l’heure évite', () => {
+    const [nue, soignee] = [catastrophe('alchimie', 7, 0, [10]).b, catastrophe('alchimie', 7, 0, [10]).b];
+    expect(lui(nue).wounds.current).toBeLessThan(lui(nue).wounds.max);
+    applyEffects(soignee.getState, soignee.setState, [{ type: 'ops', on: 'heros', ops: [{ op: 'heal', amount: 1 }] }]);
+    constaterLesMisesHorsDeCombat(soignee.getState, soignee.setState);
+    for (const b of [nue, soignee]) b.actions.avancerLHorloge(61);
+    expect([nue, soignee].map((b) => (lui(b).traumas ?? []).length)).toEqual([1, 0]);
+  });
+
+  it('les ingrédients : ceux du héros d’abord, refusés gâtés ou récoltés sans l’herboristerie ; achetés, la ville seule les vend', () => {
+    const lot = (champs: Partial<ItemInstance>) => sac('ingredients-de-potion', champs, POTION);
+    const essai = (voie: string, champs: { sauvage?: true; jours?: number }, ici = VILLE) => {
+      const { jours, ...marque } = champs;
+      const b = banc(brasseur(voie, [...MATERIEL(), lot({ ...marque, ...(jours === undefined ? {} : { preparee: { le: campaignStart(CAT) - jours * MINUTES_PER_DAY } }) })]), ici);
+      const avant = brass(b);
+      b.actions.fenetreChoisir('interlude', 'activite', BRASSER, 'A');
+      b.actions.fenetreChoisir('interlude', 'ouvrage', POTION, 'A');
+      const siens = refus(b, 'ajouterLOption', 'ingredients|siens');
+      if (siens === null) brasser(b, {});
+      return { siens, paye: avant - brass(b), reste: quantite(b, 'ingredients-de-potion') };
+    };
+    const j = (jours: number) => ({ jours });
+    expect(essai('magie', j(1))).toEqual({ siens: null, paye: 0, reste: 0 });
+    expect([essai('magie', j(400)).siens, essai('alchimie', j(300)).siens, essai('alchimie', { sauvage: true }).siens, essai('magie', { sauvage: true }).siens]).toEqual(['objetManquant', null, 'objetManquant', null]);
+    const bourg = banc(brasseur('herboristerie'), BOURG);
+    bourg.actions.fenetreChoisir('interlude', 'activite', BRASSER, 'A');
+    expect([refus(bourg, 'ouvrage', POTION), refus(bourg, 'ajouterLOption', 'ingredients|achetes')]).toEqual(['objetManquant', null]);
+  });
+
+  it('le DR de la potion, Seconde vue et le Défaut du laboratoire s’ajoutent au Test ; trois Activités au plus', () => {
+    const b = banc(brasseur('magie', [sac(LABO, { qualities: [{ id: 'peu-fiable' }] }), ...RECETTES.map((f) => f())], ['seconde-vue']));
+    const activites = reste(b);
+    pratiquer(b.getState, 'A', BRASSER, { ouvrage: 'potion-longue' });
+    const etapes = b.getState().pendingCascade!.participants;
+    expect(etapes.flatMap((e) => e.modsDR ?? []).map((l) => l.dr)).toEqual([-2, 1, -1]);
+    expect(activites - reste(b)).toBe(2);
+  });
+
+  it('sans recette, sans laboratoire ou sans Compétence, il ne brasse pas', () => {
+    const motif = (h: Combatant, ici = VILLE) => { const b = banc(h, ici); b.actions.fenetreChoisir('interlude', 'activite', BRASSER, 'A'); return refus(b, 'activite', BRASSER) ?? refus(b, 'ouvrage', POTION); };
+    expect([motif(brasseur('magie', [sac(LABO)])), motif(brasseur('magie', [sac(LABO, { etat: { id: 'brule' } }), RECETTES[0]()]), BOURG), motif({ ...brasseur('magie'), skills: [] })]).toEqual(['objetManquant', 'sansAtelier', 'craftNoSkill']);
+  });
+
+  it('Concocter brasse sans laboratoire, d’une Activité offerte par séance', () => {
+    const b = banc(brasseur('alchimie', RECETTES.map((f) => f()), ['concocter']), VILLE);
+    const activites = reste(b);
+    brasser(b, {}, [4], { parTalent: 'concocter' });
+    expect([doses(b)?.qty, activites - reste(b)]).toEqual([4, 0]);
+    b.actions.fenetreChoisir('interlude', 'activite', BRASSER, 'A');
+    expect(refus(b, 'parTalent', 'concocter')).toBe('jetFerme');
+  });
+
+  it('le laboratoire hors d’usage se répare chez un marchand : au prix de sa part, ou à moitié prix avec un Défaut', () => {
+    const travail = (aRabais: boolean) => {
+      const scene = emptyScene('echoppe', 4, 4);
+      scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
+      const abime = sac(LABO, { etat: { id: 'tres-abime' } });
+      const b = ouvrirLeBanc({ catalogue: CAT, graine: 7701, desFixes: true, etat: { party: [brasseur('alchimie', [abime])], scene } });
+      b.actions.ouvrirLeMarchand('pnj');
+      validerLeLotDeDes(b.getState);
+      const avant = brass(b);
+      b.actions.fenetreChoisir('marchand', 'reparer', cleDuTravail(abime.uid, false, aRabais));
+      const { etat, qualities } = lui(b).items![0];
+      return { cout: avant - brass(b), etat, qualites: qualities.map((q) => q.id) };
+    };
+    expect([travail(false), travail(true)]).toEqual([{ cout: 4800, etat: undefined, qualites: [] }, { cout: 2400, etat: undefined, qualites: ['peu-fiable'] }]);
+  });
+
+  it('les ingrédients d’une potion se commandent au prix de la potion et arrivent datés de l’interlude suivant', () => {
+    const cle = `ingredients-de-potion|${POTION}`;
+    expect(orderCatalog(CAT).find((x) => x.id === cle)?.priceBrass).toBe(720);
+    const b = banc({ ...brasseur('magie'), expertConnu: expertDeTest() });
+    const avant = brass(b);
+    b.actions.commanderLObjet('A', cle);
+    expect([refusDeCommande(b.getState(), 'A', cle), avant - brass(b)]).toEqual([null, 720]);
+    b.setState({ interlude: null, screen: 'campaign' });
+    b.actions.ouvrirLInterlude(4);
+    tirerSansEffet(b.getState);
+    expect(lui(b).items!.find((i) => i.trappingId === 'ingredients-de-potion')).toMatchObject({ spec: POTION, preparee: { le: b.getState().gameTime } });
   });
 });

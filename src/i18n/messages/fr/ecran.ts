@@ -2365,6 +2365,8 @@ export const ecran = {
   'ecran.comptoir.auLot': 'Au lot',
   'ecran.comptoir.evaluer': 'L’évaluer',
   'ecran.comptoir.enBonEtat': 'En bon état',
+  'ecran.comptoir.aRabais': 'Abîmé, à moitié prix',
+  'ecran.comptoir.rafistolee': 'À {nom}. Réparée tout de suite, elle garde un Défaut',
   'ecran.comptoir.abime': 'Abîmé',
   'ecran.comptoir.quelquUn': 'Quelqu’un en voudrait ?',
   'ecran.comptoir.leLot': 'Le lot',

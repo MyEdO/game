@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { flowDeConsommableSchema } from '../../grammaire/mecanique/usages';
-import { refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
 
 export const file = 'etats-d-objet.json';
 export const famille = 'entite';
@@ -20,6 +20,10 @@ const doc = document(
     aLAbri: z.literal(true).optional(),
     sansFlamme: z.literal(true).optional(),
     empeche: refs('etatDObjet', { min: 1 }).optional(),
+    /** VDM 12 l.427-432 */
+    reparation: z.number().int().min(1).max(100).optional(),
+    /** VDM 12 l.391 */
+    defautARabais: ref('quality').optional(),
   },
   {
     repas: { label: 'Au repas', hint: 'Ce que le vivre fait de plus à qui le mange ; une ration ainsi altérée quitte la réserve' },
@@ -28,6 +32,8 @@ const doc = document(
     aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
     sansFlamme: { label: 'Flamme éteinte', hint: 'L’objet porté n’éclaire plus ni ne brûle' },
     empeche: { label: 'Refuse les états', hint: 'Ceux que l’objet ne peut plus prendre' },
+    reparation: { label: 'Réparation (%)', hint: 'Présente : l’objet est hors d’usage jusqu’à ce qu’un artisan le répare, à cette part de son prix' },
+    defautARabais: { label: 'Défaut d’une réparation à moitié prix', hint: 'Absent : l’objet ne se répare pas à moitié prix' },
   },
   {
     codex: { keys: ['etatsDObjet'] },

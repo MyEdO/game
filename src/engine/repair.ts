@@ -12,9 +12,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { maxBy } from './pick';
+import { partDeReparation } from './items/etat';
+import { avecLaQualite } from '../data/schemas/catalogue/objets';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 
-type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType' | 'capabilities'>;
+type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType' | 'capabilities' | 'etat'>;
 type PieceAReparer = Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType' | 'locs' | 'mesures'>;
 type ArmeAReparer = Pick<ItemInstance, 'trappingId' | 'damage' | 'damageTaken' | 'qualities'>;
 
@@ -34,8 +36,19 @@ export function paARendre(item: PieceAReparer & Pick<ItemInstance, 'kind' | 'dam
   return Math.max(1, localisations * Math.max(1, paDeLaPiece(item, cat)) - (item.mesures?.ouvrage ?? 0));
 }
 
-/** La clé d'un travail sur l'objet `uid` : le réparer, ou (`ajuster`) l'ajuster à son porteur. ADE3 22 l.27 */
-export const cleDuTravail = (uid: string, ajuster: boolean): string => refKey(uid, ajuster ? 'ajustement' : undefined);
+/** La clé d'un travail sur l'objet `uid` : le réparer, au besoin à moitié prix (`aRabais`), ou (`ajuster`) l'ajuster à son porteur. ADE3 22 l.27 ; VDM 12 l.391 */
+export const cleDuTravail = (uid: string, ajuster: boolean, aRabais = false): string => refKey(uid, ajuster ? 'ajustement' : aRabais ? 'rabais' : undefined);
+
+/** Le Défaut que laisse à l'objet hors d'usage `item` une réparation à moitié prix ; `undefined` : il ne se répare qu'au prix plein. VDM 12 l.391 */
+export const defautARabais = (item: Pick<ItemInstance, 'etat'>, cat: Catalogue): QualityRef | undefined =>
+  (partDeReparation(item, cat) === undefined ? undefined : entreeDe('etatsDObjet', item.etat?.id, cat)?.defautARabais);
+
+/** Répare à moitié prix l'objet `item` : remis en état, il en garde le Défaut (`defautARabais`). VDM 12 l.391 */
+export function reparerARabais(item: ItemInstance, cat: Catalogue): void {
+  const defaut = defautARabais(item, cat);
+  remettreEnEtat(item, cat);
+  if (defaut) item.qualities = avecLaQualite(item.qualities, { id: defaut.id }, cat);
+}
 
 /** L'objet réparé : plus aucun Dégât ; `pa`, ceux qu'on lui ôte, d'une armure un à un à l'Emplacement alors le plus abîmé ; sans
  *  `pa`, l'artisan rend aussi son mécanisme libre. L'armure ajustée au héros `pour` garde ses Dégâts : `pa` PA d'ouvrage,
@@ -48,6 +61,7 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
     return;
   }
   if (pa === undefined) delete item.mecanismeBloque;
+  if (pa === undefined && partDeReparation(item, cat) !== undefined) delete item.etat;
   if (pa === undefined || pa >= degatsSubis(item)) {
     delete item.damageTaken;
     delete item.usure;
@@ -70,7 +84,7 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
 /** Remet l'objet `it` en état s'il est endommagé ou détruit ; sinon il gagne `qualite`, ajoutée à celle qu'il porte déjà quand
  *  elle a un Indice. Rend ce qui s'est joué. LSS 41 l.113 ; LDB 60 l.26 ; VDM 05 l.501 ; ISS 09 l.47 */
 export function reprendreLObjet(it: ItemInstance, qualite: QualityRef | undefined, cat: Catalogue): 'reparee' | 'amelioree' | undefined {
-  if (it.destroyed || it.mecanismeBloque || degatsSubis(it) > 0) {
+  if (it.destroyed || it.mecanismeBloque || partDeReparation(it, cat) !== undefined || degatsSubis(it) > 0) {
     delete it.destroyed;
     remettreEnEtat(it, cat);
     return 'reparee';
@@ -87,7 +101,7 @@ export function reprendreLObjet(it: ItemInstance, qualite: QualityRef | undefine
  *  (`essaiPour`), par un Test étendu (`difficulty`) ou à ses heures (`reparation-dr-par-heure`) ; `undefined` : aucun héros ne le
  *  travaille. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; CRB 031 l.17, l.21 */
 export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: Pick<Combatant, 'id' | 'size'>) {
-  if (item.destroyed || (pour ? item.kind !== 'armor' || essaiPour(item, pour, cat) !== 'mal' : !isRepairable(item, cat))) return undefined;
+  if (item.destroyed || (!pour && partDeReparation(item, cat) !== undefined) || (pour ? item.kind !== 'armor' || essaiPour(item, pour, cat) !== 'mal' : !isRepairable(item, cat))) return undefined;
   const reparation = item.kind === 'armor' ? entreeDe('weaponGroups', item.subType, cat)?.reparation : entreeDe('regles', 'reparer-une-arme-par-le-metier', cat)?.reparation;
   return reparation && (reparation.difficulty || regleActive('reparation-dr-par-heure', cat) !== undefined) ? reparation : undefined;
 }
@@ -125,17 +139,20 @@ export function repairWeaponCostBrass(item: ArmeAReparer, basePriceBrass: number
 }
 
 /** Un objet endommagé est-il réparable par un artisan ? Armure : toujours (une pièce brisée se répare à
- *  30 %). Arme : sauf réduite à l'état improvisé (LDB 62 l.135). Non endommagé ou `irreparable` (TOS 20 l.9) → false. */
+ *  30 %). Arme : sauf réduite à l'état improvisé (LDB 62 l.135). Tout objet que son état met hors d'usage (`partDeReparation`, VDM 12 l.427-432). Non endommagé ou `irreparable` (TOS 20 l.9) → false. */
 export function isRepairable(item: ObjetAReparer, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (partDeReparation(item, cat) !== undefined) return !itemCapability(item, 'irreparable');
   if (degatsSubis(item) <= 0 || itemCapability(item, 'irreparable')) return false;
   if (item.kind === 'melee' || item.kind === 'distance') return !weaponImprovised(item, cat);
   return item.kind === 'armor';
 }
 
 /** Coût de réparation UNIFIÉ (armure ou arme), en sous de cuivre — dispatch par `kind`, ou d'ajustement d'une armure au
- *  héros `pour`. SOURCE UNIQUE du prix de réparation (armures LDB 63 l.64, ADE3 22 l.27 · armes LDB 62 l.135), partagée
+ *  héros `pour`. SOURCE UNIQUE du prix de réparation (armures LDB 63 l.64, ADE3 22 l.27 · armes LDB 62 l.135 · objet hors d'usage VDM 12 l.427-432), partagée
  *  par le marchand et l'UI. */
-export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {
+export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>, aRabais = false): number {
+  const part = pour ? undefined : partDeReparation(item, cat);
+  if (part !== undefined) return Math.round(basePriceBrass * part / (aRabais ? 200 : 100));
   return item.kind === 'melee' || item.kind === 'distance'
     ? repairWeaponCostBrass(item, basePriceBrass, cat)
     : repairCostBrass(item, basePriceBrass, cat, pour);

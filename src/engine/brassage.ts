@@ -1,0 +1,87 @@
+/**
+ * Le BRASSAGE d'une potion (`trappings.json › fabrication.brassage`, `regles.json › brassage`) : ses voies, ses Activités et
+ * ses ingrédients. VDM 12 l.341-391
+ */
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import type { BrassageDePotion, VoieDeBrassage } from '../data/schemas/grammaire/fabrication';
+import type { OuvrageFixe } from '../data/schemas/grammaire/ouvrage';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { TrappingData } from '../data/schemas/trappings.types';
+import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import type { ActivityDef } from './activities';
+import { objetsAuMonde } from './capabilities';
+import { MINUTES_PER_DAY } from './clock';
+import { enEtatDeServir } from './items/etat';
+import { sertLeMetier } from './items/gabarit';
+import { toBrass } from './money';
+import { ouvrageFixeDe } from './ouvrages';
+import { possesses } from './skills';
+import type { Combatant, ItemInstance } from './types';
+
+/** `def` brasse-t-elle une potion ? VDM 02 l.794 */
+export const brasse = ({ ouvrage }: Pick<ActivityDef, 'ouvrage'>): boolean => ouvrage?.cote === 'brassage';
+
+/** Les règles du brassage. VDM 12 l.341-391 */
+export const regleDuBrassage = (cat: Catalogue): BrassageDePotion =>
+  garanti(entreeDe('regles', 'brassage-de-potion', cat)?.brassage, 'brassage-de-potion', 'règles du brassage');
+
+/** La voie de brassage `id`. VDM 12 l.345-352 */
+export const voieDeBrassage = (id: string, cat: Catalogue): VoieDeBrassage =>
+  garanti(regleDuBrassage(cat).voies.find((v) => v.id === id), id, 'voie de brassage');
+
+/** Ce que demande la potion `id` à qui la brasse ; `undefined` d'un autre objet. VDM 12 l.341-391 */
+export const brassageDe = (id: string | undefined, cat: Catalogue): NonNullable<TrappingData['fabrication']>['brassage'] =>
+  entreeDe('trappings', id, cat)?.fabrication?.brassage;
+
+/** Les potions qui se brassent. VDM 12 l.395 */
+export const potionsABrasser = (cat: Catalogue): TrappingData[] => trappingsEnVente(cat).filter((x) => x.fabrication?.brassage);
+
+/** Les Activités que prend le brassage de la potion `id`. VDM 12 l.387 */
+export function activitesDuBrassage(id: string, cat: Catalogue): number {
+  const { jours, auPlus } = regleDuBrassage(cat).activites;
+  return Math.min(auPlus, Math.ceil((brassageDe(id, cat)?.jours ?? 0) / jours));
+}
+
+/** Le prix des ingrédients d'une cuvée de la potion `id` par la voie `voie`, en sous de cuivre. VDM 12 l.360 */
+export const prixDesIngredients = (id: string, voie: Pick<VoieDeBrassage, 'facteurDesIngredients'>, cat: Catalogue): number =>
+  toBrass(garanti(brassageDe(id, cat), id, 'potion à brasser').ingredients) * voie.facteurDesIngredients;
+
+/** L'objet `it` est-il de ces ingrédients qu'une cuvée consomme ? VDM 12 l.362 */
+const estIngredient = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): boolean =>
+  it.trappingId !== undefined && it.trappingId === entreeDe('regles', 'brassage-de-potion', cat)?.brassage?.ingredients.id;
+
+/** Date à la minute `le` les ingrédients de potion `it` ; un autre objet reste tel quel. Mute `it`. VDM 12 l.366 */
+export function daterLesIngredients(it: ItemInstance, le: number, cat: Catalogue): void {
+  if (estIngredient(it, cat)) it.preparee = { le };
+}
+
+/** Les ingrédients de la potion `potion` que `h` porte et que la voie `voie` admet à la minute `maintenant` : ni gâtés, ni récoltés sans
+ *  la Compétence qu'elle demande. VDM 12 l.147, l.366 */
+export function ingredientsUtilisables(h: Combatant, potion: string, voie: VoieDeBrassage, maintenant: number, cat: Catalogue): ItemInstance[] {
+  const recolte = !voie.recoltePar || possesses(h, voie.recoltePar, cat);
+  return objetsAuMonde(h).filter((it) => !it.destroyed && estIngredient(it, cat) && it.spec === potion && (recolte || !it.sauvage)
+    && (!it.preparee || maintenant - it.preparee.le < voie.joursDesIngredients * MINUTES_PER_DAY));
+}
+
+/** L'objet de `h` qu'emploie la voie `voie`, et que ses catastrophes visent : son laboratoire en état de servir, ou, sans laboratoire, ce qu'elle
+ *  perd au feu ; `undefined` : il travaille chez autrui. VDM 12 l.389 */
+export const materielDuBrassage = (h: Combatant, voie: Pick<VoieDeBrassage, 'atelier' | 'perduAuFeu'>, cat: Catalogue): ItemInstance | undefined =>
+  (voie.atelier ? atelierDuHeros(h, voie.atelier, cat) : objetsAuMonde(h).find((it) => enEtatDeServir(it, cat) && it.trappingId === voie.perduAuFeu?.id));
+
+/** L'atelier du Métier `metier` que `h` a en propre, en état de servir. VDM 12 l.354 */
+export const atelierDuHeros = (h: Combatant, metier: RefDesignee, cat: Catalogue): ItemInstance | undefined =>
+  objetsAuMonde(h).find((it) => enEtatDeServir(it, cat) && sertLeMetier({ id: it.trappingId, spec: it.spec }, 'atelier', metier, cat));
+
+/** Les choix d'un brassage, en groupes d'options : la voie, et d'où viennent les ingrédients. VDM 12 l.345-362 */
+const choixDuBrassage = (cat: Catalogue): OuvrageFixe => ({
+  cote: 'fixe',
+  options: [
+    { id: 'voie', label: t('ouvrage.brassage.voie'), valeurs: regleDuBrassage(cat).voies.map(({ id, label }) => ({ id, label })) },
+    { id: 'ingredients', label: t('ouvrage.brassage.ingredients'), valeurs: [{ id: 'siens', label: t('ouvrage.brassage.siens') }, { id: 'achetes', label: t('ouvrage.brassage.achetes') }] },
+  ],
+});
+
+/** Le travail dont `def` offre les options : à DR fixe, ou un brassage ; `undefined` sans option. LSS 42 l.17-41 ; VDM 12 l.345-362 */
+export const travailAOptions = (def: Pick<ActivityDef, 'ouvrage'>, cat: Catalogue): OuvrageFixe | undefined => ouvrageFixeDe(def) ?? (brasse(def) ? choixDuBrassage(cat) : undefined);

@@ -769,6 +769,7 @@ export const refus = {
   'refus.etablissementSansCredit': '{sorte} ne se fonde pas à crédit : ce n’est pas une Entreprise.',
   'refus.objetAuDelaDuPlafond': 'L’objet vaut {cout} : cette Activité s’arrête à {plafond}.',
   'refus.craftNoSkill': '{qui} ne possède aucune Compétence Métier — impossible de fabriquer.',
+  'refus.objetManquant': 'Il manque à {qui} : {objet}.',
   'refus.sansOutils': '{qui} n’a pas les outils : {metier}.',
   'refus.sansAtelier': '{qui} ne trouve pas d’atelier ici : {metier}.',
   'refus.craftNone': 'Aucun ouvrage en cours pour {qui} : un Artisanat s’engage avant de se travailler.',

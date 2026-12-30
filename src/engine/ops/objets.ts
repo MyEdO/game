@@ -59,6 +59,7 @@ import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { casesDeMain } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
+import { daterLesIngredients } from '../brassage';
 import { giveTrappingLabel, itemFromGive, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
 import { fromBrass } from '../money';
@@ -423,7 +424,10 @@ export const OPS_DES_OBJETS = {
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, disponibiliteAuTroc: { crans: o.crans } });
     appliquer(o, duree);
   },
-  giveTrapping: (o, a, rang) => {
+  giveTrapping: (donne, a, rang) => {
+    const cuvee = donne.cuvee ? a.ctx.cuvee : undefined;
+    if (donne.cuvee && !cuvee) return;
+    const o = cuvee ? { ...donne, objet: { id: cuvee.potion }, aLUnite: true as const } : donne;
     const { target, ctx, cat, sujets, source, emettre, mettreEnJeu, lecteurDe } = a;
     const n = Math.max(1, Math.floor(((o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, sujets, ctx))) + slBonus(ctx, o.parDR)) / (o.parTranche ?? 1)));
     const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, sujets, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, sujets, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, sujets, ctx)) };
@@ -434,7 +438,11 @@ export const OPS_DES_OBJETS = {
       const objet = ecrireLeGrimoire(itemFromGive(
         { ...o, trappingId: o.objet?.id, spec, price, identified: ctx.nonIdentifie ? false : o.identified }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
       ), tombe, cat);
-      if (o.aLUnite) objet.qty = n;
+      if (o.aLUnite) objet.qty = n + (cuvee?.dosesEnPlus ?? 0);
+      if (cuvee) objet.preparee = { ...cuvee.preparee };
+      if (cuvee?.concoction !== undefined) objet.concoction = cuvee.concoction;
+      if (o.etat) objet.etat = { id: o.etat.id };
+      daterLesIngredients(objet, ctx.now ?? 0, cat);
       if (o.replique) objet.replique = true;
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493

@@ -16,7 +16,7 @@ import type { EtatDeLAtelier } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import { testValue } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { sertLeMetier } from '../../engine/items/gabarit';
+import { atelierDuHeros, travailAOptions } from '../../engine/brassage';
 import { easeDifficulty } from '../../engine/tests';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import type { ModLine } from '../../engine/combat';
@@ -81,8 +81,11 @@ export const creeUnArtefact = ({ id, atouts }: ReturnType<typeof objetDuChantier
 
 /** Les options que prend la composition `c` de l'ouvrage `o` de `h` (`optionsPrises`) : l'option imposée d'un groupe à choix
  *  unique est la première que son accès lui ouvre. LSS 42 l.17-41, l.50-73 */
-export const optionsDuChantier = (s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): ReturnType<typeof optionsPrises> =>
-  optionsPrises(o, c.options ?? {}, (v) => refusDAccesDuPreneur(s, v, h) === null);
+export const optionsDuChantier = (s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>, refusDe: RefusDUneOption = (v) => refusDAccesDuPreneur(s, v, h)): ReturnType<typeof optionsPrises> =>
+  optionsPrises(o, c.options ?? {}, (v) => refusDe(v) === null);
+
+/** Le refus de prendre une option d'un ouvrage. LSS 42 l.17-41 ; VDM 12 l.345-362 */
+type RefusDUneOption = (v: ValeurDOption) => RaisonDuRefus | null;
 
 /** Le groupe et l'option que nomme la valeur `cle` des axes d'option (`cleDeLOption`). */
 const optionDeLaCle = (o: OuvrageFixe, cle: string): { groupe: GroupeDOptions; valeur: ValeurDOption } | undefined =>
@@ -93,7 +96,7 @@ export const cleDeLOption = (groupe: Pick<GroupeDOptions, 'id'>, valeur: Pick<Va
 
 /** La composition `c` où s'ajoute l'option `cle` : elle remplace celle d'un groupe à choix unique. LSS 42 l.17-41, l.50-73 */
 export function avecLOption(c: CompositionDActivite, cle: string, cat: Catalogue): CompositionDActivite {
-  const o = garanti(ouvrageFixeDe(garanti(activityById(c.activite, cat), c.activite, 'Activité composée')), c.activite, 'ouvrage à DR fixe');
+  const o = garanti(travailAOptions(garanti(activityById(c.activite, cat), c.activite, 'Activité composée'), cat), c.activite, 'ouvrage à options');
   const { groupe, valeur } = garanti(optionDeLaCle(o, cle), cle, 'option de l’ouvrage');
   const prises = groupe.auPlus === undefined ? [] : c.options?.[groupe.id] ?? [];
   return { ...c, options: { ...c.options, [groupe.id]: [...prises, valeur.id] } };
@@ -110,13 +113,13 @@ export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: Va
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
  *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.663-679 */
-export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
-  const prises = optionsDuChantier(s, h, o, c);
+export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>, refusDe: RefusDUneOption = (v) => refusDAccesDuPreneur(s, v, h)): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
+  const prises = optionsDuChantier(s, h, o, c, refusDe);
   const offertes = (o.options ?? []).flatMap((groupe) => {
     const tenues = garanti(prises.find((x) => x.groupe === groupe.id), groupe.id, 'groupe d’options').valeurs;
     return groupe.valeurs.map((valeur) => ({
       cle: cleDeLOption(groupe, valeur), groupe, valeur, tenue: tenues.some((v) => v.id === valeur.id), complet: groupe.auPlus !== undefined && tenues.length >= groupe.auPlus,
-      refus: refusDAccesDuPreneur(s, valeur, h),
+      refus: refusDe(valeur),
     }));
   });
   return {
@@ -203,7 +206,7 @@ export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: s
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
-  if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
+  if (!ici || !monde || atelierDuHeros(h, metier, cat)) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
   const places = s.worldMap?.places ?? [];

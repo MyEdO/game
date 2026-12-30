@@ -585,18 +585,19 @@ export function gainAjusteParLesTalents(c: Combatant, brass: number, gain: GainD
 }
 
 type OuvragesDUnTalent = Pick<NonNullable<CombatFeature['concoction']>, 'metiers' | 'groupes'>;
+type ConcoctionDUnTalent = NonNullable<CombatFeature['concoction']>;
 
 /** Les ouvrages `vises` par un Talent comptent-ils `ouvrage` (absent : à choisir), fait par le Métier `metier` ?
  *  CRB 021 l.149, l.482 */
 export const talentViseLOuvrage = ({ metiers, groupes }: OuvragesDUnTalent, metier: RefDesignee, ouvrage: TrappingData | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  metiers.some((m) => refCouvre(m, metier)) && (!ouvrage || groupes.some((g) => g === groupeDeLArme(ouvrage, cat)));
+  metiers.some((m) => refCouvre(m, metier)) && (!ouvrage || !groupes || groupes.some((g) => g === groupeDeLArme(ouvrage, cat)));
 
 /** Doses de plus que `c` tire de l'ouvrage `ouvrage` fait par son Métier `metier`. CRB 021 l.482 */
 export const dosesEnPlusDeLOuvrage = (c: Combatant, metier: RefDesignee, ouvrage: TrappingData, cat: Catalogue = catalogueDuProcessus()): number =>
   featuresOf(c, cat).reduce((n, { def: { dosesEnPlus }, ctx }) => n + (dosesEnPlus && talentViseLOuvrage(dosesEnPlus, metier, ouvrage, cat) ? dosesEnPlus.doses * ctx.level : 0), 0);
 
 /** Les Talents de `c` qui lui font mener des ouvrages sans atelier, et lesquels. CRB 021 l.149 */
-export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; ouvrages: OuvragesDUnTalent }[] =>
+export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; ouvrages: ConcoctionDUnTalent }[] =>
   featuresOf(c, cat).flatMap(({ def, ctx }) => (def.concoction ? [{ talent: ctx.source.id, ouvrages: def.concoction }] : []));
 
 /** Les marins que valent `equipage` à l'équipage minimum d'une coque sur sa voie `voie`. CRB 021 l.452, l.732 */

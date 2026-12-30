@@ -610,6 +610,7 @@ export const jets = {
   'consigne.cible': 'Désignez votre cible.',
   'consigne.sansCible': 'Personne à portée : approchez-vous d’abord.',
   'consigne.endroit': 'Désignez l’endroit où aller.',
+  'ligne.potionBrassee': 'Potion à brasser',
   'ligne.planDeLOuvrage': 'Plan de l’ouvrage',
   'ligne.sansAmelioration': '{source} : rien n’améliore ce Test',
   'flow.opposeEtendu': '{label} (cumul {defenseur} contre {attaquant}, {cible} DR à atteindre)',
