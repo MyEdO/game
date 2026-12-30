@@ -1114,7 +1114,7 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
 /** Le bagage du héros que crée le brouillon `d` : les objets de sa fiche (`apercuDuHeros`, `ficheDuCombattant`), puis les
  *  possessions que ses dotations tranchées lui donnent hors du sac (`possessionGrantsFromRefs`, à son entrée en scène). */
 const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): ObjetDuBagage[] => [
-  ...ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)?.possessions ?? [],
+  ...ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat).possessions,
   ...resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat)
     .flatMap(({ adresse, ref }) => ('type' in ref ? [{ uid: adresse, nombre: 1, ...dotationEnVue(ref, cat) }] : [])),
 ];

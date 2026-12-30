@@ -328,16 +328,9 @@ export function autourDuVehicule(
   });
 }
 
-/** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
- *  alors en UNITÉ : « la performance des Personnages représente celle de tout l'équipage » (MDG 14 l.39) →
- *  l'équipage n'a pas de slot d'initiative. Le passager RESTE dans `battle.combatants` (cible d'Éclats / Critiques
- *  d'équipage, futur combattant de Pont à l'abordage) ; seul son SLOT d'`order` est retiré. Qui tire la coque
- *  (`tireLaCoque`) n'est pas à son bord : il garde le sien. TOS 24 l.9. PUR.
- *
- *  NE COUVRE PAS les MONTURES : RAW « Combat monté » (LDB 14 l.182) — « une monture sans le Trait Nerveux est un
- *  autre combattant à part entière, et peut effectuer sa propre Action » → une monture GARDE son tour. (La désynchro
- *  monture/cavalier est un bug de SYNCHRO DE POSITION — le cavalier utilise le Mouvement de sa monture, l.179 —, pas
- *  un bug de tour : à corriger côté mouvement, pas ici.) */
+/** `c` est-il un PASSAGER au combat : membre d'équipage d'une coque présente, à l'échelle de la mer ? Le navire agit en unité et
+ *  son équipage n'a pas d'Initiative propre (maison, #1595) ; il reste une cible de `battle.combatants`. Qui tire la coque
+ *  (`tireLaCoque`) n'est pas à son bord, et une monture garde son tour. MDG 14 l.39 ; TOS 24 l.9 ; LDB 14 l.182. PUR. */
 export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merScale: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
   return merScale && !tireLaCoque(c, cat) && !!shipOfCrew(combatants, c.id);
 }
@@ -358,7 +351,7 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   return poste && serviceDeLaPiece(poste, chef, combatants, cat).qualifies;
 }
 
-/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 14 l.39. PUR. */
+/** Aucun des servants nommés de `poste` n'est en état de la servir : en mer, l'équipage abstrait du navire le fait, au complet. MDG 14 l.37. PUR. */
 const servieParLEquipage = (poste: ShipPoste, combatants: readonly Combatant[]): boolean =>
   !exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length;
 
@@ -831,18 +824,19 @@ export function pieceADesamorcer(
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)
  *  dont il ne fait PAS DÉJÀ partie de l'équipage ; une pièce qui nomme sa `station`, de son camp seul, s'il est à pied et
  *  libre de la sienne (`posee`) ; celle d'un aéronef, à qui est à son bord (DPG 29 l.40, l.52). Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
- *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
+ *  d'équipe : on peut être plusieurs à servir), sauf par un adversaire — `serveAtPoste` décide ensuite chef-vs-support ; aucun pour qui tire une
  *  coque (`tireLaCoque`). KIND-AGNOSTIQUE (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
 export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
   if (!actor.pos || isOutOfAction(actor) || tireLaCoque(actor, cat)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   const corps = vehiculeDeBord(combatants, actor, cat) ?? actor;
+  const tenueParLAdversaire = (poste: ShipPoste): boolean => isPosteManned(poste, combatants) && combatants.some((c) => c.id === poste.crewIds?.[0] && effectivelyHostile(c, actor));
   for (const hull of combatants) {
     if (!hull.postes?.length || !hull.pos || !auContact(scene, corps, hull)) continue;
     if (estUnAeronef(hull.creatureId, cat) && !hull.crewIds?.includes(actor.id)) continue;
     const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
-    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord)) out.push({ hull, poste });
+    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord) && !tenueParLAdversaire(poste)) out.push({ hull, poste });
   }
   return out;
 }

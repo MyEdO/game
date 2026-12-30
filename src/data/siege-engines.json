@@ -21,6 +21,9 @@
       "removeType": "atout"
     },
     "enc": 20,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 150,
@@ -98,6 +101,9 @@
     ],
     "indirect": true,
     "enc": 25,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 75,
@@ -170,6 +176,9 @@
     ],
     "indirect": true,
     "enc": 40,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 100,
@@ -242,6 +251,9 @@
     ],
     "indirect": true,
     "enc": 65,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 175,
@@ -309,6 +321,9 @@
       "id": "canon-a-repetition"
     },
     "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 185,
@@ -399,6 +414,9 @@
       "id": "canon-a-repetition"
     },
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 50,
@@ -466,6 +484,9 @@
       "id": "canon-a-repetition"
     },
     "enc": 85,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 100,
@@ -542,6 +563,9 @@
       "mitraille-et-poudre"
     ],
     "enc": 30,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 50,
@@ -626,6 +650,9 @@
       "mitraille-et-poudre"
     ],
     "enc": 50,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 75,
@@ -705,6 +732,9 @@
       "mitraille-et-poudre"
     ],
     "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 150,
@@ -784,6 +814,9 @@
     ],
     "indirect": true,
     "enc": 50,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 100,
@@ -852,6 +885,9 @@
       "petites-munitions-et-poudre-pierrier"
     ],
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 30,
@@ -924,6 +960,9 @@
       "carreau-nain-norse"
     ],
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "rare",
     "reach": null,
     "range": 150,
@@ -1005,6 +1044,9 @@
     "rendu": {
       "id": "belier"
     },
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "limitee",
     "reach": "Moyenne",
     "range": null,
@@ -1082,6 +1124,9 @@
       "id": "canon-a-repetition"
     },
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 200,
@@ -1179,6 +1224,9 @@
       "id": "canon-a-repetition"
     },
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 100,
@@ -1276,6 +1324,9 @@
       "mitraille-et-poudre"
     ],
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 120,
@@ -1364,6 +1415,9 @@
       "id": "canon-a-flammes"
     },
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 60,
@@ -1476,6 +1530,9 @@
     },
     "indirect": true,
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "rare",
     "reach": null,
     "range": 60,
@@ -1563,6 +1620,9 @@
     },
     "indirect": true,
     "minRangeBand": "courte",
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "rare",
     "reach": null,
     "range": 100,
@@ -1650,6 +1710,9 @@
     },
     "indirect": true,
     "minRangeBand": "moyenne",
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 150,
@@ -1741,6 +1804,9 @@
     ],
     "indirect": true,
     "minRangeBand": "moyenne",
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 200,
@@ -1836,6 +1902,9 @@
       "boulet-et-poudre",
       "mitraille-et-poudre"
     ],
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 100,
@@ -1910,6 +1979,9 @@
       "balles-et-poudre-pierrier",
       "petites-munitions-et-poudre-pierrier"
     ],
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 30,
@@ -1981,6 +2053,9 @@
       "mitraille-et-poudre"
     ],
     "enc": 50,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "rare",
     "reach": null,
     "range": 75,
@@ -2078,6 +2153,9 @@
     "rendu": {
       "id": "canon-a-flammes"
     },
+    "carcasse": {
+      "id": "charrette"
+    },
     "availability": "exotique",
     "surSonVehicule": true,
     "enc": 10,
@@ -2147,6 +2225,9 @@
     ],
     "surSonVehicule": true,
     "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 130,
@@ -2212,6 +2293,9 @@
     ],
     "surSonVehicule": true,
     "enc": 45,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 120,
@@ -2277,6 +2361,9 @@
     ],
     "surSonVehicule": true,
     "enc": 45,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 160,
@@ -2339,6 +2426,9 @@
     ],
     "surSonVehicule": true,
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 60,
@@ -2397,6 +2487,9 @@
     "munitions": [],
     "surSonVehicule": true,
     "enc": 48,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 50,
@@ -2473,6 +2566,9 @@
     "indirect": true,
     "malusParServant": true,
     "enc": 30,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "rare",
     "reach": null,
     "range": 75,
@@ -2537,6 +2633,9 @@
     ],
     "malusParServant": true,
     "enc": 50,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "rare",
     "reach": null,
     "range": 75,
@@ -2599,6 +2698,9 @@
     "indirect": true,
     "malusParServant": true,
     "enc": 60,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "rare",
     "reach": null,
     "range": 50,
@@ -2659,6 +2761,9 @@
     ],
     "malusParServant": true,
     "enc": 30,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 100,
@@ -2718,6 +2823,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 15,
@@ -2806,6 +2914,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 75,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 30,
@@ -2897,6 +3008,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 30,
@@ -2964,6 +3078,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 60,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 50,
@@ -3029,6 +3146,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 50,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 50,
@@ -3091,6 +3211,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 5,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 50,
@@ -3155,6 +3278,9 @@
     ],
     "malusParServant": true,
     "enc": 40,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "rare",
     "reach": null,
     "range": 60,
@@ -3217,6 +3343,9 @@
     ],
     "malusParServant": true,
     "enc": 60,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 120,
@@ -3279,6 +3408,9 @@
     ],
     "malusParServant": true,
     "enc": 100,
+    "carcasse": {
+      "id": "chariot-lourd"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 200,
@@ -3340,6 +3472,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 10,
+    "carcasse": {
+      "id": "charrette"
+    },
     "availability": "rare",
     "reach": null,
     "range": 5,
@@ -3401,6 +3536,9 @@
     "munitions": [],
     "malusParServant": true,
     "enc": 10,
+    "carcasse": {
+      "id": "charrette"
+    },
     "availability": "rare",
     "reach": null,
     "range": 30,
@@ -3464,6 +3602,9 @@
     "malusParServant": true,
     "sousLEau": true,
     "enc": 40,
+    "carcasse": {
+      "id": "chariot-moyen"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 100,
@@ -3521,6 +3662,9 @@
       "removeType": "atout"
     },
     "enc": 25,
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 150,
@@ -3638,6 +3782,9 @@
       "removeType": "atout"
     },
     "enc": 4,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 90,
@@ -3706,6 +3853,9 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "limitee",
     "reach": null,
     "range": 100,
@@ -3838,6 +3988,9 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 90,
@@ -3915,6 +4068,9 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
+    "carcasse": {
+      "id": "chariot-leger"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 36,
@@ -3986,6 +4142,9 @@
     "largage": true,
     "malusParServant": true,
     "enc": 1,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "rare",
     "reach": null,
     "range": 50,
@@ -4053,6 +4212,9 @@
     },
     "malusParServant": true,
     "enc": 1,
+    "carcasse": {
+      "id": "charrette-a-bras"
+    },
     "availability": "exotique",
     "reach": null,
     "range": 50,

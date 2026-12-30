@@ -51,6 +51,7 @@ import { traitArgSkeleton } from '../../../engine/traits/dispatch';
 import { porteeDeLaQualiteSchema } from '../../../data/schemas/grammaire/objetMagique';
 import { humanizeCondition } from '../mots/conditions';
 import { formatMoney, priceToMoney } from '../../../engine/money';
+import { profilDeLaPiece } from '../../../engine/vehicle';
 import { shipSizeSchema } from '../../../data/schemas/grammaire/valeurs/plan';
 import { fourchette } from '../../../engine/tables';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
@@ -202,6 +203,7 @@ export const CATEGORIES_EQUIPEMENT = {
           ? fact(tr('codex.fiche.allonge'), t.reach)
           : fact(tr('codex.fiche.portee'), rangeSpecLabel(t.range)),
         fact(tr('codex.fiche.sousLEau'), t.sousLEau && tr('codex.fiche.sousLEau.oui')), // DPG 30 l.115
+        fact(tr('codex.fiche.endurance'), profilDeLaPiece(t, cat).endurance), fact(tr('codex.fiche.blessures'), profilDeLaPiece(t, cat).B),
       ),
       sections: () => sections(
         chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities.filter((q) => !t.qualitesAuChoix?.includes(q.id)), cat)),

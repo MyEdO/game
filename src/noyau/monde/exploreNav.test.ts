@@ -354,7 +354,7 @@ describe('une entité de plusieurs cases s’aborde de partout (#4792)', () => {
     expect(exploreMoveDest(scene, { x: 4 + w + 1, y: 5 }, { x: 5, y: 5 }, () => true), 'au contact : sur place').toBeNull();
   });
 
-  it('l’utilisable posé sur la diligence s’aborde, pas elle (#5856)', () => {
+  it('l’utilisable posé sur la diligence s’aborde, pas elle (#4792)', () => {
     const coffre = { ...table, id: 'coffre', decor: { id: 'coffre' }, pos: { x: 6, y: 6 } };
     const scene = { ...cour(diligence), entities: [diligence, coffre] };
     for (const de of [{ x: 0, y: 5 }, { x: 4, y: 5 }]) {

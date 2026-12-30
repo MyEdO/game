@@ -47,7 +47,8 @@ import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
 import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isInanimate } from '../../engine/structures';
+import { isEngin, isInanimate } from '../../engine/structures';
+import { retirerLePoste } from '../../engine/items/lacher';
 import {
   actorIn,
   apresLeReport,
@@ -358,6 +359,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
+    if (battle && isEngin(c) && isOutOfAction(c, catalogue)) for (const poste of c.postes ?? []) retirerLePoste(c, poste, battle.combatants, catalogue);
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });

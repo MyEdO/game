@@ -378,9 +378,13 @@ function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.
  */
 export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption): boolean {
-  const battle = get().battle;
-  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue)) return false;
-  return option.targeting === 'melee';
+  return option.targeting === 'melee' && !pieceQueLeClicSert(get, active, target);
+}
+
+/** La pièce de `target` que le clic d'`active` rejoint (`serveTargetPoste`) ; aucune sous une attaque qu'il a armée, qui la vise. AA 10 l.232 */
+function pieceQueLeClicSert(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant): ShipPoste | undefined {
+  const { battle, scene, catalogue } = get();
+  return battle && battle.selectedAttack === undefined ? serveTargetPoste(scene, active, target, battle.combatants, catalogue) : undefined;
 }
 
 /**
@@ -505,14 +509,10 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const s = get();
   const battle = s.battle!;
   const cat = catalogueDu(s);
-  // Pièce de siège SERVABLE (poste, MDG 12 / AA 10 l.232) : un poste-porteur qu'on peut REJOINDRE (chef si non
-  // servi, renfort sinon) → réticule « Servir » ; le clic rejoint l'équipe (jamais une attaque futile sur l'engin
-  // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE (IsoStage) montre le détail.
-  if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
-    if (!p) return { kind: 'none' };
-    const join = isPosteManned(p, battle.combatants);
-    return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(p.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
+  const piece = pieceQueLeClicSert(get, active, target);
+  if (piece) {
+    const join = isPosteManned(piece, battle.combatants);
+    return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(piece.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
@@ -674,12 +674,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (!battle) return;
   const target = inBattleId(battle, id);
   if (!target) return;
-  // Pièce de siège : un clic REJOINT l'équipe (chef/renfort) au lieu d'attaquer l'engin inerte — MÊME chemin que le
-  // bouton hotbar (`servirLePoste`) et l'IA (`serveAtPoste`). `serveTargetPoste` = source unique de la cible.
-  if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
-    if (p) { get().servirLePoste(p.item.uid); return; }
-  }
+  const piece = pieceQueLeClicSert(get, active, target);
+  if (piece) { get().servirLePoste(piece.item.uid); return; }
   // ATTAQUE unifiée : l'`AttackOption` armée (`selectedAttack`, défaut 'arme' ; les modes
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);

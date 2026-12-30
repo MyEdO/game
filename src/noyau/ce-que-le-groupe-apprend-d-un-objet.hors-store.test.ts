@@ -178,7 +178,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     rendreInconnu(seconde, undefined, CAT);
     const h = { ...alma([premiere, seconde]), loadouts: [{ id: 'deux-epees', main: premiere.uid, secondaire: seconde.uid }], activeLoadoutId: 'deux-epees' };
     const banc = intermede(h);
-    const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT)!.possessions
+    const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT).possessions
       .filter((p) => p.uid === premiere.uid || p.uid === seconde.uid).map((p) => p.nombre);
     expect(tas(), 'témoin : l’épée non identifiée fait son propre tas').toEqual([1, 1]);
     jouerLActivite(banc, IDENTIFICATION, 50, 25, seconde.uid);

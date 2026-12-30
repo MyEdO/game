@@ -75,7 +75,7 @@ import {
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { estNavire, isVehicle } from '../engine/coque';
 import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
-import { isEngin } from '../engine/structures';
+import { isEngin, isInanimate } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, skillBaseValue, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -342,9 +342,6 @@ const instance = (categorie: string, id: string | undefined, libelle: string, ca
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;
 
-/** Le combattant `c` s'il a une fiche : un engin de siège, sans Blessures, n'en a pas. */
-const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isEngin(c);
-
 /** L'en-tête de la fiche du combattant `c`, lu sur lui, sous le nom `nom`. */
 const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
   id: c.id,
@@ -391,12 +388,12 @@ function navireTire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): string
   return s.vessel && possessionEnJeu(s, c.id) ? nomDuNavire(s.vessel, cat) : undefined;
 }
 
-/** La fiche du porteur `id`, `null` sans porteur ou pour un engin de siège (`ficheDuCombattant`). PUR. */
+/** La fiche du porteur `id`, `null` sans porteur. PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
+  if (!c) return null;
   const cat = catalogueDu(s);
-  const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
-  if (!c || !fiche) return null;
+  const fiche = ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   const gestes = gestesDeLaDestinee(s, id);
   const prediction = c.destinee;
   const conscience = conscienceDuPorteur(s, c);
@@ -424,10 +421,10 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   };
 }
 
-/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour un engin de siège. PUR. */
+/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui. PUR. */
 export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): EnTeteDeFiche | null {
   const c = porteurDeLaFiche(s, id);
-  return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
+  return c ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
 /** Les runes de l'objet `it` (`PossessionDeLaFiche.runes`). */
@@ -526,9 +523,8 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
   return [...parOrigine.values()];
 }
 
-/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour un engin de siège (`aUneFiche`). PUR. */
-export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur | null {
-  if (!aUneFiche(c)) return null;
+/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom`. PUR. */
+export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur {
   const items = c.items ?? [], objets = trappingDuCatalogue(cat);
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
@@ -580,7 +576,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     chargeSurLAgilite: malusDAgiliteDEncombrement(c, cat),
-    caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
+    caracteristiques: CHAR_KEYS.filter((cle) => !isInanimate(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: caracteristiqueAbsente(c, cle, cat) ? null : effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
@@ -591,7 +587,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       icone: iconeDeLObjet(w, cat),
       munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
     })),
-    ...(isVehicle(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
+    ...(isVehicle(c) || isEngin(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];

@@ -26,7 +26,7 @@ import {
   joueContre,
 } from './mitigation';
 import { degatsAttenues, paContreLesTypes, sourceDuCoup } from './typesDeDegats';
-import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
+import { isEngin, isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -59,9 +59,7 @@ export function woundsFromHit(
   extraAP = 0, minWounds = 1, attaquant: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
   paMagiquesDuCoup = 0, dr = 0,
 ): number {
-  // Engin de siège INERTE (AA 10 l.136-193) : le RAW ne lui donne aucune Blessure → NON-DESTRUCTIBLE (immune).
-  // On le neutralise en tuant son équipage, jamais en le frappant. (≠ structure/véhicule, qui NE sont PAS `inert`.)
-  if (target.inert) return 0;
+  if (target.inert && !isEngin(target)) return 0;
   const source = sourceDuCoup(weapon, attaquant, cat);
   if (incomingDamageNullified(target, source, cat)) return 0; // LDB 85 l.134
   if (immuniteAuCoup(target, weapon, cat)) return 0; // LDB 85 l.174 ; CRB 115 l.142

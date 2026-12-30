@@ -169,6 +169,7 @@ import { weaponPassiveOps } from '../../engine/qualities/dispatch';
 import { immunityTypes, traitSeesInDark } from '../../engine/traits/dispatch';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
+import { isEngin } from '../../engine/structures';
 import { sourceSuspended } from '../../engine/suspension';
 import { RefIrresoluble, spawnEnemy } from './spawn';
 import { sourceSansDe } from '../rollSeam';
@@ -279,12 +280,13 @@ function malALaTouche(attacker: Combatant, target: Combatant, weapon: Weapon, bl
 }
 
 /**
- * Une cible est NEUTRALISÉE quand elle ne peut plus nuire : hors de combat, ou sous un État qui ne lui laisse que la fuite
- * (`isActionLocked`). À terre ou à 0 Blessure, elle se bat encore. LDB 16 l.35, l.52, l.113 ; LDB 18 l.15 ; CRB 038 l.9 ;
+ * Une cible est NEUTRALISÉE quand elle ne peut plus nuire : hors de combat, sous un État qui ne lui laisse que la fuite
+ * (`isActionLocked`), ou pièce d'artillerie, que ses servants seuls rendent dangereuse.
+ * À terre ou à 0 Blessure, elle se bat encore. LDB 16 l.35, l.52, l.113 ; LDB 18 l.15 ; CRB 038 l.9 ;
  * CRB 042 l.67, l.109, l.131
  */
 export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isOutOfAction(h, cat) || isActionLocked(h, cat);
+  return isOutOfAction(h, cat) || isActionLocked(h, cat) || isEngin(h);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────

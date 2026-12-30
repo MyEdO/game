@@ -18,7 +18,7 @@ function catalogueAvecPiece(label: string) {
     ...livreDe(catalogueDuGroupe),
     'siege-engines.json': [{
       id: PIECE,
-      type: 'siege-engines',
+      type: 'siege-engines', carcasse: { id: 'charrette' },
       label,
       categorie: 'distance',
       subType: { id: GROUPE },

@@ -574,7 +574,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
       ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
       ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
     ]);
-    const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
+    const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat);
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });

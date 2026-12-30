@@ -226,8 +226,7 @@
     "modules": [
       "src/noyau/shipCrew.ts",
       "src/engine/crewMorale.ts",
-      "src/engine/warMachineCrew.ts",
-      "src/noyau/stations.ts"
+      "src/engine/warMachineCrew.ts"
     ],
     "etat": "complet",
     "ticket": null,
