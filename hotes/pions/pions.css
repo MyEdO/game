@@ -64,7 +64,7 @@
 .pion.gisant .socle { opacity: .5; }
 :is(.pion.sorti, .pion.hors-plan, .pion.inapercu) .figurine { opacity: .45; }
 .pion.hors-plan .pv-fig { opacity: .45; }
-/* la ville 3D d'un combat sans cases (`villeVueDeHaut`, `plateau.ts`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
+/* la ville 3D d'un combat sans cases (`villeVueDeHaut`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
@@ -78,7 +78,7 @@
 /* ce que la table en ligne dit pendant la bataille (`reflet.ts`), au-dessus de la main et du récit */
 .combat-ecran > .avis-de-la-table { top: 92px; bottom: auto; z-index: 6; pointer-events: auto; }
 .combat-ecran > .avis-de-la-table[hidden] { display: none; }
-/* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `plateau.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
+/* Le sol d'un combat sans cases (`CALQUES_DU_SOL`, `villeVueDeHaut.ts`) : le voile de ce que le groupe ne voit pas, les nappes, les portées du tour, la visée du curseur. */
 .sol-libre, .visee-au-sol { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; will-change: transform; }
 .zone-marche, .chemin.marche { --zone: #8fc7fa; }
 .zone-course, .chemin.course { --zone: #9b6be0; }

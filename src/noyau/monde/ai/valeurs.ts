@@ -2,7 +2,8 @@
 import { effectivelyHostile } from '../../../engine/relations';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { Combatant } from '../../../engine/types';
-import { heightAt, isWalkable } from '../scene';
+import { isWalkable } from '../scene';
+import { coteDuSol } from '../espaceDeLaScene';
 import { STEP_MAX_M } from '../relief';
 import { echelleDe } from '../../../geometry/grid';
 import { capEnCombat } from '../../planDeNavire';
@@ -112,7 +113,7 @@ export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
     if (isFlankOrRear(tFacing, versSoi)) v += ia.Weff.flankRear;
   }
   // LDB 14 l.52-86 ; CRB 036 l.169, l.171
-  const denivele = heightAt(ia.scene, to.x, to.y, to.z ?? 0) - heightAt(ia.scene, target.pos!.x, target.pos!.y, target.pos!.z ?? 0);
+  const denivele = coteDuSol(ia.scene, to, ia.cat) - coteDuSol(ia.scene, target.pos!, ia.cat);
   if (Math.abs(denivele) > STEP_MAX_M) v += Math.sign(denivele) * ia.Weff.highGround;
   // Gain de couvert POUR SOI face à la menace la plus proche : un couvert imparfait/moyen/total à
   // l'arrivée réduit les tirs adverses (lineOfSightCover, direction héros→case). Cran gagné vs case actuelle.
