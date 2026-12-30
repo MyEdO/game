@@ -258,7 +258,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
     }
   });
 
-  it('à un lieu où deux ennemies en sont à l’impasse, une troisième, hostile aux deux, se bat à son arrivée contre chacune (MyEdO/game#6316)', () => {
+  it('à un lieu où deux ennemies en sont à l’impasse, une troisième, hostile aux deux, se bat à son arrivée contre chacune, à trois camps, et l’impasse à trois ne se rejoue pas (MyEdO/game#6316 ; MyEdO/game#5210)', () => {
     const o = lancerSur(carteDuChemin(8));
     const l = poser(o, 'Ligue postée', 'lc', Y, LIGUE, false);
     const g = poser(o, 'Guilde', 'ga', X, GUILDE, false);
@@ -274,7 +274,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
         jouees.push([r.partie.etat().gameTime - debut, 'camps' in attendue && attendue.camps.map((c) => [...c]).sort()]);
         expect(avecSesReprises(r, r.partie.rendreLaRencontre(sansJournal(rapportDeLaRencontre(r.partie.etat(), 'impasse')))).issue).toBe('appliquee');
       }
-      expect(jouees).toEqual([[120, [[l], [g]].sort()], [240, [[l], [t]].sort()], [240, [[g], [t]].sort()]]);
+      expect(jouees).toEqual([[120, [[l], [g]].sort()], [240, [[l], [g], [t]].sort()]]);
     } finally {
       r.partie.fermer();
     }
