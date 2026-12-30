@@ -4,6 +4,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ouvrirLeBanc } from './banc.testkit';
+import { cloturer } from './effets/suites';
 import type { Compagnie } from './etat';
 import { suivreLesPolitiques } from './politiques';
 import { butsDe } from './profilsDeCompagnie';
@@ -98,6 +99,17 @@ describe('un choix qui presse', () => {
     const avant = but();
     b.setState({ etats: { [ETAT]: 'riche' } });
     expect([avant, but()]).toEqual(['conquerir', 'defendre']);
+  });
+});
+
+describe('une bande levée au tour où la politique se choisit', () => {
+  it('entre dans le choix de sa faction, éteinte jusque-là', () => {
+    const { b, politique, dites } = banc(E, 0);
+    const reglage: ReglageDuTour = { ...politiques({ etat: ETAT, choix: [{ valeur: 'tranquille', when: { kind: 'not', of: { kind: 'membresVivants', faction: { id: GUILDE }, min: 1 } } }, { valeur: 'riche' }] }), levees: { [GUILDE]: { profil: 'conquerants', label: 'La guilde', rythme: { semaines: 1 }, plafond: 1 } } };
+    b.setState((s) => ({ reglageDuTour: reglage, etats: { [ETAT]: 'tranquille' }, compagnies: s.compagnies.filter((c) => c.id !== 'guilde') }));
+    cloturer(b.getState, b.setState, undefined, [{ verbe: 'leverDesCompagnies', faction: GUILDE, nombre: 1 }, { verbe: 'passerAuTourSuivant' }]);
+    expect(b.getState().compagnies.filter((c) => c.faction === GUILDE)).toHaveLength(1);
+    expect([politique(), dites()]).toEqual(['riche', [DITES.riche]]);
   });
 });
 

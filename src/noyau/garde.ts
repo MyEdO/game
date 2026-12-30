@@ -274,7 +274,7 @@ const aLeurPoste = (s: EtatDesGardes, faction: Id<'faction'> | undefined, lieu: 
 
 /** Le lieu de sa faction le plus proche de la compagnie `c` (`refugeDe`) compte ses morts `morts` parmi les hommes à
  *  remplacer (`EtatDesPostes.manquants`), hors de sa milice, que nul ne remplace. */
-function compterLesMorts(get: Get, set: Set, c: Compagnie, morts: EffectifDuLieu): void {
+export function compterLesMorts(get: Get, set: Set, c: Compagnie, morts: EffectifDuLieu): void {
   const s = get();
   const { milice: _milice, ...siens } = morts;
   const depuis = c.position?.lieu ?? s.tourDeCampagne?.trajets[c.id]?.vers.lieu;
@@ -283,9 +283,9 @@ function compterLesMorts(get: Get, set: Set, c: Compagnie, morts: EffectifDuLieu
   if (lieu !== undefined) ecrireLesManquants(get, set, lieu, (morts) => reunis(morts, aLeurPoste(s, c.faction, lieu, siens)));
 }
 
-/** Les morts en fiches de la compagnie `c` venus de l'effectif d'un lieu. PUR. */
-const mortsEnFiches = (c: Compagnie): EffectifDuLieu =>
-  c.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme && heros.dead ? avecLesHommes(e, homme, 1) : e), {});
+/** Les morts en fiches des membres `membres` d'une compagnie venus de l'effectif d'un lieu. PUR. */
+export const mortsEnFiches = (membres: Compagnie['reserve']): EffectifDuLieu =>
+  membres.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme && heros.dead ? avecLesHommes(e, homme, 1) : e), {});
 
 /** Les hommes `hommes` de la faction `faction`, partis de `depuis`, rejoignent le plus proche par les routes, `depuis`
  *  compris (`refugeDe`), des lieux où elle compte les siens, hors du fief `sauf`, chacun à son poste (`aLeurPoste`) ; rend ce lieu, `undefined` : aucun, ils se dispersent (`disperser`). Valeur maison : la route ne se joue pas. */
@@ -324,7 +324,7 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
   const membres = new Set<string>(garde.reserve.map((m) => m.heros.id));
   set((s: Jeu) => ({ compagnies: s.compagnies.filter((c) => c.id !== id), possessions: s.possessions.filter((p) => !membres.has(p.ownerId)) }));
   for (const { poste, heros } of chefs) if (heros.dead) viderLePoste(get, set, lieu, poste, true);
-  compterLesMorts(get, set, garde, mortsEnFiches(garde));
+  compterLesMorts(get, set, garde, mortsEnFiches(garde.reserve));
   const conserve = factionDuTenant(get(), lieu) === faction;
   const capitaine = conserve ? undefined : chefs.find((c) => c.poste === 'garnison' && !c.heros.dead)?.heros;
   if (conserve || (!capitaine && nombreDHommes(rentres, 'garnison') === 0)) {
@@ -362,7 +362,7 @@ export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { 
 /** Les hommes de la compagnie `c`, qui se dissout, rentrent à un lieu de sa faction (`rejoindreUnLieu`), de sa position ou
  *  du bout `vers` de sa route ; vaincue, à un autre que celui de sa défaite ; franche, ils se dispersent. */
 export function rentrerAuLieu(get: Get, set: Set, c: Compagnie, vers: IdDeLieu | undefined): void {
-  compterLesMorts(get, set, c, mortsEnFiches(c));
+  compterLesMorts(get, set, c, mortsEnFiches(c.reserve));
   const hommes = hommesDuLieu(c);
   const depuis = c.position?.lieu ?? vers;
   if (depuis !== undefined && nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.franche ? undefined : c.faction, depuis, hommes, c.vaincue ? depuis : undefined);
@@ -554,7 +554,7 @@ export function rejoindreSonLieu(get: Get, set: Set, c: Compagnie): number {
   const profil = (placeById(s.worldMap!, lieu)!.effectif?.[poste]?.[0] ?? s.postesDesLieux[lieu]?.manquants?.[poste]?.[0])?.id;
   const sansPoste = c.reserve.filter((m) => !m.homme && !m.heros.dead).length;
   const venus = hommesDuLieu(c);
-  compterLesMorts(get, set, c, mortsEnFiches(c));
+  compterLesMorts(get, set, c, mortsEnFiches(c.reserve));
   const hommes = profil !== undefined && sansPoste > 0 ? avecLesHommes(venus, { poste, id: recrueDe(profil, catalogueDu(s)) }, sansPoste) : venus;
   if (nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.faction, lieu, hommes);
   return nombreDHommes(hommes);

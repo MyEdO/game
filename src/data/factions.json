@@ -1178,6 +1178,80 @@
     ]
   },
   {
+    "id": "elfes-noirs-de-karond-kar",
+    "type": "factions",
+    "label": "Les Elfes noirs de Karond Kar",
+    "source": {
+      "book": "lustria",
+      "page": 91,
+      "note": "Lustria 39 l.13, l.41, l.49 ; 54 l.47"
+    },
+    "maison": "En guerre avec le réseau skink, dont ils pillent les cités-temples (Lustria 54 l.47), et hostiles à toutes les compagnies de Skeggi, où ils prennent des esclaves (Lustria 39 l.49) ; valeur d’adaptation MyEdO/game#8019.",
+    "relations": [
+      {
+        "faction": {
+          "id": "reseau-skink-d-hexoatl"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "bande-du-sterk"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-de-la-baie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-du-cap"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "deserteurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "dodvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "jarlvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "orcs-sauvages-de-lustrie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "veslvakt"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "captifs": "vente"
+  },
+  {
     "id": "bande-du-sterk",
     "type": "factions",
     "label": "La bande du sterk",

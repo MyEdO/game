@@ -179,6 +179,7 @@ export const tour = {
   'tour.journal.prisonniers.echanges': 'À {lieu}, rendus dans un échange de prisonniers : {qui}.',
   'tour.journal.prisonniers.enroles': 'À {lieu}, enrôlés par leurs gardiens : {qui}.',
   'tour.journal.prisonniers.fideles': 'À {lieu}, fidèles aux leurs, ils refusent l’enrôlement : {qui}.',
+  'tour.journal.prisonniers.vendus': 'À {lieu}, vendus comme esclaves pour {montant} : {qui}.',
   'tour.journal.prisonniers.relaches': 'À {lieu}, relâchés : {qui}.',
   'tour.journal.prisonniers.evades': 'À {lieu}, évadés faute de gardes : {qui}.',
   'tour.journal.prisonniers.affames': 'À {lieu}, évadés, car nul ne les nourrissait : {qui}.',

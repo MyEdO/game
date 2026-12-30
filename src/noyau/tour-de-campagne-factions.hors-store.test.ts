@@ -326,6 +326,26 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
+  it('le mort que la compagnie laisse, venu de la garnison d’un lieu de sa faction, y est à remplacer (MyEdO/game#8019)', () => {
+    const SOLDAT = 'soldat' as never;
+    const carte = carteDesVivres();
+    const vivres = { ...carte, places: carte.places.map((p) => (p.id === N ? { ...p, tenant: { faction: { id: LIGUE } }, effectif: { garnison: [{ id: SOLDAT, count: 3 }] } } : p)) } as WorldMap;
+    for (const homme of [{ poste: 'garnison', id: SOLDAT }, undefined] as const) {
+      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true }), 500, vivres);
+      const o = rouverteChangee(r, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === ligue
+        ? { ...c, reserve: c.reserve.map((m) => (m.heros.id === 'tombe' && homme ? { ...m, homme } : m)) } : c)) }), JEU);
+      try {
+        resoudreAuSiege(o);
+        const s = o.partie.etat();
+        expect(effectifDeLaCompagnie(s, ligue as never).map((h) => h.id)).toEqual(['debout']);
+        const garnison = s.worldMap!.places.find((p) => p.id === N)!.effectif!.garnison!.reduce((n, { count }) => n + count, 0);
+        expect(garnison + (s.postesDesLieux[N as never]?.manquants?.garnison?.[0]?.count ?? 0)).toBe(homme ? 4 : 3);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
   it('au-dessus de son seuil, la compagnie sans le sou dont un membre hors de combat est privé travaille sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
     try {

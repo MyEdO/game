@@ -818,7 +818,7 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'prisonniers': {
       const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
-      if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes')) return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
+      if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes' || f.sort === 'vendus')) return dire(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
       return dire(`tour.journal.prisonniers.${f.sort}`, sujet);
     }
     case 'siege-d-une-place': {

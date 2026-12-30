@@ -629,7 +629,7 @@ export const puceDuPret = (pret: NonNullable<FicheDuPorteur['pret']>): Puce => (
   ...puce('pret', t('ecran.pret'), argentEnMots(fromBrass(pret.montant)), null, pret.impayes ? 'alerte' : 'neutre'),
   apercu: { nom: t('ecran.pret'), lignes: [
     { nom: t('ecran.pret.creancier'), valeur: pret.creancier }, { nom: t('ecran.pret.interet'), valeur: argentEnMots(fromBrass(pret.interet)) },
-    { nom: t('ecran.pret.impayes'), valeur: String(pret.impayes) },
+    ...(pret.impayes ? [{ nom: t('ecran.pret.impayes'), valeur: String(pret.impayes) }] : []),
   ] },
 });
 

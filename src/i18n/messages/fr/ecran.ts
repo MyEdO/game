@@ -1813,6 +1813,7 @@ export const ecran = {
   'ecran.prisonniers.note': 'Mal gardés ou mal nourris, ils s’échappent.',
   'ecran.prisonniers.noteDuMonde': 'Ce que vous décidez de lui se règle dès que chaque joueur a donné ses ordres.',
   'ecran.prisonniers.noteDesSiens': 'Sans rançon, retour chez les siens dans {jours}.',
+  'ecran.prisonniers.noteDesVendus': 'Pas de rançon possible : vente à un maître dans {jours}.',
   'ecran.prisonniers.deTrop': 'Trop peu de gardes : {n} s’échapperont à la fin du tour.',
   'ecran.prisonniers.unDeTrop': 'Trop peu de gardes : un s’échappera à la fin du tour.',
   'ecran.prisonniers.sonSort': 'Son sort',

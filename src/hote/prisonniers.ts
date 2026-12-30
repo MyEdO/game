@@ -102,7 +102,7 @@ function lesPrisonniers(lieu: string, { tous, vu, sorts, nombre, deGarde, garde 
 
 /** Les siens captifs : où et chez qui, et comment les reprendre. DSLF 095 l.5-15 ; DSLF 086 l.11 */
 function lesSiens(lieu: string, { tous, vu, recours, nombre }: Siens, voies: Voies, difficulte: (d: Parameters<typeof libelleDeDifficulte>[0]) => string): Pick<Entite, 'elements' | 'page'> {
-  const un = seul(vu), { echange, evasion, renvoi } = recours;
+  const un = seul(vu), { echange, evasion, sansRancon } = recours;
   const chez = (c: Vu) => (c.gardien === null ? null : t('ecran.prisonniers.auxMainsDe', { gardien: enTete(sansArticle(c.gardien)) }));
   return {
     elements: [avecIcone(entite('captif', nomDit(vu), [ligne('sous', chez(vu) ?? ''), puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu)]), SERVICES.siens)],
@@ -119,6 +119,6 @@ function lesSiens(lieu: string, { tous, vu, recours, nombre }: Siens, voies: Voi
           exige: evasion.test === null || evasion.difficulte === null ? '' : t('ecran.prisonniers.evaderExige', { test: evasion.test, difficulte: difficulte(evasion.difficulte) }), prix: evasion.chance === null ? '' : t('ecran.prisonniers.chance', { n: evasion.chance }),
         }] : []),
       ]),
-    ], renvoi === null ? undefined : t('ecran.prisonniers.noteDesSiens', { jours: compte('jours', renvoi) })),
+    ], sansRancon === null ? undefined : t(sansRancon.vente ? 'ecran.prisonniers.noteDesVendus' : 'ecran.prisonniers.noteDesSiens', { jours: compte('jours', sansRancon.jours) })),
   };
 }

@@ -75,9 +75,16 @@ const PROFILS_DES_LEZARDS: Profils = {
 
 /** La bande de quatre Orcs sauvages et de leur chamane, la taille d'une rencontre de jungle (Lustria 78 l.19, l.169) : elle chasse qui
  *  se montre autour de son camp si elle ne lui cède pas en nombre, guette les pistes et le garde, sans jamais tenir un lieu ni commercer, et ne remplace un des
- *  siens que toutes les quatre semaines et demie. Valeur d'adaptation MyEdO/game#7820 */
+ *  siens que toutes les quatre semaines. Valeur d'adaptation MyEdO/game#7820 */
 const PROFILS_DES_ORCS: Profils = {
   'bande-d-orcs-sauvages': profil({ chasser: 1, detrousser: 0.25, defendre: 0.4 }, [...creatures(4, 'orc-sauvage'), ...creatures(1, 'chamane-orc-sauvage')], ['vivres'], [], { portee: 22, jours: 32, rapportMin: 1 }),
+};
+
+/** La bande de six corsaires et de l'Elfe de haute naissance qui les mène, une petite bande de pillards débarquée de ses barques (Lustria 39 l.13, l.41),
+ *  un chirurgien captif à leur service (Lustria 39 l.49) : elle fouille les cités-temples (Lustria 54 l.47), attaque qui passe à sa portée si elle ne lui cède pas en nombre, guette les pistes et garde ses barques, et
+ *  ne remplace un des siens que toutes les quatre semaines. Valeur d'adaptation MyEdO/game#8019 */
+const PROFILS_DES_ELFES_NOIRS: Profils = {
+  'corsaires-de-karond-kar': profil({ explorer: 1, chasser: 0.6, detrousser: 0.4, defendre: 0.2 }, [...creatures(6, 'elfe-noir'), ...creatures(1, 'elfe-noir-de-haute-naissance'), ...recrues(1, 'medecin', 2)], undefined, [], { portee: 40, jours: 32, rapportMin: 1 }),
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
@@ -102,6 +109,7 @@ const PROFILS: Profils = {
   'deserteur': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   ...PROFILS_DES_LEZARDS,
   ...PROFILS_DES_ORCS,
+  ...PROFILS_DES_ELFES_NOIRS,
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
@@ -113,9 +121,10 @@ const PROFILS: Profils = {
  *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
  *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
  *  Lustria 65 l.19) ; une bande du camp des Orcs sauvages toutes les huit semaines, au plafond d'une (Lustria 78 l.9) ;
+ *  une bande d'Elfes noirs à leur anse toutes les dix semaines, au plafond d'une (Lustria 39 l.13) ;
  *  la garnison de la Dodvakt, perdue, relevée à la Palissade toutes les quatre semaines (Lustria 18 l.13).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
- *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011 */
+ *  MyEdO/game#7770, MyEdO/game#7820, MyEdO/game#8011, MyEdO/game#8019 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Les Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
@@ -124,6 +133,7 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'dodvakt': { profil: 'garnison-de-la-dodvakt', label: 'La garnison de la Dodvakt', rythme: { semaines: 4 }, plafond: 1 },
   'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'La patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'orcs-sauvages-de-lustrie': { profil: 'bande-d-orcs-sauvages', label: 'La bande d’Orcs sauvages', rythme: { semaines: 8 }, plafond: 1 },
+  'elfes-noirs-de-karond-kar': { profil: 'corsaires-de-karond-kar', label: 'Les corsaires de Karond Kar', rythme: { semaines: 10 }, plafond: 1 },
   'deserteurs': {
     profil: 'deserteur', label: 'Le déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
@@ -147,8 +157,9 @@ const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', fac
 /** Ce que chaque puissance poursuit de mois en mois, et les buts que ses bandes y gagnent : la Dodvakt renforce sa garde dès qu'un pillage de Pahuax
  *  est connu et enrôle quand sa garnison n'est plus de quatre ; la bande du sterk convoite le butin de Pahuax (Lustria 85 l.7), prend des
  *  rues à ses rangs pleins, le sterk compris (Lustria 18 l.13), et se refait sinon ; le négociant fait livrer la commande du mois ; les Skinks
- *  sortent chercher les pilleurs (Lustria 85 l.27) et rentrent quand ils perdent des leurs ; les Orcs sauvages sortent à cinq au moins. Une menace passe avant tout. Valeur
- *  d'adaptation MyEdO/game#8011 */
+ *  sortent chercher les pilleurs (Lustria 85 l.27) et rentrent quand ils perdent des leurs ; les Orcs sauvages sortent à cinq au moins ; les Elfes noirs pillent une
+ *  cité-temple, ou des passants quand la cité est déjà sur ses gardes (Lustria 39 l.49), et se refont sous cinq. Une menace passe avant tout. Valeur
+ *  d'adaptation MyEdO/game#8011, MyEdO/game#8019 */
 const POLITIQUES = {
   dodvakt: { etat: 'politique-de-la-dodvakt', choix: [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
@@ -178,6 +189,12 @@ const POLITIQUES = {
     { valeur: 'chasser', when: vivants('orcs-sauvages-de-lustrie', 5) },
     { valeur: 'garder', buts: { 'bande-d-orcs-sauvages': { defendre: 1, detrousser: 0.25 } } },
   ] },
+  'elfes-noirs-de-karond-kar': { etat: 'politique-des-elfes-noirs', choix: [
+    { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
+    { valeur: 'se-refaire', when: { kind: 'not', of: vivants('elfes-noirs-de-karond-kar', 5) }, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
+    { valeur: 'prendre', urgent: true, when: PILLAGE_CONNU, buts: { 'corsaires-de-karond-kar': { chasser: 1, detrousser: 0.8, defendre: 0.2 } } },
+    { valeur: 'piller' },
+  ] },
 } as ReglageDuTour['politiques'];
 
 const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });
@@ -197,7 +214,7 @@ const seReveiller = (jours: number, lieu: string, scene: string, personne: strin
 const AU_NAUFRAGE = seReveiller(3, 'cast-away', 'cast-away-salle', 'willsen', 'secouru_au_naufrage');
 /** Au-delà de la ville, la rameuse ramène le groupe au Naufragé ; en ville, on le porte chez Ása. Valeur d'adaptation MyEdO/game#7967 */
 const SECOURS: ReglageDuTour['secours'] = {
-  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
+  lieux: ['cast-away', 'pahuax', 'camp-des-skinks', 'camp-des-orcs', 'anse-aux-barques', 'ruines-de-la-rive', 'ruines-de-l-interieur'].map((id) => ({ lieu: idDeLieuSchema.parse(id), flow: AU_NAUFRAGE })),
   ailleurs: seReveiller(2, 'taudis', 'la-cahute-d-asa', 'asa', 'secouru_chez_asa'),
 };
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux

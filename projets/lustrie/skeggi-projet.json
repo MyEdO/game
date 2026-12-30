@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; l’intrigue du roi Adella pour la garde de la montée, ses leviers et ses 2 CO (Lustria 18 l.49-53 ; Lustria 21 l.99), MyEdO/game#7489 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les faux du marché au quartier des Explorateurs (Lustria 20 l.13, l.19), leurs prix et le coffre de Brandt, MyEdO/game#7965 ; le camp des Orcs sauvages au bord du marais du Naufragé, ses dix-huit Orcs, ses guetteurs et sa piste, valeur d’adaptation MyEdO/game#7820",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; la rumeur de Huatl au Cast Away, la carte de Huatl chez le cartographe du quartier des Étrangers, son prix, son vol et son brouillon, MyEdO/game#7312 ; les trois Ambitions personnelles et leurs seuils, MyEdO/game#7315 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024 ; l’intrigue du roi Adella pour la garde de la montée, ses leviers et ses 2 CO (Lustria 18 l.49-53 ; Lustria 21 l.99), MyEdO/game#7489 ; les chefs de poste des trois Vakts, sans nom, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les faux du marché au quartier des Explorateurs (Lustria 20 l.13, l.19), leurs prix et le coffre de Brandt, MyEdO/game#7965 ; le camp des Orcs sauvages au bord du marais du Naufragé, ses dix-huit Orcs, ses guetteurs et sa piste, valeur d’adaptation MyEdO/game#7820 ; l’anse où débarquent les Elfes noirs, ses dix-huit corsaires et sa piste, valeur d’adaptation MyEdO/game#8019",
  "narratif": {
   "affaires": [
    {
@@ -531,6 +531,32 @@
       {
        "id": "garder",
        "label": "Les Orcs sauvages gardent leur camp"
+      }
+     ]
+    }
+   },
+   {
+    "id": "politique-des-elfes-noirs",
+    "label": "Ce que font les Elfes noirs",
+    "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8019",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "defendre",
+       "label": "Les Elfes noirs s’attendent à une attaque et gardent leurs barques"
+      },
+      {
+       "id": "se-refaire",
+       "label": "Les Elfes noirs ont perdu des leurs et restent près de leurs barques"
+      },
+      {
+       "id": "prendre",
+       "label": "Les Elfes noirs cherchent des prisonniers sur les pistes, pour les vendre"
+      },
+      {
+       "id": "piller",
+       "label": "Les Elfes noirs sont à terre et cherchent un temple à piller"
       }
      ]
     }
@@ -112086,6 +112112,1207 @@
   },
   {
    "type": "scene",
+   "id": "skeggi-anse-aux-barques",
+   "label": "L’anse aux barques",
+   "dimensions": {
+    "w": 28,
+    "h": 20
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "herbe",
+      "herbe",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "barque-1",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 5,
+      "y": 13
+     }
+    },
+    {
+     "id": "barque-2",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 12,
+      "y": 12
+     }
+    },
+    {
+     "id": "barque-3",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 20,
+      "y": 12
+     }
+    },
+    {
+     "id": "tente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 6,
+      "y": 8
+     }
+    },
+    {
+     "id": "tente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 10,
+      "y": 7
+     }
+    },
+    {
+     "id": "tente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 19,
+      "y": 7
+     }
+    },
+    {
+     "id": "tente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tente"
+     },
+     "pos": {
+      "x": 22,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 16,
+      "y": 9
+     }
+    },
+    {
+     "id": "cage-3",
+     "kind": "prop",
+     "decor": {
+      "id": "cage"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "id": "feu-camp-1",
+     "kind": "prop",
+     "decor": {
+      "id": "feu-camp"
+     },
+     "pos": {
+      "x": 12,
+      "y": 9
+     }
+    },
+    {
+     "id": "marmite-1",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 11,
+      "y": 10
+     }
+    },
+    {
+     "id": "etendard-1",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 9,
+      "y": 10
+     }
+    },
+    {
+     "id": "etendard-2",
+     "kind": "prop",
+     "decor": {
+      "id": "etendard"
+     },
+     "pos": {
+      "x": 21,
+      "y": 10
+     }
+    },
+    {
+     "id": "torche-plantee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 10,
+      "y": 5
+     }
+    },
+    {
+     "id": "torche-plantee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "torche-plantee"
+     },
+     "pos": {
+      "x": 17,
+      "y": 5
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     }
+    },
+    {
+     "id": "caisse-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 8,
+      "y": 11
+     }
+    },
+    {
+     "id": "tonneaux-pile-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "pos": {
+      "x": 23,
+      "y": 11
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 14,
+      "y": 12
+     }
+    },
+    {
+     "id": "rouleau-de-cordage-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rouleau-de-cordage"
+     },
+     "pos": {
+      "x": 22,
+      "y": 12
+     }
+    },
+    {
+     "id": "rack-armes-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     },
+     "pos": {
+      "x": 20,
+      "y": 8
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 23,
+      "y": 2
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 2,
+      "y": 7
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 25,
+      "y": 7
+     }
+    },
+    {
+     "id": "palmier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "palmier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 10,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 16,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 17,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 21,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    },
+    {
+     "id": "rocher-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     }
+    },
+    {
+     "id": "rocher-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 25,
+      "y": 12
+     }
+    },
+    {
+     "id": "rocher-3",
+     "kind": "prop",
+     "decor": {
+      "id": "rocher"
+     },
+     "pos": {
+      "x": 3,
+      "y": 10
+     }
+    },
+    {
+     "id": "recif-de-corail-1",
+     "kind": "prop",
+     "decor": {
+      "id": "recif-de-corail"
+     },
+     "pos": {
+      "x": 4,
+      "y": 17
+     }
+    },
+    {
+     "id": "recif-de-corail-2",
+     "kind": "prop",
+     "decor": {
+      "id": "recif-de-corail"
+     },
+     "pos": {
+      "x": 24,
+      "y": 17
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 13,
+      "y": 3
+     }
+    },
+    {
+     "id": "corsaire-1",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 6
+     },
+     "label": "Corsaire elfe noir",
+     "facing": "N",
+     "creature": {
+      "id": "elfe-noir"
+     },
+     "dialogueId": {
+      "id": "corsaire-de-garde"
+     }
+    },
+    {
+     "id": "corsaire-2",
+     "kind": "personnage",
+     "pos": {
+      "x": 15,
+      "y": 6
+     },
+     "label": "Corsaire aux aguets",
+     "facing": "N",
+     "creature": {
+      "id": "elfe-noir"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "corsaire-de-garde",
+     "start": {
+      "id": "accueil"
+     },
+     "nodes": [
+      {
+       "id": "accueil",
+       "desc": "*Deux Elfes noirs gardent l’entrée de la plage. Ils ne vous ont pas encore vus. Derrière eux, d’autres veillent près de trois barques et d’une rangée de cages.*",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "Les attaquer.",
+         "note": "Deux corsaires contre vous",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "startCombat",
+           "encounter": {
+            "id": "les-gardes-de-l-anse"
+           }
+          }
+         }
+        },
+        {
+         "id": "r9",
+         "label": "Reculer sans bruit."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    },
+    {
+     "id": "les-gardes-de-l-anse",
+     "members": [
+      {
+       "entityId": {
+        "id": "corsaire-1"
+       }
+      },
+      {
+       "entityId": {
+        "id": "corsaire-2"
+       }
+      }
+     ],
+     "onVictory": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "groupe",
+       "ops": [
+        {
+         "op": "px",
+         "amount": 25
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une petite plage cachée par la jungle, loin à l’ouest de Skeggi. Trois longues barques noires y sont tirées sur le sable.",
+   "entryPoints": {
+    "adverse": {
+     "x": 13,
+     "y": 10
+    }
+   },
+   "zoneJouable": {
+    "x": 2,
+    "y": 1,
+    "w": 24,
+    "h": 17
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   }
+  },
+  {
+   "type": "scene",
    "id": "skeggi-ruines-de-la-rive",
    "label": "Les ruines de la rive",
    "dimensions": {
@@ -124497,6 +125724,61 @@
     }
    },
    {
+    "id": "anse-aux-barques",
+    "label": "L’anse aux barques",
+    "pos": {
+     "x": 47,
+     "y": 95
+    },
+    "scene": {
+     "id": "skeggi-anse-aux-barques"
+    },
+    "motif": "lieu/port",
+    "when": {
+     "kind": "any",
+     "of": [
+      {
+       "kind": "etat",
+       "etat": "politique-des-elfes-noirs"
+      },
+      {
+       "kind": "membresVivants",
+       "faction": {
+        "id": "elfes-noirs-de-karond-kar"
+       },
+       "min": 1
+      }
+     ]
+    },
+    "tenant": {
+     "faction": {
+      "id": "elfes-noirs-de-karond-kar"
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "prose": "Trois longues barques noires sont tirées sur le sable, à l’abri d’une pointe. Des Elfes noirs montent la garde autour de leurs cages. Leur navire attend au large.",
+    "source": {
+     "book": "lustria",
+     "page": 91,
+     "note": "Lustria 39 l.41, l.49"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "elfe-noir",
+       "count": 18
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "elfe-noir-de-haute-naissance"
+     }
+    }
+   },
+   {
     "id": "ruines-de-la-rive",
     "label": "Les ruines de la rive",
     "pos": {
@@ -125173,6 +126455,41 @@
     "provenances": {
      "km": {
       "maison": "Du Naufragé au camp par la jungle du bord du marais, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#7820."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    }
+   },
+   {
+    "id": "piste-anse-pahuax",
+    "a": {
+     "id": "anse-aux-barques"
+    },
+    "b": {
+     "id": "pahuax"
+    },
+    "km": 127,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "De la côte à Pahuax par la jungle, en longeant le lac par l’ouest, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#8019."
      },
      "etapes": {
       "source": {
