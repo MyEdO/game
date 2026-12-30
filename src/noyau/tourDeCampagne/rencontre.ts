@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { IdDeCompagnie, IdDeRoute } from '../designations';
+import { etatDePolitique, valeursDeclarees } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
@@ -82,11 +83,11 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
     if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
   }
-  for (const [faction, { etat, choix }] of politiquesDu(r)) {
+  for (const [faction, choix] of politiquesDu(r)) {
     if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
-    const forme = s.campaignNarratif?.etats.find((e) => e.id === etat)?.forme;
-    const absente = choix.find(({ valeur }, i) => forme?.kind !== 'enum' || !forme.valeurs.some((v) => v.id === valeur) || choix.findIndex((c) => c.valeur === valeur) !== i);
-    if (absente) return { motif: 'politiqueInconnue', faction, etat, valeur: absente.valeur };
+    const valeurs = valeursDeclarees(etatDePolitique(s.campaignNarratif?.etats, faction));
+    const absente = choix.find(({ valeur }, i) => !valeurs.some((v) => v.id === valeur) || choix.findIndex((c) => c.valeur === valeur) !== i);
+    if (absente) return { motif: 'politiqueInconnue', faction, valeur: absente.valeur };
     const profil = choix.flatMap(({ buts }) => Object.keys(buts ?? {})).find((p) => !Object.keys(s.profilsDeCompagnie).includes(p));
     if (profil !== undefined) return { motif: 'leveeProfilInconnu', faction, profil };
     const illisible = choix.find(({ when }) => when && !parserSousCatalogue(conditionSchema, when, catalogueDu(s)).success);

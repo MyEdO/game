@@ -7,6 +7,7 @@ import { echeancesFranchies } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { etatDePolitique, valeurDEtat } from '../data/schemas/defs-scenes/formes-d-etat';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { conditionCtxDe } from './bourseFlow';
 import { enLice } from './compagnies';
@@ -32,9 +33,10 @@ export function suivreLesPolitiques(get: Get, set: Set): void {
   const cat = catalogueDu(get());
   const { debut, numero } = garanti(tourDeCampagne, 'tour', 'tour de campagne');
   const nouveauMois = echeancesFranchies(debut, gameTime, { mois: 1 }, debut, cat).length > 0;
-  for (const [faction, { etat, choix }] of politiquesDu(reglageDuTour)) {
+  for (const [faction, choix] of politiquesDu(reglageDuTour)) {
     const s = get();
     if (!s.compagnies.some((c) => c.faction === faction && enLice(s, c))) continue;
+    const { id: etat } = garanti(etatDePolitique(s.campaignNarratif?.etats, faction), faction, 'état de la politique');
     const ctx = conditionCtxDe(s);
     const menacee = choix.some((c) => c.siMenacee) && estMenacee(s, faction);
     const recevables = choix.filter((c) => (!c.siMenacee || menacee) && (!c.when || evalCondition(c.when, ctx, cat)));
@@ -52,13 +54,7 @@ export function suivreLesPolitiques(get: Get, set: Set): void {
       }),
     }));
     if (numero === 1) continue;
-    const nom = garanti(politiqueDite(s, etat, valeur), valeur, 'valeur d’état');
+    const nom = garanti(valeurDEtat(s.campaignNarratif?.etats, etat, valeur), valeur, 'valeur d’état').label;
     journaliser(get, { genre: 'politique', numero, faction: { id: faction, nom: refLabel('factions', { id: faction }, undefined, cat) }, choix: { id: valeur, nom } });
   }
-}
-
-/** Le libellé de la valeur `valeur` de l'état de campagne `etat` ; `undefined` : le narratif ne le déclare pas. PUR. */
-function politiqueDite({ campaignNarratif }: Pick<Jeu, 'campaignNarratif'>, etat: string, valeur: string): string | undefined {
-  const forme = campaignNarratif?.etats.find((e) => e.id === etat)?.forme;
-  return forme?.kind === 'enum' ? forme.valeurs.find((v) => v.id === valeur)?.label : undefined;
 }

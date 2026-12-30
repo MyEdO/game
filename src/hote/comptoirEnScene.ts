@@ -175,7 +175,10 @@ function mesuresDeLUnite(u: UniteAuComptoir, cat: Catalogue): Pastille[] {
   if (u.nature === 'engin') return enDetail({ objet: u.piece, sorte: 'distance', groupe: null }, cat);
   if (u.nature === 'bete') return [[t('ecran.jauge.mouvement'), u.mouvement] as const, [t('ecran.bien.compteur.charge'), u.capacite] as const].flatMap(([nom, n]) => (n === undefined ? [] : [{ nom, valeur: String(n) }]));
   const traction = u.vehicule.traction;
-  return profilDuVehicule(u, traction && ecrireLaTraction(traction)).map((p) => (p.id === 'profil/Att' ? { nom: p.detail! } : { nom: p.detail!, valeur: p.valeur! }));
+  return [
+    ...profilDuVehicule(u, undefined).map((p) => ({ nom: p.detail!, valeur: p.valeur! })),
+    ...(traction ? [{ nom: t(`ecran.bien.traction.${traction.par}.dit`, ecrireLaTraction(traction)) }] : []),
+  ];
 }
 
 /** Ce que l'essai `e` montre d'un membre. */

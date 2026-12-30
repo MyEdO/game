@@ -16,13 +16,13 @@ import { premierTour } from './tourDeCampagne/reglage';
 
 const ETAT = 'politique-de-la-guilde';
 const SE_DEFENDRE = { defendre: 1 };
-const POLITIQUE: PolitiqueDeFaction = { etat: ETAT, choix: [
+const POLITIQUE: PolitiqueDeFaction = [
   { valeur: 'assiegee', urgent: true, siMenacee: true, buts: { conquerants: SE_DEFENDRE } },
   { valeur: 'riche', when: { kind: 'flag', expr: 'or' }, buts: { conquerants: SE_DEFENDRE } },
   { valeur: 'tranquille' },
-] };
+];
 const DITES = { assiegee: 'La guilde a peur', riche: 'La guilde achète', tranquille: 'La guilde attend' };
-const NARRATIF = { etats: [{ id: ETAT, label: 'La guilde', maison: 'fixture', forme: { kind: 'enum', valeurs: Object.entries(DITES).map(([id, label]) => ({ id, label })) } }] } as never;
+const NARRATIF = { etats: [{ id: ETAT, label: 'La guilde', maison: 'fixture', politiqueDe: { id: GUILDE }, forme: { kind: 'enum', valeurs: Object.entries(DITES).map(([id, label]) => ({ id, label })) } }] } as never;
 const SANS_MOTIF: Compagnie['pilotage'] = { profil: 'conquerants', dernierTour: 0 };
 const politiques = (p: PolitiqueDeFaction): ReglageDuTour => ({ ...REGLAGE, politiques: { [GUILDE]: p } });
 
@@ -78,7 +78,7 @@ describe('la politique d’une faction', () => {
 });
 
 describe('un choix qui presse', () => {
-  const PRESSEE: PolitiqueDeFaction = { ...POLITIQUE, choix: POLITIQUE.choix.map((c) => (c.valeur === 'riche' ? { ...c, urgent: true } : c)) };
+  const PRESSEE: PolitiqueDeFaction = POLITIQUE.map((c) => (c.valeur === 'riche' ? { ...c, urgent: true } : c));
   it('se prend au cours du mois, et se quitte dès qu’il ne tient plus', () => {
     const { suivre, politique, dites, b } = banc(E, 0);
     b.setState({ reglageDuTour: politiques(PRESSEE), etats: { [ETAT]: 'tranquille' }, flags: { or: true } });
@@ -108,7 +108,7 @@ describe('un choix qui presse', () => {
 describe('une bande levée au tour où la politique se choisit', () => {
   it('entre dans le choix de sa faction, éteinte jusque-là', () => {
     const { b, politique, dites } = banc(E, 0);
-    const reglage: ReglageDuTour = { ...politiques({ etat: ETAT, choix: [{ valeur: 'tranquille', when: { kind: 'not', of: { kind: 'membresVivants', faction: { id: GUILDE }, min: 1 } } }, { valeur: 'riche' }] }), levees: { [GUILDE]: { profil: 'conquerants', label: 'La guilde', rythme: { semaines: 1 }, plafond: 1 } } };
+    const reglage: ReglageDuTour = { ...politiques([{ valeur: 'tranquille', when: { kind: 'not', of: { kind: 'membresVivants', faction: { id: GUILDE }, min: 1 } } }, { valeur: 'riche' }]), levees: { [GUILDE]: { profil: 'conquerants', label: 'La guilde', rythme: { semaines: 1 }, plafond: 1 } } };
     b.setState((s) => ({ reglageDuTour: reglage, etats: { [ETAT]: 'tranquille' }, compagnies: s.compagnies.filter((c) => c.id !== 'guilde') }));
     cloturer(b.getState, b.setState, undefined, [{ verbe: 'leverDesCompagnies', faction: GUILDE, nombre: 1 }, { verbe: 'passerAuTourSuivant' }]);
     expect(b.getState().compagnies.filter((c) => c.faction === GUILDE)).toHaveLength(1);
@@ -119,13 +119,18 @@ describe('une bande levée au tour où la politique se choisit', () => {
 describe('une politique refusée au chargement', () => {
   const refus = (p: PolitiqueDeFaction) => refusDuReglageDuTour(politiques(p), { worldMap: null, profilsDeCompagnie: { conquerants: CONQUERANTS }, campaignNarratif: NARRATIF, catalogue: bibliothequeAvecLesFactions() }, sceneDu);
   it.each([
-    ['une valeur que le narratif ne déclare pas', { etat: ETAT, choix: [{ valeur: 'absente' }] }, { motif: 'politiqueInconnue', faction: GUILDE, etat: ETAT, valeur: 'absente' }],
-    ['un profil que le jeu ne déclare pas', { etat: ETAT, choix: [{ valeur: 'riche', buts: { inconnus: SE_DEFENDRE } }] }, { motif: 'leveeProfilInconnu', faction: GUILDE, profil: 'inconnus' }],
-    ['un dernier choix qui peut manquer', { etat: ETAT, choix: [{ valeur: 'assiegee', siMenacee: true }] }, { motif: 'politiqueSansRepli', faction: GUILDE }],
-    ['une valeur prise deux fois', { etat: ETAT, choix: [{ valeur: 'riche', urgent: true }, { valeur: 'riche' }] }, { motif: 'politiqueInconnue', faction: GUILDE, etat: ETAT, valeur: 'riche' }],
-    ['une condition d’une faction inconnue', { etat: ETAT, choix: [{ valeur: 'riche', when: { kind: 'membresVivants', faction: { id: 'personne' }, min: 1 } }, { valeur: 'tranquille' }] }, { motif: 'politiqueCondition', faction: GUILDE, valeur: 'riche' }],
-    ['un but de poids négatif', { etat: ETAT, choix: [{ valeur: 'riche', buts: { conquerants: { conquerir: -1 } } }] }, { motif: 'politiqueButs', faction: GUILDE, valeur: 'riche', raison: { motif: 'ordresPoids', but: 'conquerir', poids: -1 } }],
+    ['une valeur que le narratif ne déclare pas', [{ valeur: 'absente' }], { motif: 'politiqueInconnue', faction: GUILDE, valeur: 'absente' }],
+    ['un profil que le jeu ne déclare pas', [{ valeur: 'riche', buts: { inconnus: SE_DEFENDRE } }], { motif: 'leveeProfilInconnu', faction: GUILDE, profil: 'inconnus' }],
+    ['un dernier choix qui peut manquer', [{ valeur: 'assiegee', siMenacee: true }], { motif: 'politiqueSansRepli', faction: GUILDE }],
+    ['une valeur prise deux fois', [{ valeur: 'riche', urgent: true }, { valeur: 'riche' }], { motif: 'politiqueInconnue', faction: GUILDE, valeur: 'riche' }],
+    ['une condition d’une faction inconnue', [{ valeur: 'riche', when: { kind: 'membresVivants', faction: { id: 'personne' }, min: 1 } }, { valeur: 'tranquille' }], { motif: 'politiqueCondition', faction: GUILDE, valeur: 'riche' }],
+    ['un but de poids négatif', [{ valeur: 'riche', buts: { conquerants: { conquerir: -1 } } }], { motif: 'politiqueButs', faction: GUILDE, valeur: 'riche', raison: { motif: 'ordresPoids', but: 'conquerir', poids: -1 } }],
   ] as [string, PolitiqueDeFaction, object][])('%s', (_quoi, politique, attendu) => {
     expect(refus(politique)).toEqual(attendu);
+  });
+
+  it('une faction dont aucun état du narratif ne garde la politique', () => {
+    expect(refusDuReglageDuTour({ ...REGLAGE, politiques: { [LIGUE]: [{ valeur: 'tranquille' }] } }, { worldMap: null, profilsDeCompagnie: {}, campaignNarratif: NARRATIF, catalogue: bibliothequeAvecLesFactions() }, sceneDu))
+      .toEqual({ motif: 'politiqueInconnue', faction: LIGUE, valeur: 'tranquille' });
   });
 });

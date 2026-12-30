@@ -28,7 +28,6 @@ import {
   natureDInfluenceSchema,
   graviteDeFractureSchema,
   symptomSeveritySchema,
-  refusDeLaDetteSchema,
 } from '../valeurs/enums';
 import { echelonDeStatutSchema, favorLevelSchema, trappingCategorieSchema, statutSchema } from '../valeurs/recolte';
 import { moneyPartialSchema } from '../valeurs/monnaie';
@@ -181,6 +180,7 @@ import {
   conditionDuTestSchema,
   menaceSchema,
 } from './tests';
+import { DECLARATIONS_DE_LA_DETTE } from './opsDeLaDette';
 import { porteUneOpSansMaladie } from './regimes';
 import { conditionSurLaVue, conditionSchema } from './conditions';
 import type { TirageDeCible } from './valeursDOp';
@@ -1152,14 +1152,6 @@ export const DECLARATIONS_D_OPS = {
    *  (`flowDeLActivite`), part contre `pct` pour cent de sa valeur (`valeurDeLObjet`). `clientele` : des seuls objets qui
    *  ont la leur, là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 03 l.681-705 */
   ecouler: declarerPayload({ op: z.literal('ecouler'), pct: formulaSchema, clientele: settlementSchema.optional(), objet: reserve(z.string().optional()) }, { op: { label: "opération" }, clientele: { label: "à sa clientèle", hint: "Dès cette Taille du lieu" }, pct: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
-  /** `dette` — la cible doit `montant` sous de cuivre : sa bourse en paie ce qu'elle peut, le reste lui est réclamé à la
-   *  clôture de chaque intermède (`ActiveEffect.dette`, `devisDeCloture`). `pret` : elle emprunte ce montant à `creancier`, qui
-   *  le lui verse, et lui doit `interet` sous de cuivre à chaque échéance (`ActiveEffect.pret`) ; déjà endettée, son prêt
-   *  s'accroît, au même créancier. DSLF 040 l.19 ; ADE3 07 l.13-29 */
-  dette: nommerChamps(z.strictObject({
-    op: z.literal('dette'), montant: formulaSchema,
-    pret: nommerChamps(z.strictObject({ creancier: z.string().min(1), interet: z.number().int().min(1) }), { creancier: { label: 'créancier', texte: { regime: 'designation' } }, interet: { label: 'intérêt de chaque échéance (sous de cuivre)' } }).optional(),
-  }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pret: { label: 'prêté par' } }),
   /** `identiteDEmprunt` — le Statut `statut` de l'identité que choisit la composition de l'Activité, qui l'écrit avec la
    *  région où elle s'établit (`flowDeLActivite`) : le porteur peut le compter aux Tests sociaux (`identitesDEmprunt`,
    *  `engine/social.ts`). DSLF 040 l.29 ; LDB 10 l.568-570 */
@@ -1628,24 +1620,7 @@ export const DECLARATIONS_D_OPS = {
     ouvrage: refOuSpec('trapping', { qualities: nommerNoeud(listeSansCle(z.array(qualityRefSchema).min(1)), { nom: 'Qualités' }) }).optional(),
   }).refine((o) => (o.qualities === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
   { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualities: { label: "Qualités ajoutées aux capacités" }, ouvrage: { label: "ouvrage commandé" } }),
-  /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose
-   *  (`flowDeLActivite`) et que sa prise a payé : la dette diminuée, effacée soldée, le remboursement investi
-   *  (`entrepriseRemboursee`) ; `pret` : son prêt, d'un montant que le prix a payé (`ActiveEffect.pret`). ADE3 07 l.15 ; ADE3 12 l.19 */
-  rembourser: nommerChamps(z.strictObject({ op: z.literal('rembourser'), montant: z.number().int().min(1).optional(), pret: z.literal(true).optional() })
-    .refine((o) => !o.pret || o.montant !== undefined, { path: ['montant'], message: 'rembourser : un prêt se rembourse d’un montant dit.' }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)" }, pret: { label: 'son prêt' } }),
-  /** Ops de l'ENTREPRISE (`OPS_DE_L_ENTREPRISE`, `engine/famillesDOps.ts`) : jouées sur l'Entreprise de chaque héros visé
-   *  (`entrepriseDuHeros`), ou, `pret`, sur le prêt du héros (`ActiveEffect.pret`). L'intérêt suivant de sa dette multiplié par
-   *  `facteur` jusqu'au premier payé. ADE3 07 l.27 */
-  interetMajore: nommerChamps(z.strictObject({ op: z.literal('interetMajore'), facteur: z.number().int().min(2), pret: z.literal(true).optional() }), { op: { label: "opération" }, facteur: { label: "facteur" }, pret: { label: 'de son prêt' } }),
-  /** Le héros visé refuse à son créancier le prochain intérêt de son `pret` (`interet`), ou renie le prêt (`dette`) : l'échéance
-   *  suivante est manquée (`Creance.refus`). ADE3 07 l.23, l.29 */
-  refuserLePret: nommerChamps(z.strictObject({ op: z.literal('refuserLePret'), refus: refusDeLaDetteSchema }), { op: { label: "opération" }, refus: { label: 'refuse' } }),
-  /** L'Entreprise saisie par son créancier : son établissement retiré, sa dette éteinte avec elle. ADE3 07 l.29 */
-  entrepriseSaisie: nommerChamps(z.strictObject({ op: z.literal('entrepriseSaisie') }), { op: { label: "opération" } }),
-  /** Une Faveur de niveau `niveau` due au créancier de la dette de l'Entreprise, ou du `pret` du héros (`accorderLaFaveur`). ADE3 07 l.27-29 */
-  faveurAuCreancier: nommerChamps(z.strictObject({ op: z.literal('faveurAuCreancier'), niveau: favorLevelSchema, pret: z.literal(true).optional() }), { op: { label: "opération" }, niveau: { label: "niveau" }, pret: { label: 'de son prêt' } }),
-  /** L'intérêt de sa dette multiplié par `facteur` tant qu'elle court (`DetteDEntreprise.facteur`). ADE3 09 l.23 */
-  interetMultiplie: nommerChamps(z.strictObject({ op: z.literal('interetMultiplie'), facteur: z.number().int().min(2) }), { op: { label: "opération" }, facteur: { label: "facteur" } }),
+  ...DECLARATIONS_DE_LA_DETTE,
   /** Le dernier niveau atteint perdu, par l'Entreprise du héros, ou par l'établissement de la sorte `sorte` qu'il tient dans la
    *  ville du groupe (`etablissementDuHeros`) ; `suspenduSousDette` : une dette courant, ses avantages seuls perdus jusqu'à ce
    *  qu'elle soit soldée (`DetteDEntreprise.niveauSuspendu`) ; `tous` : l'établissement de `sorte` perd tous ses niveaux.
@@ -1709,8 +1684,6 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement" } }),
   /** Les Ambitions en cours de la sorte `sorte` que porte le héros visé, perdues (Effet `ambitionLost`). HEPG 17 l.46 */
   abandonnerLAmbition: nommerChamps(z.strictObject({ op: z.literal('abandonnerLAmbition'), sorte: ref('sorteDAmbition') }), { op: { label: "opération" }, sorte: { label: "sorte d’Ambition" } }),
-  /** La dette réduite de `pct` pour cent, soldée à zéro (`entrepriseDesendettee`). ADE3 09 l.79, l.95 */
-  detteReduite: nommerChamps(z.strictObject({ op: z.literal('detteReduite'), pct: z.number().int().min(1).max(100) }), { op: { label: "opération" }, pct: { label: "part de la dette (%)" } }),
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
    *  entre ses investisseurs ; ou l'établissement de la sorte `sorte` que tient le héros visé (`bienDuHeros`), détruit contre
    *  le double du dernier coût payé pour lui. ADE3 09 l.139 ; DSLF 060 l.53 */

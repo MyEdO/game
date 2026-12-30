@@ -62,6 +62,7 @@ import { crochetDuCiel } from '../meteoDuLieu';
 import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
 import { metaDesVoyageurs, voyageursDuHeros } from '../voyageursDuTrajet';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { campAdvantageHooks } from '../combat/advantagePool';
 import { placeDuHeros } from '../compagnies';
@@ -381,7 +382,7 @@ export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, repris
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label ?? t('eff.titreDeFlux') }) };
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }) };
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;

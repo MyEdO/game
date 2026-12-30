@@ -435,6 +435,9 @@
     "id": "politique-de-la-dodvakt",
     "label": "Ce que fait la Dodvakt",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "dodvakt"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -461,6 +464,9 @@
     "id": "politique-du-sterk",
     "label": "Ce que fait la bande du sterk",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "bande-du-sterk"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -487,6 +493,9 @@
     "id": "politique-du-negociant",
     "label": "Ce que fait le négociant de la Playa",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "maisonnee-du-negociant"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -509,6 +518,9 @@
     "id": "politique-des-skinks",
     "label": "Ce que fait le réseau skink",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "reseau-skink-d-hexoatl"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -535,6 +547,9 @@
     "id": "politique-des-orcs",
     "label": "Ce que font les Orcs sauvages",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8011",
+    "politiqueDe": {
+     "id": "orcs-sauvages-de-lustrie"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -557,6 +572,9 @@
     "id": "politique-des-elfes-noirs",
     "label": "Ce que font les Elfes noirs",
     "maison": "Ce que poursuit une puissance au fil des mois : valeur d’adaptation MyEdO/game#8019",
+    "politiqueDe": {
+     "id": "elfes-noirs-de-karond-kar"
+    },
     "forme": {
      "kind": "enum",
      "valeurs": [
@@ -127054,11 +127072,6 @@
      "id": "lustrie"
     },
     "prose": "Trois longues barques noires sont tirées sur le sable, à l’abri d’une pointe. Des Elfes noirs montent la garde autour de leurs cages. Leur navire attend au large.",
-    "source": {
-     "book": "lustria",
-     "page": 91,
-     "note": "Lustria 39 l.41, l.49"
-    },
     "effectif": {
      "garnison": [
       {

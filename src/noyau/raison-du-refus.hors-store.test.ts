@@ -407,7 +407,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   leveeFactionInconnue: [{ faction: 'absente' }],
   leveeRecrueRefusee: [{ faction: 'main-pourpre', raison: { motif: 'aucuneEspeceAdmise', faction: { id: 'main-pourpre' }, carriere: { id: 'alchimiste' } } }],
   equipeSansPoste: [{ sorte: 'gang', poste: 'absent' }],
-  politiqueInconnue: [{ faction: 'main-pourpre', etat: 'humeur', valeur: 'absente' }],
+  politiqueInconnue: [{ faction: 'main-pourpre', valeur: 'absente' }],
   politiqueSansRepli: [{ faction: 'main-pourpre' }],
   politiqueCondition: [{ faction: 'main-pourpre', valeur: 'defendre' }],
   politiqueButs: [{ faction: 'main-pourpre', valeur: 'defendre', raison: { motif: 'ordresPesentReplier' } }],

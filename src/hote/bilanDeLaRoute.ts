@@ -2,7 +2,7 @@
  * LE BILAN DE LA ROUTE (MyEdO/game#7967) : au bout d'un voyage qui se joue au jour le jour, d'où le groupe est parti, combien de jours il a
  * marché et ce qu'il a rencontré en chemin.
  */
-import { conditionLabel, lieuDuGroupe, MINUTES_PER_DAY, refLabel, type EntreeDuJournal } from '../noyau/index';
+import { conditionLabel, lieuDuGroupe, MINUTES_PER_DAY, libelleDeLaCible, type EntreeDuJournal } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { listeEt, t } from '../i18n';
 import { libelleDeLObjetPossede, redigerLEntree } from './journal';
@@ -28,7 +28,7 @@ function etapesDuChemin(entrees: readonly EntreeDuJournal[]): EtapeDuChemin[] {
   const etapes: EtapeDuChemin[] = [];
   for (const e of entrees) {
     const meteo = e.sorte === 'donnee' && e.cible.category === 'weatherConditions';
-    const rangee = e.sorte !== 'donnee' ? undefined : meteo ? refLabel(e.cible.category, e.cible) : e.detail?.nature === 'rangeeCommune' ? e.detail.libelle : undefined;
+    const rangee = e.sorte !== 'donnee' ? undefined : meteo ? libelleDeLaCible(e.cible) : e.detail?.nature === 'rangeeCommune' ? e.detail.libelle : undefined;
     const ouverte = etapes[etapes.length - 1];
     if (rangee === undefined) { if (ouverte && e.sorte !== 'tirages') ouverte.suites.push(e); }
     else if (ouverte && !meteo && !ouverte.meteo && !ouverte.suites.length) ouverte.noms.push(rangee);

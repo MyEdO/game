@@ -11,8 +11,11 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { talentQuiDispense } from '../../engine/talentsPossedes';
 import { condCtx, ccDuTesteur, conditionCtxDe } from '../bourseFlow';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { FlowTest, ConditionCtx } from '../../engine/flowCore';
-import { optionDOffice } from '../../engine/flowCore';
+import { optionDOffice, passagesDuFlow, tiragesDuFlow } from '../../engine/flowCore';
+import { resolveFormula } from '../../engine/formule';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { choiceStep, idDansLaSequence, openSequence, stepPrecision } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { offreDesOptions } from '../noeudDeChoix';
@@ -24,6 +27,13 @@ import type { PlaceDuHeros } from '../compagnies';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
+
+/** Les passages du nœud `noeud`, son nombre lu sur `referent`, et s'ils tirent des valeurs liées (`tires`) : ils rentrent
+ *  alors par la porte des dés. PUR. Lustria 83 l.145 */
+export function passagesDuNoeud(noeud: Extract<Flow, { kind: 'repeter' }>, referent: Combatant, catalogue: Catalogue): { passages: Flow; tires: boolean } {
+  const passages: Flow = { kind: 'sequence', etapes: passagesDuFlow(noeud, resolveFormula(noeud.fois, referent, undefined, undefined, undefined, undefined, undefined, {}, catalogue)) };
+  return { passages, tires: tiragesDuFlow(passages).definitions.size > 0 };
+}
 
 /** Le contexte des Conditions et des Tests d'un Flow : son porteur jugé seul (`ccDuTesteur`), sa bourse, ses objets, ses
  *  compétences, sous le contexte et les drapeaux de la compagnie de sa place (`conditionCtxDe`) ; porté pour sa compagnie

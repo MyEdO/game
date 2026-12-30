@@ -187,40 +187,40 @@ const vivants = (faction: string, min: number) => ({ kind: 'membresVivants', fac
  *  cité-temple, ou des passants quand la cité est déjà sur ses gardes (Lustria 39 l.49), et se refont sous cinq. Une menace passe avant tout. Valeur
  *  d'adaptation MyEdO/game#8011, MyEdO/game#8019 */
 const POLITIQUES = {
-  dodvakt: { etat: 'politique-de-la-dodvakt', choix: [
+  dodvakt: [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
     { valeur: 'renforcer', urgent: true, when: PILLAGE_CONNU, buts: { 'garnison-de-la-dodvakt': { defendre: 1, chasser: 0.4 } } },
     { valeur: 'enroler', when: { kind: 'not', of: vivants('dodvakt', 4) }, buts: { 'garnison-de-la-dodvakt': { defendre: 1 } } },
     { valeur: 'tenir' },
-  ] },
-  'bande-du-sterk': { etat: 'politique-du-sterk', choix: [
+  ],
+  'bande-du-sterk': [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-du-sterk': { defendre: 1, chasser: 0.3 } } },
     { valeur: 'racheter', urgent: true, when: PILLAGE_CONNU, buts: { 'bande-du-sterk': { chasser: 1, conquerir: 0.6, defendre: 0.5 } } },
     { valeur: 'conquerir', when: vivants('bande-du-sterk', 7) },
     { valeur: 'se-refaire', buts: { 'bande-du-sterk': { defendre: 1 } } },
-  ] },
-  'maisonnee-du-negociant': { etat: 'politique-du-negociant', choix: [
+  ],
+  'maisonnee-du-negociant': [
     { valeur: 'fermer', urgent: true, siMenacee: true },
     { valeur: 'livrer', when: { kind: 'not', of: { kind: 'etat', etat: 'commande-du-cast-away', value: 'confiee' } } },
     { valeur: 'vendre' },
-  ] },
-  'reseau-skink-d-hexoatl': { etat: 'politique-des-skinks', choix: [
+  ],
+  'reseau-skink-d-hexoatl': [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
     { valeur: 'reprendre', urgent: true, when: PILLAGE_CONNU, buts: { 'patrouille-de-skinks': { chasser: 1, defendre: 0.4 } } },
     { valeur: 'se-refaire', when: { kind: 'not', of: vivants('reseau-skink-d-hexoatl', 5) }, buts: { 'patrouille-de-skinks': { defendre: 1 } } },
     { valeur: 'surveiller' },
-  ] },
-  'orcs-sauvages-de-lustrie': { etat: 'politique-des-orcs', choix: [
+  ],
+  'orcs-sauvages-de-lustrie': [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'bande-d-orcs-sauvages': { defendre: 1 } } },
     { valeur: 'chasser', when: vivants('orcs-sauvages-de-lustrie', 5) },
     { valeur: 'garder', buts: { 'bande-d-orcs-sauvages': { defendre: 1, detrousser: 0.25 } } },
-  ] },
-  'elfes-noirs-de-karond-kar': { etat: 'politique-des-elfes-noirs', choix: [
+  ],
+  'elfes-noirs-de-karond-kar': [
     { valeur: 'defendre', urgent: true, siMenacee: true, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
     { valeur: 'se-refaire', when: { kind: 'not', of: vivants('elfes-noirs-de-karond-kar', 5) }, buts: { 'corsaires-de-karond-kar': { defendre: 1 } } },
     { valeur: 'prendre', urgent: true, when: PILLAGE_CONNU, buts: { 'corsaires-de-karond-kar': { chasser: 1, detrousser: 0.8, defendre: 0.2 } } },
     { valeur: 'piller' },
-  ] },
+  ],
 } as ReglageDuTour['politiques'];
 
 const pourTous = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops } });

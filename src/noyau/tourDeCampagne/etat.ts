@@ -99,8 +99,8 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens). MyEdO/game#8011 */
 export interface ChoixDePolitique { valeur: string; urgent?: true; siMenacee?: true; when?: Condition; buts?: Readonly<Partial<Record<IdDeProfil, ButsDuProfil>>> }
 
-/** La politique d'une faction : l'état de campagne qui la garde, et ses choix dans leur ordre de préférence, le dernier toujours recevable. MyEdO/game#8011 */
-export interface PolitiqueDeFaction { etat: string; choix: readonly ChoixDePolitique[] }
+/** La politique d'une faction : ses choix dans leur ordre de préférence, le dernier toujours recevable ; un état de campagne la garde (`etatDePolitique`). MyEdO/game#8011 */
+export type PolitiqueDeFaction = readonly ChoixDePolitique[];
 
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu

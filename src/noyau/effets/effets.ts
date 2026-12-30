@@ -99,16 +99,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import {
-  evalCondition,
-  executerFlow,
-  repartitionHorsDuLancer,
-  EMPTY_FLOW,
-  optionDOffice,
-  passagesDuFlow,
-  testFlow,
-  tiragesDuFlow,
-} from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -130,7 +121,6 @@ import { batailleEnCours } from '../objectifDeBataille';
 import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
-import { resolveFormula } from '../../engine/formule';
 import { garanti } from '../../lib/garanti';
 import { chasseEncore } from '../mandats';
 import { humanizeRefus } from '../codex/refus';
@@ -163,7 +153,7 @@ import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
 import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
 import { ouvrirEtConfier, voiesDuTestDeFlux, jouerLeTestSecret } from './testDuFlux';
-import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow } from './flux';
+import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow, passagesDuNoeud } from './flux';
 import { makeEffectEnv, ecrireLeDrapeau, choisirHeros } from './environnement';
 import {
   metaDeBranche,
@@ -512,11 +502,10 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
       return ouvrir(() => ouvrirLeChoixDuFlow(get, set, node, label, conditions(), porteur, issue), after, { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] });
     },
     repartition: repartitionHorsDuLancer,
-    // Des passages qui tirent une valeur liée rentrent par la porte des dés. Lustria 83 l.145
+    // Lustria 83 l.145
     repeter: (node, reste) => {
-      const referent = garanti(groupeDuFlow()[0], node.kind, 'porteur du Flow');
-      const passages: Flow = { kind: 'sequence', etapes: passagesDuFlow(node, resolveFormula(node.fois, referent, undefined, undefined, undefined, undefined, undefined, {}, get().catalogue)) };
-      if (!tiragesDuFlow(passages).definitions.size) return passages;
+      const { passages, tires } = passagesDuNoeud(node, garanti(groupeDuFlow()[0], node.kind, 'porteur du Flow'), get().catalogue);
+      if (!tires) return passages;
       return vidange(passages, reste) ?? { arret: runFlow(get, set, { kind: 'sequence', etapes: [passages, ...reste().etapes] }, label, porteur, issue) };
     },
     // Vidange FINALE : la pile est vide, il n'y a plus de suite à confier — le signal est rendu tel quel

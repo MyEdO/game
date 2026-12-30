@@ -639,7 +639,7 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
-  | { motif: 'politiqueInconnue'; faction: string; etat: string; valeur: string }
+  | { motif: 'politiqueInconnue'; faction: string; valeur: string }
   | { motif: 'politiqueSansRepli'; faction: string }
   | { motif: 'politiqueCondition'; faction: string; valeur: string }
   | { motif: 'politiqueButs'; faction: string; valeur: string; raison: RaisonDuRefus }

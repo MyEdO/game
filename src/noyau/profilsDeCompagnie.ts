@@ -6,6 +6,7 @@
 import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { etatDePolitique } from '../data/schemas/defs-scenes/formes-d-etat';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
@@ -102,12 +103,13 @@ export type ButsDuProfil = NonNullable<ProfilDeCompagnie['ordres']>['buts'];
 
 /** Les buts de la compagnie `c` : ceux que la politique en cours de sa faction (`ReglageDuTour.politiques`) donne à son profil, sinon
  *  ceux de ce profil ; `undefined` : elle n'en suit aucun. PUR. MyEdO/game#8011 */
-export function butsDe(s: Pick<Jeu, 'profilsDeCompagnie' | 'reglageDuTour' | 'etats'>, c: Pick<Compagnie, 'pilotage' | 'faction'> | undefined): ButsDuProfil | undefined {
+export function butsDe(s: Pick<Jeu, 'profilsDeCompagnie' | 'reglageDuTour' | 'etats' | 'campaignNarratif'>, c: Pick<Compagnie, 'pilotage' | 'faction'> | undefined): ButsDuProfil | undefined {
   const profil = c?.pilotage?.profil;
   const siens = profil === undefined ? undefined : s.profilsDeCompagnie[profil]?.ordres?.buts;
   if (!siens || c?.faction === undefined) return siens;
-  const politique = s.reglageDuTour?.politiques?.[c.faction];
-  return politique?.choix.find(({ valeur }) => valeur === s.etats[politique.etat])?.buts?.[profil!] ?? siens;
+  const choix = s.reglageDuTour?.politiques?.[c.faction];
+  const etat = choix && etatDePolitique(s.campaignNarratif?.etats, c.faction);
+  return (etat && choix.find(({ valeur }) => valeur === s.etats[etat.id])?.buts?.[profil!]) ?? siens;
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */

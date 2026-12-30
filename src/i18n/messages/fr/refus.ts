@@ -1399,7 +1399,7 @@ export const refus = {
   'refus.paliersDeVictoireNonCroissants': 'les paliers de la récompense de victoire ne partent pas du rapport 0 ou ne croissent pas : {rapports}',
   'refus.equipeSansPoste': 'l’équipe de la sorte « {sorte} » prend ses hommes au poste « {poste} », que cette sorte ne déclare pas',
   'refus.leveeFactionInconnue': 'la faction « {faction} » est absente du catalogue',
-  'refus.politiqueInconnue': 'la politique de la faction « {faction} » prend la valeur « {valeur} » de l’état « {etat} », que le narratif ne déclare pas ou qu’un autre choix prend déjà',
+  'refus.politiqueInconnue': 'la politique de la faction « {faction} » prend la valeur « {valeur} », que l’état qui la garde au narratif ne déclare pas ou qu’un autre choix prend déjà',
   'refus.politiqueCondition': 'la politique de la faction « {faction} » donne au choix « {valeur} » une condition illisible',
   'refus.politiqueButs': 'la politique de la faction « {faction} » donne au choix « {valeur} » des buts refusés : {raison}',
   'refus.politiqueSansRepli': 'la politique de la faction « {faction} » n’a pas de dernier choix toujours recevable',
