@@ -343,25 +343,32 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
 /** La langue d'un livre dont la prose n'est qu'en VO (`books.json`). */
 const LANGUE_VO = 'VO';
 
-/** Les racines `effectifs`, chaque prose VO remplacée par ce que `dire` en rend ; `documents` : les entrées hors de toute variante. Une
- *  racine ou une entrée sans prose VO garde son identité. */
+/** Les racines `effectifs`, chaque prose VO dite par `dire` quand elle se LIT : la page garde au complément la prose et l'adresse au livre
+ *  qui en donne la langue (`scripts/web/complement/completer.ts`), et sa composition ne demande ni l'une ni l'autre. `documents` : les
+ *  entrées hors de toute variante. Un nœud sans adresse au livre garde son identité. MyEdO/game#7977 */
 function proseDite(effectifs: Readonly<Record<string, unknown>>, documents: Readonly<Record<string, unknown>>, cat: Catalogue, dire: DireLaVO): Record<string, unknown> {
   const enVO = (n: Champs): boolean => typeof n.desc === 'string' && estObjet(n.descRef) && entreeDe('books', n.descRef.book as string, cat)?.langue === LANGUE_VO;
-  /** `racine` : l'entrée de `v` hors de toute variante, quand il est une entrée de racine ; un autre nœud muet garde son nom. */
+  /** La prose du nœud `v` ; `racine` : son entrée hors de toute variante, quand il est une entrée de racine ; un autre nœud muet garde son nom. */
+  const proseDe = (v: Champs, racine: { readonly base: unknown } | undefined): unknown => {
+    if (!enVO(v)) return v.desc;
+    const base = racine?.base;
+    return dire(v, estObjet(base) && !enVO(base) ? base : undefined, cat) ?? (racine ? undefined : v.label);
+  };
   function dite(v: unknown, racine?: { readonly base: unknown }): unknown {
-    if (Array.isArray(v)) {
-      const copie = v.map((x) => dite(x));
-      return copie.some((x, i) => x !== v[i]) ? copie : v;
+    const liste = Array.isArray(v);
+    if (!liste && !estObjet(v)) return v;
+    const champs = Object.getOwnPropertyDescriptors(v);
+    let change = false;
+    for (const [cle, champ] of Object.entries(champs)) {
+      const y = champ.get || HORS_DE_LA_LECTURE.has(cle) ? champ.value : dite(champ.value);
+      if (y !== champ.value) { champs[cle] = { ...champ, value: y }; change = true; }
     }
-    if (!estObjet(v)) return v;
-    const champs = Object.entries(v).flatMap(([k, x]) => {
-      const y = HORS_DE_LA_LECTURE.has(k) ? x : dite(x);
-      return y === x ? [] : [[k, y] as const];
-    });
-    if (!enVO(v)) return champs.length ? { ...v, ...Object.fromEntries(champs) } : v;
-    const { desc: _desc, ...reste } = v;
-    const base = racine?.base, desc = dire(v, estObjet(base) && !enVO(base) ? base : undefined, cat) ?? (racine ? undefined : v.label);
-    return { ...reste, ...Object.fromEntries(champs), ...(desc === undefined ? {} : { desc }) };
+    if (!liste && 'desc' in champs && 'descRef' in champs) {
+      let lue: { readonly prose: unknown } | undefined;
+      champs.desc = { enumerable: true, configurable: true, get: () => (lue ??= { prose: proseDe(v, racine) }).prose };
+      change = true;
+    }
+    return change ? Object.defineProperties(liste ? [] : {}, champs as PropertyDescriptorMap) : v;
   }
   return Object.fromEntries(Object.entries(effectifs).map(([fichier, racine]) => {
     if (!Array.isArray(racine)) return [fichier, dite(racine)];
