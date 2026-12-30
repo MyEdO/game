@@ -381,6 +381,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'car'
   | 'caracteristique'
   | 'cargaison'
+  | 'carnage'
   | 'carriere'
   | 'carte'
   | 'cas'

@@ -19,7 +19,7 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Cloture } from './pendings/cloture';
 import type { ScheduledRespawn } from './pendings/echeances';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
-import type { Scene, SceneEntity } from './monde/scene';
+import type { EncounterDef, Scene, SceneEntity } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { auContact, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { actorIn, ecrireActeur, inBattleId, porteurParId } from './monde/combatants';
@@ -28,7 +28,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
-import { sceneZonesToBattle } from './monde/zones';
+import { milieuDeLaZone, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
 import { idDeLEtapeEnValidation } from './cascade';
 import { cloturer, gesteOuvert, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
@@ -37,7 +37,8 @@ import { sortirDeLOrdre } from './combat/tour';
 import { journaliser } from './combatLog';
 import { emitCombatEvent } from './combatEvents';
 import { touchActors } from './combatOrParty';
-import { garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
+import { ecrireLesZones, garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
+import { placeZoneFromOp } from './combat/coup';
 import { sceneDuLieu } from './magieDuLieu';
 import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
@@ -55,13 +56,13 @@ import { SERVITEUR_DIVIN } from '../engine/ops/contexte';
 import type { Formula } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { culteDe, serviteurDe } from '../engine/magic';
+import { culteDe, formeDeLaZdE, serviteurDe } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
-import { suspendSource } from '../engine/suspension';
+import { effetAgissant, suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import {
   chebyshev,
@@ -76,7 +77,7 @@ import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sourceAuxFaces, sourceSansDe } from './rollSeam';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
@@ -87,8 +88,9 @@ import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition, spellOps } from '../engine/flowCore';
 import { isFromSpell } from '../engine/dispel';
+import { sourceDuLancer } from '../noyau/combat/critique';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -243,12 +245,35 @@ function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocatio
   return null;
 }
 
+/** La zone que le Sort `sort` de `caster` tient dans la scène. LDB 50 l.55 */
+export const zoneDuSort = (s: Pick<Jeu, 'battle' | 'scene'>, caster: Pick<Combatant, 'id'>, sort: string): BattleZone | undefined => zonesEnJeu(s).find((z) => isFromSpell(z, sort, caster.id));
+
+/** Fait durer jusqu'à `jusqua` au moins la zone du Sort `sort` de `caster`, et rend son milieu ; absente, elle se pose d'abord sur `centre`,
+ *  à la taille que son Sort lui donne : l'Activité qui accomplit le Rituel l'a tracée. VDM 02 l.627, l.632, l.769-777 ; valeur maison, #6925 */
+export function tenirLaZone(get: Get, set: SetFn, caster: Combatant, sort: string, centre: Pt, jusqua: number | undefined): Pt | undefined {
+  const cat = get().catalogue;
+  if (!zoneDuSort(get(), caster, sort)) {
+    const pose = garanti(entreeDe('spells', sort, cat), sort, 'Sort de la zone');
+    const aire = formeDeLaZdE(pose, caster, { zone: 0, range: 0 }, echelleDe(get().scene), cat);
+    const lignes: EntreeDuJournal[] = [];
+    for (const op of spellOps(pose.effects, 'caster')) if (op.op === 'zone' && aire) {
+      placeZoneFromOp(get, set, caster, { centre: { ...centre }, forme: aire }, op, pose.label, { scale: 'clock', until: jusqua ?? get().gameTime }, {}, lignes, sourceDuLancer(caster.id, pose, 0), pose.domain?.id);
+    }
+    get().ecrireAuJournal(lignes);
+  }
+  const zone = zoneDuSort(get(), caster, sort);
+  if (zone && jusqua !== undefined) ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z === zone && z.duration.scale === 'clock' && z.duration.until < jusqua ? { ...z, duration: { ...z.duration, until: jusqua } } : z)));
+  return zone && milieuDeLaZone(zone);
+}
+
 /**
  * Les créatures `nes` de `summon`, chacune sur sa case autour du centre, ou à sa distance (`aDistance`), et `dire`, l'entrée de
  * chacune sous le nom qu'elle porte une fois inscrite ; à défaut, l'entrée qui dit pourquoi personne ne vient. Les recrues de l'établissement du héros répondront à
  * l'appel suivant (`aguerrirLesRecrues`). DSLF 060 l.49
  */
-function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, lieu: LieuDeLInvocation, nes: Nes): { venus: Combatant[]; dire: () => EntreeDuJournal[] } {
+function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, ici: LieuDeLInvocation, nes: Nes): { venus: Combatant[]; dire: () => EntreeDuJournal[] } {
+  const centreDeZone = summon.dansLaZone && tenirLaZone(get, set, caster, summon.dansLaZone.id, ici.centre, opts.jusqua);
+  const lieu = centreDeZone ? { ...ici, scene: garanti(get().scene, caster.id, 'scène de la zone'), centre: centreDeZone, vise: true } : ici;
   const { scene, presents, round, vise, proie, defunt } = lieu;
   const { catalogue: cat, gameTime } = get();
   const personne = (entree: EntreeDuJournal) => ({ venus: [], dire: () => [entree] });
@@ -266,7 +291,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const invoquer = (i: number): Combatant => {
     const revient = i === 0 ? defunt : undefined;
     const id = revient?.id ?? nes.ids[i];
-    const { c, traits } = naitreAuxTraits(porteur, ajoutes, id, nes.des, { caracteristiquesFixees }, cat);
+    const { c, traits } = naitreAuxTraits(porteur, ajoutes, id, nes.des, { caracteristiquesFixees, ...(summon.facultatifs ? { optionals: [...summon.facultatifs] } : {}) }, cat);
     if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
@@ -327,11 +352,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   return [];
 }
 
-/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui vit à l'horloge, n'a pas de
+/** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place, ou que toute autre, qui ne vit pas en Rounds, n'a pas de
  *  scène où se tenir ; `null` sinon, dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 13 l.594 ; VDM 02 l.773 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null => {
   if ('porteur' in summon || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id))) return null;
-  const attendSaScene = opts.jusqua !== undefined && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
+  const attendSaScene = opts.rounds == null && !get().battle && !sceneDuLieu(get()) && !!membreParId(get(), caster.id);
   return summon.camp === 'adverse' || attendSaScene ? { op: summon, opts } : null;
 };
 
@@ -340,7 +365,7 @@ const poserLInvocation = (get: Get, set: SetFn, caster: Combatant, summon: Invoc
   (get().battle ? appelerEnRencontre : poserPresDuGroupe)(get, set, caster, summon, opts, nes);
 
 /** Joue `onInvocation` sur `casterId` pour chaque créature de ses Sorts qui vient d'arriver, dans la rencontre ou dans la scène, une seule
- *  fois. Hors du lancer (`apresCoup`), celle dont l'invocateur ne porte pas encore l'effet attend la fin du lancer
+ *  fois. Hors du lancer (`apresCoup`), une créature née avant l'effet de son invocateur attend la fin du lancer
  *  (`cloreLeLancement`). L'effet joué quitte l'invocateur : un second lancer ne le rejoue pas. VDM 02 l.655 ; LDB 50 l.94 */
 export function accueillirLesInvoques(get: Get, set: SetFn, casterId: string, sink: (entree: EntreeDuJournal) => void, apresCoup = false): void {
   const venue = (c: Combatant): boolean => c.summon?.byId === casterId && !!c.summon.aAccueillir
@@ -491,6 +516,7 @@ function jouerLesRetours(get: Get, set: SetFn): void {
  *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.73, l.84 */
 export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
   jouerLesRetours(get, set);
+  attaquerLesMaitres(get, set);
   const s = get();
   const scene = sceneDuLieu(s);
   const jouable = (a: Appel): boolean => a.sansPlace !== scene?.id;
@@ -501,6 +527,22 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
     return { ...h, ...(restent.length ? { appelsEnAttente: restent } : {}) };
   }));
   for (const h of appeles) for (const appel of h.appelsEnAttente!.filter(jouable)) jouerLAppel(get, set, h.id, appel, true);
+}
+
+/** Les créatures de la scène qui se sont retournées contre un héros (op `allegeance.contre`) l'attaquent, dès que rien ne tient la main :
+ *  adversaires, elles gardent leur place et leur fiche. VDM 02 l.728-732 */
+function attaquerLesMaitres(get: Get, set: SetFn): void {
+  const s = get();
+  const scene = sceneDuLieu(s);
+  if (!scene || !sansRienEnCours(s)) return;
+  const tournees = s.fichesDesPnj.flatMap(({ sceneId, fiche }) =>
+    (sceneId === scene.id && !fiche.dead && scene.entities.some((e) => e.id === fiche.id) && effetAgissant(fiche, 'allegeance')?.allegeance?.contre ? [fiche] : []));
+  if (!tournees.length) return;
+  const encounter: EncounterDef = { id: `retournees-${tournees[0].id}`, members: tournees.map((c) => ({ entityId: { id: c.id } })) };
+  garderLesFichesDesPnj(get, set, tournees.map((c) => ({ ...c, kind: 'ennemi', activeEffects: c.activeEffects?.filter((e) => !e.allegeance) })));
+  set({ scene: { ...garanti(get().scene, scene.id, 'scène du groupe'), encounters: [...scene.encounters, encounter] } });
+  get().lancerLeCombat(encounter.id);
+  set((x) => (x.scene ? { scene: { ...x.scene, encounters: x.scene.encounters.filter((e) => e.id !== encounter.id) } } : {}));
 }
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre

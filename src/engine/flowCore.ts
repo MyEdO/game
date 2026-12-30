@@ -1734,6 +1734,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 02 l.620
   if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
     return arg === undefined ? null : { ...op, origine: { id: arg } };
   }
@@ -1763,7 +1764,8 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   }
   if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
-  if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
+  if (op.op === 'poserLEtatDeLObjet' && op.esprit && designeLArgument(op.esprit)) return arg === undefined ? null : { ...op, esprit: { id: arg } } as GameOp;
+  if (op.op === 'effetsDeclenches' && (arg !== undefined || instance.domaine !== undefined)) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };

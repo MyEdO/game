@@ -1823,5 +1823,10 @@
       "note": "VDM 04 l.339"
     },
     "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
+  },
+  {
+    "id": "esprit-mineur",
+    "type": "groups",
+    "label": "Esprit mineur"
   }
 ]

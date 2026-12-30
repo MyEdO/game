@@ -11,6 +11,7 @@ import { CHAR_LABELS, type CharKey, libelleDeDifficulte } from '../../../../engi
 import { etatsNommes, mentionDeLObjetVise, traitOctroyeLisible, ouLesLibelles } from '../noms';
 import type { PlayerText } from '../../../../i18n/playerText';
 import { SERVITEUR_DIVIN } from '../../../../engine/ops/contexte';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { champsRevelesSchema, natureDesLieuxSchema, zoneShapeSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { pendant } from '../portees';
@@ -50,7 +51,7 @@ function profilDInvocation(o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue)
     ...(o.movement ? [t('codex.op.invocation.mouvement')] : []),
     ...(o.perceptionDe ? [t('codex.op.invocation.perception', { nom: refLabel('skills', o.perceptionDe, undefined, cat) })] : []),
   ];
-  const traits = (o.addTraits ?? []).map(({ indiceParDR, ...trait }) => `${traitOctroyeLisible({ op: 'grantTrait', trait }, humanizeFormula, cat)}${indiceParDR ? ` (${humanizePerSL(indiceParDR, cat)})` : ''}`);
+  const traits = [...(o.facultatifs ?? []), ...(o.addTraits ?? [])].map(({ indiceParDR, ...trait }: NonNullable<typeof o.addTraits>[number]) => `${traitOctroyeLisible({ op: 'grantTrait', trait }, humanizeFormula, cat)}${indiceParDR ? ` (${humanizePerSL(indiceParDR, cat)})` : ''}`);
   return `${profil.length ? ` ; ${profil.join(', ')}` : ''}${traits.length ? t('codex.op.invocation.traits', { traits: traits.join(', ') }) : ''}`;
 }
 
@@ -61,7 +62,7 @@ const laisseDite = ({ metres, autour, sursis, retour }: NonNullable<Extract<Game
 
 /** Le nom de ce qu'une op `summon` invoque. */
 const nomDeLInvoque = (o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue): PlayerText =>
-  (o.creature.id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : refLabel('creatures', { id: o.creature.id }, undefined, cat));
+  (o.creature.id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : o.creature.id === ARG_TEMPLATE ? t('codex.op.invocation.duRituel') : refLabel('creatures', { id: o.creature.id }, undefined, cat));
 
 /** Ce que l'op `reveler` dit, et à qui. */
 function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): string {
@@ -143,7 +144,7 @@ export const MOTS_DE_LA_SCENE = {
     terme: o.jusqua ? t(`codex.op.retirerDuJeu.${o.jusqua}`) : t(o.durationRounds === undefined ? 'codex.op.retirerDuJeu.duree.autre' : 'codex.op.retirerDuJeu.duree.round', { n: humanizeFormula(o.durationRounds ?? o.durationHours ?? 0, cat) }),
     retour: (o.retour ? t('codex.op.retirerDuJeu.retour', { flow: humanizeFlow(o.retour, [], cat) }) : '') + (o.siLanceurMort ? t('codex.op.retirerDuJeu.siLanceurMort', { flow: humanizeFlow(o.siLanceurMort, [], cat) }) : ''),
   }),
-  summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.dureeDouble ? t('codex.op.invocation.dureeDouble', { condition: humanizeCondition(o.dureeDouble, [], false, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}`,
+  summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.dureeDouble ? t('codex.op.invocation.dureeDouble', { condition: humanizeCondition(o.dureeDouble, [], false, cat) }) : ''}${o.dansLaZone ? t('codex.op.invocation.dansLaZone', { sort: refLabel('spells', o.dansLaZone, undefined, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}`,
   zone: (o, cat) => {
     const { mouvements, dirige, auPoint, count: nombre, petits, duration: duree } = o.vortex ?? {};
     const dirigee = dirige ? zoneDirigee(dirige, !!mouvements, cat) : '';

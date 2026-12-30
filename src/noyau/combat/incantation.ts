@@ -234,7 +234,7 @@ import {
   viseAutrui,
   type SpellSight,
 } from './ciblesDeSurincantation';
-import { auNiDuRituel, effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
+import { rituelAuxChoix, effectiveSpellOf, choixDuLanceur, castOvercastAxes, formeDuMoteur, surincantationFermee, optionsEnTrop } from './surincantation';
 import { etapeDeProtection } from './protection';
 import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
 import { zonesDuSort, poseVoisine } from './zoneDuSort';
@@ -654,7 +654,7 @@ export function castSpell(
   gardeFranchie = false,
 ) {
   const imprime = resolveSpell(spellId, get().catalogue);
-  const spell = imprime && auNiDuRituel(imprime, rituel);
+  const spell = imprime && rituelAuxChoix(imprime, rituel);
   if (!spell) {
     castRefused(get, set, caster, { motif: 'sortAbsent', id: spellId });
     return;
@@ -838,11 +838,11 @@ function porteeAvecSesOptions(caster: Combatant, spell: SortJoue, echelle: Echel
   return portees.some((p) => p === null) ? null : Math.max(...portees.map(Number));
 }
 
-/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), et ceux du sol et les décors à sa portée quand le lanceur se
+/** Les objets que vise `spell` de `caster` sur `cible` (`objetsDuSort`), ou sur `caster` lui-même pour un Rituel (VDM 02 l.738), et ceux du sol et les décors à sa portée quand le lanceur se
  *  prend pour cible (`cibleObjet.sol`, `cibleObjet.decor`). MyEdO/game#6255 */
 export function objetsQueViseLeSort(s: JeuAvecCatalogue, caster: Combatant, cible: Combatant, spell: SortJoue, drs: DrsDuCtx | undefined): ObjetVise[] {
   const cat = catalogueDu(s);
-  const surLaCible = objetsDuSort(caster, cible, spell, drs, cat);
+  const surLaCible = objetsDuSort(caster, spell.ritual ? caster : cible, spell, drs, cat);
   const { scene, objetsAuSol } = s;
   const depuis = caseDuRegard(s, caster);
   if (!spell.cibleObjet?.sol || caster.id !== cible.id || !scene || !depuis) return surLaCible;

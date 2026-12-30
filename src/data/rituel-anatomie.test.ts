@@ -62,8 +62,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 });
 
 describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
-  it('les Rituels de malédiction, de pierres gardiennes et de pierre de pouvoir, « Créer un familier », « Imprégner un bâton », les trois élémentaires incarnés, « Lier un esprit » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
-    expect(RITUELS.filter(rituelJouable).map((r) => r.id).sort()).toEqual(['art-de-la-malediction', 'corrompre-une-pierre-gardienne', 'creer-un-familier', 'creer-une-pierre-de-pouvoir', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'impregner-un-baton', 'invocation-de-jack-des-cendres', 'invocation-de-l-elementaire-incarne-de-la-mort', 'invocation-du-predateur-sanglant', 'lever-une-malediction', 'lien-spirituel', 'lier-un-esprit-a-une-pierre-de-pouvoir']);
+  it('les Rituels joués ; les autres sont nommés au manifeste', () => {
+    expect(RITUELS.filter(rituelJouable).map((r) => r.id).sort()).toEqual(['art-de-la-malediction', 'corrompre-une-pierre-gardienne', 'creer-un-fabrique', 'creer-un-familier', 'creer-une-pierre-de-pouvoir', 'creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'impregner-un-baton', 'invocation-de-demon', 'invocation-de-jack-des-cendres', 'invocation-de-l-elementaire-incarne-de-la-mort', 'invocation-du-predateur-sanglant', 'lever-une-malediction', 'lien-spirituel', 'lier-un-esprit-a-une-pierre-de-pouvoir', 'lier-une-bete-monstrueuse', 'materialiser-le-marais-vivant']);
     const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
     const plat = (texte: string) => texte.replace(/’/g, "'");
     expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);

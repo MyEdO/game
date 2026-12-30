@@ -1352,7 +1352,7 @@ export const DECLARATIONS_D_OPS = {
   /** L'état (`ItemInstance.etat`) de l'objet en jeu (`OpsCtx.objet`), ou de ceux que `cibleObjet` retient chez la cible : `nombre` unités au
    *  plus, tout le lot sans lui. Un état passager (`etats-d-objet.json`) vaut la durée du contexte ; les autres restent. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.464 ; ADE3 64 l.11 */
   poserLEtatDeLObjet: nommerChamps(z.strictObject({
-    op: z.literal('poserLEtatDeLObjet'), etat: ref('etatDObjet'), esprit: ref('creature').optional(), count: formulaSchema.optional(), ...CHAMPS_D_OBJET_AU_CHOIX,
+    op: z.literal('poserLEtatDeLObjet'), etat: ref('etatDObjet'), esprit: ref(ouReserve(idDe('creature'), ARG_TEMPLATE)).optional(), count: formulaSchema.optional(), ...CHAMPS_D_OBJET_AU_CHOIX,
   }), {
     op: { label: "opération" }, etat: { label: "état" }, esprit: { label: "esprit lié", hint: "Celui qui habite l’objet" }, count: { label: "unités", hint: "Vide : tout le lot", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_D_OBJET_AU_CHOIX,
   }),
@@ -2257,8 +2257,10 @@ export const DECLARATIONS_D_OPS = {
   restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
   /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
    *  tour, ou il agit de lui-même (`aiDriven`, `siegeDe`) ; `prudent` : l'ordre qu'il refuse (`refusDuPrudent`) ; `portage` : une bête à la fois, qu'il
-   *  emmène au sortir de la rencontre jusqu'au terme du voyage (`emmenerLesBetesDeCharge`, `noyau/lienDeLaBete.ts`). VDM 08 l.548 ; DSLF 022 l.13 ; LDB 47 l.61 ; LDB 48 l.68 ; ADE3 34 l.29 */
-  allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema, prudent: prudenceDuConduitSchema.optional(), portage: z.literal(true).optional() }), { op: { label: 'opération' }, conduite: { label: 'conduite' }, prudent: { label: 'refuse' }, portage: { label: 'porte la charge du voyage' } }),
+   *  emmène au sortir de la rencontre jusqu'au terme du voyage (`emmenerLesBetesDeCharge`, `noyau/lienDeLaBete.ts`) ; `service` : il suit le lanceur hors de la rencontre
+   *  aussi (`Combatant.summon`) ; `contre` : au camp adverse, il l'attaque dès qu'il le peut (`attaquerLesMaitres`, `noyau/summonFlow.ts`). VDM 08 l.548 ; DSLF 022 l.13 ; LDB 47 l.61 ; LDB 48 l.68 ; ADE3 34 l.29 ; VDM 02 l.728-732 */
+  allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema, prudent: prudenceDuConduitSchema.optional(), portage: z.literal(true).optional(), service: z.literal(true).optional(), contre: z.literal(true).optional() })
+    .refine((o) => [o.portage, o.service, o.contre].filter(Boolean).length <= 1 && (o.contre ? o.conduite === 'soi' : !o.service || o.conduite === 'lanceur'), { path: ['conduite'], message: 'Une allégeance porte, sert ou se retourne ; qui sert est conduit par le lanceur, qui se retourne agit de lui-même.' }), { op: { label: 'opération' }, conduite: { label: 'conduite' }, prudent: { label: 'refuse' }, portage: { label: 'porte la charge du voyage' }, service: { label: 'le suit hors du combat' }, contre: { label: 'se retourne contre le lanceur' } }),
   /** `tourImpose` — passif : ce que l'effet impose au tour du porteur. `attaquer` : le plus proche, ou la `designee`
    *  (`ActiveEffect.cibleDesignee`, la personne `connu` ou la cible du Sort), seule cible ouverte (`cibleImposee`, `noyau/refusDuTour.ts`) ; `errer`, `rejoindre` : son Mouvement, joué à l'ouverture de son tour
    *  (`jouerLeMouvementImpose`, `noyau/combat/finDeCombat.ts`). AA 06 l.531 ; PDTC 27 l.15, l.192, l.267, l.383 ; RM 48 l.261 ; VDM 08 l.345-346 ;
@@ -2764,7 +2766,7 @@ export const DECLARATIONS_D_OPS = {
    *  LDB 40 l.73, l.84, l.93 */
   summon: nommerChamps(affinerAvecCatalogues(z.strictObject({
     op: z.literal('summon'),
-    creature: ref(ouReserve(idDe('creature'), enumNomme({ [SERVITEUR_DIVIN]: 'Serviteur de sa divinité' }))),
+    creature: ref(ouReserve(idDe('creature'), enumNomme({ [SERVITEUR_DIVIN]: 'Serviteur de sa divinité', [ARG_TEMPLATE]: 'la créature que nomme le Rituel' }))),
     count: formulaSchema,
     poste: nommerChamps(z.strictObject({ sorte: ref('serviceDeLieu'), id: z.string().min(1) }), { sorte: { label: 'sorte de l’établissement du héros' }, id: { label: 'poste', texte: { regime: 'technique' } } }).optional(),
     countParDR: perSLEnFormuleSchema.optional(),
@@ -2777,6 +2779,8 @@ export const DECLARATIONS_D_OPS = {
     /** Sa Perception vaut cette Compétence du lanceur. HEPG 42 l.181 */
     perceptionDe: refOuSpec('skill').optional(),
     addTraits: listeSansCle(z.array(traitInvoqueSchema)).optional(),
+    /** Ses Traits facultatifs, posés comme à toute créature du bestiaire : une Taille remplace celle de sa fiche. LDB 76 l.45 ; LDB 85 l.340 ; VDM 02 l.468-493 */
+    facultatifs: listeSansCle(z.array(traitInstanceSchema).min(1)).optional(),
     size: sizeCategorySchema.optional(),
     camp: campDeLInvocationSchema.optional(),
     /** `soi` : l'invoqué agit de lui-même (`Combatant.aiControlled`) ; absent, son camp dit qui le joue. PDTC 27 l.137 ; EDOC 13 l.443 */
@@ -2812,6 +2816,8 @@ export const DECLARATIONS_D_OPS = {
     dureeDouble: z.lazy(() => conditionSchema).optional(),
     /** Elle ne repart pas avec le Sort. HEPG 46 l.173 */
     demeure: z.literal(true).optional(),
+    /** Elle naît au milieu de la zone de ce Sort du lanceur, qui dure autant qu'elle (`tenirLaZone`, `noyau/summonFlow.ts`). VDM 02 l.632 */
+    dansLaZone: ref('spell').optional(),
     /** Les Rounds qu'elle tient ; absent, ceux du Sort. HEPG 46 l.167 */
     durationRounds: formuleSansTirageSchema.optional(),
   }), (lire) => {
@@ -2821,7 +2827,7 @@ export const DECLARATIONS_D_OPS = {
       if (envers && !ciblage.varianteAdmise(envers.id, 'individu')) ctx.addIssue({ code: 'custom', path: ['envers'], message: `« ${envers.id} » ne vise pas un individu : voir ses « targets » (psychology.json).` });
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, demeure: { label: 'reste après le Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
+  }), { op: { label: "opération"  }, perceptionDe: { label: "Perception égale à cette Compétence du lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, dureeDouble: { label: 'durée de vie doublée si', hint: 'Jugée sur le lieu où elle se tient' }, demeure: { label: 'reste après le Sort' }, dansLaZone: { label: 'naît dans la zone du Sort' }, engage: { label: 'engage la cible à l’arrivée' }, durationRounds: { label: 'Rounds de présence', hint: 'Vide : ceux du Sort', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aDistance: { label: "distance du lanceur en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, envers: { label: "état psychologique envers le lanceur", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countParDR: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, characteristics: { label: "Caractéristiques tirées du lanceur" }, movement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, facultatifs: { label: "Traits facultatifs", hint: "Une Taille remplace celle de sa fiche" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, laisse: { label: "distance à ne pas passer" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" }, surLaCible: { label: "surgit de la cible" }, ciblesDistinctes: { label: "une cible chacune dans le Round" }, traitsSuspendus: { label: "Traits suspendus le temps du sort", hint: "La créature reste une fois le sort achevé", texte: { regime: "technique" } } }),
   /** Le véhicule de l'auteur, ou la coque elle-même, avance de son allure, le long de son cap, ou joue le tracé que paie sa réserve
    *  (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`) ; `vers` le vire et le mène jusqu'à la cible, `reste` finit cette avance : une
    *  manœuvre sur la route du véhicule les porte (`defs/creatures/maneuvers.ts`) ; `direction` le lance tout droit, de toute sa réserve, au

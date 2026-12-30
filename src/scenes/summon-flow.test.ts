@@ -120,7 +120,7 @@ describe('applySummon', () => {
   it('sans scène, rien n’est posé et l’entrée le dit (#6387)', () => {
     const c = caster();
     const h = harness(battle([c]));
-    const horsRencontre: Get = () => ({ ...h.get(), battle: null, scene: null });
+    const horsRencontre: Get = () => ({ ...h.get(), battle: null, scene: null, party: [], compagnies: [], detenus: [] });
     expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, {}))
       .toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'invocationHorsRencontre' } }]);
     expect(h.state().battle.combatants).toEqual([c]);

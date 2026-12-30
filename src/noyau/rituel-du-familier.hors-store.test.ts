@@ -262,7 +262,7 @@ describe('les choix d’avant paiement', () => {
     choisir(b, SORTS, 'idee');
     jouer(b, 'taille-minuscule');
     chargerSurLeBanc(b, sauverLeBanc(b));
-    expect([genre(b), niDit(b), etape(b)!.meta!.rituel!.familier]).toEqual(['traitsDuRituel', 35, { creature: SORTS, receptacle: null, traits: [{ id: 'taille', arg: 'minuscule' }] }]);
+    expect([genre(b), niDit(b), etape(b)!.meta!.rituel!.familier, etape(b)!.meta!.rituel!.traits]).toEqual(['traitsDuRituel', 35, { creature: SORTS, receptacle: null }, [{ id: 'taille', arg: 'minuscule' }]]);
     commencer(b, RESILIENCE);
     chargerSurLeBanc(b, sauverLeBanc(b));
     expect(aboutir(b).corps!.size).toBe('minuscule');
@@ -293,7 +293,7 @@ describe('le NI (VDM 02 l.369, l.499-533, l.777)', () => {
   it('plusieurs Traits se cumulent, les deux Tailles s’excluent', () => {
     const b = auxTraits();
     for (const cle of ['vol', 'protection', 'taille-minuscule', 'taille-tresPetite']) jouer(b, cle);
-    expect(etape(b)!.meta!.rituel!.familier!.traits).toEqual([{ id: 'vol', value: 20 }, { id: 'protection', value: 10 }, { id: 'taille', arg: 'tresPetite' }]);
+    expect(etape(b)!.meta!.rituel!.traits).toEqual([{ id: 'vol', value: 20 }, { id: 'protection', value: 10 }, { id: 'taille', arg: 'tresPetite' }]);
     expect(niDit(b)).toBe(NI + 20 + 30 - 5);
   });
 

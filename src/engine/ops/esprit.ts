@@ -266,15 +266,17 @@ export const OPS_DE_L_ESPRIT = {
     }
     appliquer(o, duree);
   },
-  // LDB 47 l.61 ; LDB 48 l.68
+  // LDB 47 l.61 ; LDB 48 l.68 ; VDM 02 l.728-732
   allegeance: (o, { target, ctx, cat, sortie, appliquer }) => {
     if (!ctx.caster) return;
     const duree = durationFromCtx(ctx);
     appliquer(o, duree);
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { camp: !o.contre ? campOf(ctx.caster) : campOf(ctx.caster) === 'groupe' ? 'hostile' : 'groupe', ...(o.contre ? { contre: o.contre } : {}), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
+    if (o.contre) delete target.summon;
+    if (o.service) target.summon ??= { byId: ctx.caster.id, label: nomDeSource(ctx), ...(ctx.sourceSpellId ? { spellId: ctx.sourceSpellId } : {}) };
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },
   deitySkillMod: (o, { target, ctx, cat, sujets, appliquer, lecteurDe }, rang) => {

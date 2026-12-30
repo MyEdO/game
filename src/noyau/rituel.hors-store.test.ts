@@ -35,12 +35,20 @@ import { jetsEnVue } from './jetsEnVue';
 import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { invocationsEnScene, jouerLesAppelsEnAttente } from './summonFlow';
+import {
+  invocationsEnScene,
+  jouerLesAppelsEnAttente,
+  tenirLaZone,
+} from './summonFlow';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { spellOps } from '../engine/flowCore';
 import { effectiveTalents } from '../engine/talentEffects';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
+import { hebergerLePnjGarde } from './combatPlacement';
+import { libererLesPnjsHeberges } from './cascade';
+import { runCombatFlow } from './combat/triggeredTest';
+import type { Possession } from '../engine/possession';
 import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -532,7 +540,7 @@ describe('Les refus du Rituel, avant toute dépense', () => {
   });
 
   it('un Rituel appris que le jeu ne joue pas encore se montre, refusé avec sa raison', () => {
-    const nonJoue = 'creer-un-fabrique';
+    const nonJoue = 'les-faux-croisees';
     const { banc, id } = ouvrir({ sorts: [nonJoue] });
     expect(garanti(entreeDe('spells', nonJoue, catalogueDuProcessus()), nonJoue, 'Rituel').isRitual).toBe(true);
     expect(tenter(banc, id, nonJoue)).toEqual({ motif: 'rituelNonJouable', sort: { id: nonJoue } });
@@ -785,14 +793,25 @@ const lanceurDe = (sort: string, competences: [string, string][] = [], items: st
 };
 const refus = (b: Banc, sort: string) => refusDuRituel(b.getState(), heros(b), sortDe(b, sort))?.motif;
 
+/** Une scène où se tiennent les créatures `presentes`, à la distance dite. */
+const avecPresents = (b: Banc, ...presentes: [string, number][]) => {
+  const scene = testScene();
+  const depart = scene.entities.find((e) => e.kind === 'heroStart')!, { x, y } = depart.pos;
+  b.actions.lancerLaScene({ ...scene, entities: [depart, ...presentes.map(([id, d], i) => ({ id: `${id}-${i}`, kind: 'personnage', creature: { id }, label: id, pos: { x: x + d, y } }))] } as never);
+  draineCascade(b.getState);
+};
+
 describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
   const LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   const rubis = (b: Banc) => heros(b).items!.filter((i) => i.trappingId === 'rubis-igne');
+  /** Un esprit semblable à un élémentaire mineur, devant le lanceur. */
+  const unEsprit = (b: Banc) => avecPresents(b, ['elementaire-petite', 1]);
   const receptacle = (b: Banc, uid: string) => applyOps(heros(b), [{ op: 'poserLEtatDeLObjet', etat: { id: 'receptacle' } }], { catalogue: b.getState().catalogue, auteurId: null, idNeuf: b.getState().forgerUnId, label: 'Réceptacle', objet: uid });
 
   it('se refuse sans réceptacle ; deux se choisissent avant le premier tour, et l’esprit habite le seul choisi', () => {
     const { banc, id } = lanceurDe(LIER, [], ['rubis-igne', 'rubis-igne', 'rubis-igne']);
     heros(banc).skills.find((k) => k.id === 'focalisation')!.advances = 200;
+    unEsprit(banc);
     expect(refus(banc, LIER)).toBe('sansObjetVise');
     const [, premier, second] = rubis(banc).map((i) => i.uid);
     receptacle(banc, premier!);
@@ -803,11 +822,13 @@ describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
     while (etape(banc)!.defaultChoice === 'focaliser') focaliser(banc);
     incanter(banc, REUSSI, LIER);
     draineCascade(banc.getState);
-    expect(rubis(banc).map((i) => i.etat?.id)).toEqual([undefined, 'receptacle', 'habite']);
+    expect(rubis(banc).map((i) => i.etat)).toEqual([undefined, { id: 'receptacle' }, { id: 'habite', esprit: 'elementaire-petite' }]);
+    expect(banc.getState().scene!.entities.filter((e) => e.kind === 'personnage' && !banc.getState().fichesDesPnj.some((f) => f.fiche.id === e.id && f.fiche.dead)), 'l’esprit a quitté la scène').toEqual([]);
   });
 
   it('le réceptacle perdu en cours de Rituel le fait échouer', () => {
     const { banc, id } = lanceurDe(LIER, [], ['rubis-igne']);
+    unEsprit(banc);
     receptacle(banc, rubis(banc)[0]!.uid);
     banc.actions.focaliserLeSort(id, LIER);
     surLeTour(banc);
@@ -913,17 +934,10 @@ describe('Art de la malédiction, Lever une malédiction (VDM 02 l.390-410, l.69
 });
 
 describe('La créature d’un Rituel et ce qui le précède (VDM 02 l.565-638, l.716-732)', () => {
-  const [FAUX, DEMON, BETE] = ['les-faux-croisees', 'invocation-de-demon', 'lier-une-bete-monstrueuse'];
+  const [FAUX, BETE] = ['les-faux-croisees', 'lier-une-bete-monstrueuse'];
   const marque = (on: 'target' | 'caster', etat: string) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on, ops: [{ op: 'condition' as const, id: { id: etat } }] } });
-  // Leurs effets et leurs conséquences sont encore vides au catalogue : ceux-ci montrent qui les reçoit.
-  poserLeDataset('spells', (livre) => livre.map((s) => ([FAUX, DEMON, BETE].includes(s.id) ? { ...s, effects: marque('target', 'assourdi'), echec: marque('target', 'aveugle') } : s)) as never);
-  /** Une scène où se tiennent les créatures `presentes`, à la distance dite. */
-  const avecPresents = (b: Banc, ...presentes: [string, number][]) => {
-    const scene = testScene();
-    const depart = scene.entities.find((e) => e.kind === 'heroStart')!, { x, y } = depart.pos;
-    b.actions.lancerLaScene({ ...scene, entities: [depart, ...presentes.map(([id, d], i) => ({ id: `${id}-${i}`, kind: 'personnage', creature: { id }, label: id, pos: { x: x + d, y } }))] } as never);
-    draineCascade(b.getState);
-  };
+  // Ses effets et ses conséquences sont encore vides au catalogue : ceux-ci montrent qui les reçoit.
+  poserLeDataset('spells', (livre) => livre.map((s) => (s.id === FAUX ? { ...s, effects: marque('target', 'assourdi'), echec: marque('target', 'aveugle') } : s)) as never);
   const cles = (b: Banc) => etape(b)?.options?.map((o) => [o.key, o.detail, o.refus?.motif]);
 
   it('les Faux croisées : chaque mort-vivant présent se propose au NI de sa Force Mentale, ou de sa Force sans elle ; la gravure se fait avant le premier tour', () => {
@@ -965,30 +979,6 @@ describe('La créature d’un Rituel et ce qui le précède (VDM 02 l.565-638, l
     expect([etape(banc)?.label, objets(banc, 'pieces-de-creature')]).toEqual(['Lier une bête monstrueuse : 0 DR focalisés pour un NI de 76', []]);
   });
 
-  it('un démon se choisit au bestiaire ; une heure de recherche par essai aide tous les Tests, trois DR au plus', () => {
-    const { banc, id } = lanceurDe(DEMON, [['savoir', 'demonologie']]);
-    banc.actions.focaliserLeSort(id, DEMON);
-    expect(cles(banc)).toContainEqual(['hurleurs-de-tzeentch', 'NI 40', undefined]);
-    jouer(banc, 'hurleurs-de-tzeentch');
-    const avant = banc.getState().gameTime;
-    for (const dr of [2, 5]) {
-      expect(etape(banc)?.kind).toBe('rechercheDuRituel');
-      jouer(banc, 'rechercher');
-      jouerLeRound(banc, dr);
-    }
-    expect([banc.getState().gameTime - avant, etape(banc)?.kind]).toEqual([120, 'tourDuRituel']);
-    const { rituel } = etape(banc)!.meta!;
-    expect(rituel).toMatchObject({ creature: 'hurleurs-de-tzeentch', cn: 40, recherches: 3 });
-    const lignes = jetNaturelDeFocalisation(banc.getState(), heros(banc), sortDe(banc, DEMON), banc.getState().catalogue, true, rituel).env.foule;
-    expect(lignes).toEqual([expect.objectContaining({ label: 'Recherches du Rituel', dr: 3 })]);
-  });
-
-  it('en Activité, la semaine donne les trois DR sans essai', () => {
-    const { banc, id } = ouvrir({ sorts: [DEMON], domaines: ['demonologie'] });
-    pratiquer(banc.getState, id, ACTIVITE, { spellId: DEMON });
-    jouer(banc, 'hurleurs-de-tzeentch');
-    expect([etape(banc)?.kind, etape(banc)?.meta?.rituel?.recherches]).toEqual(['tourDuRituel', 3]);
-  });
 });
 
 describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.586-600)', () => {
@@ -1018,6 +1008,14 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.5
     expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'refus', raison: expect.objectContaining({ motif: 'rituelPrealableManque' }) }));
   });
 
+  it('sa fenêtre fermée sans dé, le Rituel finit, et le journal le dit', () => {
+    const banc = graveur();
+    banc.actions.jetAnnuler('cascade');
+    draineCascade(banc.getState);
+    expect([etape(banc), rituelAuJournal(banc)]).toEqual([undefined, 0]);
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'refus', raison: expect.objectContaining({ motif: 'rituelPrealableManque' }) }));
+  });
+
   it('exige Lire/Écrire et le bloc de granite', () => {
     const { banc } = lanceurDe(OGHAM, [['art', 'gravure']], []);
     expect(refus(banc, OGHAM)).toBe('conditionDeLancement');
@@ -1025,6 +1023,21 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.5
     expect(refus(banc, OGHAM)).toBe('paiementEnObjetsRefuse');
   });
 });
+
+const invoquees = (b: Banc) => [...(b.getState().battle?.combatants ?? []).filter((c) => c.summon), ...b.getState().fichesDesPnj.map((f) => f.fiche).filter((c) => c.summon && !b.getState().battle?.combatants.some((x) => x.id === c.id))];
+/** Mène le Rituel ouvert jusqu'à l'Incantation, au d100 `resiste` de chaque épreuve du Round. */
+const mener = (b: Banc, resiste = REUSSI) => {
+  for (let n = 0; n < 60 && etape(b); n++) {
+    const e = etape(b)!;
+    if (e.kind !== 'tourDuRituel') { jouer(b, undefined, e.kind === 'focalisation' ? REUSSI : resiste); continue; }
+    if (!e.options!.find((x) => x.key === 'incanter')?.refus && (heros(b).focus?.dr ?? 0) >= niDuTour(b)) return;
+    jouer(b, 'focaliser');
+  }
+};
+const quitterLeCombat = (b: Banc) => { b.actions.fenetreFermer('victoire'); draineCascade(b.getState); };
+const niDuTour = (b: Banc) => Number(/NI (?:de )?(\d+)/.exec(String(etape(b)!.label))![1]);
+/** Draine, le Test opposé de contrôle au d100 `invocateur` contre `creature`. */
+const drainer = (b: Banc, invocateur: number, creature: number) => draineCascade(b.getState, 60, (e) => (e.target == null ? undefined : e.actorId === heros(b).id ? invocateur : creature));
 
 describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
   const MORT = 'invocation-de-l-elementaire-incarne-de-la-mort', JACK = 'invocation-de-jack-des-cendres', BETE = 'invocation-du-predateur-sanglant';
@@ -1039,20 +1052,6 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
     banc.setState((s) => ({ scene: { ...s.scene!, magie: o.magie ?? SATURE }, party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, ...EXPLOIT }, wounds: { ...c.wounds, max: 40, current: 40 } })) }) as never);
     return ouvert;
   };
-  const invoquees = (b: Banc) => [...(b.getState().battle?.combatants ?? []).filter((c) => c.summon), ...b.getState().fichesDesPnj.map((f) => f.fiche).filter((c) => c.summon && !b.getState().battle?.combatants.some((x) => x.id === c.id))];
-  /** Mène le Rituel ouvert jusqu'à l'Incantation, au d100 `resiste` de chaque épreuve du Round. */
-  const mener = (b: Banc, resiste = REUSSI) => {
-    for (let n = 0; n < 60 && etape(b); n++) {
-      const e = etape(b)!;
-      if (e.kind !== 'tourDuRituel') { jouer(b, undefined, e.kind === 'focalisation' ? REUSSI : resiste); continue; }
-      if (!e.options!.find((x) => x.key === 'incanter')?.refus && (heros(b).focus?.dr ?? 0) >= niDuTour(b)) return;
-      jouer(b, 'focaliser');
-    }
-  };
-  const quitterLeCombat = (b: Banc) => { b.actions.fenetreFermer('victoire'); draineCascade(b.getState); };
-  const niDuTour = (b: Banc) => Number(/NI de (\d+)/.exec(String(etape(b)!.label))![1]);
-  /** Draine, le Test opposé de contrôle au d100 `invocateur` contre `creature`. */
-  const drainer = (b: Banc, invocateur: number, creature: number) => draineCascade(b.getState, 60, (e) => (e.target == null ? undefined : e.actorId === heros(b).id ? invocateur : creature));
 
   it.each([MORT, JACK, BETE])('%s : hors combat, elle arrive, se plie au Test opposé, suit le lanceur, vit ses jours, doublés en Saturation Extrême', (sort) => {
     const { banc, id } = preparer(sort);
@@ -1121,6 +1120,9 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
     const compagnon = { ...structuredClone(heros(banc)), id: 'compagnon', items: [], talents: [], spells: [] } as Combatant;
     banc.setState((s) => ({ party: [...s.party, compagnon] }));
     pratiquer(banc.getState, id, ACTIVITE, { spellId: JACK });
+    expect(etape(banc)?.kind, 'la menace se dit avant de payer').toBe('menaceDuRituel');
+    expect(objets(banc, COMPOSANT[JACK]!)).toHaveLength(1);
+    jouer(banc, 'commencer');
     jouer(banc, 'renoncer');
     draineCascade(banc.getState, 40, () => 99);
     expect(banc.getState().party.map((c) => stacks(c, COND.enFlammes))).toEqual([4, 0]);
@@ -1129,6 +1131,7 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
   it.each([[1, true], [0, false]])('abouti en Activité, il attend la première scène, sa vie comptée de la fin de la semaine : à %i minute de son terme, il vient : %s (VDM 02 l.773)', (reste, vient) => {
     const { banc, id } = preparer(JACK, { interlude: true });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: JACK });
+    jouer(banc, 'commencer');
     expect(banc.getState().interlude!.perHero[id]!.site?.id).toBe('saturation-extreme');
     mener(banc);
     const debut = banc.getState().gameTime;
@@ -1156,7 +1159,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
     const { banc } = ouvert;
     banc.actions.equiperLObjet(pierre(banc, id).uid, true);
     expect(pierre(banc, id).equipped).toBe(true);
-    if (habitee) applyOps(heros(banc), [{ op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-petite' } }], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId, objet: pierre(banc, id).uid });
+    if (habitee) applyOps(heros(banc), [{ op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-mineur' } }], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId, objet: pierre(banc, id).uid });
     return ouvert;
   };
   const fenetre = (b: Banc) => idDeLIncantation(b.getState());
@@ -1243,6 +1246,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
     const creer = spellOps(sortDe(banc, 'creer-une-pierre-de-pouvoir').effects, 'caster');
     const deFeu = creer.slice(creer.findIndex((o) => o.op === 'giveTrapping' && o.objet?.id === 'rubis-igne')).slice(0, 1);
     applyOps(heros(banc), deFeu, { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId });
+    avecPresents(banc, ['elementaire-mineur', 1]);
     expect(refus(banc, LIER)).toBeUndefined();
     heros(banc).skills.find((k) => k.id === 'focalisation')!.advances = 200;
     banc.actions.focaliserLeSort(id, LIER);
@@ -1250,7 +1254,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
     while (etape(banc)!.defaultChoice === 'focaliser') focaliser(banc);
     incanter(banc, REUSSI, LIER);
     draineCascade(banc.getState);
-    expect(pierre(banc, 'rubis-igne')).toMatchObject({ etat: { id: 'habite', esprit: 'elementaire-petite' }, lieurDeLEsprit: id });
+    expect(pierre(banc, 'rubis-igne')).toMatchObject({ etat: { id: 'habite', esprit: 'elementaire-mineur' }, lieurDeLEsprit: id });
   });
 
   describe('brisée, elle libère son esprit (l.746)', () => {
@@ -1283,5 +1287,378 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
       }
       expect([...vus].sort()).toEqual(['aucun', 'groupe', 'hostile']);
     });
+  });
+});
+
+describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02 l.428-493, l.738, l.746-764)', () => {
+  const FABRIQUER = 'creer-un-fabrique', MARAIS = 'materialiser-le-marais-vivant', LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
+  const GOLEM = 'golem-d-essai';
+  // Une troisième sorte, ajoutée en donnée. VDM 02 l.442
+  poserLeDataset('spells', (livre) => livre.map((s) => (s.id !== FABRIQUER ? s : { ...s, ritual: { ...s.ritual, sortes: [...s.ritual!.sortes!, {
+    id: GOLEM, label: 'Golem', ni: { divide: 2, round: 'superieur' }, composants: [{ objet: { id: 'matiere-organique' }, count: 1 }],
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: 'bete-des-marais' }, count: 1, camp: 'lanceur' }] } },
+  }] } })) as never);
+  const EXPLOIT = { 'force-mentale': 95, intelligence: 95, force: 40, endurance: 40 };
+  const COMPOSANTS: Record<string, string[]> = { [FABRIQUER]: ['corps-de-fabrique'], [MARAIS]: ['coeur-de-pierre', 'matiere-organique'], [LIER]: ['rubis-igne'] };
+  const pret = (sort: string, o: { interlude?: boolean; magie?: object; objets?: string[]; sorts?: string[]; domaines?: string[] } = {}) => {
+    const ouvert = ouvrir({ sorts: [sort, ...o.sorts ?? []], domaines: o.domaines ?? ['vie'], objets: o.objets ?? COMPOSANTS[sort]!, interlude: o.interlude ?? false });
+    reglerLaPartie('magie-vdm-environnementale', false);
+    ouvert.banc.setState((s) => ({ scene: { ...s.scene!, magie: o.magie ?? {} }, party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, ...EXPLOIT }, wounds: { ...c.wounds, max: 40, current: 40 } })) }) as never);
+    return ouvert;
+  };
+  const cles = (b: Banc) => etape(b)?.options?.filter((o) => !o.refus).map((o) => o.key);
+  const chars = (b: Banc) => { const c = heros(b).characteristics; return [c.force, c.endurance]; };
+  /** Le choix `sorte`, puis chaque Trait de `traits`, puis le premier tour. */
+  const choisir = (b: Banc, sorte: string, ...traits: string[]) => { jouer(b, sorte); traits.forEach((x) => jouer(b, x)); jouer(b, 'commencer'); surLeTour(b); };
+  const aboutir = (b: Banc, sort: string, invocateur = 1, creature = 99) => { mener(b); incanter(b, REUSSI, sort); drainer(b, invocateur, creature); };
+  const changerDeScene = (b: Banc) => { b.actions.entrerDansLaScene({ ...testScene(), id: 'ailleurs' }); draineCascade(b.getState); };
+
+  it('le Fabriqué : ses Traits se choisissent avant de payer, le NI suit, une Taille à la fois ; il garde le groupe d’une scène à l’autre', () => {
+    const { banc, id } = pret(FABRIQUER);
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    expect([etape(banc)?.kind, cles(banc), etape(banc)?.options?.map((o) => o.detail)]).toEqual(['sorteDuRituel', ['fabrique', 'elementaire-mineur', 'renoncer'], ['NI 60', 'NI 120', 'NI 30', undefined]]);
+    jouer(banc, 'fabrique');
+    expect([etape(banc)?.kind, cles(banc)!.length, niDuTour(banc)]).toEqual(['traitsDuRituel', 20, 60]);
+    jouer(banc, 'brutal');
+    jouer(banc, 'taille-enorme');
+    expect(niDuTour(banc)).toBe(125);
+    jouer(banc, 'taille-petite');
+    expect([niDuTour(banc), objets(banc, 'corps-de-fabrique').length]).toEqual([55, 1]);
+    jouer(banc, 'commencer');
+    expect([niDuTour(banc), objets(banc, 'corps-de-fabrique').length]).toEqual([55, 0]);
+    aboutir(banc, FABRIQUER);
+    const [fabrique] = invoquees(banc);
+    expect([fabrique!.creatureId, campOf(fabrique!), fabrique!.summon!.expiresAtTime, fabrique!.size, fabrique!.traits!.some((x) => x.id === 'brutal')]).toEqual(['fabrique-par-magie', 'groupe', undefined, 'petite', true]);
+    expect([fabrique!.characteristics.force, fabrique!.wounds.max]).toEqual([25, 9]);
+    changerDeScene(banc);
+    expect([invoquees(banc).map((c) => c.id), banc.getState().scene!.entities.some((e) => e.id === fabrique!.id)]).toEqual([[fabrique!.id], true]);
+  });
+
+  it('un Fabriqué exige son corps ; l’épreuve manquée coûte à jamais le point que le joueur désigne', () => {
+    const nu = pret(FABRIQUER, { objets: [] });
+    nu.banc.actions.focaliserLeSort(nu.id, FABRIQUER);
+    expect(cles(nu.banc)).toEqual(['elementaire-mineur', 'renoncer']);
+    const { banc, id } = pret(FABRIQUER);
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    choisir(banc, 'fabrique');
+    jouer(banc, 'focaliser');
+    while (!etape(banc)?.options) jouer(banc, undefined, etape(banc)!.kind === 'focalisation' ? REUSSI : MANQUE);
+    expect(cles(banc)).toEqual(['force', 'endurance']);
+    jouer(banc, 'endurance');
+    draineCascade(banc.getState, 1);
+    expect(chars(banc)).toEqual([40, 39]);
+  });
+
+  it('une troisième sorte ajoutée en donnée se joue sans code', () => {
+    const { banc, id } = pret(FABRIQUER, { objets: ['matiere-organique'] });
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    expect(cles(banc)).toEqual(['elementaire-mineur', GOLEM, 'renoncer']);
+    jouer(banc, GOLEM);
+    expect(objets(banc, 'matiere-organique')).toEqual([]);
+    expect(niDuTour(banc)).toBe(30);
+    aboutir(banc, FABRIQUER);
+    expect(invoquees(banc).map((c) => c.creatureId)).toEqual(['bete-des-marais']);
+  });
+
+  it.each([[{}, 9], [{ saturationLevelId: 'elevee' }, 18], [{ saturationLevelId: 'extreme' }, 18]])('l’élémentaire mineur sous %j : NI doublé, sans corps, empreint du Vent du lanceur, maîtrisé il obéit %i jours', (magie, jours) => {
+    const { banc, id } = pret(FABRIQUER, { objets: [], magie });
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    jouer(banc, 'elementaire-mineur');
+    expect(cles(banc)!.filter((k) => k.startsWith('taille'))).toEqual([]);
+    jouer(banc, 'brutal');
+    expect(niDuTour(banc)).toBe(130);
+    jouer(banc, 'commencer');
+    mener(banc);
+    const debut = banc.getState().gameTime;
+    incanter(banc, REUSSI, FABRIQUER);
+    drainer(banc, 1, 99);
+    if (banc.getState().battle) quitterLeCombat(banc);
+    const [mineur] = invoquees(banc);
+    expect([campOf(mineur!), mineur!.size, mineur!.traits!.some((x) => x.id === 'magique'), mineur!.traits!.some((x) => x.id === 'brutal'), JSON.stringify(mineur).includes('empreint-de-ghyran'), mineur!.wounds.max]).toEqual(['groupe', 'petite', true, true, true, 9]);
+    banc.actions.avancerLeTemps(8 * 1440);
+    drainer(banc, 1, 99);
+    const fin = invoquees(banc)[0]!.summon!.expiresAtTime!;
+    if (jours === 9) expect(fin - debut).toBe(9 * 1440); else expect(fin - debut).toBeGreaterThan(9 * 1440);
+  });
+
+  it.each([[1, 'parti'], [2, 'attaque'], [3, 'obeit']])('incontrôlé, l’élémentaire mineur tire son issue : %i, il %s (VDM 02 l.456)', (de, issue) => {
+    const { banc, id } = pret(FABRIQUER, { objets: [] });
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    choisir(banc, 'elementaire-mineur');
+    mener(banc);
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 10 } })) }));
+    imposerLesD100(...Array.from({ length: 12 }, () => (de - 0.5) * 100 / 3 + 0.5));
+    incanter(banc, REUSSI, FABRIQUER);
+    draineCascade(banc.getState);
+    const vivants = invoquees(banc).filter((c) => !c.dead);
+    const lu = vivants.map((c) => [campOf(c), JSON.stringify(c.activeEffects ?? []).includes('"parmi":"tous"')]);
+    expect(lu).toEqual({ parti: [], attaque: [['hostile', true]], obeit: [['groupe', false]] }[issue]);
+  });
+
+  it('le marais-vivant : son lieu, son cœur et sa matière exigés ; il sert, dure le double en Saturation Extrême, et se congédie', () => {
+    const SATURE = { saturationLevelId: 'extreme' };
+    expect([pret(MARAIS), pret(MARAIS, { magie: SATURE, objets: ['matiere-organique'] }), pret(MARAIS, { magie: SATURE, objets: ['coeur-de-pierre'] })].map((o) => refus(o.banc, MARAIS))).toEqual(['conditionDeLancement', 'paiementEnObjetsRefuse', 'paiementEnObjetsRefuse']);
+    const { banc, id } = pret(MARAIS, { magie: SATURE });
+    banc.actions.focaliserLeSort(id, MARAIS);
+    mener(banc);
+    const debut = banc.getState().gameTime;
+    incanter(banc, REUSSI, MARAIS);
+    drainer(banc, 1, 99);
+    const [bete] = invoquees(banc);
+    expect([bete!.creatureId, campOf(bete!), bete!.summon!.expiresAtTime! - debut, objets(banc, 'coeur-de-pierre')]).toEqual(['bete-des-marais', 'groupe', 9 * 1440, []]);
+    banc.actions.avancerLeTemps(600);
+    expect(invoquees(banc)[0]!.summon!.expiresAtTime! - debut).toBe(9 * 1440 + 300);
+    changerDeScene(banc);
+    expect(invoquees(banc).map((c) => c.id)).toEqual([bete!.id]);
+    const [conge] = gestesDesEffets(heros(banc));
+    banc.actions.jouerLeGesteOffert(id, conge!.id);
+    draineCascade(banc.getState);
+    expect(invoquees(banc)).toEqual([]);
+  });
+
+  it.each([[1, [39, 40]], [2, [40, 39]]])('le marais-vivant : l’épreuve manquée ôte un point tiré au d2 (%i), et l’échec rend le cœur seul', (de, attendu) => {
+    const { banc, id } = pret(MARAIS, { magie: { saturationLevelId: 'elevee' } });
+    banc.actions.focaliserLeSort(id, MARAIS);
+    jouer(banc, 'focaliser');
+    for (let n = 0; n < 9 && etape(banc)?.kind !== 'tourDuRituel'; n++) avanceEtapeCascade(banc.getState, (e) => (e.kind === 'focalisation' ? REUSSI : e.target != null ? MANQUE : de));
+    expect(chars(banc)).toEqual(attendu);
+    jouer(banc, 'renoncer');
+    draineCascade(banc.getState);
+    expect([objets(banc, 'coeur-de-pierre').length, objets(banc, 'matiere-organique').length, rituelAuJournal(banc)]).toEqual([1, 0, 1]);
+  });
+
+  it('en Activité, le Fabriqué attend la première scène, puis suit le groupe', () => {
+    const { banc, id } = pret(FABRIQUER, { interlude: true });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: FABRIQUER });
+    expect(etape(banc)?.options?.map((o) => o.detail).slice(0, 2)).toEqual(['NI 30', 'NI 60']);
+    choisir(banc, 'fabrique');
+    aboutir(banc, FABRIQUER);
+    expect([invoquees(banc), heros(banc).appelsEnAttente?.length]).toEqual([[], 1]);
+    banc.setState({ interlude: null, screen: 'campaign' });
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    drainer(banc, 1, 99);
+    expect(invoquees(banc).map((c) => [c.creatureId, campOf(c)])).toEqual([['fabrique-par-magie', 'groupe']]);
+  });
+
+  it('en Activité, le marais-vivant se choisit une Saturation, puis attend la première scène', () => {
+    const { banc, id } = pret(MARAIS, { interlude: true });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: MARAIS });
+    expect([etape(banc)?.kind, cles(banc)]).toEqual(['siteDuRituel', expect.arrayContaining(['saturation-elevee', 'saturation-extreme'])]);
+    jouer(banc, 'saturation-elevee');
+    aboutir(banc, MARAIS);
+    expect(heros(banc).appelsEnAttente).toHaveLength(1);
+    banc.setState((s) => ({ interlude: null, screen: 'campaign', enSceneDepuis: s.gameTime }));
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    drainer(banc, 1, 99);
+    expect(invoquees(banc).map((c) => [c.creatureId, campOf(c)])).toEqual([['bete-des-marais', 'groupe']]);
+  });
+
+  it.each([false, true])('« Lier un esprit » exige l’élémentaire mineur, l’enferme et le retire, l’interlude à %s', (interlude) => {
+    const { banc, id } = pret(FABRIQUER, { objets: ['rubis-igne'], sorts: [LIER] });
+    const pierre = () => heros(banc).items!.find((i) => i.trappingId === 'rubis-igne')!;
+    applyOps(heros(banc), [{ op: 'poserLEtatDeLObjet', etat: { id: 'receptacle' } }], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId, label: 'Réceptacle', objet: pierre().uid });
+    expect(refus(banc, LIER)).toBe('rituelSansCreature');
+    banc.actions.focaliserLeSort(id, FABRIQUER);
+    choisir(banc, 'elementaire-mineur');
+    aboutir(banc, FABRIQUER);
+    if (banc.getState().battle) quitterLeCombat(banc);
+    expect(invoquees(banc)).toHaveLength(1);
+    if (interlude) { banc.actions.ouvrirLInterlude(3); draineCascade(banc.getState, 200, poseSansEffet); pratiquer(banc.getState, id, ACTIVITE, { spellId: LIER }); } else banc.actions.focaliserLeSort(id, LIER);
+    aboutir(banc, LIER);
+    expect([pierre().etat, invoquees(banc).filter((c) => !c.dead)]).toEqual([{ id: 'habite', esprit: 'elementaire-mineur' }, []]);
+  });
+});
+
+describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
+  const JUMEAU = 'appel-d-essai', OCTOGRAMME = 'octogramme', DEMON = 'invocation-de-demon';
+  // Le même Rituel sous un autre Groupe et une autre durée : aucun code ne le nomme.
+  poserLeDataset('spells', (livre) => [...livre, { ...livre.find((s) => s.id === DEMON)!, id: JUMEAU, label: 'Appel d’essai', duration: { kind: 'clock', value: 2, unite: 'days' }, ritual: { ...livre.find((s) => s.id === DEMON)!.ritual!, creature: { de: 'creatures', groupe: { id: 'demons-de-khorne' } } } }] as never);
+  const bete = (ownerId: string, i: number): Possession => ({ uid: `vie-${i}`, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'destrier-cheval-de-guerre-lourd' } }) as Possession;
+  const tracer = (b: Banc) => tenirLaZone(b.getState, b.setState as never, heros(b), OCTOGRAMME, b.getState().partyPos, b.getState().gameTime + 60);
+  const pret = (o: { sort?: string; interlude?: boolean; vies?: number; trace?: boolean; connait?: boolean } = {}) => {
+    const ouvert = ouvrir({ sorts: [o.sort ?? DEMON, ...(o.connait === false ? [] : [OCTOGRAMME])], domaines: ['demonologie'], objets: [], interlude: o.interlude ?? false });
+    const { banc, id } = ouvert;
+    heros(banc).skills.push({ id: 'savoir', spec: 'demonologie', characteristic: 'intelligence', advances: 30 }, { id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 35 });
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 95, intelligence: 95, force: 40, endurance: 40 }, wounds: { ...c.wounds, max: 40, current: 40 } })), possessions: Array.from({ length: o.vies ?? 3 }, (_, i) => bete(id, i)) }) as never);
+    if (o.trace !== false && !o.interlude) tracer(banc);
+    return ouvert;
+  };
+  const promettre = (b: Banc) => { while (etape(b)?.kind === 'carnageDuRituel') jouer(b, etape(b)!.options![0]!.key); };
+  const commencer = (b: Banc, creature: string) => { jouer(b, creature); promettre(b); if (etape(b)?.kind === 'rechercheDuRituel') jouer(b, 'commencer'); surLeTour(b); };
+  const zones = (b: Banc) => (b.getState().scene!.zonesPosees ?? []).filter((z) => z.source?.id === OCTOGRAMME);
+
+  it('sans Octogramme dans la scène, ou sans assez de bêtes, il se refuse ; entre deux aventures, connaître le Sort suffit', () => {
+    expect([pret({ trace: false }), pret({ vies: 0 }), pret()].map((o) => refus(o.banc, DEMON))).toEqual(['rituelSansZone', 'rituelSansVies', undefined]);
+    const enActivite = (connait: boolean) => { const { banc } = pret({ interlude: true, connait }); return refusDuRituel(banc.getState(), heros(banc), sortDe(banc, DEMON), undefined, ACTIVITE)?.motif; };
+    expect([enActivite(true), enActivite(false)]).toEqual([undefined, 'rituelSansZone']);
+  });
+
+  it('les bêtes promises, choisies une à une jusqu’au NI, meurent au paiement ; les autres vivent', () => {
+    const { banc, id } = pret({ vies: 9 });
+    banc.actions.focaliserLeSort(id, DEMON);
+    jouer(banc, 'sanguinaire-de-khorne');
+    expect(banc.getState().possessions.some((p) => p.destroyed)).toBe(false);
+    promettre(banc);
+    expect(banc.getState().possessions.some((p) => p.destroyed)).toBe(false);
+    jouer(banc, 'commencer');
+    surLeTour(banc);
+    const mortes = banc.getState().possessions.filter((p) => p.destroyed);
+    const { victimes } = etape(banc)!.meta!.rituel!;
+    expect([mortes.map((p) => p.uid), mortes.every((p) => 'corps' in p && p.corps?.dead), mortes.length < 9]).toEqual([victimes, true, true]);
+  });
+
+  it('les recherches aident la Focalisation et les épreuves du Round, trois DR au plus, l’Octogramme tenu le temps qu’elles durent', () => {
+    const { banc, id } = pret({ vies: 9 });
+    banc.actions.focaliserLeSort(id, DEMON);
+    jouer(banc, 'sanguinaire-de-khorne');
+    promettre(banc);
+    const avant = banc.getState().gameTime;
+    for (const dr of [2, 5]) { jouer(banc, 'rechercher'); jouerLeRound(banc, dr); }
+    surLeTour(banc);
+    expect([banc.getState().gameTime - avant, zones(banc).length]).toEqual([120, 1]);
+    const { rituel } = etape(banc)!.meta!;
+    expect(rituel).toMatchObject({ creature: 'sanguinaire-de-khorne', cn: 70, recherches: 3 });
+    const lignes = jetNaturelDeFocalisation(banc.getState(), heros(banc), sortDe(banc, DEMON), banc.getState().catalogue, true, rituel).env.foule;
+    expect(lignes).toEqual([expect.objectContaining({ label: 'Recherches du Rituel', dr: 3 })]);
+    jouer(banc, 'focaliser');
+    expect([etape(banc)?.kind, JSON.stringify(etape(banc))]).toEqual(['testDeclenche', expect.stringContaining('Recherches du Rituel')]);
+  });
+
+  it.each([[1, [39, 40]], [2, [40, 39]]])('l’épreuve du Round manquée ôte à jamais un point tiré au d2 (%i)', (de, attendu) => {
+    const { banc, id } = pret({ vies: 9 });
+    banc.actions.focaliserLeSort(id, DEMON);
+    commencer(banc, 'sanguinaire-de-khorne');
+    jouer(banc, 'focaliser');
+    for (let n = 0; n < 9 && etape(banc)?.kind !== 'tourDuRituel'; n++) avanceEtapeCascade(banc.getState, (e) => (e.kind === 'focalisation' ? REUSSI : e.target != null ? MANQUE : de));
+    expect([heros(banc).characteristics.force, heros(banc).characteristics.endurance]).toEqual(attendu);
+  });
+
+  it.each([[DEMON, 10], [JUMEAU, 2]])('%s : le démon paraît dans l’Octogramme, neutre, y reste %i jours avec lui, puis s’en va', (sort, jours) => {
+    const { banc, id } = pret({ sort, vies: 9 });
+    banc.actions.focaliserLeSort(id, sort);
+    commencer(banc, 'sanguinaire-de-khorne');
+    mener(banc);
+    const debut = banc.getState().gameTime;
+    incanter(banc, REUSSI, sort);
+    draineCascade(banc.getState);
+    const [demon] = invoquees(banc);
+    expect([demon!.creatureId, campOf(demon!), demon!.summon!.expiresAtTime! - debut]).toEqual(['sanguinaire-de-khorne', 'neutre', jours * 1440]);
+    const [zone] = zones(banc);
+    expect(zone!.duration).toEqual({ scale: 'clock', until: demon!.summon!.expiresAtTime });
+    const { pos } = banc.getState().scene!.entities.find((e) => e.id === demon!.id)!;
+    expect(zone!.tiles.some((c) => c.x === pos.x && c.y === pos.y)).toBe(true);
+    banc.actions.avancerLeTemps(jours * 1440);
+    draineCascade(banc.getState);
+    expect([invoquees(banc), zones(banc)]).toEqual([[], []]);
+  });
+
+  it('le pacte : un sacrifice choisi, il sert, et l’Octogramme s’efface ; le geste ne s’offre plus', () => {
+    const { banc, id } = pret({ vies: 9 });
+    banc.actions.focaliserLeSort(id, DEMON);
+    commencer(banc, 'sanguinaire-de-khorne');
+    mener(banc);
+    incanter(banc, REUSSI, DEMON);
+    draineCascade(banc.getState);
+    const [demon] = invoquees(banc);
+    const [pacte] = gestesDesEffets(heros(banc));
+    banc.actions.jouerLeGesteOffert(id, pacte!.id, demon!.id);
+    expect(etape(banc)?.options?.map((o) => o.key)).toEqual(['blessures', 'force', 'endurance', 'rien']);
+    jouer(banc, 'force');
+    draineCascade(banc.getState);
+    expect([invoquees(banc).map(campOf), zones(banc), heros(banc).characteristics.force]).toEqual([['groupe'], [], 39]);
+  });
+
+  it.each([['sanguinaire-de-khorne', 'sanguinaire-de-khorne'], ['porte-peste-de-nurgle', 'porte-peste-de-nurgle'], ['furie-du-chaos', 'demons-mineurs-profil-generique']])('l’affront de %s : le Test opposé perdu, %s attaque ; gagné, personne ne vient', (appele, venu) => {
+    const essai = (invocateur: number, creature: number) => {
+      const { banc, id } = pret({ vies: 9 });
+      banc.actions.focaliserLeSort(id, DEMON);
+      commencer(banc, appele);
+      imposerLesD100(invocateur, creature, invocateur, creature);
+      jouer(banc, 'renoncer');
+      drainer(banc, invocateur, creature);
+      return [invoquees(banc).map((c) => [c.creatureId, campOf(c)]), [...banc.getState().pnjsHeberges, ...banc.getState().fichesDesPnj].filter((h) => h.fiche.id.startsWith('offensee')).length];
+    };
+    expect(essai(95, 1)).toEqual([[[venu, 'hostile']], 0]);
+    expect(essai(1, 95)).toEqual([[], 0]);
+  });
+
+  it('accompli en Activité, le démon paraît à la scène suivante, dans un Octogramme tracé pour lui', () => {
+    const { banc, id } = pret({ vies: 9, interlude: true });
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: DEMON });
+    jouer(banc, 'sanguinaire-de-khorne');
+    promettre(banc);
+    surLeTour(banc);
+    expect(etape(banc)?.meta?.rituel?.recherches).toBe(3);
+    mener(banc);
+    incanter(banc, REUSSI, DEMON);
+    draineCascade(banc.getState);
+    banc.setState({ interlude: null, screen: 'campaign' });
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+    expect([invoquees(banc).map(campOf), zones(banc).length]).toEqual([['neutre'], 1]);
+  });
+});
+
+describe('« Lier une bête monstrueuse » (VDM 02 l.716-732)', () => {
+  const LIER = 'lier-une-bete-monstrueuse', GRIFFON = 'griffon-0';
+  const pret = () => {
+    const ouvert = lanceurDe(LIER);
+    const { banc } = ouvert;
+    avecPresents(banc, ['griffon', 2]);
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 95, intelligence: 95 }, wounds: { ...c.wounds, max: 60, current: 60 } })) }) as never);
+    heros(banc).items!.push({ ...garanti(itemFromTrappingById('pieces-de-creature', idsDeTest), 'pieces-de-creature', 'objet'), spec: 'griffon' });
+    return ouvert;
+  };
+  const fiche = (b: Banc) => b.getState().battle?.combatants.find((c) => c.id === GRIFFON) ?? b.getState().fichesDesPnj.find((g) => g.fiche.id === GRIFFON)?.fiche;
+  const enScene = (b: Banc) => b.getState().scene!.entities.some((e) => e.id === GRIFFON);
+  const lier = (invocateur = 1, creature = 95) => {
+    const ouvert = pret();
+    const { banc, id } = ouvert;
+    banc.actions.focaliserLeSort(id, LIER);
+    mener(banc);
+    imposerLesD100(creature, invocateur, creature, invocateur);
+    incanter(banc, REUSSI, LIER);
+    drainer(banc, invocateur, creature);
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    return ouvert;
+  };
+
+  it('gagnée, elle sert (Bonus de Force Mentale) jours, suit le groupe et combat avec lui ; au terme, elle s’en va', () => {
+    const { banc, id } = lier();
+    expect([campOf(fiche(banc)!), fiche(banc)!.summon?.byId, banc.getState().battle]).toEqual(['groupe', id, null]);
+    banc.actions.entrerDansLaScene({ ...testScene(), id: 'ailleurs' });
+    draineCascade(banc.getState);
+    expect([enScene(banc), invoquees(banc).map((c) => [c.id, campOf(c)])]).toEqual([true, [[GRIFFON, 'groupe']]]);
+    banc.actions.avancerLeTemps(8 * 1440);
+    draineCascade(banc.getState);
+    expect(enScene(banc)).toBe(true);
+    banc.actions.avancerLeTemps(1440);
+    draineCascade(banc.getState);
+    expect([enScene(banc), invoquees(banc), banc.getState().battle]).toEqual([false, [], null]);
+  });
+
+  it('blessée à son service, elle attaque son maître au terme', () => {
+    const { banc } = lier();
+    const bete = hebergerLePnjGarde(banc.getState, banc.setState as never, banc.getState().scene!.id, fiche(banc)!);
+    runCombatFlow({ get: banc.getState, set: banc.setState as never, target: bete, caster: heros(banc), label: 'Coup' as never }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }] } });
+    libererLesPnjsHeberges(banc.getState, banc.setState as never);
+    expect(fiche(banc)!.activeEffects!.some((e) => e.effectId === 'blessee-au-service')).toBe(true);
+    banc.actions.avancerLeTemps(9 * 1440);
+    draineCascade(banc.getState);
+    jouerLesAppelsEnAttente(banc.getState, banc.setState);
+    expect([banc.getState().battle?.combatants.find((c) => c.id === GRIFFON)?.kind, campOf(fiche(banc)!)]).toEqual(['ennemi', 'hostile']);
+  });
+
+  it.each([['le Test opposé perdu', () => lier(95, 1).banc], ['le Rituel manqué', () => { const { banc, id } = pret(); banc.actions.focaliserLeSort(id, LIER); jouer(banc, 'renoncer'); draineCascade(banc.getState); jouerLesAppelsEnAttente(banc.getState, banc.setState); return banc; }]])('%s, elle attaque le lanceur', (_quoi, jouerLe) => {
+    const banc = jouerLe();
+    expect([banc.getState().battle?.combatants.some((c) => c.id === GRIFFON), campOf(fiche(banc)!)]).toEqual([true, 'hostile']);
+  });
+
+  it('l’épreuve du Round manquée exténue le lanceur', () => {
+    const { banc, id } = pret();
+    banc.actions.focaliserLeSort(id, LIER);
+    jouer(banc, 'focaliser');
+    jouer(banc, undefined, MANQUE);
+    expect(stacks(heros(banc), COND.extenue)).toBe(1);
   });
 });
