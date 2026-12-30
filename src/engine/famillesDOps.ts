@@ -188,7 +188,7 @@ const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'evenementDu', 'etapes', 
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
 /** Le nom d'une op du trajet (`OPS_DU_TRAJET`). */
 export type NomDOpDuTrajet = (typeof OPS_DU_TRAJET)[number];
-/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuMonde.ts`). */
+/** Une op du trajet, à son payload (`GESTES_DU_TRAJET`, `noyau/opsDuTrajet.ts`). */
 export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 /** L'op `o` est-elle une op du trajet en cours ? Seul prédicat de la famille. */
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);

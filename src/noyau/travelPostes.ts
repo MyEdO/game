@@ -135,6 +135,7 @@ import {
   marcheursDe,
   metaDesVoyageurs,
   postesDeLaRoute,
+  profilDuTrajet,
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
@@ -143,7 +144,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
-import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, profilDuTrajet, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
+import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';

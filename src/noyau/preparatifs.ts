@@ -18,9 +18,9 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
-import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
+import { joursANourrir, marcheursDe, profilDuTrajet } from './voyageursDuTrajet';
 import type { VoyageursDuTrajet } from './compagnies';
-import { lignee, profilDuTrajet, regionDe, routeSansEtape, saisonDeLaRoute, type MapRoute } from './worldMap';
+import { lignee, regionDe, routeSansEtape, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
 export interface Troncon { route: MapRoute; jours: number; etapes?: number; contourne?: boolean }

@@ -17,6 +17,7 @@ import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
 import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
 import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
+import type { ControleSousPortee } from '../collection-cle';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { structureDuDomaine } from '../interne/domaine';
@@ -895,6 +896,28 @@ export const champsDIssueDeSeance = { op: z.literal('issueDeSeance'), issues: z.
 export const metaDIssueDeSeance = { op: { label: 'opération' }, issues: { label: 'issues au choix' }, moment: { label: 'moment' }, dr: { label: 'DR de la réussite', hint: 'Absent : +0 DR, ou ce qui manque à un Test étendu' } };
 export const nomDOpRollTable = { op: z.literal('rollTable') };
 export const nomDOpGrantWeapon = { op: z.literal('grantWeapon') };
+
+/** Champs communs aux deux registres de l'arme invoquée (op `grantWeapon`), neufs à chaque registre, sauf son nom d'op. */
+export const champsDeLArmeInvoquee = () => ({
+  ...nomDOpGrantWeapon,
+  damage: formulaSchema,
+  damagePlus: z.number().optional(),
+  plusBF: z.boolean().optional(),
+  qualities: refs('quality').optional(),
+  hands: z.union([z.literal(1), z.literal(2)]).optional(),
+  teinte: ref('material', undefined, 'objet').optional(),
+  objet: objetDonneSchema.optional(),
+});
+export const metaDeLArmeInvoquee = { op: { label: "opération"  }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, damagePlus: { label: "dégâts supplémentaires" }, plusBF: { label: "ajouter le Bonus de Force" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, subType: { label: "sous-type" , texte: { regime: "technique"} }, hands: { label: "mains" }, onHitEffects: { label: "à la touche" }, teinte: { label: "teinte" }, objet: { label: "forme" , texte: { regime: "technique"} } } as const;
+
+/** La forme fixe de campagne d'une arme invoquée doit déclarer une forme, et exclut le choix de la forme. */
+export const controleDeLaFormeInvoquee: ControleSousPortee = (valeur, entree) => {
+  if (!estObjet(valeur.objet) || typeof valeur.objet.id !== 'string') return [];
+  const modele = entree(valeur.objet.id);
+  if (!estObjet(modele)) return [];
+  if (valeur.chooseForm === true) return [{ path: ['objet', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
+  return estObjet(modele.shape) ? [] : [{ path: ['objet', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
+};
 
 /** Le héros que désigne un état de campagne de forme `heros` (`{ etat }`) : sélecteur de héros (`partySelectorSchema`) et
  *  tenant désigné (`tenantDesigneSchema`). */

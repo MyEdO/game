@@ -33,7 +33,6 @@ import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
-  enPleineNature,
   profilDeVoyageDeLaRoute,
   type MapRoute,
   type WorldMap,
@@ -43,7 +42,7 @@ import { trouveDans } from '../engine/milieux';
 import { compagnieParId, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced, tenuParUnHumain } from './sieges';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
+import { enPleineNature, metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 
 /** Une table de rencontre de voyage. */
