@@ -60,6 +60,7 @@ export const objets = {
   'lm.de.prix': 'Prix de base — {cargaison}',
   'lm.sourceTransfert': 'Transfert de cargaison',
   'mf.achat': 'Achat',
+  'mf.achatDuJour': 'Achat du jour au-dessus du Statut',
   'mf.inspection': 'Le marchand inspecte l’objet',
   'bourse.partage': 'Partage du gain',
   'bourse.source.present': 'Un présent',

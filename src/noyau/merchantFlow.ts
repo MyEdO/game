@@ -7,7 +7,7 @@ import { passifsPosesSur } from '../engine/suspension';
 import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
-import { Combatant, ItemInstance, type TestIds } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, ItemInstance, type Difficulty, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf, unitesDuLot } from '../engine/items/gabarit';
@@ -92,7 +92,7 @@ import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
 import { bourseOf } from '../engine/bourse';
 import { valeurDInstance } from '../engine/harvest';
-import { add as moneyAdd, fromBrass, toBrass, withinStatusBudget, type Money } from '../engine/money';
+import { add as moneyAdd, fromBrass, toBrass, type Money } from '../engine/money';
 import {
   payWithAllocation,
   payFromGroup,
@@ -115,7 +115,6 @@ import {
 } from './bourseFlow';
 import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, tientSaBourse } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
-import { actorStatus } from '../engine/social';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -207,6 +206,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { partDuCours, ventesAvec } from './coursDesBiens';
+import { acheteurDe, auStatutDe, avecLAchatDuJour, difficulteAuDessusDuStatut, refusAuDessusDuStatut } from './tenirLesComptes';
 import { ecrireLesPorteurs, ecrireLExemplaire, exemplairesDuHeros, mettreAPart, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import {
   avecLaPosition,
@@ -394,9 +394,10 @@ function marketRule(ent: SceneEntity | undefined, key: 'guild' | 'marketMode' | 
   return regle(ruleId, cat);
 }
 
-/** L'achat au prix listé `listedBrass` tient-il dans le Statut d'un des `acheteurs` ? LDB 59 l.11 ; MyEdO/game#5307 */
-function comptesFree(ent: SceneEntity | undefined, acheteurs: readonly Combatant[], listedBrass: number, cat: Catalogue): boolean {
-  return !!marketRule(ent, 'tenirComptes', cat) && listedBrass > 0 && acheteurs.map((h) => actorStatus(h, cat)).some(({ tier, standing }) => withinStatusBudget(listedBrass, tier, standing));
+/** Le marché de `ent` se passe-t-il de Marchandage ? LDB 59 l.7 */
+function sansMarchandage(ent: SceneEntity | undefined, cat: Catalogue): boolean {
+  const mode = marketRule(ent, 'marketMode', cat);
+  return mode === 'sans-marchandage' || mode === 'simplifie';
 }
 
 /** Entité de scène du marchand ouvert (porteuse de ses surcharges de Marché, #93). */
@@ -507,9 +508,6 @@ export const destinatairesDesAchats = (s: Jeu, m: MerchantState, cat: Catalogue)
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
 export const refusDuPayeur = (hero: Combatant, total: Money): RaisonDuRefus | null => refusDeBourse(hero, total, (qui, cout) => ({ motif: 'bourseDuPayeurInsuffisante', qui, cout }));
 
-/** Ceux dont la bourse paie l'achat : son payeur, sinon les porteurs de sa cotisation. MyEdO/game#5307 */
-export const acheteursDe = ({ payeur, porteurs }: Pick<ContexteDAchat, 'payeur' | 'porteurs'>): Combatant[] => (payeur ? [payeur] : porteurs);
-
 /** Refus de la bourse d'un achat de payer `montant` : celui de son payeur (`refusDuPayeur`), sinon celui des porteurs de
  *  sa cotisation (`refusDesPorteurs`). */
 export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, montant: Money): RaisonDuRefus | null =>
@@ -533,14 +531,19 @@ export function prixDAchat(id: string, facteur = 1, cat: Catalogue = catalogueDu
 
 /** Prix d'achat UNITAIRE d'une ligne de stock : `prixDeLaFiche` avec la majoration du marchand, le Marchandage
  *  d'achat (LDB 59 l.43), les conditions de l'achat et le facteur de la version de Taille achetée (`facteurDeTaille`).
- *  Gratuit sous « Tenir les comptes » au Statut des `acheteurs` (`acheteursDe`, LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
+ *  Gratuit sous « Tenir les comptes » au Statut de l'`acheteur` (`acheteurDe`, LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
  *  ADE II 02 l.748 ; CRB 087 l.56 */
-export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, acheteurs: readonly Combatant[], facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
-  const fiche = catalogEntryOf(id, cat);
-  const entry = fiche && sousLOffre(id, fiche, m.offre, cat);
+export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, acheteur: Combatant | undefined, facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
+  const entry = ficheDuRayon(m, id, cat);
   if (!entry?.price) return null;
-  if (comptesFree(ent, acheteurs, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
+  if (marketRule(ent, 'tenirComptes', cat) && auStatutDe(acheteur, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
   return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
+}
+
+/** La fiche de l'article `id` telle que l'offre du marchand `m` la vend (`sousLOffre`). */
+function ficheDuRayon(m: MerchantState, id: string, cat: Catalogue) {
+  const fiche = catalogEntryOf(id, cat);
+  return fiche && sousLOffre(id, fiche, m.offre, cat);
 }
 
 /** La Taille de la version de l'article `id` faite pour le héros `heros` (`tailleALaNaissance`) ; aucune hors objet. */
@@ -561,12 +564,12 @@ function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, o
   const facteur = facteurRegional?.(id) ?? 1;
   // La version de Taille du destinataire, à défaut celui de la répartition. #4091
   const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, destinataire ?? party[0], cat), cat);
-  const acheteurs = acheteursDe(contexte);
-  const unitaire = prixDeLigne(m, id, ent, acheteurs, facteur, facteurDeTaille, cat);
+  const acheteur = acheteurDe(contexte, cat);
+  const unitaire = prixDeLigne(m, id, ent, acheteur, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
   }
-  const uniteEnRabais = prixDeLigne(m, id, ent, acheteurs, facteur * 0.5, facteurDeTaille, cat);
+  const uniteEnRabais = prixDeLigne(m, id, ent, acheteur, facteur * 0.5, facteurDeTaille, cat);
   if (!uniteEnRabais) return { unitaire };
   const reduit = toBrass(uniteEnRabais);
   return reduit > 0 && reduit < toBrass(unitaire) ? { unitaire, uniteEnRabais } : { unitaire };
@@ -595,8 +598,9 @@ function alimentPayant(id: string, prix: Money | null, cat: Catalogue): boolean 
 const destinataireDe = ({ receveurs }: ContexteDAchat, c: ArticleDuPanier, rang: number): Combatant | undefined => receveurs.find((h) => h.id === c.pour?.[rang]);
 
 export interface LigneDuPanier { id: string; qty: number; unitaire: Money | null; sousTotal: Money | null; uniteEnRabais?: Money }
-/** `rabaisApplique` désigne le rabais retenu dans un devis payable. */
-export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: RaisonDuRefus | null; rabaisApplique?: RabaisDIntermede }
+/** `rabaisApplique` désigne le rabais retenu dans un devis payable ; `auDessusDuStatut` compte, sous « Tenir les comptes », les unités
+ *  au-dessus du Statut de l'acheteur. LDB 59 l.11 */
+export interface DevisDuPanier { lignes: LigneDuPanier[]; total: Money; refus: RaisonDuRefus | null; rabaisApplique?: RabaisDIntermede; auDessusDuStatut?: number }
 
 /** Devis du panier d'achat contre la bourse qui paie (`ContexteDAchat`) — SOURCE UNIQUE du total payé par
  *  `payerLesAchats` et affiché par l'écran. */
@@ -606,12 +610,13 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
   const indexDuRabais = rabaisDIntermede
     ? panier.findIndex(({ id, qty }) => id === rabaisDIntermede.articleId && qty > 0)
     : -1;
+  const tarifsDuPanier = panier.map((c, index) => Array.from({ length: c.qty }, (_, rang) => {
+    const destinataire = destinataireDe(contexte, c, rang);
+    return c.commande ? { unitaire: fromBrass(prixDeLaCommande(garanti(destinataire, c.id, 'commanditaire'), c.id, cat)), uniteEnRabais: undefined }
+      : tarifsDeLigne(m, c.id, contexte, index === indexDuRabais && rang === 0, cat, destinataire);
+  }));
   const lignes = panier.map((c, index): LigneDuPanier => {
-    const tarifs = Array.from({ length: c.qty }, (_, rang) => {
-      const destinataire = destinataireDe(contexte, c, rang);
-      return c.commande ? { unitaire: fromBrass(prixDeLaCommande(garanti(destinataire, c.id, 'commanditaire'), c.id, cat)), uniteEnRabais: undefined }
-        : tarifsDeLigne(m, c.id, contexte, index === indexDuRabais && rang === 0, cat, destinataire);
-    });
+    const tarifs = tarifsDuPanier[index];
     const [{ unitaire, uniteEnRabais }] = tarifs;
     const sousTotal = unitaire && fromBrass(tarifs.reduce((n, x) => n + toBrass(x.uniteEnRabais ?? x.unitaire ?? unitaire), 0));
     return { id: c.id, qty: c.qty, unitaire, sousTotal, ...(uniteEnRabais ? { uniteEnRabais } : {}) };
@@ -620,9 +625,12 @@ export function devisDuPanier(m: MerchantState, contexte: ContexteDAchat, cat: C
   const refusDeLaBourse = refusDeLaBourseDAchat(contexte, total);
   const refusDuPrix = contexte.refusAliments && lignes.some(({ id, qty, unitaire }) => qty > 0 && alimentPayant(id, unitaire, cat))
     ? contexte.refusAliments : null;
-  const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
+  const auDessusDuStatut = marketRule(contexte.ent, 'tenirComptes', cat)
+    ? panier.flatMap((c, i) => (c.commande ? [] : tarifsDuPanier[i])).filter(({ unitaire }) => unitaire && toBrass(unitaire) > 0).length : 0;
+  const refusDesComptes = refusAuDessusDuStatut(acheteurDe(contexte, cat), auDessusDuStatut, !!m.bargainBuy?.won || sansMarchandage(contexte.ent, cat));
+  const refus: RaisonDuRefus | null = !lignes.length ? { motif: 'panierVide' } : refusDuPrix ?? refusDesComptes ?? refusDeLaBourse ?? refusDeLaContrepartie(contexte.contrepartie, total);
   const rabaisApplique = !refus && lignes.some((l) => l.uniteEnRabais) ? rabaisDIntermede : undefined;
-  return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}) };
+  return { lignes, total, refus, ...(rabaisApplique ? { rabaisApplique } : {}), ...(auDessusDuStatut ? { auDessusDuStatut } : {}) };
 }
 
 const MERCHANT_GUILD_CHOICE = 'marchand-contact-choix';
@@ -1279,8 +1287,10 @@ function payerLesAchats(get: Get, set: Set): void {
       pendingOrders: [...s.pendingOrders, ...commandes.map(({ id, hero }) => ({ genre: 'commande' as const, heroId: hero.id, articleId: id, aSolder: 1 }))],
     };
   });
+  const duJour: Applique = [];
+  if (devis.auDessusDuStatut) set((s) => ecrireActeur(s, [garanti(acheteurDe(contexte, cat), m.entityId, 'acheteur au-dessus de son Statut').id], (h) => avecLAchatDuJour(h, s.gameTime, duJour, cat)));
   get().ecrireAuJournal([
-    ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais,
+    ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais, ...duJour,
     ...commandes.map(({ id, hero }): EntreeDuJournal => ({ sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(hero, { trapping: parseRefKey(id).id, nom: dataLabel(catalogEntryOf(id, cat)?.label ?? id) }, 1), nom: nomDe(hero) })),
   ]);
   if (cart.every((c) => c.pour?.length === c.qty) && distribution.length === staged.length) remettreTout(get, set, distribution);
@@ -1345,7 +1355,7 @@ function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: stri
   if (taille === d.prix.taille) return { ...d, heroId };
   const contexte = contexteDAchat(s, m, cat);
   const prix = (version: SizeCategory | undefined) =>
-    toBrass(prixDeLigne(m, id, contexte.ent, acheteursDe(contexte), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+    toBrass(prixDeLigne(m, id, contexte.ent, acheteurDe(contexte, cat), d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
   if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
   return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
 }
@@ -1945,6 +1955,20 @@ export function ouvrirMarchandage(get: Get, set: Set, contrepartie: Contrepartie
   ouvrirLeLot(get, set, { cible: 'marchandage', contrepartie, opposant, negociateurs: negociateurs.map((h) => h.id) }, contrepartie.titre);
 }
 
+/** La Difficulté du Marchandage de l'échoppe ouverte : sous « Tenir les comptes », à l'achat, celle de l'article le plus cher du panier
+ *  au-dessus du Statut de l'acheteur (`difficulteAuDessusDuStatut`). LDB 59 l.11 ; MyEdO/game#8017 */
+function difficulteDuMarchandage(s: EtatDeLEtal, mode: ModeDeMarche | undefined): Difficulty {
+  const { merchant: m, catalogue: cat } = s;
+  if (!m || mode !== 'achat' || !marketRule(entiteDuMarchand(s, m), 'tenirComptes', cat)) return DIFFICULTE_PAR_DEFAUT;
+  const contexte = contexteDAchat(s, m, cat);
+  const acheteur = acheteurDe(contexte, cat);
+  const prix = m.cart.filter((c) => !c.commande).flatMap((c) => Array.from({ length: c.qty }, (_, rang) => {
+    const entry = ficheDuRayon(m, c.id, cat);
+    return entry ? listedBrassOf(entry, cat) * facteurDeLaTaille(c.id, tailleDeLArticle(c.id, destinataireDe(contexte, c, rang) ?? contexte.party[0], cat), cat) : 0;
+  }));
+  return acheteur ? difficulteAuDessusDuStatut(acheteur, Math.max(0, ...prix), cat) : DIFFICULTE_PAR_DEFAUT;
+}
+
 /** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, porte
  *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand lui vaut ses Psychologies envers celui qui marchande
  *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 01 l.142 ; LDB 21 l.19, l.39 */
@@ -1964,7 +1988,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
   };
   return { poser: (get, set) => {
     const la = get();
-    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, sansLesHais(la, pnj, la.party)), titre);
+    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, sansLesHais(la, pnj, la.party), difficulteDuMarchandage(la, c.kind === 'marchand' ? c.mode : undefined)), titre);
   } };
 }
 
@@ -1973,8 +1997,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
  * LDB 59 l.7, l.43
  */
 export function refusDeMarchandage(s: Jeu, m: MerchantState, mode: ModeDeMarche, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  const mkt = marketRule(s.scene?.entities.find((e) => e.id === m.entityId), 'marketMode', cat) as string;
-  if (mkt === 'sans-marchandage' || mkt === 'simplifie') return { motif: 'marchandageOte' };
+  if (sansMarchandage(entiteDuMarchand(s, m), cat)) return { motif: 'marchandageOte' };
   if (m.soured) return { motif: 'marchandMefiant' };
   if (m.bargainLocked) return { motif: 'marchandageVerrouille' };
   if (mode === 'achat' ? m.bargainBuy : m.bargainSell) return { motif: 'dejaMarchande' };
