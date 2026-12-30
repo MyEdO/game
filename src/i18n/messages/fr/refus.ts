@@ -550,6 +550,8 @@ export const refus = {
   'refus.objetPrevuHorsDesPoches': '{qui} ne peut pas avoir {objet} dans ses poches.',
   'refus.versementSansDose': 'Aucune dose de poison à verser dans {objet}.',
   'refus.dosesInsuffisantes': '{objet} : il en reste {restent} dose(s), cet usage en demande {demande}.',
+  'refus.objetPerime': '{objet} se garde {jours} jours : le sien ne vaut plus rien.',
+  'refus.usageTropLongEnCombat': '{objet} : {minutes} minutes de travail, pas en combat.',
   'refus.preparationPerimee': '{objet} ne se prend pas, ou plus, sous cette forme : {preparation}.',
   'refus.preparationSansCompetence': '{objet} : personne du groupe ne sait faire cette préparation, il y faut « {competence} ».',
   'refus.componentNotAComponent': '{objet} n’est pas un composant d’incantation.',

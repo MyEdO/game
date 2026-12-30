@@ -833,10 +833,25 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(rationsRecues(banc.getState().journal)).toEqual([['c40', 1], ['c25', 1], ['c35', 1]]);
   });
 
-  it('au cœur 5e, le premier DR ne pourvoit que son testeur, le deuxième un campeur de plus (CRB 030 l.25)', () => {
-    const banc = campe([campeurA('c40', 40), campeurA('c35', 35), campeurA('c25', 25)], [50, 35], catalogueDuJeu5e());
-    expect(testeursDuCamp(banc), 'c40 réussit à DR 1, c35 à DR 2').toEqual([['camp', 'c40'], ['camp', 'c35']]);
+  it('au cœur 5e, un Test cherche le camp de tous, puis chacun cueille : le premier DR ne pourvoit que son testeur, le deuxième un campeur de plus (CRB 030 l.25, l.31)', () => {
+    const banc = campe([campeurA('c40', 40), campeurA('c35', 35), campeurA('c25', 25)], [50, 40, 5], catalogueDuJeu5e());
+    expect(testeursDuCamp(banc), 'c40 cherche le camp de tous, puis cueille à DR 1 ; c35 cueille au-delà de DR 1').toEqual([['camp', 'c40'], ['camp', 'c40'], ['camp', 'c35']]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['c40', 1], ['c35', 1], ['c25', 1]]);
+  });
+
+  it.each([
+    ['5e', 'beau', 'intermediaire'], ['5e', 'pluie', 'difficile'], ['5e', 'pluie-diluvienne', 'tresDifficile'],
+    ['4e', 'beau', 'accessible'], ['4e', 'pluie', 'intermediaire'], ['4e', 'pluie-diluvienne', 'difficile'],
+  ] as const)('au cœur %s, sous le temps « %s », la compagnie de l’IA cherche son camp à la Difficulté « %s » (CRB 030 l.31 ; LDB 09 l.554)', (coeur, temps, difficulte) => {
+    const banc = bancAuLieu([hero('temoin')], [], coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc());
+    const compagnie = compagnieDeLIA(banc, [campeurA('a', 40)]);
+    banc.setState({ meteosDuCiel: [{ compagnie, label: fixtureText('Ciel'), jusqua: 9 * MINUTES_PER_DAY, temps }] });
+    sousLesDes([99, 99, 99, 99, 99], () => {
+      banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+      draineCascade(banc.getState);
+    });
+    const [camp] = banc.getState().journal.flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'survie-en-exterieur' ? [e.camp.sujet.difficulte] : []));
+    expect(camp).toBe(difficulte);
   });
 
   it('le réserviste non logé de la compagnie du groupe posée campe à chaque aube d’une attente, son Test ouvert à son siège avant le minuit qu’il nourrit ; logé, il ne campe pas (MyEdO/game#5859)', () => {

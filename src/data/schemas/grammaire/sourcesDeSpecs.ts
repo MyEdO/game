@@ -78,7 +78,7 @@ export const SOURCES_DE_SPECS = {
   arcaneDomains: { univers: 'domains.json', pool: 'domains.json?arcane', libelle: LIBELLE_AU_LABEL },
   sorts: { univers: 'spells.json?cn', libelle: LIBELLE_AU_LABEL },
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
-  remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
+  remedes: { univers: 'symptoms.json', pool: 'regles.json#[remedes-du-commerce].groupesDeSymptomes[].symptomes', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },
   metiers: { univers: cleDesSpecs('skills.json', 'metier'), libelle: LIBELLE_AU_LABEL },
   lieuxDeLaCarte: { lieuxDeLaCarte: true },

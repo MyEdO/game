@@ -238,7 +238,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Un Round du Test étendu : son cumul le clôt, l'épuise (`tentativesMax`, au plus `SEQUENCE_HARD_MAX_ROUNDS`), ou ouvre le
-     *  suivant, à qui passe la suite que le Test fait attendre. Arrêté avant son dé, un Test dont chaque Round prend du temps
+     *  suivant, à qui passe la suite que le Test fait attendre ; rompu, il se clôt, sauf s'il `repart` de son acquis. Arrêté avant son dé, un Test dont chaque Round prend du temps
      *  joue l'issue et le temps de ses Rounds clos. LDB 12 l.170-185 ; CRB 076 l.111-115 ; MDG 15 l.273-285 ; ADE3 24 l.17-24 */
     [TEST_ETENDU]: (get, set, step) => {
       const test = garanti(step.meta?.testEtendu, step.id, 'Test étendu de l’étape');
@@ -253,7 +253,7 @@ export const TABLES = {
         ...test, total: issue.total, rates: [...test.rates, ...rangees.flatMap(({ result }) => (result && !result.success ? [result.sl] : []))],
         impliques: [...new Set([...test.impliques, ...participantsDuJet(porteurDuJetDeGroupe(step))])],
       };
-      if (issue.done || issue.echoue || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
+      if (issue.done || (issue.echoue && !issue.repart) || joue.round >= (joue.tentativesMax ?? SEQUENCE_HARD_MAX_ROUNDS)) return fermerLeTestEtendu(get, set, { ...joue, ...nomme }, step, { atteint: issue.done, echoue: !issue.done });
       get().ecrireAuJournal(entreeDuTestEtendu({ ...joue, ...nomme }));
       return roundSuivant(get, step, { ...bandeDuTestEtendu(step, rangees.map((r) => rangeeDuRoundSuivant(r, joue.total))), meta: { ...step.meta, testEtendu: { ...joue, round: joue.round + 1 } } });
     },

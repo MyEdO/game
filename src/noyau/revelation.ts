@@ -197,10 +197,10 @@ export const libelleDuDecor = (e: SceneEntity, cat: Catalogue) => dataLabel(e.la
 
 /** Ce que l'objet `it` a de dangereux : un poison, lui ou sa charge, un vivre gâté ou qui rend malade. LDB 47 l.53 */
 function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'danger' }>['dangers'] {
-  const { catalogue: cat } = s, fiche = ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, cat));
+  const { catalogue: cat } = s, resoudre = objetDuNarratif(s.campaignNarratif, cat), fiche = ficheDObjetPorte(it, resoudre);
   const enduit = (it.enchants ?? []).some((e) => (e.onHitEffects ?? []).some((x) => usageDePoison(x.flow)));
   const etat = entreeDe('etatsDObjet', it.etat?.id, cat);
-  return [...(estUnPoison(fiche) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
+  return [...(estUnPoison(fiche, resoudre) || enduit ? ['poison' as const] : []), ...(etat?.repas && nuitHorsReussite(etat.repas, cat) ? ['gate' as const] : [])];
 }
 
 /** L'ouvrage qui referait l'objet `it`, aux Atouts, aux Défauts et au Sort qu'il porte ; `undefined` : nul ne le fabrique. HEPG 47 l.125 ; ADE II 04 l.25-36 */

@@ -555,8 +555,8 @@ export const TABLES = {
       const { done, total, echoue } = cible === undefined ? { done: result.success, total: 0, echoue: false }
         : progresDeLEtape(result, coque.reparationsEnCours?.[cle]?.dr ?? 0, cible, get().catalogue);
       const objet = nomDuCritique(cle, get().catalogue);
-      if (!done && cible !== undefined) noterLOuvrage(get, set, coque, cle, { dr: echoue ? 0 : total });
-      const avance: Applique = cible === undefined ? [] : [{ sorte: 'etendu', test: 'reparation', objet, cumul: echoue ? 0 : total, cible, ...(echoue ? { echoue: true } : {}) }];
+      if (!done && cible !== undefined) noterLOuvrage(get, set, coque, cle, { dr: total });
+      const avance: Applique = cible === undefined ? [] : [{ sorte: 'etendu', test: 'reparation', objet, cumul: total, cible, ...(echoue ? { echoue: true } : {}) }];
       if (step.meta?.auRound && !done) return { applique: [] };
       const applique = done ? [...avance, ...reparerLeCritique(get, set, coque, cle, { id: chef.id, nom: nomDe(chef) })] : avance;
       if (get().battle) return { applique: [...applique, ...payerLesActions(get, set, auteurs, step.meta?.source)] };

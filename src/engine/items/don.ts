@@ -8,6 +8,7 @@ import { etatDeRecolteSchema } from '../../data/schemas/grammaire/valeurs/recolt
 import type { EffetDurableId } from '../../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
+import { enDR } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import { resolveQualities } from '../qualities/dispatch';
 import type { Money } from '../money';
@@ -98,14 +99,16 @@ export function giveTrappingLabel(
  *  catalogue via `refLabel`) — id = logique, label = affichage. Le repli est le libellé de l’instance
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
- *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état. */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises'>, cat: Catalogue = catalogueDuProcessus()): string {
+ *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état, une préparation le DR du
+ *  Test qui l'a faite. */
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises' | 'preparee'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
   const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
   if (it.recolte) return t('objet.recolte', { objet: nom, etat: libelleDeValeur(etatDeRecolteSchema, it.recolte.etat) });
   const doses = it.dosesPrises && entreeDe('trappings', it.trappingId, cat)?.doses;
   if (doses) return t('objet.entame', { objet: nom, reste: doses - (it.dosesPrises ?? 0), doses });
+  if (it.preparee?.issue) return t('objet.prepare', { objet: nom, dr: enDR(it.preparee.issue.sl, it.preparee.issue.reussi) });
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 

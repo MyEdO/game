@@ -686,7 +686,8 @@ const PERIL = { ajouter: 'valeur/perils/ajouter/', effets: 'valeur/perils/0/effe
  *  elle a là son type à elle, que la même op jouée au flux d'une origine n'écrit pas. */
 function jouerLaGeoleDuConsommable(objet: SessionDEdition, out: EcritureJouee[]): void {
   const choisir = (s: SessionDEdition, id: string, cle: string, valeur: string) => jouer(s, gesteDuChoix(s, id, (v) => estObjet(v) && v[cle] === valeur));
-  const feuille = choisir(objet, 'valeur/consumable/kind', 'kind', 'effet');
+  const aSesEffets = jouer(objet, gesteDuChoix(objet, 'valeur/consumable/forme', (v) => estObjet(v) && 'kind' in v));
+  const feuille = choisir(aSesEffets, 'valeur/consumable/kind', 'kind', 'effet');
   const avecOp = presser(feuille, 'valeur/consumable/effet/ops/ajouter');
   const differee = presser(choisir(avecOp, 'valeur/consumable/effet/ops/0/op', 'op', 'delayed'), 'valeur/consumable/effet/ops/0/ops/ajouter');
   const op = 'valeur/consumable/effet/ops/0/ops/0/';

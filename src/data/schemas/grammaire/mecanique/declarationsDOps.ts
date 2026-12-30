@@ -2672,11 +2672,15 @@ export const DECLARATIONS_D_OPS = {
   suppressSymptom: nommerChamps(z.strictObject({
     op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)),
     durationRounds: formulaSchema.optional(),
+    durationHours: formulaSchema.optional(),
+    durationDays: formulaSchema.optional(),
     /** FOH 48 l.23 */
     retourParPalier: z.literal(true).optional(),
-  }).refine((o) => !o.retourParPalier || o.durationRounds !== undefined, { path: ['retourParPalier'], message: 'Un symptôme qui revient degré par degré se suspend un nombre de Rounds (durationRounds).' }), {
+  }).refine((o) => [o.durationRounds, o.durationHours, o.durationDays].filter((d) => d !== undefined).length <= 1, { path: ['durationHours'], message: 'Une suspension de symptôme a une seule échéance.' })
+    .refine((o) => !o.retourParPalier || o.durationRounds !== undefined, { path: ['retourParPalier'], message: 'Un symptôme qui revient degré par degré se suspend un nombre de Rounds (durationRounds).' }), {
     op: { label: "opération" }, symptom: { label: "symptôme", texte: { regime: "technique" } },
     durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    durationHours: META_DE_DUREE_D_OBJET.durationHours, durationDays: META_DE_DUREE_D_OBJET.durationDays,
     retourParPalier: { label: 'revient d’un degré par Round' },
   }),
   /** FOH 48 l.29 */

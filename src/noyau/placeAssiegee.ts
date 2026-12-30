@@ -9,7 +9,7 @@ import { ligneDeValeur } from '../engine/reglesChiffrees';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { effectiveSize } from '../engine/size';
 import { JOURS_DE_RESERVE, passeLesMurs, resistanceDe, rationsDe, tailleDeLaPorte, tiendraJusquALaFaim } from '../engine/siegeDUnePlace';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { EffectSource, ModLine } from '../engine/types';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';

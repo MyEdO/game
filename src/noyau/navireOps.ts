@@ -44,7 +44,7 @@ import {
   type ModificateurDuNavire,
 } from '../engine/seaVoyage';
 import { jouerLOpDeJauge } from '../engine/faitsDeJauge';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { embarquerDesVivres, LITRES_PAR_TONNEAU, rationsDuVivre, retirerDuVivre, tonneauxDuBord, type LotDeVivres } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

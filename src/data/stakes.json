@@ -140,8 +140,39 @@
       "note": "LDB 09 l.554"
     },
     "rule": {
-      "id": "survie-en-exterieur",
-      "type": "skill"
+      "id": "camper",
+      "type": "regle"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Un seul Test cherche le lieu du camp. Réussi, il abrite et abreuve tout le monde, et chaque DR après le premier compense la tente ou le sac de couchage qui manque à une personne. Qui dort sans tente, sans sac de couchage et sans cette aide reçoit un État *Exténué*.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 152,
+          "note": "CRB 030 l.31"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cueillette",
+    "type": "stakes",
+    "label": "Cueillette",
+    "cascade": "nuit",
+    "template": "Une fois par jour. Réussi, vous trouvez à manger pour vous, et pour une personne de plus par DR après le premier.",
+    "form": "descripteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 152,
+      "note": "CRB 030 l.25"
+    },
+    "rule": {
+      "id": "trouver-de-la-nourriture",
+      "type": "regle"
     }
   },
   {

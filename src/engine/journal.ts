@@ -927,6 +927,8 @@ export type RaisonDuRefus =
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
+  | { motif: 'objetPerime'; objet: NomDeDonnee; jours: number }
+  | { motif: 'usageTropLongEnCombat'; objet: NomDeDonnee; minutes: number }
   /** ZI 13 l.586 */
   | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }

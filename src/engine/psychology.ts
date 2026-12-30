@@ -656,7 +656,7 @@ export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
 }
 
 /** Un pas du Test ÉTENDU de Calme contre la Peur, depuis le DR cumulé `prevDR` ; la tentative qui `echoue` laisse la
- *  Peur et repart de 0. LDB 21 l.25 ; LDB 10 l.1051 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
+ *  Peur. LDB 21 l.25 ; LDB 10 l.1051 ; CRB 041 l.23 ; CRB 076 l.113 ; lecture A31 de #6165. Seule
  *  arithmétique de la Peur (`resolveCombatPsychRow`). */
 export function pasDePeur(
   prevDR: number,
@@ -667,7 +667,7 @@ export function pasDePeur(
 ): { calmeDR: number; surmontee: boolean; echoue: boolean } {
   if (sansPeur && r.success) return { calmeDR: Math.max(prevDR, indice), surmontee: true, echoue: false };
   const step = extendedTestStep(prevDR, r, indice, getTestPolicy(cat));
-  return { calmeDR: step.echoue ? 0 : step.total, surmontee: step.done, echoue: step.echoue };
+  return { calmeDR: step.total, surmontee: step.done, echoue: step.echoue };
 }
 
 /** Libellé du Talent qui porte `fearImmune` (Sans Peur). LDB 10 l.1051 ; fiche `user-doctrine-ids-stables-labels-affichage` */

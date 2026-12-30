@@ -22,8 +22,8 @@ export type Coeur = z.output<typeof coeurSchema>;
 
 export type CleDeProgression = Coeur;
 
-/** Le lieu d'un jour de trajet : la route, ou la rivière sur une route fluviale. CRB 076 l.183 */
-export type LieuDuJour = 'route' | 'riviere';
+/** Le lieu d'une rencontre d'un jour de trajet : la route, la rivière sur une route fluviale, ou la ville traversée. CRB 076 l.183 */
+export type LieuDuJour = 'route' | 'riviere' | 'ville';
 
 /** Le lieu d'un jour sur la route `route` : la rivière sur une route fluviale, ou à bord d'un bateau de rivière (`mode`), la route sinon.
  *  CRB 076 l.183 ; Lustria 83 l.131 */
@@ -121,7 +121,7 @@ export interface ModeleDeProgression {
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité que le membre du
  *  Groupe `groupe` doit à l'ouverture : sous la règle optionnelle `sousRegle`, sauf sous `saufSousRegle`, pour `semainesMin` semaines au moins ; `source`, la règle qui le porte. */
   intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: { source: EffectSource; groupe: string; sousRegle?: RegleOptionnelleId; saufSousRegle?: RegleOptionnelleId; semainesMin?: number } };
-  /** Le voyage : `tablesDuJour`, par lieu du jour (la route ou la rivière), les ids des tables de rencontre (`tables.json`)
+  /** Le voyage : `tablesDuJour`, par lieu du jour (`LieuDuJour`), les ids des tables de rencontre (`tables.json`)
    *  qu'un jour de trajet y tire, aucune à un lieu absent ; `cadence`, le dé tiré chaque jour, dont la face de la route
    *  fait survenir la rencontre, sous la règle optionnelle `regle` quand elle est nommée. */
   voyage: { tablesDuJour: Readonly<Partial<Record<LieuDuJour, readonly IdsParEspace['tables.json'][]>>>; cadence: PorteurDeDe & { regle?: RegleOptionnelleId } };
@@ -167,7 +167,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: { source: { kind: 'regle', id: 'devoir-de-yenlui-5e' }, groupe: 'elfe', saufSousRegle: 'yenlui' } }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35-37, l.176, l.206
-    voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
+    voyage: { tablesDuJour: { route: ['rencontres-de-route'], riviere: ['rencontres-de-riviere'], ville: ['vie-urbaine'] }, cadence: { die: { n: 1, sides: 10 }, regle: 'voyage-rencontres-du-jour' } }, // CRB 076 l.183
     recompenses: RECOMPENSES_5E,
     motivation: false, // CRB 116 l.35
   },

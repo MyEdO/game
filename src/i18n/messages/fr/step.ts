@@ -195,6 +195,7 @@ export const step = {
   'step.risqueDeContagion': 'Risque d’exposition ({pourcent} %)',
   'step.risqueDeMaladie': 'Risque de maladie ({pourcent} %)',
   'step.campement': 'Camp',
+  'step.cueillette': 'Chercher à manger',
   'step.campementResistance': 'Nuit sans abri',
   'step.animalNeglige': 'Bête négligée',
   'step.animalSansPitance': 'Bête sans sa pitance',

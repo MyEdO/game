@@ -970,9 +970,10 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'mention', 'possession', 'somme d’argent', 'arme au choix', 'objet magique au choix', 'lot gravé']);
   });
 
-  it('un champ d’un objet de campagne qui admet `null` se saisit comme sa forme non nulle : les formes d’une union par variante nommée, une allonge parmi ses valeurs, au profil d’arme dérivé comme à l’objet (#4171)', () => {
+  it('un champ d’un objet de campagne qui admet `null` se saisit comme sa forme non nulle : les formes d’une union par variante nommée, les effets d’un consommable compris, une allonge parmi ses valeurs, au profil d’arme dérivé comme à l’objet (#4171)', () => {
     const attendues: Record<string, string> = {
       'objets/ammoRangeMod': 'variantes',
+      'objets/consumable': 'variantes',
       'objets/damage': 'variantes',
       'objets/price': 'variantes',
       'objets/price<forme=1>': 'choix',

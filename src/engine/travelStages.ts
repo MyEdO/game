@@ -10,14 +10,11 @@ import {
   collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { methodeDeFourrageSchema } from '../data/schemas/grammaire/valeurs/enums';
-import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
 import {
-  fromDate,
   periodeALaDate,
-  toDate,
   dansLeCreneau,
 } from './clock';
 import { garanti } from '../lib/garanti';
@@ -26,31 +23,12 @@ import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRe
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
+import type { z } from 'zod';
+import type { quantiteDuTestSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-
-/** EDOC 08 l.52-59 */
-export type Season = (typeof saisonSchema.options)[number];
 
 /** Une saison de météo (`weather.json › saisons[]`), que tire une Étape ou que nomme le calendrier. */
 export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
-
-/** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
- *  est le plus récent (`periodeALaDate`). EDOC 08 l.52-59 */
-export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
-  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier') }));
-  return periodeALaDate(gameTime, saisons, cat).id;
-}
-
-/** La minute où finit la `n`-ième saison qui suit celle de `gameTime`, celle-ci à 0. EDOC 08 l.52-59 */
-export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { annee: year } = toDate(gameTime, cat);
-  const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
-  const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
-    const { mois: month, jour: day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
-    return fromDate({ annee: an, mois: month, jour: day, heure: 0, minute: 0 }, cat);
-  }));
-  return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
-}
 
 /** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la
  *  route, que juge `auLieu`, sinon celles qui n'en nomment aucun ; des datées, celle dont le début est le plus récent
@@ -208,12 +186,14 @@ export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
   garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
 
+/** La quantité `q` qu'accorde le Test `test`, nulle sans réussite. LDB 09 l.562-564 ; CRB 030 l.25, l.31 */
+export const quantiteDuTest = ({ success, sl }: { success: boolean; sl: number }, { aLaReussite, parDR }: z.infer<typeof quantiteDuTestSchema>): number =>
+  success ? aLaReussite + slBonus({ issue: issueDeMarge(sl) }, parDR) : 0;
+
 /** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.562-564 ;
  *  CRB 030 l.25, l.27 */
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
-  if (!test.success) return 0;
-  const { aLaReussite, parDR } = rendementDuFourrage(methode, cat);
-  return aLaReussite + slBonus({ issue: issueDeMarge(test.sl) }, parDR);
+  return quantiteDuTest(test, rendementDuFourrage(methode, cat));
 }
 
 /** Ce que rapporte au chasseur un Test réussi de la méthode `methode`, au DR du Test : le `gibier` visé, autant de bêtes que

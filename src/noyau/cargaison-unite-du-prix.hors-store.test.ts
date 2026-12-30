@@ -10,7 +10,7 @@ import { emptyScene } from './monde/scene';
 import type { CampaignVessel } from './etat';
 import type { WorldMap } from './worldMap';
 import { findCargoById, type CargoDef } from '../engine/cargo';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { devisDAchatDeCargaison } from './landMarketFlow';
 import { devisDAchatEnPort } from './portFlow';
 import { composerLeJeu } from '../hote/catalogue';

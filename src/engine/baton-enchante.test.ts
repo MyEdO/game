@@ -67,7 +67,7 @@ describe('bâton enchanté : le NI du Domaine associé', () => {
 describe('Condition `domaineDeLObjet`', () => {
   const flow = (parmi: string[]): Flow => ({ kind: 'si', condition: { kind: 'not', of: { kind: 'domaineDeLObjet', parmi } }, alors: { kind: 'sequence', etapes: [] } } as never);
   const tranchee = (item: { spec?: string }, specsSource: 'arcaneDomains' | 'sorts', parmi: string[]) =>
-    (avecLArgument(flow(parmi), argumentDeLObjet(item, { specsSource }, CAT)) as { condition: { of: { kind: string } } }).condition.of.kind === 'always';
+    (avecLArgument(flow(parmi), argumentDeLObjet(item, { id: 'objet-lie', specsSource }, CAT)) as { condition: { of: { kind: string } } }).condition.of.kind === 'always';
   it('lit le Domaine de l’objet, ou celui du Sort auquel il est lié', () => {
     expect(tranchee({ spec: DHAR }, 'arcaneDomains', [DHAR])).toBe(true);
     expect(tranchee({ spec: DOMAINE_A.id }, 'arcaneDomains', [DHAR])).toBe(false);

@@ -4,7 +4,8 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, stacks, perteSansCritique } from '../engine/conditions';
+import { COND, hasCondition, stacks, perteSansCritique } from '../engine/conditions';
+import { garanti } from '../lib/garanti';
 import { d10 } from '../engine/dice';
 import { deMax, deMin, deSelonLaPlage } from '../engine/dice.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
@@ -79,8 +80,8 @@ describe('Exposition et privations au cœur 5e', () => {
     get().fenetreValider('repos');
     expect(get().gameTime).toBe(22 * 60);
     const etapes = draineEtapes(get, 60, () => de);
-    expect(etapes.filter((e) => e.kind.startsWith('campement')).map((e) => [e.kind, jeteursDe(e)]), 'le Test du camp avant l’aube, la Résistance de son échec après elle')
-      .toEqual(de === 1 ? [['campement', ['a']]] : [['campement', ['a']], ['campement-resistance', ['a']]]);
+    expect(etapes.filter((e) => e.kind.startsWith('campement')).map((e) => [e.kind, jeteursDe(e)]), 'le Test du camp avant l’aube, sans Résistance (CRB 030 l.31)').toEqual([['campement', ['a']]]);
+    expect(stacks(garanti(get().party.find((c) => c.id === 'a'), 'a', 'campeur'), COND.extenue) > 0, 'son matériel compensé par les DR du Test réussi, Exténué à l’aube sans lui').toBe(de === 100);
     expect(!!get().party.find((c) => c.id === h.id)?.dead).toBe(de === 100);
     expect(get().gameTime).toBeGreaterThan(22 * 60);
   });

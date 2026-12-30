@@ -14,6 +14,7 @@ export const objets = {
   'ouvrage.gravure': '{objet}, {rune}',
   'objet.recolte': '{objet}, état : {etat}',
   'objet.entame': '{objet} ({reste} doses sur {doses})',
+  'objet.prepare': '{objet}, préparé à DR {dr}',
   'objet.ebauche': '{objet}, à achever',
   'cargo.chargeNominale': 'Charge nominale',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──

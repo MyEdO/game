@@ -264,6 +264,21 @@ export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObje
   parDR: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
 }), { raison: 'la réduction d’une chute volontaire, les protégés du soin et le rendement du fourrage : seul le def des règles le compose', ticket: 6943 });
 
+const DU_CAMP = { raison: 'la nuit au camp de chaque cœur : seul le def des règles le compose', ticket: 6362 } as const;
+/** La nuit au camp : la Difficulté de son Test selon la rudesse du temps, `clement` absent la laissant à la table, et, au
+ *  camp d'un seul lieu pour tous, les campeurs sans matériel que le Test compense. LDB 09 l.554 ; CRB 030 l.31 */
+export const campSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  difficultes: structureDuDomaine(nommerChamps(z.strictObject({ clement: difficultySchema.optional(), difficile: difficultySchema, extreme: difficultySchema }), {
+    clement: { label: 'Temps clément', hint: 'Absent : la règle optionnelle « Camp : Difficulté du Test de Survie en extérieur »' },
+    difficile: { label: 'Temps difficile' },
+    extreme: { label: 'Temps extrême' },
+  }), DU_CAMP),
+  materielCompense: quantiteDuTestSchema.optional(),
+}), {
+  difficultes: { label: 'Difficulté', hint: 'La Difficulté du Test de Survie en extérieur selon la rudesse du temps' },
+  materielCompense: { label: 'Matériel compensé', hint: 'Un seul Test trouve l’abri de tous, et compense à tant de campeurs la tente ou le sac de couchage qui leur manque ; vide : chaque campeur fait son Test, qui abrite et nourrit une personne par DR' },
+}), DU_CAMP);
+
 /** Le terrain d'un `testMod` que nomme l'argument de l'instance du Trait. CRB 115 l.292 */
 export const terrainDeLArgument = structureDuDomaine(nommerChamps(z.strictObject({ choix: z.literal(true) }), {
   choix: { label: 'terrain de l’argument' },

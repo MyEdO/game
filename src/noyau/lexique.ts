@@ -520,6 +520,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'croisement'
   | 'croupie'
   | 'culte'
+  | 'cueillette'
   | 'cumul'
   | 'cumules'
   | 'cumuls'

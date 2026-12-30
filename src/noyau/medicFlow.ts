@@ -215,12 +215,12 @@ function appliquerLaPasse(get: Get, set: Set, ps: SoinJoue, de?: number): void {
   const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
   // LDB 12 l.170-185 ; CRB 076 l.111
   const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
-  set({ medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll, sl } } } });
+  set({ medic: { ...m, surgery: { ...sg, cumDR: cum, ...(echoue && !cum ? { rompue: true } : {}), last: { roll, sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   const passe = { sorte: 'etendu', test: sg.kind, porteur: sg.healerName, objet: nomDe(patient), cumul: cum, cible: sg.drCible } as const;
-  const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, cumul: 0, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
+  const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
   const avant = comptePorteursDeSuite(get());
   if (!passeQuiBlesse(patient, sg, get().catalogue)) {
     // CRB 038 l.19+142+192
@@ -296,7 +296,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient, catalogueDu(get())));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.cumDR < 0) return void retirerLOperation(get, set); // CRB 076 l.113
+  if (sg.rompue) return void retirerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
