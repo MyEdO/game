@@ -66,7 +66,7 @@ export async function deposerLesPlateaux(site) {
 
 if (import.meta.main) {
   rmSync(SORTIE, { recursive: true, force: true });
-  await construireUnePlanche({ racine: join(ICI, 'accueil'), sortie: SORTIE, entree: 'accueil.ts', feuilles: ['../../../hotes/kit/page.css', 'accueil.css'] });
+  await construireUnePlanche({ racine: join(ICI, 'accueil'), sortie: SORTIE, entree: 'accueil.ts', feuilles: ['../../../hotes/kit/page.css', '../../../hotes/kit/piecesDeScene.css', '../../../hotes/kit/plancheDeScene.css', 'accueil.css'] });
   await deposerLesSons(join(SORTIE, 'sons'));
   await deposerLesPlateaux(SORTIE);
   for (const { dossier, construire } of PAGES) {

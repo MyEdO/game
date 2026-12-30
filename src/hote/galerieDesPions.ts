@@ -2,15 +2,14 @@
  * La galerie des pions (#6435) : chaque race de rendu en homme et en femme sans carrière, puis en soldat (#6485), chaque
  * carrière sur un humain, ou sur le peuple qui seul la prend, groupée par classe, et chaque espèce du plan de bestiaire groupée en races de rendu, corps
  * dessinés et omissions, au moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
- * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
- * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
+ * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`.
  */
-import { arena, catalogueDu, ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
+import { catalogueDu, ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { enCarriere } from './figurants';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
+import { apparenceDuCombattant } from './projection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
 export interface PionDeLaGalerie {
@@ -116,16 +115,3 @@ function especes(cat: Catalogue): SectionDeLaGalerie {
 
 /** Les sections de la galerie. */
 export const sectionsDeLaGalerie = (cat: Catalogue = catalogueDu({})): SectionDeLaGalerie[] => [races(cat), carrieres(cat), especes(cat)];
-
-/** Un décor de la galerie : l'id de son entrée de `props.json`, son libellé, et la case où il se pose seul. */
-export interface DecorDeLaGalerie {
-  readonly id: string;
-  readonly libelle: string;
-  readonly terrain: TerrainEnVue;
-}
-
-/** Chaque décor du catalogue, seul sur une arène d'une case (`terrainDeLaScene`). */
-export const decorsDeLaGalerie = (cat: Catalogue = catalogueDu({})): DecorDeLaGalerie[] => collectionDuCatalogue('props', cat).map((p) => {
-  const base = arena({ id: `galerie-${p.id}`, label: p.label, w: 1, h: 1 }, cat);
-  return { id: p.id, libelle: p.label, terrain: terrainDeLaScene({ ...base, entities: [...base.entities, { id: 'decor', kind: 'prop', decor: { id: p.id }, pos: { x: 0, y: 0 } }] }, cat) };
-});

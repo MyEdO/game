@@ -1,6 +1,4 @@
-/* La plaque, l'action de coin et la carte du kit commun (#5236) : une seule source, que `kit.css` et la feuille des maquettes
-   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après `ronds.css`. Cotes et teintes :
-   `hotes/godot/cibles/propositions/kit.md`. */
+/* La plaque, l'action de coin et la carte du kit commun (#5236). */
 /* la plaque : moyenne ou petite ; repos, survol (l'allure montrée, ou le pointeur dessus), armée (l'appel principal,
    ou la valeur tenue d'un choix : `aria-pressed`), fermée */
 .plaque{position:relative;flex:1;height:40px;min-height:40px;padding:2px;border-radius:3px;box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour)}

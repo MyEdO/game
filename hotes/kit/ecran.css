@@ -1,5 +1,4 @@
-/* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, dans la police
-   courante des maquettes (`#ecran`, `gestes.css`), ses cadres placés,
+/* Le gabarit d'écran de gestion du kit (`ecran.ts`, MyEdO/game#5805) : la scène fixe de 1280 × 720, ses cadres placés,
    le socle des cartes en rangée, la croix ; la scène d'un lieu (`lieu`) laisse voir et toucher son décor entre ses pièces ;
    sur un écran étroit, les cadres s'empilent. L'écran à surface (`ecranDeLaCarte.ts`, MyEdO/game#6789) : la surface
    vivante plein écran, sœur de l'écran plein qui la couvre, jamais dans sa scène fixe. */

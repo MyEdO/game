@@ -524,7 +524,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     page.remove();
   });
 
-  it('le bandeau de la page de gestion, au dessin de la page (`dessinsDeLaPage`), allume la case ET le portrait du héros dont la fiche est ouverte, comme la maquette (#7160)', () => {
+  it('le bandeau de la page de gestion, au dessin de la page (`dessinsDeLaPage`), allume la case ET le portrait du héros dont la fiche est ouverte (#7160)', () => {
     const { getState, setState } = ouvrirLeBanc();
     lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
     const porteur = getState().party[0].id;

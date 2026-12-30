@@ -64,7 +64,15 @@ import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene
 import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
 import { CARNET_DE_SCENE, carnetDeScene, type VueDuCarnetDeScene } from './carnetDeScene';
 import { COMPAGNIE_DE_SCENE, compagnieDeScene, fondDeScene, type VueDeLaCompagnie } from './compagnieDeScene';
-import { pageHorsScene, type VueDUnePageHorsScene, HORS_DE_LA_PARTIE, accueilDeScene, annonceDeScene, type VueDeLAccueil, type VueDeLAnnonce } from './accueilDeScene';
+import {
+  pageHorsScene,
+  type VueDUnePageHorsScene,
+  HORS_DE_LA_PARTIE,
+  accueilDeScene,
+  annonceDeScene,
+  type VueDeLAccueil,
+  type VueDeLAnnonce,
+} from './accueilDeScene';
 import { factionDeScene, type VueDeLaFaction } from './factionDeScene';
 import { salonDeScene, tableDeScene, type VueDeLaTable, type VueDuSalon } from './enLigneDeScene';
 import { signalementDeScene, type VueDuSignalement } from './signalementDeScene';

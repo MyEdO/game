@@ -11,7 +11,17 @@ import { designe, joue, type DessinsDeLHote } from './elements';
 import { aLaSuite, gesteDe } from './elementsDeScene';
 import { choixDe, de, ligneDe, texteDe } from './epreuve';
 import { esc } from './kit';
-import { appelDeScene, chiffreDeScene, jaugeDeScene, ligneDeScene, membreDeScene, mesureDeScene, outilsDeScene, panneauDeScene, rondDeScene } from './piecesDeScene';
+import {
+  appelDeScene,
+  chiffreDeScene,
+  jaugeDeScene,
+  ligneDeScene,
+  membreDeScene,
+  mesureDeScene,
+  outilsDeScene,
+  panneauDeScene,
+  rondDeScene,
+} from './piecesDeScene';
 import { aDeux, pleinEcranDeScene, refusDeScene } from './pleinEcranDeScene';
 
 /** Ce que l'écran montre : les `zones` de l'hôte et la Scène `ouverte` dont on règle les postes. */

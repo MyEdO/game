@@ -1,4 +1,4 @@
-/** La barre de l'éditeur de campagne. MyEdO/game#6789, hotes/godot/cibles/propositions/dispositions.md § 8 */
+/** La barre de l'éditeur de campagne. MyEdO/game#6789 */
 import type { ZonesDeLEditeur } from '../../src/hote/editeur/zones';
 import type { Bouton } from '../../src/hote/elements';
 import { gesteDuBouton, type DessinsDeLHote } from './elements';

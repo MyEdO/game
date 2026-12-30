@@ -28,8 +28,8 @@ export function valeursDuReglage({ a, valeurs, tenue }: ReglageDePage, d: { icon
 }
 
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
- *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
- *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
+ *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état
+ *  d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son
  *  attente (le jeu a le curseur natif) ; `enTitre` : le nom de ce que l'écran montre, modifiable à la place de son
  *  titre. */
 export const champ = (libelle: string, attrs: string, { valeur = '', attente = '', nature = 'texte' as 'texte' | 'nombre' | 'lignes', enSaisie = false, enTitre = false } = {}) =>

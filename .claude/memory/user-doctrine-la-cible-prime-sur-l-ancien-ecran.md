@@ -1,6 +1,6 @@
 ---
 name: user-doctrine-la-cible-prime-sur-l-ancien-ecran
-description: "Arbitrage utilisateur ; porteur : .claude/agents/ecraniste.md, hotes/godot/cibles/ecrites/combat.md, hotes/godot/cibles/ecrites/lieu.md"
+description: "Arbitrage utilisateur ; porteur : .claude/agents/ecraniste.md"
 metadata:
   type: user
 ---
@@ -15,4 +15,4 @@ metadata:
 **Verbatim (2026-11-16)** : « Les affectations a des postes/activités/tour de garde, dans la ligné de ce qu'on fait pour le voyage en mer/terre. L'écran des interludes, de combat de masse et autres joyeuseté, qui ne fasse pas "Modale avec des trucs a choisir parmis 50 éléments" (oui les interludes se font en ville, c'est liés a des lieux ou des PNJs, c'est vivant quoi) » — #3935
 **Verbatim (2026-11-16)** : « Oui le service du medecin en ville, les jeux de taverne depuis l'écran de service de l'auberge. Franchement si un PNJ donne acces a un service, qu'il ouvre la page des services plutot que la modale, ca marche aussi non ? » — #3935
 
-Porteur : `.claude/agents/ecraniste.md`, `hotes/godot/cibles/ecrites/combat.md`, `hotes/godot/cibles/ecrites/lieu.md`
+Porteur : `.claude/agents/ecraniste.md`

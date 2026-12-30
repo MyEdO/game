@@ -11,7 +11,7 @@ import { ajusterLaScene } from './ecran';
 import type { EcranMonte } from './gabarits';
 import { coins } from './kit';
 
-/** La hauteur de vue des maquettes. */
+/** La hauteur de vue, en pixels logiques. */
 const HAUTEUR = 720;
 
 /** `forcer` : les zones à redessiner même si leur chaîne est la même (un champ dont la valeur a été refusée au `change`

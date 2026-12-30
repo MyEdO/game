@@ -1,7 +1,5 @@
 /* Le portrait et le rang d'un personnage du kit (#5236) : le cadre de portrait (`portrait`, `kit.ts`) à ses camps, ses
-   tailles, choisi ou place libre, autour d'un buste (`bustes.ts`), et le rang (`rang`, `figures.ts`), une seule source,
-   que `kit.css` et la feuille des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après
-   `jauges.css`. Cotes et teintes : `hotes/godot/cibles/propositions/kit.md`. */
+   tailles, choisi ou place libre, autour d'un buste (`bustes.ts`), et le rang (`rang`, `figures.ts`). */
 /* le portrait : camp, taille, choisi */
 .portrait{position:relative;flex:none;border-radius:3px;box-shadow:0 3px 7px var(--ombre-forte),0 0 0 1px var(--contour)}
 .portrait>div{width:100%;height:100%;overflow:hidden;background:radial-gradient(90% 80% at 50% 28%,var(--toile-clair),var(--toile) 62%,var(--toile-sombre));box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 0 12px var(--ombre)}

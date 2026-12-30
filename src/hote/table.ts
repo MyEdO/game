@@ -18,7 +18,7 @@ export interface ZonesDeLaTable {
   /**
    * chaque siège en entité : le nom de son joueur, la faction de sa bande (`faction`) et son écu (`Entite.blason`), où il en
    * est (`etat`, au ton `reussite` quand il est prêt, `neutre` quand il joue, `alerte` quand il a quitté), les figures à
-   * montrer, son chef en tête (`Portrait`), et la puce `vous` au sien ; un siège libre n'a ni écu ni figure, et dit en ligne
+   * montrer, son chef en tête (`Portrait`), et la puce `vous` au sien ; un siège libre ou dont la bande n'est plus n'a ni écu ni figure, et dit en ligne
    * comment le prendre.
    */
   'table.joueurs': Entite[];
@@ -108,7 +108,7 @@ export function zonesDeLaTable(etat: PartieNeutre, v: TableVue): ZonesDeLaTable 
       ...places.map((p): Entite => {
         const f = factions.find((x) => x.id === `faction/${p.faction}`);
         const figures = (f?.elements ?? []).filter((x): x is Portrait => x.type === 'portrait').slice(0, FIGURES).map((x) => portraitDe(x.combattant));
-        return { ...entite(`siege/${p.siege}`, p.nom, [ligne('faction', f?.nom ?? ''), etatDuSiege(p, moment), ...figures, ...(p.siege === v.siege ? [puce('vous', t('ecran.salon.qualite.vous'), null)] : [])]), blason: f?.blason ?? {} };
+        return { ...entite(`siege/${p.siege}`, p.nom, [ligne('faction', f?.nom ?? (p.etat === 'fini' ? t('ecran.table.sansBande') : '')), etatDuSiege(p, moment), ...figures, ...(p.siege === v.siege ? [puce('vous', t('ecran.salon.qualite.vous'), null)] : [])]), ...(f?.blason ? { blason: f.blason } : {}) };
       }),
       ...Array.from({ length: libres }, (_, i) => entite(`libre/${i}`, t('ecran.table.libre'), [ligne('faction', t('ecran.table.libre.code'))])),
     ],

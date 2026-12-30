@@ -1,6 +1,6 @@
 /* Le dessin du tour de combat du kit (`tourDeCombat`, `chromeDuCombat`, `tour.ts`, MyEdO/game#7160) : le round, l'ordre
    du tour, le journal et son entier, la barre de l'actif, ses emplacements rapides, sa liste, ses aperçus, les pastilles du
-   champ. Une seule source, que les pages et la feuille des maquettes (`sources/combat/combat.css`) chargent. */
+   champ. */
 
 /* la géométrie de bureau des pièces du tour, sans le poids d'un id : sous 900 px, la règle des scènes fixes du kit
    (`ecran.css`) les remet dans le flux de leur scène */

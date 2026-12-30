@@ -1,5 +1,5 @@
 /* Le cadre de chêne ferré et le cartouche du kit (#5236) : `cadre` de `kit.ts`, `clouer` de `marques.ts`, `cartouche`
-   de `figures.ts`. `kit.css` et `gestes.css` des maquettes l'importent. */
+   de `figures.ts`. */
 /* le cadre de chêne ferré, ses ferrures, ses clous */
 .cadre{position:absolute;border-radius:5px;padding:9px;box-shadow:0 14px 34px var(--ombre),0 2px 0 var(--reflet) inset,0 -2px 0 var(--ombre) inset,0 0 0 1px var(--contour)}
 .cadre>.fond{position:relative;width:100%;height:100%;border-radius:2px;box-shadow:0 0 0 1px var(--ombre),0 0 0 2px var(--filet-or),inset 0 0 26px var(--brou),inset 0 0 4px var(--ombre-forte)}
@@ -17,7 +17,7 @@
 .cartouche .sous-titre{white-space:nowrap}
 .cartouche .etiquette{margin-left:8px;vertical-align:3px}
 /* le cartouche à la taille `titre` : celui de l'écran, dans son cadre de 96 de haut, que la feuille place ; ce que le
-   cadre porte (le cartouche, l'objet du temps des maquettes) : la figure dans sa case de 56, le texte à sa place fixe,
+   cadre porte (le cartouche) : la figure dans sa case de 56, le texte à sa place fixe,
    ses lignes depuis son haut, le nom sur une ligne, ses jambages gothiques hors de sa coupe */
 .cadre.de-titre{height:96px}
 .cadre.de-titre>.fond{height:100%;padding:0}

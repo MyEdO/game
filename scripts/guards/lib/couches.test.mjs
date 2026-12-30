@@ -138,7 +138,7 @@ test('les sept projets ne passent que par les portes de configuration de leur h√
     ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
     ['lustrie', 'pions/partieDeGestion', 'pions/pageDeGestion'],
     ['roguelite', 'pions/compositionDAventure', 'pions/renduDAventure'],
-    ['jeu-de-role', 'godot/cibles/propositions/sources/maquettes/elements', 'godot/asset/importer'],
+    ['jeu-de-role', 'pions/partieDeGestion', 'pions/ecranDeCombat'],
   ]) {
     for (const [i, code] of [
       `import '../../hotes/${porte}';`,

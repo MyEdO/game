@@ -1,6 +1,4 @@
-/* Les titres du kit commun (#5236) : le ruban, le titre, le nom, le sous-titre et la rubrique, une seule source, que
-   `kit.css` et la feuille des maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`) importent après
-   `plaques.css`. Cotes et teintes : `hotes/godot/cibles/propositions/kit.md`. */
+/* Les titres du kit commun (#5236) : le ruban, le titre, le nom, le sous-titre et la rubrique. */
 /* le ruban : le titre d'un cadre, centré sur son `left` */
 .ruban{position:absolute;z-index:1;left:50%;top:-9px;transform:translateX(-50%);padding:1px 34px 4px;font-size:18px;letter-spacing:.6px;color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre));box-shadow:0 2px 5px var(--ombre),inset 0 0 0 1px var(--filet-or);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);white-space:nowrap}
 /* le titre d'un panneau ; sur parchemin, à l'encre */

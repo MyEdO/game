@@ -64,6 +64,8 @@ body:has(.gs-pause) .gs-hors-partie > .gs-chrome { visibility: hidden; }
 .gs-chrome .gs-salon input, .gs-salon .gs-formulaire input { min-height: 44px; }
 .gs-code { letter-spacing: .24em; text-transform: uppercase; }
 .gs-code::placeholder { letter-spacing: 0; text-transform: none; }
+/* sans son code entier, rejoindre ne s'arme pas */
+.gs-salon form:has(:invalid) .gs-appel { background: rgba(var(--gs-fond), .85); color: var(--gs-refuse); }
 /* la table : son code, chacun devant sa bande, puis ses gestes */
 .gs-hors-partie:has(> .gs-table) > .gs-gravure::after { background: linear-gradient(rgba(var(--gs-fond), .75), transparent 34%, transparent 58%, rgba(var(--gs-fond), .9) 82%), rgba(var(--gs-fond), var(--gs-brume)); }
 .gs-table { grid-template-rows: auto auto minmax(0, 1fr) auto; }

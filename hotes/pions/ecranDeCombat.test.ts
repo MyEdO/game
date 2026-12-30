@@ -654,7 +654,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     reglerLaReglette(ecran, 'preference/volume-effets', 40);
     expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
     expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);
-    expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40 %');
+    expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40\u00a0%');
     fermerLesOptions(ecran);
     vi.advanceTimersByTime(1000);
     expect(audio.lus.map((l) => l.src.split('/').pop())).toEqual(['crepitement.ogg', 'pas.ogg']);

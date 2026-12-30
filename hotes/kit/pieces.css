@@ -1,7 +1,6 @@
 /* Le panneau de pièces du kit (`panneau-de-pieces`) : le panneau d'une fiche ou d'un parcours, sur le mur de bois, et les
    pièces qui y montrent des éléments de l'hôte (`pieces.ts`, `fiche.ts`), chacune à l'allure de la donnée qu'elle
-   montre. Une seule source, que `kit.css` et la feuille des maquettes
-   (`hotes/godot/cibles/propositions/sources/gestes.css`) importent. */
+   montre. */
 /* le mur de bois derrière les panneaux, le ruban d'un panneau au-dessus de ses onglets */
 div#mur{position:absolute;inset:0;filter:brightness(.5) saturate(.9)}
 div#mur::after{content:"";position:absolute;inset:0;background:

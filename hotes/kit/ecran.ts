@@ -1,5 +1,5 @@
 /**
- * Le gabarit d'écran de gestion du kit (MyEdO/game#5805) : la scène fixe des maquettes (1280 × 720, `CADRES`), ses
+ * Le gabarit d'écran de gestion du kit (MyEdO/game#5805) : la scène fixe (1280 × 720, `CADRES`), ses
  * cadres posés à leur rôle (`cadreA`), les places de leur intérieur (`PLACES`) et les pièces qui s'y posent (la fenêtre
  * du bas, la bannière d'issue, le rond de la fin, le fond d'un carton), le socle des cartes au pied s'il y en a un, la
  * croix. La scène tient l'écran, réduite d'un bloc
@@ -23,10 +23,10 @@ import { glose, releve } from './textes';
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
 export type Rect = [number, number, number, number];
 
-/** La table rôle → rectangle de la scène fixe (`Rect`), une seule pour le web et les maquettes : chaque cadre récurrent
+/** La table rôle → rectangle de la scène fixe (`Rect`) : chaque cadre récurrent
  *  y a sa ligne, la même dans tous les états et sur tous les écrans, et son contenu s'y adapte (fiche
- *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `hotes/godot/cibles/propositions/dispositions.md`). Ce qui suit ce
- *  qu'il désigne n'y figure pas (`data-mobile` des maquettes). */
+ *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`). Ce qui suit ce
+ *  qu'il désigne n'y figure pas (`data-mobile`). */
 export const CADRES = {
   /* l'aventure : le bâtiment au-dessus du socle, le carnet sous le cartouche et les gestes en haut à droite */
   batiment: [24, 20, 1232, 524], 'coins-du-hameau': [1150, 18, 108, 52], 'carnet-du-hameau': [30, 124, 360, 112],
@@ -74,8 +74,7 @@ export const PLACES_SUR_LA_SURFACE = {
  *  du camp, à 10 px au-dessus de la rangée des gestes (`camp`, `jet.ts`). */
 const PLACES_DU_CAMP = { portrait: [0, 0, 74, 92], identite: [86, 0, 186, 50], des: [86, 54, 186, 50], issue: [0, 98, 272, 18] };
 /** Un jet avant le dé au centre de la fenêtre, quelle que soit sa situation (`reglage`, `jet.ts`) ;
- *  une nature absente laisse sa place vide (inventaire : `hotes/godot/cibles/propositions/combat.md`, « Grille du centre
- *  avant le dé ») : ce sur quoi il porte, au rect de la même ligne du jet tombé ; la sorte du Test et sa difficulté ; la
+ *  une nature absente laisse sa place vide : ce sur quoi il porte, au rect de la même ligne du jet tombé ; la sorte du Test et sa difficulté ; la
  *  figure (la silhouette des localisations) et, à côté d'elle, trois lignes de réglage de 280 ; sans figure, trois lignes
  *  pleines qui prennent aussi sa colonne, la première sur deux bandes, son libellé au-dessus de ses options ; quatre
  *  cartes de choix ou d'enjeu, deux par bande, sur la largeur du centre ; le cumul d'un Test étendu et la phrase, aux
@@ -101,8 +100,7 @@ const PLAQUES_PAR_RANG = 6;
 
 /** La table place → rect (x, y, largeur, hauteur) dans le fond de son cadre (`<cadre>/<place>`), la même dans tous les
  *  états et sur tous les écrans : ce qui manque à un état laisse sa place vide, rien ne glisse (fiche
- *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `hotes/godot/cibles/propositions/dispositions.md` § « Grille
- *  intérieure »). Les maquettes y ajoutent les places de leurs autres cadres.
+ *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`).
  *  La fenêtre (`fenetreDuBas`) : le héros ou le titre à gauche, le centre, l'autre camp ou ce que le centre décide à
  *  droite ; trois emplacements de carte de même largeur, chacun sous sa ligne de rubrique, que la liste paginée, la
  *  table tirée ou la table de Tests remplacent par la place large (`toute`, sans rien à gauche), et dont le troisième cède sa colonne à ce que le choix
@@ -343,7 +341,7 @@ export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: 
 /** L'échelle de la scène fixe sur l'écran, à la `hauteur` de vue (1 sous 900 px de large, où les cadres s'empilent). */
 export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
 
-/** Pose la scène fixe sur l'écran, à l'échelle où il montre `hauteur` pixels logiques (les maquettes visent 720), sans
+/** Pose la scène fixe sur l'écran, à l'échelle où il montre `hauteur` pixels logiques (720 par défaut), sans
  *  jamais dépasser la vue de référence 1280 × 720. La scène prend toute la vue ; chaque pièce à `data-rect` s'ancre en
  *  hauteur au bord le plus proche de son centre (le socle en bas partout). En largeur, un lieu ancre chaque pièce au
  *  bord le plus proche, ou la centre si elle l'est, et le décor prend la place gagnée (`dispositions.md`, « Vue de

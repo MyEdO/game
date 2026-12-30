@@ -1,5 +1,5 @@
 /**
- * L'écran de fiche d'un personnage du kit (MyEdO/game#5805), à la disposition de la fiche des maquettes posée aux rôles
+ * L'écran de fiche d'un personnage du kit (MyEdO/game#5805), posé aux rôles
  * du gabarit (`./ecran`) : l'identité (portrait, nom, sous-lignes, Blessures, pied), la bande des Caractéristiques en
  * cases, deux panneaux à ruban ou à onglets. Le kit ne lit aucune donnée de jeu : il reçoit des libellés, des nombres et
  * du HTML déjà rendu par ses primitives. Chaînes HTML que dessine `fiche.css`.
