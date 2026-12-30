@@ -103,7 +103,7 @@ import { estUnAeronef } from '../../../engine/airNavigation';
 import { voieDePlongee } from '../../../engine/coque';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
-import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
 import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
@@ -1095,8 +1095,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       const refuser = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `${message} : une scène au déplacement libre n’en porte pas` });
       if (scene.walls?.length) refuser(['walls'], '`walls` pose des murs ou des structures de siège');
       if (scene.architecture?.length) refuser(['architecture'], '`architecture` pose des corps d’architecture');
-      const passage = (scene.layers ?? []).flatMap((l) => l.tiles).find((t) => entreeDe('terrains', t, cat())?.passage);
+      const pose = (a: (t: EntreeDuDataset<'terrains'>) => boolean) => (scene.layers ?? []).flatMap((l) => l.tiles).find((id) => { const t = entreeDe('terrains', id, cat()); return !!t && a(t); });
+      const passage = pose((t) => !!t.passage), profonde = pose((t) => !!t.eau && !t.walkable);
       if (passage) refuser(['layers'], `\`layers\` pose le passage « ${passage} »`);
+      if (profonde) refuser(['layers'], `\`layers\` pose l’eau profonde « ${profonde} »`);
       if (scene.effectZones?.length) refuser(['effectZones'], '`effectZones` pose des zones d’effet');
       (scene.layers ?? []).forEach((l, i) => { if (l.z > 0) refuser(['layers', i, 'z'], `\`layers\` pose la couche ${l.z} au-dessus du sol`); });
       (scene.entities ?? []).forEach((e, i) => {

@@ -230,7 +230,7 @@ export function dUnPas(scene: Scene, de: Pt, vers: Pt, cat: Catalogue = catalogu
   return (!!bout && memeNiveau(scene, bout, vers, cat)) || marche.cheminsDepuis(de).vers(vers)?.length === 2;
 }
 
-/** Les eaux profondes, ouvertes à qui est déjà dans l'une d'elles en `p` ; au déplacement libre, l'eau ne se nage pas. LDB 09 l.374 ; CRB 032 l.47 */
+/** Les eaux profondes, ouvertes à qui est déjà dans l'une d'elles en `p` ; au déplacement libre, aucune (`sceneSchema`). LDB 09 l.374 ; CRB 032 l.47 */
 function eauxDuNageur(scene: Scene, p: Pt, cat: Catalogue): ReadonlySet<string> | undefined {
   const eaux = scene.deplacement === 'libre' ? undefined : eauxProfondes(cat);
   return eaux?.has(tileAt(scene, p.x, p.y, pz(p), cat)) ? eaux : undefined;
