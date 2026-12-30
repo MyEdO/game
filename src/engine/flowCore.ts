@@ -1775,6 +1775,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     const { envers, ...octroi } = op;
     return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
   }
+  if (op.op === 'weaponRollMod' && op.flatMod === INDICE_TEMPLATE) {
+    return valeur === undefined ? null : { ...op, flatMod: valeur };
+  }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
   }

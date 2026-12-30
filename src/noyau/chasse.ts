@@ -16,6 +16,7 @@ import type { CascadeApplier } from './cascade';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { FaitDuTour } from '../engine/journal';
 import { effetAgit } from '../engine/suspension';
+import { qualitesQuiServent } from '../engine/pieceDArmure';
 import type { TestDe } from '../engine/ruleRefs';
 import { avecLeDelit, rangDeGravite, sansMandat } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -174,7 +175,7 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   if (!chasse) return;
   const sienne = compagnieParId(s, chasse.vise.compagnie)!;
   if (!sienne.cachee || !sienne.position) return;
-  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 06 l.518
+  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace') || h.items?.some((it) => qualitesQuiServent(h, it, s.catalogue).some(({ caps }) => caps?.sansTrace)))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 06 l.518 ; VDM 12 l.808
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });

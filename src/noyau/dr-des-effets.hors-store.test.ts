@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { combatValue, resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/combat';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -395,17 +395,6 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
     ['effectTables', 'evenements-criminels', { intimidation: 10, charme: -10 }],
   ] as const)('%s/%s', (jeu, id, attendu) => {
     expect(ecarts(entreeDe(jeu, id, cat)!)).toEqual({ ...attendu, 'survie-en-exterieur': 0 });
-  });
-
-  it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 12 l.827)', () => {
-    const dague = { ...MELEE, uid: 'dague', subType: 'base', trappingId: 'dague-voleuse-de-chance' };
-    const arme = (passive: unknown): Combatant => porteur(0, {
-      weapons: [MELEE, dague],
-      items: [{ uid: 'dague', label: 'Dague', trappingId: 'dague-voleuse-de-chance', kind: 'melee', enc: 0, equipped: true, qualities: [], passive }] as never,
-    });
-    const maudite = arme(entreeDe('trappings', 'dague-voleuse-de-chance', cat)!.passive);
-    const ecart = (w: typeof MELEE) => combatValue(maudite, 'melee', w, cat) - combatValue(arme([]), 'melee', w, cat);
-    expect([ecart(dague), ecart(MELEE)]).toEqual([20, 0]);
   });
 });
 

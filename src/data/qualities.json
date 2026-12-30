@@ -5123,6 +5123,1480 @@
     }
   },
   {
+    "id": "adresse-maudite",
+    "type": "qualities",
+    "label": "Adresse maudite",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arc-d-empathie-sanglante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9cf45e35d1b2c284"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 170,
+      "note": "VDM 12 l.796, l.826, l.835, l.841, l.875, l.899"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "indice": {
+      "label": "Bonus",
+      "valeurs": [
+        10,
+        20,
+        30
+      ]
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": "$indice"
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeDuDefenseur",
+        "flatMod": "$indice"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "pas-sans-trace",
+    "type": "qualities",
+    "label": "Pas sans trace",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bottes-du-remords-soudain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7e1d7d7ce0781385"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 170,
+      "note": "VDM 12 l.802-808"
+    },
+    "selonLObjet": [
+      {
+        "type": "trapping",
+        "capabilities": {
+          "sansTrace": true
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "mailles-usurpees",
+    "type": "qualities",
+    "label": "Mailles usurpées",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cotte-de-mailles-de-bravoure-usurpee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "a2ed35dc261d2c5f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.813"
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "paDelta": 1
+    },
+    "maison": "Une maille ordinaire donne 2 PA (LDB 63) ; la cotte du livre en donne 3 : le Bienfait est ce Point d’Armure de plus."
+  },
+  {
+    "id": "tranchant-maudit",
+    "type": "qualities",
+    "label": "Tranchant maudit",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epee-de-retenue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "2c12c348ab247a61"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.847-851"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "confere": [
+          {
+            "id": "taille"
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "fureur-offerte",
+    "type": "qualities",
+    "label": "Fureur offerte",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-de-fureur-incessante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "a54789a952ecb4ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.883"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "frenesie"
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "pointe-maudite",
+    "type": "qualities",
+    "label": "Pointe maudite",
+    "polarite": "atout",
+    "subType": "objet",
+    "malediction": "bienfait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poings-d-ignominie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "4bcfcbcd10e9234c"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.905-912"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "confere": [
+          {
+            "id": "empaleuse"
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "empathie-sanglante",
+    "type": "qualities",
+    "label": "Empathie sanglante",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arc-d-empathie-sanglante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9cf45e35d1b2c284"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 170,
+      "note": "VDM 12 l.796"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": 2
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "remords-soudain",
+    "type": "qualities",
+    "label": "Remords soudain",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bottes-du-remords-soudain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7e1d7d7ce0781385"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 170,
+      "note": "VDM 12 l.808"
+    },
+    "selonLObjet": [
+      {
+        "type": "trapping",
+        "passive": [
+          {
+            "op": "skillMod",
+            "skill": {
+              "id": "discretion"
+            },
+            "mod": -100
+          },
+          {
+            "op": "issueDuTest",
+            "skills": [
+              {
+                "id": "discretion"
+              }
+            ],
+            "echec": "stupefiant"
+          }
+        ]
+      }
+    ],
+    "agit": "sac",
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "bravoure-usurpee",
+    "type": "qualities",
+    "label": "Bravoure usurpée",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cotte-de-mailles-de-bravoure-usurpee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "a2ed35dc261d2c5f"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.817-820"
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "effects": [
+      {
+        "trigger": "onHitTaken",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "location",
+                    "is": "corps"
+                  },
+                  {
+                    "kind": "location",
+                    "is": "brasG"
+                  },
+                  {
+                    "kind": "location",
+                    "is": "brasD"
+                  }
+                ]
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "bravoure-usurpee"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "tresFacile",
+              "contexte": "malediction"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": -1,
+                    "unite": "cran",
+                    "contexte": "malediction",
+                    "skills": [
+                      {
+                        "id": "calme"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": -1,
+                    "unite": "cran",
+                    "contexte": "malediction",
+                    "skills": [
+                      {
+                        "id": "calme"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "bravoure-usurpee",
+                    "sansEcheance": true,
+                    "passive": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 1
+                      },
+                      {
+                        "op": "suspendreLObjet",
+                        "armure": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "bravoure-usurpee"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "bravoure-usurpee"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le Test qui met fin à la fuite se fait au début de chaque Tour : le livre n’en dit pas le moment.",
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "chance-volee",
+    "type": "qualities",
+    "label": "Chance volée",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dague-voleuse-de-chance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3d0f1f45ae032772"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.826"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": 2
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "fortune",
+                  "amount": -1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "vacarme-maudit",
+    "type": "qualities",
+    "label": "Vacarme maudit",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dechireur-de-sociabilite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8e209751703c0e22"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.835-837"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": {
+              "near": "soi",
+              "radiusM": 6,
+              "centreCompris": true
+            },
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": 3
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 1,
+                          "ignoreTB": true,
+                          "ignoreAP": true,
+                          "enDegats": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "caster",
+                      "what": "effet",
+                      "effet": "vacarme-maudit"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "complexe"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "assourdi"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": 3
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "vacarme-maudit",
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "lame-coincee",
+    "type": "qualities",
+    "label": "Lame coincée",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epee-de-retenue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "2c12c348ab247a61"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.853-856"
+    },
+    "maison": "« Extrêmement vulnérable » : +20 aux attaques contre le porteur pendant l’Action. L’armure se lit au corps de la cible. Valeurs maison.",
+    "artefacts": [
+      "arme"
+    ],
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": 2
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "victime",
+                        "field": "armureDuCorps"
+                      },
+                      "op": "<=",
+                      "value": 0
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "lame-coincee",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "interdit": [
+                              "melee"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "gesteOffert",
+                      "effet": "lame-coincee",
+                      "sansEcheance": true,
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "incomingAttackMod",
+                                  "mode": "all",
+                                  "amount": 20
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "force",
+                              "difficulty": "difficile"
+                            },
+                            "reussite": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "lame-coincee"
+                                  }
+                                ]
+                              }
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": []
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onCrit",
+            "on": "soi",
+            "coupCritique": true,
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "compare",
+                "subject": {
+                  "who": "victime",
+                  "field": "armureDuCorps"
+                },
+                "op": "<=",
+                "value": 0
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "lame-coincee",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "interdit": [
+                              "melee"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "gesteOffert",
+                      "effet": "lame-coincee",
+                      "sansEcheance": true,
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "incomingAttackMod",
+                                  "mode": "all",
+                                  "amount": 20
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "test",
+                            "test": {
+                              "characteristic": "force",
+                              "difficulty": "difficile"
+                            },
+                            "reussite": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "lame-coincee"
+                                  }
+                                ]
+                              }
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": []
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "protection-inversee",
+    "type": "qualities",
+    "label": "Protection inversée",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fibule-d-attraction-non-souhaitee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "11da913583ad219a"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 171,
+      "note": "VDM 12 l.866"
+    },
+    "agit": "sac",
+    "capabilities": {
+      "objetMagique": true,
+      "coupManqueRattrape": 7
+    }
+  },
+  {
+    "id": "ennemis-ligues",
+    "type": "qualities",
+    "label": "Ennemis ligués",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-d-attention-non-sollicitee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "aace40f70cdd36a6"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.875-877"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "passive": [
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "maitrise-du-combat"
+              }
+            ]
+          },
+          {
+            "op": "aura",
+            "rangeM": 100,
+            "affects": "ennemis",
+            "siEngage": true,
+            "passive": [
+              {
+                "op": "tourImpose",
+                "geste": "attaquer",
+                "parmi": "designee"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "fureur-incessante",
+    "type": "qualities",
+    "label": "Fureur incessante",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-de-fureur-incessante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "a54789a952ecb4ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.891"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "frenesie-tenace"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "contexte": "malediction"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": -10,
+                    "contexte": "malediction",
+                    "characteristic": "force-mentale"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": -10,
+                    "contexte": "malediction",
+                    "characteristic": "force-mentale"
+                  },
+                  {
+                    "op": "beginPsych",
+                    "psychType": {
+                      "id": "frenesie"
+                    }
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "frenesie-tenace",
+                    "sansEcheance": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onTurnStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "frenesie-tenace"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "foeInLoS"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "tourImpose",
+                  "geste": "attaquer",
+                  "parmi": "tous",
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onGainCondition",
+        "on": "soi",
+        "etat": "sonne",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "frenesie-tenace"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onGainCondition",
+        "on": "soi",
+        "etat": "inconscient",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "frenesie-tenace"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onDesarme",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "frenesie-tenace"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "frenesie-tenace"
+                },
+                {
+                  "op": "endPsych",
+                  "psychType": {
+                    "id": "frenesie"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "puanteur-maudite",
+    "type": "qualities",
+    "label": "Puanteur maudite",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistolet-de-solitude-involontaire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f65bcdca85601937"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.899"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": 2
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "charMod",
+                  "characteristic": "sociabilite",
+                  "mod": -30,
+                  "durationHours": 24
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHit",
+        "on": {
+          "near": "soi",
+          "radiusM": 6,
+          "parmi": {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "sens-aiguise",
+              "spec": "odorat"
+            }
+          }
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": 2
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "difficile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "sonne"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Vomir donne un État Sonné : le livre n’en dit pas l’effet. Le Test des odorats développés se passe au coup de feu, non à chaque approche des 24 heures.",
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "ignominie",
+    "type": "qualities",
+    "label": "Ignominie",
+    "polarite": "defaut",
+    "subType": "objet",
+    "malediction": "mefait",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poings-d-ignominie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "4bcfcbcd10e9234c"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 172,
+      "note": "VDM 12 l.905-916"
+    },
+    "artefacts": [
+      "arme"
+    ],
+    "effects": [
+      {
+        "trigger": "onCrit",
+        "on": "soi",
+        "coupCritique": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "rollTable",
+                "table": {
+                  "id": "vdm-maladie-coups-de-poing-maudits"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
     "id": "volee",
     "type": "qualities",
     "label": "Volée",

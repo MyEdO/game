@@ -187,6 +187,7 @@ import { refusDuDetourne } from './arme';
 import {
   avecLaTouche,
   corpsDuRenvoi,
+  rattraperLeCoup,
   coupDeLAmorti,
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
@@ -611,6 +612,10 @@ export const TABLES = {
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
       if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const sauve = seuilAtteint(ws.seuils[0], step.de.result.total);
+      if (ws.rattrape && ws.suite.mode === 'melee') {
+        const suite = sauve ? rattraperLeCoup(get(), ws.suite, step.de.result.total - ws.seuils[0].indice + 1) : { ...ws.suite, res: { ...ws.suite.res, rattrape: true as const } };
+        return rendreLaTouche(step, () => ({ applique: reprendreApresSauvegarde(get, set, suite, {}) }));
+      }
       const reste = ws.seuils.slice(1);
       if (!sauve && reste.length) {
         pousserSauvegarde(set, porteur.id, reste, ws.suite);

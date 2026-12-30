@@ -1,16 +1,18 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import type { PartDeMalediction } from '../../data/schemas/grammaire/valeurs/enums';
 import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire/reference';
-import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
-import { AVAILABILITIES, type Availability, type LigneDeDR, type QualityInstance } from '../types';
+import { encDeLObjet, qualitesDeLObjet, vaALObjet, type QualityCarrier } from './dispatch';
+import { AVAILABILITIES, type Availability, type ItemInstance, type LigneDeDR, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
 
-/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix. LDB 60 l.11 ; ZI 13 l.815, l.854 */
+/** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix, ni sa malédiction. LDB 60 l.11 ;
+ *  ZI 13 l.815, l.854 ; VDM 12 l.786 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.matiere) }, cat).filter((r) => r.data?.subType === 'objet');
+  qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => { const fiche = entreeDe('qualities', q.id, cat); return !fiche?.matiere && !fiche?.malediction; }) }, cat).filter((r) => r.data?.subType === 'objet');
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -87,6 +89,14 @@ export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier,
   const portees = new Set(qualitesDeLObjet(c, cat).map((r) => r.id));
   return (polarite === 'atout' ? atouts : defauts).filter((id) => !portees.has(id));
 }
+
+/** Les Bienfaits ou les Méfaits (`part`) qui vont à l'objet `it` (`vaALObjet`), une fois par valeur que l'Indice propose.
+ *  VDM 02 l.410 ; VDM 12 l.786 */
+export const partsAuChoix = (part: PartDeMalediction, it: ItemInstance, cat: Catalogue): QualityInstance[] =>
+  collectionDuCatalogue('qualities', cat)
+    .filter((q) => q.malediction === part)
+    .flatMap((q): QualityInstance[] => (q.indice?.valeurs ? q.indice.valeurs.map((value) => ({ id: q.id, value })) : [{ id: q.id }]))
+    .filter((q) => vaALObjet(it, q, cat));
 
 /** Le nombre minimal d'Atouts de Fabrication d'une Possession de la classe `classe` et d'Encombrement `enc`.
  *  LDB 60 l.7 ; LDB 60 l.11 */

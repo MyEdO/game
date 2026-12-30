@@ -1829,22 +1829,22 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
  *  l'impose. AA 06 l.531 ; PDTC 27 l.15 ; VDM 08 l.345-346 */
-export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; sort: string | undefined }[] {
+export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; auteur: string | undefined; sort: string | undefined }[] {
   return passifsSubis(c, cat).flatMap((m) => {
     if (m.op.op !== 'tourImpose') return [];
     const effet = effetsAgissants(c).find((e) => e.passive?.some((o) => o === m.op));
     const lancer = effet && lancerDe(effet);
-    return [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? lancer?.casterId, sort: lancer?.spellId }];
+    return [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? lancer?.casterId, auteur: m.de, sort: lancer?.spellId }];
   });
 }
 
 /** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures : celle d'un
  *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
- *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 */
+ *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875 */
 export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; source?: NomDeDonnee } | undefined {
   const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
-  const effets = toursImposes(c, cat).flatMap(({ op, source }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && designee === undefined) ? []
-    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee } : {}) }]));
+  const effets = toursImposes(c, cat).flatMap(({ op, source, auteur }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && (designee ?? auteur) === undefined) ? []
+    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
   return effets.find((e) => e.parmi === 'allies') ?? effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 

@@ -68,6 +68,7 @@ import { avantageDuCoup, coupDApresLElan, etatDAvantage, faitsDuRenversement } f
 import { applyCoupCritiqueSec, encaisserLeCoup, solderLeCoup } from './critiquesDuCoup';
 import { symptomeALaCapacite } from '../../engine/disease';
 import type { DepenseDuTir, SauvegardeSuite, SuiteDeCoup } from '../pendings/coup';
+import { rattrapageDuCoupManque } from '../../engine/pieceDArmure';
 import { ouvrirLaFenetreDuDestin, pousserAbsorption, pousserSauvegarde, runHitModifiers } from './hitModifiers';
 import { isInanimate } from '../../engine/structures';
 import { engage, markAttacked } from '../../engine/engagement';
@@ -357,6 +358,11 @@ function appliquerLaTouche(
   const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
   leverParLaTrahison(get, set, attacker, target);
   clearActorAim(get, set, attacker.id); // #1143
+  const rattrapage = res.hit || res.rattrape || res.sansPrise || !res.attackerDetail ? undefined : rattrapageDuCoupManque(target, get().catalogue);
+  if (rattrapage) {
+    pousserSauvegarde(set, target.id, [rattrapage], { mode: 'melee', attackerId: attacker.id, targetId: target.id, weapon, res, suite }, true);
+    return null;
+  }
   // La touche se tranche à sa Localisation finale, avant tout modificateur : EERC 030 l.39 ; LDB 18 l.53, l.55.
   if (toucheATrancher(res, target, get().catalogue)) {
     pousserLaNouvelleLocalisation(get, set, target, 'localisationDuCoup', { coupALocaliser: { mode: 'melee', weapon, res, suite, attackerId: attacker.id, targetId: target.id } });

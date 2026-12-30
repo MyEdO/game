@@ -18,7 +18,8 @@ import {
 import type { Duration } from '../duration';
 import { garanti } from '../../lib/garanti';
 import { detruireLArmeTenue, lacherLaTenue, objetEtContenu, quitterLePort, retirerLePoste } from '../items/lacher';
-import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue } from '../qualities/dispatch';
+import type { Id } from '../../data/schemas/grammaire/ref';
+import { bouclierQuiCompte, estUnObjetMagique, qualiteSuperflue, vaALObjet } from '../qualities/dispatch';
 import { LOCALISATIONS_DE_COUP, mainDuBras } from '../localisations';
 import { armourPhysiqueAt, paUnParUn } from '../armourBypass';
 import { aRetirer, armeAEnchanter, armuresARajuster, choixDeLaQualite, entreeSansObjet, objetsPerdus } from './sansObjet';
@@ -62,8 +63,8 @@ import { objetSourceDeLArme } from '../weaponLoad';
 import { giveTrappingLabel, itemFromGive, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
 import { fromBrass } from '../money';
-import { qualitesAuChoix } from '../qualities/craftEconomy';
-import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
+import { partsAuChoix, qualitesAuChoix } from '../qualities/craftEconomy';
+import { qualityRefLabel, refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
 import { MINUTES_PER_DAY } from '../clock';
 import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef } from '../types';
@@ -253,8 +254,20 @@ export const OPS_DES_OBJETS = {
   poserDesQualites: (o, { target, ctx, cat, sujets, source, sortie, emettre, appliquer, uidsEnJeu, lecteurDe, auMoinsUnObjetEnJeu, applyOps }, rang) => {
     if (uidsEnJeu()?.length === 0) return;
     const enJeu = auMoinsUnObjetEnJeu(o.op);
+    if (o.retire) {
+      const { malediction, qualities: ids = [] } = o.retire;
+      for (const objet of enJeu) {
+        const retirees = objet.qualities.filter((q) => ids.some((id) => id === q.id) || (malediction && entreeDe('qualities', q.id, cat)?.malediction));
+        if (!retirees.length) continue;
+        objet.qualities = objet.qualities.filter((q) => !retirees.includes(q));
+        recomputeLoadout(target, cat);
+        appliquer({ op: o.op, retire: { qualities: retirees.map((q) => q.id as Id<'quality'>) } }, undefined, objetTenu(objet));
+      }
+    }
     if (estOpAChoix(o)) {
-      const options = qualitesAuChoix(o.auChoix, enJeu[0], cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
+      const options = o.auChoix === 'bienfait' || o.auChoix === 'mefait'
+        ? partsAuChoix(o.auChoix, enJeu[0], cat).map(({ id, value }) => ({ key: value === undefined ? id : `${id}/${value}`, label: qualityRefLabel({ id, value }, cat) }))
+        : qualitesAuChoix(o.auChoix, enJeu[0], cat).map((id) => ({ key: id, label: libelleDeRef('qualities', { id }, undefined, cat) }));
       if (options.length && !ctx.onChoixDOp?.(target, o, options, { ...ctx, objet: uidsEnJeu() })) {
         sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], { ...ctx, objet: uidsEnJeu() }));
       }
@@ -270,7 +283,7 @@ export const OPS_DES_OBJETS = {
       const posees = tirees.filter((q) => {
         const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
         const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
-        if (qualiteSuperflue(objet, instance, cat)) return false;
+        if (o.retire ? !vaALObjet(objet, instance, cat) : qualiteSuperflue(objet, instance, cat)) return false;
         const inconnue = objet.identified === false && jusquA === undefined && !ctx.gravure;
         objet.qualities = avecLaQualite(objet.qualities, inconnue ? poseeSurLInconnu(instance, cat) : instance, cat);
         return true;

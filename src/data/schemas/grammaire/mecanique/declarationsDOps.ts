@@ -6,6 +6,7 @@ import { blessureNommeeSchema } from '../valeurs/combat';
 import {
   effetDurableSchema,
   etatPoseAuLieuSchema,
+  partDeMaledictionSchema,
   polariteSchema,
   settlementSchema,
   attackKindSchema,
@@ -692,7 +693,8 @@ export const DECLARATIONS_D_OPS = {
     /** DPG 34 l.109 */
     reussiteANul: z.literal(true).optional(),
     drMod: z.number().optional(),
-    flatMod: z.number().optional(),
+    /** VDM 12 l.796, l.835, l.877 */
+    flatMod: ouReserve(z.number(), INDICE_TEMPLATE).optional(),
     /** ADE II 04 l.168 */
     presence: nommerChamps(z.strictObject({
       seul: z.boolean(),
@@ -1105,20 +1107,23 @@ export const DECLARATIONS_D_OPS = {
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, encMax: { label: "Encombrement maximal de l’objet" }, enMetal: { label: "Défaut gagné s’il est en métal", hint: "Il n’est alors pas perdu", texte: { regime: "technique" } }, enEtat: { label: "s’il est déjà" }, peuple: { label: "peuple qui réclame" }, magiques: { label: 'parmi ses objets magiques' }, gardes: { label: 'parmi ses objets gardés hors du monde' }, valeurMin: { label: 'valeur minimale (sous de cuivre)' }, aLaTire: { label: 'volé dans ses poches', hint: 'Ni en main ni revêtu, sa bourse comprise ; l’auteur le reçoit' }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, cibleObjet: { label: 'tous ceux que ce filtre retient', hint: 'Vide : l’objet que vise le Sort ; l’armure portée est épargnée' } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
-   *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
+   *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas, ou la part d'une
+   *  malédiction qui va à l'objet (`partsAuChoix`) ; `retire` passe avant la pose. `enMunitions` : sur
    *  `nombre` munitions neuves de la première sorte qui charge cet objet, s'il en est une.
-   *  ADE II 04 l.109, l.113, l.118-133, l.150-183, l.250 */
+   *  ADE II 04 l.109, l.113, l.118-133, l.150-183, l.250 ; VDM 02 l.410, l.700-714 */
   poserDesQualites: nommerChamps(affinerAvecCatalogues(z.strictObject({
     op: z.literal('poserDesQualites'),
     qualities: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     target: tirageDeCibleSchema.optional(),
-    auChoix: polariteSchema.optional(),
+    auChoix: z.union([variante('Un Atout ou un Défaut d’ouvrage', polariteSchema), variante('Une part d’une malédiction', partDeMaledictionSchema)]).optional(),
+    /** VDM 02 l.700-714 */
+    retire: nommerChamps(z.strictObject({ malediction: z.literal(true).optional(), qualities: refs('quality', { min: 1 }).optional() }), { malediction: { label: 'tout Bienfait et tout Méfait' }, qualities: { label: 'Qualités retirées', texte: { regime: 'technique' } } }).optional(),
     /** DPG 33 l.49 */
     defaut: z.literal('latent').optional(),
     jours: formulaSchema.optional(),
     enMunitions: nommerChamps(z.strictObject({ count: formulaSchema, objets: refs('trapping', { min: 1 }) }), { count: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
   })
-    .refine((o) => (o.qualities === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }), (lire) => {
+    .refine((o) => (o.retire && o.auChoix === undefined) || (o.qualities === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`, ou un retrait.' }), (lire) => {
     const { specAuCatalogue } = lire.specialisations('quality');
     const cat = lire.catalogueLu('quality', 'obsessions.json', 'tables.json');
     return ({ qualities: qualites, target: cible }, ctx) => {
@@ -1131,7 +1136,7 @@ export const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['target'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
-  }), { op: { label: "opération" }, qualities: { label: "Qualités posées" }, target: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  }), { op: { label: "opération" }, qualities: { label: "Qualités posées" }, target: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, retire: { label: "Qualités retirées d’abord", hint: "Celles posées ensuite le sont si elles vont à l’objet" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `revelerLeDefaut` — l'issue du défaut caché de la rune (`OpsCtx.source`) qu'a l'objet en jeu (`OpsCtx.objet`). DPG 33 l.51-60 */
   revelerLeDefaut: nommerChamps(z.strictObject({ op: z.literal('revelerLeDefaut'), issue: issueDeDefautSchema }), { op: { label: "opération" }, issue: { label: "issue du défaut" } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`), ou chaque armure du porteur qui

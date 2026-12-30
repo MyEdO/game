@@ -7,7 +7,7 @@ import { document } from '../../grammaire/document';
 import { conditionDeMagieSchema } from '../../grammaire/mecanique/conditions';
 import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
-import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
+import { enumNomme, partDeMaledictionSchema, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
 import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
@@ -149,6 +149,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: z.number().int().min(2).optional(),
   /** ADE II 04 l.171 */
   vuParLeTalent: ref('talent').optional(),
+  /** Lu par `avancerLaPiste`. VDM 12 l.808 */
+  sansTrace: z.literal(true).optional(),
+  /** Lu par `rattraperLeCoup`. VDM 12 l.866 */
+  coupManqueRattrape: z.int().min(2).max(10).optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
   /** HEPG 09 l.74 */
@@ -258,6 +262,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sauvegarde: { label: 'Coup ignoré au dé' },
   drContreLesProjectilesMagiques: { label: 'DR pour dissiper un Projectile magique', hint: 'L’objet en main' },
   consumptionFactor: { label: 'Facteur de consommation', hint: 'Se multiplie à celui des Traits du porteur ; la part manquante retombe à celle de ses Traits' },
+  sansTrace: { label: 'Sans trace', hint: 'Son porteur ne peut pas être pisté' },
+  coupManqueRattrape: { label: 'Rattrape le coup manqué', hint: 'Sur 1d10, dès ce résultat, le coup qui a raté le porteur le touche à +1 DR, et +1 par point au-dessus' },
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
@@ -302,6 +308,8 @@ const doc = document(
     polarite: polariteSchema,
     /** #7946 */
     foundry: z.string().min(1).optional(),
+    /** La part d'une malédiction que la Qualité donne à l'objet maudit, l'une et l'autre au choix de qui le maudit. VDM 12 l.786 ; VDM 02 l.410 */
+    malediction: partDeMaledictionSchema.optional(),
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
     /** ADE II 04 l.216, l.239, l.266-270 */
@@ -313,7 +321,7 @@ const doc = document(
     /** EER 010 l.539 */
     contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
-    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
+    indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional(), valeurs: listeSansCle(z.array(z.int().min(1)).min(1)).optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' }, valeurs: { label: 'Valeurs au choix', hint: 'Celles entre lesquelles choisit qui pose la Qualité' } }).optional(),
     /** ADE II 04 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 04 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
@@ -349,6 +357,7 @@ const doc = document(
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
+    malediction: { label: 'Part d’une malédiction', hint: 'Bienfait ou Méfait qu’un objet maudit peut recevoir' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
     ...LIBELLES_DES_DONS,
     selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet', operations: { grantTalent: 'talent' } }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },

@@ -78,7 +78,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onRencontre: 'À une rencontre du voyage', onFinDuVoyage: 'À la fin du voyage', onProieTrouvee: 'En trouvant sa proie',
     onBattement: 'En battant la lame d’un adversaire', onProtectionPretee: 'En prêtant la protection de son bouclier',
     onHorsSurete: 'Sa réserve hors de sa plage sûre', onVehiculeBrise: 'Son véhicule brisé en marche', onAllureForcee: 'Lancé plus vite que le pas',
-    onDesarmement: 'En désarmant un adversaire', onDepouille: 'Dépouillé, mort', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
+    onDesarmement: 'En désarmant un adversaire', onDesarme: 'En étant désarmé de cette arme', onDepouille: 'Dépouillé, mort', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet', onSortSubi: 'Quand un Sort le vise',
     onGainDeCorruption: 'En gagnant un Point de Corruption',

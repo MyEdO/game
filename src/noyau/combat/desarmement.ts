@@ -85,6 +85,7 @@ export function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Co
   const evenement = { get, set, battle: get().battle, self: attaquant, audience: [attaquant], sink: (e: EntreeDuJournal) => lignes.push(e) };
   const triggerCtx = { victim: porteur, armeVisee: arme };
   const envoles: ItemInstance[] = [];
+  emitCombatEvent('onDesarme', { ...evenement, self: porteur, audience: [porteur], triggerCtx: { victim: attaquant, weapon: arme } }); // VDM 12 l.891
   const tenues = new Set(attaquant.weapons.map((w) => w.uid));
   if (issue !== 'chute') {
     emitCombatEvent('onSaisieEnLAir', { ...evenement, triggerCtx });

@@ -11,7 +11,8 @@ import { qualityRefSchema } from './reference';
 import { charKeySchema } from './valeurs/profil';
 import { critTableSchema } from './valeurs/plages';
 import { diceSpecSchema } from './valeurs/des';
-import { enumNomme, genreDArmeSchema } from './valeurs/enums';
+import { enumNomme } from './valeurs/enums';
+import { trappingCategorieSchema } from './valeurs/recolte';
 import { weaponRangeSpecSchema } from './valeurs/armes';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
@@ -121,7 +122,8 @@ export const LIBELLES_DES_DONS = {
  *  qui en a au moins `exemplaires` et au plus `exemplairesMax` : la clause joue une fois par objet, non par exemplaire. ADE II 04 l.224, l.228, l.233, l.343,
  *  l.365 ; DPG 33 l.19 ; DPG 34 l.225 */
 export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
-  type: genreDArmeSchema.optional(),
+  /** Celui de l'instance (`ItemInstance.kind`) ; `trapping` : VDM 12 l.802-808 */
+  type: trappingCategorieSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
@@ -130,7 +132,7 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   remove: refs('quality', { min: 1 }).optional(),
 }).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
-  type: { label: 'Type d’arme' },
+  type: { label: 'Type d’objet' },
   groupes: { label: 'Groupes de l’objet' },
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
