@@ -167,6 +167,7 @@ export const effectTriggerSchema = enumNomme({
   onAllureForcee: 'Lancé plus vite que le pas',
   /** Le PORTEUR vient de désarmer la victime, dont l'arme tenue (`armeVisee`) tombe par `onLacher` (`jouerLeDesarmement`). CRB 021 l.195 */
   onDesarmement: 'En désarmant un adversaire',
+  onDesarme: 'En étant désarmé de cette arme',
   /** Le premier à prendre sur le corps du PORTEUR mort, en `victime` (`jouerLaDepouille`). VDM 09 l.415 */
   onDepouille: 'Dépouillé, mort',
   /** Le PORTEUR vient de désarmer la victime et saisit au vol son arme tenue (`armeVisee`). CRB 021 l.195 */

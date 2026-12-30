@@ -207,13 +207,14 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
     case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'sansObjetVise': case 'sortDeDeuxLanceurs': case 'sansPorteVisee': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat': case 'sortHorsCommande':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
+    case 'rituelSansZone': return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat), zone: refLabel('spells', r.zone, undefined, cat) };
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'cibleInattaquable': return { qui: r.qui, ...(r.sort && { sort: refLabel('spells', r.sort, undefined, cat) }) };
-    case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'rituelHorsDomaine': case 'rituelSansCreature': case 'rituelSansPortail': case 'rituelPrealableManque': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
+    case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'rituelHorsDomaine': case 'rituelSansCreature': case 'rituelSansPortail': case 'rituelSansVies': case 'rituelPrealableManque': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: libelleDeLaCible(r.raison, cat) }) };

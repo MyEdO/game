@@ -214,7 +214,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
@@ -290,6 +290,10 @@ export interface ActorView {
   possede?: (ref: RefDesignee) => boolean;
   /** Points d'Armure PORTÉE au corps (`sourcesDArmureA`, hors Armure de Trait). LDB 63 l.13 */
   armureDuCorps?: number;
+  /** Points d'Armure PORTÉE à la tête. VDM 12 l.837 */
+  armureDeLaTete?: number;
+  /** Points d'Armure PORTÉE à la Localisation `loc`, lus au champ `armureTouchee`. VDM 12 l.853 */
+  armureA?: (loc: HitLocation) => number;
   /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 05 l.397 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
@@ -598,6 +602,7 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
     return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
   }
+  if (sel.field === 'armureTouchee') return ctx.location && a.armureA?.(ctx.location);
   if (sel.field === 'minutesDepuisCorruption') return a.derniereCorruption === undefined ? undefined : ctx.gameTime - a.derniereCorruption;
   if (sel.field === 'heuresDepuisLaMort') return a.mortA === undefined ? undefined : Math.max(0, ctx.gameTime - a.mortA) / 60;
   return a[sel.field];
@@ -1730,6 +1735,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 02 l.620
   if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
     return arg === undefined ? null : { ...op, origine: { id: arg } };
   }
@@ -1776,6 +1782,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'grantTalent' && op.talent.choix === true && arg !== undefined) {
     const { envers, ...octroi } = op;
     return { ...octroi, talent: { id: op.talent.id, spec: envers ? ciblePsy.individu(arg) : arg } };
+  }
+  if (op.op === 'weaponRollMod' && op.flatMod === INDICE_TEMPLATE) {
+    return valeur === undefined ? null : { ...op, flatMod: valeur };
   }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };

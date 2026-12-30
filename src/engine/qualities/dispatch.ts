@@ -14,6 +14,7 @@ import type { Combatant, EffectSource, ItemInstance, Weapon, QualityInstance, So
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
+import type { TrappingTypeId } from '../../data/schemas/trappings.types';
 import { tuSi, type CibleEnVue } from '../ruleRefs';
 import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import { t } from '../../i18n';
@@ -21,7 +22,7 @@ import type { QualityCapabilities } from '../../data/schemas/defs/objets/qualiti
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
-import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
+import { genreDArtefactDe, groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { RaisonDuRefus } from '../journal';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -51,6 +52,8 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
+  /** L'état de l'objet (`ItemInstance.etat`), lu par `selonLObjet`. */
+  etat?: { id: string };
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
   trappingId?: string };
 
@@ -198,7 +201,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
-    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged));
+    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged), q.arg);
     lues.add(cle);
     const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
     const passive = [...(data?.passive ?? []), ...clauses.flatMap((c) => c.passive ?? [])];
@@ -242,12 +245,17 @@ const exemplairesDe = (q: QualityInstance, qualites: readonly QualityInstance[])
 const qualitesConferees = (q: QualityData | undefined, clauses: readonly ClauseDObjet[]): QualityInstance[] =>
   [...(q?.confere ?? []), ...clauses.flatMap((c) => c.confere ?? [])].map(qualityInstance);
 
-/** Les clauses de `q` que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
-function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number): ClauseDObjet[] {
+/** La catégorie de catalogue de chaque genre d'instance (`ItemKind`), l'inverse de `kindOf`. */
+const CATEGORIES: Readonly<Record<ItemInstance['kind'], TrappingTypeId>> = { melee: 'melee', distance: 'distance', armor: 'armor', ammo: 'ammunition', misc: 'trapping' };
+
+/** Les clauses de `q`, d'argument `arg`, que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
+function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number, arg?: string): ClauseDObjet[] {
   if (!q?.selonLObjet) return [];
-  const type = w.kind ?? w.type;
+  const genre = w.kind ?? w.type;
+  const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
-  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
+  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
+    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domaine === undefined || c.domaine.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les
@@ -273,12 +281,15 @@ function refusDeLaRune(w: QualityCarrier, q: QualityData, cat: Catalogue): Raiso
   return q.rune?.majeure && runes.filter((r) => r.majeure).length >= majeuresParObjet ? { motif: 'runesMajeuresAuMaximum', max: majeuresParObjet } : null;
 }
 
+/** La Qualité `q` compte-t-elle parmi les capacités magiques d'un artefact ? ADE II 04 l.216 ; VDM 12 l.786 */
+const estCapacite = (q: QualityData | undefined): boolean => !!q?.capabilities?.objetMagique && !q.malediction;
+
 /** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
  *  ADE II 04 l.216, l.251, l.371 */
 export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const propres = w.qualities ?? [];
-  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres))).map((x) => refKey(x.id, x.arg)); }));
-  return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
+  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres), q.arg)).map((x) => refKey(x.id, x.arg)); }));
+  return propres.filter((q) => estCapacite(entreeDe('qualities', q.id, cat)) && !conferees.has(refKey(q.id, q.arg)));
 }
 
 /** Ce qui empêche `w` de recevoir encore la Qualité `q`, ou `null` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle
@@ -289,9 +300,19 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
   const refus = qualiteRefusee(w, q.id, cat);
   if (refus) return refus;
   if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return { motif: 'qualiteDejaLa', qualite: { id: q.id } };
-  if (!capacites?.objetMagique) return null;
+  if (!estCapacite(entreeDe('qualities', q.id, cat))) return null;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax ? { motif: 'capacitesAuMaximum', max: capacitesMax } : null;
+}
+
+/** La Qualité `q` va-t-elle à l'objet `it` : de son genre d'artefact, avec un contenu qui y joue, et que rien n'y refuse
+ *  (`qualiteSuperflue`) ? VDM 12 l.784-930 ; ADE II 04 l.25-36 */
+export function vaALObjet(it: ItemInstance, q: QualityInstance, cat: Catalogue): boolean {
+  const fiche = entreeDe('qualities', q.id, cat);
+  const genre = genreDArtefactDe({ categorie: CATEGORIES[it.kind], shield: entreeDe('trappings', it.trappingId, cat)?.shield, artefact: it.artefact }, cat)?.id;
+  if (!fiche || (fiche.artefacts && !fiche.artefacts.some((a) => a === genre))) return false;
+  const joue = !fiche.selonLObjet || !!fiche.effects?.length || !!fiche.passive?.length || !!fiche.confere?.length || clausesALObjet(fiche, it, cat, 1).length > 0;
+  return joue && qualiteSuperflue(it, q, cat) === null;
 }
 
 /** La Qualité `id` de l'objet `w` en source d'un effet. */
@@ -323,9 +344,16 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
 
 /** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup` (`weaponRollMod` de phase `attaque`), une ligne par
  *  Qualité, ses exemplaires sommés, puis celle de l'arme pour ses propres passifs. LDB 62 l.292 ; DPG 34 l.53, l.71 */
-export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+export const lignesDAttaqueDeLObjet = (w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+  lignesDeJetDeLObjet(w, (op) => op.phase === 'attaque' && joueSurLeCoup(op, coup, cat), cat);
+
+/** Les modificateurs au jet de parade que l'arme `w` donne à son porteur (phase `paradeDuDefenseur`), une ligne par Qualité.
+ *  VDM 12 l.796, l.835 */
+export const lignesDeParadeDeLObjet = (w: ObjetALignes, cat: Catalogue): ModLine[] => lignesDeJetDeLObjet(w, (op) => op.phase === 'paradeDuDefenseur', cat);
+
+function lignesDeJetDeLObjet(w: ObjetALignes, joue: (op: Extract<GameOp, { op: 'weaponRollMod' }>) => boolean, cat: Catalogue): ModLine[] {
   const ligne = (label: string, ref: ModLine['ref'], ops: readonly GameOp[]): ModLine[] => {
-    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === 'attaque' && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
+    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && joue(op) ? n + modAuJet(op) : n), 0);
     return value ? [{ label, famille: 'jet', value, ref }] : [];
   };
   const qualites = resolveQualities(w, cat);
@@ -345,10 +373,15 @@ export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number
 }
 
 type RollPhase = Extract<GameOp, { op: 'weaponRollMod' }>['phase'];
+/** Le modificateur au jet d'un `weaponRollMod`, son Indice déjà substitué (`opAvecLArgument`). */
+function modAuJet({ flatMod = 0 }: Extract<GameOp, { op: 'weaponRollMod' }>): number {
+  if (typeof flatMod === 'string') throw new Error('`weaponRollMod.flatMod` : Indice non substitué.');
+  return flatMod;
+}
 /** Somme des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes (DR par défaut). */
 function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue, kind: 'drMod' | 'flatMod' = 'drMod'): number {
   let n = 0;
-  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += kind === 'drMod' ? op.drMod ?? 0 : modAuJet(op);
   return n;
 }
 

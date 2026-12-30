@@ -281,6 +281,7 @@ export const OPS_DE_L_ESPRIT = {
       allegeance: { camp: !o.contre ? campOf(ctx.caster) : campOf(ctx.caster) === 'groupe' ? 'hostile' : 'groupe', ...(o.contre ? { contre: o.contre } : {}), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
     if (o.contre) delete target.summon;
+    if (o.service) target.summon ??= { byId: ctx.caster.id, label: nomDeSource(ctx), ...(ctx.sourceSpellId ? { spellId: ctx.sourceSpellId } : {}) };
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },
   deitySkillMod: (o, { target, ctx, cat, sujets, appliquer, lecteurDe }, rang) => {

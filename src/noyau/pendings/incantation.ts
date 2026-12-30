@@ -121,7 +121,7 @@ export type IncantationEnCours = IncantationDue & PendingBase;
  *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures et son `site`, la scène qu'il ne peut quitter (`lieu`,
  *  absente entre deux aventures), la `sorte` de ce qu'il appelle (`ritual.sortes`), le Domaine choisi pour ce qu'il crée, les `traits` qu'il lui donne, le `familier` qu'il crée, l'`objet` du lanceur qu'il vise, sa
  *  `creature` (une présente, qu'il prend pour cible, ou la fiche qu'il nomme), le NI imprimé `cn` qu'elle lui donne, les DR des `recherches`
- *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
+ *  qui l'ont préparé et le nombre de ses Tests `prealables` réussis, et les bêtes promises à la mort (`victimes`, `ritual.carnage`) ; `averti` : son lanceur sait qu'une créature hostile l'attendra à la scène suivante. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
 export interface RituelEnCours {
   lanceurId: string;
   sort: string;
@@ -141,6 +141,8 @@ export interface RituelEnCours {
   /** L'accès choisi (`ritual.portail`), et le seuil qui reçoit les zones du Rituel. VDM 02 l.571 */
   portail?: { id: string; seuil: PoseDeZone };
   recherches?: number;
+  victimes?: string[];
+  averti?: true;
   prealables?: number;
 }
 

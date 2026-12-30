@@ -1538,6 +1538,7 @@ export function srcLabel(src: CodexTarget | undefined, nature: string, cat: Cata
 // avec le collecteur qui produit ces `PassiveMod` : les DEUX canaux (`skillMod`/`testMod` ici,
 // `charMod` là-bas) le lisent sans cycle d'import. Ré-exporté pour ses consommateurs.
 import { passivePartLine } from './trauma';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
 import { matchApplies, type JugeDesConditions, type SujetDeLaLigneTests } from './talentsPossedes';
@@ -1663,7 +1664,7 @@ const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, empoigne: boole
 };
 
 /** L'issue que donne l'op `o`. */
-const issueDe = ({ plancher, reussite, echec }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec });
+const issueDe = ({ plancher, reussite, echec, rate }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec, ...(rate ? { rate } : {}) });
 
 /** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
  *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade ; `monde` : celui où il
@@ -1684,10 +1685,10 @@ export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat
   return !!ctx && passifsAvecLesTraits(c, cat).some(({ op }) => op.op === 'deuxJets' && porteeAtteinte(c, op, ctx, cat));
 }
 
-/** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, et la source qui l'y porte, de ce
+/** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, ou l'objet tenu que ce jeu consomme (VDM 12 l.743), et la source qui l'y porte, de ce
  *  que le jet gagne avec un `testMod`, les Sorts sous leur pool, ou, faute d'un tel gain, de l'issue que donne un
  *  `issueDuTest` ; `null` sans l'un ni l'autre. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
-export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue): { effet: ActiveEffect; source: LigneDeSource } | null {
+export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue): (({ effet: ActiveEffect } | { objet: string }) & { source: LigneDeSource }) | null {
   const ctx = contexteDuJetDe(c, jet, cat);
   if (!ctx) return null;
   const montants = (joue?: GameOp) => {
@@ -1695,8 +1696,8 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
     return { valeur: combatTestPenalty(c, q, cat), dr: sommeDesModificateursDR([...drDesEffets(c, q, cat), ...drPassifs(c, q, cat)]) };
   };
   const sans = montants();
-  type Offre = { effet: ActiveEffect; gain: number; source: LigneDeSource };
-  const offres = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op): Offre[] => {
+  type Offre = ({ effet: ActiveEffect } | { objet: string }) & { gain: number; source: LigneDeSource };
+  const desEffets = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op): Offre[] => {
     const ref = effectRef(effet);
     const nom = { label: effet.label, famille: 'jet' as const, ref: cibleEnVue(ref), cause: `${ref ? `${ref.category}/${ref.id}` : effet.label}/auChoix` };
     if (donneLIssue(c, op, ctx, false, cat) && op.usage) return [{ effet, gain: 1, source: { ...nom, sens: 'issue' as const, issue: issueDe(op) } }];
@@ -1705,8 +1706,12 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
     const leve = { valeur: sans.valeur - avec.valeur, dr: sans.dr - avec.dr };
     return [{ effet, gain: -leve.valeur - 10 * leve.dr, source: { ...nom, sens: 'modificateur' as const, leve } }];
   }));
-  const meilleur = offres.reduce<Offre | null>((m, o) => (o.gain > (m?.gain ?? 0) ? o : m), null);
-  return meilleur && { effet: meilleur.effet, source: meilleur.source };
+  const desObjets = passifsDesObjetsPortes(c, cat).flatMap(({ objet, ops }) => ops.flatMap((op): Offre[] => {
+    if (op.op !== 'testMod' || op.usage !== 'auChoix' || op.unite !== 'dr' || typeof op.amount !== 'number' || !porteeAtteinte(c, op, ctx, cat)) return [];
+    const ref = objet.trappingId ? { ref: cibleEnVue({ category: 'trappings', id: objet.trappingId }) } : {};
+    return [{ objet: objet.uid, gain: 10 * op.amount, source: { label: dataLabel(objet.label), famille: 'jet', ...ref, cause: `objet/${objet.uid}/auChoix`, sens: 'modificateur', leve: { valeur: 0, dr: -op.amount } } }];
+  }));
+  return [...desEffets, ...desObjets].reduce<Offre | null>((m, o) => (o.gain > (m?.gain ?? 0) ? o : m), null);
 }
 
 /** Les effets de `cible` dont un `incomingAttackMod` ne sert qu'à la prochaine attaque qui la vise, et que celle de
@@ -1829,22 +1834,22 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
  *  l'impose. AA 06 l.531 ; PDTC 27 l.15 ; VDM 08 l.345-346 */
-export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; sort: string | undefined }[] {
+export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined; auteur: string | undefined; sort: string | undefined }[] {
   return passifsSubis(c, cat).flatMap((m) => {
     if (m.op.op !== 'tourImpose') return [];
     const effet = effetsAgissants(c).find((e) => e.passive?.some((o) => o === m.op));
     const lancer = effet && lancerDe(effet);
-    return [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? lancer?.casterId, sort: lancer?.spellId }];
+    return [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? lancer?.casterId, auteur: m.de, sort: lancer?.spellId }];
   });
 }
 
 /** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures : celle d'un
  *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
- *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 */
+ *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875 */
 export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; source?: NomDeDonnee } | undefined {
   const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
-  const effets = toursImposes(c, cat).flatMap(({ op, source }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && designee === undefined) ? []
-    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee } : {}) }]));
+  const effets = toursImposes(c, cat).flatMap(({ op, source, auteur }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && (designee ?? auteur) === undefined) ? []
+    : [{ parmi: op.parmi, source, ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
   return effets.find((e) => e.parmi === 'allies') ?? effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 

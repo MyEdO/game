@@ -591,11 +591,12 @@ const sousLePlafond = (success: boolean, sl: number, plafondDR: number | undefin
 
 /** L'issue `success`, `sl` telle que les sources de `cible` la changent (`issueDuTest`), au dé inchangé : sous un plancher,
  *  un échec réussit à ce DR et une réussite ne descend pas dessous ; un palier se gagne, jamais ne se perd.
- *  LDB 43 l.162 ; VDM 09 l.361 ; DSLF 019 l.53 */
+ *  Un échec d'office (`rate`) rate toujours. LDB 43 l.162 ; VDM 09 l.361 ; DSLF 019 l.53 ; VDM 12 l.808 */
 function sousLesIssues(success: boolean, sl: number, cible: Cible, paliers: SeuilsDesPaliers): { success: boolean; sl: number } {
   const seuils: Record<SLTier, number> = { minime: 0, ...paliers };
   return cible.sources.reduce((r, { issue }) => {
     if (!issue) return r;
+    if (issue.rate && issue.echec) return { success: false, sl: Math.min(r.sl, -seuils[issue.echec]) };
     if (!r.success) return issue.plancher !== undefined ? { success: true, sl: issue.plancher } : issue.echec ? { ...r, sl: Math.min(r.sl, -seuils[issue.echec]) } : r;
     return { ...r, sl: Math.max(r.sl, issue.plancher ?? r.sl, issue.reussite ? seuils[issue.reussite] : r.sl) };
   }, { success, sl });

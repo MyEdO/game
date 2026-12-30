@@ -44,7 +44,7 @@ import { nomDe } from '../nom';
 import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from '../polymorph';
 import { applyActiveEffect } from '../effetsActifs';
 import { traitsPsyAuChoix } from '../psych/opsPsy';
-import { exemplaireSansEffet } from '../items/don';
+import { exemplaireSansEffet, leverDeLExemplaire } from '../items/don';
 import { itemCapability } from '../capabilities';
 import { remettreEnEtat } from '../repair';
 import { estLEffet } from '../cibleDesignee';
@@ -276,7 +276,14 @@ export const OPS_DE_LA_DUREE = {
     appliquer({ op: 'aura', ...aura }, duree);
   },
   // CRB 047 l.89
-  effetDurable: (o, { target, ctx, cat, sujets, source, dureeDuFait, appliquer, absorber, lecteurDe }, rang) => {
+  effetDurable: (o, { target, ctx, cat, sujets, source, dureeDuFait, appliquer, absorber, lecteurDe, auMoinsUnObjetEnJeu }, rang) => {
+    if (o.objetVise) {
+      for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => !i.effetsDurables?.includes(o.effet))) {
+        it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
+        appliquer({ op: 'effetDurable', effet: o.effet, objetVise: true }, undefined, objetTenu(it));
+      }
+      return;
+    }
     if (o.objet) {
       const it = garanti(exemplaireSansEffet(target, o.objet.id, o.effet), o.objet.id, 'exemplaire'); // `opSansObjet`
       it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
@@ -303,7 +310,12 @@ export const OPS_DE_LA_DUREE = {
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
   // CRB 047 l.89 ; ZI 13 l.518
-  leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber }) => {
+  leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber, appliquer, auMoinsUnObjetEnJeu }) => {
+    if (o.effet && o.objetVise) {
+      const { effet } = o;
+      for (const it of auMoinsUnObjetEnJeu(o.op).filter((i) => leverDeLExemplaire(i, effet))) appliquer(o, undefined, objetTenu(it));
+      return;
+    }
     if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.160
     const portes: Applique = [];
     const vise = effetVise(o, ctx, cat);

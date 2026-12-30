@@ -465,6 +465,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   rituelHorsDomaine: [{ sort: { id: 'drain' }, qui: HILDA }],
   rituelSansPortail: [{ sort: { id: 'drain' }, qui: HILDA }],
   rituelSansCreature: [{ sort: { id: 'drain' }, qui: HILDA }],
+  rituelSansVies: [{ sort: { id: 'drain' }, qui: HILDA }],
+  rituelSansZone: [{ sort: { id: 'drain' }, zone: { id: 'drain' }, qui: HILDA }],
   rituelPrealableManque: [{ sort: { id: 'drain' }, qui: HILDA }],
   rituelSansFamilier: [{ sort: { id: 'drain' }, qui: HILDA }],
   rituelDUnFamilier: [{ sort: { id: 'creer-un-familier' }, qui: HILDA }],

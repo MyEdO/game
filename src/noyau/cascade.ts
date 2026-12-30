@@ -1944,14 +1944,14 @@ export function reprendreLaPileALArrivee(get: Get, set: Set): void {
 }
 
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
- *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
+ *  ni un lancement qui le vise (`ciblesDesLancements`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`) ni celui que vise l'une d'elles (`choiceTargetId`),
  *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
  *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre ; un membre du bord revient à l'équipage (`rendreALEquipage`). #5166 #2333 #5350 */
 export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
   const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
   etapes.push(...s.deferredUpkeepQueue);
-  const portes = new Set([...ciblesDesLancements(s), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const portes = new Set([...ciblesDesLancements(s), ...etapes.flatMap((st) => [...porteursDeLEtape(st), ...(st.meta?.choiceTargetId ? [st.meta.choiceTargetId] : [])])]);
   const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
   if (!libres.length) return;
   set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });

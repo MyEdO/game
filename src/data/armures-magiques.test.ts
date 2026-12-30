@@ -75,6 +75,6 @@ describe('les pièces, l’espèce et la taille (ADE II 04 l.306-337, l.378-383)
   });
   it('chaque capacité magique d’armure ou de bouclier est posée par une rangée', () => {
     const posees = new Set(effectTables.flatMap((t) => t.entries.flatMap((r) => r.ops.flatMap((o) => (o.op === 'poserDesQualites' ? (o.qualities ?? []).map((q) => q.id) : [])))));
-    expect(qualities.filter((q) => q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
+    expect(qualities.filter((q) => !q.malediction && q.artefacts?.some((a) => a === 'armure' || a === 'bouclier') && !posees.has(q.id)).map((q) => q.id)).toEqual([]);
   });
 });

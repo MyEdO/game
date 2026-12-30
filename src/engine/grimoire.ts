@@ -415,7 +415,7 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
 }
 
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
- *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
+ *  livre n'en imprime aucune). VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
   return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }

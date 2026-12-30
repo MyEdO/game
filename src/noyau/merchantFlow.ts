@@ -11,14 +11,23 @@ import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf } from '../engine/items/gabarit';
-import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
+import {
+  detecterLObjet,
+  exclureLaMagie,
+  jaugerLObjet,
+  porteUneAura,
+  reconnueParLeTalent,
+  resteAApprendre,
+  telQueSu,
+  toutApprendre,
+} from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
 import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
 import { groupesDe } from '../engine/groups';
-import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
+import { effetActif, finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
 import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
@@ -2119,23 +2128,29 @@ function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue
   if (item) return { target: { itemUid: uid }, cible: { ...item, label: itemLabel(item, cat) }, objet: item };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
-    if (ligne) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), objet: objetsDeLaLigne(s, ligne)[0] };
+    if (!ligne) continue;
+    const objet = objetsDeLaLigne(s, ligne)[0];
+    return { target: { gear: { scope, uid } }, cible: { ...cibleDeLaLigne(ligne), qualities: objet?.qualities }, objet };
   }
   return null;
 }
 
 /** Ce que lit le refus d'une Évaluation : le nom de la cible, la Détection déjà tentée et le jour de l'Évaluation
  *  manquée. */
-type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number };
+type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number; qualities?: ItemInstance['qualities'] };
 
 /** La cible d'Évaluation d'une ligne de butin : l'objet que son lot transfère, sinon son Effet d'origine, sous le nom de
  *  la ligne. */
-export const cibleDeLaLigne = (g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label });
+export const cibleDeLaLigne = (g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label, qualities: g.transfert?.lot[0].qualities });
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
  *  `marche-evaluation-delai-jours`) ; 0 : elle se retente. */
 const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
   (cible.appraiseTriedDay === undefined ? 0 : Math.max(0, cible.appraiseTriedDay + Number(regle('marche-evaluation-delai-jours', cat)) - jour));
+
+/** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 12 l.741 */
+const quiReconnait = (party: readonly Combatant[], { qualities }: Pick<CibleDEvaluation, 'qualities'>, cat: Catalogue): Combatant | undefined =>
+  qualities && party.find((h) => !isOutOfAction(h) && reconnueParLeTalent({ qualities }, h, cat));
 
 /** Refus de l'Évaluation (`evaluation`) ou de la Détection d'artefact (`detection`) de `cible` au jour `jour` : manquée trop
  *  récemment (règle maison `marche-evaluation-delai-jours`), personne ne peut la tenter (LDB 09 l.30), ou chaque
@@ -2143,6 +2158,7 @@ const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>,
 export function refusDEvaluation(
   party: Combatant[], cible: CibleDEvaluation, mode: ModeDEvaluation, jour: number, cat: Catalogue = catalogueDuProcessus(),
 ): RaisonDuRefus | null {
+  if (quiReconnait(party, cible, cat)) return null;
   if (mode === 'detection') return refusDeDetection(party, cible, cat);
   const jours = joursAvantDeRetenter(cible, jour, cat);
   return jours > 0 ? { motif: 'evaluationARetenter', objet: dataLabel(cible.label), jours } : appraiseRefus(party, cat);
@@ -2156,6 +2172,13 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
   const cible = cibleAEvaluer(get(), aEvaluer, cat);
   if (!cible) return void refuserGeste(get, set, { motif: 'objetSansPorteur' });
   if (refuseSi(get, set, (s) => refusDEvaluation(s.party, cible.cible, mode, dayIndex(s.gameTime), cat))) return;
+  const temoin = quiReconnait(get().party, cible.cible, cat);
+  if (temoin) {
+    const su = structuredClone(cible.objet);
+    patchAppraiseTarget(get, set, cible.target, { apprendre: (it) => void toutApprendre(it, cat) });
+    get().ecrireAuJournal(entreeDeFait(temoin, faitDeConnaissance(temoin, objetTenu(su), toutApprendre(su, cat))));
+    return;
+  }
   openAppraise(get, set, aEvaluer, mode, cible.cible);
 }
 

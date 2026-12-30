@@ -64,7 +64,8 @@ export const MOTS_DES_OBJETS = {
   damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),
   giveTrapping: (o, cat) => {
-    const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '');
+    const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '')
+      + (o.etat ? t('codex.op.remiseDObjet.etat', { etat: refLabel('etatsDObjet', o.etat, undefined, cat) }) : '');
     if (o.aChoisir) return t('codex.op.objetAComposer') + terme;
     if (o.aComposer) return 'plafond' in o.aComposer ? t('codex.op.objetAComposer') : t('codex.op.objetAComposer.introuvable', { fois: o.aComposer.foisSonPrix });
     const { compte, echelle } = quantiteRemise(o, cat);
@@ -103,7 +104,10 @@ export const MOTS_DES_OBJETS = {
   revelerLeDefaut: (o) => t('codex.op.defautDeRune', { issue: t(`rune.defaut.${o.issue}`) }),
   taillerLObjet: (o) => o.pour ? t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] }) : t(o.armures ? 'codex.op.objetTaille.armure' : 'codex.op.objetTaille.porteur'),
   poserDesQualites: (o, cat) => {
-    if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
+    if (o.auChoix) return t(`codex.op.qualite.pose.${o.auChoix}AuChoix`);
+    const { retire } = o;
+    const retraits = [...(retire?.malediction ? [t('codex.op.qualite.retire.malediction')] : []), ...(retire?.qualities ? [t('codex.op.qualite.retire', { qualites: retire.qualities.map((id) => refLabel('qualities', { id }, undefined, cat)).join(', ') })] : [])];
+    if (retraits.length) return [...retraits, ...(o.qualities ? [t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') })] : [])].join(', ');
     return o.qualities?.length ? t('codex.op.qualite.pose', { qualites: o.qualities.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.target) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) + (o.defaut ? t('codex.op.qualite.pose.defaut') : '') : t('codex.op.qualite.pose.aCacher');
   },
   objetPerdu: (o, cat) => o.gardes ? t('codex.op.objetPerdu.gardes') : o.enEtat ? t('codex.op.objetPerdu.enEtat', { etat: refLabel('etatsDObjet', o.enEtat, undefined, cat) }) : o.cibleObjet ? t('codex.op.objetPerdu.tous', { objets: mentionDeLObjetVise(o.cibleObjet, cat) }) : o.enMetal ? t('codex.op.objetPerdu.enMetal', { defaut: refLabel('qualities', o.enMetal, undefined, cat) }) : o.aLaTire ? t('codex.op.objetPerdu.aLaTire') : o.magiques ? t(o.tirage === 'auHasard' ? 'codex.op.objetPerdu.magiques.auHasard' : o.tirage === 'auChoix' ? 'codex.op.objetPerdu.magiques.auChoix' : 'codex.op.objetPerdu.magiques.plusPrecieux') : t(o.encMax === undefined ? `codex.op.objetPerdu.${o.tirage}` : 'codex.op.objetPerdu.leger', { enc: o.encGarde ?? o.encMax ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '', valeur: o.valeurMin ? formatMoney(fromBrass(o.valeurMin)) : '' }),

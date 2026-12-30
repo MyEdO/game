@@ -98,7 +98,9 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     return Math.max(0, ...possedees({ id }).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));
   }));
   vue.possede = (ref) => possedees(ref).length > 0;
-  champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
+  vue.armureA = (loc) => sourcesDArmureA(c, loc, cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0);
+  champParesseux(vue, 'armureDuCorps', () => vue.armureA!('corps'));
+  champParesseux(vue, 'armureDeLaTete', () => vue.armureA!('tete'));
   champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
   champParesseux(vue, 'altitude', () => Math.max(altitudeDe(c, cat), (c.altitude ?? 0) * METRES_PAR_PIED));
   champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));

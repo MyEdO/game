@@ -15,7 +15,6 @@ import { spells, domains } from './index';
 import { schema as spellsSchema } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
 import { arcaneDomainsOf, eligibleTalent, learnableSpells, rituelJouable, spellCost } from '../engine/grimoire';
-import rawManifest from './raw.manifest.json';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -62,11 +61,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 });
 
 describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
-  it('les Rituels de pierres gardiennes et de pierre de pouvoir, « Créer un familier », « Créer un Fabriqué », « Matérialiser le marais-vivant », « Imprégner un bâton », les trois élémentaires incarnés, « Lier un esprit », « Lien spirituel », « Les Faux croisées » et « Éveiller l’idole » ; les autres sont nommés au manifeste', () => {
-    expect(RITUELS.filter(rituelJouable).map((r) => r.id).sort()).toEqual(['corrompre-une-pierre-gardienne', 'creer-un-fabrique', 'creer-un-familier', 'creer-une-pierre-de-pouvoir', 'creer-une-propriete-de-pierre-gardienne', 'eveiller-l-idole', 'graver-une-pierre-d-ogham', 'impregner-un-baton', 'invocation-de-jack-des-cendres', 'invocation-de-l-elementaire-incarne-de-la-mort', 'invocation-du-predateur-sanglant', 'les-faux-croisees', 'lien-spirituel', 'lier-un-esprit-a-une-pierre-de-pouvoir', 'materialiser-le-marais-vivant']);
-    const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
-    const plat = (texte: string) => texte.replace(/’/g, "'");
-    expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);
+  it('chaque Rituel se joue', () => {
+    expect(RITUELS.filter((r) => !rituelJouable(r)).map((r) => r.id)).toEqual([]);
   });
 });
 

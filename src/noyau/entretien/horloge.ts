@@ -163,7 +163,9 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place:
     const { travelPlan } = get();
     const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
     set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()), ...(travelPlan?.vehicle && coques.includes(travelPlan.vehicle) ? { travelPlan: { ...travelPlan } } : {}) });
-    garderSousLeursScenes(get, set, gardees);
+    // Une fiche que la fin d'un effet a retirée de sa scène n'y revient pas. VDM 02 l.732
+    const restent = new Set(fichesGardees(get()).map((g) => g.fiche.id));
+    garderSousLeursScenes(get, set, gardees.filter((g) => restent.has(g.fiche.id)));
     for (const coque of coques) persistHullWounds(get, set, coque);
   }
 }

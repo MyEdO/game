@@ -543,8 +543,11 @@ export function ouvrirEntreLesCibles(get: Get, set: SetFn, caster: Combatant, la
 export function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
   const ecrit = caster.items?.find((i) => i.uid === uid);
   if (!ecrit) return;
+  const parLEsprit = !!ecrit.etat?.esprit; // VDM 12 l.745
+  if (parLEsprit && !reussie) return;
   if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: sort.id } }, cat);
-  delete ecrit.ebauche;
+  if (parLEsprit) ecrit.sortRetenu = sort.id;
+  else delete ecrit.ebauche;
   a.push(entreeDeGeste({ id: caster.id, nom: nomDe(caster) }, { verbe: 'inscrire', sort, objet: objetTenu(ecrit) }));
 }
 

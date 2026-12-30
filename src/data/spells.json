@@ -18898,21 +18898,6 @@
                               }
                             ]
                           }
-                        },
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "caster",
-                            "ops": [
-                              {
-                                "op": "leverLEffetDurable",
-                                "spell": {
-                                  "id": "destrier-d-ombre"
-                                }
-                              }
-                            ]
-                          }
                         }
                       ]
                     }
@@ -19133,21 +19118,6 @@
                                   }
                                 ]
                               }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "caster",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "spell": {
-                                      "id": "destrier-d-ombre"
-                                    }
-                                  }
-                                ]
-                              }
                             }
                           ]
                         }
@@ -19344,21 +19314,6 @@
                                           }
                                         ]
                                       }
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "caster",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "spell": {
-                                      "id": "destrier-d-ombre"
                                     }
                                   }
                                 ]
@@ -64120,30 +64075,49 @@
             ]
           },
           "alors": {
-            "kind": "test",
-            "test": {
-              "characteristic": "intelligence",
-              "difficulty": "intermediaire",
-              "jeteur": "auteur"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "corruptionExposure",
-                    "niveau": "moderee",
-                    "nature": "spirituelle"
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "malediction-decryptee",
+                      "objetVise": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "intelligence",
+                  "difficulty": "intermediaire",
+                  "jeteur": "auteur"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "moderee",
+                        "nature": "spirituelle"
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           }
         }
       ]
@@ -65448,6 +65422,9 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -65463,8 +65440,42 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualities": [
+              {
+                "id": "maudit"
+              }
+            ]
+          },
+          {
+            "op": "poserDesQualites",
+            "auChoix": "bienfait"
+          },
+          {
+            "op": "poserDesQualites",
+            "auChoix": "mefait"
+          }
+        ]
+      }
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "objetPerdu",
+            "tirage": "vise"
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -65489,7 +65500,27 @@
       "components": "Aucun, mais vous devez pouvoir accéder à l'objet à maudire.",
       "conditions": "Aucune.",
       "sacrifices": "Une malédiction est alimentée par la force vitale de son créateur. Il doit sacrifier un unique Point de Blessure, qui ne guérira jamais. De plus, ce processus équivaut à une Exposition Modérée à la Corruption (voir **WFJDR**, page 182).",
-      "consequences": "Le Rituel échoue et les composants sont détruits."
+      "consequences": "Le Rituel échoue et les composants sont détruits.",
+      "sacrifice": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "attrMod",
+              "attr": "wounds",
+              "mod": -1,
+              "auTotal": true
+            },
+            {
+              "op": "corruptionExposure",
+              "niveau": "moderee",
+              "nature": "spirituelle"
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -66860,6 +66891,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "saphir-veritable"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -66884,6 +66918,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "mortegemme"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -66908,6 +66945,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "ambrespectre"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -66932,6 +66972,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "luminante"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -66956,6 +66999,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "rubis-igne"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -66980,6 +67026,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "pierre-d-or"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -67004,6 +67053,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "cristal-de-brume"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -67028,6 +67080,9 @@
                   "op": "giveTrapping",
                   "objet": {
                     "id": "vitaellum"
+                  },
+                  "etat": {
+                    "id": "receptacle"
                   }
                 }
               ]
@@ -68093,7 +68148,13 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unite": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -68110,7 +68171,234 @@
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "$arg"
+                },
+                "count": 1,
+                "camp": "neutre",
+                "dansLaZone": {
+                  "id": "octogramme"
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "gesteOffert",
+                            "sansEcheance": true,
+                            "cout": "gratuit",
+                            "viseUnEtre": true,
+                            "parmi": {
+                              "kind": "all",
+                              "of": [
+                                {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "group",
+                                  "ref": {
+                                    "id": "demon"
+                                  }
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "neutre"
+                                }
+                              ]
+                            },
+                            "flow": {
+                              "kind": "choix",
+                              "invite": "Que lui offrez-vous pour qu’il vous serve ?",
+                              "options": [
+                                {
+                                  "id": "blessures",
+                                  "label": "1 point de Blessures, perdu de votre maximum",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "attrMod",
+                                              "attr": "wounds",
+                                              "mod": -1,
+                                              "auTotal": true
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "sort": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "force",
+                                  "label": "1 point de Force",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charDamage",
+                                              "characteristic": "force",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "sort": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "endurance",
+                                  "label": "1 point d’Endurance",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charDamage",
+                                              "characteristic": "endurance",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "sort": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "rien",
+                                  "label": "Rien"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -68150,9 +68438,361 @@
         },
         "drMax": 3,
         "minutes": 60
-      }
+      },
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 2
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "force",
+                        "amount": 1
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "endurance",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "carnage": true
     },
-    "maison": "Valeurs maison (#6925) : une recherche prend une heure et un Test de Savoir (Démonologie) Intermédiaire, dont les DR s’ajoutent jusqu’aux +3 du livre ; la semaine d’une Activité les donne tous. Le NI d’un démon sans Force Mentale est sa Force."
+    "maison": "Valeurs maison (#6925) : une recherche prend une heure et un Test de Savoir (Démonologie) Intermédiaire, dont les DR s’ajoutent jusqu’aux +3 du livre ; la semaine d’une Activité les donne tous. Le NI d’un démon sans Force Mentale est sa Force. Le carnage : des bêtes du lanceur, mises à mort au début, dont les Blessures valent ensemble le NI. Entre deux aventures, connaître *Octogramme* suffit ; l’Octogramme tient le temps des recherches, puis autant que le démon (LDB 50 l.55 dit des minutes, VDM 02 l.632 des jours). Le pacte : contre l’un des sacrifices que les Rituels impriment, il sert le lanceur jusqu’à son terme. L’affront : un Test opposé de Force Mentale, dont la perte fait surgir un démon mineur de son dieu.",
+    "echec": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "characteristic": "force-mentale"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "demons-de-khorne"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "sanguinaire-de-khorne"
+                  },
+                  "count": 1,
+                  "camp": "adverse"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "demons-de-nurgle"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "porte-peste-de-nurgle"
+                    },
+                    "count": 1,
+                    "camp": "adverse"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "demons-de-slaanesh"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "demonette-de-slaanesh"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "demons-de-tzeentch"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "horreur-rose-de-tzeentch"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "demons-mineurs-profil-generique"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "demons-de-khorne"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "sanguinaire-de-khorne"
+                  },
+                  "count": 1,
+                  "camp": "adverse"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "demons-de-nurgle"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "porte-peste-de-nurgle"
+                    },
+                    "count": 1,
+                    "camp": "adverse"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "demons-de-slaanesh"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "demonette-de-slaanesh"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "demons-de-tzeentch"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "horreur-rose-de-tzeentch"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "demons-mineurs-profil-generique"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    }
   },
   {
     "id": "invocation-de-l-elementaire-incarne-de-la-mort",
@@ -68892,6 +69532,10 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions",
+      "sousEffet": "malediction-decryptee"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -68907,6 +69551,34 @@
       ]
     },
     "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "retire": {
+              "malediction": true,
+              "qualities": [
+                "maudit"
+              ]
+            },
+            "qualities": [
+              {
+                "id": "magique"
+              }
+            ]
+          },
+          {
+            "op": "leverLEffetDurable",
+            "effet": "malediction-decryptee",
+            "objetVise": true
+          }
+        ]
+      }
+    },
+    "echec": {
       "kind": "sequence",
       "etapes": []
     },
@@ -68923,7 +69595,34 @@
       "components": "Aucun, mais vous avez besoin de l'objet maudit.",
       "conditions": "À la suite d'un Sort *Décrypter une malédiction* (voir page 26) réussi, l'objet doit s'avérer maudit.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Calme Accessible (+20)** ou subir une Exposition Modérée à la Corruption (voir **WFJDR**, page 182).",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "moderee",
+                "nature": "spirituelle"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   {
@@ -68935,7 +69634,13 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -68951,8 +69656,216 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "characteristic": "force-mentale"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi",
+                "contre": true
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "lanceur",
+                "service": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "blessee-au-service",
+                            "sansEcheance": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "blessee-au-service"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "soi",
+                          "contre": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "dissiper",
+                          "sort": {
+                            "id": "lier-une-bete-monstrueuse"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi",
+                "contre": true
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "lanceur",
+                "service": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "blessee-au-service",
+                            "sansEcheance": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "blessee-au-service"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "soi",
+                          "contre": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "dissiper",
+                          "sort": {
+                            "id": "lier-une-bete-monstrueuse"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -68993,8 +69906,51 @@
           },
           "count": 1
         }
-      ]
-    }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          }
+        ]
+      }
+    },
+    "maison": "Valeurs maison (#6925) : la bête est l’une de celles que le lanceur a devant lui. Au terme, celle qu’on a blessée à votre service vous attaque, une autre s’en va. Le NI d’une bête sans Force Mentale reste celui de ses Blessures ; son Test opposé se fait sous sa Force."
   },
   {
     "id": "lier-un-esprit-a-une-pierre-de-pouvoir",
@@ -69114,7 +70070,7 @@
         "presentes": true
       }
     },
-    "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; les esprits semblables à l’élémentaire mineur sont le Petit élémentaire, le démon mineur au profil générique et le Fantôme. Valeurs maison révisables (#6255, #6925).",
+    "maison": "Le réceptacle est une pierre de pouvoir née du Rituel qui la crée, ou une plante enchantée du lanceur (HEPG 37 l.13) ; les esprits semblables à l’élémentaire mineur sont le Petit élémentaire, le démon mineur au profil générique et le Fantôme. Valeurs maison révisables (#6255, #6925).",
     "echec": {
       "kind": "sequence",
       "etapes": []

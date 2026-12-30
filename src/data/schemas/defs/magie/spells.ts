@@ -117,6 +117,8 @@ const ritualSchema = nommerChamps(z.strictObject({
   recherches: recherchesDuRituelSchema.optional(),
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
+  /** Des bêtes du lanceur mises à mort au début, dont les Blessures valent le NI. VDM 02 l.385, l.624 */
+  carnage: z.literal(true).optional(),
   /** VDM 02 l.389 */
   sacrifice: flowHorsDuLancer.optional(),
   /** VDM 02 l.543 */
@@ -144,6 +146,7 @@ const ritualSchema = nommerChamps(z.strictObject({
   prealables: { label: 'Tests préalables', hint: 'Manqué, l’un d’eux arrête le Rituel sans ses conséquences' },
   recherches: { label: 'Recherches préalables' },
   composants: { label: 'Composants consommés' },
+  carnage: { label: 'Vies à prendre', hint: 'Des bêtes du lanceur, dont les Blessures valent ensemble le Seuil d’incantation' },
   sacrifice: { label: 'Sacrifice au début' },
   heuresDePreparation: { label: 'Heures de préparation', hint: 'Passées avant le premier tour, hors d’une Activité' },
   chaqueRound: { label: 'Épreuve de chaque Round' },

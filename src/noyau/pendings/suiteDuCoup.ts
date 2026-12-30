@@ -44,6 +44,8 @@ export interface ToucheDeManoeuvre {
 export interface PendingWardSave {
   seuils: SeuilDeSauvegarde[];
   suite: SauvegardeSuite;
+  /** Le dé inverse d'une sauvegarde : atteint, il fait toucher le coup manqué. VDM 12 l.866 */
+  rattrape?: true;
 }
 
 /** CHARGE d'une étape d'ABSORPTION : l'objet `objet` (uid) du porteur retranche le dé des Blessures du coup, et la suite du

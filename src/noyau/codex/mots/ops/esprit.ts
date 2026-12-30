@@ -50,5 +50,5 @@ export const MOTS_DE_L_ESPRIT = {
     ? t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id })
     : t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.espece.permanente' : 'codex.op.jetDeMutation.espece'),
   partagerLesTraitsPsy: () => t('codex.op.traits.commun'),
-  allegeance: (o, cat) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.contre ? t('codex.op.allegeance.contre') : t(`codex.op.allegeance.${o.conduite}`) + pendant(o, cat),
+  allegeance: (o, cat) => o.prudent ? t(`codex.op.allegeance.prudent.${o.prudent}`, { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.portage ? t('codex.op.allegeance.portage', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : o.contre ? t('codex.op.allegeance.contre') : o.service ? t('codex.op.allegeance.service', { conduite: t(`codex.op.allegeance.${o.conduite}`) }) : t(`codex.op.allegeance.${o.conduite}`) + pendant(o, cat),
 } satisfies Partial<MotsDesOps>;

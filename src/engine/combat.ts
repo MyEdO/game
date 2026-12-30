@@ -190,7 +190,7 @@ import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation'
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
-  lignesDAttaqueDeLObjet,
+  lignesDAttaqueDeLObjet, lignesDeParadeDeLObjet,
   qualityCritTriggered,
   parryDRAdjust,
   qualityDamageStep,
@@ -769,6 +769,8 @@ export interface AttackResult {
    *  de touche APPLIQUE l'issue au lieu d'en redemander un, et un coup qui repasse par le registre après
    *  une autre fenêtre (Déviation) ne rejoue pas la sauvegarde. */
   sauvegarde?: { sauve: boolean };
+  /** Le dé qui rattrape ce coup manqué est tombé (`coupManqueRattrape`), la touche refaite ou non. VDM 12 l.866 */
+  rattrape?: true;
   /** Le Destin dépensé ou gardé par la cible avant les Dégâts de CE coup, DÉCIDÉ à sa fenêtre (`pendingFateSave`), jamais
    *  par le moteur : jumeau de `sauvegarde`, le registre de touche applique l'issue à la ré-entrée. CRB 025 l.25 ; #6166 */
   destin?: { nie: boolean };
@@ -990,6 +992,7 @@ export function defenseTargetMods(
   if (mode === 'parade' && getTestPolicy(cat).inversion === 'avantage') verser(mods, ...inversionsALaParade(parryWeapon, vsWeapon, cat));
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
+  if (mode === 'parade' && parryWeapon) mods.mods.push(...lignesDeParadeDeLObjet(parryWeapon, cat));
   if (mode === 'parade' && vsWeapon && !defenseEnv?.sansAllonge && armePlusLongue(parryWeapon, vsWeapon)) verser(mods, ligneDeRegle('allonge-longueur-d-arme', 'parade-arme-plus-longue', undefined, cat));
   return mods;
 }

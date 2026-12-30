@@ -53,7 +53,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true): Banc {
   const banc = ouvrirLeBanc({ catalogue, ...(coeur === '5e' ? { jeu: JEU_DE_TEST_5E } : {}), desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
+    mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1 }, gameTime: 720, enSceneDepuis: 720, journal: [], partyPos: { x: 5, y: 5 },
     party: tous.filter((c) => c.kind === 'heros'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
@@ -246,7 +246,7 @@ describe('Lumière, Mort et Ombres', () => {
   it.each([true, false])('Destrier d’ombre, en combat %s : ses Traits lui viennent dès sa venue', (enCombat) => {
     const b = ouvrir('5e', enCombat ? [mage(), loin()] : [mage()], enCombat);
     lancer(b, 'destrier-d-ombre');
-    const corps = enCombat ? invoque(b, 'cheval') : b.getState().fichesDesPnj.find(({ fiche }) => fiche.creatureId === 'cheval')?.fiche;
+    const corps = enCombat ? invoque(b, 'cheval') : [...b.getState().pnjsHeberges, ...b.getState().fichesDesPnj].find(({ fiche }) => fiche.creatureId === 'cheval')?.fiche;
     expect(JSON.stringify(corps?.activeEffects ?? [])).toContain('"id":"ethere"');
   });
   it('Miasme mystifiant se dissipe sans sonner', () => {

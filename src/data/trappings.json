@@ -34157,7 +34157,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "cieux"
       }
     ],
     "descRef": {
@@ -34198,7 +34199,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "mort"
       }
     ],
     "descRef": {
@@ -34236,7 +34238,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "bete"
       }
     ],
     "descRef": {
@@ -34274,7 +34277,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "lumiere"
       }
     ],
     "descRef": {
@@ -34312,7 +34316,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "feu"
       }
     ],
     "descRef": {
@@ -34353,7 +34358,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "metal"
       }
     ],
     "descRef": {
@@ -34394,7 +34400,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "ombres"
       }
     ],
     "descRef": {
@@ -34432,7 +34439,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "vie"
       }
     ],
     "descRef": {
@@ -34480,45 +34488,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "projectiles",
-          "spec": "arc"
-        },
-        "mod": 20
-      }
-    ],
-    "onHitEffects": [
+        "id": "adresse-maudite",
+        "value": 20
+      },
       {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "hemorragique"
-                  },
-                  "value": 1
-                }
-              ]
-            }
-          }
-        }
+        "id": "empathie-sanglante"
       }
     ],
     "descRef": {
@@ -34562,15 +34538,12 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "discretion"
-        },
-        "mod": -100
+        "id": "pas-sans-trace"
+      },
+      {
+        "id": "remords-soudain"
       }
     ],
     "descRef": {
@@ -34606,11 +34579,17 @@
     "availability": null,
     "reach": null,
     "localisation": "Bras, Corps",
-    "pa": 3,
+    "pa": 2,
     "damage": null,
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "mailles-usurpees"
+      },
+      {
+        "id": "bravoure-usurpee"
       }
     ],
     "descRef": {
@@ -34657,16 +34636,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
+      },
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "corps-a-corps",
-          "spec": "base"
-        },
-        "mod": 20
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "chance-volee"
       }
     ],
     "descRef": {
@@ -34695,33 +34671,6 @@
       "id": "ceinture_d"
     },
     "bladed": true,
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "gainResource",
-                  "resource": "fortune",
-                  "amount": -1
-                }
-              ]
-            }
-          }
-        }
-      }
-    ],
     "matiere": "metal"
   },
   {
@@ -34745,94 +34694,13 @@
     "qualities": [
       {
         "id": "maudit"
-      }
-    ],
-    "passive": [
-      {
-        "op": "skillMod",
-        "skill": {
-          "id": "corps-a-corps",
-          "spec": "base"
-        },
-        "mod": 30
-      }
-    ],
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": {
-          "near": "soi",
-          "radiusM": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 3
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 1,
-                  "ignoreTB": true,
-                  "ignoreAP": true,
-                  "enDegats": true
-                }
-              ]
-            }
-          }
-        }
       },
       {
-        "trigger": "onHit",
-        "on": {
-          "near": "soi",
-          "radiusM": 6,
-          "centreCompris": true
-        },
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 3
-          },
-          "alors": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "complexe",
-              "label": "Déchireur de sociabilité"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "value": 1
-                  }
-                ]
-              }
-            }
-          }
-        }
+        "id": "adresse-maudite",
+        "value": 30
+      },
+      {
+        "id": "vacarme-maudit"
       }
     ],
     "descRef": {
@@ -34883,6 +34751,16 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "tranchant-maudit"
+      },
+      {
+        "id": "lame-coincee"
       }
     ],
     "descRef": {
@@ -34927,6 +34805,9 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "protection-inversee"
       }
     ],
     "descRef": {
@@ -34970,6 +34851,13 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "adresse-maudite",
+        "value": 10
+      },
+      {
+        "id": "ennemis-ligues"
       },
       {
         "id": "perturbante"
@@ -35029,6 +34917,12 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "fureur-offerte"
+      },
+      {
+        "id": "fureur-incessante"
       }
     ],
     "descRef": {
@@ -35086,6 +34980,13 @@
         "id": "maudit"
       },
       {
+        "id": "adresse-maudite",
+        "value": 20
+      },
+      {
+        "id": "puanteur-maudite"
+      },
+      {
         "id": "devastatrice"
       },
       {
@@ -35097,44 +34998,6 @@
       {
         "id": "recharge",
         "value": 1
-      }
-    ],
-    "passive": [
-      {
-        "op": "skillMod",
-        "skill": {
-          "id": "projectiles",
-          "spec": "poudre-noire"
-        },
-        "mod": 20
-      }
-    ],
-    "onHitEffects": [
-      {
-        "trigger": "onHit",
-        "on": "soi",
-        "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": "<=",
-            "value": 2
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "charMod",
-                  "characteristic": "sociabilite",
-                  "mod": -30,
-                  "durationHours": 24
-                }
-              ]
-            }
-          }
-        }
       }
     ],
     "descRef": {
@@ -35187,28 +35050,10 @@
         "id": "maudit"
       },
       {
-        "id": "empaleuse"
-      }
-    ],
-    "onHitEffects": [
+        "id": "pointe-maudite"
+      },
       {
-        "trigger": "onCrit",
-        "on": "soi",
-        "coupCritique": true,
-        "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "rollTable",
-                "table": {
-                  "id": "vdm-maladie-coups-de-poing-maudits"
-                }
-              }
-            ]
-          }
-        }
+        "id": "ignominie"
       }
     ],
     "descRef": {

@@ -122,3 +122,29 @@ describe('l’argument d’une Qualité, tiré sur le Tableau de créature aléa
     expect(qualitesDe(c).map((q) => q.arg)).toEqual(['dragons', 'geants']);
   });
 });
+
+describe('poserDesQualites : maudire et lever (VDM 02 l.410, l.700-714 ; VDM 12 l.786)', () => {
+  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid };
+  const offertes = (kind: ItemInstance['kind'], auChoix: 'bienfait' | 'mefait', trappingId?: string): string[] => {
+    const lues: string[] = [];
+    const c = combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, kind, ...(trappingId ? { trappingId } : {}) }] });
+    applyOps(c, [{ op: 'poserDesQualites', auChoix }], { ...ctx, onChoixDOp: (_c, _o, options) => { lues.push(...options.map((o) => o.key)); return true; } });
+    return lues;
+  };
+
+  it('le choix offre les parts qui vont à l’objet, une fois par valeur de l’Indice', () => {
+    expect(offertes('melee', 'bienfait')).toEqual(['adresse-maudite/10', 'adresse-maudite/20', 'adresse-maudite/30', 'tranchant-maudit', 'fureur-offerte', 'pointe-maudite']);
+    expect(offertes('distance', 'bienfait')).toEqual(['adresse-maudite/10', 'adresse-maudite/20', 'adresse-maudite/30', 'fureur-offerte']);
+    expect(offertes('armor', 'mefait')).toContain('bravoure-usurpee');
+    expect(offertes('melee', 'mefait')).not.toContain('bravoure-usurpee');
+    expect(offertes('misc', 'mefait')).toContain('remords-soudain');
+  });
+
+  it('l’Art pose maudit, un Bienfait et un Méfait ; la levée les retire tous et l’arme reste Magique', () => {
+    const c = porteur({ id: 'laid' });
+    applyOps(c, [{ op: 'poserDesQualites', qualities: [{ id: 'maudit' }] }, { op: 'poserDesQualites', auChoix: 'bienfait' }, { op: 'poserDesQualites', auChoix: 'mefait' }], ctx);
+    expect(qualitesDe(c)).toEqual([{ id: 'laid' }, { id: 'maudit' }, { id: 'adresse-maudite', value: 10 }, { id: 'empathie-sanglante' }]);
+    applyOps(c, [{ op: 'poserDesQualites', retire: { malediction: true, qualities: ['maudit'] }, qualities: [{ id: 'magique' }] }], ctx);
+    expect(qualitesDe(c)).toEqual([{ id: 'laid' }, { id: 'magique' }]);
+  });
+});

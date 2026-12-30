@@ -142,8 +142,8 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   transformerLObjet: 'neutre', porteDuDecor: 'neutre', poserLEtatDuLieu: 'neutre', meteoImposee: 'neutre', gardeDesCommandements: 'hostile',
   vent: (op) => (op.favorable ? 'benefique' : op.force !== undefined ? 'hostile' : 'neutre'),
   confereDesQualites: (op, cat) => (toutes(op.qualities, 'atout', cat) ? 'benefique' : 'neutre'),
-  poserDesQualites: (op, cat) => (op.auChoix === 'atout' || toutes(op.qualities, 'atout', cat) ? 'benefique'
-    : op.auChoix === 'defaut' || toutes(op.qualities, 'defaut', cat) ? 'hostile' : 'neutre'),
+  poserDesQualites: (op, cat) => (op.auChoix === 'atout' || op.auChoix === 'bienfait' || toutes(op.qualities, 'atout', cat) ? 'benefique'
+    : op.auChoix === 'defaut' || op.auChoix === 'mefait' || toutes(op.qualities, 'defaut', cat) ? 'hostile' : 'neutre'),
   beginPsych: (op, cat) => (['terreur', 'etendu'].includes(psychResolution(op.psychType.id, cat).mode ?? 'simple') ? 'hostile' : 'neutre'),
   tantQue: (op, cat) => (op.passive.some((o) => opIsHostileControl(o, cat)) ? 'hostile'
     : op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat)) ? 'benefique' : 'neutre'),

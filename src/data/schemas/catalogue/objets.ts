@@ -41,14 +41,14 @@ export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['
  *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.78 */
 export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
   atouts: fabricationAtouts(cat),
-  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
+  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet' && !estQualiteMagique(q)).map((q) => q.id),
 }));
 
 /** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`, hors des runes naines
  *  (`rune`). ADE II 04 l.25-36 ; DPG 33 l.9 */
 export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
-    .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
+    .filter((q) => estQualiteMagique(q) && !q.rune && !q.malediction && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
 /** Les matières d'ouvrage du catalogue. ZI 13 l.762-772, l.807-817 */
