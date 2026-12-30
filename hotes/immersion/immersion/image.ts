@@ -19,6 +19,7 @@ export const demonter = (im: Immersion) => {
   im.vie.abort();
   im.quartiers?.arreter();
   im.habitants?.demonter();
+  im.bestiaire?.demonter();
   im.rendu.setAnimationLoop(null);
   im.survol?.pilote.demonter();
   im.averses?.demonter();
@@ -107,6 +108,10 @@ export const image = (im: Immersion, maintenant: number) => {
   if (!im.survol && im.navettes?.avancer(dt)) im.rendu.shadowMap.needsUpdate = true;
   const mouvement = im.oeil?.avancer(dt), rotation = im.battants?.avancer(dt);
   im.habitants?.avancer(dt);
+  if (im.bestiaire) {
+    im.bestiaire.avancer(dt);
+    im.aDessiner = im.rendu.shadowMap.needsUpdate = true;
+  }
   if (rotation) im.rendu.shadowMap.needsUpdate = true;
   if (!im.survol && (mouvement || rotation)) {
     im.etages?.indiquer();

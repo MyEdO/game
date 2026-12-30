@@ -524,7 +524,7 @@ export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
 export { apercuDuPreview, apercuSurLaCible, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export { coteDuSol, deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
 export {
@@ -1304,7 +1304,7 @@ export { refusDeConsommer } from './verdictDeConsommation';
 export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, soinDeLInfirmerie } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
-export { isVehicle, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
+export { isVehicle, METRES_PAR_PIED, premiereVoie, procedureDeLaVoie, voieSansVehicule } from '../engine/coque';
 export { isInanimate, isStructure } from '../engine/structures';
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';

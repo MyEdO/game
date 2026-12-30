@@ -1,0 +1,131 @@
+import { AnimationClip, BoxGeometry, Group, Mesh, MeshStandardMaterial, NumberKeyframeTrack, PerspectiveCamera, Vector3 } from 'three';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { expect, it, vi } from 'vitest';
+import { poserLeBestiaire } from './bestiaire';
+import type { BaseServie } from './immersion/contrat';
+import { poseDeLaVue } from './oeil';
+import { PRES_DE_L_OEIL } from './lumiere';
+
+const etat = {
+  catalogue: {
+    'sizes.json': { footprintSide: { petite: 1, grande: 2 }, radiusM: { petite: 0.4, grande: 1.2 } },
+    'planDeBestiaire.json': [
+      { id: 'petit', corps: { id: 'bete' }, echelle: 0.8 },
+      { id: 'grand', corps: { id: 'bete' }, echelle: 1.2 },
+      { id: 'autre', corps: { id: 'ailé' }, echelle: 1 },
+    ],
+    'materials.json': [{ id: 'ocre', domain: 'couleur', couleur: '#cc8822' }],
+  },
+  scene: { metresPerTile: 2, dimensions: { w: 5, h: 4 }, layers: [{ z: 0 }, { z: 1, height: Array(20).fill(4) }] },
+  party: [],
+  battle: { combatants: [
+    { id: 'a', creatureId: 'petit-profil', pos: { x: 3, y: 1, h: 2 }, species: 'petit', size: 'petite' },
+    { id: 'b', creatureId: 'grand-profil', pos: { x: 1, y: 2 }, species: 'grand', size: 'grande', appearanceOverride: { couleurs: { corps: { id: 'ocre' } } } },
+    { id: 'c', pos: { x: 4, y: 3 }, species: 'autre', size: 'petite' },
+  ] },
+} as unknown as Parameters<typeof poserLeBestiaire>[0];
+
+const base: BaseServie = {
+  modele: 'longues-pattes', fichier: 'modele.glb', porteur: { taille: 'petite', echelleDArt: 0.8 },
+  clips: { repos: 'souffle' }, surfaces: [{ nom: 'plastron', palette: 'corps' }],
+};
+
+function servirLeCorps() {
+  const matiere = new MeshStandardMaterial({ name: 'plastron' });
+  const scene = new Group().add(new Mesh(new BoxGeometry(), matiere));
+  const animations = [new AnimationClip('souffle', 1, [new NumberKeyframeTrack('.position[y]', [0, 0.5, 1], [0, 0.1, 0])])];
+  return vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockResolvedValue({ scene, animations } as GLTF);
+}
+
+it('charge le corps une fois, pose ses seuls porteurs à leur échelle et laisse chacun respirer dans sa palette', async () => {
+  const charger = servirLeCorps(), ensemble = new Group();
+  const vie = await poserLeBestiaire(etat, new Map([['bete', base]]), ensemble, () => 3);
+  expect(charger).toHaveBeenCalledExactlyOnceWith(base.fichier);
+  const [a, b] = ensemble.children[0].children;
+  expect(ensemble.children[0].children.map((o) => o.name)).toEqual(['a', 'b']);
+  expect(a.position.toArray()).toEqual([6, 5, 2]);
+  expect(b.position.toArray()).toEqual([3, 3, 5]);
+  expect(a.scale.x).toBe(1);
+  expect(b.scale.x).toBeCloseTo(4.5);
+  const couleur = (o: typeof a) => (o.children[0].children[0] as Mesh<BoxGeometry, MeshStandardMaterial>).material.color.getHexString();
+  expect([couleur(a), couleur(b)]).toEqual(['ffffff', 'cc8822']);
+  vie!.avancer(0.5);
+  expect(a.children[0].position.y).toBeCloseTo(0.1);
+  expect(b.children[0].position.y).toBeCloseTo(0.1);
+  vie!.demonter();
+  expect(ensemble.children).toEqual([]);
+});
+
+it('cadre le profil demandé à sa taille réelle, sans couper les coins au plan proche', async () => {
+  servirLeCorps();
+  const ensemble = new Group();
+  const vie = await poserLeBestiaire(etat, new Map([['bete', base]]), ensemble, () => 0);
+  const vue = { nom: 'profil', regard: 'immersion' as const, case: { x: 0, y: 0 }, lacet: 315, tangage: -20, champDeg: 28 };
+  for (const [id, profil, taille] of [['a', 'petit-profil', 0.01], ['b', 'grand-profil', 4.5]] as const) {
+    const corps = ensemble.getObjectByName(id)!;
+    corps.scale.setScalar(taille);
+    const [cadre] = vie!.cadrerLeBestiaire(profil, [vue], 0.75);
+    const { position, rotation } = poseDeLaVue(cadre, 2, cadre.oeilM!);
+    const camera = new PerspectiveCamera(vue.champDeg, 0.75, PRES_DE_L_OEIL, 100);
+    camera.position.copy(position);
+    camera.rotation.copy(rotation);
+    camera.updateMatrixWorld();
+    expect(position.y).toBeGreaterThan(corps.position.y);
+    const bornes = [-taille / 2, taille / 2];
+    for (const x of bornes) for (const y of bornes) for (const z of bornes) {
+      const point = new Vector3(x, y, z).add(corps.position).project(camera);
+      expect(Math.max(...point.toArray().map(Math.abs))).toBeLessThan(1);
+    }
+  }
+  vie!.demonter();
+});
+
+it('additionne le plancher, le relief et le vol en mètres, y compris sous chaque membre de la nuée', async () => {
+  servirLeCorps();
+  const ensemble = new Group();
+  const combatants = etat.battle!.combatants.slice(0, 2).map((c, i) => ({
+    ...c, pos: { x: 1, y: 1, z: 1 }, altitude: 10, swarm: i === 1,
+  }));
+  const vie = await poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, new Map([['bete', base]]), ensemble, (x) => x / 2);
+  const [seul, nuee] = ensemble.children[0].children;
+  expect(seul.position.y).toBeCloseTo(4 + 1 + 3.048);
+  for (const { position } of nuee.children) {
+    expect(nuee.position.y + position.y).toBeCloseTo(4 + (nuee.position.x + position.x) / 2 + 3.048);
+  }
+  vie!.demonter();
+});
+
+it('tient les silhouettes de la nuée dans son emprise et décale leur respiration', async () => {
+  const charger = servirLeCorps(), ensemble = new Group();
+  const combatants = [{ ...etat.battle!.combatants[0], swarm: true }];
+  const vie = await poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, new Map([['bete', base]]), ensemble, () => 0);
+  expect(charger).toHaveBeenCalledOnce();
+  const betes = ensemble.getObjectByName('a')!.children;
+  expect(betes.length).toBeGreaterThan(1);
+  for (const { position, scale } of betes) {
+    expect(Math.hypot(position.x, position.z) + scale.x * Math.SQRT1_2).toBeLessThanOrEqual(0.4);
+  }
+  const poses = () => betes.map((b) => b.children[0].position.y);
+  const avant = poses();
+  expect(new Set(avant).size).toBeGreaterThan(1);
+  vie!.avancer(0.1);
+  expect(poses()).not.toEqual(avant);
+  vie!.demonter();
+});
+
+it('ne demande pas le corps d’un adversaire hors de vue du groupe', async () => {
+  const charger = servirLeCorps(), ensemble = new Group();
+  const combatants = [{ ...etat.battle!.combatants[0], camp: 'ennemis' as const }];
+  const partie = { ...etat, scene: null, party: etat.battle!.combatants.slice(1), battle: { ...etat.battle!, combatants } };
+  await poserLeBestiaire(partie, new Map([['bete', base]]), ensemble, () => 0);
+  expect(charger).not.toHaveBeenCalled();
+  expect(ensemble.children).toEqual([]);
+});
+
+it('un clip annoncé absent du fichier interdit le montage de la rencontre', async () => {
+  servirLeCorps();
+  const ensemble = new Group();
+  await expect(poserLeBestiaire(etat, new Map([['bete', { ...base, clips: { repos: 'absent' } }]]), ensemble, () => 0))
+    .rejects.toThrow('longues-pattes');
+  expect(ensemble.children).toEqual([]);
+});

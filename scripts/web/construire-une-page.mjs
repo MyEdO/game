@@ -259,13 +259,14 @@ export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLo
   await deposerLesModelesDImmersion(sortie, vehicules);
 }
 
-/** Les kits d’arête et les décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
+/** Les corps de créatures, kits d’arête et décors rigides, tirés du cache ou de la Release des modèles, avec le listage de leurs GLB. */
 export async function deposerLesModelesDImmersion(sortie, vehicules = new Set()) {
   const { recupererModeles } = await chargerAssets([]);
   await recupererModeles({ dossier: DOSSIER_DES_MODELES });
-  const { fichiersDuModele } = await assetsDuListage();
+  const { estBase, fichiersDuModele } = await assetsDuListage();
   const servi = await listage(DOSSIER_DES_MODELES);
-  const modeles = Object.entries(servi.manifestes).filter(([, m]) => (m.categorie === 'arete' && m.cle.kit)
+  const modeles = Object.entries(servi.manifestes).filter(([, m]) => (estBase(m) && !m.gabarit)
+    || (m.categorie === 'arete' && m.cle.kit)
     || (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide')
     || (m.categorie === 'vehicule' && vehicules.has(m.cle.definition) && m.liaison?.mode === 'rigide'));
   for (const definition of vehicules) {

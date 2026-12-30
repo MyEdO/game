@@ -8,7 +8,7 @@
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import type {
-  AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille, BaseServie, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
@@ -17,6 +17,7 @@ import { esc, plaque } from '../kit/kit';
 
 /** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
 const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
+const BESTIAIRE = 'bestiaire';
 
 export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> {
   const reponse = await fetch(chemin, { signal, cache: 'no-cache' });
@@ -24,15 +25,20 @@ export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> 
   return reponse.json();
 }
 
-interface Manifeste {
-  categorie: string;
+type Manifeste = {
   glb: { sha256: string };
+  clips?: ModeleServi['clips'];
+} & ({
+  base: string;
+  porteur: BaseServie['porteur'];
+  surfaces?: ModeleServi['surfaces'];
+} | {
+  categorie: string;
   cle: { kit?: string; prop?: string; definition?: string };
   liaison?: { mode: string };
   selon?: unknown;
   surfaces: ModeleServi['surfaces'];
-  clips?: ModeleServi['clips'];
-}
+});
 
 /** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. */
 async function servis(signal?: AbortSignal): Promise<Servis> {
@@ -42,13 +48,18 @@ async function servis(signal?: AbortSignal): Promise<Servis> {
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
+  const corps = new Map<string, BaseServie>();
   for (const [modele, m] of Object.entries(listage.manifestes)) {
-    const servi = { modele, fichier: `modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces, clips: m.clips };
+    const servi = { modele, fichier: `modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces ?? [], clips: m.clips };
+    if ('porteur' in m) {
+      corps.set(m.base, { ...servi, porteur: m.porteur });
+      continue;
+    }
     if (m.categorie === 'arete' && m.cle.kit) kits.set(m.cle.kit, servi);
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
-  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules };
+  return { textures: 'textures', fichiers: new Set(Object.keys(provenance)), kits, decors, vehicules, corps };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
@@ -56,6 +67,7 @@ const finesseDeLImmersion = (l: number, h: number) => densiteDeLEcran(devicePixe
 
 export interface Visite {
   scenario: string;
+  profil?: string;
   vue: string;
   ville?: string;
   releve?: boolean;
@@ -119,7 +131,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     rue.className = 'rue-de-la-ville';
     racine.append(rue);
   }
-  const partie = donnees ? donnees.ouvrir() : scenarios!.partieDuScenario(id);
+  const bestiaire = !donnees && id === BESTIAIRE;
+  const partie = donnees ? donnees.ouvrir() : bestiaire && visite.profil !== undefined
+    ? scenarios!.partieDuBestiaire(visite.profil) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -129,13 +143,13 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const etat = partie.etat();
     await respirer();
     const aspect = racine.clientWidth / Math.max(1, racine.clientHeight);
-    const vues = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
+    const prises = trace ? vuesDuTrace(trace.cible, trace.repere, aspect)
       : cadrages ?? vuesDuPlan(etat.scene!, donnees!.depart, aspect);
-    const vue = vues.find((v) => v.nom === nom) ?? vues[0];
+    const index = Math.max(0, prises.findIndex((v) => v.nom === nom));
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
-    const depart = apercu ? vue.case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
+    const depart = apercu ? prises[index].case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
       climat: ciel?.climat, courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
@@ -151,7 +165,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
       ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, service: visite.service, auPoste: visite.auPoste }, avancer);
     await respirer();
     signal.throwIfAborted();
-    montee.poser(vue);
+    if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');
+    const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect) : prises;
+    montee.poser(vues[index]);
     if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
@@ -197,7 +213,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const vie = new AbortController();
   const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
   const idsDeVille = Object.keys(villes);
-  const conflit = idsDeVille.find((scenario) => SCENARIOS.includes(scenario));
+  const conflit = idsDeVille.find((scenario) => scenario === BESTIAIRE || SCENARIOS.includes(scenario));
   if (conflit) throw new Error('Scénario déjà présent dans la planche d’immersion : ' + conflit);
   if (!id) {
     const scenarios = [...SCENARIOS, ...idsDeVille];
@@ -208,7 +224,8 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const base = ville?.base, releve = ville?.releve;
   const courbe = (parametres.get('courbe') ?? 'aucune') as keyof typeof COURBES;
   const controle = parametres.has('controle');
-  const visite = { scenario: id, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
+  const visite = { scenario: id, profil, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true);
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';

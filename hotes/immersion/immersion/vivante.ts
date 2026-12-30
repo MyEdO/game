@@ -15,6 +15,7 @@ import type { menerLOeil } from '../oeil';
 import type { suivreLesEscaliers } from '../escaliers';
 import type { poserLesPortes } from '../portes';
 import type { suivreLesNavettes } from '../passeurs';
+import type { poserLeBestiaire } from '../bestiaire';
 
 /** L'immersion en train de se jouer : le lieu lu, le monde monté, et ce que l'œil, le ciel et les portes y tiennent. */
 export interface Immersion extends Lieu, MondeMonte {
@@ -48,6 +49,7 @@ export interface Immersion extends Lieu, MondeMonte {
   etages?: ReturnType<typeof suivreLesEscaliers>;
   battants: Awaited<ReturnType<typeof poserLesPortes>>;
   navettes?: ReturnType<typeof suivreLesNavettes>;
+  bestiaire?: Awaited<ReturnType<typeof poserLeBestiaire>>;
 }
 
 export const visible = (im: Immersion) => !im.demonte && im.racine.isConnected && im.racine.clientWidth > 0 && im.racine.clientHeight > 0;

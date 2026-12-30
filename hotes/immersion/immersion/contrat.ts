@@ -9,7 +9,7 @@ import {
   type ToneMapping,
   type WebGLRenderer,
 } from 'three';
-import type { PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
+import type { Combatant, PorteDuBati, Pt, RoleDAnimation } from '../../../src/noyau/index';
 import type { VueDeLOeil } from '../oeil';
 import type { AdresseDeVille } from '../adresses';
 import type { Panorama } from '../panorama';
@@ -31,6 +31,9 @@ export interface ModeleServi {
   selon?: unknown;
   clips?: Readonly<Partial<Record<RoleDAnimation, string>>>;
 }
+export interface BaseServie extends ModeleServi {
+  porteur: { taille: NonNullable<Combatant['size']>; echelleDArt: number };
+}
 
 /** Ce que la page sert à côté d'elle : les textures sous `textures` et leurs fichiers, les kits d'arête sous `modeles`,
  *  par famille et les décors rigides par type de décor. */
@@ -41,6 +44,7 @@ export interface Servis {
   kits: ReadonlyMap<string, ModeleServi>;
   decors: ReadonlyMap<string, ModeleServi>;
   vehicules: ReadonlyMap<string, ModeleServi>;
+  corps: ReadonlyMap<string, BaseServie>;
 }
 
 /** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
@@ -51,6 +55,7 @@ export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: num
 /** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
  *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
 export interface ImmersionMontee {
+  cadrerLeBestiaire?(profil: string, vues: VueDeLOeil[], aspect: number): VueDeLOeil[];
   readonly adresses: readonly AdresseDeVille[];
   rendu: WebGLRenderer;
   scene: Scene;

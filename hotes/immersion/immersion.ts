@@ -20,8 +20,9 @@ import { adressesDevantLesSeuils } from './adresses';
 import { plonger, portesDuRez, poser, poserAdresse, survoler } from './immersion/regard';
 import { prechauffer } from './prechauffe';
 import { accueillirLesHabitants } from './immersion/foule';
+import { poserLeBestiaire } from './bestiaire';
 
-export { COURBES, type ImmersionMontee, type ModeleServi, type Reglages, type Servis } from './immersion/contrat';
+export { COURBES, type BaseServie, type ImmersionMontee, type ModeleServi, type Reglages, type Servis } from './immersion/contrat';
 export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
@@ -49,6 +50,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     demonte: false, discussions: 0, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {
+    im.bestiaire = await poserLeBestiaire(etat, servis.corps, ensemble, im.altitudeA);
     await poserLesBattants(im);
     ville?.signal.throwIfAborted();
     ville?.signal.addEventListener('abort', () => demonter(im), { once: true, signal: im.vie.signal });
@@ -68,6 +70,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     if (ville) accueillirLesHabitants(im, ville, seuils);
     rendu.setAnimationLoop((maintenant) => image(im, maintenant));
     return {
+      cadrerLeBestiaire: im.bestiaire?.cadrerLeBestiaire,
       rendu, scene, camera, adresses: seuils.adresses, dessiner: () => dessiner(im), poser: (vue) => poser(im, vue),
       poserAdresse: (arrivee, emprise, vue) => poserAdresse(im, arrivee, emprise, vue), survoler: (vue) => survoler(im, vue),
       plonger: (centre, hauteurM, coupe) => plonger(im, centre, hauteurM, coupe), accorderLesPortes: (portes) => accorderLesPortes(im, portes), demonter: () => demonter(im),
