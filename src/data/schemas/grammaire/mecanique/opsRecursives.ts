@@ -225,7 +225,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   drAjoute: drAjouteSchema.optional(),
   extraRollsPerStep: z.number().optional(),
   table: ref('table', undefined, 'tiree'),
-  memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
+  memoriser: enumNomme({ destinee: 'Destinée', marque: 'Marque arcanique' }).optional(),
   /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 04 l.293 */
   diviseur: z.number().int().min(2).optional(),
   sansMunitions: z.literal(true).optional(),
@@ -253,8 +253,11 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.',
     });
-    if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
+    if (o.memoriser === 'destinee' && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
+    });
+    if (o.memoriser === 'marque' && table.entries.some((r) => r.id === undefined || r.label === undefined)) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: 'Une Marque se retient d’une table aux rangées identifiées et nommées.',
     });
     if (o.rangee !== undefined && o.rangee !== ARG_TEMPLATE) refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
     if (o.inverse && o.rangee === undefined) ctx.addIssue({ code: 'custom', path: ['inverse'], message: '« inverse » se joue sur la rangée choisie (`rangee`).' });

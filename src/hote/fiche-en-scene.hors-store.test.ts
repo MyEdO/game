@@ -13,6 +13,9 @@ import type { EtatDeJeu } from '../noyau/etat';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import { COND } from '../engine/conditions';
+import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
+import type { Combatant } from '../engine/types';
+import { findEffectTableById } from '../data';
 import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
 import { zonesDeLaFiche } from './fiche';
@@ -48,6 +51,22 @@ it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses m
   banc.setState((s) => ecrireActeur(s, ['a'], (h) => ({ ...h, traumas: [perte, marque], diseases: [{ id: 'blessure-purulente', phase: 'active', symptoms: [] }, { id: 'galopante', phase: 'incubation', symptoms: [] }] }) as never));
   const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
   expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
+});
+
+it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un geste ne s’y dit qu’une fois (VDM 02 l.238)', () => {
+  const banc = groupe(REGLAGE);
+  const { forgerUnId: idNeuf, catalogue } = banc.getState();
+  const marque = (h: Combatant): Combatant => {
+    const c = structuredClone(h);
+    for (const [table, face] of [['vdm-marques-arcaniques-mort', 2], ['vdm-marques-arcaniques-mort', 8], ['vdm-marques-arcaniques-lumiere', 1]] as const) opsAuxFaces(c, [{ op: 'rollTable', table: { id: table }, memoriser: 'marque' }], { idNeuf, auteurId: null, now: 0, catalogue }, () => face);
+    return c;
+  };
+  banc.setState((s) => ecrireActeur(s, ['a'], marque));
+  const [porteur] = zonesDeLaFiche(banc.getState(), { porteur: 'a' })['fiche.porteur'];
+  const puces = porteur.elements.filter((e) => /^(marque|effet)\//.test(e.id));
+  expect(puces.map((e) => [e.id.split('/')[0], 'libelle' in e && e.libelle])).toEqual([['marque', 'Cataractes'], ['marque', findEffectTableById('vdm-marques-arcaniques-lumiere')!.entries[0].label], ['effet', 'J\'entends des gens qui sont morts']]);
+  const texte = JSON.stringify(zonesDeLaFiche(banc.getState(), { porteur: 'a', objet: puces[0].id }));
+  expect(texte).toContain('Un voile blanc couvre vos yeux');
 });
 
 describe('l’arme ouverte à la fiche en scène', () => {

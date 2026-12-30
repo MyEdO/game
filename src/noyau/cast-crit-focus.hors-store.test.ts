@@ -170,7 +170,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const source = SORT_A.source;
     const marques: NonNullable<LivreDeTest['tables.json']>[number] = {
       id: 'marques-de-test' as never, type: 'tables', kind: 'tiree', label: 'Marques de test', die: { n: 1, sides: 10 }, source,
-      entries: [{ min: 1, max: 10, label: 'Marque de test', ops: [{ op: 'narrative', texte: 'Marque du Vent A.' }] }],
+      entries: [{ id: 'marque-de-test-du-vent', min: 1, max: 10, label: 'Marque de test', ops: [{ op: 'narrative', texte: 'Marque du Vent A.' }] }],
     };
     const livre = livreDe(catalogueDesVents(fond, { 'magie-vdm-incantation': true }));
     banc.recomposer(catalogueDeTest({

@@ -159,12 +159,19 @@ export const OPS_DE_LA_DUREE = {
     const lire = (champ: string): number => deTombe(ctx, cleDeDe(rang, champ));
     for (const { champ, rolled, rangee: r } of desDuTirage(o, ctx, lire, objetsEnJeu())) {
       if (!r) continue;
-      if (o.table && o.memoriser) {
+      if (o.table && o.memoriser === 'destinee') {
         const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
         target.destinee = { nature: 'table', rangee };
         sortie.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
       }
-      absorber(applyOps(target, r.ops, imbrique({ rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
+      // VDM 02 l.238
+      const marque = o.table && o.memoriser === 'marque' ? { label: garanti(r.label, o.table.id, 'libellé de Marque'), source: { kind: 'rangee' as const, id: garanti(r.id, o.table.id, 'rangée de Marque') } } : undefined;
+      if (marque && target.activeEffects?.some((e) => e.source?.kind === 'rangee' && e.source.id === marque.source.id)) {
+        absorber(applyOps(target, [{ op: 'incantationImparfaite', gravite: 'majeure' }], imbrique()));
+        continue;
+      }
+      if (marque) (target.activeEffects ??= []).push({ ...marque, bonus: 0, duration: { scale: 'permanent' } });
+      absorber(applyOps(target, r.ops, imbrique({ ...marque, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true } : {}), ...(o.table && o.nonIdentifie ? { nonIdentifie: true } : {}) })));
     }
   },
   scheduleRespawn: (o, { target, ctx, sujets, sortie, lecteurDe }, rang) => {

@@ -1104,6 +1104,7 @@ export const codex = {
   'codex.op.jetSurTable.table': 'la table « {table} »',
   'codex.op.jetSurTable.uneTable': 'une table',
   'codex.op.jetSurTable.destinee': ' et retient cette Destinée',
+  'codex.op.jetSurTable.marque': ' et en garde la Marque',
   'codex.op.jetSurTable.relance.auChoix': ', une relance au choix, le second tirage tient',
   'codex.op.jetSurTable.relance': ', relancé à {mod} sur : {rangees}',
   'codex.op.jetSurTable.rangees': ' — {rangees}',
