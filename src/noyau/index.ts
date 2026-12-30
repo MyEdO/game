@@ -15,6 +15,7 @@ export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from 
 export { campagneDuJeu, campagneDuPaquet, campagneEnPartie, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { etatInitialDuJeu, initialNet, objectifEnTete, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
+  avecLaPosition,
   compagnieParId,
   compagniesQuiTiennent,
   effectifDeLaCompagnie,

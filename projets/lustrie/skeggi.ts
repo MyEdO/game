@@ -105,7 +105,7 @@ const PROFILS_DES_ELFES_NOIRS: Profils = {
  *  celles des ports du sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
  *  semaines. Valeur d'adaptation MyEdO/game#8024 */
 const PROFILS_DES_EQUIPAGES: Profils = {
-  'marins-marchands': { ...profil({ servir: 1, defendre: 0.2 }, marins(3, 8), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
+  'marins-marchands': { ...profil({ servir: 1 }, marins(3, 8), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
   'equipage-de-pirates': { ...profil({ detrousser: 1, defendre: 0.3 }, marins(4), undefined, [], { portee: 340, jours: 32 }), vehicules: ['knarr'] },
 };
 

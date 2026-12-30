@@ -83,7 +83,7 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
+import { candidatsDuTest, choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep, type GroupeDuTest } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -437,6 +437,11 @@ function jouerALaVisite(get: Get, set: Set, etape: BuiltCascadeStep, title: stri
   else openSequence(get, set, { title, icon: etape.icon ?? 'interface/rechercher', purpose: 'test', steps: [etape] });
 }
 
+/** Qui jette le Test de l'Activité `def` d'un site pour `hero` : à une fouille, lui, soutenu par les membres debout de sa
+ *  compagnie ; à une défense ou une poursuite, lui seul. LDB 12 l.187-195 ; CRB 024 l.144-146 ; MyEdO/game#8005 */
+const equipeDeLaFouille = (s: EtatDeFouille, hero: Combatant, def: ActivityDef): GroupeDuTest => (def.defense || def.poursuite ? groupeDUnSeul(hero)
+  : { membres: membresDebout(s, compagnieDeLaPlace(s, garanti(placeDuHeros(s, hero.id), hero.id, 'place du fouilleur'))), impose: hero });
+
 /** La fouille `def` tentée par le héros : un Test par la porte des Tests, sinon (Activité sans Test, ou Test que le héros
  *  ne peut pas tenter) l'issue directe (`resoudreLaFouille`) ; la visite `visite` d'une compagnie de l'IA portée par
  *  l'étape (`CascadeStepMeta.visite`). Lustria 84 l.44-51 ; #5274 A12 ; MyEdO/game#7129 */
@@ -451,7 +456,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   }
   const etape = monoStep({
     id: `${ETAPE_DE_FOUILLE}-${hero.id}-${def.id}`, kind: ETAPE_DE_FOUILLE, label: composeRollLabel(hero, def.label, {}, cat),
-    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
+    groupe: equipeDeLaFouille(get(), hero, def), test: voiesDeLActivite(jouables), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', def.id, undefined, cat),
     meta: { activityId: def.id, differeLaSuite: true, ...(visite ? { visite: visiteDeLEtape(visite) } : {}) },
   }, cat);
@@ -790,9 +795,9 @@ export interface SiteEnVue {
 
 function testDuFouilleur(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, def: ActivityDef): { libelle: string; chances: number } | null {
   const cat = catalogueDu(s);
-  const spec = travelActivitySpec(h, def, {}, cat);
-  return spec && spec.target !== null && !spec.refus
-    ? { libelle: libelleDuTeste(spec.test, cat), chances: Math.round(chancesDuJet(s, { porteur: h.id, teste: spec.test }, cibleDe(spec)) * 100) } : null;
+  const jouables = specsAuTest(travelActivitySpecs(h, def, {}, cat));
+  const propose = jouables.length ? candidatsDuTest(equipeDeLaFouille(s, h, def), voiesDeLActivite(jouables), { difficulty: DIFFICULTE_PAR_DEFAUT }, cat)?.propose : undefined;
+  return propose?.teste ? { libelle: libelleDuTeste(propose.teste, cat), chances: Math.round(chancesDuJet(s, { porteur: h.id, teste: propose.teste }, cibleDe(propose)) * 100) } : null;
 }
 
 function actionEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, def: ActivityDef, rangee?: RangeeDeSite): FouilleEnVue {

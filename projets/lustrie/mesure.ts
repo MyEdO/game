@@ -9,6 +9,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import {
+  avecLaPosition,
   compagniesQuiTiennent,
   dansLaRegion,
   effectifDeLaCompagnie,
@@ -19,6 +20,7 @@ import {
   objectifsDeLOffre,
   orDeLaPartie,
   regionDe,
+  servicesDuLieu,
   toDate,
 } from '../../src/noyau';
 import type { CatalogueDeLaPartie, EtatDeJeu, FaitDuTour } from '../../src/noyau';
@@ -87,10 +89,10 @@ export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions:
   return { combats: [...parPaire.values()].sort((a, b) => a.paire.join().localeCompare(b.paire.join())), brasDeFer: s.faitsDuTour.filter(({ fait }) => fait.genre === 'bras-de-fer').length };
 }
 
-/** Les objectifs que pose (`objectifsDeLOffre`) chaque offre affichée sur la carte de `s`, par son lieu, son établissement
+/** Les objectifs que pose (`objectifsDeLOffre`) chaque offre affichée au groupe sur la carte de `s` (`servicesDuLieu`), primes du tableau comprises, par son lieu, son établissement
  *  et son id (`cleDeLOffre`). MyEdO/game#7007 */
 export const contratsAffiches = (s: EtatDeJeu & CatalogueDeLaPartie): [string, ReadonlySet<string>][] =>
-  (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((e) => (e.offres ?? []).map((x): [string, ReadonlySet<string>] => [cleDeLOffre(p.id, e.id, x.id), objectifsDeLOffre(x, s.catalogue)])));
+  (s.worldMap?.places ?? []).flatMap((p) => servicesDuLieu({ ...s, ...avecLaPosition(s, { lieu: p.id }) }).flatMap((e) => e.offres.map((x): [string, ReadonlySet<string>] => [cleDeLOffre(p.id, e.id, x.id), objectifsDeLOffre(x, s.catalogue)])));
 
 const cleDeLOffre = (...ids: readonly [lieu: string, etablissement: string, offre: string]): string => ids.join('/');
 

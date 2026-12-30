@@ -52,6 +52,7 @@ import {
 import { refusDepensePx } from '../verrousDeFiche';
 import { maitreDuPorteur } from './combatants';
 import { paresseux } from '../../lib/paresseux';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
@@ -205,6 +206,10 @@ export interface AdvancementView {
  *  (`maitreDuPorteur`). */
 export type EtatDAvancement = Pick<Jeu, 'flags' | 'party' | 'compagnies' | 'detenus' | 'possessions'> & EtatDeChangement;
 
+/** Les champs de `fabriques`, chacun bâti à son premier accès sur la fiche figée de `hero` (`paresseux`, `surFichesFigees`). */
+const paresseuxSur = <T extends Record<string, () => unknown>>(hero: Combatant, fabriques: T) =>
+  paresseux(Object.fromEntries(Object.entries(fabriques).map(([cle, bati]) => [cle, () => surFichesFigees([hero], bati)])) as T);
+
 /** Le rang auquel un héros entre dans la carrière `careerId`. LDB 07 l.144 ; #7492 */
 const rangDEntree = (careerId: string, cat: Catalogue): number => premierNiveau(careerId, cat)?.niveau ?? 1;
 
@@ -217,7 +222,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   /** Prochaine Augmentation de `cible` : son coût, et son refus (`refusDAugmentation`). */
   const augmentation = (cible: CibleDAugmentation, inCareer: boolean, discount = 0) => {
     const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
-    return { nextCost: c.ok ? c.cout : null, refus: refusDAugmentation(s, hero, cible, inCareer, discount) };
+    return { nextCost: c.ok ? c.cout : null, refus: refusDAugmentation(s, hero, cible, inCareer, discount, c) };
   };
   const talentRef = (id: string, spec: string | undefined): GesteDAchatDeProgression<'acheterLeTalent'> =>
     ({ verbe: 'acheterLeTalent', args: [hero.id, { id, ...(spec != null ? { spec } : {}) }] });
@@ -382,7 +387,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const main = entrainementDeLaMain(hero, cat);
     return main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] }, cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null;
   };
-  const vue: AdvancementView = paresseux({
+  const vue: AdvancementView = paresseuxSur(hero, {
     mainSecondaire,
     aQuitter: (): AdvancementView['aQuitter'] => talentsAQuitter(hero, cat).map((o) => ({
       geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), colere: o.colere === true, refus: refus ?? o.refus,

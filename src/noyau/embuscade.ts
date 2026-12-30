@@ -159,13 +159,13 @@ function bordsDeLaPoursuite(s: Jeu & CatalogueDeLaPartie, e: Embuscade): { bande
  *  jusque-là, y pèsent comme ceux de la proie sur son voyage (`passifsDuVoyage`). Nul ne sait le mener : la même étape, qui le dit, sans jet. MDG 13 l.375 ; MDG 14 l.55 */
 function etapeDeNavigation(s: Jeu & CatalogueDeLaPartie, acte: ActeDEmbuscade, rang: 0 | 1, { qui, navire, propulsion }: BordDeLaPoursuite): BuiltCascadeStep {
   const cat = catalogueDu(s);
-  const passifs = qui === acte.bande ? passifsDuBateau(navire, cat).flatMap(({ op, label = nomDe(coqueDuBateau(navire, cat)), src }) => (op.op === 'testMod' && typeof op.amount === 'number' ? [{ label, famille: 'circonstance' as const, ref: cibleEnVue(src), de: op.unite === 'dr', valeur: op.amount }] : [])) : [];
+  const passifs = qui === acte.bande ? passifsDuBateau(navire, cat).flatMap(({ op, label = nomDe(coqueDuBateau(navire, cat)), src }) => (op.op === 'testMod' && typeof op.amount === 'number' ? [{ label, ref: cibleEnVue(src), de: op.unite === 'dr', valeur: op.amount }] : [])) : [];
   const nommee = etapeNommee(s, acte, rang, qui);
   return (propulsion.menee ? monoStep({
     ...nommee, difficulty: 'intermediaire', stake: derivedStake({ kind: 'regle', id: 'course-poursuite-en-mer' }, cat), test: { skill: propulsion.competence }, groupe: { membres: membresDebout(s, qui) },
     ligne: {
-      surLeDR: () => passifs.filter(({ de }) => de).map(({ label, famille, ref, valeur }) => ({ label, famille, ref, dr: valeur })),
-      surLaCible: passifs.filter(({ de }) => !de).map(({ label, famille, ref, valeur }) => ({ label, famille, ref, value: valeur })),
+      surLeDR: () => passifs.filter(({ de }) => de).map(({ label, ref, valeur }) => ({ label, famille: 'circonstance', ref, dr: valeur })),
+      surLaCible: passifs.filter(({ de }) => !de).map(({ label, ref, valeur }) => ({ label, famille: 'circonstance', ref, value: valeur })),
     },
   }, cat) : undefined) ?? displayStep({ ...nommee, worldOwner: true, label: t('sv.sansPilote', { compagnie: nommee.label }) });
 }

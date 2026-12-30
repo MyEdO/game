@@ -118,6 +118,9 @@ describe('le banc de la tranche', () => {
       const remplis = (affiches: ReturnType<typeof contratsAffiches>) => contratsRemplisParLIA(etat, new Set(['ia', debut.compagnieDuGroupe]), new Map(affiches));
       expect(remplis(contratsAffiches(debut)), 'le seul rempli par l’IA après l’offre, de l’objectif qu’elle pose, l’offre retirée depuis (MyEdO/game#8005)').toBe(1);
       expect(remplis([]), 'une offre que la partie n’a jamais affichée').toBe(0);
+      const tableau = debut.worldMap!.places.find((p) => p.services?.some((e) => e.kind.id === 'tableau-d-annonces'))!;
+      const recherche = { ...debut, compagnies: debut.compagnies.map((c, i) => (i === 1 ? { ...c, reserve: c.reserve.map((r) => ({ ...r, heros: { ...r.heros, casier: { mandats: [{ lieu: tableau.id, vivant: 240 }] } } })) } : c)) };
+      expect(contratsAffiches(recherche).length - contratsAffiches(debut).length, 'une prime par recherché au tableau (MyEdO/game#8005)').toBe(debut.compagnies[1].reserve.length);
     } finally {
       o.partie.fermer();
     }

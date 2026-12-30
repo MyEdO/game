@@ -105,7 +105,7 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
       ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: weatherRef(temps.id as Weather), label: temps.label })) : []),
       ...(bateau ? passifsDuBateau(bateau, cat) : trajet && vaSurLeFleuve(trajet.mode, cat) && voyageurs !== 'groupe' ? passifsDuModele(trajet.mode, cat) : []),
     ];
-    if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, structuredClone(passifs));
+    if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
   return parHeros;
 }

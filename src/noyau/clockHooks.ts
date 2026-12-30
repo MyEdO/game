@@ -20,6 +20,7 @@ import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { catalogueDu } from '../engine/catalogueDu';
+import { surFichesFigees } from '../engine/fichesFigees';
 import { isVehicle } from '../engine/coque';
 import { flattenFlow, isEffectOp, walkFlow } from '../engine/flowCore';
 import { etatDeLaJauge, jaugesTenues, sureteDe, varier, type Jauge } from '../engine/jauges';
@@ -48,7 +49,7 @@ export interface EcheanceDHorloge { minute: number; porteur: string; cle: string
  *  provenance, à son échéance et à son repère, deux instances d'une même clé à leur ordre. */
 function sourcesACadence({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 'campaignNarratif' | 'catalogue'>, h: Combatant): Map<string, TriggerSource> {
   const parCle = new Map<string, TriggerSource>();
-  for (const s of effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue)) {
+  for (const s of surFichesFigees([h], () => effectSourcesOf(h, objetDuNarratif(campaignNarratif, catalogue), undefined, catalogue))) {
     if (!s.effects.some((e) => e.trigger === 'onHorloge')) continue;
     let base = s.key;
     if (s.actif) {
