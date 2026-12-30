@@ -121,7 +121,7 @@ export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
     subType: t.subType?.id,
     ...(t.weaponGroup ? { weaponGroup: t.weaponGroup.id } : {}),
     ...(t.munitions?.length ? { defaultAmmo: t.munitions[0] } : {}),
-    ...(t.derivedWeapon ? { derivedWeapon: armeDeLaDonnee(t.derivedWeapon) } : {}),
+    ...(t.derivedWeapon ? { derivedWeapon: 'id' in t.derivedWeapon ? t.derivedWeapon : armeDeLaDonnee(t.derivedWeapon) } : {}),
     hands: kind === 'melee' || kind === 'distance' ? (t.hands === 2 ? 2 : 1) : undefined, // champ typé (LDB 62)
     qty: kind === 'ammo' ? unitesDuLot(t) : undefined,
   };

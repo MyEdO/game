@@ -56,7 +56,7 @@ import {
 import { armeADetruire, ciblesTombees, desDeclaresDe, munitionDesQualites } from '../faitsDOp';
 import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { casesDeMain } from '../items/lots';
+import { armeTenueDe, casesDeMain } from '../items/lots';
 import { objetSourceDeLArme } from '../weaponLoad';
 import { giveTrappingLabel, itemFromGive, leverDeLExemplaire } from '../items/don';
 import { contexteDeNaissanceDObjet, fixeeALaMain } from '../items/naissance';
@@ -541,7 +541,7 @@ export const OPS_DES_OBJETS = {
   disarm: (o, { target, ctx, cat, resoudreTrapping, sortie, emettre, absorber, lecteurDe }, rang) => {
     // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention
     // DROITIER, `handAmputated`) ; `corps`/absente : AA 07 l.144.
-    const visee = ctx.armeVisee;
+    const visee = ctx.armeVisee && armeTenueDe(ctx.armeVisee, target.weapons);
     const declares = desDeclaresDe(o, target, ctx);
     const tenue = visee
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)

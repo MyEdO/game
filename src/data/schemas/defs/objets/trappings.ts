@@ -74,7 +74,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'capabilities', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'derivedWeapon', 'capabilities', 'effects'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -362,7 +362,8 @@ const doc = document(
     niConsumedPerDR: z.number().optional(),
     /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.289 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
-    derivedWeapon: weaponSchema.optional(),
+    /** LDB 73 l.19 ; AA 08 l.442, l.472 ; CRB 086 l.64 */
+    derivedWeapon: z.union([nommerNoeud(weaponSchema, { label: 'profil propre' }), nommerNoeud(ref('trapping'), { label: 'arme du catalogue' })]).optional(),
     capabilities: itemCapabilitiesSchema.optional(),
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     /** LDB 66 l.12-14 */
@@ -522,7 +523,7 @@ const doc = document(
     },
     derivedWeapon: {
       label: 'Arme dérivée',
-      hint: 'Profil d’arme d’une prothèse-arme (le membre EST considéré comme telle arme)',
+      hint: 'L’arme que l’objet est aussi : celle d’une prothèse portée, ou celle de mêlée d’une arme à distance tenue',
     },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     passive: { label: 'Effets passifs' },

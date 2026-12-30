@@ -3917,7 +3917,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 303,
-          "note": "CRB 086 l.183"
+          "note": "CRB 086 l.64, l.183"
         },
         "qualities": [
           {
@@ -3935,6 +3935,27 @@
         },
         "range": {
           "bf": 1
+        },
+        "derivedWeapon": {
+          "label": "au contact",
+          "type": "melee",
+          "damage": {
+            "aucun": true
+          },
+          "reach": "Courte",
+          "qualities": [
+            {
+              "id": "defensive"
+            },
+            {
+              "id": "immobilisante-fixe",
+              "value": 50
+            }
+          ],
+          "subType": {
+            "id": "base"
+          },
+          "hands": 1
         }
       }
     ]
@@ -23833,6 +23854,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "grande-hache"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "08",
@@ -23862,7 +23886,11 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "porteur"
+    },
+    "maison": "« Une hache », d’une arme à deux mains, est la Grande hache. La décharge touche le Corps, au DR que donne le chiffre des unités du Test, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "hallebarde-arquebuse",
@@ -23896,6 +23924,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "hallebarde"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "08",
@@ -23932,7 +23963,11 @@
         "quote": "Hallebarde-arquebuse"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "derriere"
+    },
+    "maison": "« Juste derrière » : au contact, à l’opposé du regard. La décharge touche la Localisation du Test, au DR que donne le chiffre de ses unités, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "haquebute",

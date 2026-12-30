@@ -141,6 +141,10 @@ export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuP
 export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean =>
   w.derivedFromItem !== undefined && armes.some((a) => a.uid === w.derivedFromItem);
 
+/** L'arme de `armes` que l'on tient pour frapper du profil `w` : celle dont il dérive, sinon `w`. AA 08 l.442 ; CRB 086 l.64 */
+export const armeTenueDe = (w: Weapon, armes: readonly Weapon[]): Weapon =>
+  (w.derivedFromItem === undefined ? undefined : armes.find((a) => a.uid === w.derivedFromItem)) ?? w;
+
 /** Les profils que les Qualités de l'arme tenue `w` lui ajoutent : l'arme lancée, puis le tir sans Dégâts. DPG 34 l.39, l.91 */
 export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
   return resolveQualities(w, cat).flatMap(({ id, def, caps }): Weapon[] => {

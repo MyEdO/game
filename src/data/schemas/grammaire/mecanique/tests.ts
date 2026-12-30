@@ -165,6 +165,16 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 }), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
 
+/** L'ordre qu'une Compétence dicte à qui a peur de son porteur (`combatSubstitute`, rôle d'attaque), et ce que l'obéir fait.
+ *  LDB 09 l.207, l.287 */
+export const ordreAuxEffrayesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  competence: ref('skill'),
+  effet: enumNomme({ lacherLArme: 'Lâcher son arme', fuir: 'Fuir, Brisé' }),
+}), {
+  competence: { label: 'Compétence' },
+  effet: { label: 'Ce que fait qui obéit' },
+}), { raison: 'l’ordre qu’une règle dicte à qui a peur : seul le def des Règles la compose', ticket: 6960 });
+
 /** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
  *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
  *  CRB 039 l.207-215 ; CRB 097 l.15-17 */

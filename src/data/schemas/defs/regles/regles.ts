@@ -50,7 +50,14 @@ import { preparationsSchema, runesNainesSchema } from '../../grammaire/fabricati
 import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
 import { reparationParUnHerosSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
-import { conditionDuTestSchema, testFixeAVoiesSchema, porteurDeTestFixe, peurInfligeeSchema, groupeDeSymptomesSchema } from '../../grammaire/mecanique/tests';
+import {
+  conditionDuTestSchema,
+  testFixeAVoiesSchema,
+  porteurDeTestFixe,
+  peurInfligeeSchema,
+  ordreAuxEffrayesSchema,
+  groupeDeSymptomesSchema,
+} from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../../grammaire/mecanique/valeursDOp';
 
@@ -178,6 +185,10 @@ const doc = document(
     peurInfligee: peurInfligeeSchema.optional(),
     /** LDB 09 l.219 */
     ciblesDetournees: z.literal(true).optional(),
+    /** LDB 09 l.287 */
+    difficulteDeReprise: difficultySchema.optional(),
+    /** LDB 09 l.207, l.287 */
+    ordre: ordreAuxEffrayesSchema.optional(),
     /** LDB 18 l.296 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
@@ -324,6 +335,8 @@ const doc = document(
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
+    difficulteDeReprise: { label: 'Difficulté de la reprise', hint: 'La Difficulté de l’action tentée à nouveau, dans la même rencontre, par qui a cessé d’y faire peur' },
+    ordre: { label: 'Ordre dicté', hint: 'L’ordre que l’action dicte à qui a peur de son auteur' },
     ciblesDetournees: { label: 'Cibles détournées', hint: 'Les cibles de l’action n’attaquent plus son auteur jusqu’à la fin du Round' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
     momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },

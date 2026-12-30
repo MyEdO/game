@@ -969,6 +969,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'l'
   | 'la'
   | 'lache'
+  | 'lacher'
   | 'laisse'
   | 'lame'
   | 'lancement'

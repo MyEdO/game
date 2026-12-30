@@ -119,7 +119,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     const arme = c.weapons.find((w) => w.derivedFromItem === crochet.uid)!;
     expect(arme).toMatchObject({ reach: 'Très courte', damage: { plusBF: false, flat: 8, bfInclus: true } });
     expect(resolveQualities(arme, catalogueDuProcessus()).map((q) => q.id)).toEqual(['defensive']);
-    expect(crochet.derivedWeapon?.qualities).toEqual([]);
+    expect(crochet.derivedWeapon).toMatchObject({ qualities: [] });
   });
 
   it('arme de catalogue à `onHitEffects` (Arc d’empathie sanglante) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {

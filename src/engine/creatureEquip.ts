@@ -10,7 +10,7 @@ import type { TraitInstance, TraitList, TraitsDesignes } from './statEntry';
 import { appliquerProfilDuTrait, type ProfilDArmePorte } from './items/profilEffectif';
 import { armeNaturelleAccordee, unarmedWeapon } from './items/mainsNues';
 import { buildWeapon, isUnarmed } from './items/arme';
-import { cleDInstanceDeTrait, estUneVraieArme, mainsNuesSiDesarme, peutEtreTenu, uidDArme } from './items/armesDuPorteur';
+import { armeDeriveeDe, cleDInstanceDeTrait, estUneVraieArme, mainsNuesSiDesarme, peutEtreTenu, uidDArme } from './items/armesDuPorteur';
 import { deciderApparencesDesArmes } from './items/apparence';
 import { gabaritDObjet, type GabaritDObjet } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
@@ -267,7 +267,7 @@ function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], arm
   if (!w || !estUneVraieArme(w)) return undefined;
   const objet = profil.find((i) => !armes.has(i.uid) && (
     (w.trappingId != null && i.trappingId === w.trappingId && peutEtreTenu(i, cat))
-    || (t.arg != null && i.trappingId === t.arg && i.derivedWeapon?.type === w.type)
+    || (t.arg != null && i.trappingId === t.arg && armeDeriveeDe(i, cat)?.type === w.type)
   ));
   if (!objet) return undefined;
   armes.add(objet.uid);

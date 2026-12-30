@@ -5,7 +5,8 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
-import { gainDeLaCompetence } from '../engine/skillCombatApps';
+import { fearsBy, gainDeLaCompetence } from '../engine/skillCombatApps';
+import { FUITE_DE_QUI_OBEIT } from '../engine/influence';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { flowPorteUneOp, spellEffectOps, spellOps, type Flow } from '../engine/flowCore';
@@ -38,7 +39,7 @@ import { slBonus } from '../engine/formule';
 import { effectiveMovement } from '../engine/encumbrance';
 import { sizeGap } from '../engine/size';
 import { actesDeSoinOfferts, cappedHealAmount, healWoundsDelta, pionsRetiresParSoins, soinSansTest } from '../engine/healing';
-import { bouclierUtilisable } from '../engine/items/lots';
+import { armeTenueDe, bouclierUtilisable } from '../engine/items/lots';
 import { choisirLaMunition, loadWeapon, munitionQuiManque } from '../engine/items/munitions';
 import { recevoirEnMainLibre } from '../engine/items/reception';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -80,7 +81,7 @@ import { etapeDeDissipation, sortsDissipables } from './combat/incantation';
 import { immuniseALaPeurDe } from './combat/psychologie';
 import { conduiteAuChoixDuJoueur } from './combat/gratuites';
 import {
-  adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
+  adversairesADesarmer, adversairesAIntimider, adversairesAuxOrdres, difficulteDIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, bestDefenseMode, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
 } from './combatManeuvers';
@@ -89,6 +90,7 @@ import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
 import type { Get } from './flowTypes';
 import { approcheDe, frappeDeLAction } from './frappeDeLaDecision';
+import { malusDeLaLigne } from './ligneDeJet';
 import { voileDuLieu } from './meteoDuLieu';
 import { adversairesDe, degatsDeLaFrappe, frappeEsperee } from './monde/ai/frappe';
 import { chooseEnemyAction, decisionNotee } from './monde/ai';
@@ -524,7 +526,7 @@ const distraire: ValeurDuGeste = (x) => {
   }));
 };
 
-const sansLArme = (uid: string | undefined) => (clone: Combatant): void => { clone.weapons = clone.weapons.filter((w) => w.uid !== uid); };
+const sansLArme = (uid: string | undefined) => (clone: Combatant): void => { clone.weapons = clone.weapons.filter((w) => armeTenueDe(w, clone.weapons).uid !== uid); };
 
 /** LDB 10 l.306 */
 const desarmer: ValeurDuGeste = (x) => {
@@ -549,7 +551,7 @@ const intimider: ValeurDuGeste = (x) => {
   const { s, battle, moi, cat } = x;
   const libres = adversairesAIntimider(battle, s.scene, voileDuLieu(s, moi), moi, cat)
     .filter((c) => !(c.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === moi.id) && !immuniseALaPeurDe(battle, c, moi, cat));
-  return parLInfluence(x, 'intimider', { skill: { id: 'intimidation' } }, CALME, libres, perteDePeur(x));
+  return parLInfluence(x, 'intimider', { skill: { id: 'intimidation' } }, CALME, libres, perteDePeur(x), { malus: malusDeLaLigne({ difficulty: difficulteDIntimider(moi, libres, cat) }, cat)?.difficulte });
 };
 
 const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
@@ -562,14 +564,16 @@ const perteDePeur = (x: Plateau): ((gagnees: readonly Combatant[]) => number) =>
 };
 
 /** Le Test opposé `test` de l'acteur contre `contre`, sur chacune des `cibles` : le `gain` de l'emporter sur elle et sur celles
- *  qu'il gagne avec elle (`ciblesGagnees`). */
-function parLInfluence({ moi, cat }: Plateau, action: IdDIntimidation, test: TestDesigne, contre: TestDesigne, cibles: readonly Combatant[], gain: (gagnees: readonly Combatant[]) => number): Evaluation[] {
+ *  qu'il gagne avec elle (`ciblesGagnees`), moins ce que coûte de le rater ; `malus` pèse sur son Test. */
+function parLInfluence({ moi, cat }: Plateau, action: IdDIntimidation, test: TestDesigne, contre: TestDesigne, cibles: readonly Combatant[], gain: (gagnees: readonly Combatant[]) => number, { malus = 0, perte = 0 }: { malus?: number; perte?: number } = {}): Evaluation[] {
   const { drDOption } = drsMedians(cat);
-  return cibles.map((c) => ({
-    cible: c, geste: { verbe: 'tenterDIntimider', args: [action, c.id] },
-    valeur: chanceDeLOppose(testValue(moi, test, undefined, cat), testValue(c, contre, undefined, cat))
-      * gain(ciblesGagnees(action, [c, ...cibles.filter((d) => d !== c)], moi, drDOption, cat)),
-  }));
+  return cibles.map((c) => {
+    const chance = chanceDeLOppose(testValue(moi, test, undefined, cat) + malus, testValue(c, contre, undefined, cat));
+    return {
+      cible: c, geste: { verbe: 'tenterDIntimider', args: [action, c.id] },
+      valeur: chance * gain(ciblesGagnees(action, [c, ...cibles.filter((d) => d !== c)], moi, drDOption, cat)) - (1 - chance) * perte,
+    };
+  });
 }
 
 /** LDB 09 l.204 */
@@ -584,6 +588,24 @@ const influencerLesAnimaux: ValeurDuGeste = (x) => parLInfluence(x, 'emprise-sur
 /** LDB 09 l.101-108 */
 const charmer: ValeurDuGeste = (x) => parLInfluence(x, 'charmer', { skill: { id: 'charme' } }, CALME,
   sensiblesACharmer(x.battle, x.s.scene, voileDuLieu(x.s, x.moi), x.moi, x.cat), () => gainDUnPas(x)).slice(0, 1);
+
+/** Ce que regagnent, à leurs coups échangés avec l'acteur, ceux que son Intimidation effraie, à ne plus le craindre. LDB 09 l.287 */
+const peurPerdue = (x: Plateau): number => x.battle.combatants.filter((c) => fearsBy(c, x.moi, 'intimider'))
+  .reduce((n, c) => n + Math.max(0, gainDuClone(x, c, roundsDePeur(c, x.cat), (clone) => { clone.psychState = clone.psychState?.filter((p) => p.sourceId !== x.moi.id || p.cause !== 'intimider'); })), 0);
+
+/** L'ordre à ceux qui le craignent : l'arme qu'ils lâchent, ou leur fuite, contre la Peur qu'un raté lève. LDB 09 l.207, l.287 */
+const ordonner: ValeurDuGeste = (x, { def }) => {
+  const { s, battle, moi, cat } = x;
+  const resoudre = objetDuNarratif(s.campaignNarratif, cat);
+  const cibles = adversairesAuxOrdres(battle, s.scene, voileDuLieu(s, moi), moi, def.id, resoudre, cat);
+  const { competence, effet } = garanti(entreeDe('regles', garanti(def.rule, def.id, 'règle de l’action').id, cat)?.ordre, def.id, 'ordre de l’action');
+  const mal = memoParIdentite((c: Combatant): number => (effet === 'lacherLArme'
+    ? -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansLArme(armeADesarmer(c, resoudre, cat)?.uid))
+    : harmOfOps(moi, c, [FUITE_DE_QUI_OBEIT], cat, x.input.lieu)));
+  const gain = (gagnees: readonly Combatant[]): number => gagnees.reduce((n, c) => n + Math.max(0, mal(c)), 0);
+  if (competence.id === 'intimidation') return parLInfluence(x, def.id, { skill: { id: 'intimidation' } }, CALME, cibles, gain, { perte: peurPerdue(x) });
+  return cibles.flatMap((c) => parLInfluence(x, def.id, { skill: { id: competence.id, spec: dressageContre(moi, c, cat) } }, FORCE_MENTALE, [c], gain));
+};
 
 /** L'attaque de trait `o`, dont la manœuvre est `def`, visant `cible` et touchant `atteints` : ce qu'elle vaut, son prix et sa
  *  fumée compris, le mal fait aux siens pesé `FRIENDLY_FIRE_AVERSION`. LDB 85 l.170, l.318-331 ; CRB 115 l.41, l.118 */
@@ -952,6 +974,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   dresser,
   'emprise-sur-les-animaux': influencerLesAnimaux,
   charmer,
+  'ordre-de-lacher': ordonner,
+  'ordre-de-fuir': ordonner,
+  'ordre-a-l-animal': ordonner,
   'momentum-au-rang': transmettreAuRang,
   ramassage: reprendreLArme,
   depot: { horsDeLIA: 'poser un objet ne rapporte rien au combat' },

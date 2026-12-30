@@ -23,6 +23,7 @@ import { LOCALISATIONS_DE_COUP } from '../localisations';
 import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
+import { qualitesDArtisanatDe } from '../qualities/craftEconomy';
 import { attackModesFor } from '../combatFeatures/dispatch';
 import { paDeLaPiece } from '../pieceDArmure';
 import { garanti } from '../../lib/garanti';
@@ -43,7 +44,7 @@ import { carriereSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
-import { fichePourLeGabarit, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef } from './gabarit';
+import { fichePourLeGabarit, gabaritDObjet, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import { seSuperpose, remplaceLArmure, isCapeItem, isWearable, sePorteAReception } from './port';
 import { estUnGanteletVerrouille, estUneRetenue, RETENUE, ROUNDS_DE_RETENUE } from './retenue';
@@ -62,6 +63,7 @@ import {
   estUnProfilAjoute,
   newLoadoutId,
   PREFIXE_DE_SET,
+  profilDArmeDuGabarit,
 } from './lots';
 import { mannedPosteWeapon } from './postes';
 import { contexteDuPorteur, weaponHands, mainsDuPorteur, isOffHandEligible } from './maniement';
@@ -348,6 +350,13 @@ export function setCompatibleAvecSangle(
   return maniementAvecSangle({ ...porteur, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
 }
 
+/** L'arme que l'objet `i` est aussi (`derivedWeapon`) : son profil propre, ou celui de l'arme du catalogue qu'il vaut. */
+export function armeDeriveeDe(i: Pick<ItemInstance, 'derivedWeapon'>, cat: Catalogue): Weapon | undefined {
+  const { derivedWeapon: derivee } = i;
+  if (!derivee || !('id' in derivee)) return derivee;
+  return profilDArmeDuGabarit(garanti(gabaritDObjet(derivee.id, undefined, undefined, cat), derivee.id, 'arme dérivée du catalogue'), cat);
+}
+
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
 export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
@@ -381,12 +390,25 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   // Le SET ACTIF tient-il une arme ? (mesuré ICI : seules les armes issues des slots main/secondaire comptent —
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
-  for (const w of [...weapons]) weapons.push(...profilsAjoutes(w, cat));
+  const tenues = new Map(weapons.map((w) => [w.uid, w]));
+  for (const w of tenues.values()) weapons.push(...profilsAjoutes(w, cat));
 
-  // LDB 73 l.19
   for (const i of items) {
-    const dw = i.equipped && !i.destroyed ? i.derivedWeapon : undefined;
-    if (dw) weapons.push({
+    if (i.destroyed) continue;
+    const tenue = tenues.get(i.uid);
+    const dw = tenue || i.equipped ? armeDeriveeDe(i, cat) : undefined;
+    if (!dw) continue;
+    // AA 08 l.442, l.472 ; CRB 086 l.64
+    if (tenue) weapons.push({
+      ...applyEnchants(dw, i.enchants ?? []),
+      uid: uidDArme(`${i.uid}-arme`, weapons),
+      label: `${tenue.label} (${dw.label})`, hands: tenue.hands, hand: tenue.hand, derivedFromItem: i.uid,
+      qualities: [...dw.qualities, ...qualitesDArtisanatDe(i, cat).map((q) => q.instance)], ...(i.sizeFor ? { sizeFor: i.sizeFor } : {}),
+      ...(i.damageTaken ? { damageTaken: i.damageTaken } : {}),
+      ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
+    });
+    // LDB 73 l.19
+    else weapons.push({
       hand: 'main',
       ...appliquerProfilDuTrait(dw, profilDe(i), cat),
       ...(i.shape ? { shape: i.shape } : {}), // #5409

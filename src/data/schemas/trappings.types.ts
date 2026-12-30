@@ -54,6 +54,9 @@ export interface ItemCapabilities {
   scurvyGuard?: boolean;
   /** Le DR que l'objet PORTÉ donne au Test d'Exposition au froid. MDG 14 l.279 */
   drContreLeFroid?: number;
+  /** Chargée et maniée en mêlée, elle se décharge sur une Maladresse : dans le corps du porteur, ou sur qui se tient derrière
+   *  lui. AA 08 l.442, l.472 */
+  dechargeSurMaladresse?: 'porteur' | 'derriere';
   /** Pièces détachées de navire (MDG 14 l.281-283) : « consommées quand vous entreprenez l'Activité
    *  Entretien du navire » — NON gaté (stock de cale). */
   shipParts?: boolean;
@@ -253,10 +256,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  (ex. Cimeterre : prose AA 90, ligne de stats AA 91). Accessors `allLocations`/`sourceBooks`
    *  (`src/data/schemas/sourceRefs.ts`), aucun lecteur n'inline `alsoIn`. */
   alsoIn?: SecondaryRef[];
-  /** Arme DÉRIVÉE conférée tant que l'objet est ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est
-   *  considéré comme une Dague » en mêlée). Lue par recomputeLoadout : ajouter une prothèse-arme =
-   *  remplir ce champ dans la donnée, jamais un name-match `i.name === 'Crochet'`. */
-  derivedWeapon?: ArmeDerivee;
+  /** L'arme que l'objet est aussi, tant qu'il est porté, ou tenu s'il est lui-même une arme : son profil propre, ou
+   *  l'arme du catalogue qu'il vaut (`armeDeriveeDe`). LDB 73 l.19 ; AA 08 l.442, l.472 */
+  derivedWeapon?: ArmeDerivee | { id: string };
   /** Capacités IRRÉDUCTIBLES de l'objet (drapeaux NON exprimables en GameOp) — canal `capabilities`,
    *  MÊME logique que `TraitCapabilities`/`QualityCapabilities` : règles que le moteur INTERROGE par id
    *  (`engine/capabilities`), jamais par le nom FR de l'objet. Couvre les 5 marqueurs de catégorie :

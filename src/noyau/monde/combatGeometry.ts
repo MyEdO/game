@@ -581,9 +581,15 @@ const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);
 /** Flanc/dos (LDB 14 l.62) : l'attaquant, dans la direction `vers` (`directionDesCorps`), frappe-t-il hors du champ de
  *  vision avant du défenseur ? */
 export function isFlankOrRear(targetFacing: Dir8, vers: GridPt): boolean {
-  const axe = DIR8_DELTA[targetFacing];
-  return (axe.gx * vers.x + axe.gy * vers.y) / (Math.hypot(axe.gx, axe.gy) * Math.hypot(vers.x, vers.y)) < COS_DU_FRONT - 1e-9;
+  return cosAuCap(targetFacing, vers) < COS_DU_FRONT - 1e-9;
 }
+/** Le cosinus de l'angle entre le cap `cap` et la direction `vers`. */
+const cosAuCap = (cap: Dir8, vers: GridPt): number => {
+  const axe = DIR8_DELTA[cap];
+  return (axe.gx * vers.x + axe.gy * vers.y) / (Math.hypot(axe.gx, axe.gy) * Math.hypot(vers.x, vers.y));
+};
+/** La direction `vers` est-elle droit derrière qui regarde au cap `cap`, à un demi-octant près ? AA 08 l.472 */
+export const estDroitDerriere = (cap: Dir8, vers: GridPt): boolean => cosAuCap(cap, vers) <= -Math.cos(Math.PI / 8) + 1e-9;
 
 /** Instantané de `annulerLeDeplacement` (R6/LOT 6, #199) : ce que capture le PREMIER segment de Mouvement (ou de
  *  poussée d'engin, `pushCommitTile`) du Tour, pour tout défaire tant qu'aucune Action n'a été prise —

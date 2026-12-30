@@ -977,7 +977,8 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       'objets/price': 'variantes',
       'objets/price<forme=1>': 'choix',
       'objets/reach': 'choix',
-      'objets/derivedWeapon/reach': 'choix',
+      'objets/derivedWeapon': 'variantes',
+      'objets/derivedWeapon<forme=0>/reach': 'choix',
     };
     expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
     expect(unionDuNoeud(new Map(champsDeclares(entreeDePossession)).get('price'))?.variantes.map((v) => v.libelle)).toEqual(['montant', 'non disponible']);
