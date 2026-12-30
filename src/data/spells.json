@@ -66039,7 +66039,7 @@
         }
       }
     },
-    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.226-227), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. La magie coule vers l’ouest de la carte, vers le Grand Vortex (VDM 14 l.204) : la jonction se sature à la pierre saine la plus proche à l’est, sauf si elle porte l’Atténuation (l.167), et devient une réserve de Dhar après l’année de 400 jours (l.260) ; la plus proche à l’ouest devient la pierre de rassemblement et gagne l’Attraction (l.148). #6925",
+    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.227-228), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. La magie coule vers l’ouest de la carte, vers le Grand Vortex (VDM 14 l.204) : la jonction se sature à la pierre saine la plus proche à l’est, sauf si elle porte l’Atténuation (l.167), et devient une réserve de Dhar après l’année de 400 jours (l.260) ; la plus proche à l’ouest devient la pierre de rassemblement et gagne l’Attraction (l.152). #6925",
     "echec": {
       "kind": "sequence",
       "etapes": []
@@ -66839,7 +66839,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 29,
-            "note": "VDM 02 l.513"
+            "note": "VDM 02 l.501"
           },
           "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
         }
@@ -69632,7 +69632,7 @@
               {
                 "op": "summon",
                 "creature": {
-                  "id": "predateur-sanglant"
+                  "id": "elementaire-incarne-de-la-bete"
                 },
                 "count": 1,
                 "camp": "adverse",

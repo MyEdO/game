@@ -106,7 +106,7 @@ import {
   pionsQuiBlessent,
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
-import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
+import { referentDuLancer, valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
 import {
   accomplirEnConscience,
@@ -909,10 +909,11 @@ export function ciblesDeLEffet(
 }
 
 /** L'effet `eff` de `porteur`, ses valeurs liées (`{tire, de}`) tirées une fois pour toutes ses `cibles` : lues des dés tombés
- *  (`ctx.des`), le premier qui manque rendu en demande. CRB 115 l.74 */
+ *  (`ctx.des`), le premier qui manque rendu en demande ; `surLaCible` y lit la cible quand elle est seule. CRB 115 l.74 ; VDM 13 l.63 */
 function lierLesValeurs(porteur: Combatant, eff: TriggeredEffect, cibles: Combatant[], ctx: Partial<TriggerCtx>, cat: Catalogue): ReturnType<typeof ciblesDeLEffet> {
   let manque: DemandeDe | undefined;
-  const flow = lierLesTirages(eff.flow, (de, nom) => valeurAuxDes(de, porteur, (spec, rang) => {
+  const referent = cibles.length === 1 ? referentDuLancer(porteur, cibles[0], cat) : porteur;
+  const flow = lierLesTirages(eff.flow, (de, nom) => valeurAuxDes(de, referent, (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const tombe = ctx.des?.get(cle);
     if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.valeurLiee.de', { label: eff.source ? libelleDeLEntite(eff.source, cat) : nomDeSource(undefined) }) };
