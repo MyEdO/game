@@ -344,7 +344,7 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   }
   souches.push(...ajoutees);
   for (const { id, batisseur } of scene.emprises ?? []) {
-    if (batisseur?.type !== 'maisonMarchande' || appareilDe(batisseur.genre) !== 'stone' || reliees.has(id)) continue;
+    if (batisseur?.type !== 'maisonMarchande' || !appareilDe(batisseur.genre) || batisseur.genre === 'villas' || reliees.has(id)) continue;
     const plan = plans.get(id)!;
     for (const { contour, departM } of foyers) conduits.push(...hotteAuMur(atelier, plan, foyerDeDecor(id, contour, departM), batisseur, vitres.get(id) ?? []));
   }

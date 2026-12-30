@@ -15,10 +15,11 @@ import {
   sourceDuDecor,
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
-import type { Servis, SurfaceDeKit, Ville } from './contrat';
+import type { Servis, SurfaceDeKit } from './contrat';
 import { Box3, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, type MeshStandardMaterial, type Object3D, Quaternion, TextureLoader, Vector3 } from 'three';
-import { poseDUneCoque, posesDesVehicules } from '../vehicules';
-import { imagesDuKit, matiereDuKit, salir, texturesServies } from '../matieres';
+import { poseDUneCoque, posesDesVehicules, type VehiculePose } from '../vehicules';
+import { imagesDuKit, matiereDuKit, METRES_PAR_MOTIF, salir, texturesServies } from '../matieres';
+import { voirDePres } from '../matiereDePres';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../../src/lib/variantesDeModele';
 import { geometrieAuFil } from '../filDuDecor';
@@ -37,9 +38,9 @@ export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'
   return coque;
 }
 
-export async function chargerLaFlotte({ base, signal }: Ville, cat: JeuDuNoyau['catalogue'], servis: Servis) {
+export async function chargerLaFlotte(poses: readonly VehiculePose[], signal: AbortSignal | undefined, cat: JeuDuNoyau['catalogue'], servis: Servis) {
   const flotte = new Group();
-  await instancier(flotte, await posesDesVehicules(base, signal, cat, servis), servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
+  await instancier(flotte, await posesDesVehicules(poses, signal, cat, servis), servis.fichiers, texturesServies(new TextureLoader(), servis.textures));
   flotte.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
@@ -213,16 +214,18 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
   for (const m of retires) m.removeFromParent();
   const refletantes: MeshStandardMaterial[] = [];
   await Promise.all(maillages.map(async (m) => {
+    const auFil = !arete && !m.geometry.hasAttribute('uv');
     if (arete) {
       m.geometry = m.geometry.clone();
       m.geometry.setAttribute('uv', uvDeLaPiece(m.geometry, arete.echelle));
-    } else if (!m.geometry.hasAttribute('uv')) m.geometry = geometrieAuFil(m.geometry);
+    } else if (auFil) m.geometry = geometrieAuFil(m.geometry);
     // Le glTF ne porte que des matières PBR, que `GLTFLoader` lit en `MeshStandardMaterial`.
     const bases = (Array.isArray(m.material) ? m.material : [m.material]) as MeshStandardMaterial[];
     const peintes = bases.map(async (base) => {
       const surface = parNom.get(base.name);
       const liquide = LIQUIDES.has(surface?.matiere), couleur = surface && !liquide ? palette[surface.palette] : undefined;
       const peinte = surface ? await matiereDuKit(base, couleur, imagesDuKit(surface.matiere, couleur !== undefined, fichiers), lire) : base.clone();
+      if (!emissifs.has(m)) voirDePres(peinte, surface?.matiere, auFil ? METRES_PAR_MOTIF : 1, auFil);
       if ((surface?.palette === 'vitre' && !liquide) || surface?.palette === 'metal') refletantes.push(peinte);
       else if (peinte.roughness < MIROIR) {
         peinte.envMapIntensity = abrite ? 0.03 : 0.3;

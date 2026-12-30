@@ -19,7 +19,7 @@ OSIER = {"osier": ("bois", "osier")}
 ORANGE = {"rayure": ("vet1", "toile-orange"), "fond": ("vet2", "toile-ecrue")}
 BLEU = {"rayure": ("vet1", "toile-bleu-vert"), "fond": ("vet2", "toile-ecrue")}
 MATERIAUX = {
-    "etal-de-primeurs": {**BOIS, **ORANGE, **OSIER, "pomme": ("accent", "chapeau-rouge"), "chou": ("vegetal", "feuillage"),
+    "etal-de-primeurs": {**BOIS, **ORANGE, **OSIER, "pomme": ("accent", "chapeau-rouge"), "chou": ("vegetal", "feuillage"), "chou-pale": ("vegetal", "roseau"),
                          "oignon": ("cuir", "croute"), "navet": ("corps", "petale")},
     "etal-de-drapier": {**BOIS, **BLEU, "rouge": ("accent", "toile-rouge"), "ocre": ("cuir", "toile-orange"),
                         "sombre": ("vegetal", "drap-terne"), "laine": ("corps", "laine")},
@@ -31,15 +31,15 @@ MATERIAUX = {
     "etal-nappe": {**BOIS, **OSIER, "nappe": ("vet1", "toile-ecrue"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire"),
                    "gres": ("accent", "terre-cuite"), "pomme": ("vet2", "chapeau-rouge"), "paille": ("vegetal", "paille")},
     "etal-pavillon": {**BOIS, "rayure": ("vet1", "toile-rouge"), "fond": ("vet2", "toile-ecrue"), "pomme": ("accent", "chapeau-rouge"),
-                      "chou": ("vegetal", "feuillage"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire")},
+                      "chou": ("vegetal", "feuillage"), "chou-pale": ("vegetal", "roseau"), "pain": ("cuir", "croute"), "fromage": ("corps", "cire")},
     "souche-geante": {"ecorce": ("bois", "ecorce"), "coeur": ("bois", "bois-mort")},
     "banniere-au-laurier": {**BOIS, "drap": ("vet1", "encre-noire"), "or": ("metal2", "or-fin"), "pierre": ("corps", "pierre-atre")},
 }
 
-BUDGET_TRIANGLES = {"etal-de-primeurs": 15500, "etal-de-drapier": 9200, "etal-de-charcutier": 9500, "etal-de-potier": 10600,
-                    "grande-tente-de-marche": 13700, "etal-nappe": 9000, "etal-pavillon": 11000, "souche-geante": 5200, "banniere-au-laurier": 3900}
+BUDGET_TRIANGLES = {"etal-de-primeurs": 52000, "etal-de-drapier": 9200, "etal-de-charcutier": 9500, "etal-de-potier": 10600,
+                    "grande-tente-de-marche": 13700, "etal-nappe": 9000, "etal-pavillon": 40000, "souche-geante": 5200, "banniere-au-laurier": 3900}
 
-ANGLE_LISSE = {"nappe": 60, "bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "oignon": 70, "navet": 70,
+ANGLE_LISSE = {"nappe": 60, "bois": 30, "fer": 40, "osier": 40, "rayure": 60, "fond": 60, "pomme": 70, "chou": 70, "chou-pale": 70, "oignon": 70, "navet": 70,
                "rouge": 60, "ocre": 60, "sombre": 60, "laine": 60, "jambon": 70, "saucisse": 70, "corde": 60, "gres": 50,
                "emaille": 50, "paille": 50, "laiton": 60, "fromage": 40, "pain": 70, "ecorce": 45, "coeur": 30, "drap": 60, "or": 40,
                "pierre": 30}

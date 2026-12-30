@@ -1,183 +1,161 @@
-/** LES RELIEFS DU PONT D'UBERSREIK : `clef`, `pileCentrale`, `entrelacs` et `pilastre` de `grodni-reliefs.js`
- *  du POC. Coordonnées de la face, les mêmes des deux côtés : droite, hauteur, saillie. MyEdO/game#7264 */
-import type { PointDeBati, UvDeBati } from './atelier';
+/** LES RELIEFS DU PONT D'UBERSREIK : l'ancêtre casqué des clefs et des piles, la hache et le marteau croisés de la pile centrale, les tresses et les
+ *  treillis. Chacun se taille au ciseau dans une dalle, en hauteurs sur un quadrillage. Repère de la face, le même des deux côtés : `u` à droite,
+ *  `v` en montant, la saillie vers le fleuve (m). MyEdO/game#7949 */
+import { patine, type PointDeBati, type UvDeBati } from './atelier';
 
 /** Ce que les reliefs demandent à l'atelier. */
 export interface Tailleur {
   face(m: string, c: number, points: readonly PointDeBati[], u: number, v: number, uv?: readonly UvDeBati[]): void;
   box(x: number, y: number, s: number, w: number, h: number, d: number, m: string, c: number, echelle?: number): void;
 }
-type Coin = readonly [number, number];
+/** La dalle à tailler : son côté du pont, son milieu et son pied, le nu du mur, ses dimensions et le pas du ciseau. */
+interface Dalle { cote: number; s: number; y: number; x: number; w: number; h: number; pas: number }
+/** Ce que le ciseau laisse en (`u`, `v`) : une saillie, et le bronze où il est rapporté. */
+type Taille = (u: number, v: number) => { p: number; bronze?: boolean };
 
-const { PI, sin, cos } = Math, DEUX = [-1, 1] as const;
-const OMBRE = 0x202226, JOINT = 0x11151a, ARDOISE = 0x596068, GRANIT = 0x838991, POLI = 0xa9aeb1, BRONZE = 0xbd8340, OR = 0xe6b666;
+const { PI, abs, cos, exp, floor, hypot, max, min, round, sin, sqrt } = Math, DEUX = [-1, 1] as const;
+const GRANIT = 0x7d8385, BRONZE = 0x8a6b3f, VERDET = 0x55786a, MOTIF_M = 3.45;
 
-/** Le ciseau posé au nu `x` de la face `cote`, à l'abscisse `s` et la hauteur `y`, à l'échelle `k`. */
-function ciseau({ face, box }: Tailleur, cote: number, s: number, y: number, x: number, k = 1) {
-  const pt = ([u, v, p]: PointDeBati): PointDeBati => [cote * (x + k * p), y + k * v, s - cote * k * u];
-  const dalle = (points: readonly PointDeBati[], c: number, m = 'stone') =>
-    face(m, c, points.map(pt), 1, 1, points.map(([u, v, p]) => [(u + p * 0.67) / 4.3, (v + p * 0.43) / 4.3]));
-  const bloc = (u: number, v: number, p: number, w: number, h: number, d: number, c: number, m = 'stone') => box(...pt([u, v, p]), k * d, k * h, k * w, m, c, 4.2);
-  /** Le listel de `contour`, taillé du fond `p` au nu `q`, sous un biseau `b`. */
-  function relief(contour: readonly Coin[], p: number, q: number, b: number, c: number, flanc = ARDOISE, clair = POLI, m = 'stone') {
-    const n = contour.length, centre = contour.reduce(([X, Y], [u, v]) => [X + u / n, Y + v / n] as const, [0, 0] as Coin);
-    const bord = (i: number, d: number, t = 0): PointDeBati => [contour[i][0] + (centre[0] - contour[i][0]) * t, contour[i][1] + (centre[1] - contour[i][1]) * t, d];
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, a = bord(i, p), z = bord(j, p), A = bord(i, q - b * 0.32), Z = bord(j, q - b * 0.32), D = bord(i, q, b), E = bord(j, q, b);
-      dalle([a, z, Z, A], flanc, m);
-      dalle([A, Z, E, D], (a[1] + z[1]) / 2 >= centre[1] ? clair : flanc, m);
-      dalle([[centre[0], centre[1], q], D, E], c, m);
-    }
+const lisse = (a: number, b: number, t: number) => { const k = min(1, max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+/** La teinte à `t` de `a` vers `b`. */
+const melange = (a: number, b: number, t: number) => [16, 8, 0].reduce((c, d) => c | (round(((a >> d) & 255) * (1 - t) + ((b >> d) & 255) * t) << d), 0);
+/** Une bosse ronde de demi-axes `a` et `b`. */
+const bosse = (u: number, v: number, a: number, b: number) => sqrt(max(0, 1 - (u / a) ** 2 - (v / b) ** 2));
+/** La saillie `p` d'une pièce plate au bord abattu sur `biseau`, à la distance signée `d` de son contour. */
+const piece = (d: number, p: number, biseau: number) => p * lisse(0, biseau, -d);
+const boite = (u: number, v: number, a: number, b: number) => { const x = abs(u) - a, y = abs(v) - b; return hypot(max(x, 0), max(y, 0)) + min(max(x, y), 0); };
+
+/** Taille `forme` dans la `dalle`. Le creux s'encrasse et l'arête s'use ; le bronze verdit où l'eau séjourne. */
+function tailler(t: Tailleur, { cote, s, y, x, w, h, pas }: Dalle, forme: Taille) {
+  const n = round(w / pas), m = round(h / pas), au = (i: number, j: number) => ({ u: (i / n - 0.5) * w, v: (j / m) * h });
+  const grille = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (__, i) => {
+    const { u, v } = au(i, j);
+    // Le tour de la dalle rentre dans le mur.
+    return i % n && j % m ? forme(u, v) : { p: -0.2 };
+  }));
+  const point = (i: number, j: number): PointDeBati => { const { u, v } = au(i, j); return [cote * (x + grille[j][i].p), y + v, s - cote * u]; };
+  const p = (i: number, j: number) => grille[min(m, max(0, j))][min(n, max(0, i))].p;
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+    const coins = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const, ici = coins.reduce((a, [k, l]) => a + p(k, l) / 4, 0);
+    const autour = (p(i - 2, j) + p(i + 3, j) + p(i, j - 2) + p(i, j + 3)) / 4, creux = max(-1, min(1, (ici - autour) / (1.6 * pas)));
+    const bronze = coins.some(([k, l]) => (grille[l][k] as ReturnType<Taille>).bronze), coulure = 0.5 + 0.5 * sin(5.1 * i * pas + 3 * sin(1.7 * j * pas));
+    const teinte = bronze ? melange(BRONZE, VERDET, lisse(-0.2, 0.9, 0.7 * coulure - creux)) : GRANIT;
+    const pts = coins.map(([k, l]) => point(k, l)), uv = coins.map(([k, l]): UvDeBati => { const { u, v } = au(k, l); return [(u + s) / MOTIF_M, (v + 0.6 * p(k, l)) / MOTIF_M]; });
+    t.face(bronze ? 'iron' : 'stone', patine(teinte, 0.86 + (creux < 0 ? 0.5 : 0.3) * creux - 0.08 * coulure), pts, 1, 1, uv);
   }
-  function ruban(a: Coin, b: Coin, w: number, p: number, q: number, c: number, flanc = OMBRE, haut = POLI, m = 'stone') {
-    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
-    const bord = ([u, v]: Coin, f: number): Coin => [u - (dy * f * w) / (2 * l), v + (dx * f * w) / (2 * l)];
-    relief([bord(a, -1), bord(b, -1), bord(b, 1), bord(a, 1)], p, q, 0.107, c, flanc, haut, m);
-  }
-  return { dalle, bloc, relief, ruban };
 }
 
-/** Les rangs du casque : hauteur, demi-largeur, profondeur et teinte. */
-const CASQUE = [
-  [2.786, 0.518, 0.395, 0x373d40], [2.872, 0.674, 0.589, 0x535e66], [3.057, 0.822, 0.74, 0x676e73], [3.307, 0.916, 0.835, 0x485058],
-  [3.385, 0.929, 0.831, JOINT], [3.419, 0.984, 0.914, 0x373b40], [3.46, 0.996, 0.932, 0x858d94], [3.735, 0.974, 0.912, 0x666d74],
-  [3.774, 0.953, 0.89, 0x22272d], [3.809, 0.915, 0.852, 0x4b525b], [3.951, 0.876, 0.825, 0x9cadbe], [4.118, 0.798, 0.765, 0xbfcedd],
-  [4.264, 0.676, 0.653, 0xc0d1e4], [4.382, 0.511, 0.471, 0xcbd6e5], [4.471, 0.301, 0.27, 0xc2cbda], [4.501, 0.012, 0.011, 0xacb9c9],
-];
+/** Une natte à trois brins de demi-largeur `l`, d'axe zéro : chacun passe à son tour par-dessus. */
+function natte(u: number, v: number, l: number, tour: number) {
+  let p = 0;
+  for (let k = 0; k < 3; k++) {
+    const a = 2 * PI * (v / tour + k / 3), d = (u - 0.52 * l * sin(a)) / (0.5 * l);
+    if (abs(d) < 1) p = max(p, sqrt(1 - d * d) * (0.72 + 0.28 * cos(2 * a)));
+  }
+  return p;
+}
 
-/** La clef d'une grande arche, sous la voie à `hauteur` : un nain casqué, sa barbe en deux gorges. */
+/** La tête de l'ancêtre dans un cadre haut de 1 et large de 0,74, `u` de son axe et `v` de la pointe de sa barbe : casque à nasal, sourcils, moustache, barbe à trois nattes. */
+function ancetre(u: number, v: number) {
+  const a = abs(u);
+  let p = 0;
+  // La barbe, en mèches, puis ses trois nattes cerclées.
+  const large = 0.33 * sqrt(lisse(0.01, 0.38, v));
+  if (a < large && v < 0.56) p = max(p, 0.17 * sqrt(1 - (u / large) ** 2) * lisse(0.6, 0.45, v) + 0.016 * sin(88 * a + 9 * sin(9 * v)) * lisse(0.04, 0.14, v));
+  for (const [axe, bas, l] of [[0, 0, 0.062], [0.155, 0.1, 0.05]] as const) if (v > bas && v < 0.34) {
+    const q = natte(a - axe * lisse(0, 0.3, v + 0.05), v, l, 0.13);
+    if (q) p = max(p, 0.06 + 0.13 * q * lisse(bas, bas + 0.035, v));
+    if (abs(v - bas - 0.055) < 0.012 && abs(a - axe * lisse(0, 0.3, v + 0.05)) < l * 0.95) p = max(p, 0.2);
+  }
+  // Le visage : joues, pommettes, orbites creuses sous les sourcils, nez large.
+  if (v > 0.4 && v < 0.72) p = max(p, 0.2 * bosse(u, v - 0.55, 0.27, 0.22) + 0.05 * bosse(a - 0.13, v - 0.53, 0.09, 0.06));
+  p -= 0.1 * exp(-(((a - 0.105) / 0.055) ** 2) - ((v - 0.592) / 0.03) ** 2);
+  p += 0.035 * bosse(a - 0.105, v - 0.588, 0.034, 0.016) + 0.075 * exp(-(((v - 0.632 + 0.18 * (a - 0.12)) / 0.02) ** 2)) * lisse(0.24, 0.2, a);
+  p = max(p, 0.16 + 0.13 * bosse(u, v - 0.52, 0.066, 0.05), v > 0.5 && v < 0.63 ? (0.29 - 0.6 * (v - 0.5)) * lisse(0.055, 0.03, a) : 0);
+  // La moustache tombe de part et d'autre du nez.
+  const m = v - (0.478 - 0.5 * (a - 0.02) ** 1.4 * 2.2), creve = 0.036 * lisse(0.3, 0.05, a) + 0.006;
+  if (a < 0.29 && abs(m) < creve) p = max(p, 0.2 + 0.085 * sqrt(1 - (m / creve) ** 2) + 0.01 * sin(160 * m + 30 * a));
+  // Le casque : sa calotte à côtes, son bandeau riveté, son nasal et ses joues de fer.
+  if (v > 0.655) p = max(p, 0.27 * bosse(u, v - 0.655, 0.33, 0.33) + 0.025 * lisse(0.022, 0.008, a) + 0.012 * lisse(0.014, 0.004, abs(a - 0.16 * bosse(0, v - 0.655, 1, 0.33))));
+  if (abs(v - 0.675) < 0.034 && a < 0.335) p = max(p, 0.3 * sqrt(max(0, 1 - (u / 0.4) ** 2)) + 0.02 + 0.022 * bosse(((u + 4) % 0.1) - 0.05, v - 0.675, 0.018, 0.018));
+  if (a > 0.235 && a < 0.33 && v > 0.42 && v < 0.67) p = max(p, piece(boite(a - 0.283, v - 0.55, 0.046, 0.125), 0.19, 0.012) - 0.12 * (a - 0.235));
+  return max(0, p);
+}
+
+/** La clef d'une grande arche, sous la voie à `hauteur` : l'ancêtre dans son cadre mouluré. */
 export function clef(t: Tailleur, cote: number, s: number, hauteur: number) {
-  const { bloc, dalle, relief, ruban } = ciseau(t, cote, s, hauteur - 5.9, 8.2, 1.25);
-  bloc(0, 2.52, -0.092, 3.52, 4.08, 0.835, 0x44484a);
-  bloc(0, 2.48, 0.343, 3.084, 4.027, 0.158, JOINT);
-  const lames = 14;
-  for (let i = 0; i < lames; i++) {
-    const v = 0.542 + (3.99 * i) / lames, V = v + 3.99 / lames, l = 0.5 - 0.5 * cos(PI * Math.min(1, (i / lames) * 1.21));
-    const c = Math.round(44 + 113 * l) * 65536 + Math.round(34 + 72 * l) * 256 + Math.round(26 + 28 * l);
-    dalle([[-1.408, v, 0.441], [1.408, v, 0.441], [1.408, V, 0.441], [-1.408, V, 0.441]], c, 'iron');
-  }
-  dalle([[-1.74, 0, 1.022], [1.74, 0, 1.022], [1.74, 0.44, 1.06], [-1.74, 0.44, 1.06]], ARDOISE, 'stone');
-  dalle([[-1.74, 0, 1.022], [-1.74, 0.36, -0.81], [1.74, 0.36, -0.81], [1.74, 0, 1.022]], OMBRE, 'stone');
-  bloc(0, 0.429, 0.2, 3.58, 0.116, 1.86, GRANIT);
-  bloc(0, 0.5, 0.533, 3.44, 0.053, 1.122, POLI);
-  for (const f of DEUX) {
-    dalle([[f * 1.74, 0, 1.022], [f * 1.74, 0.44, 1.06], [f * 1.74, 0.44, -0.81], [f * 1.74, 0.36, -0.81]], ARDOISE, 'stone');
-    bloc(f * 1.565, 2.51, 0.313, 0.37, 4.034, 1.119, 0x5b6369);
-    bloc(f * 1.556, 2.51, 0.883, 0.261, 4.03, 0.095, 0xb6c1cb, 'lime');
-    bloc(f * 1.401, 2.51, 0.808, 0.052, 4.012, 0.202, OMBRE);
-    bloc(f * 1.69, 2.51, 0.926, 0.044, 4.01, 0.058, GRANIT);
-  }
-  bloc(0, 4.529, 0.219, 3.627, 0.144, 1.478, ARDOISE);
-  const pan = (w: number, bas: number, haut: number, r: number): Coin[] => [[-w, bas], [w, bas], [w, haut - r], [w - r, haut], [-w + r, haut], [-w, haut - r]];
-  relief(pan(1.038, 0.534, 2.968, 0.406), 0.456, 1.033, 0.069, GRANIT, 0x343e42, POLI, 'stone');
-  relief(pan(0.851, 0.61, 2.812, 0.313), 1.032, 1.158, 0.085, ARDOISE, 0x41494b, POLI);
-  relief(pan(0.697, 0.688, 2.554, 0.269), 1.156, 1.187, 0.028, JOINT, OMBRE, 0x353c3e);
-  for (const f of DEUX) {
-    const gorge: Coin[] = [[0.125, 0.755], [0.571, 0.755], [0.571, 2.205], [0.363, 2.452], [0.125, 2.452]];
-    relief(gorge.map(([u, v]) => [u * f, v]), 1.18, 1.267, 0.1, 0x9dabb6, 0x363e43, GRANIT, 'lime');
-    ruban([f * 0.677, 2.331], [f * 0.963, 2.632], 0.056, 1.039, 1.171, 0x34393a);
-    ruban([f * 0.536, 0.769], [f * 0.535, 2.211], 0.062, 1.248, 1.296, GRANIT);
-  }
-  relief([[-0.103, 0.732], [0.103, 0.732], [0.103, 2.457], [-0.103, 2.457]], 1.18, 1.366, 0.155, GRANIT, 0x3e474b, POLI);
-  bloc(0, 0.706, 1.24, 1.275, 0.057, 0.168, GRANIT);
-  const COTES = 12, coin = ([v, w, d]: number[], i: number): PointDeBati => [w * sin(PI * (i / COTES - 0.5)), v, 0.745 + d * cos(PI * (i / COTES - 0.5))];
-  for (let j = 1; j < CASQUE.length; j++) for (let i = 0; i < COTES; i++) {
-    const a = CASQUE[j - 1], b = CASQUE[j];
-    dalle([coin(a, i), coin(a, i + 1), coin(b, i + 1), coin(b, i)], b[3], j >= 10 ? 'lime' : j === 7 ? 'iron' : 'stone');
-  }
-  for (const f of DEUX) {
-    const facette = (points: readonly PointDeBati[], c: number) => dalle(points.map(([u, v, d]) => [f * u, v, d]), c);
-    facette([[0.065, 3.413, 1.642], [0.813, 3.409, 1.236], [0.636, 3.208, 1.356], [0.115, 2.899, 1.52]], JOINT);
-    facette([[0.142, 3.325, 1.65], [0.659, 3.349, 1.47], [0.16, 3.019, 1.603]], 0x586269);
-    facette([[0.126, 3.361, 1.652], [0.681, 3.366, 1.482], [0.592, 3.311, 1.526], [0.143, 3.293, 1.657]], 0x181d22);
-    facette([[0.162, 2.903, 1.517], [0.691, 3.281, 1.444], [0.847, 3.349, 1.229], [0.621, 2.931, 1.203]], 0x858c90);
-    facette([[0.167, 2.899, 1.522], [0.698, 3.283, 1.451], [0.689, 3.323, 1.46], [0.159, 2.954, 1.585]], 0x343940);
-    facette([[0, 3.415, 1.731], [0.161, 3.396, 1.633], [0.117, 2.833, 1.517], [0, 2.803, 1.666]], f > 0 ? 0x656e75 : 0x9ca5ab);
-  }
+  const w = 4.4, h = 5.7, y = hauteur - 5.9;
+  t.box(cote * 7.9, y + h / 2, s, 0.7, h - 0.04, w - 0.04, 'stone', patine(GRANIT, 0.6), MOTIF_M);
+  tailler(t, { cote, s, y, x: 8.2, w, h, pas: 0.075 }, (u, v) => {
+    const bord = -boite(u, v - h / 2, w / 2 - 0.05, h / 2 - 0.05), cadre = 0.42 * lisse(0.02, 0.1, bord) * lisse(0.44, 0.34, bord) + 0.12 * lisse(0.62, 0.56, bord);
+    return { p: max(cadre, 5.1 * ancetre(u / 5.1, (v - 0.35) / 5.1)) };
+  });
 }
 
-/** Le blason de bronze de la pile centrale, sous la voie à `hauteur`. */
+/** Le blason de la pile centrale, sous la voie à `hauteur` : une hache et un marteau de bronze croisés sur une dalle à pans. */
 export function pileCentrale(t: Tailleur, cote: number, s: number, hauteur: number) {
-  const { bloc, relief, ruban } = ciseau(t, cote, s, hauteur - 4.1, 8.42);
-  bloc(0, -0.013, -0.27, 6.12, 5.981, 1.03, 0x454a45);
-  for (const f of DEUX) for (let i = 0; i < 3; i++) {
-    const b = 2.49 - 0.506 * i, a = 4.66 - 0.595 * i, p = 0.044 * i;
-    const aile: Coin[] = [[0.52, b + 0.376], [a, b + 0.376], [a - 0.484, b - 0.05], [2.47 - i * 0.19, b - 0.05], [1.236, b - 1.42]];
-    relief(aile.map(([u, v]) => [f * u, v]), 0.57, 0.82 + p, 0.052, 0xdf9a44, 0x674225, OR, 'iron');
-    ruban([f * (2.409 - i * 0.19), b - 0.032], [f * (a - 0.496), b - 0.032], 0.073, 0.865 + p, 0.951 + p, OR, OMBRE, POLI, 'iron');
-    ruban([f * (2.47 - i * 0.19), b - 0.058], [f * 1.248, b - 1.41], 0.095, 0.864 + p, 0.95 + p, 0x78471f);
-  }
-  relief([[-2.196, -1.98], [2.196, -1.98], [2.315, -0.872], [0.674, 2.954], [-0.674, 2.954], [-2.315, -0.872]], 0.632, 1.068, 0.064, 0x596257, 0x303935, GRANIT, 'stone');
-  const gemme = (w: number, h: number): Coin[] => [[-w, -h * 0.6], [0, -h], [w, -h * 0.6], [w, h * 0.6], [0, h], [-w, h * 0.6]];
-  relief(gemme(0.896, 1.616), 1.069, 1.18, 0.07, 0x28251c, OMBRE, BRONZE);
-  relief(gemme(0.734, 1.463), 1.181, 1.361, 0.12, BRONZE, 0x734821, OR, 'iron');
-  relief(gemme(0.533, 1.152), 1.364, 1.51, 0.103, 0x613720, 0x3c3023, 0xffcf78);
-  relief(gemme(0.393, 0.974), 1.512, 1.691, 0.27, 0xb36a2d, 0x744721, OR, 'iron');
-  for (const f of DEUX) bloc(0, f * 1.322, 1.44, 0.172, 0.577, 0.327, OR, 'iron');
-}
-
-/** La tresse de bronze à deux brins d'un panneau haut de `h` et large de `w`, au nu `x` : chacun passe dessus, puis dessous. */
-export function entrelacs(t: Tailleur, cote: number, s: number, y: number, h: number, w: number, x: number) {
-  const { bloc, ruban, relief } = ciseau(t, cote, s, y, x);
-  const n = Math.max(2, Math.round(h / (w * 0.85))), pas = (h - 0.16) / n, p = 0.365, b = w * 0.285, g = w * 0.144;
-  bloc(0, h / 2, 0.006, w + 0.228, h + 0.193, 0.604, 0x59635f);
-  bloc(0, h / 2, 0.317, w, h, 0.088, 0x302d22);
-  for (const f of DEUX) {
-    bloc(f * w * 0.467, h / 2, p + 0.05, 0.104, h, 0.136, 0x95764a, 'iron');
-    bloc(f * w * 0.517, h / 2, p + 0.024, 0.06, h + 0.07, 0.152, GRANIT);
-  }
-  for (const j of [0, h]) bloc(0, j, p + 0.024, w + 0.116, 0.114, 0.141, BRONZE, 'iron');
-  for (let i = 0; i < n; i++) for (const f of DEUX) {
-    const a = 0.08 + pas * i, de: Coin = [b * f, a], vers: Coin = [-b * f, a + pas], dessus = (i % 2 === 0) === (f === 1), u = dessus ? 0.621 : 0.484;
-    ruban(de, vers, g * 1.14, p, u, 0x49351e, OMBRE, 0x977446);
-    ruban(de, vers, g, p + 0.047, u + 0.039, dessus ? 0xd4a15b : 0xab763d, 0x73502d, OR, 'iron');
-    if (i + 1 < n) relief([[f * b, a + pas - g * 0.79], [f * (b + g * 0.74), a + pas], [f * b, a + pas + g * 0.79], [f * (b - g * 0.59), a + pas]], p, 0.601, 0.121, BRONZE, 0x584025, OR);
-  }
-  for (const v of [0.08, h - 0.08]) ruban([-b, v], [b, v], g * 0.75, p, 0.604, BRONZE, OMBRE, POLI, 'iron');
-}
-
-/** Le pilastre d'une pile de rive, haut de `h` : une tête de nain sur son fût. */
-export function pilastre(t: Tailleur, cote: number, s: number, h: number) {
-  const { bloc, relief, ruban, dalle } = ciseau(t, cote, s, 0, 7.95);
-  const a = h - 0.133, b = a - 1.228, y = Math.max(0.82, b - 3.15);
-  bloc(0, (a + 0.267) / 2, 0.077, 1.455, a - 0.267, 0.58, 0x535c55);
-  bloc(0, (a + y) / 2, 0.383, 1.345, a - y, 0.088, 0x2d3334);
-  bloc(0, a - 0.681, 0.444, 1.221, 1.355, 0.067, 0x946735, 'iron');
-  relief([[-0.574, y], [0.574, y], [0.574, b - 0.247], [0.381, b], [-0.381, b], [-0.574, b - 0.247]], 0.424, 0.709, 0.096, 0x737b77, 0x3f4541, GRANIT, 'stone');
-  relief([[-0.361, y + 0.146], [0.361, y + 0.146], [0.361, b - 0.579], [0, b - 0.239], [-0.361, b - 0.579]], 0.715, 0.744, 0.087, OMBRE, 0x282e2c, GRANIT);
-  for (const f of DEUX) {
-    bloc(f * 0.173, (b + y - 0.481) / 2, 0.78, 0.255, b - y - 0.848, 0.105, 0x636b69);
-    ruban([f * 0.369, b - 0.56], [0, b - 0.212], 0.07, 0.728, 0.839, GRANIT);
-    ruban([f * 0.589, y + 0.021], [f * 1.05, y - 0.499], 0.288, 0.356, 0.689, GRANIT, ARDOISE, POLI);
-  }
-  for (const j of [0.127, y - 0.037, b - 1.019]) bloc(0, j, 0.427, 1.45, 0.138, 0.808, GRANIT);
-  const rangs = [[-0.016, 0.341, 0.249], [0.266, 0.545, 0.499], [0.577, 0.574, 0.553], [0.717, 0.573, 0.573], [0.936, 0.497, 0.496], [1.106, 0.342, 0.342], [1.2, 0.063, 0.071]];
-  const coin = ([v, w, d]: number[], i: number): PointDeBati => [w * sin((i * PI) / 10), b + v, 0.488 + d * cos((i * PI) / 10)];
-  for (let j = 1; j < rangs.length; j++) for (let i = -5; i < 5; i++) {
-    dalle([coin(rangs[j - 1], i), coin(rangs[j - 1], i + 1), coin(rangs[j], i + 1), coin(rangs[j], i)], j === 3 ? 0x363c40 : 0x858d8d);
-  }
-  for (const f of DEUX) {
-    for (let i = 0; i < 4; i++) {
-      const joue = (j: number, bas: boolean): PointDeBati => {
-        const u = 0.061 + 0.104 * j, v = bas ? 0.143 + 0.089 * j : 0.556, w = 0.519 + 0.085 * v;
-        return [f * u, b + v, 0.505 + (0.427 + 0.235 * v) * Math.sqrt(1 - (u / w) ** 2)];
-      };
-      dalle([joue(i, false), joue(i + 1, false), joue(i + 1, true), joue(i, true)], JOINT);
+  const r = 3;
+  tailler(t, { cote, s, y: hauteur - 7.1, x: 8.15, w: 2 * r, h: 2 * r, pas: 0.085 }, (u, w) => {
+    const v = w - r, bord = r - 0.05 - max(abs(u), abs(v), 0.74 * (abs(u) + abs(v)));
+    if (bord < 0) return { p: 0 };
+    if (bord < 0.5) return { p: 0.5 * lisse(0, 0.09, bord) - 0.16 * lisse(0.09, 0.02, abs(bord - 0.25)), bronze: false };
+    let p = 0;
+    for (const sens of DEUX) {
+      // Le manche, du bas d'un côté au haut de l'autre ; le fer au bout.
+      const a = (sens * PI) / 4, x = u * cos(a) - v * sin(a), z = u * sin(a) + v * cos(a), dessus = sens > 0 ? 0.12 : 0;
+      p = max(p, piece(boite(x, z + 0.1, 0.13, 1.95), 0.34 + dessus + 0.03 * sin(16 * z), 0.08), piece(hypot(x, z + 2.05) - 0.22, 0.42 + dessus, 0.12));
+      if (sens > 0) {
+        const tete = boite(x, z - 1.45, 0.78, 0.4 - 0.08 * lisse(0.3, 0.6, abs(x)));
+        p = max(p, piece(tete, 0.72, 0.1) - 0.09 * lisse(0.05, 0.01, abs(abs(x) - 0.5)) + 0.05 * lisse(0.2, 0.14, hypot(x, z - 1.45)));
+      } else {
+        const l = -x, demi = 0.24 + 0.62 * lisse(0.1, 0.95, l) ** 1.3, creux = hypot(l - 2.05, z - 1.35) - 1.12;
+        p = max(p, piece(boite(x, z - 1.35, 0.3, 0.26), 0.62, 0.09), piece(max(abs(z - 1.35) - demi, -l + 0.05, l - 1.02 - 0.12 * cos((z - 1.35) * 1.6), -creux - 0.35), 0.6 - 0.36 * lisse(0.5, 1.05, l), 0.07));
+      }
     }
-    dalle([[0, b + 0.57, 1.122], [f * 0.084, b + 0.57, 1.09], [f * 0.078, b + 0.14, 1.001], [0, b + 0.103, 1.05]], f > 0 ? GRANIT : POLI);
-  }
+    const semis = 0.05 * bosse(((u + 9) % 0.7) - 0.35, ((v + 9.35) % 0.7) - 0.35, 0.07, 0.07);
+    return p > 0.02 ? { p: 0.12 + p, bronze: true } : { p: 0.1 + semis };
+  });
 }
 
-/** Un treillis tressé dans son losange, centré à la hauteur `y` : ses mailles dorées, couchées d'un côté puis de l'autre. */
+/** La tresse de pierre d'un panneau haut de `h` et large de `w`, au nu `x` : deux rubans creusés d'un filet, chacun dessus puis dessous. */
+export function entrelacs(t: Tailleur, cote: number, s: number, y: number, h: number, w: number, x: number) {
+  const n = max(2, round(h / (w * 1.5))), pas = h / n, l = w * 0.15;
+  tailler(t, { cote, s, y, x, w: w + 0.4, h, pas: 0.07 }, (u, v) => {
+    const bord = min(w / 2 + 0.2 - abs(u), v, h - v);
+    if (bord < 0.2) return { p: 0.3 * lisse(0, 0.05, bord) - 0.1 * lisse(0.05, 0, abs(bord - 0.12)) };
+    let p = 0.06;
+    for (const f of DEUX) {
+      const a = (PI * v) / pas, axe = f * w * 0.27 * sin(a), pente = (f * w * 0.27 * PI * cos(a)) / pas, d = abs(u - axe) / sqrt(1 + pente * pente);
+      // Aux croisements, un ruban sur deux passe dessus.
+      const dessus = 0.05 * f * cos(a) * (floor(v / pas + 0.5) % 2 ? -1 : 1) * cos(a);
+      if (d < l) p = max(p, 0.24 + dessus + 0.05 * sqrt(1 - (d / l) ** 2) - 0.05 * lisse(0.3 * l, 0.1 * l, d));
+    }
+    return { p };
+  });
+}
+
+/** Le pilastre d'une pile de rive, haut de `h` : la tête de l'ancêtre sur un fût à cannelures. */
+export function pilastre(t: Tailleur, cote: number, s: number, h: number) {
+  const w = 1.5, tete = 1.95, pied = h - 0.15 - tete;
+  tailler(t, { cote, s, y: 0, x: 7.95, w, h, pas: 0.06 }, (u, v) => {
+    if (v > pied) return { p: 0.2 + tete * ancetre(u / tete, (v - pied) / tete) };
+    if (v < 0.45 || v > pied - 0.28) return { p: 0.42 * lisse(0.74, 0.7, abs(u)) };
+    return { p: (0.3 - 0.11 * lisse(0.1, 0.03, abs(((abs(u) + 0.16) % 0.32) - 0.16))) * lisse(0.66, 0.6, abs(u)) };
+  });
+}
+
+/** Un treillis de bronze dans son losange, centré à la hauteur `y` : ses barreaux passent dessus puis dessous. */
 export function treillis(t: Tailleur, cote: number, s: number, y: number) {
-  const { dalle, relief } = ciseau(t, cote, s, y, 7.72);
-  const w = 1.55, h = 2.45, pas = 0.36, losange = (k: number): Coin[] => [[0, -h * k], [w * k, -h * 0.2 * k], [w * k, h * 0.2 * k], [0, h * k], [-w * k, h * 0.2 * k], [-w * k, -h * 0.2 * k]];
-  relief(losange(1.12), 0, 0.16, 0.05, BRONZE, 0x5a4125, OR, 'iron');
-  dalle(losange(1.02).map(([u, v]) => [u, v, 0.175]), JOINT);
-  for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
-    const u = (i + j) * pas, v = (i - j) * pas;
-    if (Math.abs(u) > w - 0.2 || Math.abs(v) > h * (1 - 0.8 * Math.abs(u) / w) - 0.22) continue;
-    const g = (i + j) % 2 ? 1 : -1, L = 0.17, e = 0.066;
-    dalle([[u - L - e * g, v - L * g + e, 0.19], [u - L + e * g, v - L * g - e, 0.19], [u + L + e * g, v + L * g - e, 0.19], [u + L - e * g, v + L * g + e, 0.19]], [0xffd07a, 0xf0a544, 0xffbe5e][(i * i + j + 9) % 3], 'iron');
-  }
+  const w = 3.3, h = 5.2, maille = 0.62;
+  tailler(t, { cote, s, y: y - h / 2, x: 7.72, w, h, pas: 0.075 }, (u, z) => {
+    const v = z - h / 2, bord = 1 - abs(u) / (w / 2 - 0.05) - abs(v) / (h / 2 - 0.05);
+    if (bord < 0) return { p: -0.1 };
+    if (bord < 0.17) return { p: 0.24 * lisse(0, 0.04, bord) - 0.06 * lisse(0.03, 0, abs(bord - 0.09)) };
+    let p = 0.02;
+    for (const f of DEUX) {
+      const a = (u + f * 0.62 * v) / maille + 20, d = abs(a - round(a)) * maille, b = (u - f * 0.62 * v) / maille + 20;
+      if (d < 0.1) p = max(p, 0.12 + 0.03 * f * cos(PI * b) * cos(PI * round(a)) + 0.06 * sqrt(1 - (d / 0.1) ** 2));
+    }
+    return { p, bronze: p > 0.05 };
+  });
 }

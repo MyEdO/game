@@ -37,9 +37,20 @@ function deplace(corps: Corps, vers: PoseDeMeuble): Corps {
   return { ...corps, pose: vers, contour: corps.contour.map(({ x, y }) => ({ x: vers.x + c * (x - corps.pose.x) - s * (y - corps.pose.z), y: vers.z + s * (x - corps.pose.x) + c * (y - corps.pose.z) })) };
 }
 
-/** Les décors du secteur où les meubles fautifs du bâtiment `b` sont rangés, un siège suivant sa table et un meuble adossé restant contre un mur ; un meuble sans place libre garde la sienne. */
+/** Les `decors`, moins ceux posés exactement dans un autre du même modèle et qui ne portent rien. */
+function sansDoublons(decors: readonly DecorPose[]): DecorPose[] {
+  const vus = new Set<string>(), portants = new Set(decors.flatMap((d) => d.sur ?? []));
+  return decors.filter((d) => {
+    const { id, ...pose } = d, place = JSON.stringify(pose);
+    if (vus.has(place)) return portants.has(id);
+    vus.add(place);
+    return true;
+  });
+}
+
+/** Les décors du secteur, sans doublon, où les meubles fautifs du bâtiment `b` sont rangés, un siège suivant sa table et un meuble adossé restant contre un mur ; un meuble sans place libre garde la sienne. */
 export function rangerLesMeubles(emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue): DecorPose[] {
-  let decors: DecorPose[] = [...secteur.decors], mieux: { decors: DecorPose[]; dits: number } | undefined;
+  let decors = sansDoublons(secteur.decors), mieux: { decors: DecorPose[]; dits: number } | undefined;
   const essayees = new Map<string, Set<string>>(), elans = new Map<string, number>();
   for (let tour = 0; tour <= TOURS; tour++) {
     const { plan, vitres = [], conduits = [], meubles, refus, signalements } = interieurDuTrace(emprises, b, { ...secteur, decors }, rep, cat);

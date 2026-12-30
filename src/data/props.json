@@ -19269,99 +19269,18 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.9,
-            "yM": 0,
-            "hM": 1
-          },
-          "axis": "h",
-          "radiusM": 0.05,
-          "longueurM": 2,
-          "sides": 8,
-          "material": "bois-chene"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.9,
-            "yM": 0,
-            "hM": 1
-          },
-          "axis": "h",
-          "radiusM": 0.05,
-          "longueurM": 2,
-          "sides": 8,
-          "material": "bois-chene"
-        },
-        {
           "kind": "box",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 1.94
+            "hM": 1.02
           },
           "size": {
-            "xM": 1.8,
-            "yM": 0.02,
-            "hM": 0.02
-          },
-          "material": "corde"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": -0.52,
-            "yM": 0,
-            "hM": 1.66
-          },
-          "size": {
-            "xM": 0.4,
-            "yM": 0.03,
-            "hM": 0.52
+            "xM": 2.12,
+            "yM": 0.26,
+            "hM": 2.04
           },
           "material": "toile-ecrue"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": 0.15,
-            "yM": 0,
-            "hM": 1.53
-          },
-          "size": {
-            "xM": 0.56,
-            "yM": 0.03,
-            "hM": 0.76
-          },
-          "material": "toile-ecrue"
-        },
-        {
-          "kind": "box",
-          "center": {
-            "xM": 0.68,
-            "yM": 0,
-            "hM": 1.66
-          },
-          "size": {
-            "xM": 0.24,
-            "yM": 0.03,
-            "hM": 0.52
-          },
-          "material": "drap-terne"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.32,
-            "yM": 0.4,
-            "hM": 0.11
-          },
-          "axis": "h",
-          "radiusM": 0.18,
-          "longueurM": 0.22,
-          "sides": 8,
-          "material": "osier"
         }
       ]
     },
@@ -24223,120 +24142,17 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "cylinder",
+          "kind": "box",
           "center": {
-            "xM": -0.06,
-            "yM": -0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.17,
-          "longueurM": 0.7,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.31,
-            "yM": -0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.06,
-          "longueurM": 0.04,
-          "sides": 8,
-          "material": "corde"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.36,
-            "yM": -0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.09,
-          "longueurM": 0.06,
-          "sides": 8,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.02,
-            "yM": 0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.17,
-          "longueurM": 0.7,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.35,
-            "yM": 0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.06,
-          "longueurM": 0.04,
-          "sides": 8,
-          "material": "corde"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.4,
-            "yM": 0.18,
-            "hM": 0.17
-          },
-          "axis": "x",
-          "radiusM": 0.09,
-          "longueurM": 0.06,
-          "sides": 8,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.05,
+            "xM": 0,
             "yM": 0,
-            "hM": 0.46
+            "hM": 0.36
           },
-          "axis": "x",
-          "radiusM": 0.17,
-          "longueurM": 0.68,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.31,
-            "yM": 0,
-            "hM": 0.46
+          "size": {
+            "xM": 1,
+            "yM": 0.76,
+            "hM": 0.72
           },
-          "axis": "x",
-          "radiusM": 0.06,
-          "longueurM": 0.04,
-          "sides": 8,
-          "material": "corde"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.36,
-            "yM": 0,
-            "hM": 0.46
-          },
-          "axis": "x",
-          "radiusM": 0.09,
-          "longueurM": 0.06,
-          "sides": 8,
           "material": "toile-de-jute"
         }
       ]
@@ -25790,7 +25606,7 @@
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.77
+            "hM": 0.63
           },
           "axis": "h",
           "radiusM": 0.44,
@@ -25799,17 +25615,16 @@
           "material": "eau-dormante"
         },
         {
-          "kind": "box",
+          "kind": "cylinder",
           "center": {
             "xM": 0,
             "yM": 0,
-            "hM": 0.795
+            "hM": 0.98
           },
-          "size": {
-            "xM": 0.92,
-            "yM": 0.24,
-            "hM": 0.03
-          },
+          "axis": "h",
+          "radiusM": 0.5,
+          "longueurM": 0.1,
+          "sides": 16,
           "material": "fer-noirci"
         }
       ]
@@ -43718,146 +43533,17 @@
       "capIdentite": "S",
       "primitives": [
         {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.42,
-            "yM": -0.3,
-            "hM": 0.21
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.42,
-            "yM": 0.14,
-            "hM": 0.21
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.44,
-            "yM": -0.3,
-            "hM": 0.21
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.44,
-            "yM": 0.14,
-            "hM": 0.21
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.6,
-            "yM": -0.08,
-            "hM": 0.55
-          },
-          "axis": "y",
-          "radiusM": 0.21,
-          "longueurM": 0.84,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.17,
-            "yM": -0.08,
-            "hM": 0.55
-          },
-          "axis": "y",
-          "radiusM": 0.21,
-          "longueurM": 0.84,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.26,
-            "yM": -0.08,
-            "hM": 0.55
-          },
-          "axis": "y",
-          "radiusM": 0.21,
-          "longueurM": 0.84,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": 0.66,
-            "yM": -0.08,
-            "hM": 0.55
-          },
-          "axis": "y",
-          "radiusM": 0.21,
-          "longueurM": 0.84,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.2,
-            "yM": -0.28,
-            "hM": 0.89
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
-          "center": {
-            "xM": -0.1,
-            "yM": 0.12,
-            "hM": 0.89
-          },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.92,
-          "sides": 16,
-          "material": "toile-de-jute"
-        },
-        {
-          "kind": "cylinder",
+          "kind": "box",
           "center": {
             "xM": 0,
-            "yM": -0.1,
-            "hM": 1.23
+            "yM": 0,
+            "hM": 0.5
           },
-          "axis": "x",
-          "radiusM": 0.21,
-          "longueurM": 0.88,
-          "sides": 16,
+          "size": {
+            "xM": 1.8,
+            "yM": 1,
+            "hM": 1
+          },
           "material": "toile-de-jute"
         }
       ]
@@ -62237,6 +61923,244 @@
             "hM": 1.78
           },
           "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cadre-a-peau",
+    "type": "props",
+    "label": "Peau tendue sur son cadre",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.22,
+            "hM": 1.03
+          },
+          "size": {
+            "xM": 1.82,
+            "yM": 0.78,
+            "hM": 2.06
+          },
+          "material": "cuir-tanne"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cuve-de-tanneur",
+    "type": "props",
+    "label": "Cuve de tanneur",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.5
+          },
+          "axis": "h",
+          "radiusM": 1.02,
+          "longueurM": 1,
+          "sides": 16,
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.4,
+            "yM": -0.42,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 0.6,
+            "yM": 0.76,
+            "hM": 1.04
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chevalet-de-corroyeur",
+    "type": "props",
+    "label": "Chevalet de corroyeur",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.62
+          },
+          "size": {
+            "xM": 0.96,
+            "yM": 1.7,
+            "hM": 1.24
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tour-de-potier",
+    "type": "props",
+    "label": "Tour de potier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.53
+          },
+          "size": {
+            "xM": 1.2,
+            "yM": 1.24,
+            "hM": 1.06
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "planche-de-pots",
+    "type": "props",
+    "label": "Pots au séchage",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.82
+          },
+          "size": {
+            "xM": 1.84,
+            "yM": 0.5,
+            "hM": 1.64
+          },
+          "material": "terre-cuite"
+        }
+      ]
+    }
+  },
+  {
+    "id": "four-de-potier",
+    "type": "props",
+    "label": "Four de potier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.05,
+            "yM": 0.06,
+            "hM": 0.82
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 1.8,
+            "hM": 1.64
+          },
+          "material": "brique"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cuve-de-teinturier",
+    "type": "props",
+    "label": "Cuve de teinturier",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.97
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 1.6,
+            "hM": 1.94
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "perche-aux-echeveaux",
+    "type": "props",
+    "label": "Écheveaux au séchage",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.99
+          },
+          "size": {
+            "xM": 2.26,
+            "yM": 0.62,
+            "hM": 1.98
+          },
+          "material": "toile-ecarlate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "soufflet-de-forge",
+    "type": "props",
+    "label": "Soufflet de forge",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.21,
+            "hM": 0.98
+          },
+          "size": {
+            "xM": 1.16,
+            "yM": 1.94,
+            "hM": 1.96
+          },
+          "material": "cuir-tanne"
         }
       ]
     }

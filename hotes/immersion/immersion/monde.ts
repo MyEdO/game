@@ -90,7 +90,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
   await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
-    monde.add(new Mesh(poserLeSol(geometrie), await Promise.all(noms.map(matiere))));
+    monde.add(new Mesh(poserLeSol(geometrie), await Promise.all(noms.map((nom) => matiere(nom)))));
   }));
   const poses = [...aretes, ...decors];
   for (const { elements } of new Set(poses.flatMap((g) => g.poses))) elements[13] += altitudeA(elements[12], elements[14], elements[13]);

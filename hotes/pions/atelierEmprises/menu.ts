@@ -66,6 +66,7 @@ export function menu(atelier: Atelier) {
   const tenu = estDuTerrain(atelier.mode) ? traceChoisi(atelier, atelier.mode)?.points : atelier.mode === 'choisir' ? e?.contour : undefined;
   atelier.bouton('sommet').disabled = !tenu || atelier.rang < 0 || tenu.length <= pointsAuMoins(atelier);
   for (const genre of GENRES) atelier.bouton('regler-' + genre).disabled = atelier.bouton('retirer-' + genre).disabled = !traceChoisi(atelier, genre) || !!atelier.points.length;
+  atelier.bouton('planter').disabled = atelier.bouton('regler-sol').disabled;
   atelier.bouton('supprimer').disabled = !e || atelier.mode !== 'choisir';
   atelier.bouton('vers-secteur').disabled = !e || atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert
     || !!atelier.etat.secteurs.find((secteur) => secteur.id === atelier.etat.secteurOuvert)?.emprises.includes(e);

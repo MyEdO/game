@@ -27,6 +27,9 @@ export type Abri = 'ciel' | 'toit' | 'terre';
 /** La part du ciel que reçoit un œil selon son abri, de jour puis de nuit, et la part du chemin vers elle que fait une seconde. */
 const CIEL_SELON_L_ABRI: Readonly<Record<Abri, readonly [number, number]>> = { ciel: [1, 1], toit: [0.42, 0.36], terre: [0.14, 0.2] }, PAR_SECONDE = 3;
 
+/** La part du ciel qui éclaire une pièce vue de la rue. */
+const VU_DE_LA_RUE = 0.2;
+
 /** La couleur que murs et planchers renvoient à un œil couvert, au lieu de celle du ciel. */
 const REBOND = new Color(0xb9b2a8), REBOND_DU_SOL = new Color(0x7a6f64);
 
@@ -159,6 +162,7 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
       partDuCiel += (MathUtils.lerp(deJour, deNuit, nuit) * (abri === 'ciel' ? ouverture : 1) - partDuCiel) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       atmosphere.venelle.value += ((abri === 'ciel' ? 1 - ouverture : 0) - atmosphere.venelle.value) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
       aCouvert += ((abri === 'ciel' ? 0 : 1) - aCouvert) * Math.min(1, PAR_SECONDE * (maintenant - avant) / 1000);
+      atmosphere.auDedans.value = MathUtils.lerp(VU_DE_LA_RUE, 1, aCouvert);
       // Sous un toit, le bleu du ciel n'entre que par les jours : les murs rendent le reste.
       scene.environmentIntensity = pleinCiel.reflets * partDuCiel * (1 - 0.65 * aCouvert);
       hemi.intensity = pleinCiel.hemi * partDuCiel * (1 + 0.6 * aCouvert);

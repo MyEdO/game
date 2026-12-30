@@ -158,7 +158,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     };
     if (militaire || type === 'villas' || type === 'dawi') {
       const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : couleur(maison.pierre);
-      const [appareil, moulure] = villa ? ['ashlar', 'ashlar'] : ['stone', 'brick'];
+      const appareil = villa ? 'ashlar' : 'stone', moulure = 'ashlar';
       if (!nain) box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
       if (!nain) box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);
       montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, appareil, tint));
@@ -217,6 +217,5 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     }
     if (slum) continue;
     if (toile && type === 'marchand' && pied > 6 && j % 2 === 0) awning(poste, -pied * 0.167, 2.94, 0.13, Math.min(4.5, pied * 0.49), st % 2 ? 0x4e6864 : 0x96402d, maison.auvents);
-    if (j % 2 === 0) panel('ivy', 0xe2c893, -0.397 * pied, 0.012, 0.157, 1.29, h * 0.31);
   }
 }

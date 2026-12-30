@@ -6,9 +6,11 @@ REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
-    "panier-de-rouleaux": ("osier bois rouge canard ocre ecru nuit laine", 6000),
+    "panier-de-rouleaux": ("osier bois rouge canard ocre brique nuit laine", 6000),
     "peaux-en-rouleaux": ("bois cuir poil corde", 5200),
     "paniers-empiles": ("osier ble", 9000),
+    "sacs-de-grain": ("jute corde ble bois", 9000),
+    "pile-de-sacs": ("jute corde ble bois", 16000),
     "chandelles-au-sechoir": ("bois cire ambree corde", 7600),
 }
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}

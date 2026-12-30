@@ -52,16 +52,20 @@ def baquet(D, G, pieces, a):
     for rang in B["cercles"]:
         c, _, large = rond(G.primitives[rang])
         cercle(fer, "z", c, rayon(c.z) + B["cercle"] / 2, large, B["cercle"], 2 * B["douves"], "fer")
-    # les outils du forgeron posés en travers du bord : la pince et sa barre rougie, le puisoir qui trempe
-    pose, (lx, ly, _) = pave(G.primitives[B["outils"]])
-    cote = lambda x, y, z=0.0: pose + X * (lx * x) + Y * (ly * y) + HAUT * z
-    pince(fer, cote(-0.49, 0.3), cote(0.2, 0.12), Y, 0.011, 0.045, 0.7)
-    planche(fer, cote(0.1, 0.13), cote(0.36, 0.05), Y, HAUT, 0.016, 0.009, 0.003, "fer")
-    planche(pieces["rougi"], cote(0.36, 0.05), cote(0.5, 0.01), Y, HAUT, 0.0155, 0.0085, 0.003, "rougi")
-    manche, cuiller = cote(0.42, -0.42, 0.008), cote(-0.02, -0.3, -0.03)
-    tournee(bois, manche, cuiller.lerp(manche, 0.25), HAUT, Y, 0.014, ((0.0, 0.8), (0.15, 1.0), (1.0, 0.7)), 8, MAT)
-    fil(fer, cuiller.lerp(manche, 0.32), cuiller, 0.006, 6, "fer")
-    tournee(fer, cuiller - HAUT * 0.05, cuiller + HAUT * 0.012, X, Y, 0.062, ((0.0, 0.5), (0.35, 0.9), (1.0, 1.0)), 14, "fer")
+    # les outils du forgeron trempent, appuyés au bord : la pince, le puisoir
+    dedans = rayon(bord) - e
+
+    def appuye(angle, pose, monte, r):
+        """Un outil de demi-épaisseur `r`, du fond de la cuve, à `pose` (part du rayon), au bord qui le porte sous `angle`, qu'il dépasse de `monte`."""
+        u = Vector((math.cos(angle), math.sin(angle), 0))
+        bout, appui = axe + u * dedans * pose, axe + u * (dedans - r)
+        bout.z, appui.z = pied + B["fond"], bord
+        return bout, appui + (appui - bout).normalized() * monte, u.cross(HAUT)
+    mors, poignees, travers = appuye(2.7, 0.8, 0.2, 0.02)
+    pince(fer, poignees, mors, travers, 0.012, 0.05, 0.62)
+    cuiller, manche, travers = appuye(-0.5, 0.8, 0.17, 0.02)
+    tournee(bois, manche, cuiller.lerp(manche, 0.45), HAUT, Y, 0.016, ((0.0, 0.8), (0.15, 1.0), (1.0, 0.7)), 10, MAT)
+    fil(fer, cuiller.lerp(manche, 0.47), cuiller, 0.007, 6, "fer")
 
 
 def meule(D, G, pieces, a):

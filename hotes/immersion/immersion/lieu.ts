@@ -27,22 +27,24 @@ import {
 } from '../../../src/noyau/index';
 import type { Reglages, Respirer, Servis, Ville } from './contrat';
 import { type BufferGeometry, type Material, TextureLoader } from 'three';
-import { imagesDuVolume, matiereDuVolume, texturesDEmblemes, texturesServies } from '../matieres';
+import { imagesDuVolume, matiereDuVolume, mettreAuDedans, texturesDEmblemes, texturesServies } from '../matieres';
 import { batiEnFond } from '../batiEnFond';
 import { atmosphere } from '../atmosphere';
 import { aretesPosees, chargerLaFlotte, decorsPoses, pauvreteDe } from './poses';
 import { suivreLEncaissement } from '../encaissement';
 import type { Abri } from '../lumiere';
 import type { EauDuReleve } from '../eau';
+import { deplier } from '../depliage';
 import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
+import type { VehiculePose } from '../vehicules';
 
-/** Le fichier `adresse` du relevé, s'il est servi. */
-async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Promise<T | undefined> {
+/** Le fichier `adresse` du relevé, déplié s'il est `compresse` ; aucun s'il n'est pas servi. */
+async function lireAuReleve<T>(adresse: string, signal?: AbortSignal, compresse = false): Promise<T | undefined> {
   const r = await fetch(adresse, { signal, cache: 'no-cache' });
   if (r.status === 404) return undefined;
   if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresse}`);
-  return r.json();
+  return (compresse ? deplier(r) : r).json();
 }
 
 /** Lit la scène de `etat` : son relevé ou son bâti calculé, ses matières, ses kits, ses décors et son relief. */
@@ -58,7 +60,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
-    const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.json`, ville?.signal) : undefined;
+    const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, ville?.signal, true) : undefined;
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
     return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }
@@ -84,14 +86,21 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   };
   const encaissement = suivreLEncaissement((scene3d.emprises ?? []).map((e, i) => ({ contour: milieu.contours[i], hautM: e.batisseur && 'h' in e.batisseur ? e.batisseur.h : 0 })));
   const matieres = new Map<string, Promise<Material>>();
-  const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
+  /** La matière `nom` du bâti, au dehors ou au dedans d'une maison. */
+  const matiere = (nom: string, dedans = false) => {
+    const cle = dedans ? `${nom}|dedans` : nom;
+    return matieres.get(cle) ?? matieres.set(cle, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu).then((m) => {
+      if (dedans) mettreAuDedans(m, milieu.atmosphere);
+      return m;
+    })).get(cle)!;
+  };
   const sourcesPosees = sourcesPoseesDeLaScene(scene3d, cat);
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc)),
     releve ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
-    ville && !reglages.apercu ? chargerLaFlotte(ville, cat, servis) : undefined,
+    releve ? lireAuReleve<VehiculePose[]>(`${releve}/vehicules.json`, ville?.signal).then((poses) => poses && chargerLaFlotte(poses, ville?.signal, cat, servis)) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
   await respirer();

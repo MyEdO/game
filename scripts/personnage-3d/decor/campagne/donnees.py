@@ -1,5 +1,5 @@
 """Données de la campagne (#6477) : un GLB par décor `epouvantail`, `haie-vive`, `tronc-couche`, `tas-de-bois`,
-`bruyere`, `linge-tendu`, `filet`, `corbeaux`,
+`bruyere`, `filet`, `corbeaux`,
 `tas-de-charbon`, `gibier-pendu`, `affut-de-chasse`, `carre-de-ble` et `rang-de-choux` de `src/data/props.json`, bâti dans
 l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus ne montre ces pièces de
 près : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette), dans le
@@ -18,9 +18,7 @@ repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le h
   la recette.
 - `corbeaux` : trois corbeaux du même moule, un aux aguets, un qui pique du bec au sol vers le centre de l'enveloppe, un
   qui croasse, le bec levé ; un œil d'os de chaque côté de la tête.
-- `linge-tendu` : deux poteaux ; une corde qui fléchit de l'un à l'autre ; trois linges pendus, qui ondulent de plus
-  en plus vers le bas ; un panier d'osier, du linge dedans.
-- `filet` : l'étendoir du linge tendu, une fourche en tête de chaque poteau ; une nappe de mailles en losange, de
+- `filet` : deux poteaux, une fourche en tête de chacun ; une corde qui fléchit de l'un à l'autre ; une nappe de mailles en losange, de
   brins de corde croisés, entre une ralingue haute et une ralingue basse ; dans le panier, une brassée de filet.
 - `tas-de-charbon` : trois mottes l'une sur l'autre ; des blocs taillés semés sur leurs pentes, plus menus vers le haut.
 - `gibier-pendu` : deux perches et leur traverse ; un chevreuil, un lièvre et un faisan pendus la tête en bas, sans rig.
@@ -56,8 +54,6 @@ MATERIAUX = {
     "tas-de-bois": {"ecorce": ("bois", "ecorce"), **CHENE},
     "bruyere": {**FEUILLAGE, "fleur": ("corps", "petale")},
     "corbeaux": {"plume": ("corps", "crin"), "corne": ("accent", "corne"), "os": ("corps", "os")},
-    "linge-tendu": {**CHENE, "corde": ("accent", "corde"), "toile": ("vet1", "toile-ecrue"),
-                    "drap": ("vet2", "drap-terne"), "osier": ("corps", "osier")},
     "filet": {**CHENE, "corde": ("accent", "corde"), "osier": ("corps", "osier")},
     "tas-de-charbon": {"charbon": ("corps", "charbon")},
     "gibier-pendu": {"bois": ("bois", "bois-mort"), "peau": ("corps", "peau-morte"), "poil": ("corps", "crin"),
@@ -68,7 +64,7 @@ MATERIAUX = {
 }
 
 BUDGET_TRIANGLES = {"epouvantail": 1200, "haie-vive": 1500, "tronc-couche": 400, "tas-de-bois": 4100, "bruyere": 900,
-                    "corbeaux": 1500, "linge-tendu": 900, "filet": 1100,
+                    "corbeaux": 1500, "filet": 1100,
                     "tas-de-charbon": 18000, "gibier-pendu": 1500, "affut-de-chasse": 3000,
                     "carre-de-ble": 1800, "rang-de-choux": 2200}
 
@@ -193,7 +189,7 @@ OISEAUX = {
     ),
 }
 
-# Étendoir (`modele.etendoir`) du linge tendu et du filet : `fut`, côtés et profil d'un poteau (`geometrie.tourne`) ;
+# Étendoir (`modele.etendoir`) du filet : `fut`, côtés et profil d'un poteau (`geometrie.tourne`) ;
 # `fleche` de la corde (fraction de sa longueur), ses tronçons, ses côtés ; `osier` : côtés et profil du panier, du
 # dehors puis du dedans (`geometrie.tourne`) ; `brassee` : ce qui le remplit, son pied (part de la hauteur du panier),
 # sa hauteur (part d'elle), son rayon (part du sien), sa forme (`modele.motte`).
@@ -202,15 +198,6 @@ ETENDOIR = {
     "osier": (10, ((0.0, 0.74), (1.0, 0.98), (1.0, 0.86), (0.12, 0.66))),
     "brassee": (0.40, 0.58, 0.80, {"cotes": 8, "bosse": (0.80, 1.0), "profil": ((0.0, 0.85), (0.5, 0.80), (0.85, 0.45)),
                                    "sommet": 1.0}),
-}
-
-# Linge tendu : rangs des poteaux, de la corde, des linges (et leur matériau) et du panier dans la recette ; matériau
-# de la brassée du panier.
-LINGE = {
-    "poteaux": (0, 1), "corde": 2, "linges": ((3, "toile"), (4, "toile"), (5, "drap")), "panier": 6, "brassee": "toile",
-    # Linge (`geometrie.onde`) : ses rangs du haut en bas (part de sa hauteur, creux de son onde en épaisseurs de sa
-    # boîte) ; `plis`, `pas` ; `epaisseur` (part de celle de sa boîte).
-    "etoffe": {"rangs": ((1.0, 0.0), (0.92, 0.15), (0.50, 0.50), (0.0, 0.90)), "plis": 3, "pas": 4, "epaisseur": 0.35},
 }
 
 # Filet de pêche : rangs des poteaux, de la corde, de la nappe et du panier dans la recette ; matériau de la brassée du

@@ -103,6 +103,16 @@ export function atteindre(plan: PlanDuBatiment, { interdite = () => false, plein
   return foulees();
 }
 
+/** Vrai si l'on atteint chaque pièce de `plan` à grands pas entre les `pleins`, sans qu'aucun gêne un passage ni ne coupe une pièce. */
+export function seParcourtSansGene(plan: PlanDuBatiment, pleins: Pleins): boolean {
+  const parcours = parcoursDe(plan, pleins), toutes = plan.planchers.flatMap((c) => c.pieces.map((p) => p.id));
+  const { pieces, passages } = fouler(parcours, () => false, toutes, true).foulees();
+  if (pieces.size < toutes.length || recoins(plan, parcours).length) return false;
+  if (passages.every(({ foules }) => foules.every(Boolean))) return true;
+  const degages = atteindre(plan, { pleins }).passages;
+  return !atteindre(plan).passages.some(({ foules }, i) => foules.some((foule, n) => foule && !degages[i].foules[n]));
+}
+
 /** Le parcours depuis ses départs : `foulees`, ce qu'il a foulé ; `serrer`, sa suite, de nouveaux nœuds cherchés de près. */
 function fouler({ libre, passages, etroits: serres, departs }: ReturnType<typeof parcoursDe>, interdite: (piece: string) => boolean, but: readonly string[], noeuds: boolean) {
   const unNoeud = indexDeBoites(passages.flatMap(({ chaine }) => chaine.map((p, j) => [boiteDe([p], PORTEE_D_UN_NOEUD_M), { chaine, j }] as const)), 1);
@@ -166,8 +176,8 @@ function fouler({ libre, passages, etroits: serres, departs }: ReturnType<typeof
 
 /** Les passages qui n'ouvrent qu'un recoin d'une pièce, coupée par un meuble, un vantail ouvert ou un mur : la maille large
  *  en écarte la plupart, la fine tranche. */
-function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage: string }[] {
-  const { libre, passages } = parcoursDe(plan, pleins), dits: { piece: string; passage: string }[] = [], volees = plan.volees.length;
+function recoins(plan: PlanDuBatiment, { libre, passages }: ReturnType<typeof parcoursDe>): { piece: string; passage: string }[] {
+  const dits: { piece: string; passage: string }[] = [], volees = plan.volees.length;
   for (const { sol, pieces } of plan.planchers) for (const { id, contour } of pieces) {
     const y = (p: Point, de = p, cote = sol) => {
       const h = dansLeContour(p, contour) ? libre.aller(de, p, cote) : null;
@@ -277,7 +287,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
     }
   });
   for (const barree of baiesBarrees(plan)) dits.push(t('bati.signalement.volee-devant-porte', barree));
-  if (pleins) for (const { piece, passage } of recoins(plan, pleins)) dits.push(t('bati.signalement.recoin', { passage, ...lieu(piece) }));
+  if (pleins) for (const { piece, passage } of recoins(plan, parcoursDe(plan, pleins))) dits.push(t('bati.signalement.recoin', { passage, ...lieu(piece) }));
   for (const local of b.locaux ?? []) {
     const siennes = pieces.filter((p) => p.local?.id === local.id);
     if (!siennes.length) { dits.push(localVide(local)); continue; }

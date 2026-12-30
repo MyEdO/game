@@ -115,9 +115,9 @@ const HALO_M = { flammeche: 0.42, lampe: 1, feu: 1.3 };
 /** Les volutes d'une vapeur, chacune à son âge. */
 const VOLUTES = 9;
 /** La hauteur (m) de la flamme d'une mèche. */
-const MECHE_M = 0.2;
+const MECHE_M = 0.085;
 /** Celle d'une lanterne, qui tient dans son verre. */
-const FLAMME_DE_LAMPE_M = 0.13;
+const FLAMME_DE_LAMPE_M = 0.075;
 /** Ce que vaut la pénombre d'un foyer qui ne s'allume qu'à la nuit. */
 const A_LA_NUIT = -1;
 /** Le rayon (m) d'une chandelle de lanterne, et sa cire. */
@@ -199,7 +199,7 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
           p.y+=.06+1.35*vie;
           large=r*(.75+1.1*vie);
           langue=3.;naissance=graine+t*.05;flamme=teinte.rgb*.34*smoothstep(0.,.18,vie)*pow(1.-vie,1.5);
-        }else if(id<0.){langue=1.;flamme=1.9*teinte.rgb*pouls;}
+        }else if(id<0.){langue=1.;flamme=vec3(1.,.96+.04*sin(graine),.9)*pouls;}
         else flamme=teinte.rgb*(.14+.55*max(night,forme.w))*pouls;
         float brule=forme.w<0.?allumage(night):1.;
         flamme*=brule;langue*=brule;
@@ -240,9 +240,20 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
           gl_FragColor=vec4(feu*flamme*voile,voile);
           return;
         }
-        q.x*=1.+langue*max(0.,.5-q.y)*1.1;
+        if(langue>.01){
+          // La flamme d'une mèche : une goutte nette, bleue à son pied, blanche au cœur, orangée à sa pointe.
+          float y=(1.-gl_PointCoord.y-.12)/.76,x=q.x+.1*sin(t*2.3+naissance*5.)*y*y;
+          float ventre=.52*pow(clamp(y,0.,1.)+.004,.5)*pow(clamp(1.-y,0.,1.),.8);
+          float chaleur=1.-abs(x)/max(ventre,.001),nette=smoothstep(0.,.22,chaleur)*step(0.,y)*step(y,1.);
+          float coeur=clamp(chaleur*1.5,0.,1.)*smoothstep(.04,.3,y);
+          vec3 feu=mix(vec3(1.5,.5,.06),vec3(2.7,2.05,1.05),coeur*(1.-.45*y));
+          feu=mix(vec3(.16,.3,.9),feu,smoothstep(.02,.2,y));
+          float voile=nette*mix(.7,1.,coeur)*langue;
+          gl_FragColor=vec4(feu*flamme*voile,voile);
+          return;
+        }
         float bord=max(0.,1.-length(q));
-        gl_FragColor=vec4(flamme*pow(bord,2.85),pow(bord,1.7)*langue*couvre);
+        gl_FragColor=vec4(flamme*pow(bord,2.85),0.);
       }`,
   });
   const points = new Points(pointsDesFoyers(foyers), matiere), cire = new CylinderGeometry(CHANDELLE.rayonM, CHANDELLE.rayonM, 1, 8), cireTeinte = new MeshLambertMaterial({ color: CHANDELLE.cire });

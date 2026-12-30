@@ -14,6 +14,43 @@ def P(x, f, z):
     return Vector((x, -f, z))
 
 
+def etoffe(m, mat, g, d):
+    """La nappe close de la grille de points `g` et de son double décalé de `d`."""
+    n, k = len(g), len(g[0])
+    s = [p for r in g for p in r] + [p + d for r in g for p in r]
+    i = lambda a, b, c: c * n * k + a * k + b
+    faces = [[i(a, b, c), i(a + 1, b, c), i(a + 1, b + 1, c), i(a, b + 1, c)][::1 - 2 * c] for c in (0, 1) for a in range(n - 1) for b in range(k - 1)]
+    bord = [(a, 0) for a in range(n)] + [(n - 1, b) for b in range(1, k)] + [(a, k - 1) for a in range(n - 2, -1, -1)] + [(0, b) for b in range(k - 2, 0, -1)]
+    faces += [[i(*q, 0), i(*p, 0), i(*p, 1), i(*q, 1)] for p, q in zip(bord, bord[1:] + bord[:1])]
+    m.ajouter([tuple(p) for p in s], faces, mat)
+
+
+# Une feuille du dehors d'un chou, de sa côte à sa rive : l'éloignement de l'axe et la hauteur (parts du rayon), sa demi-largeur (radians).
+FEUILLE_DE_CHOU = ((.34, -.9, .3), (.9, -.62, .62), (1.08, -.1, .78), (1.14, .36, .74), (1.36, .66, .52), (1.5, .7, .2))
+
+
+def chou(pieces, a, c, r, penche=.0, feuilles=5, mats=("chou-pale", "chou")):
+    """Un chou de centre `c` (repère du monde) et de rayon `r`, couché de `penche` radians : sa pomme de feuilles serrées qui se recouvrent, puis
+    ses feuilles du dehors, creusées en gouttière, qui s'ouvrent et frisent."""
+    tour_, coeur, dehors = 2 * math.pi, *mats
+    vers = a.uniform(0, tour_); axe = Vector((math.sin(penche) * math.cos(vers), math.sin(penche) * math.sin(vers), math.cos(penche)))
+    u = axe.orthogonal().normalized(); v = axe.cross(u); phase = a.random()
+    au = lambda d, t, z: c + (u * math.cos(t) + v * math.sin(t)) * (d * r) + axe * (z * r)
+    n, anneaux = 20, []
+    for i in range(9):
+        z = -math.cos(math.pi * (i + .35) / 8.7); large = math.sqrt(1 - z * z) ** .85
+        anneaux.append([au(large * (1 + .15 * (((4 * j / n) + .5 * z + phase) % 1 - .6)), tour_ * j / n, .9 * z) for j in range(n)])
+    coque(pieces[coeur], anneaux, coeur)
+    for k in range(feuilles):
+        t0 = tour_ * (k + .3 * a.random()) / feuilles; p, ouvre = a.uniform(0, tour_), a.uniform(.86, 1.1)
+        grille = []
+        for m, (d, z, large) in enumerate(FEUILLE_DE_CHOU):
+            frise = m / (len(FEUILLE_DE_CHOU) - 1)
+            grille.append([au((d - .05 * (1 - abs(w))) * (1 + (ouvre - 1) * frise) + .1 * frise * abs(w) * math.sin(6 * w + 2.3 * m + p), t0 + w * large, z + .12 * frise * abs(w) * math.sin(9 * w + 1.7 * m + p) + .03 * (1 - abs(w)))
+                           for w in (-1, -.66, -.33, 0, .33, .66, 1)])
+        etoffe(pieces[dehors], dehors, grille, (u * math.cos(t0) + v * math.sin(t0)) * (.03 * r) - axe * (.012 * r))
+
+
 class Gestes:
     """Les gestes d'un décor sur ses mailles `pieces`, une par matériau, et son aléa `a`."""
 
@@ -62,14 +99,7 @@ class Gestes:
 
     def nappe(self, mat, grille, e):
         """Une étoffe close : la grille de points et son double décalé de `e` (x, front, haut)."""
-        g = [[P(*p) for p in rang] for rang in grille]
-        n, k, d = len(g), len(g[0]), P(*e)
-        s = [p for r in g for p in r] + [p + d for r in g for p in r]
-        i = lambda a, b, c: c * n * k + a * k + b
-        faces = [[i(a, b, c), i(a + 1, b, c), i(a + 1, b + 1, c), i(a, b + 1, c)][::1 - 2 * c] for c in (0, 1) for a in range(n - 1) for b in range(k - 1)]
-        bord = [(a, 0) for a in range(n)] + [(n - 1, b) for b in range(1, k)] + [(a, k - 1) for a in range(n - 2, -1, -1)] + [(0, b) for b in range(k - 2, 0, -1)]
-        faces += [[i(*q, 0), i(*p, 0), i(*p, 1), i(*q, 1)] for p, q in zip(bord, bord[1:] + bord[:1])]
-        self.m[mat].ajouter([tuple(p) for p in s], faces, mat)
+        etoffe(self.m[mat], mat, [[P(*p) for p in rang] for rang in grille], P(*e))
 
     def relief(self, mat, x, f, z, lx, lz, saillie, n, m):
         """Une pierre sculptée adossée au plan `f`, large de `lx` autour de `x` et haute de `lz` depuis `z` : `saillie(u, v)` son avancée, `u`
@@ -165,12 +195,45 @@ class Gestes:
         self.b("fer", x, f + lf / 2 + .012, z + lz * .5, .09, .02, .11, .004)
 
     def sac(self, mat, x, f, z, r, h):
-        self.t(mat, x, f, z, [(0, r * .7), (h * .1, r), (h * .45, r * .96), (h * .72, r * .5), (h * .8, r * .28), (h * .9, r * .42), (h, r * .5)], 9)
+        """Un sac debout, noué au col : son pied affaissé, ses fronces, sa gueule ouverte au-dessus du lien."""
+        k, o = 20, [self.a.uniform(0, 2 * math.pi) for _ in range(4)]
+        profil = [(0, .72), (.03, .92), (.1, 1.03), (.24, 1.06), (.4, 1), (.55, .84), (.67, .58), (.75, .34), (.8, .27), (.85, .36), (.93, .5), (1, .47), (.9, .3)]
+
+        def rayon(t, b):
+            fronce = .02 + .2 * max(0, 1 - abs(t - .78) / .3)
+            return r * (1 + .05 * math.sin(2 * b + o[0] + 3 * t) + .03 * math.sin(3 * b + o[1] - 7 * t) + fronce * math.sin(9 * b + o[2]))
+        coque(self.m[mat], [[P(x + q * rayon(t, b) * math.cos(b) + .1 * r * t * math.cos(o[3]), f + q * rayon(t, b) * math.sin(b) + .1 * r * t * math.sin(o[3]), z + h * t)
+                             for b in (2 * math.pi * j / k for j in range(k))] for t, q in profil], mat)
 
     def tonneau(self, x, f, z, r, h):
         self.t("bois", x, f, z, [(0, r * .84), (h * .25, r * .97), (h * .5, r), (h * .75, r * .97), (h, r * .84)], 12)
         for t in (.12, .36, .64, .88):
             self.tore("fer", "z", x, f, z + h * t, r * (.84 + .16 * math.sin(math.pi * t) ** .6), .012, (12, 3))
+
+
+def sac_plein(g, c, cap, l, w, h, mat="jute", penche=0., n=23, k=26):
+    """Un sac plein couché, cousu à ses deux bouts : son milieu bas en `c`, sa longueur `l` dans le cap `cap` (radians), sa panse large de `w` et haute de
+    `h`, ses quatre oreilles, ses fronces, son dessous à plat ; `penche`, de combien (m) son bout avant est plus haut."""
+    a = g.a; phases = [a.uniform(0, (2 * math.pi)) for _ in range(6)]; cos, sin = math.cos(cap), math.sin(cap)
+    def au(u, v):
+        v = min(max(v, -1), 1); bout = abs(u); plein = max(0., 1 - bout ** 3.2) ** .55
+        x = u * l / 2 * (1 - .05 * (1 - v * v) * bout ** 6)
+        large = w / 2 * (.8 + .2 * plein) * (1 + .03 * math.sin(3 * u + phases[0])); return x, large, h * plein * .5 + .006
+    anneaux = []
+    for i in range(n):
+        u = math.sin(math.pi / 2 * (2 * i / (n - 1) - 1)); anneau = []
+        for j in range(k):
+            b = (2 * math.pi) * j / k; co, si = math.cos(b), math.sin(b); v = math.copysign(abs(co) ** .8, co); q = math.copysign(abs(si) ** .85, si)
+            x, large, haut = au(u, v)
+            fronce = abs(u) ** 2 * .1 * math.sin(9 * v + phases[1]) + .035 * math.sin(5 * u + 2.4 * v + phases[2]) + .03 * math.sin(11 * u - 3 * v + phases[3]) * (1 - abs(u)) + .022 * math.sin(17 * v + 6 * u + phases[4])
+            z = haut * (1 + q * (1 + fronce)) - haut * .16
+            y = v * large * (1 + .5 * fronce); creux = .06 * h * math.exp(-((u - .25 * math.sin(phases[5])) / .4) ** 2) * max(0, q)
+            anneau.append((c[0] + x * cos - y * sin, c[1] + x * sin + y * cos, c[2] + max(z - creux, 0) + penche * (u + 1) / 2 + h * .07 * abs(u) ** 6))
+        anneaux.append(anneau)
+    coque(g.m[mat], [[P(*p) for p in an] for an in anneaux], mat)
+    for bord, dedans in ((anneaux[1], anneaux[2]), (anneaux[-2], anneaux[-3])):  # la couture, à gros points sur la toile
+        for j in range(1, k // 2 - 1):
+            g.fil("corde", *(tuple(a + (b - a) * f + (.004 if e == 2 else 0) for e, (a, b) in enumerate(zip(bord[m], dedans[m]))) for m, f in ((j, .1), (j + 1, .5))), .0035, 4)
 
 
 def planches(g, mat, x0, x1, f, z0, z1, n, e=.022, jeu=.006, bave=.012):

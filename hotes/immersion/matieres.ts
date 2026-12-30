@@ -16,6 +16,7 @@ import {
   type TextureLoader,
   Vector2,
   Vector3,
+  type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { dessinDeLEmbleme, MOTIF_DE_LOQUE_M, sourceDuBati, type Catalogue, type EmblemeResolu } from '../../src/noyau/index';
 import { ABRIS, ENERGIE_EN_THREE, SOL_LEVE, type Atmosphere } from './atmosphere';
@@ -127,7 +128,7 @@ type Patine = 'bois' | 'pierre' | 'enduit' | 'toile';
 /** Les matières texturées de `patina` (`optics.js`) : leur relief en bosse, leur patine, et la surface du volume dont elles prennent les images, à défaut de celles du prototype ;
  *  `grain`, la surface dont le grain se pose sur chaque bloc de leur appareil ; `repete`, combien de fois l'image tient dans l'étendue de son motif. */
 const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string; fond?: number; filDebout?: true; mouillee?: true; grain?: string; repete?: number }>> = {
-  stone: { profondeur: 0.75, patine: 'pierre', images: 'appareil--moellons', fond: 0xceb799 }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
+  stone: { profondeur: 0.5, patine: 'pierre', images: 'appareil--moellons', fond: 0xceb799 }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   moellon: { profondeur: 0.6, patine: 'pierre', images: 'prop--pierre-atre' },
   pierreNaine: { profondeur: 0.8, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--gres-blond', repete: 2.2 },
@@ -223,6 +224,8 @@ async function enseignePeinte(words: string): Promise<MeshStandardMaterial> {
 /** Le grain de `patina` et de `lens`, en coordonnées monde du prototype : un bruit de gradient, sans la maille carrée d'un bruit de valeur,
  *  à l'étendue et à l'écart-type de celui de `field` (`optics.js`). */
 export const CHAMP = `
+#ifndef CHAMP
+#define CHAMP
 float rand2(vec2 p) {
  vec3 a=fract(vec3(p.xyx)*.1031);
  a+=dot(a,a.yzx+33.33);
@@ -242,6 +245,7 @@ float grain(vec2 p) {
 float grainNet(vec2 p,float part) {
  return part>.75?.5:mix(grain(p),.5,smoothstep(.3,.75,part));
 }
+#endif
 `;
 
 /** Ce que l'enduit tombé découvre, au point `mur` (m) d'une façade : la brique au pied et par endroits, ailleurs l'osier tressé du clayonnage. */
@@ -319,21 +323,39 @@ const DELABREMENT: Readonly<Record<Patine, string>> = {
        creuse=.014*grain(vec2(lez*7.,bas*3.))+.005*grain(vec2(lez*23.,bas*13.));`,
 };
 
-/** La normale penchée par la hauteur `creuse` (m), qui s'efface au loin (`perturbNormalArb` de three). */
-const RELIEF_DE_CREUSE = `{
+/** La normale penchée par la hauteur de la variable `creuse` (m), qui s'efface au loin (`perturbNormalArb` de three). */
+export const normaleCreusee = (creuse: string) => `{
          vec3 enX=dFdx(-vViewPosition),enY=dFdy(-vViewPosition),r1=cross(enY,normal),r2=cross(normal,enX);
          float det=dot(enX,r1)*faceDirection,pres=1.-smoothstep(.002,.009,length(enX)+length(enY));
          if(det!=0.) {
-           vec2 pente=vec2(dFdx(creuse),dFdy(creuse));
+           vec2 pente=vec2(dFdx(${creuse}),dFdy(${creuse}));
            pente*=min(1.,.6/max(1e-5,length(pente/vec2(length(enX),length(enY)))));
            normal=normalize(abs(det)*normal-pres*sign(det)*(pente.x*r1+pente.y*r2));
          }
        }`;
 
+/** Ajoute au programme de `m` ce que `faire` y écrit, après ce qu'il porte déjà, sous la clé `cle`. */
+export function enrichir(m: Material, cle: string, faire: (s: WebGLProgramParametersWithUniforms) => void): void {
+  const avant = m.onBeforeCompile, cleDAvant = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => `${cleDAvant}|${cle}`;
+  m.onBeforeCompile = (s, rendu) => {
+    avant.call(m, s, rendu);
+    faire(s);
+  };
+}
+
+/** N'éclaire la matière `m` d'un dedans que de la part du ciel qu'en donne `atmosphere`. */
+export function mettreAuDedans(m: Material, { auDedans }: Pick<Atmosphere, 'auDedans'>): void {
+  enrichir(m, 'dedans', (s) => {
+    s.uniforms.auDedans = auDedans;
+    s.fragmentShader = 'uniform float auDedans;\n' + s.fragmentShader.replace('#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=auDedans;reflectedLight.indirectSpecular*=auDedans;');
+  });
+}
+
 /** Salit la matière `m` d'un décor : boue au pied, crasse et coulures, au repère du monde. */
 export function salir(m: MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'sale';
-  m.onBeforeCompile = (s) => {
+  enrichir(m, 'sale', (s) => {
     s.vertexShader = 'varying vec3 sali;varying float duPied;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
        mat4 pose=modelMatrix;
        #ifdef USE_INSTANCING
@@ -346,10 +368,10 @@ export function salir(m: MeshStandardMaterial): void {
        diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.08,1.,.86),.3);
        diffuseColor.rgb*=1.-.55*smoothstep(.4,.68,taches)-.36*smoothstep(.45,.72,file);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.031,.019)*(.6+.8*taches),.88*(1.-smoothstep(.02,.1+.55*taches,duPied)));
-       float creuse=.004*grain(pose*41.)+.006*taches;`)
+       float creuseDeCrasse=.004*grain(pose*41.)+.006*taches;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=max(roughnessFactor,.62+.3*taches);')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${RELIEF_DE_CREUSE}`);
-  };
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normaleCreusee('creuseDeCrasse')}`);
+  });
 }
 
 /** `patina` du prototype (`optics.js`) posée sur la matière `m`, selon sa `patine` : vieillissement, suie et humidité au repère du
@@ -420,7 +442,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
        #endif`,
     );
-    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${patine === 'bois' ? 'normal=normalize(mix(normal,nonPerturbedNormal,.8*vUsure.z));' : ''}${RELIEF_DE_CREUSE}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${patine === 'bois' ? 'normal=normalize(mix(normal,nonPerturbedNormal,.8*vUsure.z));' : ''}${normaleCreusee('creuse')}`);
     if (mouillee)
       s.fragmentShader = s.fragmentShader
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -466,15 +488,21 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
   };
 }
 
-/** Le fer : poli où sa teinte est claire, noirci et mat où elle est sombre. */
+/** Le fer : poli où sa teinte est claire, noirci et mat où elle est sombre, terni et piqué par plaques. */
 function fer(): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ vertexColors: true, metalness: 0.67, roughness: 0.36, side: DoubleSide });
-  m.customProgramCacheKey = () => 'fer';
-  m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float poli=smoothstep(.035,.2,dot(vColor.rgb,vec3(.3,.59,.11)));roughnessFactor=mix(.88,roughnessFactor,poli);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=mix(.4,1.,poli);');
-  };
+  enrichir(m, 'fer', (s) => {
+    s.vertexShader = 'varying vec3 forge;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n forge=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 forge;\n' + CHAMP + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+       vec2 martele=vec2(forge.x+forge.z*.73,forge.y+forge.z*.31);
+       float net=max(length(dFdx(martele)),length(dFdy(martele))),coups=grainNet(martele*61.,net*61.)*.6+grainNet(martele*173.,net*173.)*.4;
+       float terni=smoothstep(.36,.66,grain(martele*9.)*.5+coups*.5),creuse=.0016*coups;
+       diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.06,.96,.82),.42)*mix(.4,.86,terni);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float poli=smoothstep(.035,.2,dot(vColor.rgb,vec3(.3,.59,.11)));roughnessFactor=mix(.88,mix(.72,roughnessFactor+.12,terni),poli);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=mix(.4,1.,poli);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normaleCreusee('creuse')}`);
+  });
   return m;
 }
 

@@ -389,7 +389,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     const dx = ((V - v) / len) * 0.065, dz = ((u - U) / len) * 0.065;
     if (!ossatureBois && !aile && !aveugle && !maison.parement) for (const H of floors === 1 ? [h - 0.1] : [story + (appareil || hovel || store ? 0 : 0.24), h - 0.1]) {
       if (tranche && (H < tranche.bas || H >= tranche.haut)) continue;
-      face(villa ? 'ashlar' : appareil ? 'brick' : 'oak', appareil ? 0xd4c4a9 : 0x805d43,
+      face(appareil ? 'ashlar' : 'oak', villa ? 0xd4c4a9 : appareil ? rock : 0x805d43,
         [[u + dx, H - 0.085, v + dz], [U + dx, H - 0.085, V + dz], [U + dx, H + 0.098, V + dz], [u + dx, H + 0.098, v + dz]], len / 3, 0.09);
     }
   }

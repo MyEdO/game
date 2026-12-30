@@ -15,7 +15,7 @@ DECORS = {
     "etalons-de-mesure": ("bois brun clair fer laiton ble", 14000),
     "ballots-sous-scelles": ("jute ecru corde laque papier bois bleu", 16000),
     "eau-de-vie-saisie": ("bois clair fer laque vert ble papier", 18000),
-    "coffre-a-claire-voie": ("bois fer or argent jute laiton", 16000),
+    "coffre-a-claire-voie": ("bois fer or argent jute laiton", 19000),
     "aigle-de-pierre": ("pierre", 14000),
 }
 MATERIAUX = {id_: {m: MATIERES[m] for m in mats.split()} for id_, (mats, _) in DECORS.items()}

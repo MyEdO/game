@@ -23,6 +23,8 @@ export interface Atmosphere {
   rain: { value: number };
   /** Ce que les maisons d'alentour prennent de ciel à l'œil, de 0 en plein champ à 1 au fond d'un puits. */
   venelle: { value: number };
+  /** La part de sa lumière du ciel que garde un dedans : entière pour l'œil qui y est, moindre vue de la rue. */
+  auDedans: { value: number };
   versAbri: { value: Matrix4 };
   toit: { value: DepthTexture | null };
   profondeurAbri: { value: number };
@@ -37,7 +39,7 @@ export interface Atmosphere {
 /** Une atmosphère neuve, ses uniformes aux valeurs initiales de l'`atmosphere` de `weather()`. */
 export function atmosphere(): Atmosphere {
   return {
-    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, venelle: { value: 0 },
+    wet: { value: 0 }, clock: { value: 0 }, rain: { value: 0 }, night: { value: 0 }, venelle: { value: 0 }, auDedans: { value: 1 },
     versAbri: { value: new Matrix4() }, toit: { value: null }, profondeurAbri: { value: 0 },
     carteDuSol: { value: null }, cadreDuSol: { value: new Vector4() },
     champDuSol: { value: null }, cadreDuChamp: { value: new Vector3() },

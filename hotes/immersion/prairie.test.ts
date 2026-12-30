@@ -9,7 +9,7 @@ describe('planteAu', () => {
     expect(pre(20).every((t) => t !== null)).toBe(true);
     expect(new Set(pre(20).map((t) => t!.plante)).size).toBeGreaterThan(4);
     const foule = pre(3);
-    expect(new Set(foule.map((t) => t?.plante))).toEqual(new Set(['gazon', undefined]));
+    expect(new Set(foule.map((t) => t?.plante))).toEqual(new Set(['gazon']));
   });
 });
 

@@ -35,6 +35,8 @@ export const CONSIGNES_D_INTERIEUR: Record<OutilDInterieur, string> = {
 export const estDInterieur = (outil: string): outil is OutilDInterieur => outil in CONSIGNES_D_INTERIEUR;
 /** Les outils qui tracent un axe, d'un bout à l'autre, sans se fermer. */
 export const estUnAxe = (outil: string) => outil === 'volee' || outil === 'couloir';
+/** Les choix d'une liste de décors du catalogue, par nom. */
+export const optionsDesDecors = (catalogue: OptionsDInterieur['catalogue']) => [...catalogue['props.json']].sort((p, q) => p.label.localeCompare(q.label, 'fr')).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
 
 /** L'écart (m) à un mur sous lequel un clic y pose une porte. */
 const PORTEE_DE_LA_PORTE_M = 0.8;
@@ -146,7 +148,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   const ton = chercher<HTMLSelectElement>('[data-ton-du-meuble]'), rayon = chercher<HTMLInputElement>('[data-rayon-du-meuble]');
   const tons = catalogue['lightTones.json'];
   ton.innerHTML = '<option value="">Ton du modèle</option>' + tons.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
-  aPoser.innerHTML = [...catalogue['props.json']].sort((p, q) => p.label.localeCompare(q.label, 'fr')).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
+  aPoser.innerHTML = optionsDesDecors(catalogue);
 
   const trainDeVie = chercher<HTMLSelectElement>('[data-train-de-vie]');
   trainDeVie.innerHTML = Object.entries(options.trace.TRAINS_DE_VIE).map(([id, { label }]) => `<option value="${esc(id)}">${esc(label)}</option>`).join('');
@@ -536,7 +538,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   }));
   chercher('[data-ranger]').addEventListener('click', () => options.tenter(() => {
     const b = batiment(), secteur = options.secteur(b), decors = options.trace.rangerLesMeubles(options.emprises(), b, secteur, repere, catalogue);
-    if (decors.every((d, i) => d === secteur.decors[i])) throw new Error('Aucun meuble de cette maison n’a de meilleure place.');
+    if (decors.length === secteur.decors.length && decors.every((d, i) => d === secteur.decors[i])) throw new Error('Aucun meuble de cette maison n’a de meilleure place.');
     options.ecrireLesDecors(b, decors);
   }));
   // Le bâtiment part d'abord : refusé, il ne dirait plus ses meubles.

@@ -34,7 +34,7 @@ MATERIAUX = {
 }
 
 BUDGET_TRIANGLES = {"bitte-d-amarrage": 1300, "grue-de-quai": 1500, "pilotis": 1200, "pieux-d-amarrage": 1800,
-                    "epave-engloutie": 1700, "garde-corps-a-chaines": 2400}
+                    "epave-engloutie": 1700, "garde-corps-a-chaines": 4200}
 
 ANGLE_LISSE = {"bois": 40, "corde": 50, "toile": 60, "fer": 40}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
@@ -104,5 +104,5 @@ EPAVE = {"fond": -4.0, "mat": ((-0.5, 0.2, -4.0), (0.75, -0.25, 3.3), 0.13), "ve
 
 # Garde-corps : `poteau` : son profil tourné sur la hauteur et le rayon de la recette ; `chaine` : hauteur de ses
 # attaches et sa flèche (m), nombre de maillons, leur rayon et celui de leur fer, segments du tour et de la section.
-GARDE = {"poteaux": (0, 1), "cotes": 8, "chaine": (0.84, 0.3, 28, 0.085, 0.017, (7, 4)),
+GARDE = {"poteaux": (0, 1), "cotes": 8, "chaine": (0.84, 0.3, 28, 0.085, 0.017, (12, 5)),
          "poteau": ((0.0, 1.0), (0.06, 1.0), (0.09, 0.55), (0.84, 0.45), (0.86, 0.7), (0.89, 0.7), (0.91, 0.42), (0.95, 0.72), (0.985, 0.6), (1.0, 0.2))}

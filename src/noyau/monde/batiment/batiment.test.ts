@@ -200,6 +200,17 @@ describe('planDuBatiment', () => {
     expect(poses(parois.map((p) => ({ ...p, matiere: 'mortar' as const })))).toEqual([]);
   });
 
+  it('fait une cloison de planches de vraies planches, une image chacune à son échelle, et une de torchis d’un seul pan', () => {
+    const faces = (matiere: NonNullable<Batiment['cloison']>['matiere']) => {
+      const a = atelierDeBati(), plan = batir(avec({ cloison: { matiere, epaisseurM: 0.12 }, passages: [] }));
+      batirLeDedans(a, plan, 'maison');
+      return a.pieces.flatMap((p) => p.faces.filter((f) => f.mat === (matiere === 'worn' ? 'worn' : 'torchis') && f.pts.every(([x]) => Math.abs(x - 5) < 0.07)));
+    };
+    const planches = faces('worn'), teintes = new Set(planches.map((f) => f.hex));
+    expect(planches.length).toBeGreaterThan(4 * faces('mortar').length);
+    expect(teintes.size).toBeGreaterThan(10);
+  });
+
   it('bande un arc sur la baie sans vantail d’un mur de pierre, et sur elle seule', () => {
     const [baie] = MAISON.passages!, sousLeLinteau = (matiere: NonNullable<Batiment['cloison']>['matiere'], battant?: 'ferme') => {
       const a = atelierDeBati(), { battant: _, ...libre } = baie as Extract<typeof baie, { type: 'baie' }>;

@@ -8,13 +8,12 @@ import { estVeillee, etatDeFenetre, poseDesRuines, voletEnRuine, type Delabremen
 import { poseDesBardeaux, poseDesChandelles } from './garnitures';
 import { menuiserieDeVantail } from './modelesDePorte';
 
-const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, ARDOISE = 0x4c6a68, CLOU = 0x6e5a45;
+const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, ARDOISE = 0x4c6a68, CLOU = 0x6e5a45, APPUI = 0x9c8f7c;
 const COTES = [-1, 1];
 const { PI, sin, cos, sqrt } = Math;
 
 export const DEBORD_APPUI = 0.435 / 2;
-const RETOMBEE = 0.196, EPAISSEUR = 0.063;
-export const BAS_APPUI = RETOMBEE + EPAISSEUR / 2;
+export const BAS_APPUI = 0.2275;
 export const DEBORD_LINTEAU = 0.205 / 2;
 /** L'avancée (m) d'une bretèche devant son mur. */
 const AVANCEE_M = 0.42;
@@ -191,8 +190,8 @@ export function poseDesFenetres(atelier: AtelierDeBati, delabrementDe: (emprise:
     const t = w / 2, l = h / 2, clos = volets === 'clos';
     if (ruine) rod([x - t - 0.14, y - l - 0.12, z + 0.12], [x + t + 0.14, y - l - 0.1 - 0.05 * sin(seed), z + 0.12], 0.09, 0.3, SOMBRE, 'worn');
     else {
-      box(x, y - l - 0.11, z + 0.132, w + 2 * DEBORD_APPUI, 0.142, 0.456, 'stone', PALE);
-      box(x, y - l - RETOMBEE, z + 0.106, w + 0.286, EPAISSEUR, 0.323, 'stone', 0xd9c4a4);
+      box(x, y - l - 0.1, z + 0.08, w + 2 * DEBORD_APPUI, 0.09, 0.32, 'ashlar', APPUI);
+      for (const s of COTES) box(x + s * (w / 2 - 0.04), y - l - (0.145 + BAS_APPUI) / 2, z + 0.05, 0.12, BAS_APPUI - 0.145, 0.18, 'ashlar', patine(APPUI, 0.82));
     }
     if (!volets || (ruine && ruine.etat === 'barricadee')) return;
     for (const s of COTES) {

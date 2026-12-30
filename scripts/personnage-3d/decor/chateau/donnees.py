@@ -23,7 +23,7 @@ REFERENCES = ("Livre d’Ubersreik, ch. 03 : forteresse de Roche Noire", "Livre 
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {
-    "buffet-a-la-carafe": ("bois brule laiton verre ambre faience", 5200),
+    "buffet-a-la-carafe": ("bois brule laiton verre ambre faience", 14000),
     "table-du-caporal": ("bois argent papier cire flamme laiton velours", 2600),
     "tapis-au-verre-brise": ("bleu or ecru sang verre", 1800),
     "vitre-percee": ("granit fer verre or email noir", 3400),

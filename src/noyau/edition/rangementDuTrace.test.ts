@@ -40,6 +40,11 @@ describe('rangerLesMeubles', () => {
     expect(apres.every((d) => { const m = milieuDe(contour(d)); return m.x > 100 && m.x < 108 && m.y > 200 && m.y < 206; })).toBe(true);
   });
 
+  it('ne garde qu’un exemplaire de meubles posés à la même place', () => {
+    const avant = poser(['table-de-cuisine', 104, 202.5, 0], ['tabouret', 102, 202.5, 0]);
+    expect(ranger(8, [...avant, { ...avant[0], id: 'm-2' }])).toEqual(avant);
+  });
+
   it('laisse à sa place un meuble que rien ne gêne', () => {
     const avant = poser(['table-de-cuisine', 104, 202.5, 0]);
     expect(ranger(8, avant)).toEqual(avant);

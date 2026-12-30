@@ -2,7 +2,7 @@
 import type { OptionsAtelier } from './atelierEmprises/contrat';
 import { gabarit } from './atelierEmprises/gabarit';
 import { type Atelier, atelierOuvert, secteurDuBatiment, tenter } from './atelierEmprises/atelier';
-import { estDInterieur, monterLInterieur } from './atelierInterieur';
+import { estDInterieur, monterLInterieur, optionsDesDecors } from './atelierInterieur';
 import { SANS_SECTEUR, batimentsDe, emprisesDe, idDeDecorLibre } from './atelierEmprises/ville';
 import { ecrireLeBatiment, ecrireLesDecors } from './atelierEmprises/ecriture';
 import { basculer, lister, menu } from './atelierEmprises/menu';
@@ -36,6 +36,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     }),
   });
   tenirLOuvrage(() => options.ouvrage(atelier.etat));
+  atelier.decorAPlanter.innerHTML = optionsDesDecors(options.catalogue);
+  atelier.disposition.innerHTML = Object.entries(options.trace.DISPOSITIONS).map(([id, nom]) => `<option value="${id}">${nom}</option>`).join('');
   atelier.terrain.innerHTML = atelier.terrains.map((t) => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');
   atelier.bouton('original').hidden = !options.fond.url;
   for (const brancher of [

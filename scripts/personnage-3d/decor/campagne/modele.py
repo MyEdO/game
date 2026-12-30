@@ -2,7 +2,7 @@
 (`gabarit.py`), dont il lit les cotes (`geometrie.pave`, `geometrie.rond`, `geometrie.bouts`) et où `Gabarit.rentrer`
 ramène le sommet qui en sortirait. Chaque pièce est une coque close : une motte bosselée, ses anneaux ovales en dôme
 (`motte`) ; une grume, son écorce bosselée et la coupe du bois à chaque bout (`grume`) ; une pièce fuselée, une
-bête, une étoffe froncée, une étoffe qui ondule, une pièce tournée, une pièce
+bête, une étoffe froncée, une pièce tournée, une pièce
 profilée, un fil, une tête de clou, ceux de `geometrie` ; un tube de `maille`. Chaque matériau du décor est un nœud à
 son nom. L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
@@ -11,11 +11,11 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (ANGLES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, apotheme, bete, bosselee, bossue, bouts, cadre,
-                       cap, clou, coque, fil, froncee, fuselee, onde, pave, profile, rond, tourne, tournee)
+                       cap, clou, coque, fil, froncee, fuselee, pave, profile, rond, tourne, tournee)
 from maille import tube
 
 DECORS = ("epouvantail", "haie-vive", "tronc-couche", "tas-de-bois", "bruyere", 
-          "linge-tendu", "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
+          "filet", "corbeaux", "tas-de-charbon", "gibier-pendu", "affut-de-chasse",
           "carre-de-ble", "rang-de-choux")
 
 
@@ -240,18 +240,6 @@ def etendoir(D, G, pieces, L, a):
     motte(pieces[L["brassee"]], a, p + HAUT * (haut * (pied - 1 / 2)), (rayon, rayon, haut * monte), forme, L["brassee"])
 
 
-def linge(D, G, pieces, a):
-    """Un linge tendu d'après `LINGE` : étendoir (`etendoir`), linges qui ondulent."""
-    L = D["LINGE"]
-    etendoir(D, G, pieces, L, a)
-    E = L["etoffe"]
-    for rang, mat in L["linges"]:
-        c, (lx, ly, lz) = pave(G.primitives[rang])
-        phase = a.uniform(0, 2 * math.pi)
-        coque(pieces[mat], [onde(c + HAUT * (lz * (part - 1 / 2)), X, Y, lx / 2, ly * E["epaisseur"], ly * creux, E["plis"],
-                                 phase, E["pas"], 0, Vector()) for part, creux in E["rangs"]], mat)
-
-
 def filet(D, G, pieces, a):
     """Un filet de pêche d'après `FILET` : étendoir (`etendoir`), fourche en tête de chaque poteau, nappe de mailles
     en losange entre ses ralingues."""
@@ -403,7 +391,7 @@ def feuille(m, a, pied, angle, taille, C):
 
 BATIR = {"epouvantail": epouvantail, "haie-vive": haie, "tronc-couche": tronc, "tas-de-bois": bucher,
          "bruyere": bruyere, "corbeaux": oiseaux,
-         "linge-tendu": linge, "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
+         "filet": filet, "tas-de-charbon": charbon, "gibier-pendu": gibier,
          "affut-de-chasse": affut, "carre-de-ble": ble, "rang-de-choux": choux}
 
 

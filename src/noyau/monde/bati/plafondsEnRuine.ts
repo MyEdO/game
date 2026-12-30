@@ -1,8 +1,7 @@
 /** Les planchers et les cloisons d'une maison délabrée : des planches parties, le jour qui passe d'une pièce à l'autre, et ce qu'on a cloué dessus. MyEdO/game#7949 */
-import earcut from 'earcut';
 import { aireCommune, aireOrientee, cordesDuContour, coupeSelonLEcart, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
 import { hash32, seedStream } from '../../../lib/hash';
-import type { Point } from '../batiment/plan';
+import { convexesDe, type Point } from '../batiment/plan';
 import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from './atelier';
 import { poseDesPlaies } from './delabrement';
 import { LINGES, poseDesLoques } from './loques';
@@ -110,7 +109,7 @@ export function soliver(atelier: AtelierDeBati, contour: readonly Point[], y: nu
 export function plancherEnRuine(atelier: AtelierDeBati, contour: readonly Point[], y: number, epaisseur: number, tremies: readonly Point[][], trous: readonly Point[][], graine: number, plafond = false) {
   const de = seedStream(hash32('lames', graine)), tire = (t: readonly number[]) => tirer(t, de), [a, b] = contour, l = hypot(b.x - a.x, b.y - a.y), [ux, uy] = [(b.x - a.x) / l, (b.y - a.y) / l];
   const local = (p: Point): [number, number] => [(p.x - a.x) * ux + (p.y - a.y) * uy, (p.y - a.y) * ux - (p.x - a.x) * uy], enPoints = (c: readonly Point[]) => c.map(local).map(([x, z]) => ({ x, y: z }));
-  const tour = contour.map(local), [us, vs] = [tour.map(([u]) => u), tour.map(([, v]) => v)], perces = [...tremies, ...trous].map(enPoints), rangs = earcut(tour.flat());
+  const tour = contour.map(local), [us, vs] = [tour.map(([u]) => u), tour.map(([, v]) => v)], perces = [...tremies, ...trous].map(enPoints), convexes = convexesDe(tour.map(([x, z]) => ({ x, y: z }))).map((c) => c.map((p) => [p.x, p.y]));
   atelier.base(a.x, a.y, Math.atan2(uy, ux));
   const faces = [...(plafond ? [] : [{ cote: y, teintes: TEINTES.dessus, creux: 0.006, dessus: true }]), ...(epaisseur ? [{ cote: y - epaisseur, teintes: TEINTES.dessous, creux: 0.024, dessus: false }] : [])];
   for (const { cote, teintes, creux, dessus } of faces) for (let v = min(...vs); v < max(...vs);) {
@@ -118,8 +117,8 @@ export function plancherEnRuine(atelier: AtelierDeBati, contour: readonly Point[
     for (let u = min(...us), bout = 0; u < max(...us); u += bout) {
       bout = dessus ? tire(LONGUEUR_M) : max(...us) - u;
       const fin = v + large - tire(JOUR_M) * (dessus && de() < 0.2 ? 2.2 : 1), teinte = patine(PLANCHE, tire(teintes)), bas = cote - creux * de(), [du, dv] = [de(), de()], releve = dessus ? GAUCHI_M * (de() - 0.5) * de() : 0, devers = dessus ? 0.07 * (de() - 0.5) : 0, milieu = u + bout / 2, debut = u;
-      for (let i = 0; i < rangs.length; i += 3) {
-        const lame = bande(bande([rangs[i], rangs[i + 1], rangs[i + 2]].map((k) => tour[k]), 1, v, fin), 0, debut, debut + bout - (dessus ? 0.008 : 0));
+      for (const convexe of convexes) {
+        const lame = bande(bande(convexe, 1, v, fin), 0, debut, debut + bout - (dessus ? 0.008 : 0));
         if (lame.length >= 3) for (const reste of resteSansConvexes(lame, perces)) {
           const pts = reste.map(([p, q]): PointDeBati => [p, bas + releve * (p - milieu) / bout + devers * (q - v - large / 2), q]);
           atelier.face('worn', teinte, pts, 1, 1, 0, 0, pts.map(([p, , q]): UvDeBati => [p / 2.8 + du, q / 2.8 + dv]), 'exacts');

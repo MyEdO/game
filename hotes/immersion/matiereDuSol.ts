@@ -117,7 +117,9 @@ const PEINTURE = `
  vec2 versLaRue=vec2(murEtUsure(lieu+vec2(ECART,0.)).x-murEtUsure(lieu-vec2(ECART,0.)).x,murEtUsure(lieu+vec2(0.,ECART)).x-murEtUsure(lieu-vec2(0.,ECART)).x)/(2.*ECART);
  float net=smoothstep(.55,.9,length(versLaRue));
  vec2 dehors=versLaRue/max(length(versLaRue),.001);
- float leLong=dot(lieu,vec2(-dehors.y,dehors.x));
+ /* Le fil du mur, au seizième de demi-tour près : à mille mètres de l'origine, un rien sur sa direction brouillerait la mesure. */
+ float fil=floor(atan(dehors.y,dehors.x)*16./3.14159265+.5)*3.14159265/16.;
+ float leLong=dot(lieu,vec2(-sin(fil),cos(fil)));
  float large=grain(lieu*.17),moyen=grain(lieu*.9),menu=grain(lieu*3.7),fin=grain(lieu*14.);
  couleurDuSol=vec3(0.);bosseDuSol=vec3(0.);durDuSol=0.;nappeDuSol=0.;cheminDuSol=0.;preDuSol=0.;terreDuSol=0.;boueDuSol=0.;
  vec2 dansLeChamp=(lieu-cadreDuChamp.xy)/cadreDuChamp.z*vec2(textureSize(terrainsDuSol,0))-.5+(vec2(grain(lieu*1.9),grain(lieu*1.9+17.))-.5)*mix(.3,1.9,smoothstep(.1,.5,use));
@@ -139,17 +141,19 @@ const PEINTURE = `
  vec3 terreux=texture2D(humus,lieu*.37).rgb*vec3(.98,.9,.74);
  vec2 pente=vec2(0.);
  float presDeLOeil=1.-smoothstep(.02,.12,finesse);
+ /* Le grain de près : les miettes de terre, de deux centimètres à trois millimètres. */
+ float miettes=grainNet(lieu*53.,finesse*53.)*.6+grainNet(lieu*131.,finesse*131.)*.4;
  couleurDuSol*=(.56+.34*large+.26*moyen)*(.85+.3*menu);
  /* Un pré, sous ses touffes et au-delà d'elles : fauché, gras, brûlé de soleil. */
  float prairial=preDuSol*smoothstep(.3,2.5,mur),sec=smoothstep(.3,.7,grain(lieu*.021)*.7+grain(lieu*.07)*.3);
- couleurDuSol=mix(couleurDuSol,mix(vec3(.026,.041,.009),vec3(.056,.061,.016),sec)*(.32+.36*moyen+.3*menu+.26*fin),prairial*.94);
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.026,.041,.009),vec3(.056,.061,.016),sec)*(.32+.36*moyen+.3*menu+.26*fin)*(.45+1.1*miettes),prairial*.94);
  /* Un chemin : la terre que les roues creusent, la bande d'herbe qu'elles épargnent, ses bords mangés, ses cailloux. */
  float versLeBord=abs(versLaLimite)+.3*(moyen-.5)+.22*(menu-.5);
  vec2 ornieres=vec2(versLeBord-.76,versLeBord-2.55)/.2;
  vec2 creux=exp(-ornieres*ornieres);
  float roues=cheminDuSol*(creux.x+creux.y)*(.55+.45*large);
  float enherbe=cheminDuSol*max(1.-smoothstep(${CHEMIN.bordM.toFixed(2)}-.2,${CHEMIN.bordM.toFixed(2)}+.05,versLeBord),smoothstep(${CHEMIN.bandeM[0].toFixed(2)},${CHEMIN.bandeM[0].toFixed(2)}+.2,versLeBord)*(1.-smoothstep(${CHEMIN.bandeM[1].toFixed(2)}-.2,${CHEMIN.bandeM[1].toFixed(2)},versLeBord))*smoothstep(.36,.52,grain(lieu*.23)));
- couleurDuSol=mix(couleurDuSol,vec3(.085,.057,.032)*(.6+.55*moyen+.4*menu)*(.8+.4*fin),max(cheminDuSol,terreDuSol*.8)*.92);
+ couleurDuSol=mix(couleurDuSol,vec3(.085,.057,.032)*(.6+.55*moyen+.4*menu)*(.8+.4*fin)*(.5+miettes),max(cheminDuSol,terreDuSol*.8)*.92);
  couleurDuSol=mix(couleurDuSol,vec3(.055,.072,.02)*(.55+.6*menu+.4*fin),enherbe*(.55+.45*menu));
  couleurDuSol*=1.-.62*roues;
  /* La boue d'une ruelle : des mottes piétinées, des pas qui gardent l'eau, une rigole au milieu, où les murs sont le plus loin. */
@@ -159,9 +163,9 @@ const PEINTURE = `
  float axe=petrie*(1.-smoothstep(.3,.85,length(versLaRue)+.35*(menu-.5)))*smoothstep(.55,.95,mur+.6*(moyen-.5))*(1.-smoothstep(3.,4.4,mur))*smoothstep(.3,.52,grain(lieu*.55+11.)*.7+menu*.3);
  float flanc=(mur+.5*(moyen-.5)+.22*(menu-.5))*11.4,creuse=petrie*smoothstep(.3,.6,grain(lieu*.31+23.))*smoothstep(.5,.9,mur);
  float sillon=creuse*smoothstep(.35,.95,-cos(flanc));
- couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.35+fin*.65)*(.75+.45*moyen),petrie*.9);
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.35+fin*.65)*(.75+.45*moyen)*(.45+1.1*miettes),petrie*.9);
  couleurDuSol*=(1.-.55*axe)*(1.-.22*sillon);
- pente+=petrie*(.28*pas+.6*motte*presDeLOeil)+.3*creuse*sin(flanc)*dehors;
+ pente+=petrie*(.28*pas+.6*motte*presDeLOeil+.5*vec2(grainNet(lieu*37.,finesse*37.)-.5,grainNet(lieu*37.+19.,finesse*37.)-.5))+.3*creuse*sin(flanc)*dehors;
  /* Les galets et les cailloux, un par maille. */
  float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,max(terreDuSol*.22*smoothstep(.35,.6,large),boueDuSol*.04)),rivage*.8);
  vec2 roule=vec2(0.);
@@ -185,7 +189,8 @@ const PEINTURE = `
  float bordure=durDuSol*net*(1.-smoothstep(.55,.8,use))*smoothstep(.40-flou,.40+flou,mur)*(1.-smoothstep(.64-flou,.64+flou,mur));
  float pierre=leLong/.86,rangPierre=floor(pierre);
  float jointDePierre=smoothstep(.5-(.03+flou)/.86,.5-.01/.86,abs(fract(pierre)-.5));
- vec3 taille=vec3(.142,.122,.094)*(.62+.6*rand2(vec2(rangPierre,3.)))*(.5+.4*menu+.3*fin+.35*grain(lieu*41.));
+ vec3 taille=vec3(.142,.122,.094)*(.62+.6*rand2(vec2(rangPierre,3.)))*(.5+.4*menu+.3*fin+.35*grainNet(lieu*41.,finesse*41.));
+ taille=mix(taille,couleurDuSol*1.12,.45);
  taille*=1.-.65*jointDePierre*presDeLOeil;
  taille*=1.-.5*presDeLOeil*(1.-smoothstep(.0,.03,min(mur-.40,.64-mur)));
  couleurDuSol=mix(couleurDuSol,taille,bordure);
@@ -210,12 +215,14 @@ const PEINTURE = `
  couleurDuSol=mix(couleurDuSol,vec3(.052,.072,.022)*(.6+.9*fin),mousse*(.7-.5*bordure)*(1.-.75*petrie));
  /* La paille qu'on a perdue en route. */
  float eparse=(1.-.8*petrie)*smoothstep(.62,.9,grain(lieu*.37+5.)*.6+grain(lieu*1.3+9.)*.4+.22*use-.05)*smoothstep(.25,.6,use)*(1.-smoothstep(.006,.03,finesse));
- if(eparse>.01) for(int i=0;i<3;i++) {
+ /* Le pré garde entre ses touffes les brins couchés, verts et secs. */
+ float couches=max(eparse,prairial*(1.-smoothstep(.006,.03,finesse)));
+ if(couches>.01) for(int i=0;i<3+int(prairial*6.);i++) {
    vec2 maille=lieu/.17+float(i)*vec2(.37,.71),carre=floor(maille);
    float sort=rand2(carre+float(i)*31.),cap=6.283*sort;
    vec2 brin=mat2(cos(cap),sin(cap),-sin(cap),cos(cap))*(fract(maille)-.5);
-   float la=step(1.-eparse*.7,rand2(carre+7.+float(i)))*(1.-smoothstep(.028,.028+.17*finesse/.17+.012,abs(brin.y+.08*brin.x*brin.x)))*(1.-smoothstep(.3,.42,abs(brin.x)));
-   couleurDuSol=mix(couleurDuSol,vec3(.30,.225,.085)*(.5+.8*fract(sort*7.)),la*.9);
+   float la=step(1.-couches*mix(.7,.95,prairial),rand2(carre+7.+float(i)))*(1.-smoothstep(.028,.028+.17*finesse/.17+.012,abs(brin.y+.08*brin.x*brin.x)))*(1.-smoothstep(.3,.42,abs(brin.x)));
+   couleurDuSol=mix(couleurDuSol,mix(vec3(.30,.225,.085),mix(vec3(.05,.085,.018),vec3(.13,.105,.04),step(.72,fract(sort*13.))),prairial)*(.5+.8*fract(sort*7.)),la*.9);
  }
  /* L'ombre des murs, puis l'eau. */
  couleurDuSol*=mix(.42,1.,smoothstep(-.1,1.5,mur));

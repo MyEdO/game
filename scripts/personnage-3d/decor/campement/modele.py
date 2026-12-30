@@ -11,6 +11,7 @@ import math
 from mathutils import Vector
 
 import geometrie
+from gestes import chou
 from geometrie import (AXES, COTES, FRONT, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, bordage, bosselee, bossue, cap,
                        cheville, coque, courbee, decoupee, lisse, normales, onde, pave, planche, profilee, rampant, rond, roue,
                        sous_le_rampant, tournee, train)
@@ -121,16 +122,9 @@ def charrette_de_choux(D, G, pieces, a):
     """La charrette sous son tas de choux, d'après `CHOUX`."""
     charrette(D, G, pieces, a)
     C = D["CHOUX"]
-    for i, (x, y, z, r) in enumerate(C["pommes"]):
+    for x, y, z, r in C["pommes"]:
         c = X * x + FRONT * y + HAUT * z
-        axe = (HAUT + geometrie.autour(X, FRONT, 2.4 * i) * C["penche"]).normalized()
-        u = axe.cross(X).normalized()
-        tournee(pieces["chou"], c - axe * r, c + axe * r, u, axe.cross(u), r, C["profil"], 9, "chou")
-        for k in range(C["feuilles"]):
-            vers = geometrie.autour(u, axe.cross(u), 2 * math.pi * k / C["feuilles"] + i)
-            geometrie.fuselee(pieces["feuille"], [c - axe * (r * 0.8) + vers * (r * 0.5), c - axe * (r * 0.15) + vers * (r * 1.08),
-                                                  c + axe * (r * 0.5) + vers * (r * 1.12)],
-                              [(r * 0.3, r * 0.06), (r * 0.62, r * 0.07), (r * 0.4, r * 0.05)], 5, "feuille", None)
+        chou(pieces, a, c, r * 0.92, a.uniform(0.1, 0.7), C["feuilles"])
 
 
 def carrosse(D, G, pieces, a):

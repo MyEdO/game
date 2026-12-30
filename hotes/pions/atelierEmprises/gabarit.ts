@@ -186,11 +186,12 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         ${VOLET_DE_L_INTERIEUR(outil)}
         <div class="ae-ligne"><button data-centrer>Centrer</button><button data-sommet>Retirer le sommet</button></div>
         <button data-supprimer>Supprimer le bâtiment</button>
+        <button data-devant title="Les objets que l’habillage a posés devant la maison choisie cèdent la place à ceux que son métier tient dehors, sa pièce maîtresse d’abord.">Refaire le devant de la maison</button>
         <button data-vers-secteur>Vers le secteur ouvert</button>
         <button data-desencombrer title="Dans toute la ville : cordes à linge, poutres, enseignes et fenêtres qui tombent dans la maison d’à côté.">Retirer les ajouts logés chez un voisin</button>
         <label class="ae-modele">Secteur ouvert<input data-secteur-ouvert list="ae-secteurs" autocomplete="off"></label>
         <datalist id="ae-secteurs"></datalist>
-        <button data-habiller title="Chaque maison ordinaire du secteur ouvert prend le métier que dit son nom : son enseigne, une lanterne et des objets devant la porte. Une maison qui a déjà un métier ou un intérieur reste comme elle est.">Habiller les maisons du secteur ouvert</button>
+        <button data-habiller title="Chaque maison ordinaire du secteur ouvert prend le métier que dit son nom : son enseigne, une lanterne et des objets devant la porte. Un logis dont le nom dit un métier prend ce métier et garde son devant. Une maison d’un autre métier, ou dont le dedans est tracé, reste comme elle est.">Habiller les maisons du secteur ouvert</button>
         <label class="ae-modele">Modèle des nouveaux murs<select data-modele></select></label>
         <label class="ae-modele">Id du prochain tracé<input data-id-neuf autocomplete="off" placeholder="Id libre du secteur"></label>
       </section>
@@ -222,6 +223,11 @@ export function gabarit({ MODELES_DE_PORTAIL, MODELES_DE_PORTE, MODELES_DE_VITRA
         <label>Usure (%)<input data-usure type="number" step="5" min="0" max="100" required value="50"></label>
         <div class="ae-ligne"><button data-regler-sol>Appliquer le terrain et l’usure</button><button data-retirer-sol>Retirer le sol</button></div>
         <small>Un sol couvre ceux tracés avant lui. Usé, il perd ses pavés, garde ses ornières et la paille ; neuf, il montre sa bordure. Un sol neuf naît au secteur ouvert.</small>
+        <label>Décor à planter<select data-decor-a-planter></select></label>
+        <label>Où<select data-disposition></select></label>
+        <label>D’un pied au suivant (m)<input data-pas-des-pieds type="number" step="any" min="0.3" required value="2"></label>
+        <label>Du bord, ou entre les rangs (m)<input data-ecart-des-pieds type="number" step="any" min="0" required value="0.3"></label>
+        <button data-planter title="Le décor se répète au bord du sol choisi ou en rangs dessus. Dehors, il suit le terrain qui longe le plus ce sol et laisse libres les chemins qui en partent ; il laisse aussi les maisons, les portes et les décors déjà là.">Planter le sol choisi</button>
       </section>
       <section class="ae-dimensions" data-options-ponton hidden>
         <h3>Ponton</h3>

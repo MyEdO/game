@@ -29,6 +29,8 @@ const ESSAIS = 40, MEUBLES_PAR_PIECE = 14, SOL_PAR_MEUBLE_M2 = 2.5;
 const SIEGE = { reculM: ENTRE_MEUBLES_M + 0.02, deuxM: 1.3, biaisDeg: 24 };
 /** Le retrait (m) d'un meuble au sol d'une pièce sans murs à elle. */
 const RETRAIT_M = 0.15;
+/** Un même meuble posé au sol se répète deux fois au plus par pièce, et une fois de plus par tant de m². */
+const SEMBLABLES = { auMoins: 2, parM2: 70 };
 /** Le sol (m²) au-delà duquel une pièce se meuble aussi en son milieu, de ce qui tient au sol (m) et ne monte pas plus haut que `hautM`. */
 const MILIEU = { aireM2: 40, basM: 0.1, hautM: 1.3, part: 0.6 };
 
@@ -64,26 +66,28 @@ function placesAutour(table: Gabarit, pose: PoseDeMeuble, siege: Gabarit): PoseD
   return places.map(([u, v, cap]) => ({ x: pose.x + nz * u + nx * v, z: pose.z - nx * u + nz * v, lacet: pose.lacet + cap, niveau: pose.niveau }));
 }
 
-/** Ce qui gêne un meuble dans toute la maison : les bouts des passages, ses fenêtres, les conduits de ses cheminées, et la hauteur libre du comble. */
+/** Ce qui gêne un meuble dans toute la maison : les bouts des passages, ses fenêtres, les conduits de ses cheminées, et la hauteur libre du comble ; `rue`, où l'on entre du dehors. */
 export interface GenesDuMobilier {
   passages: readonly { p: Point; y: number }[];
   vitres: readonly Vitre[];
   conduits: readonly { contour: readonly Point[]; bas: number; haut: number }[];
   hauteurLibre?: (x: number, z: number) => number;
+  rue?: readonly Point[];
 }
 /** Les bouts des passages de `plan`, et leurs cotes. */
 export const boutsDesPassages = (plan: PlanDuBatiment) => passagesDuPlan(plan, 0).flatMap(({ id, chaine, cotes }) => chaine.map((p, i) => ({ id, p, y: cotes[i] })));
 
 /** Les meubles de la pièce `contour` du plancher `c` de `plan`, à leurs places tirées de `graine`. */
-export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], { part, besoins }: TrainDeVie, gabarits: Gabarits, { passages, vitres, conduits, hauteurLibre }: GenesDuMobilier, graine: number): MeubleDuPlan[] {
+export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], { part, besoins }: TrainDeVie, gabarits: Gabarits, { passages, vitres, conduits, hauteurLibre, rue }: GenesDuMobilier, graine: number): MeubleDuPlan[] {
   const { sol, trous, plafond } = plancherSous(plan.planchers, pointDansLeContour(contour), c.niveau)!, alea = seedStream(graine);
-  const usage: Usage = c.comble ? 'comble' : c.niveau > 0 ? 'etage' : 'rez', liste = besoins[usage], aire = Math.abs(aireOrientee(contour)), plein = aire * part, auPlus = Math.max(MEUBLES_PAR_PIECE, aire / SOL_PAR_MEUBLE_M2);
+  const duRez: Usage = rue?.length && !rue.some((p) => dansLeContour(p, contour)) ? 'arriere' : 'rez', usage: Usage = c.comble ? 'comble' : c.niveau > 0 ? 'etage' : duRez, liste = besoins[usage] ?? besoins.rez, aire = Math.abs(aireOrientee(contour)), plein = aire * part, auPlus = Math.max(MEUBLES_PAR_PIECE, aire / SOL_PAR_MEUBLE_M2);
   const seuils = passages.filter(({ y }) => Math.abs(y - sol) < 1).map(({ p }) => p), pris: Point[][] = [], siens: MeubleDuPlan[] = [];
   const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const murs = c.parois.filter(({ nature, a, b: z }) => nature !== 'gardeCorps' && pres({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 }, contour, 0.3));
   const jours = vitres.filter((v) => v.haut > sol && v.bas < plafond), corps = conduits.filter((k) => k.haut > sol + 0.05 && k.bas < plafond);
   const encombres = [...trous, ...corps.map((k) => k.contour)];
   let couvert = 0;
+  const repetes = SEMBLABLES.auMoins + Math.floor(aire / SEMBLABLES.parM2);
   const tient = (g: Gabarit, pose: PoseDeMeuble) => {
     const q = contourDuGabarit(g, pose);
     return q.every((p) => dansLeContour(p, contour) && (!hauteurLibre || !c.comble || hauteurLibre(p.x, p.y) > g.haut + SOUS_LE_TOIT_M))
@@ -115,7 +119,7 @@ export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour:
   };
   function* auHasard(g: Gabarit, auSol?: boolean, dEquerre?: boolean) { for (let n = 0; n < ESSAIS; n++) yield poseAuHasard(g, auSol, dEquerre); }
   for (let i = 0; i < 2 * Math.max(liste.length, auPlus) && siens.length < auPlus && couvert < plein; i++) {
-    const { choix: souhaits, auSol, autour, une } = liste[i % liste.length], choix = souhaits.filter((id) => gabarits[id]);
+    const { choix: souhaits, auSol, autour, une } = liste[i % liste.length], choix = souhaits.filter((id) => gabarits[id] && (autour || gabarits[id].bas > MILIEU.basM || siens.filter((m) => m.prop === id).length < repetes));
     if (!choix.length || (une && i >= liste.length)) continue;
     const prop = choix[Math.floor(alea() * choix.length)], g = gabarits[prop];
     if (sol + g.haut > plafond - SOUS_LE_TOIT_M && !c.comble) continue;

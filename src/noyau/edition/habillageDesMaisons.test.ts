@@ -3,7 +3,7 @@ import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
 import { METIERS } from '../monde/batiment/metiers';
-import { habillerLesMaisons, metierDuNom } from './habillageDesMaisons';
+import { habillerLesMaisons, metierDuNom, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
 
@@ -26,7 +26,7 @@ describe('metierDuNom', () => {
   });
   it('ne nomme que des décors du catalogue', () => {
     const connus = new Set(cat['props.json'].map(({ id }) => id as string));
-    expect(Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans]).filter((id) => !connus.has(id))).toEqual([]);
+    expect(Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans ?? []]).filter((id) => !connus.has(id))).toEqual([]);
   });
 });
 
@@ -56,5 +56,21 @@ describe('habillerLesMaisons', () => {
     expect(metier(e)).toBe('forgeron');
     expect(neufs(e)).toMatchObject([{ type: 'enseigneSuspendue', montage: 'applique' }]);
     expect(decors).toEqual([]);
+  });
+});
+
+describe('refaireLeDevant', () => {
+  it('ôte ce que l’habillage avait posé et tient dehors la pièce maîtresse du métier', () => {
+    const { emprises: [e], decors } = habiller([nommee('a', 'Tanneur Holz', 0, 0, 2)]);
+    const [vieux, garde] = [{ ...decors[0], id: 'a-banc-9', decor: { id: 'banc' as const } }, { ...decors[0], id: 'a-b-banc-1', decor: { id: 'banc' as const }, pos: { x: 40, y: 40 } }];
+    let n = 0;
+    const suite = refaireLeDevant({ emprises: [e], decors: [vieux, garde] }, { emprises: [nommee('a-b', 'Logis', 40, 30, 2)], decors: [] }, 'a', rep, cat, (id, prop) => `${id}-${prop}-n${++n}`);
+    expect(suite.decors.map((d) => d.id)).toEqual(expect.arrayContaining(['a-b-banc-1', 'a-cadre-a-peau-n1']));
+    expect(suite.decors).not.toContain(vieux);
+    expect(suite.emprises[0].ajouts).toEqual(e.ajouts);
+  });
+  it('laisse telle quelle une maison sans métier', () => {
+    const secteur = { emprises: [nommee('a', 'Tanneur', 0, 0, 2)], decors: [] };
+    expect(refaireLeDevant(secteur, VIDE, 'a', rep, cat, () => 'x')).toBe(secteur);
   });
 });

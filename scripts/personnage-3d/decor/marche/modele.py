@@ -7,6 +7,7 @@ import math
 from mathutils import Vector
 
 import geometrie
+from gestes import chou
 from geometrie import (COTES, FRONT, HAUT, MAT, POTEAU, X, Y, autour, bordage, coque, decoupee, fil, pave, piece, planche, profilee, rampant,
                        rond, sous_le_rampant, tour, tournee)
 
@@ -58,8 +59,8 @@ def cageot(bois, c, lx, ly, K):
     return fond, fil_, n
 
 
-def garnir(m, fond, u, v, n, lx, ly, sol, r, profil, mat, a):
-    """Des fruits de rayon `r` dans le rectangle `lx`, `ly` autour de `fond`, à la hauteur `sol` : une couche, puis un tas
+def garnir(D, pieces, fond, u, v, n, lx, ly, sol, r, mat, a):
+    """Des denrées `mat` de rayon `r` dans le rectangle `lx`, `ly` autour de `fond`, à la hauteur `sol` : une couche, puis un tas
     plus serré par-dessus, qui cache le cœur de la première, laissé vide."""
     for couche, serre in ((0, 1.0), (1, 0.72)):
         nx, ny = max(1, int(lx * serre / (2.05 * r))), max(1, int(ly * serre / (2.05 * r)))
@@ -68,7 +69,11 @@ def garnir(m, fond, u, v, n, lx, ly, sol, r, profil, mat, a):
                 if couche == 0 and 2 <= i < nx - 2 and 2 <= j < ny - 2:
                     continue
                 p = fond + u * (lx * serre * ((i + 0.5) / nx - 0.5) + a.uniform(-0.12, 0.12) * r) + v * (ly * serre * ((j + 0.5) / ny - 0.5) + a.uniform(-0.12, 0.12) * r)
-                boule(m, p + n * (sol + r * (1 + 1.3 * couche)), r * a.uniform(0.92, 1.04), profil, mat, 6, a)
+                c, rayon = p + n * (sol + r * (1 + 1.3 * couche)), r * a.uniform(0.92, 1.04)
+                if mat == "chou":
+                    chou(pieces, a, c, rayon * 0.9, a.uniform(0.0, 0.6), 4)
+                else:
+                    boule(pieces[mat], c, rayon, D["BOULE"], mat, 6, a)
 
 
 def pose(x, y, h):
@@ -81,12 +86,12 @@ def denrees(D, E, pieces, a, dessus):
     bois, K = pieces[MAT], D["CAGEOT"]
     for x, y, large, long, mat, r in E.get("cageots", ()):
         fond, v, n = cageot(bois, pose(x, y, dessus), large, long, K)
-        garnir(pieces[mat], fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, D["BOULE"], mat, a)
+        garnir(D, pieces, fond, X, v, n, large - 0.04, long - 0.05, K["ais"] / 2, r, mat, a)
     for x, y, sol, r, haut, mat, fruit in E.get("paniers", ()):
         pied = pose(x, y, sol)
         tour(pieces["osier"], [(pied.z + haut * h, r * part) for h, part in D["PANIER"]], "z", (pied.x, pied.y, 0), 16, "osier")
         cote = r * 1.36
-        garnir(pieces[mat], pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, D["BOULE"], mat, a)
+        garnir(D, pieces, pied + HAUT * (haut * 0.74), X, Y, HAUT, cote, cote, 0.0, fruit, mat, a)
     for x, y, pose_dessus, forme, r, haut, mat in E.get("pots", ()):
         q = pose(x + a.uniform(-0.03, 0.03), y, dessus if pose_dessus else 0.0)
         tour(pieces[mat], [(q.z + haut * h, r * part) for h, part in D["POTS"][forme]], "z", (q.x, q.y, 0), 14, mat)

@@ -250,7 +250,7 @@ describe('une maison enclavée', () => {
   it('s’ouvre chez la voisine dont le mur couvre le sien, fût-il plus long', () => {
     const autour = [rectangle(4, 4, 26, 10), rectangle(4, 18, 26, 24), rectangle(4, 10, 10, 14), rectangle(4, 14, 10, 18), rectangle(16, 10, 26, 14), rectangle(16, 14, 26, 18)].map((c, i) => maison(`voisine-${i}`, c));
     const { portes, sansAcces } = batir(40, [maison('enclavee', rectangle(10, 10, 16, 18)), ...autour]);
-    expect(portes.filter((p) => p.emprise === 'enclavee').map((p) => p.voisine?.emprise)).toEqual([expect.stringMatching(/^voisine-[01]$/)]);
+    expect(portes.filter((p) => p.emprise === 'enclavee' && p.cote >= 0).map((p) => p.voisine?.emprise)).toEqual([expect.stringMatching(/^voisine-[01]$/)]);
     expect(sansAcces).toEqual([]);
   });
 });
@@ -270,7 +270,7 @@ describe('le fil de l’enduit', () => {
   it('court d’un pan à l’autre d’un angle arrondi, dehors et dedans : une seule couture par tour de mur', () => {
     const arrondi = Array.from({ length: 9 }, (_, i) => [18 + 2 * Math.sin((i * Math.PI) / 16), 12 - 2 * Math.cos((i * Math.PI) / 16)]);
     const fils = new Map<string, number[]>();
-    for (const { mat, positions, uv } of batir(30, [maison('salle', [[10, 10], ...arrondi, [20, 18], [10, 18]])]).lots) {
+    for (const { mat, positions, uv } of batir(30, [maison('salle', [[10, 10], ...arrondi, [20, 18], [10, 18]])], [], [{ id: 'salle', emprises: ['salle'] }]).lots) {
       if (mat !== 'mortar' && mat !== 'torchis') continue;
       for (let i = 0; i < uv.length / 2; i++) {
         if (positions[3 * i + 1] !== 0) continue;
@@ -771,7 +771,7 @@ describe('portesDuBati', () => {
       maison('nord', rectangle(2, 2, 42, 8)), maison('sud', rectangle(2, 36, 42, 42)),
       maison('ouest', rectangle(2, 8, 8, 36)), maison('est', rectangle(36, 8, 42, 36)),
     ]);
-    const dehors = Object.fromEntries(portes.map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
+    const dehors = Object.fromEntries(portes.filter((p) => p.cote >= 0).map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
     expect(dehors).toEqual({ nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] });
   });
 });
@@ -1087,7 +1087,7 @@ describe('un pont de pierre', () => {
     poserOuvragesFluviaux(atelier, { ...sceneDe(40, []), pontons: [{ id: 'p', passerelle: [{ x: 60, z: 10 }, { x: 60, z: 175 }], largeurM: 17, hauteurM: 15.8, pont: true }] }, { travees: [], baies: [], tabliers: [] });
     const faces = atelier.pieces.flatMap((p) => p.faces), verres = faces.filter((f) => f.mat === 'verreDeLanterne').flatMap((f) => f.pts), pierres = faces.flatMap((f) => f.pts);
     expect(new Set(atelier.feux.map((f) => f.ton))).toEqual(new Set(['lanterne', 'flamme']));
-    for (const { ton, foyer: [x, y, z] } of atelier.feux) expect(Math.min(...(ton === 'lanterne' ? verres : pierres).map(([a, b, c]) => Math.hypot(a - x, b - y, c - z)))).toBeLessThan(0.45);
+    for (const { ton, foyer: [x, y, z] } of atelier.feux) expect((ton === 'lanterne' ? verres : pierres).some(([a, b, c]) => Math.hypot(a - x, b - y, c - z) < 0.45)).toBe(true);
   });
 });
 
@@ -1142,8 +1142,9 @@ describe('les morceaux du bâti', () => {
     return maison(`m${i}`, rectangle(x, 4, x + 8, 12));
   });
 
-  const memeBati = ({ lots, ...bati }: BatiDUnMorceau, { lots: attendus, ...reste }: BatiDUnMorceau) => {
-    expect(bati).toEqual(reste);
+  const memeBati = ({ lots, portes, ...bati }: BatiDUnMorceau, { lots: attendus, portes: attendues, ...reste }: BatiDUnMorceau) => {
+    const rangees = (l: typeof portes) => [...l].sort((p, q) => (p.id < q.id ? -1 : 1));
+    expect({ ...bati, portes: rangees(portes) }).toEqual({ ...reste, portes: rangees(attendues) });
     const triangles = (l: typeof lots) => l.flatMap(({ tranche, portee, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
       [tranche, portee, mat, ...[...indices.subarray(3 * i, 3 * i + 3)].flatMap((k) =>
         ([[positions, 3], [normales, 4], [couleurs, 3], [uv, 2]] as const).flatMap(([c, n]) => [...c.subarray(n * k, n * (k + 1))]))].join())).sort();

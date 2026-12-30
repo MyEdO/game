@@ -5,7 +5,7 @@ import { hash32 } from '../../../lib/hash';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, prismeVertical, type Emprise3, type PlanDeCoupe } from './angles';
 import { friseDuDedans } from './pierreNaine';
-import { LAMBRIS, PAREMENTS, plancherPerce, revetementsDuPlancher, SOUS_FACE_M } from '../batiment/batir';
+import { LAMBRIS, PAREMENTS, PLANCHE_IMAGEE_M, plancherPerce, planchesDuMur, revetementsDuPlancher, SOUS_FACE_M } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import {
   atelierDeBati,
@@ -14,6 +14,7 @@ import {
   estUneVitre,
   FENTE,
   JOUR_DE_GALERIE,
+  patine,
   PERCEE,
   PLAIE,
   type AtelierDeBati,
@@ -365,7 +366,9 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, plan?:
       continue;
     }
     const { mat, teinte } = PAREMENTS[matiere];
-    a.panel(mat, teinte, longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    const planches = mat === 'worn';
+    a.panel(mat, planches ? patine(teinte, 0.35) : teinte, longueur / 2, bas, planches ? -0.006 : 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    if (planches) planchesDuMur([0, longueur, bas, haut], teinte, hash32(e.id, bas, i), ([u, v], [U, V], ton) => a.panel(mat, ton, (u + U) / 2, v, 0, U - u, V - v, (U - u) / PLANCHE_IMAGEE_M, (V - v) / PLANCHE_IMAGEE_M));
     if ('cote' in bord && matiere === 'lambris') {
       const travees = Math.max(1, Math.round(longueur / LAMBRIS.pasM)), etages = tranche ? [bas] : Array.from({ length: maison.floors }, (_, n) => n * story);
       for (const pied of etages) {

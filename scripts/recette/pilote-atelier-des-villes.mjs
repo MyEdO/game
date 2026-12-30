@@ -20,6 +20,9 @@
 //                                                      refusée se rejoue après les autres ;
 //   desencombrer                                       les ajouts logés chez un voisin, retirés de toute la ville ;
 //   habiller <secteur> …                               les maisons ordinaires de chaque secteur, habillées selon leur métier ;
+//   devant <maison> …                                  le devant de chaque maison, refait selon son métier ;
+//   planter <sol> <décor> <dehors|dedans|rangs> <pas> <écart>
+//                                                      le décor répété au bord du sol tracé `sol`, ou en rangs dessus, en mètres ;
 //   * …                                                le dedans et la façade d'une maison présente, en mètres du
 //                                                      relevé : `scripts/recette/pilote-atelier-dedans.mjs`.
 // Points en pixels de la vue, ou en mètres du relevé sous le suffixe `m`, suffixés `s` (Maj), `l` (Alt, référence), `a`,
@@ -100,6 +103,12 @@ function lireLeLot(texte) {
     }
     if (l === 'desencombrer') return { sorte: 'desencombrer' };
     if (l.startsWith('habiller ')) return { sorte: 'habillerLesSecteurs', secteurs: l.split(/ +/).slice(1) };
+    if (l.startsWith('devant ')) return { sorte: 'refaireLesDevants', maisons: l.split(/ +/).slice(1) };
+    if (l.startsWith('planter ')) {
+      const [, sol, decor, disposition, pas, ecart] = l.split(/ +/);
+      if (!(Number(pas) > 0) || !(Number(ecart) >= 0)) throw new RefusDuLot(`plantation illisible : « ${l} »`);
+      return { sorte: 'planter', sol, decor, disposition, pas, ecart };
+    }
     if (/^- \S+$/.test(l)) return { sorte: 'supprimer', cle: l.slice(2) };
     if (l.startsWith('^')) {
       const [tete, nom = '', tour = ''] = l.slice(1).split('/').map((t) => t.trim()), [cle, ...toit] = tete.split(/ +/);
@@ -439,6 +448,28 @@ async function principal() {
       if (g.sorte === 'desencombrer') {
         await p.locator('[data-desencombrer]').click({ timeout: 120_000 });
         console.log(await p.locator('footer [role=status]').innerText());
+        continue;
+      }
+      if (g.sorte === 'planter') {
+        await p.locator('[data-outil="sol"]').click();
+        await p.locator('[data-sols]').selectOption(g.sol);
+        await p.locator('[data-decor-a-planter]').selectOption(g.decor);
+        await p.locator('[data-disposition]').selectOption(g.disposition);
+        await p.locator('[data-pas-des-pieds]').fill(g.pas);
+        await p.locator('[data-ecart-des-pieds]').fill(g.ecart);
+        await p.locator('[data-planter]').click({ timeout: 120_000 });
+        await gestesDeLaPage(p, zone).refus(`planter ${g.sol}`);
+        console.log(await p.locator('footer [role=status]').innerText());
+        await p.locator('[data-outil="choisir"]').click();
+        continue;
+      }
+      if (g.sorte === 'refaireLesDevants') {
+        for (const maison of g.maisons) {
+          await choisir(p, maison);
+          await p.locator('[data-devant]').click({ timeout: 120_000 });
+          await gestesDeLaPage(p, zone).refus(`devant ${maison}`);
+          console.log(await p.locator('footer [role=status]').innerText());
+        }
         continue;
       }
       if (g.sorte === 'habillerLesSecteurs') {

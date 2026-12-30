@@ -62,7 +62,7 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
   function trancheDEnduit({ x, y, z, teinte }: PlaieAPoser, lobes: readonly (readonly Coin[])[], de: De, epaisseur = 0.05, dos = false) {
     const poser = surLaFace(dos);
     atelier.sculpture(() => lobes.forEach((bord, k) => bord.forEach(([a, b], i) => {
-      const [A, B] = bord[(i + 1) % bord.length], l = hypot(A - a, B - b), n = max(1, round(l / 0.09)), [nx, ny] = [(b - B) / l, (A - a) / l];
+      const [A, B] = bord[(i + 1) % bord.length], l = hypot(A - a, B - b), n = max(1, round(l / 0.14)), [nx, ny] = [(b - B) / l, (A - a) / l];
       const milieu: Coin = [(a + A) / 2 + 0.01 * nx, (b + B) / 2 + 0.01 * ny], vers = estDedans(bord, milieu) ? 1 : -1;
       for (let m = 0; m < n; m++) {
         const [p, q] = [m / n, (m + 1) / n].map((t): Coin => [a + (A - a) * t, b + (B - b) * t]);
@@ -101,7 +101,7 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
       if (de() < casses) continue;
       const trou = creve && etendues([creve], 1, v)[0], ton = patine(OSIER, 0.6 + 0.6 * de()), biais = 0.02 * (de() - 0.5);
       for (const etendue of etendues(lobes, 1, v)) for (const [g, d] of trou ? horsDe(etendue, [trou[0] + 0.05 * (de() - 0.5), trou[1] + 0.05 * (de() - 0.5)]) : [etendue]) {
-        const [G, D] = [g - 0.04, d + 0.04], m = max(1, round((D - G) / (PIEU_M / 3)));
+        const [G, D] = [g - 0.04, d + 0.04], m = max(1, round((D - G) / (PIEU_M / 2)));
         const au = (i: number) => { const u = G + ((D - G) * i) / m; return { u, e: -0.07 + 0.026 * sin((PI * (u + w / 2 - jeu)) / PIEU_M + PI * k + PI / 2) }; };
         atelier.sculpture(() => {
           for (let i = 0; i < m; i++) {

@@ -179,11 +179,14 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       loque({ a: [x - w / 2, haut, z + 0.22], b: [x + w / 2, haut - 0.04, z + 0.22], chute: h, teinte: LINGES[graine % LINGES.length], graine });
     },
     lierre({ x, y, z, w, h, graine }) {
-      const de = seedStream(graine), n = max(3, round(w * h / 0.55));
+      const de = seedStream(graine), n = max(4, round((w * h) / 0.16));
       for (let i = 0; i < n; i++) {
-        const v = (i + 0.5) / n, du = (de() - 0.5) * (1 - 0.55 * v) * w, a = 0.34 + 0.3 * de(), b = a * 0.9;
-        const tenu = (d: number, demi: number, rayon: number) => { const jeu = max(0, demi + 0.34 - rayon); return max(-jeu, min(jeu, d)); };
-        aplat('ivy', patine(0xd9dcc4, 0.72 + 0.4 * de()), tache(8, a, b, de), x + tenu(du, w / 2, a), y + tenu((v - 0.5) * h, h / 2, b), z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
+        // Un rameau de l'image, tourné sur lui-même et décollé du mur d'un côté.
+        const v = (i + 0.5) / n, r = 0.26 + 0.2 * de(), du = (de() - 0.5) * (1 - 0.55 * v) * w, cap = 2 * PI * de(), leve = 0.03 + 0.13 * de(), [k, l] = [Math.floor(2 * de()), Math.floor(2 * de())];
+        const tenu = (d: number, demi: number) => { const jeu = max(0, demi + 0.34 - 1.42 * r); return max(-jeu, min(jeu, d)); };
+        const [cx, cy] = [x + tenu(du, w / 2), y + tenu((v - 0.5) * h, h / 2)], coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        const pts = coins.map(([p, q]): PointDeBati => [cx + r * (p * cos(cap) - q * sin(cap)), cy + r * (p * sin(cap) + q * cos(cap)), z + 0.05 + leve * (0.5 + 0.5 * p) + 0.012 * (i % 5)]);
+        face('ivy', patine(0xd9dcc4, 0.72 + 0.4 * de()), pts, 1, 1, 0, 0, coins.map(([p, q]): [number, number] => [(k + 0.5 + 0.49 * p) / 2, (l + 0.5 + 0.49 * q) / 2]));
       }
     },
     /** Une tourelle de bois où l'on se tient : ses consoles, son plancher, ses pans vitrés à hauteur d'appui et sa flèche de planches. */

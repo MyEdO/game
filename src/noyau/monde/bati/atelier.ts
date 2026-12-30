@@ -124,7 +124,7 @@ const MACONNERIES = new Set(['stone', 'brick', 'fieldstone', 'ashlar', 'pierreNa
 /** Si `mat` est une maçonnerie. */
 export const enPierre = (mat?: string) => mat !== undefined && MACONNERIES.has(mat);
 /** La matière d'une maçonnerie à chaque parement. */
-const MATIERES_PAREES: Record<Parement, string> = { lisse: 'platre', dalles: 'pierreNaine' };
+const MATIERES_PAREES: Record<Parement, string> = { lisse: 'platre', taille: 'ashlar', dalles: 'pierreNaine' };
 /** La matière `mat` au parement `parement`. */
 export const matiereParee = (mat: string, parement: Parement | undefined) => (parement && enPierre(mat) ? MATIERES_PAREES[parement] : mat);
 /** L'atelier d'une maçonnerie au parement `parement`. */

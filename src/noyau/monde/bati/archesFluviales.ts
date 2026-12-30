@@ -100,12 +100,13 @@ function battants(a: AtelierDeBati, travee: TraveeDeRonde) {
   }
 }
 
-function arcatures(a: AtelierDeBati, l: number, r: number, sol: number, faces: readonly number[], pied = 0) {
+/** L'arcature aveugle qui couronne une porte, du larmier `pied` au chemin de ronde. */
+function arcatures(a: AtelierDeBati, l: number, r: number, sol: number, pied: number) {
   const nombre = traveesDuMur(l, r), hauteur = sol - pied;
-  if ((!pied && r - l < 3.6) || hauteur < 5) return;
+  if (hauteur < 5) return;
   const pas = (r - l) / nombre, rayon = pas / 2 - 0.42;
   const fleche = Math.min(rayon, hauteur * 0.23), naissance = sol - 2.45 - fleche;
-  for (const s of faces) {
+  for (const s of [-1, 1]) {
     for (let i = 0; i <= nombre; i++) {
       const x = l + i * pas;
       a.box(x, (naissance + pied) / 2, s * 2.075, 0.72, naissance - pied, 0.19, 'stone', 0xafa492);
@@ -173,7 +174,6 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
     const droite = Math.min(r, Math.min(...coupes.map(fin)) - 0.56);
     if (droite > gauche) {
       const milieu = 0.55 * sol;
-      arcatures(a, gauche, droite, milieu, faces);
       bandeau(faces.includes(-1) ? -2.14 : -2, faces.includes(1) ? 2.14 : 2, milieu - 0.3, milieu, chaperon);
       contreforts(a, gauche, droite, sol, faces);
     }
@@ -231,7 +231,6 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
       const larmier = sommet + 1.78;
       battants(a, travee);
       for (const [g, d] of [[Math.max(...coupes.map(debut)) + 0.56, l - 3], [r + 3, Math.min(...coupes.map(fin)) - 0.56]]) if (d - g > 3.6) {
-        arcatures(a, g, d, 0.55 * sol, faces);
         contreforts(a, g, d, sol, faces);
       }
       if (porteUneBreteche(travee)) poserLesTetes(a, travee);
@@ -246,7 +245,7 @@ function maconnerie(atelier: AtelierDeBati, travee: TraveeDeRonde) {
           }
           box(centre, larmier - 0.12, s * 2.2, r - l + 1.14, 0.24, 0.46, 'stone', chaperon);
         }
-        arcatures(a, l, r, sol, [-1, 1], larmier);
+        arcatures(a, l, r, sol, larmier);
       }
     }
   }

@@ -117,6 +117,24 @@ describe('le terrain à l’Atelier des villes', () => {
     expect(atelier.secteurs()).toEqual([]);
   });
 
+  it('« Planter le sol choisi » garnit une allée tracée sur la pelouse, au secteur du sol, d’un seul geste qui s’annule', () => {
+    const atelier = monte('sol');
+    atelier.regler('terrain', 'herbe');
+    atelier.tracer([5, 5], [80, 5], [80, 60], [5, 60]);
+    atelier.regler('terrain', 'route');
+    atelier.tracer([10, 20], [60, 20], [60, 22], [10, 22]);
+    atelier.regler('decor-a-planter', 'tilleul');
+    atelier.regler('disposition', 'dehors');
+    atelier.regler('pas-des-pieds', '10');
+    atelier.cliquer('planter');
+    const decors = atelier.secteurs()[0].decors;
+    expect(decors.map((d) => d.decor?.id)).toEqual(Array(20).fill('tilleul'));
+    expect(decors[0].id).toBe('colline-sol-2-tilleul-1');
+    expect(atelier.message()).toBe('Pieds plantés sur « colline-sol-2 » : 20.');
+    atelier.cliquer('annuler');
+    expect(atelier.secteurs()[0].decors).toEqual([]);
+  });
+
   it.each([['sol', 'sols'], ['terrasse', 'terrasses']] as const)('un tracé en couvre un autre : %s', (genre, liste) => {
     const atelier = monte(genre);
     atelier.tracer(...PIED);

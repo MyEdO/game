@@ -3,6 +3,7 @@ import { type BufferGeometry, InstancedMesh, type Material, MeshLambertMaterial,
 import type { Atmosphere } from './atmosphere';
 import { ebaucheDe } from './ebauche';
 import { essenceDe, massesSousLesRameaux, matiereDesRameaux, OMBRE_DES_MASSES, rameauxDe } from './feuillages';
+import { mettreAuDedans } from './matieres';
 import type { DessinDuDecor } from './portee';
 import { faireTourner } from './rouages';
 import { suivreLaNuit } from './verreDeLanterne';
@@ -35,6 +36,7 @@ export async function dessinsDuDecor(maillage: InstancedMesh, atmosphere: Atmosp
   };
   if (maillage.userData.tourne) for (const m of [material].flat()) faireTourner(m, atmosphere);
   for (const m of [material].flat()) if (m.name === VITRES) suivreLaNuit(m as MeshStandardMaterial, atmosphere, abrite);
+  if (abrite) for (const m of [material].flat()) mettreAuDedans(m, atmosphere);
   if (!essence) {
     if (!reduite) return [{ dessin: maillage, deM: 0, aM: loin }];
     const [fin, milieu] = [DESSINS.finesse * rayon, DESSINS.allege * rayon];

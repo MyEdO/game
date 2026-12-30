@@ -2,10 +2,11 @@
 import type { GenreDeMaison, MetierDeMaison } from '../../../data/schemas/grammaire/bati';
 import { METIERS } from './metiers';
 
-export type Usage = 'rez' | 'etage' | 'comble';
+/** Ce que sert une pièce ; `arriere`, celle du rez-de-chaussée où la rue n'entre pas. */
+export type Usage = 'rez' | 'arriere' | 'etage' | 'comble';
 /** Un besoin d'une pièce : le décor s'y tire parmi `choix`, contre un mur, n'importe où et de tout cap (`auSol`), ou `autour` fois au bord du dernier meuble posé, tourné vers lui ; `une` fois par pièce, si grande soit-elle. */
 export interface Besoin { choix: readonly string[]; auSol?: true; autour?: number; une?: true }
-export interface TrainDeVie { label: string; part: number; besoins: Record<Usage, readonly Besoin[]> }
+export interface TrainDeVie { label: string; part: number; besoins: Record<Exclude<Usage, 'arriere'>, readonly Besoin[]> & { arriere?: readonly Besoin[] } }
 
 /** Les étages et le comble d'une maison naine, au-dessus d'un logis comme d'un atelier. */
 const LOGIS_NAIN = {
@@ -15,6 +16,16 @@ const LOGIS_NAIN = {
   ],
   comble: [{ choix: ['coffre-nain'], auSol: true }, { choix: ['lit-nain'], auSol: true }, { choix: ['caisse', 'tonneau'], auSol: true }, { choix: ['tabouret-nain'], auSol: true }],
 } as const;
+/** La chambrée d'une garde, la réserve d'une remise, la sellerie d'une écurie où couche son palefrenier. */
+const CHAMBREE = [
+  { choix: ['lits-superposes'] }, { choix: ['chandelle-au-clou'] }, { choix: ['coffre', 'coffre-de-planches'] }, { choix: ['ratelier-d-arbaletes', 'rack-lances'] }, { choix: ['lits-superposes'] }, { choix: ['tabouret'], auSol: true },
+  { choix: ['tonneau', 'seaux-et-balai'] }, { choix: ['natte-de-jonc'], auSol: true },
+] as const, RESERVE = [
+  { choix: ['caisse', 'tonneaux-pile'] }, { choix: ['chandelle-au-clou'] }, { choix: ['etagere-de-planches', 'outils-muraux'] }, { choix: ['ballots-sous-scelles', 'pile-de-sacs'] }, { choix: ['caisse-a-claire-voie', 'tonneau'] },
+  { choix: ['tas-de-bois', 'rouleau-de-cordage'] }, { choix: ['seaux-et-balai', 'tonneau-ouvert'] }, { choix: ['caisse', 'coffre-de-planches'], auSol: true },
+] as const, SELLERIE = [
+  { choix: ['porte-selles'] }, { choix: ['chandelle-au-clou'] }, { choix: ['harnais-au-mur'] }, { choix: ['lit-de-planches'], une: true }, { choix: ['sacs-de-grain', 'bac-a-grain'] }, { choix: ['tas-foin'] }, { choix: ['coffre-de-planches'] },
+] as const;
 /** Les trains de vie d'une maison ; `part`, la part du sol d'une pièce que ses meubles couvrent au plus. */
 export const TRAINS_DE_VIE = {
   misere: {
@@ -46,7 +57,7 @@ export const TRAINS_DE_VIE = {
   aise: {
     label: 'Aisance', part: 0.28, besoins: {
       rez: [
-        { choix: ['table-dressee', 'table-a-balustres'], auSol: true, une: true }, { choix: ['chaise-a-haut-dossier'], autour: 4, une: true }, { choix: ['applique-murale'] }, { choix: ['vaisselier', 'buffet-a-la-carafe'] },
+        { choix: ['table-dressee', 'table-a-balustres'], auSol: true, une: true }, { choix: ['chaise-a-haut-dossier'], autour: 4, une: true }, { choix: ['applique-murale'] }, { choix: ['vaisselier', 'armoire-a-corniche'] },
         { choix: ['portrait-au-mur', 'paysage-au-mur', 'nature-morte-au-mur'] }, { choix: ['banc-a-dossier'] }, { choix: ['coffre-sculpte', 'coffre-peint'] }, { choix: ['tapis-raye'], auSol: true },
       ],
       etage: [
@@ -74,21 +85,60 @@ export const TRAINS_DE_VIE = {
       ...LOGIS_NAIN,
     },
   },
+  garde: {
+    label: 'Corps de garde', part: 0.32, besoins: {
+      rez: [
+        { choix: ['table', 'table-a-treteaux'], auSol: true, une: true }, { choix: ['tabouret', 'tabouret-a-trois-pieds'], autour: 4, une: true }, { choix: ['chandelle-au-clou'] }, { choix: ['ratelier-de-hallebardes', 'rack-lances'] }, { choix: ['banc'] },
+        { choix: ['ratelier-d-arbaletes', 'rack-armes'] }, { choix: ['tonneau', 'seaux-et-balai'] }, { choix: ['tas-de-bois', 'caisse'] }, { choix: ['coffre'] },
+      ],
+      arriere: CHAMBREE, etage: CHAMBREE,
+      comble: [{ choix: ['caisse', 'tonneau'], auSol: true }, { choix: ['paillasse'], auSol: true }, { choix: ['coffre'], auSol: true }, { choix: ['caisse-a-claire-voie'], auSol: true }],
+    },
+  },
+  bureau: {
+    label: 'Bureau', part: 0.3, besoins: {
+      rez: [
+        { choix: ['pupitre-de-copiste', 'bureau-2x1'] }, { choix: ['tabouret', 'chaise'], autour: 1, une: true }, { choix: ['chandelle-au-clou'] }, { choix: ['casier-a-plis'] }, { choix: ['table-de-copiste'], auSol: true, une: true }, { choix: ['chaise'], autour: 2, une: true },
+        { choix: ['grande-bibliotheque', 'caisse-de-livres'] }, { choix: ['coffre'] }, { choix: ['banc-a-dossier', 'banc'] }, { choix: ['meuble-a-tiroirs'] },
+      ],
+      etage: [
+        { choix: ['casier-a-plis', 'grande-bibliotheque'] }, { choix: ['chandelle-au-clou'] }, { choix: ['pupitre-de-copiste'] }, { choix: ['tabouret', 'chaise'], autour: 1, une: true }, { choix: ['caisse-de-livres'] }, { choix: ['lit'], une: true }, { choix: ['coffre'] }, { choix: ['natte-de-jonc'], auSol: true },
+      ],
+      comble: [{ choix: ['caisse-de-livres'], auSol: true }, { choix: ['caisse', 'coffre'], auSol: true }, { choix: ['caisse-a-claire-voie'], auSol: true }],
+    },
+  },
+  remise: {
+    label: 'Remise', part: 0.4, besoins: { rez: [{ choix: ['charrette', 'brouette-du-fossoyeur', 'diable-de-debardeur'], auSol: true, une: true }, ...RESERVE], etage: RESERVE, comble: RESERVE },
+  },
+  ecurie: {
+    label: 'Écurie', part: 0.42, besoins: {
+      rez: [
+        { choix: ['ratelier-et-mangeoire'] }, { choix: ['chandelle-au-clou'] }, { choix: ['voiture-de-maitre', 'charrette', 'stalle-ecurie'], auSol: true, une: true }, { choix: ['harnais-au-mur'] }, { choix: ['stalle-ecurie'] }, { choix: ['ratelier-et-mangeoire'] }, { choix: ['tas-foin'] },
+        { choix: ['porte-selles'] }, { choix: ['bac-a-grain', 'auge'] }, { choix: ['brouette-a-fumier', 'seaux-et-balai'] },
+      ],
+      arriere: SELLERIE, etage: SELLERIE, comble: [{ choix: ['tas-foin', 'meule-de-foin'], auSol: true }, { choix: ['sacs-de-grain'], auSol: true }, { choix: ['tas-foin'], auSol: true }, { choix: ['paillasse'], auSol: true }],
+    },
+  },
 } as const satisfies Record<string, TrainDeVie>;
 export type TrainDeVieId = keyof typeof TRAINS_DE_VIE;
 
 /** Le train de vie d'une maison que personne n'a décrite, par le genre de sa rue. */
 const TRAIN_DU_GENRE: Readonly<Record<GenreDeMaison, TrainDeVieId>> = { taudis: 'misere', quais: 'modeste', artisan: 'modeste', bastion: 'modeste', roc: 'modeste', place: 'aise', marchand: 'aise', villas: 'aise', dawi: 'nain' };
-/** Ce qui meuble une maison que personne n'a décrite : le train de vie de sa rue, et au rez-de-chaussée l'atelier ou la boutique de son métier ; si
- *  elle n'a que lui (`dUnNiveau`), on y dort. */
-export function trainDOffice({ genre, metier }: { genre: GenreDeMaison; metier?: MetierDeMaison }, dUnNiveau: boolean): TrainDeVie {
-  const train: TrainDeVie = TRAINS_DE_VIE[TRAIN_DU_GENRE[genre]];
-  if (!metier || metier === 'logis') return dUnNiveau ? { ...train, besoins: { ...train.besoins, rez: [train.besoins.etage[0], ...train.besoins.rez] } } : train;
-  const { dedans, devant } = METIERS[metier];
-  return { ...train, besoins: { ...train.besoins, rez: [...dedans.map((id) => ({ choix: [id] })), { choix: devant }, ...train.besoins.rez.slice(0, 3)] } };
+/** Ce qui dit le dedans d'une maison que personne n'a décrite : le genre de sa rue, et son métier. */
+export interface Tenue { genre: GenreDeMaison; metier?: MetierDeMaison }
+/** Le train de vie d'un bâtiment tenu ainsi : celui de son métier, à défaut celui de sa rue. */
+export const trainDuBati = ({ genre, metier }: Tenue): TrainDeVieId => (metier && metier !== 'logis' && METIERS[metier].train) || TRAIN_DU_GENRE[genre];
+/** Ce qui meuble une maison que personne n'a décrite : le train de vie de sa rue, et au rez-de-chaussée l'atelier ou la boutique de son métier, qu'éclaire
+ *  la lumière de son logis, la table dans l'arrière-boutique ; si la maison n'a que lui (`dUnNiveau`), on y dort. */
+export function trainDOffice({ genre, metier }: Tenue, dUnNiveau: boolean): TrainDeVie {
+  const id = trainDuBati({ genre, metier }), train: TrainDeVie = TRAINS_DE_VIE[id], { rez, etage } = train.besoins;
+  if (metier && metier !== 'logis' && METIERS[metier].train) return train;
+  if (!metier || metier === 'logis') return { ...train, besoins: { ...train.besoins, rez: dUnNiveau ? [etage[0], ...rez] : rez, arriere: etage } };
+  const { dedans = [], devant } = METIERS[metier];
+  return { ...train, besoins: { ...train.besoins, rez: [...dedans.map((id) => ({ choix: [id] })), { choix: devant }, rez.find(({ une, autour }) => !une && !autour)!], arriere: dUnNiveau ? [etage[0], ...rez] : rez } };
 }
 /** Les types de décor que demandent les trains de vie et les métiers. */
 export const MEUBLES_D_OFFICE: ReadonlySet<string> = new Set([
   ...Object.values<TrainDeVie>(TRAINS_DE_VIE).flatMap(({ besoins }) => Object.values(besoins).flatMap((l) => l.flatMap(({ choix }) => choix))),
-  ...Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans]),
+  ...Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans ?? []]),
 ]);

@@ -53,7 +53,7 @@ const nuance = (x: number, z: number, pas: number, k: number) => {
 /** La plante d'une touffe au point `x`, `z` du relevé, à `bordM` de la fin du pré et `murM` du mur le plus proche ; aucune où l'herbe est nue. */
 export function planteAu(x: number, z: number, bordM: number, murM: number, sort: number): { plante: Plante; taille: number } | null {
   const haute = nuance(x, z, 27, 1) * 0.65 + nuance(x, z, 9, 2) * 0.35, fleurs = nuance(x, z, 17, 3), friche = nuance(x, z, 41, 4);
-  if (murM < LIBRE_M) return sort < 0.55 ? { plante: 'gazon', taille: 0.5 + 0.3 * haute } : null;
+  if (murM < LIBRE_M) return { plante: 'gazon', taille: sort < 0.55 ? 0.42 + 0.34 * haute : 0.2 + 0.24 * sort };
   const lisiere = bordM < 1.6;
   if (friche > 0.76 && sort > 0.55) return { plante: sort > 0.8 ? 'roncier' : 'orties', taille: 0.7 + 0.6 * haute };
   if (fleurs > 0.6 && sort > 0.72) return { plante: fleurs > 0.78 ? 'bleuets' : haute > 0.5 ? 'marguerites' : 'boutons-d-or', taille: 0.75 + 0.5 * haute };
@@ -100,10 +100,11 @@ const CAILLOUX = { mailleM: 0.62, aM: 45, pre: 0.012, chemin: 0.3, nappe: 0.75, 
 
 /** La planche des plantes, une par colonne, découpées à l'alpha. */
 function planche(): CanvasTexture {
-  const L = 256, H = 256, toile = document.createElement('canvas');
-  toile.width = L * PLANTES.length;
-  toile.height = H;
+  const L = 256, H = 256, NET = 2, toile = document.createElement('canvas');
+  toile.width = L * PLANTES.length * NET;
+  toile.height = H * NET;
   const c = toile.getContext('2d')!, rand = tirage(72);
+  c.scale(NET, NET);
   const brin = (x: number, haut: number, penche: number, demi: number, teinte: string) => {
     c.beginPath();
     c.moveTo(x - demi, H);
@@ -120,9 +121,9 @@ function planche(): CanvasTexture {
     c.rect(k * L, 0, L, H);
     c.clip();
     c.translate(k * L, 0);
-    const herbe = (n: number, h: number, sec = 0.12) => { for (let i = 0; i < n; i++) { const e = (rand() - 0.5) * 236; brin(128 + e, h * H * (0.35 + 0.6 * rand()) * (1 - Math.abs(e) / 330), (rand() - 0.5) * 64 - e * 0.12, 2 + 2.6 * rand(), rand() < sec ? paille() : vert()); } };
+    const herbe = (n: number, h: number, sec = 0.12) => { for (let i = 0; i < n; i++) { const e = (rand() - 0.5) * 236; brin(128 + e, h * H * (0.35 + 0.6 * rand()) * (1 - Math.abs(e) / 330), (rand() - 0.5) * 64 - e * 0.12, 1.1 + 1.7 * rand(), rand() < sec ? paille() : vert()); } };
     const tige = (haut: number) => { const x = 40 + 176 * rand(), p = (rand() - 0.5) * 46, h = haut * H * (0.7 + 0.28 * rand()); brin(x, h, p, 1.6, vert()); return [x + p, H - h] as const; };
-    if (plante === 'gazon') herbe(96, 0.98);
+    if (plante === 'gazon') herbe(150, 0.98);
     if (plante === 'graminees') { herbe(58, 0.68, 0.16); for (let i = 0; i < 13; i++) { const [x, y] = tige(0.97), t = `hsl(${50 + rand() * 18} ${26 + rand() * 14}% ${28 + rand() * 14}%)`; for (let j = 0; j < 10; j++) rond(x + (rand() - 0.5) * 6, y + 3 + j * 3.6, 2.1, t); } }
     if (plante === 'marguerites') { herbe(58, 0.62); for (let i = 0; i < 8; i++) { const [x, y] = tige(0.88); for (let j = 0; j < 9; j++) rond(x + 6 * Math.cos(j * 0.7), Math.max(10, y) + 4 * Math.sin(j * 0.7), 2.9, '#dcd8cc'); rond(x, Math.max(10, y), 3.4, '#c9981e'); } }
     if (plante === 'boutons-d-or') { herbe(52, 0.5); for (let i = 0; i < 14; i++) { const [x, y] = tige(0.85); rond(x, Math.max(9, y), 4.4, '#cda81a'); rond(x - 1, Math.max(9, y) - 1, 2, '#e8cf52'); } }

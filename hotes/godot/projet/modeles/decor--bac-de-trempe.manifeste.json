@@ -22,15 +22,10 @@
       "nom": "eau",
       "palette": "accent",
       "matiere": "prop--eau-dormante"
-    },
-    {
-      "nom": "rougi",
-      "palette": "accent",
-      "matiere": "prop--braises"
     }
   ],
   "glb": {
-    "sha256": "8f7669f367aa87b46f54c84ebc37efe406b355359350fa57a7029de370ca5da9",
-    "octets": 47892
+    "sha256": "2da6d65923bba8f9dce0dbbbe5213d8c94256501a446a69d741f4df1bbbbf93a",
+    "octets": 39336
   }
 }

@@ -109,13 +109,30 @@ function arcDePierre(a: AtelierDeBati, [g, d, bas, haut]: readonly [number, numb
   }
 }
 
+/** Les planches clouées d'un mur, à plat l'une sur l'autre : leur largeur, le jour qui les sépare, la longueur d'un aplomb à l'autre (m). */
+const BARDEAU = { hauteurM: 0.21, jourM: 0.008, longM: 2.3 } as const;
+/** Couvre de planches le mur de `debut` à `fin` et de la cote `bas` à `haut` : chacune à `poser`, d'où, jusqu'où, et sa teinte. */
+export function planchesDuMur([debut, fin, bas, haut]: readonly [number, number, number, number], teinte: number, graine: number, poser: (de: readonly [number, number], a: readonly [number, number], teinte: number, rang: number) => void) {
+  const n = Math.max(1, Math.round((haut - bas) / BARDEAU.hauteurM)), h = (haut - bas) / n, { jourM, longM } = BARDEAU, de = seedStream(hash32('planches du mur', graine));
+  for (let i = 0; i < n; i++) for (let u = debut, l = longM * (0.35 + 0.65 * de()); u < fin - 1e-3; l = longM * (0.8 + 0.4 * de())) {
+    const v = fin - u - l < 0.4 ? fin : u + l;
+    poser([u, bas + i * h], [v - (v < fin ? jourM / 2 : 0), bas + (i + 1) * h - jourM], patine(teinte, 0.8 + 0.32 * de()), i);
+    u = v;
+  }
+}
+/** Ce que l'image d'une planche couvre (m). */
+export const PLANCHE_IMAGEE_M = 1.7;
+
 /** Une cloison entre deux poteaux, qui ferment ses angles. */
 function cloison(a: AtelierDeBati, { a: p, b: q, epaisseur: ep, bas, haut: plafond, baies, matiere = 'mortar' }: Paroi, delabrement?: Delabrement) {
   const l = selon(a, p, q), haut = plafond - JOUR_DE_TETE_M, { mat, teinte } = PAREMENTS[matiere], pierre = enPierre(matiere), bois = 'oak', brun = 0x6b4a30;
   const pan = (debut: number, fin: number, sol: number, tete: number) => {
     if (fin - debut <= 0.01 || tete - sol <= 0.01) return;
     if (delabrement && !pierre) panEnRuine(a, delabrement, graineDe(p, bas), [debut, fin, sol, tete], ep, mat, teinte);
-    else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
+    else if (mat === 'worn') {
+      a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep * 0.6, mat, patine(teinte, 0.35));
+      planchesDuMur([debut, fin, sol, tete], teinte, graineDe(p, sol), ([u, v], [U, V], ton, i) => a.box((u + U) / 2, (v + V) / 2, 0, U - u, V - v, ep - (i % 2) * 0.01, mat, ton, PLANCHE_IMAGEE_M));
+    } else a.box((debut + fin) / 2, (sol + tete) / 2, 0, fin - debut, tete - sol, ep, mat, teinte);
   };
   const lisse = (debut: number, fin: number, y: number, h: number) => {
     if (fin - debut > 0.01) a.box((debut + fin) / 2, y, 0, fin - debut, h, ep + 0.024, bois, brun);

@@ -65,8 +65,8 @@ MATERIAUX = {
     "charrette": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore")},
     "charrette-chargee": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "sac": ("vet2", "toile-de-jute"),
                           **ECRUE, "corde": ("accent", "corde")},
-    "charrette-de-choux": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "chou": ("vegetal", "roseau"),
-                           "feuille": ("accent", "feuillage")},
+    "charrette-de-choux": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "chou-pale": ("vegetal", "roseau"),
+                           "chou": ("accent", "feuillage")},
     "epave-carrosse": {**BOIS, **VIEUX, **OMBRE},
     "barque": {**BOIS, **VIEUX, **CORDE},
     "etal-marche": {**BOIS, "toile": ("vet1", "toile-rouge")},
@@ -78,11 +78,11 @@ MATERIAUX = {
                       "fruit": ("vegetal", "ecorce")},
 }
 
-BUDGET_TRIANGLES = {"charrette": 4800, "charrette-chargee": 7700, "charrette-de-choux": 11000, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
+BUDGET_TRIANGLES = {"charrette": 9000, "charrette-chargee": 12000, "charrette-de-choux": 58000, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
                     "cargaison-bachee": 2700, "hamac": 1400,
                     "barricade-de-fortune": 2300, "etal-effondre": 3300}
 
-ANGLE_LISSE = {"sac": 70, "chou": 70, "feuille": 60, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30,
+ANGLE_LISSE = {"sac": 70, "chou": 70, "chou-pale": 70, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30,
                "ecrue": 60, "fruit": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une gerbe
 gardent leurs arêtes, une pièce tournée, un cordage et une toile sont ronds."""
@@ -106,7 +106,7 @@ CHOUX = {
                     for i in range(6) for j in range(4))
               + tuple((-1.2 + 0.26 * i, -0.22 + 0.24 * j + 0.03 * (i % 2), 1.1 + 0.015 * ((i + j) % 2), 0.118) for i in range(4) for j in range(3))
               + ((-0.98, -0.06, 1.28, 0.115), (-0.68, 0.06, 1.28, 0.12)),
-    "profil": ((0.0, 0.4), (0.18, 0.82), (0.5, 1.0), (0.82, 0.74), (1.0, 0.2)), "penche": 0.35, "feuilles": 3,
+    "feuilles": 4,
 }
 
 ARETE = 0.08

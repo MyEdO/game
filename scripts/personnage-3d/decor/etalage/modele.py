@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes
+from gestes import Gestes, P, sac_plein
 
 TOUR = 2 * math.pi
 
@@ -28,7 +28,7 @@ def panier_de_rouleaux(g):
     """Un grand panier d'où dépassent les pièces de drap roulées sur leur bâton ; l'une se déroule sur le bord."""
     vannerie(g, 0, 0, 0, .25, .42)
     for c in (0, math.pi): anse(g, 0, 0, .42, .298, c)
-    teintes = ("rouge", "ecru", "canard", "ocre", "nuit", "laine", "rouge", "ecru")
+    teintes = ("rouge", "laine", "canard", "ocre", "nuit", "laine", "brique", "canard")
     for k, mat in enumerate(teintes):
         a = k * 2.4; d = .19 * math.sqrt(k / 8); i = .04 + .05 * (k % 3); r = .05 + .012 * ((k * 5) % 3); haut = .74 + .1 * math.sin(k * 2.7)
         p, q = (d * math.cos(a), d * math.sin(a), .06), ((d + i) * math.cos(a), (d + i) * math.sin(a), haut)
@@ -85,6 +85,40 @@ def chandelles_au_sechoir(g):
             x = -.33 + .094 * i; h = .26 + .02 * math.sin(i * 2.3 + j); r = .017 + .003 * math.sin(i * 1.7 + 2 * j); mat = "ambree" if (i + j) % 4 == 1 else "cire"
             g.fil("corde", (x, f, z + .01), (x, f, z - .05), .0035, 4)
             g.t(mat, x, f, z - .05 - h, [(0, r * .55), (.012, r), (h * .8, r * .85), (h, r * .3)], 9)
+
+
+def sac_ouvert(g, x, f, r, h, graine, dedans="ble"):
+    """Un sac de grain debout, le bord roulé, plein jusqu'au col, sa pelle de bois plantée dedans."""
+    k = 28; o = [g.a.uniform(0, TOUR) for _ in range(4)]
+    def rang(z, q, e=0.): return [P(x + (q * (1 + .035 * math.sin(3 * b + o[0] + 4 * z) + .028 * math.sin(7 * b + o[1] - 9 * z) + e * math.sin(11 * b + o[2]))) * math.cos(b), f + q * (1 + .035 * math.sin(4 * b + o[3] + 5 * z) + e * math.sin(11 * b + o[2])) * math.sin(b), z) for b in (TOUR * j / k for j in range(k))]
+    corps = [(0, .82), (.015, .95), (h * .16, 1.04), (h * .38, 1.06), (h * .6, 1.0), (h * .78, .95), (h * .88, .93), (h * .93, 1.03), (h * .885, 1.13), (h * .84, 1.16), (h * .83, 1.1), (h * .9, 1.02), (h, 1.02), (h * 1.005, .95), (h * .95, .9), (h * .8, .88)]
+    geometrie.coque(g.m["jute"], [rang(z, r * q, .02 if z > h * .8 else .008) for z, q in corps], "jute")
+    geometrie.coque(g.m[dedans], [rang(h * .86, r * .9), rang(h * .955, r * .88), rang(h * 1.0, r * .62), rang(h * 1.03, r * .3), rang(h * 1.035, r * .06)], dedans)
+    for i in range(46):
+        b, d = g.a.uniform(0, TOUR), r * .8 * math.sqrt(g.a.uniform(0, 1)); q = (x + d * math.cos(b), f + d * math.sin(b), h * (1.045 - .08 * (d / r) ** 2)); e = g.a.uniform(0, TOUR)
+        g.fus(dedans, [(q[0] - .008 * math.cos(e), q[1] - .008 * math.sin(e), q[2]), q, (q[0] + .008 * math.cos(e), q[1] + .008 * math.sin(e), q[2] + .003)], [(.001, .001), (.004, .004), (.001, .001)], 5)
+    m = lambda s: (x + .05 * s, f - .03 * s, h * 1.0 + .17 * s); g.fil("bois", m(.15), m(1), .012, 7); g.fus("bois", [m(-.35), m(-.1), m(.2)], [(.03, .006), (.042, .01), (.014, .012)], 8)
+
+
+def grains(g, x, f, r, n, mat="ble"):
+    """Du grain renversé au sol."""
+    for _ in range(n):
+        b, d, e = g.a.uniform(0, TOUR), r * g.a.uniform(0, 1), g.a.uniform(0, TOUR); q = (x + d * math.cos(b), f + d * math.sin(b), .004)
+        g.fus(mat, [(q[0] - .008 * math.cos(e), q[1] - .008 * math.sin(e), .003), q, (q[0] + .008 * math.cos(e), q[1] + .008 * math.sin(e), .003)], [(.001, .001), (.004, .003), (.001, .001)], 4)
+
+
+def sacs_de_grain(g):
+    """Deux sacs de grain couchés l'un sur l'autre, un troisième debout, ouvert, sa pelle dedans."""
+    sac_plein(g, (-.17, -.08, 0), .08, .62, .42, .23); sac_plein(g, (-.18, -.1, .185), -.16, .6, .4, .22)
+    sac_ouvert(g, .29, .1, .155, .5, 3); grains(g, .1, .24, .1, 26)
+
+
+def pile_de_sacs(g):
+    """Six sacs empilés à joints croisés, le dernier de guingois, et un septième debout contre la pile."""
+    sac_plein(g, (-.42, -.02, 0), .04 + math.pi / 2, .84, .52, .27); sac_plein(g, (.1, 0, 0), math.pi / 2 - .05, .86, .52, .27)
+    sac_plein(g, (-.17, -.23, .235), .05, .96, .44, .26); sac_plein(g, (-.15, .2, .235), -.06, .94, .44, .26)
+    sac_plein(g, (-.36, -.01, .46), math.pi / 2 + .1, .8, .5, .25); sac_plein(g, (.12, .0, .46), math.pi / 2 - .22, .78, .48, .25)
+    sac_plein(g, (-.1, -.02, .67), .3, .86, .44, .25); sac_ouvert(g, .64, .16, .19, .56, 8); grains(g, .5, .38, .09, 22)
 
 
 def construire(D, id_):

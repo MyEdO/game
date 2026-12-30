@@ -1,6 +1,6 @@
 /**
  * LE PONT D'UBERSREIK : la voie, les jours et les piles suivent une seule
- * fonction de l'abscisse, que lisent aussi les pas. Ses reliefs viennent du POC (`reliefsDuPont.ts`). MyEdO/game#7264
+ * fonction de l'abscisse, que lisent aussi les pas. Ses reliefs se taillent à part (`reliefsDuPont.ts`). MyEdO/game#7264
  */
 import type { pontonLibreSchema } from '../../../data/schemas/grammaire/bati';
 import type { z } from 'zod';

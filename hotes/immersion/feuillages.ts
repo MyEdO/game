@@ -13,9 +13,9 @@ import {
 import type { Atmosphere } from './atmosphere';
 import { tirage } from './jardin';
 
-/** Le côté (m) d'un rameau, à la racine du rayon (m) du modèle, combien de fois les rameaux couvrent sa surface, la part de ce
- *  côté dont ils s'en écartent, et celle dont ses masses se retirent sous eux. */
-export const RAMEAUX = { coteM: 0.36, couvert: 3.4, saillie: 0.6, retrait: 0.4 };
+/** Le côté (m) d'un rameau, à la racine du rayon (m) du modèle, combien de fois les rameaux couvrent sa surface, les parts de ce
+ *  côté dont ils s'en écartent et s'y enfoncent, et celle dont ses masses se retirent sous eux. */
+export const RAMEAUX = { coteM: 0.36, couvert: 5, saillie: 0.6, fond: 0.9, retrait: 1.5 };
 /** Les feuillages, au nom de la matière servie qui les porte : la part du côté d'un rameau que tient l'un des leurs, ses brins, la largeur
  *  et la longueur de l'un d'eux, et la part de l'olive dans sa couleur. */
 export const ESSENCES = {
@@ -26,7 +26,7 @@ export type Essence = keyof typeof ESSENCES;
 /** Le feuillage de la matière servie `nom`, ou rien. */
 export const essenceDe = (nom: string): Essence | undefined => (nom in ESSENCES ? nom as Essence : undefined);
 /** L'éclat des masses pleines sous leurs rameaux. */
-export const OMBRE_DES_MASSES = 0.22;
+export const OMBRE_DES_MASSES = 0.4;
 
 /** Les rameaux d'`essence` sur `geometrie`, d'un côté `grossis` fois plus grand. */
 export function rameauxDe(geometrie: BufferGeometry, essence: Essence, grossis = 1): BufferGeometry {
@@ -43,7 +43,7 @@ export function rameauxDe(geometrie: BufferGeometry, essence: Essence, grossis =
     for (du += RAMEAUX.couvert * double / 2 / cote ** 2; du > 0; du--) {
       let s = rand(), t = rand();
       if (s + t > 1) [s, t] = [1 - s, 1 - t];
-      m.copy(a).addScaledVector(u, s).addScaledVector(v, t).addScaledVector(n, cote * RAMEAUX.saillie * rand());
+      m.copy(a).addScaledVector(u, s).addScaledVector(v, t).addScaledVector(n, cote * (RAMEAUX.saillie - (RAMEAUX.saillie + RAMEAUX.fond) * rand()));
       // Le plan du rameau s'écarte au hasard de la surface ; la lumière, elle, le prend comme la boule du houppier.
       face.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(2.4).addScaledVector(n, 0.7).normalize();
       droite.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).cross(face).normalize();
@@ -82,11 +82,16 @@ export function massesSousLesRameaux(geometrie: BufferGeometry, essence: Essence
     const n = b.fromBufferAttribute(p, s).sub(a).cross(c.fromBufferAttribute(p, t).sub(a)).clone();
     for (const k of [r, s, t]) { const du = cle(k), somme = normales.get(du); if (somme) somme.add(n); else normales.set(du, n.clone()); }
   }
-  const retrait = coteDUnRameau(geometrie, essence) * RAMEAUX.retrait, retirees = new Float32Array(3 * p.count);
+  const retrait = coteDUnRameau(geometrie, essence) * RAMEAUX.retrait, { center } = geometrie.boundingSphere!, retirees = new Float32Array(3 * p.count);
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i);
     const n = normales.get(cle(i));
-    if (n) a.addScaledVector(b.copy(n).normalize(), -retrait);
+    // Une masse plus mince que son retrait s'arrête à son axe.
+    if (n) {
+      const x = a.x - center.x, z = a.z - center.z;
+      a.addScaledVector(b.copy(n).normalize(), -retrait);
+      if ((a.x - center.x) * x + (a.z - center.z) * z < 0) [a.x, a.z] = [center.x, center.z];
+    }
     a.toArray(retirees, 3 * i);
   }
   plans.setAttribute('position', new Float32BufferAttribute(retirees, 3));
@@ -125,7 +130,7 @@ const planches = new Map<Essence, CanvasTexture>();
 const plancheDe = (essence: Essence) => planches.get(essence) ?? planches.set(essence, planche(essence)).get(essence)!;
 
 /** L'olive que tient tout feuillage ; l'éclat d'un rameau sur la couleur moyenne de ses masses. */
-const OLIVE = new Color('#5f6a36'), ECLAT = 1.35;
+const OLIVE = new Color('#5f6a36'), ECLAT = 1.12;
 
 /** La couleur moyenne d'une matière servie : sa teinte, sur son image. */
 function couleurMoyenne({ color, map }: MeshStandardMaterial): Color {

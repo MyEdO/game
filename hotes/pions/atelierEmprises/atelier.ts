@@ -53,6 +53,7 @@ function piecesDeLaPage(cadre: HTMLElement) {
   const secteurOuvert = entree('secteur-ouvert'), idNeuf = entree('id-neuf');
   const barre = chercher('footer'), texteDeLEcriture = chercher('[data-texte-ecriture]');
   const altitude = entree('altitude'), niveauDeTerrasse = entree('niveau-de-terrasse'), marches = entree('marches'), usure = entree('usure'), terrain = chercher<HTMLSelectElement>('[data-terrain]');
+  const decorAPlanter = chercher<HTMLSelectElement>('[data-decor-a-planter]'), disposition = chercher<HTMLSelectElement>('[data-disposition]'), pasDesPieds = entree('pas-des-pieds'), ecartDesPieds = entree('ecart-des-pieds');
   const largeurDuPonton = entree('largeur-du-ponton'), hauteurDuPonton = entree('hauteur-du-ponton'), abriDuPonton = entree('abri-du-ponton');
   const estacadeDuPonton = chercher<HTMLSelectElement>('[data-estacade-du-ponton]'), marchesDuPonton = chercher<HTMLSelectElement>('[data-marches-du-ponton]');
   return {
@@ -60,7 +61,7 @@ function piecesDeLaPage(cadre: HTMLElement) {
     listeDesAjouts, ajoutDuFormulaire, oppose, grilleCour, hauteurCour, teinteCour, pavesRue, pavesCour, niveau, facade, voletsNeufs, vitrailNeuf,
     modelePorte, modelePortail, typeEnseigne, montageEnseigne, enseignes, imageEnseigne, miniature, etatEnseigne, tours, panneauTour, panneauVis,
     choixDeLEscalier, coiffe, figureDuSommet, heritageCoiffe, teinteCoiffe, secteurOuvert, idNeuf, barre, texteDeLEcriture,
-    altitude, niveauDeTerrasse, marches, usure, terrain,
+    altitude, niveauDeTerrasse, marches, usure, terrain, decorAPlanter, disposition, pasDesPieds, ecartDesPieds,
     largeurDuPonton, hauteurDuPonton, abriDuPonton, estacadeDuPonton, marchesDuPonton,
   };
 }
