@@ -1668,6 +1668,76 @@
     "couleur": "#8ec4c4"
   },
   {
+    "id": "tissu-orange",
+    "type": "materials",
+    "label": "Tissu orange",
+    "domain": "couleur",
+    "couleur": "#c2662a"
+  },
+  {
+    "id": "tissu-canard",
+    "type": "materials",
+    "label": "Tissu bleu canard",
+    "domain": "couleur",
+    "couleur": "#1f5c5e"
+  },
+  {
+    "id": "tissu-prune",
+    "type": "materials",
+    "label": "Tissu prune",
+    "domain": "couleur",
+    "couleur": "#4e2a3e"
+  },
+  {
+    "id": "tissu-creme",
+    "type": "materials",
+    "label": "Tissu crème",
+    "domain": "couleur",
+    "couleur": "#ece2c8"
+  },
+  {
+    "id": "tissu-rouille",
+    "type": "materials",
+    "label": "Tissu rouille",
+    "domain": "couleur",
+    "couleur": "#8a4a28"
+  },
+  {
+    "id": "plume-rouge",
+    "type": "materials",
+    "label": "Plume rouge",
+    "domain": "couleur",
+    "couleur": "#b8281e"
+  },
+  {
+    "id": "plume-pourpre",
+    "type": "materials",
+    "label": "Plume pourpre",
+    "domain": "couleur",
+    "couleur": "#6a3a80"
+  },
+  {
+    "id": "plume-bleue",
+    "type": "materials",
+    "label": "Plume bleue",
+    "domain": "couleur",
+    "couleur": "#2f5f9e"
+  },
+  {
+    "id": "tissu-olive",
+    "type": "materials",
+    "label": "Tissu vert olive",
+    "domain": "couleur",
+    "couleur": "#6a6c36"
+  },
+  {
+    "id": "tissu-lie-de-vin",
+    "type": "materials",
+    "label": "Tissu lie-de-vin",
+    "domain": "couleur",
+    "couleur": "#5a2028"
+  },
+  {
     "id": "vert-fiole",
     "type": "materials",
     "label": "Vert de fiole",

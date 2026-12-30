@@ -470,6 +470,14 @@
     "maniement": "parade"
   },
   {
+    "id": "marteau_de_sigmar",
+    "type": "apparences",
+    "label": "Marteau de Sigmar",
+    "shape": {
+      "id": "marteau_guerre"
+    }
+  },
+  {
     "id": "marteau_guerre",
     "type": "apparences",
     "label": "Marteau de guerre",
@@ -477,6 +485,14 @@
     "maniement": "lourde2m",
     "rendu": {
       "id": "arme-contondante"
+    }
+  },
+  {
+    "id": "marteau_de_forge",
+    "type": "apparences",
+    "label": "Marteau de forge",
+    "shape": {
+      "id": "marteau_guerre"
     }
   },
   {
@@ -785,5 +801,229 @@
     "id": "parchemin",
     "type": "apparences",
     "label": "Parchemin"
+  },
+  {
+    "id": "gourdin",
+    "type": "apparences",
+    "label": "Gourdin",
+    "shape": {
+      "id": "massue"
+    }
+  },
+  {
+    "id": "couperet",
+    "type": "apparences",
+    "label": "Couperet",
+    "shape": {
+      "id": "hache"
+    }
+  },
+  {
+    "id": "serpe",
+    "type": "apparences",
+    "label": "Serpe",
+    "shape": {
+      "id": "couteau"
+    }
+  },
+  {
+    "id": "crochet",
+    "type": "apparences",
+    "label": "Crochet de débardeur",
+    "shape": {
+      "id": "improvisee"
+    }
+  },
+  {
+    "id": "fourche",
+    "type": "apparences",
+    "label": "Fourche",
+    "shape": {
+      "id": "improvisee"
+    }
+  },
+  {
+    "id": "pelle",
+    "type": "apparences",
+    "label": "Pelle",
+    "shape": {
+      "id": "improvisee"
+    }
+  },
+  {
+    "id": "trident",
+    "type": "apparences",
+    "label": "Trident",
+    "shape": {
+      "id": "lance"
+    }
+  },
+  {
+    "id": "harpon",
+    "type": "apparences",
+    "label": "Harpon",
+    "shape": {
+      "id": "javelot"
+    }
+  },
+  {
+    "id": "baton_a_l_aigle",
+    "type": "apparences",
+    "label": "Bâton à l’aigle d’or",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_a_l_astre",
+    "type": "apparences",
+    "label": "Bâton à l’astre",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_de_flammes",
+    "type": "apparences",
+    "label": "Bâton de flammes",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_de_lumiere",
+    "type": "apparences",
+    "label": "Bâton de lumière",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_vivant",
+    "type": "apparences",
+    "label": "Bâton vivant",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_aux_bois",
+    "type": "apparences",
+    "label": "Bâton aux bois de cerf",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_ombreux",
+    "type": "apparences",
+    "label": "Bâton d’ombre",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_a_la_faux",
+    "type": "apparences",
+    "label": "Bâton à la faux",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "ecouvillon",
+    "type": "apparences",
+    "label": "Écouvillon",
+    "shape": {
+      "id": "lance"
+    }
+  },
+  {
+    "id": "boutefeu",
+    "type": "apparences",
+    "label": "Boutefeu",
+    "shape": {
+      "id": "lance"
+    }
+  },
+  {
+    "id": "baton_au_corbeau",
+    "type": "apparences",
+    "label": "Bâton au corbeau",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_au_bucrane",
+    "type": "apparences",
+    "label": "Bâton au bucrane",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_au_serpent",
+    "type": "apparences",
+    "label": "Bâton au serpent",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "lame_rouge",
+    "type": "apparences",
+    "label": "Lame rouge",
+    "shape": {
+      "id": "epee"
+    }
+  },
+  {
+    "id": "massue_au_boulet",
+    "type": "apparences",
+    "label": "Massue à tête de boulet",
+    "shape": {
+      "id": "massue"
+    }
+  },
+  {
+    "id": "encensoir_de_la_peste",
+    "type": "apparences",
+    "label": "Encensoir de la peste",
+    "shape": {
+      "id": "fleau"
+    }
+  },
+  {
+    "id": "boulet_et_chaine",
+    "type": "apparences",
+    "label": "Boulet et chaîne",
+    "shape": {
+      "id": "fleau"
+    }
+  },
+  {
+    "id": "baton_du_rat",
+    "type": "apparences",
+    "label": "Bâton du Rat Cornu",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_aux_champignons",
+    "type": "apparences",
+    "label": "Bâton aux champignons",
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baton_a_la_lune",
+    "type": "apparences",
+    "label": "Bâton à la lune",
+    "shape": {
+      "id": "baton"
+    }
   }
 ]
