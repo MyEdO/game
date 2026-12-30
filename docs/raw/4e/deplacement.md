@@ -686,6 +686,11 @@ Endommagé (pas) ou Accident (plus vite). EDOC 07 l.282-286.
 
 **Endommagé** : ne peut rouler qu'au pas jusqu'à réparation (Métier Charpentier/Charron). Si forcé
 plus vite : Cassé après 1d10 rounds. EDOC 07 l.278-280.
+**Lecture du jeu**, maison et révisable (#6882). En combat et en poursuite, le conducteur choisit de forcer l'allure ; le
+dé des 1d10 rounds se lance au premier départ au-delà du pas (`vehicule-force`, `src/data/etats.json`), et le véhicule casse
+à l'échéance, en route comprise. En voyage, il tient le pas jusqu'à la réparation (`vehiculeAuPas`,
+`src/noyau/problemeDeVehicule.ts`) : dix rounds à pleine allure ne couvrent pas un kilomètre, l'offre n'y ferait que briser
+le véhicule.
 
 **Cassé** : harnais/roue/essieu brisé. Véhicule immobilisé. Conducteur : Test **Athlétisme
 Intermédiaire (+0)** pour ne pas être arraché ; échec = chute, « et peut-être d'être *Traîné au sol*, selon le
@@ -2309,6 +2314,11 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 - **Dérive** : le courant t'emporte au quart de ta vitesse, et −10 en Navigation. (MSRC 07 l.38)
 - **Louvoyer** : Test de Navigation (+20). Raté : pas de bonus. (MSRC 07 l.39)
 - **Gréement** : Test de Navigation (+20). Raté : une Blessure Critique au gréement, et le bateau dérive au quart de sa vitesse, plus ou moins le vent, avec −20 en Navigation. (MSRC 07 l.41)
+
+**Lecture du jeu**, maison et révisable (#6880, #6881). « Dériver » vaut partout la note 2 : un quart de la vitesse et −10,
+gréement ou rames brisés compris (MSRC 07 l.78, l.82). Hors de contrôle, le −20 de la note 5 remplace ce −10 ; le pourcentage
+du vent au tableau s'ajoute aux 25 %, sans descendre sous 0, et celui d'un vent de côté, qui demande de louvoyer, ne compte
+pas (`navPenaltyMods`, `riverDriftKm`, `src/engine/riverNavigation.ts`).
 
 #### Avancer › Chavirer
 
