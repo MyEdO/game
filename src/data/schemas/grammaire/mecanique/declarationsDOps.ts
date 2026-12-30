@@ -51,7 +51,7 @@ import { axeDuCielSchema, meteoImposeeSchema } from '../valeurs/meteo';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { issueDeDefautSchema } from '../fabrication';
-import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
+import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -141,6 +141,7 @@ import {
   nomDOpPerilDeMer,
   nomDOpMarcheDuPort,
   nomDOpProvisions,
+  controleDuTraitAIndice,
   controleDuVivreDeCale,
   loseTurnWhatSchema,
   loseTurnCauseSchema,
@@ -1191,10 +1192,7 @@ export const DECLARATIONS_D_OPS = {
    *  (`noyau/jaugesDeCampagne.ts`) varie de `delta`, atteint `score`, ou compte son `facteur`. EER 007 l.226-240 ; MyEdO/game#7486 */
   jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
     .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
-    .check(raffinementDeCatalogue((lire) => {
-      const cat = lire.catalogueLu('jauge');
-      return (o, ctx) => { if (o.facteur) refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']); };
-    })), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
+    .check(controleDuFacteurDeJauge), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
   /** Ops du MONDE des CONTACTS (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde
@@ -2140,14 +2138,7 @@ export const DECLARATIONS_D_OPS = {
     op: { label: 'opération' }, trait: { label: 'Trait' }, amount: { label: 'montant' }, max: { label: 'plafond de l’Indice', hint: 'Borne une hausse ; absent : aucune' },
     min: { label: 'plancher de l’Indice', hint: 'Borne une baisse ; absent : 0' },
     durationRounds: META_D_ECHEANCE.durationRounds,
-  }, raffinementDeCatalogue((lire) => {
-    const cat = lire.catalogueLu('trait');
-    return (o, ctx) => {
-      const { id } = o.trait as { id: string };
-      const trait = entreeDe('traits', id, cat());
-      if (trait && !trait.indice) ctx.addIssue({ code: 'custom', path: ['trait'], message: `Trait « ${id} » : il ne déclare pas d’Indice à changer.` });
-    };
-  })),
+  }, controleDuTraitAIndice),
   /** `domeWard` — le dôme OCTROIE un Trait à ceux qu'il couvre (`LDB 47 l.408`) : le Trait octroyé
    *  (`traitInstanceSchema`). AUCUNE zone : elle est déjà écrite par la ligne « Cible » du sort (ZdE,
    *  `LDB 47 l.28`) — l'op la LIT. */
