@@ -84,7 +84,7 @@ export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteu
 /** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
 export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
 
-/** `Relation | Camp` (`src/engine/relations.ts`) : union complète lue par la Condition `relation`. */
+/** Les relations et les camps (`src/engine/relations.ts`) que nomme la Condition `relation`. */
 export const relationOrCampSchema = enumNomme({
   soi: 'soi-même',
   allie: 'allié (même camp)',

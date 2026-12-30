@@ -2,7 +2,6 @@
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../../geometry/grid';
 import type { PlayerText } from '../../../i18n/playerText';
 import { pluriel, t } from '../../../i18n';
-import type { Camp, Relation } from '../../../engine/relations';
 import { type Catalogue, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
@@ -45,10 +44,9 @@ export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText 
 
 /** Libellés JOUEUR d'un camp / d'une relation (enum FERMÉ, pas un id de registre) — pendant naturel des
  *  libellés d'atelier (« adversaire (camp ≠) »). */
-const REL_PLAYER: Record<Relation | Camp, string> = {
+const REL_PLAYER: Record<Extract<Condition, { kind: 'relation' }>['is'], string> = {
   soi: 'lui-même', allie: 'un allié', adversaire: 'un adversaire',
   groupe: 'un membre du groupe', neutre: 'un neutre', ennemis: 'un ennemi',
-  'camp-3': 'un membre du troisième camp', 'camp-4': 'un membre du quatrième camp', 'camp-5': 'un membre du cinquième camp', 'camp-6': 'un membre du sixième camp',
 };
 
 /** L'objet `id` et l'article indéfini de son `accord`. */
