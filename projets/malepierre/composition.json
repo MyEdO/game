@@ -1185,6 +1185,14 @@
     },
     "availability": "exotique",
     "horsCommerce": true
+   },
+   "filet-eshin": {
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true
    }
   },
   "lieuxServices": {
@@ -3158,7 +3166,7 @@
          {
           "op": "giveTrapping",
           "objet": {
-           "id": "relique-sacree"
+           "id": "relique"
           }
          }
         ]
@@ -3202,7 +3210,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "Une relique sacrée et 50 PX pour chacun des vôtres."
+      "effet": "Une relique et 50 PX pour chacun des vôtres."
      }
     ],
     "stakeForm": "descripteur",
@@ -6925,6 +6933,1245 @@
       "morts-vivants",
       "peaux-vertes"
      ]
+    },
+    "named": true
+   },
+   {
+    "id": "vieux-prospecteur",
+    "type": "creatures",
+    "label": "Vieux prospecteur",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "sans-peur",
+      "spec": "tout"
+     },
+     {
+      "id": "flair-du-prospecteur"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "tromblon"
+     },
+     {
+      "id": "balle-et-poudre",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "pioche-a-deux-mains"
+     },
+     {
+      "id": "lanterne"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-mineur"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 2,
+     "refuse": [],
+     "weekly": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+     }
+    }
+   },
+   {
+    "id": "pilleur-de-tombes-a-louer",
+    "type": "creatures",
+    "label": "Pilleur de tombes",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "id": "pelle"
+     },
+     {
+      "id": "lanterne"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-pilleur-de-tombes"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "bande-de-mordheim",
+      "mercenaires-de-marienburg",
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "garde-noir-a-louer",
+    "type": "creatures",
+    "label": "Garde noir de Morr",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "sans-peur",
+      "spec": "mort-vivant"
+     },
+     {
+      "id": "imperturbable"
+     },
+     {
+      "id": "discret"
+     },
+     {
+      "id": "coup-puissant"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "hallebarde"
+     },
+     {
+      "id": "arbalete"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "plastron"
+     },
+     {
+      "id": "brassards"
+     },
+     {
+      "id": "jambieres-d-acier"
+     },
+     {
+      "id": "heaume"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "armure-de-garde-noir-de-morr"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "barde-a-louer",
+    "type": "creatures",
+    "label": "Barde",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "chant-de-guerre"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "instrument"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-d-artiste"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "tireur-d-elite-tileen",
+    "type": "creatures",
+    "label": "Tireur d’élite tiléen",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "tireur-d-elite"
+     },
+     {
+      "id": "tireur-embusque"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "arbalete"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "voleur-a-louer",
+    "type": "creatures",
+    "label": "Voleur",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "discret"
+     },
+     {
+      "id": "maniement-de-deux-armes"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "dague"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "cape"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "habit": {
+      "id": "habit-de-voleur"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "morts-vivants"
+     ]
+    }
+   },
+   {
+    "id": "pyromane-a-louer",
+    "type": "creatures",
+    "label": "Pyromane",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "artilleur"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "bombe-incendiaire",
+      "count": {
+       "fixed": 4
+      }
+     },
+     {
+      "id": "bombe"
+     },
+     {
+      "id": "dague"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 4,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants",
+      "peaux-vertes"
+     ]
+    }
+   },
+   {
+    "id": "marquand",
+    "type": "creatures",
+    "label": "Marquand Volker",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "pas-de-cote"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     },
+     {
+      "id": "tireur-de-precision"
+     },
+     {
+      "id": "combat-deloyal"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "epee"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "veste-de-cuir"
+     },
+     {
+      "id": "couteau-de-lancer",
+      "count": {
+       "fixed": 4
+      }
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M",
+     "habit": {
+      "id": "habit-de-spadassin"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs"
+     ],
+     "sansRenouvellement": true
+    },
+    "named": true
+   },
+   {
+    "id": "ulli",
+    "type": "creatures",
+    "label": "Ulli Leitpold",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "tres-fort"
+     },
+     {
+      "id": "coup-puissant"
+     },
+     {
+      "id": "assaut-feroce"
+     },
+     {
+      "id": "combat-instinctif"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "marteau-de-guerre"
+     },
+     {
+      "id": "veste-de-cuir"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M"
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs"
+     ],
+     "sansRenouvellement": true
+    },
+    "named": true
+   },
+   {
+    "id": "nicodemus",
+    "type": "creatures",
+    "label": "Nicodemus, l’éternel vagabond",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 4,
+     "capacite-de-combat": 30,
+     "capacite-de-tir": 30,
+     "force": 40,
+     "endurance": 40,
+     "initiative": 30,
+     "agilite": 30,
+     "dexterite": 30,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "grand"
+     },
+     {
+      "id": "peur",
+      "value": 1
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "menacant"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "baton-de-combat"
+     }
+    ],
+    "spells": [
+     "choc",
+     "flechette",
+     "sommeil",
+     "eblouissant",
+     "flamme-magique",
+     "coup-de-vent"
+    ],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "M",
+     "habit": {
+      "id": "robe-de-sorcier"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 1,
+     "refuse": [
+      "repurgateurs",
+      "culte-des-possedes",
+      "clan-eshin",
+      "morts-vivants"
+     ],
+     "weekly": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+     }
+    },
+    "named": true
+   },
+   {
+    "id": "comtesse-marianna",
+    "type": "creatures",
+    "label": "La comtesse Marianna Chevaux",
+    "titre": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 40,
+     "capacite-de-tir": 40,
+     "force": 50,
+     "endurance": 40,
+     "initiative": 40,
+     "agilite": 50,
+     "dexterite": 40,
+     "intelligence": 30,
+     "force-mentale": 30,
+     "sociabilite": 30,
+     "B": 15
+    },
+    "traits": [
+     {
+      "id": "arme",
+      "value": 7,
+      "shape": {
+       "id": "epee"
+      },
+      "matiere": "metal",
+      "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+     },
+     {
+      "id": "immunite-psychologique"
+     },
+     {
+      "id": "immunite",
+      "arg": "poison"
+     },
+     {
+      "id": "insensible-a-la-douleur"
+     },
+     {
+      "id": "vision-nocturne"
+     },
+     {
+      "id": "peur",
+      "value": 1
+     }
+    ],
+    "optionals": [],
+    "skills": [
+     {
+      "id": "intimidation",
+      "value": 45
+     },
+     {
+      "id": "calme",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau",
+      "value": 40
+     },
+     {
+      "id": "corps-a-corps",
+      "spec": "bagarre",
+      "value": 45
+     },
+     {
+      "id": "resistance",
+      "value": 50
+     }
+    ],
+    "talents": [
+     {
+      "id": "combat-instinctif"
+     },
+     {
+      "id": "pas-de-cote"
+     },
+     {
+      "id": "reflexes-foudroyants"
+     },
+     {
+      "id": "grimpeur"
+     },
+     {
+      "id": "saut-carpe"
+     }
+    ],
+    "grantGroups": [
+     "humain"
+    ],
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 319,
+     "note": "CRB 104 l.7"
+    },
+    "maison": "Franc-tireur de la campagne de Mordheim, profil « humain », valeurs d’adaptation MyEdO/game#5215.",
+    "trappings": [
+     {
+      "id": "rapiere"
+     },
+     {
+      "id": "dague"
+     },
+     {
+      "id": "couteau-de-lancer",
+      "count": {
+       "fixed": 4
+      }
+     },
+     {
+      "id": "arbalete-de-poing"
+     },
+     {
+      "id": "carreau",
+      "count": {
+       "fixed": 12
+      }
+     },
+     {
+      "id": "noctu"
+     }
+    ],
+    "spells": [],
+    "appearance": {
+     "species": "humain",
+     "tenue": "villageois",
+     "sex": "F",
+     "habit": {
+      "id": "habit-de-noble"
+     }
+    },
+    "followsCharacterRules": true,
+    "embauche": {
+     "semaines": 10,
+     "refuse": [
+      "soeurs-de-sigmar",
+      "repurgateurs",
+      "morts-vivants"
+     ],
+     "weekly": {
+      "gold": 6,
+      "silver": 0,
+      "brass": 0
+     },
+     "sansRenouvellement": true
     },
     "named": true
    },
@@ -11348,6 +12595,10 @@
      {
       "id": "projectiles",
       "spec": "fronde"
+     },
+     {
+      "id": "projectiles",
+      "spec": "entraves"
      }
     ],
     "talents": [
@@ -11373,6 +12624,9 @@
      },
      {
       "id": "veste-de-cuir"
+     },
+     {
+      "id": "filet-eshin"
      }
     ],
     "characteristics": [
@@ -19943,11 +21197,31 @@
      "2": [
       {
        "id": "eclair-fracassant"
+      },
+      {
+       "id": "passage-flottant"
       }
      ],
      "3": [
       {
        "id": "pattes-gluantes"
+      },
+      {
+       "id": "etoiles-impregnees-de-malepierre"
+      },
+      {
+       "id": "fourrure-assassine"
+      }
+     ],
+     "4": [
+      {
+       "id": "vermintide"
+      },
+      {
+       "id": "trepas-invisible"
+      },
+      {
+       "id": "tourbillon-noir"
       }
      ]
     }
@@ -20123,6 +21397,10 @@
       {
        "id": "projectiles",
        "spec": "lancer"
+      },
+      {
+       "id": "projectiles",
+       "spec": "entraves"
       }
      ],
      "3": [
@@ -20174,6 +21452,9 @@
      "2": [
       {
        "id": "veste-de-cuir"
+      },
+      {
+       "id": "filet-eshin"
       }
      ],
      "3": [
@@ -22374,6 +23655,62 @@
       "mod": 1
      }
     ]
+   },
+   {
+    "id": "flair-du-prospecteur",
+    "type": "talents",
+    "label": "Flair du prospecteur",
+    "max": 1,
+    "test": null,
+    "specs": [],
+    "desc": "Il gratte la suie de l’ongle, renifle, et tend le doigt vers la bonne cave.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125,
+     "note": "CRB 021 l.570"
+    },
+    "maison": "Talent de la campagne de Mordheim : la fouille gagne un dé, ce que vaut la Seconde vue à la prospection (Salzenmund 65 l.44). MyEdO/game#5215",
+    "codexOnly": true,
+    "passive": [
+     {
+      "op": "decalageDeSite",
+      "mod": 1
+     }
+    ]
+   },
+   {
+    "id": "chant-de-guerre",
+    "type": "talents",
+    "label": "Chant de guerre",
+    "max": 1,
+    "test": null,
+    "specs": [],
+    "desc": "Il chante faux, il chante fort, et personne n’ose fuir avant la fin du couplet.",
+    "source": {
+     "book": "core-rulebook-5e",
+     "page": 125,
+     "note": "CRB 021 l.570"
+    },
+    "maison": "Talent de la campagne de Mordheim : tant qu’il chante, ses alliés à douze mètres tiennent mieux leurs nerfs, +10 aux Tests de Calme. MyEdO/game#5215",
+    "codexOnly": true,
+    "passive": [
+     {
+      "op": "aura",
+      "rangeM": 12,
+      "affects": "allies",
+      "porteurCompris": true,
+      "sourceUnique": true,
+      "passive": [
+       {
+        "op": "skillMod",
+        "skill": {
+         "id": "calme"
+        },
+        "mod": 10
+       }
+      ]
+     }
+    ]
    }
   ],
   "races.json": [
@@ -23696,6 +25033,7 @@
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
      "plastron-de-cuir",
+     "filet-eshin",
      "sarbacane",
      "flechette-de-sarbacane"
     ],
@@ -25859,6 +27197,37 @@
     },
     "horsCommerce": true,
     "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "noctu",
+    "type": "trappings",
+    "label": "Le Noctu",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Gemme noire de la campagne de Mordheim : son ombre gêne qui tire sur son porteur, −10 pour le toucher, valeur d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "incomingAttackMod",
+      "mode": "distance",
+      "amount": -10
+     }
+    ],
+    "source": {
+     "book": "livre-de-base",
+     "page": 308,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
    }
   ],
   "groups.json": [
@@ -25871,6 +27240,80 @@
      "book": "livre-de-base",
      "page": 333
     }
+   }
+  ],
+  "reglesOptionnelles.json": [
+   {
+    "id": "seul-contre-plusieurs",
+    "type": "reglesOptionnelles",
+    "label": "Seul contre plusieurs",
+    "ref": "MyEdO/game#5215",
+    "maison": "Dans Mordheim, qui se bat seul contre plusieurs, sans ami près de lui, éprouve son courage à chaque tour. Test de Calme Intermédiaire, à plus de 10 mètres de tout allié : valeurs du projet, MyEdO/game#5215",
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": true,
+    "chezTous": true,
+    "effects": [
+     {
+      "trigger": "onTurnStart",
+      "on": "soi",
+      "flow": {
+       "kind": "si",
+       "condition": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "engaged",
+          "parAuMoins": 2
+         },
+         {
+          "kind": "nearestAlly",
+          "op": ">",
+          "value": 5
+         },
+         {
+          "kind": "not",
+          "of": {
+           "kind": "immunitePsychologique",
+           "who": "target"
+          }
+         }
+        ]
+       },
+       "alors": {
+        "kind": "test",
+        "test": {
+         "label": "Garder son courage",
+         "skill": {
+          "id": "calme"
+         },
+         "difficulty": "intermediaire"
+        },
+        "reussite": {
+         "kind": "sequence",
+         "etapes": []
+        },
+        "echec": {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+           {
+            "op": "condition",
+            "id": {
+             "id": "brise"
+            },
+            "value": 1
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ],
+    "hint": "Activée, un combattant qu’au moins deux adversaires Engagent, sans allié à moins de 10 mètres, fait un Test de Calme au début de son Tour ; raté, il est Brisé. Désactivée, il tient sans Test."
    }
   ]
  }

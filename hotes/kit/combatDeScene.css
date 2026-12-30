@@ -231,3 +231,11 @@
   .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) { align-items: flex-end; }
   .combat-ecran .gs-fenetre.au-jet:not(:has(.gs-ligne + .gs-ligne)) > .gs-panneau { width: min(44%, calc(760 * var(--u))); }
 }
+
+/* un but au sol hors de la vue : une flèche au bord du champ, à la teinte du camp qui le tient */
+.fleches-des-buts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fleche-du-but { --teinte: var(--but-aucun); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--teinte); border-radius: 50%; background: rgba(var(--gs-noir), .72); color: var(--teinte); pointer-events: auto; cursor: pointer; }
+.fleche-du-but[data-camp="groupe"] { --teinte: var(--but-groupe); }
+.fleche-du-but[data-camp="ennemis"] { --teinte: var(--but-ennemis); }
+.fleche-du-but:hover { background: var(--teinte); color: rgb(var(--gs-noir)); }
+.fleche-du-but > i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid currentColor; border-right: 0; transform: rotate(var(--vers)); }

@@ -600,8 +600,35 @@ function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }
 /** L'échelle du plateau à l'écran. */
 const echelleDuCadre = () => Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
 
-/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`). */
+/** Ce qu'une flèche vers un but laisse libre : aux bords du champ, et sous l'ordre du tour. */
+const BORDS_DES_FLECHES = { bord: 40, haut: 112 };
+
+/** Au bord du champ, une flèche vers chaque but au sol (`TerrainEnVue.buts`) dont le champ ne montre aucune case ; la toucher y mène la vue. MyEdO/game#5215 */
+function flecherLesButs() {
+  const champ = $('.champ-de-bataille'), couche = $('.fleches-des-buts'), sol = plateau!;
+  const { x, y } = sol.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
+  const [gauche, droite] = [gaucheCouverte(champ) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ) - BORDS_DES_FLECHES.bord];
+  const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ) - BORDS_DES_FLECHES.bord];
+  couche.replaceChildren(...sol.terrain.buts.flatMap(({ cases, camp, banniere, nom }) => {
+    const pieds = cases.map(([cx, cy, cz]): Point => { const { px, py } = placeDuPion(sol, cx, cy, 1, cz); return [px, py]; });
+    const vus = pieds.map(([px, py]): Point => [cadre.offsetLeft + (px - x) * k - champ.scrollLeft, cadre.offsetTop + (py - y) * k - champ.scrollTop]);
+    if (!vus.length || droite <= gauche || vus.some(([vx, vy]) => vx >= 0 && vx <= champ.clientWidth && vy >= 0 && vy <= basDegage(champ))) return [];
+    const [vx, vy] = [0, 1].map((axe) => vus.reduce((somme, v) => somme + v[axe], 0) / vus.length);
+    const [ax, ay] = [Math.min(droite, Math.max(gauche, vx)), Math.min(bas, Math.max(haut, vy))];
+    const fleche = Object.assign(document.createElement('button'), { type: 'button', className: `fleche-du-but${banniere ? ` du-${banniere.camp}` : ''}`, innerHTML: '<i></i>' });
+    fleche.dataset.camp = camp ?? 'aucun';
+    fleche.dataset.bulle = nom ?? 'But de la bataille';
+    fleche.setAttribute('aria-label', `Voir : ${nom ?? 'but de la bataille'}`);
+    fleche.style.transform = `translate(${ax}px, ${champ.offsetTop + ay}px) translate(-50%, -50%)`;
+    fleche.style.setProperty('--vers', `${Math.atan2(vy - ay, vx - ax)}rad`);
+    fleche.onclick = () => { menerLaVue(); amenerEnVue([pieds[Math.floor(pieds.length / 2)]], true); };
+    return [fleche];
+  }));
+}
+
+/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`), et au joueur où sont les buts qu'il ne voit pas. */
 function montrerLeChamp() {
+  flecherLesButs();
   const [champ, cadre, k] = [$('.champ-de-bataille'), $('.plateau-cadre'), echelleDuCadre()];
   const { x, y } = plateau!.cadrage;
   plateau!.montrer?.({ x: x + (champ.scrollLeft - cadre.offsetLeft) / k, y: y + (champ.scrollTop - cadre.offsetTop) / k, largeur: champ.clientWidth / k, hauteur: champ.clientHeight / k });
@@ -734,6 +761,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <header class="combat-tete"></header>
     <div class="annonce-du-coup" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
+    <div class="fleches-des-buts"></div>
     <div class="zoom-du-combat"><div class="scene-fixe"><div ${place(PLACE_DU_ZOOM)}>${rondsDuZoom(DESSINS_DU_ZOOM)}</div></div></div>
     <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
@@ -1516,6 +1544,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
   if (bouge) r.regarde = false;
   if (actif && bouge && !(joue && p.effets.some((e) => impactDe(e)))) garderLActifEnVue(anime);
+  flecherLesButs();
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);

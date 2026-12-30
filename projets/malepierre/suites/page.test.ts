@@ -213,7 +213,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const p = enVilleReduite();
     const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
     const reponse = (id: string) => `${EN_SCENE} .gs-conversation [data-reponse^="${id}"]:not([aria-disabled])`;
-    expect([lieuEnScene(p), p.$('.lieu-ouvert')]).toEqual(['Essen', null]);
+    expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
     const depart = p.gardee()!.partyPos;
     p.clic('.gs-nom[data-id="hedda"]');
     expect(orateur()).toBe('Hedda l’Ardoise');
@@ -232,7 +232,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     expect(p.$('.gs-cite > .gs-panneau h2')!.textContent).toBe('La porte Sud');
-    expect(p.tous('.gs-cite > .gs-panneau .gs-lignes > li').map((e) => e.textContent!.replace(/\s+/g, ' ').trim()), 'ce que le quartier ouvre, et rapporte').toEqual(expect.arrayContaining(['Le corps de garde', '2 couronnes']));
+    expect(p.tous('.gs-cite > .gs-panneau .gs-lignes > li').map((e) => e.textContent!.replace(/\s+/g, ' ').trim()), 'ce que le quartier ouvre, et rapporte').toEqual(expect.arrayContaining(['Recrues à engager', '2 couronnes']));
     presser('Enter');
     const entrer = '[data-moment-lu][data-entrer]';
     for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);

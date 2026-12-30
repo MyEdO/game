@@ -390,8 +390,13 @@ export interface FaitsDuLieu {
   readonly foeInLoS: boolean;
   readonly hiddenFromFoes: boolean;
   readonly engaged: boolean;
+  /** Un autre de son camp l'est. CRB 027 l.33 */
+  readonly allieEngage: boolean;
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
+  /** Le nombre d'adversaires qui l'Engagent, et la distance d'un autre de son camp encore debout. MyEdO/game#5215 */
+  readonly engagePar: number;
+  readonly nearestAllyDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
    *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.412 ; LDB 42 l.215 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
@@ -828,7 +833,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'hiddenFromFoes': return !!faitLu(ctx, cond.kind, 'hiddenFromFoes');
     case 'regarde': return !!faitLu(ctx, cond.kind, 'regarde')?.(cond);
     case 'enEspaceClos': return !!faitLu(ctx, cond.kind, 'enEspaceClos');
-    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : !!faitLu(ctx, cond.kind, 'engaged');
+    case 'engaged': return cond.auDebutDuTour ? !!ctx.engageAuDebutDuTour : cond.parAuMoins ? (faitLu(ctx, cond.kind, 'engagePar') ?? 0) >= cond.parAuMoins : !!faitLu(ctx, cond.kind, cond.allie ? 'allieEngage' : 'engaged');
     case 'eclairage': {
       if (cond.objet !== undefined) {
         const eclairages = faitLu(ctx, cond.kind, 'eclairagesDuDecor', cond.who)?.(cond.objet) ?? [];
@@ -886,6 +891,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const eaux = ctx.eaux?.();
       return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
     }
+    case 'nearestAlly': return applyCompareOp(faitLu(ctx, cond.kind, 'nearestAllyDist') ?? Infinity, cond.op, cond.value);
     case 'nearestFoe': return applyCompareOp(faitLu(ctx, cond.kind, 'nearestFoeDist') ?? Infinity, cond.op, cond.value);
     case 'capability': {
       const a = ctx[cond.who];

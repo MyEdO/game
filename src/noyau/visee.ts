@@ -2,7 +2,7 @@
  * LA VISÉE — qui la perd (`gacherLaVisee`, `estUneDefense`) et qui elle vise (`ciblesDeLaVisee`), selon la fiche `viser`
  * (`regles.json`) de l'édition de la partie. Le bonus qu'elle donne est au moteur (`viseLaCible`).
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { buildActorView } from '../engine/actorView';
@@ -22,6 +22,7 @@ import { inBattleId } from './monde/combatants';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import { decorVise } from './monde/decorVise';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -70,11 +71,22 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Cat
   return portee;
 }
 
-/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
- *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.204 */
-export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, cat: Catalogue): GesteOffertPorte[] {
-  const coque = shipOfCrew(combattants, c.id);
-  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : [])];
+/** Les gestes que les règles offrent à tout combattant (`regles.geste`), dont la Condition tient là où se tient `c`. CRB 027 l.31 */
+function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const vue = buildActorView(c, cat);
+  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, geste }): GesteOffertPorte[] => {
+    if (!geste) return [];
+    const { quand, ...gesteOffert } = geste;
+    if (!evalCondition(quand, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
+    return [{ id: `regles/${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert } }];
+  });
+}
+
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à
+ *  l'équipage, et, au combat, ceux des règles (`gestesDesRegles`). MSRC 04 l.211 ; MDG 02 l.204 ; CRB 027 l.31 */
+export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const coque = shipOfCrew(s.battle?.combatants ?? [], c.id);
+  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []), ...(s.battle ? gestesDesRegles(s, c, cat) : [])];
 }
 
 /** Le corps est-il à portée du geste `offert` de `porteur` (`porteeDuGeste`) ? DSLF 018 l.23 */

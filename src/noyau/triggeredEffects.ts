@@ -299,10 +299,10 @@ export const sourcesDesEffetsActifs = (actor: Combatant, cat: Catalogue): Trigge
     return effects.length ? [{ effects: effects.map((x) => ({ ...structuredClone(x), ...(e.spell ? { lanceurId: e.spell.casterId } : {}) })), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : [];
   });
 
-/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
+/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte, ou tout combattant (`chezTous`). GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
-  if (!estPersonnageJoueur(actor)) return [];
-  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && regleActive(r.id, cat) === true
+  const joueur = estPersonnageJoueur(actor);
+  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && (joueur || r.chezTous) && regleActive(r.id, cat) === true
     ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
 }
 

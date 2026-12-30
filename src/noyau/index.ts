@@ -837,6 +837,7 @@ export {
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
+  type FormeInapercue,
 } from './visionDuGroupe';
 export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';

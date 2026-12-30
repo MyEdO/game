@@ -8976,6 +8976,195 @@
     }
   },
   {
+    "id": "se-cacher",
+    "type": "regles",
+    "label": "Se cacher",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "surprise",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9d1252115d0d2726"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 156,
+      "note": "LDB 13 l.53, l.57"
+    },
+    "maison": "Le livre laisse au MJ quand se cacher en plein combat : là où nul adversaire ne vous voit, sans être Engagé, au prix de l’Action. Un allié Engagé fait la distraction. Une attaque ou un bruit fort trahit la cachette ; l’adversaire qui l’a sous les yeux au début de son Tour la perce par un Test de Perception Accessible.",
+    "geste": {
+      "quand": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "not",
+            "of": {
+              "kind": "engaged"
+            }
+          },
+          {
+            "kind": "hiddenFromFoes"
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "tapi"
+            }
+          }
+        ]
+      },
+      "flow": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "engaged",
+              "allie": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantReverseToken",
+                    "sens": "avantage",
+                    "skill": {
+                      "id": "discretion"
+                    },
+                    "jusquALaFinDuTourDuPorteur": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": {
+                  "id": "perception"
+                },
+                "face": "adversaires"
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "tapi",
+                    "finDeRencontre": true,
+                    "passive": [
+                      {
+                        "op": "inapercu",
+                        "forme": "tapi",
+                        "reperage": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "accessible"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "commeLEffet": "tapi",
+                    "effects": [
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onBruit",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "tapi"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "027",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sneaking-around",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "2dae8899cce30768"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 134,
+          "note": "CRB 027 l.31, l.33"
+        }
+      }
+    ]
+  },
+  {
     "id": "combiner-les-difficultes",
     "type": "regles",
     "label": "Combiner les Difficultés",

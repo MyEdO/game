@@ -567,7 +567,7 @@ export const DECLARATIONS_D_OPS = {
    *  LDB 48 l.625-637 ; VDM 12 l.554 ; LDB 42 l.203 */
   inapercu: nommerChamps(z.strictObject({
     op: z.literal('inapercu'),
-    forme: enumNomme({ invisible: 'Invisible', leurre: 'Pris pour autre chose', ordinaire: 'Ordinaire aux sens magiques', sansTache: 'Sans cicatrice, difformité ni mutation visibles', secret: 'Sans rien livrer de ses pensées' }),
+    forme: enumNomme({ invisible: 'Invisible', /** CRB 027 l.31 */ tapi: 'Caché', leurre: 'Pris pour autre chose', ordinaire: 'Ordinaire aux sens magiques', sansTache: 'Sans cicatrice, difformité ni mutation visibles', secret: 'Sans rien livrer de ses pensées' }),
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     /** Ceux qu'il ne trompe pas : ces Groupes, ces Traits. CRB 072 l.37 */
     saufGroupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),

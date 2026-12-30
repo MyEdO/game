@@ -1,14 +1,13 @@
 /** Les captifs d'une table de Malepierre (MyEdO/game#5325, MyEdO/game#7707) : ce qu'un joueur décide chez lui de qui il garde
  *  se règle au monde au départ du tour, comme la rançon qu'il paie. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, type Combatant, type SaveGame } from '../../../src/noyau';
+import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, joursParSemaine, type Combatant, type SaveGame } from '../../../src/noyau';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
 import { captifsEnJeu, voiesDeCaptivite } from '../../../src/noyau/captifs';
 import { chefDeBande } from '../../../src/noyau/lieutenants';
 import { finirLaCaptivite, refusDeLaVoie } from '../../../src/noyau/prisonniers';
 import { MINUTES_PER_DAY } from '../../../src/engine/clock';
-import { JOURS_PAR_SEMAINE } from '../contenu';
 import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
 import { estDetention } from '../../../src/noyau/compagnies';
@@ -21,12 +20,14 @@ import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import type { IdDeLieu } from '../../../src/lib/idDeLieu';
 import { garanti } from '../../../src/lib/garanti';
 import { jeuBranche } from '../../../src/noyau/branchement';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { garderEnScene } from '../../../src/hote/prisonniers';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { affaireEnAttente, ouvrirLaRencontre, rendreLaRencontreJouee } from '../../../src/hote/tour';
+import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './bandes.testkit';
 
@@ -44,7 +45,7 @@ const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce(
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
-const DUREE_DU_TOUR = JOURS_PAR_SEMAINE * MINUTES_PER_DAY;
+const DUREE_DU_TOUR = joursParSemaine(composerLeJeu(COMPOSITION)) * MINUTES_PER_DAY;
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer`. */
 function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], changer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
   const save = structuredClone(monde);

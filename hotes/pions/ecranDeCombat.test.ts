@@ -280,6 +280,25 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(k()).toBeCloseTo(1);
   });
 
+  it('une flèche au bord du champ montre chaque but au sol qu’il ne montre pas, à la teinte de qui le tient, et y mène la vue (MyEdO/game#5215)', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    const vers = vi.spyOn(Element.prototype, 'scrollTo').mockImplementation(() => {});
+    const but = (cases: [number, number, number][], nom: string, camp: 'groupe' | null = null) => ({ cases, camp, banniere: null, nom, icone: null });
+    const terrain = { ...base.terrain, buts: [but([[...b.pos!]], 'Ici'), but([[b.pos![0] + 60, b.pos![1], 0]], 'Le coffre', 'groupe')] };
+    ecran = document.createElement('section');
+    document.body.append(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
+    const fleches = () => [...ecran.querySelectorAll<HTMLElement>('.fleche-du-but')];
+    const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
+    expect(fleches().filter((f) => f.dataset.bulle === 'Le coffre').map((f) => f.dataset.camp)).toEqual(['groupe']);
+    fleches().find((f) => f.dataset.bulle === 'Le coffre')!.click();
+    const [arrivee] = vers.mock.lastCall as unknown as [{ left: number; top: number }];
+    [champ.scrollLeft, champ.scrollTop] = [arrivee.left, arrivee.top];
+    champ.dispatchEvent(new Event('scroll'));
+    expect(fleches().map((f) => f.dataset.bulle)).toEqual(['Ici']);
+  });
+
   it('à chaque cran, le calque des effets et celui des marques se repeignent à la finesse de l’échelle neuve (#6549)', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     onTestFinished(() => void vi.stubGlobal('matchMedia', () => ({ matches: true })));

@@ -93,6 +93,7 @@ import {
   fermeturesDeLaFenetre,
   combattantEnVue,
   formeInapercue,
+  type FormeInapercue,
   consigneDuCiblage,
   entiteConnue,
   nomEnVue,
@@ -403,7 +404,7 @@ export interface CombattantProjete {
    *  être tombé. */
   sorti: boolean;
   /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
-  inapercu: 'invisible' | 'leurre' | null;
+  inapercu: FormeInapercue | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */

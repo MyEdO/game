@@ -66,6 +66,7 @@ import {
   sujetEmploye,
   type TestDesigne,
   type SujetContextualise,
+  membreAuTest,
 } from '../../engine/skills';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
@@ -75,7 +76,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { incomingTestLines, requiredTerrains } from '../../engine/ops/passifs';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
-import { campOf } from '../../engine/relations';
+import { campOf, seCombattent } from '../../engine/relations';
 import { clearEngagementOf } from '../../engine/engagement';
 import { mirrorPools } from '../../engine/advantagePool';
 import { drDExposition, exposureCoatMods, voletDuContexte } from '../../engine/exposure';
@@ -1227,6 +1228,12 @@ function jouerContreLesDesignes(ctx: ExecCtx, designes: readonly Combatant[], fa
 /** Arrêt d'un Flow de combat : ce qui reste de la pile a été confié à une étape, une modale ou une reprise. */
 const FIN_DU_FLOW: ArretDeFlow<void> = { arret: undefined };
 
+/** Celui des adversaires de `c` encore debout qui vaut le plus à ce qu'oppose `opp` ; `undefined` sans adversaire. CRB 027 l.31 */
+function meilleurAdversaire(get: Get, c: Combatant, opp: NonNullable<FlowTest['opposed']>, cat: Catalogue): Combatant | undefined {
+  const debout = (get().battle?.combatants ?? []).filter((a) => seCombattent(campOf(c), campOf(a)) && !isOutOfAction(a, cat));
+  return membreAuTest(debout, sujetDeLOpposition(opp), 'meilleur', cat);
+}
+
 /**
  * POINT DE DÉCISION UNIQUE sur un nœud `test`. `target` = le combattant qui jette (référent = la cible
  * du sous-Flow) ; `after` = continuation reprise APRÈS la branche.
@@ -1234,7 +1241,7 @@ const FIN_DU_FLOW: ArretDeFlow<void> = { arret: undefined };
  *    on ne touche QUE `pendingCascade` (jamais `battle.log` depuis ce hook profond).
  *  - sinon (ennemi / cadence auto) → jet INLINE + branche + `after`, lignes → file différée.
  *
- * Test OPPOSÉ (`ft.opposed`, Assommante LDB 62 l.235) : l'ATTAQUANT (`ctx.caster`, le porteur) est
+ * Test OPPOSÉ (`ft.opposed`, Assommante LDB 62 l.235) : l'ATTAQUANT (`ctx.caster`, le porteur, ou `meilleurAdversaire` sous `opposed.face`) est
  * PRÉ-JETÉ et FIGÉ (`aT`) AVANT que le défenseur (`c`) ne jette — l'issue success/sl du défenseur vient
  * de `resolveOpposed(jetDéfenseur, aT)` (PAS `roll ≤ target`). Côté héros manuel, `aT` voyage dans
  * `meta.opposed` (sérialisable, coop) et la cascade re-oppose à chaque influence (calque `recover`/
@@ -1275,18 +1282,19 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const surface = surfaceDuJet(ctx.get, tenant.id);
   const c = autres.length && !surface ? lePlusSur(tenant, declare, cc, whenHolds, ctx.get().battle, cat, autres) : tenant;
   const ft = surface ? declare : surLaVoieRetenue(c, declare, cc, whenHolds, ctx.get().battle, cat);
-  const decision = resoudreFlowTest(ft, { cc, sujet: c, adversaire: ctx.caster, catalogue: cat });
+  const opposant = ft.opposed?.face === 'adversaires' ? meilleurAdversaire(ctx.get, c, ft.opposed, cat) : ctx.caster;
+  const decision = resoudreFlowTest(ft, { cc, sujet: c, adversaire: opposant, catalogue: cat });
   if (!decision.joue) {
     if (oc.franchissement) poursuivreLeFranchissement(ctx.get, ctx.set, oc.franchissement, true);
     playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack);
     return;
   }
-  const opp = ft.opposed;
+  const opp = opposant || !ft.opposed?.face ? ft.opposed : undefined;
   // Valeur TESTÉE du jet INLINE (le squelette d'étape, lui, vient du monteur canonique) — pénalité d'État
   // comptée UNE seule fois (RAW : −10 d'Empoisonné/Sonné/… au Test, LDB 16, pas deux) :
   //  · Test SIMPLE → `base` BRUT (`rawCombatTestBase`, sans pénalité d'État) + `combatTestPenalty` (ci-dessous).
   //  · Test OPPOSÉ → `base` = `testValue` (porte déjà la pénalité d'État) + aucune pénalité ajoutée (penalty 0).
-  const adversaire = opp ? ctx.caster : undefined;
+  const adversaire = opp ? opposant : undefined;
   const face = adversaire ? { ...ft, adversaire } : ft;
   const base = opp ? testValue(c, face, undefined, cat) : rawCombatTestBase(c, ft, undefined, cat);
   const { difficulty } = decision;
@@ -1296,11 +1304,11 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : ce qu'impose
   // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
   const milieu = ctx.get().scene?.environment;
-  const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : { surLaCible: [], surLeDR: [] };
+  const contreLePorteur = opp && opposant ? incomingTestLines(opposant, decision.sujet, milieu, cat) : { surLaCible: [], surLeDR: [] };
   const penalty = opp ? contreLePorteur.surLaCible.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, contexteDesEtats(c, ft, undefined, cat), cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
-  // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
-  const attacker = opp ? ctx.caster : undefined;
+  // `opposedTest()` (attaquant puis défenseur). Référent = `opposant`.
+  const attacker = opp ? opposant : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const garde = opp && attacker && !ctx.opposedFreeze ? jetDeLAuteurOppose(oc, opposedAttackerFreeze(opp).test) : undefined;
