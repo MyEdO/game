@@ -21,7 +21,7 @@ import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
 import { etatsDesCritiques, remettreLaPiece, synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import type { Combatant, NavalTraitRef } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
-import type { CampaignVessel, EtatDeJeu, Jeu } from '../etat';
+import type { CampaignVessel, EtatObserve, Jeu } from '../etat';
 import { fixerLUsureDuMateriel } from '../incendieDeCoque';
 import { t } from '../../i18n';
 import { touchActors } from '../combatOrParty';
@@ -165,7 +165,7 @@ export function fixerLesCritiquesDeLaCoque(get: Get, set: Set, coque: Combatant,
 }
 
 /** Le navire de campagne, ses données de type et sa COQUE de trajet sur la voie `voie` (Blessures PERSISTÉES, #30). */
-export function voyageShip(get: Get<EtatDeJeu & Partial<CatalogueDeLaPartie>>, voie?: string): { vessel: CampaignVessel; hull: Combatant } | null {
+export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>, voie?: string): { vessel: CampaignVessel; hull: Combatant } | null {
   const s = get();
   const vessel = s.vessel;
   if (!vessel) return null;
