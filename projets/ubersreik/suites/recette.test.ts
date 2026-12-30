@@ -130,7 +130,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       // La place de chacun au jour de sa sortie, à la fin sinon : un rendu vit ensuite sa vie, et peut y mourir.
       const aLaSortie = new Map<string, NonNullable<ReturnType<typeof placeDuHeros>>>();
       const tousAuCachot = () => [...aLaSortie.values()].every((place) => place.ou === 'geole');
-      // Le jour des premiers jugés suffit : les autres n'attendent plus que leur terme.
+      // Le jour des premiers jugés suffit : les autres attendent leur terme.
       for (let jour = 1; jour <= 13 && tousAuCachot(); jour++) {
         jouerLeTour(j);
         for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
