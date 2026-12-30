@@ -10,12 +10,14 @@ import { EXCLUSIONS_DE_LA_SUITE, RACINES_DE_LA_SUITE } from './scripts/guards/li
 import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/gates/generationCode.mjs';
 import {
   DELAI_DE_TEST_MS,
+  TAS_DE_RENOUVELLEMENT_MO,
   TAS_WORKER_MO,
   environnementDe,
   grouperParEnvironnement,
   lourdsDAbord,
   JEUNE_ESPACE_MO,
 } from './scripts/test/partition.mjs';
+import { forksRenouveles } from './scripts/test/ouvriers.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
 // La zone Source/ s'arme sous test (#5573) : ce processus, où joue `proseSource()`, et ses workers forks qui en héritent ;
@@ -61,7 +63,7 @@ export default defineConfig({
     fsModuleCache: false,
     isolate: false,
     restoreMocks: true,
-    pool: 'forks',
+    pool: forksRenouveles(TAS_DE_RENOUVELLEMENT_MO),
     execArgv: [`--max-old-space-size=${TAS_WORKER_MO}`, `--max-semi-space-size=${JEUNE_ESPACE_MO}`],
     logHeapUsage: true,
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
