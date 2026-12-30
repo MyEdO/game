@@ -770,7 +770,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = {
       ...mk('h', 'groupe', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,
-      loadouts: [{ id: 'lo', main: 'sw' }], activeLoadoutId: 'lo', handGates: ['main'] as never, conditions: [{ id: 'hemorragique', value: 1 }],
+      loadouts: [{ id: 'lo', main: 'sw' }], activeLoadoutId: 'lo', handGates: [{ main: 'main', tantQue: 'hemorragique' }] as never, conditions: [{ id: 'hemorragique', value: 1 }],
     };
     poser(banc, 1, [h, mk('e', 'ennemis', { x: 0, y: 0 })]);
     deDeCombat(99);

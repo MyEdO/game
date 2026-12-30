@@ -4,6 +4,7 @@ import { deElide, listeEt, pluriel, t } from '../../../../i18n';
 import { refLabel, specLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema, porteeDAssautSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
+import { stateItal } from '../noms';
 import { contreLaCible, echeance, pendant, usageDit } from '../portees';
 import { deFormule, estDebit, formuleSignee, gainOuPerte, humanizeFormula, humanizePerSL, metresParDR, plural } from '../nombres';
 import { avecSigne } from '../../../../lib/avecSigne';
@@ -100,6 +101,6 @@ export const MOTS_DES_TESTS = {
       + (o.contre ? t('codex.op.reussiteDOffice.contre', { competences: nommees(o.contre) }) : '')
       + (o.when ? t('codex.op.modificateurDeTest.condition', { condition: humanizeCondition(o.when, [], false, cat) }) : '');
   },
-  handGate: () => t('codex.op.mainRequise'),
+  handGate: (o, cat) => t('codex.op.mainRequise', { etat: stateItal(o.tantQue.id, cat) }),
   senseLoss: (o) => t('codex.op.perd', { quoi: !o.entier && (o.sense === 'vue' || o.sense === 'ouie') ? t(`codex.sens.${o.sense}`) : libelleDeValeur(senseSchema, o.sense) }),
 } satisfies Partial<MotsDesOps>;

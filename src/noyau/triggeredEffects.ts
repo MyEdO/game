@@ -123,7 +123,17 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { tuSi, type CodexTarget } from '../engine/ruleRefs';
 import { jaugesTenues } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
-import { acteursEnJeu, autresDuLien, actorIn, inBattleId, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
+import {
+  acteursEnJeu,
+  autresDuLien,
+  actorIn,
+  inBattleId,
+  porteurParId,
+  porteursDuGroupe,
+  possessionEnJeu,
+  surLeTerrain,
+  tientLeTour,
+} from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { endShanty } from './finDuChant';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -917,7 +927,7 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
   const auxTemoins = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'compagnonsTemoins' ? 'stop' : undefined));
   const aLaCompagnie = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'groupe' ? 'stop' : undefined));
   if (!auxTemoins && !aLaCompagnie && !flowPorteUneOp(flow, (o) => (o.op === 'testMod' && !!o.groupesAdverses) || (o.op === 'grantPsychTrait' && !!o.groupeAdverse))) return eff;
-  const designes = { compagnonsTemoins: auxTemoins ? temoinsDe(s, porteur) : [], groupe: aLaCompagnie ? (s.battle?.combatants ?? s.party).filter((c) => campOf(c) === campOf(porteur)) : [] };
+  const designes = { compagnonsTemoins: auxTemoins ? temoinsDe(s, porteur) : [], groupe: aLaCompagnie ? surLeTerrain(s).filter((c) => campOf(c) === campOf(porteur)) : [] };
   const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
   const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
   const adverse = groupeAdverseDe(s, porteur);

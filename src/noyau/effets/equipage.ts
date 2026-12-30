@@ -26,6 +26,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDeNarration, entreeDeSansObjet } from '../../engine/journal';
 import type { EffectEnv } from './environnement';
 import { estCibleDeScene } from './cibles';
+import { apresLeReport } from '../monde/combatants';
 
 /** L'équipage collectif à bord (`porteursABord`). */
 export const equipageABord = (get: Get, set: SetFn): PorteurABord =>
@@ -38,7 +39,7 @@ export function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: E
   let ecartees = 0;
   for (const o of ops) {
     if (o.op !== 'exposeDisease' && o.op !== 'contractDisease') { ecartees++; continue; }
-    if (env.get().battle) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
+    if (env.get().battle && !apresLeReport(env.get())) throw new Error(t('eff.maladieDeLEquipageEnCombat'));
     if (o.op === 'exposeDisease') { expositions = exposerALaMaladie(expositions, o); continue; }
     if (!o.disease) { ecartees++; continue; }
     const { id: maladie } = o.disease;

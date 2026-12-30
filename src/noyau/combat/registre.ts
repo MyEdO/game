@@ -272,8 +272,9 @@ export const GENRES_D_ETAPE = [
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
-/** Les genres d'étape dont le jet peut être critique que ce module déclare (table `critiques`). */
+/** Les genres d'étape que ce module déclare à la table `critiques` (le jet peut être critique) et à la table `tempsForts` (la conséquence en est un). */
 export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
+export const TEMPS_FORTS = [FOCALISATION_KIND, FRENESIE_KIND] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['incantation'] as const;
 
@@ -1137,6 +1138,7 @@ export const TABLES = {
   critiques: {
     [FOCALISATION_KIND]: (s, step, cat) => estJete(step.result) && critiqueDeLaFocalisation(s, { ...step, result: step.result }, cat).isCritical,
   } satisfies PartDeTable<'critiques', typeof CRITIQUES>,
+  tempsForts: { [FOCALISATION_KIND]: 'focalisation', [FRENESIE_KIND]: 'frenesie' } satisfies PartDeTable<'tempsForts', typeof TEMPS_FORTS>,
   annonces: {
     /** La reprise de la Fuite, puis les États Brisés qu'elle pose (`completeFlee`), joués sur une copie du fuyard. */
     mouvementDeFuite: (s, step, cat) => {

@@ -5,14 +5,19 @@ import type { Combatant } from '../../engine/types';
 import type { EffectOp, CibleDeRole, CibleDeVolontaires } from '../../engine/flowCore';
 import { groupeEnJeu, porteurParId } from '../monde/combatants';
 
-/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : le porteur
- *  désigné par `heroId`, où qu'il soit (`porteurParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
-export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
-  const groupe = groupeEnJeu(s);
-  if (target === 'groupe') return groupe;
-  if (!heroId) return groupe.slice(0, 1);
+/** Le héros que vise un Effet : le porteur que désigne `heroId`, où qu'il soit (`porteurParId`), aucun s'il est mort ; sans
+ *  lui, celui que `pick` choisit parmi les vivants du `groupe`, le premier par défaut. SOURCE UNIQUE. MyEdO/game#5176 */
+export function herosVise(s: Jeu, heroId: string | undefined, groupe: Combatant[] = groupeEnJeu(s), pick?: (heros: Combatant[]) => number): Combatant | null {
+  if (!heroId) return groupe[pick ? pick(groupe) : 0] ?? null;
   const designe = porteurParId(s, heroId);
-  return designe ? [designe] : [];
+  return designe && !designe.dead ? designe : null;
+}
+
+/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros) : le groupe engagé (`groupeEnJeu`), ou le héros visé (`herosVise`). */
+export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
+  if (target === 'groupe') return groupeEnJeu(s);
+  const vise = herosVise(s, heroId);
+  return vise ? [vise] : [];
 }
 
 /**

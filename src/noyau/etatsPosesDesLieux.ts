@@ -14,6 +14,7 @@ import { finDeSaison } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
+import { porteurDuFlow } from './compagnies';
 import { ecrireAuLieu, entreeDeLEtat, lieuDuFret, refusDeLEtatDuLieu } from './etatsDesLieux';
 import type { Get, Set } from './flowTypes';
 
@@ -54,14 +55,15 @@ export function recolteDuLieu(s: Pick<Jeu, 'etatsPosesDesLieux' | 'gameTime'>, l
 export const eauDuLieu = (s: Pick<Jeu, 'etatsPosesDesLieux' | 'gameTime'>, lieu: IdDeLieu): boolean | undefined =>
   (estPose(s, lieu, 'eau-saine') ? true : estPose(s, lieu, 'eau-croupie') ? false : undefined);
 
-/** Le crochet d'`applyOps` qui JOUE l'op `poserLEtatDuLieu` (`OpsCtx.onEtatDuLieu`) : la plus longue des échéances d'un même état tient, et l'état
+/** Le crochet d'`applyOps` qui JOUE l'op `poserLEtatDuLieu` (`OpsCtx.onEtatDuLieu`), au lieu de la compagnie de sa cible (`porteurDuFlow`) : la plus longue des échéances d'un même état tient, et l'état
  *  contraire se lève (`LEVE`). */
 export function crochetDeLEtatDuLieu(get: Get, set: Set): Required<Pick<OpsCtx, 'onEtatDuLieu'>> {
   return {
-    onEtatDuLieu: ({ etatDuLieu: posee, duration: { unite } }, n) => {
+    onEtatDuLieu: ({ etatDuLieu: posee, duration: { unite } }, n, cible) => {
       const { gameTime, catalogue } = get();
-      const refus = refusDeLEtatDuLieu(get());
-      const lieu = lieuDuFret(get());
+      const compagnie = porteurDuFlow(get(), cible.id)?.compagnie;
+      const refus = refusDeLEtatDuLieu(get(), compagnie);
+      const lieu = lieuDuFret(get(), compagnie);
       if (refus || lieu === undefined) return refus ? [entreeDeRefus(refus)] : [];
       const jusqua = unite === 'saisons' ? finDeSaison(gameTime, n, catalogue) : gameTime + (unite === 'jours' ? n * MINUTES_PER_DAY : minutesDeCalendrier(gameTime, 'years', n, catalogue));
       ecrireAuLieu(get, set, 'etatsPosesDesLieux', lieu, (etats) => {

@@ -85,6 +85,8 @@ import {
   tirerLeDeDEtape,
   refusDuJetDEtape,
   toutResoudre,
+  fermetureHoteDeToutResoudre,
+  resoutLaRangeeIci,
   rangeeJetee,
   forceBatchParticipant,
   avecLaSeconde,
@@ -163,6 +165,18 @@ function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
   if (!etape) return 'etapesJouees';
   if (stepReady(etape, s)) return null;
   return stepInteraction(etape) === 'choix' || etape.aEngager ? 'choixDu' : 'jetNonLance';
+}
+
+/** Ce qui ferme « tout résoudre » sur la cascade `p` : au bilan ou sur un choix que rien ne tranche à la place du joueur, ce qui
+ *  ferme la validation (`fermetureDeLEtape`) ; la fermeture de l'étape hôte ; sur une bande dont les rangées en attente ne sont
+ *  pas au siège qui décide (`resoutLaRangeeIci`, #1273), ses jets lancés. */
+export function fermetureDeToutResoudre(p: PendingCascade, s: Jeu): FermetureDuJet | null {
+  const etape = p.participants[p.cursor];
+  if (!etape || stepInteraction(etape) === 'choix') return fermetureDeLEtape(p, s);
+  const fermeture = fermetureHoteDeToutResoudre(s, etape);
+  if (fermeture) return fermeture;
+  const enAttente = stepInteraction(etape) === 'batch' ? etape.participants!.filter((r) => !r.result) : [];
+  return enAttente.length && !enAttente.some((r) => resoutLaRangeeIci(s, r.id)) ? 'jetLance' : null;
 }
 
 /** La cascade `p` où chaque étape de `etapes` remplace celle de même id. */
@@ -349,7 +363,8 @@ export const FLOWS = paresseux({
     cloture: fermetureDeLEtape,
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result || bandeEntamee(e) ? 'jetLance' : null; },
     onCancel: (get, set) => annulerLEtapeCourante(get, set),
-    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape, sansRangee: toutResoudre,
+    multi: { slots: (p) => p.participants, idOf: (st) => st.id, replace: (p, parts) => ({ ...p, participants: parts }), refusDuSlot: refusDuJetDEtape,
+      courante: (p) => p.participants[p.cursor], sansRangee: { jouer: toutResoudre, fermeture: fermetureDeToutResoudre },
       fermetureSansJet: (p, pid) => {
         const e = p.participants[p.cursor];
         const interaction = e?.id === pid ? stepInteraction(e) : null;

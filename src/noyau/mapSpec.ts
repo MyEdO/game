@@ -1050,6 +1050,7 @@ export function arena(opts: {
   h?: number;
   terrain?: Terrain;
   heroStart?: { x: number; y: number };
+  ambientLight?: string;
 }, cat: Catalogue = catalogueDuProcessus()): Scene {
   const w = opts.w ?? 16;
   const h = opts.h ?? 10;
@@ -1060,6 +1061,7 @@ export function arena(opts: {
     desc: 'Arène de test.',
     size: [w, h],
     terrain: opts.terrain,
+    ambientLight: opts.ambientLight,
     heroStart: [hs.x, hs.y],
   }, cat);
 }

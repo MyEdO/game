@@ -125,12 +125,12 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
 
   it('Main ensanglantée (Test de Dextérité Accessible, AA 07 l.117)', () => {
     const { H, E } = jumeauxSonnes();
-    H.handGates = ['main'];
+    H.handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const cible = g().pendingCascade!.participants.find((st) => st.kind === 'mainEnsanglantee')!.target!;
     memeCible(cible, 50, (de) => {
       const jumeaux = jumeauxSonnes();
-      jumeaux.E.handGates = ['main'];
+      jumeaux.E.handGates = [{ main: 'main', tantQue: 'hemorragique' }];
       return premierJetDeLIA(de, jumeaux.E, () => openAttackCascade(g, banc.setState, { attackerId: jumeaux.E.id, targetId: jumeaux.H.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer'));
     });
   });

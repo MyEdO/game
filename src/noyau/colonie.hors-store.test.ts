@@ -217,6 +217,26 @@ describe('le fret d’un lieu (Lustria 86 l.40)', () => {
     expect(ailleurs.getState().fretDesLieux).toEqual({});
   });
 
+  it('sous un porteur d’une autre compagnie, le fret s’apporte, se paie et s’échange au lieu de la sienne (MyEdO/game#7111)', () => {
+    const banc = monter({ bois: 100 });
+    banc.setState((s) => ({ compagnies: [...s.compagnies, {
+      ...s.compagnies[0], id: 'escouade', position: { lieu: AILLEURS }, reserve: [{ heros: combattantDeTest({ id: 'parti', label: 'Parti', camp: 'groupe' }), lieu: null }],
+    }] }));
+    const jouerAuLoin = (flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: 'parti' });
+    const boisAilleurs = () => fretDuLieu(banc.getState(), AILLEURS, BOIS);
+    jouerAuLoin(fret(10));
+    expect([boisIci(banc), boisAilleurs()]).toEqual([100, 10]);
+
+    const prix = { ...prixHorsChoix(banc.getState(), { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' }), cotisation: { compagnie: 'escouade' } };
+    expect(refusDuPrix(banc.getState(), prix)).toEqual({ motif: 'fretInsuffisant', cargo: { id: BOIS_DE_FIXTURE }, n: 20, stock: 10 });
+    jouerAuLoin(fret(15));
+    expect(payerLePrix(banc.getState, banc.setState, prix, { libelle: fixtureText('essai') })).toBeNull();
+    expect([boisIci(banc), boisAilleurs()]).toEqual([100, 5]);
+
+    jouerAuLoin({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'echangerDuRavitaillement', n: 1 }, { op: 'bloquerLePort' }] } });
+    expect([banc.getState().ravitaillementEchange, Object.keys(banc.getState().blocus)]).toEqual([{ [AILLEURS]: 1 }, [AILLEURS]]);
+  });
+
   it('un prix en fret se refuse sur un Encombrement insuffisant sans rien prendre ; couvert, il se prend tout entier', () => {
     const prix: PrixSansTirage = { montant: { brass: 0 }, objets: [{ cargo: { id: BOIS_DE_FIXTURE }, enc: 60 }, { cargo: { id: BOIS_DE_FIXTURE }, enc: 20 }], payeur: 'groupe' };
     const court = monter({ bois: 70 });

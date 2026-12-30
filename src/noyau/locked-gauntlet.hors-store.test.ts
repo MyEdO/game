@@ -155,7 +155,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     auGroupe(1);
     porter('g1');
     const { H, E } = auCombat();
-    H().handGates = ['main'];
+    H().handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     return { H, E, arme: armeEn(H(), 'main').uid! };
   }
 
@@ -174,7 +174,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     const { H, E } = auCombat();
     const ennemi = (): Combatant => reluDans(banc.getState, E);
     ennemi().items = [...(ennemi().items ?? []), { ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: 'g1', equipped: true }];
-    ennemi().handGates = ['main'];
+    ennemi().handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     const armes = ennemi().weapons.map((w) => w.uid);
     deDeCombat(99);
     openAttackCascade(banc.getState, banc.setState, { attackerId: E.id, targetId: H().id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
@@ -322,7 +322,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     auGroupe(1);
     porter('g1');
     const { H, E } = auCombat();
-    H().handGates = ['main'];
+    H().handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     const arme = armeEn(H(), 'main').uid!;
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, fixtureText('Attaque'), 'action/attaquer');
     expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');

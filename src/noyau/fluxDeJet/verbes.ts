@@ -140,7 +140,7 @@ const viser = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSp
 export const lecturesDuFlux = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>): Pick<RollFlowHandlers, 'fermetures' | 'fermetureDeLIssue' | 'relanceGratuite' | 'slotOf' | 'rangees' | 'actorOf' | 'outcomeOf' | 'issuesDesTests' | 'picker' | 'fixable' | 'prisesEnAttente' | 'reverseAvailable' | 'compteLeDe' | 'reversePreview'> => ({
   fermetures(get, pid) { return fermeturesDuSlot(spec, get, pid); },
   fermetureDeLIssue(get, issue, pid) {
-    const s = get(); const p = pendingJouable(spec, s); const slot = p && (spec.multi && pid == null ? slotDe(spec, p, s) : slotLu(spec, get, p, pid));
+    const s = get(); const p = pendingJouable(spec, s); const slot = p && slotLu(spec, get, p, pid);
     if (!slot) return 'sansJet';
     return spec.jetFige?.(p) ? 'jetFige' : fermetureDeLOffre(spec, s, get, p, slot, spec.actor(s, slot, p), issue);
   },
@@ -216,7 +216,12 @@ export const gestesAvantLeJet = <P extends PendingBase, Slot extends PendingBase
     const s = get(); const p = pendingJouable(spec, s);
     if (!p || !spec.multi) return;
     const multi = spec.multi;
-    if (multi.sansRangee) { multi.sansRangee(get, set); return; }
+    if (multi.sansRangee) {
+      const fermee = multi.sansRangee.fermeture(p, s);
+      if (fermee) refuserFermeture(get, set, fermee);
+      else multi.sansRangee.jouer(get, set);
+      return;
+    }
     const aLancer = multi.slots(p, s)
       .filter((slot) => !spec.rolled(slot, s) && (!duSiege || (!!(slot as { interactive?: boolean }).interactive && influencesLocally(s, multi.idOf(slot)))))
       .map((slot) => multi.idOf(slot))

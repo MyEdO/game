@@ -172,9 +172,11 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
      *  le dit (`refuserGeste`) et ne fait rien ; une lecture (`reverseAvailable`) n'en écrit rien. Absent : tout slot
      *  se joue. */
     refusDuSlot?: (s: JeuLu, pid: string, enFace?: boolean) => RaisonDuRefus | null;
+    /** Flux SÉQUENTIEL : le slot que vise un geste ou une lecture sans rangée. Absent : le premier. */
+    courante?: (p: P) => Slot | undefined;
     /** Le jet sans rangée de la fenêtre, quand il n'est pas celui de chaque rangée à lancer (`rangeesALancer`) : la
      *  séquence entière (« Tout résoudre », `cascade`). Absent : chaque rangée à lancer. */
-    sansRangee?: (get: Get, set: Set) => void;
+    sansRangee?: { jouer: (get: Get, set: Set) => void; fermeture: (p: P, s: Jeu) => FermetureDuJet | null };
     /** Ce qui ferme les verbes de jet du slot `pid` dont le jet n'est pas le sien (affichage, bande), ses réglages suivant leur
      *  phase ; `null` : le slot jette le sien, ou n'a pas la main. */
     fermetureSansJet?: (p: P, pid: string) => FermetureDuJet | null;

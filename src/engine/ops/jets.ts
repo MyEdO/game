@@ -17,7 +17,7 @@ import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
 import { garanti } from '../../lib/garanti';
 import { entreeSansObjet } from './sansObjet';
-import { lierMainAuSaignement, removeActiveEffects } from '../conditions';
+import { lierLaMainAuPion, removeActiveEffects } from '../conditions';
 import { slBonus, valeurSansTirage } from '../formule';
 import { diviseurDuJetDeTrait, figerLaCible } from './passifs';
 import { mainDuBras } from '../localisations';
@@ -228,8 +228,8 @@ export const OPS_DES_TESTS = {
   },
   handGate: (o, { target, ctx, appliquer }) => {
     const hand = garanti(mainDuBras(ctx.location), String(ctx.location), 'bras du coup dont la main est gatée');
-    if (o.dernierSaignement && !lierMainAuSaignement(target, hand)) return;
-    target.handGates = [...(target.handGates ?? []).filter((h) => h !== hand), hand];
+    if (o.dernierSaignement && !lierLaMainAuPion(target, o.tantQue.id, hand)) return;
+    target.handGates = [...(target.handGates ?? []).filter((g) => g.main !== hand), { main: hand, tantQue: o.tantQue.id }];
     appliquer(o);
   },
   senseLoss: (o, { target, ctx, source, appliquer }) => {
