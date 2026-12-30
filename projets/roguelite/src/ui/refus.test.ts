@@ -7,6 +7,7 @@ import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
+import { mettreEnForme } from '../../../../hotes/kit/survols';
 import { installerLesBulles, texteDeLApercu } from '../../../../hotes/pions/aventure.testkit';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
@@ -81,6 +82,14 @@ function ditAuSurvol(el: HTMLElement): string {
   return texteDe(bulle.hidden ? document.querySelector('.apercu-du-jeu .pied') : bulle) ?? '';
 }
 
+/** La raison `raison` telle que le survol l'écrit, ses sommes en pièces. */
+function ecrite(raison: string): string {
+  const hote = document.createElement('p');
+  hote.textContent = raison;
+  mettreEnForme(hote);
+  return texteDe(hote) ?? '';
+}
+
 /** Tout ce qu'un écran dit hors de la raison de ses gestes fermés : son texte, ses bulles et ses aperçus. */
 function ditAilleurs(hote: HTMLElement): string[] {
   const bulles = [...hote.querySelectorAll<HTMLElement>(`[data-bulle]:not(${FERMES})`)].map((el) => el.dataset.bulle!);
@@ -111,7 +120,7 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
       const raison = el.dataset.bulle;
       const geste = `${el.className} « ${el.textContent?.trim().slice(0, 40)} »`;
       expect(raison, geste).toBeTruthy();
-      expect(ditAuSurvol(el), geste).toBe(raison);
+      expect(ditAuSurvol(el), geste).toBe(ecrite(raison!));
       expect(ditAilleurs(hote).filter((d) => d.includes(raison!)), `${geste} : « ${raison} » redit`).toEqual([]);
     }
     hote.remove();

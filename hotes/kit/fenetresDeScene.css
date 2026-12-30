@@ -6,7 +6,7 @@
     --papier: rgb(var(--gs-fond)); --page-unie: var(--papier); --feuille: color-mix(in srgb, var(--papier), var(--gs-rond) 25%); --accent: var(--gs-voile); --accent-ecrit: var(--gs-or); --sur-accent: var(--gs-sur-arme);
     --encre-vive: var(--gs-os); --encre-pale: var(--gs-os-2); --ligne: rgba(var(--gs-relief), .11); --ligne-vive: rgba(var(--gs-relief), .302); --foyer: var(--gs-or); --bonne: var(--gs-gain); --mauvaise: var(--gs-perte); --trait-flottant: rgba(var(--gs-relief), .18);
   }
-  [data-theme-du-kit] .en-scene :is(.ecran-plein, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.titre-libre, .decor-d-ecran))) { background: none; }
+  [data-theme-du-kit] .en-scene :is(.ecran-plein, .ecran-plein:not(.lieu, .sur-le-jeu, :has(.decor-d-ecran))) { background: none; }
   [data-theme-du-kit] .en-scene .decor-d-ecran { display: none; }
   /* en voyage : la carte reste en vue sous ce qui s'y joue, qui tient le bas de l'écran */
   [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(rgba(var(--gs-fond), 0) 34%, rgba(var(--gs-fond), .702) 72%); }
