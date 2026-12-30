@@ -121,13 +121,13 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
     case 'derniereEtape': return { kind: 'derniereEtape' };
-    case 'activiteDEtape': return cond.kind === kind ? cond : { kind, activite: { id: 'approvisionnement' } };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
       const id = actionSemee(cat);
       return id === undefined ? undefined : { kind, action: { id } };
     }
+    case 'activiteDEtape':
     case 'testDActivite': {
       if (cond.kind === kind) return cond;
       const id = activiteSemee(cat);
