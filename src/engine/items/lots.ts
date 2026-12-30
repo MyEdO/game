@@ -110,7 +110,7 @@ function projeterLArmeDeLObjet(
   const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
-    label: itemLabel(it, cat), ...(it.nomTu === undefined ? {} : { nomTu: it.nomTu }), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
+    label: itemLabel(it, cat), nomTu: it.nomTu, trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
     // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },

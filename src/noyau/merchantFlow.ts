@@ -11,7 +11,7 @@ import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, objetDuTrapping, kindOf } from '../engine/items/gabarit';
-import { detecterLObjet, exclureLaMagie, jaugerLObjet, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
+import { detecterLObjet, exclureLaMagie, jaugerLObjet, modeleSu, porteUneAura, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { avecObjet } from '../engine/items/reception';
 import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
@@ -1519,7 +1519,7 @@ export function coursDuProchain(s: Jeu, m: MerchantState, resolveTrapping: Trapp
  *  Facteur : la préférence de l'étal (`facteurDePreference`), puis `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`) ; un objet à cours, à la
  *  part de son rang (`partDuCours`). */
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
-  const t = ficheDObjetPorte(item, resolveTrapping);
+  const t = item.nomTu === undefined ? ficheDObjetPorte(item, resolveTrapping) : undefined;
   const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s) : 1) * facteurDePreference(s, m, t, cat);
   const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
   // LDB 59 l.60
@@ -1629,8 +1629,12 @@ export function barterQuote(
   return { ratio, giveAv, getAv, giveCount: Math.max(1, Math.ceil(giveValue / givePrice)) };
 }
 
-/** La clé d'article (`IdDArticle`) d'un objet du catalogue porté : son objet et sa spécialisation (`refKey`). */
-const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trappingId ? refKey(i.trappingId, i.spec) : undefined);
+/** La clé d'article (`IdDArticle`) d'un objet du catalogue porté, que le groupe y reconnaît (`modeleSu`) : son objet et sa
+ *  spécialisation (`refKey`). */
+function articleDeLObjet(i: ItemInstance): IdDArticle | undefined {
+  const id = modeleSu(i);
+  return id === undefined ? undefined : refKey(id, i.spec);
+}
 
 /** L'objet `i` de `hero` se cède-t-il au Troc : ni porté ni tenu (`isHeld`), ni l'équipement d'un franc-tireur (`estIncessible`) ? */
 const cedable = (hero: Combatant, i: ItemInstance, cat: Catalogue): boolean => !isHeld(hero, i) && !i.propreAuFranc && !estIncessible(hero, i, cat);

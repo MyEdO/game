@@ -12,6 +12,7 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items/arme';
+import { modeleSu } from '../engine/items/connaissance';
 import { itemLabel } from '../engine/items/don';
 import { possessionLabel } from '../engine/possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -59,7 +60,7 @@ export interface FamilleEnVue { id: string; nom: string; nomCourt?: string; arti
  *  qui en ôte une unité. */
 export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unitaire: Money | null; sousTotal: Money | null; oter: GesteDuNoyau }
 
-/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id du trapping dont elle dérive (`null` : objet custom),
+/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id de l'objet du catalogue que le groupe y reconnaît (`modeleSu`, sinon `null`),
  *  celles qui sont pareilles (`uids`, `possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
  *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une ; `unite` : une bête, un véhicule, un navire ou un engin. */
 export interface PossessionAVendre { uid: string; objet: string | null; nom: string; uids: string[]; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau; unite?: true }
@@ -163,7 +164,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
         return [];
       }
       const possession: PossessionAVendre = {
-        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), uids: [it.uid], ...vendue,
+        uid: it.uid, objet: modeleSu(it) ?? null, nom: itemLabel(it, cat), uids: [it.uid], ...vendue,
         basculer: choix(vendue.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
       };
       if (cleDeVente) pareilles.set(cleDeVente, possession);

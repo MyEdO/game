@@ -21,6 +21,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { nomDuSort } from '../engine/grimoire';
+import { modeleSu } from '../engine/items/connaissance';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ActionDef = EntreeDuDataset<'actions'>;
@@ -49,8 +50,11 @@ interface Modele {
   possede: boolean;
 }
 
-/** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue. */
-const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
+/** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue, si le groupe l'y reconnaît (`modeleSu`). */
+function trappingDeLOffre(o: Offre, heros: Combatant): string | undefined {
+  const it = heros.items?.find((i) => i.uid === o.args.itemUid);
+  return it && modeleSu(it);
+}
 
 const MANOEUVRE: Modele = { prefixe: CLE_DE_MANOEUVRE, libelle: (id, _resolveTrapping, cat) => entreeDe('maneuvers', id, cat)?.label, deLOffre: (o) => o.args.maneuverId, possede: false };
 const MODELE_DE_SORT: Modele = { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId, possede: true };
