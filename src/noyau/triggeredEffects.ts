@@ -589,7 +589,7 @@ function targetsFor(get: Get, actor: Combatant, { trigger, on, source }: Trigger
     return { cibles: vehicule && !etatAZeroTenu(vehicule, cat) ? [vehicule] : [] };
   }
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
-    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id && (trigger !== 'onInvocation' || c.id === victim?.id)) };
+    return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id && (ctx.actif?.lancement === undefined || c.summon.lancement === ctx.actif.lancement) && (trigger !== 'onInvocation' || c.id === victim?.id)) };
   }
   if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 09 l.269
     return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };

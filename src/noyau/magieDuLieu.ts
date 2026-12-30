@@ -5,7 +5,7 @@
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { lieuChange, phenomeneEnCours, type MagicEnvironment } from '../engine/magicEnvironment';
+import { lieuChange, phenomeneEnCours, type ChangementDuLieu, type MagicEnvironment } from '../engine/magicEnvironment';
 import { entreeDeRefus } from '../engine/journal';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
@@ -20,7 +20,7 @@ import { combatantsWithinRadius } from './monde/combatGeometry';
 import type { Scene } from './monde/scene';
 import { magieDeLaScene } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
-import { lieuDuGroupe, nomDuLieu } from './worldMap';
+import { cadreDe, lieuDuGroupe, noeudsDuCadre, nomDuLieu } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
 /** `lanceur` se tient-il dans le rayon du phénomène `occ`, que rien ne borne sans `radiusM`. TT 11 l.444 */
@@ -54,12 +54,40 @@ export function phenomenesALaRonde(s: EtatDesScenes & Pick<Jeu, 'worldMap'> & Pa
 /** La scène dont le groupe change la magie : celle où il se tient (`sceneDuLieu`), en intermède celle du lieu où il séjourne. LDB 23 l.5 */
 const sceneAChanger = (s: Jeu): string | undefined => (s.interlude ? lieuDuGroupe(s)?.scene.id ?? s.scene?.id : sceneDuLieu(s)?.id);
 
+/** Écrit la magie `magie` de la scène `id`, jouée ou non. */
+function ecrireLaMagie(set: Set, s: Jeu, id: string, magie: Scene['magie']): void {
+  if (s.scene?.id === id) set({ scene: { ...s.scene, magie } });
+  else set({ sceneInstances: { ...s.sceneInstances, [id]: { ...(s.sceneInstances[id] ?? { removedEntityIds: [], flags: {} }), magie } } });
+}
+
+/** La scène de la pierre gardienne la plus proche du lieu du groupe sur la ligne de force `ligne`, en amont ou en aval : la magie coule vers
+ *  l'ouest de la carte, où est le Grand Vortex (valeur maison, #6925). En amont, aucune quand elle est de celles qui empêchent une jonction de
+ *  se saturer. VDM 02 l.426 ; VDM 14 l.148, l.167, l.204 */
+function megalitheVoisin(s: Jeu & { readonly catalogue: Catalogue }, { ligne, sens }: NonNullable<ChangementDuLieu['voisin']>): string | undefined {
+  const { worldMap: carte, catalogue: cat } = s, ici = lieuDuGroupe(s);
+  if (!carte || !ici) return undefined;
+  const noeuds = noeudsDuCadre(carte, cadreDe(carte, { lieu: ici.id })), x = noeuds.get(ici.id)?.pos.x ?? 0;
+  const la = lieuxALaRonde(carte, ici.id, Infinity).flatMap((p) => {
+    const vers = (noeuds.get(p.id)?.pos.x ?? x) - x;
+    if (p.scene.id === ici.scene.id || (sens === 'amont' ? vers <= 0 : vers >= 0)) return [];
+    const phenomenes = phenomenesDeLaScene(s, p.scene.id), fiches = phenomenes.flatMap((o) => findArcanePhenomenonById(o.id, cat) ?? []);
+    return phenomenes.some((o) => o.id === ligne.id) && fiches.some((f) => f.kind === 'pierre-gardienne') ? [{ scene: p.scene.id, tempere: fiches.some((f) => f.saturation?.preventsJonctionSaturee) }] : [];
+  })[0];
+  return la && !(sens === 'amont' && la.tempere) ? la.scene : undefined;
+}
+
 /** Le crochet d'`applyOps` qui JOUE l'op `phenomene` `aDemeure` (`OpsCtx.onPhenomeneADemeure`) : écrit `Scene.magie` de la scène où se tient son porteur, celle du
  *  groupe à défaut, un phénomène à rayon sur sa case, les phénomènes hors de portée laissés là, ou sa mutation gardée quand une autre est en état. VDM 02 l.414-426 */
 export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'onPhenomeneADemeure'>> {
   return {
     onPhenomeneADemeure: (change, minutes, porteur) => {
-      const s = get(), id = (s.battle ? undefined : s.fichesDesPnj.find(({ fiche }) => fiche.id === porteur.id)?.sceneId) ?? sceneAChanger(s);
+      const s = get();
+      if (change.voisin) {
+        const voisine = megalitheVoisin(s, change.voisin), magie = voisine === undefined ? undefined : magieDeLaScene(s, voisine);
+        if (voisine !== undefined) ecrireLaMagie(set, s, voisine, { ...magie, phenomena: lieuChange(structuredClone(magie?.phenomena ?? []), change, s.gameTime, s.gameTime + minutes, s.catalogue) } as Scene['magie']);
+        return [];
+      }
+      const id = (s.battle ? undefined : s.fichesDesPnj.find(({ fiche }) => fiche.id === porteur.id)?.sceneId) ?? sceneAChanger(s);
       if (id === undefined) return [entreeDeRefus({ motif: 'horsDesLieux' })];
       const avant = magieDeLaScene(s, id);
       const presents = avant?.phenomena ?? [];
@@ -67,8 +95,7 @@ export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       const ici = s.battle ? porteur.pos : s.scene?.entities.find((e) => e.id === porteur.id)?.pos ?? porteur.pos ?? s.partyPos;
       const { pose } = change, situe = pose && !pose.case && findArcanePhenomenonById(pose.id, s.catalogue)?.radiusM !== undefined && ici ? { ...change, pose: { ...pose, case: { x: ici.x, y: ici.y } } } : change;
       const magie = { ...avant, phenomena: [...loin, ...lieuChange(presents.filter((o) => !loin.includes(o)), situe, s.gameTime, s.gameTime + minutes, s.catalogue)] } as Scene['magie'];
-      if (s.scene?.id === id) set({ scene: { ...s.scene, magie } });
-      else set({ sceneInstances: { ...s.sceneInstances, [id]: { ...(s.sceneInstances[id] ?? { removedEntityIds: [], flags: {} }), magie } } });
+      ecrireLaMagie(set, s, id, magie);
       return [];
     },
   };

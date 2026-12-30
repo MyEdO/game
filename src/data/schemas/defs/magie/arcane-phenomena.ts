@@ -247,8 +247,9 @@ const doc = document(
 
       refractedWindsOnly: attestedNote.optional(),
 
-      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema }), {
+      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), maison: maisonSchema.optional(), source: sourceRefSchema }), {
         max: { label: 'maximum' },
+        maison: { label: 'valeur maison' },
         source: { label: 'source' },
       }).optional(),
 

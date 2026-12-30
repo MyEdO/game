@@ -469,6 +469,7 @@ export const jets = {
   'opt.rituel.portail.door-open': 'Porte ouverte, {direction}',
   'opt.rituel.portail.door-closed': 'Porte fermée, {direction}',
   'opt.rituel.portail.ici': 'Le seuil où vous êtes',
+  'opt.rituel.creature.inconnue': 'Ce qui dort derrière',
   'opt.rituel.portail.audela': 'Au-delà : {creatures}',
   'opt.rituel.ni': 'NI {ni}',
   'opt.rituel.objet': 'NI {ni}, {n} dans le sac',

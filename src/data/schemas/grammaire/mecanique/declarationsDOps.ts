@@ -1392,17 +1392,22 @@ export const DECLARATIONS_D_OPS = {
   /** Le décor visé prend `facteur` fois sa hauteur naturelle, jamais moins que la sienne (`noyau/decorAgrandi.ts`). VDM 06 l.347 */
   agrandirLeDecor: nommerChamps(z.strictObject({ op: z.literal('agrandirLeDecor'), facteur: z.number().min(1) }), { op: { label: "opération" }, facteur: { label: "fois sa hauteur naturelle" } }),
   /** La porte ou le contenant visé (`noyau/porteDuDecor.ts`) : `deverrouiller` défait `nombre` de ses verrous mis, plus `parDR`, un seul
-   *  sans eux, des `genres` dits, le plus dur d'abord, et `saufMagique` laisse les magiques ; `fermer` referme la porte ouverte.
-   *  LDB 42 l.181 ; LDB 47 l.107, l.267 ; CRB 067 l.161 ; CRB 070 l.311-315 */
+   *  sans eux, des `genres` dits, le plus dur d'abord, et `saufMagique` laisse les magiques ; `fermer` referme la porte ouverte ; `briser` casse la Structure de `renverse` ou le décor d'`abat` le plus proche
+   *  à portée de main du porteur.
+   *  LDB 42 l.181 ; LDB 47 l.107, l.267 ; CRB 067 l.161 ; CRB 070 l.311-315 ; LSS 55 l.45 */
   porteDuDecor: nommerChamps(z.strictObject({
     op: z.literal('porteDuDecor'),
-    geste: enumNomme({ deverrouiller: 'déverrouiller', fermer: 'fermer' }),
+    geste: enumNomme({ deverrouiller: 'déverrouiller', fermer: 'fermer', briser: 'briser' }),
+    renverse: refs('structure', { min: 1 }).optional(),
+    abat: refs('prop', { min: 1 }).optional(),
     count: formulaSchema.optional(),
     parDR: formuleParDRSchema.optional(),
     genres: listeSansCle(z.array(verrouSchema.shape.genre).min(1)).optional(),
     saufMagique: z.literal(true).optional(),
-  }).refine((o) => o.geste === 'deverrouiller' || (o.count === undefined && !o.parDR && !o.genres && !o.saufMagique), { path: ['geste'], message: '« fermer » referme la porte entière : retirer « count », « parDR », « genres » et « saufMagique ».' }), {
+  }).refine((o) => o.geste === 'deverrouiller' || (o.count === undefined && !o.parDR && !o.genres && !o.saufMagique), { path: ['geste'], message: '« fermer » et « briser » prennent la porte entière : retirer « count », « parDR », « genres » et « saufMagique ».' })
+    .refine((o) => (o.geste === 'briser') === !!(o.renverse ?? o.abat), { path: ['geste'], message: '« briser » nomme les Structures (« renverse ») ou les décors (« abat ») qu’il brise ; lui seul en nomme.' }), {
     op: { label: "opération" }, geste: { label: "geste" }, count: { label: "verrous défaits", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, parDR: { label: "de plus par DR" }, genres: { label: "genres de verrou", hint: "Vide : tous" }, saufMagique: { label: "sauf les verrous magiques" },
+    renverse: { label: "Structures brisées", texte: { regime: "technique" } }, abat: { label: "décors brisés", texte: { regime: "technique" } },
   }),
   /** Dit au siège du lanceur, ou à qui nomme `a`, un fait vrai de l'état (`revelation.ts`) : ce que `champs` nomme de la cible, d'un mort ou de l'objet visé, le
    *  secret de cet objet, ce que répond la cible ou la personne connue `connu`, présente ou non, les êtres d'un rayon et ce que `champs` dit d'eux, ses objets, ses lieux ou ses passages, un indice, le temps à venir, ou une direction ;
@@ -2981,7 +2986,7 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, radiusM: { label: "rayon" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, mod: { label: "modificateur" }, spells: { label: "Sorts gênés", hint: "Absent : tous", texte: { regime: "technique" } }, parDR: { label: "rayon par DR" } }),
   /** Un phénomène arcanique posé, ceux dont le bonus d'Incantation et de Focalisation est neutralisé, ou le Flux magique que nul ne choisit plus : pour les Tests du
    *  porteur, ou `auLieu` pour ceux de quiconque s'y trouve ; `aDemeure`, le lieu lui-même gagne `pose` et perd `retire`, sur-le-champ ou
-   *  `dansJours` jours plus tard (`Scene.magie`). HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 ; VDM 02 l.414-426 ; VDM 14 l.223-229 */
+   *  `dansJours` jours plus tard (`Scene.magie`) ; `voisin`, c'est le lieu de la pierre gardienne la plus proche sur la même ligne qui change (`megalitheVoisin`, `noyau/magieDuLieu.ts`). HEPG 42 l.51-53, l.71, l.81 ; TOS 27 l.44 ; VDM 02 l.414-426 ; VDM 14 l.223-229 */
   phenomene: nommerChamps(z.strictObject({
     op: z.literal('phenomene'),
     pose: ref('phenomeneArcanique', {
@@ -2994,12 +2999,13 @@ export const DECLARATIONS_D_OPS = {
     aDemeure: z.literal(true).optional(),
     retire: refs('phenomeneArcanique', { min: 1 }).optional(),
     dansJours: formulaSchema.optional(),
+    voisin: nommerChamps(z.strictObject({ ligne: ref('phenomeneArcanique'), sens: enumNomme({ amont: 'en amont', aval: 'en aval' }) }), { ligne: { label: 'ligne de force' }, sens: { label: 'sens' } }).optional(),
     durationRounds: formulaSchema.optional(),
   }).refine((o) => o.aDemeure || [o.pose, o.neutralise, o.fluxSansMaitre].filter((x) => x !== undefined).length === 1, 'pose un phénomène, en neutralise, ou laisse le Flux sans maître')
-    .refine((o) => o.aDemeure ? (o.pose || o.retire) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.retire && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `retire`, sans autre portée ni durée ; hors de là, ni `retire` ni `dansJours`'), {
+    .refine((o) => o.aDemeure ? (o.pose || o.retire) && !o.neutralise && !o.fluxSansMaitre && !o.auLieu && o.durationRounds === undefined : !o.retire && !o.voisin && o.dansJours === undefined, 'à demeure, le lieu gagne `pose` ou perd `retire`, sans autre portée ni durée ; hors de là, ni `retire`, ni `dansJours`, ni `voisin`'), {
     op: { label: "opération" }, pose: { label: "phénomène posé" }, neutralise: { label: "phénomènes neutralisés", texte: { regime: "technique" } }, fluxSansMaitre: { label: "Flux magique sans maître", hint: "Nul ne le choisit depuis un appui arcanique" },
     auLieu: { label: "pour tout le lieu", hint: "Absent : pour les Tests de son porteur" }, aDemeure: { label: "à demeure", hint: "Le lieu lui-même change, sans terme" }, retire: { label: "phénomènes qui cessent", texte: { regime: "technique" } },
-    dansJours: { label: "délai en jours", hint: "Vide : sur-le-champ", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationRounds: META_D_ECHEANCE.durationRounds,
+    dansJours: { label: "délai en jours", hint: "Vide : sur-le-champ", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, voisin: { label: "au mégalithe voisin", hint: "Vide : au lieu du porteur" }, durationRounds: META_D_ECHEANCE.durationRounds,
   }),
   incomingAdvantage: nommerChamps(z.strictObject({
     op: z.literal('incomingAdvantage'),

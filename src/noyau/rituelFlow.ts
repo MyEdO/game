@@ -58,7 +58,9 @@ import { caseDuCorps, creaturesPresentes } from './faitsDuLieu';
 import { accesVers, type AccesVers } from './marcheDuGroupe';
 import { facingToward } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
-import { presentsConnus } from './visionDuGroupe';
+import { nomDejaVu, presentsConnus } from './visionDuGroupe';
+import { accueilDuGroupe } from './accueil';
+import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { objetsVisables } from '../engine/items/usure';
 import { fichesDuGroupe } from '../engine/optionsDuChoix';
 import { caracDuCombattant, lectureDuProfil, valeurSansTirage, type Referent } from '../engine/formule';
@@ -125,9 +127,13 @@ function niDeLaCreature(sort: SpellData, ref: Referent, cat: Catalogue): number 
 /** Une créature qu'un Rituel peut prendre : sa clé, son nom, son `espece` (`creatures.json`) et le NI qu'elle lui donne. */
 interface CreatureOfferte { id: string; label: string; espece?: string; cn?: number }
 
-/** Les créatures du Groupe du Rituel `sort` que `lanceur` a devant lui. */
+/** Les créatures du Groupe du Rituel `sort` que `lanceur` a devant lui, et, au-delà d'un accès, celles qu'il ne voit pas. VDM 02 l.571 */
 const presentesDuRituel = (s: EtatDuRituel, lanceur: Combatant, { ritual }: SpellData): Combatant[] =>
-  (ritual?.creature?.presentes ? creaturesPresentes(s, ritual.creature, lanceur) : []);
+  (ritual?.creature?.presentes ? creaturesPresentes(s, ritual.creature, lanceur, ritual.portail === true) : []);
+
+/** Le nom que le groupe donne à la créature présente `c` : le sien quand il la voit ou l'a vue. VDM 02 l.571 ; valeur maison, #6925 */
+const nomDeLaPresente = (s: EtatDuRituel, c: Combatant): string =>
+  (presentsConnus(s).some((p) => p.id === c.id) ? nomDe(c) : nomDejaVu(s, c.id) ?? t('opt.rituel.creature.inconnue'));
 
 /** Les accès que le Rituel `sort` peut prendre (`ritual.portail`) : ceux qui séparent `lanceur` d'une de ses créatures. VDM 02 l.571 */
 const portailsDuRituel = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData): AccesVers[] =>
@@ -139,7 +145,7 @@ function creaturesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData,
   const portail = choisi && portailsDuRituel(s, lanceur, sort).find((p) => p.id === choisi.id);
   const cat = catalogueDu(s), source = sort.ritual?.creature;
   if (!source) return [];
-  if (source.presentes) return presentesDuRituel(s, lanceur, sort).filter((c) => !sort.ritual?.portail || (portail ? [portail] : portailsDuRituel(s, lanceur, sort)).some((p) => p.audela.includes(c.id))).map((c) => ({ id: c.id, label: nomDe(c), espece: c.creatureId, cn: niDeLaCreature(sort, caracDuCombattant(c, cat), cat) }));
+  if (source.presentes) return presentesDuRituel(s, lanceur, sort).filter((c) => !sort.ritual?.portail || (portail ? [portail] : portailsDuRituel(s, lanceur, sort)).some((p) => p.audela.includes(c.id))).map((c) => ({ id: c.id, label: nomDeLaPresente(s, c), espece: c.creatureId, cn: niDeLaCreature(sort, caracDuCombattant(c, cat), cat) }));
   return fichesDuGroupe(source.groupe.id, cat).map(({ id, label, char }) =>
     ({ id, label, espece: id, cn: niDeLaCreature(sort, { ...lectureDuProfil((k) => char[k] ?? 0), blessuresMax: () => char.B ?? 0 }, cat) }));
 }
@@ -151,7 +157,7 @@ const surLaCreature = (rituel: RituelEnCours, sort: SpellData, { id, espece, cn 
 /** Le corps que vise le Rituel `rituel` : un porteur en jeu, ou la créature présente qu'il a choisie, hébergée tant qu'il en joue un
  *  temps. VDM 02 l.571, l.722 */
 function corpsDuRituel(get: Get, set: Set, rituel: RituelEnCours): Combatant | undefined {
-  const present = porteurParId(get(), rituel.cibleId) ?? presentsConnus(get()).find((c) => c.id === rituel.cibleId);
+  const present = porteurParId(get(), rituel.cibleId) ?? (rituel.portail ? pnjDeSceneHorsRencontre(get(), rituel.cibleId, accueilDuGroupe(get())) : presentsConnus(get()).find((c) => c.id === rituel.cibleId));
   if (!present || rituel.creature === undefined || rituel.cibleId === rituel.lanceurId) return present;
   return present.dead ? undefined : hebergerLePnjGarde(get, set, get().scene?.id, present);
 }
@@ -295,7 +301,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   if (!eligibleTalent(lanceur, sort, cat) && !talentSuspenduDuSort(lanceur, sort, cat) && !sortsOuverts(lanceur, cat).some((o) => o.spell === sort.id)) return { motif: 'rituelHorsDomaine', ...nomme, qui: nomDe(lanceur) };
   const creatures = creaturesDuRituel(s, lanceur, sort);
-  if (sort.ritual?.creature && !creatures.length) return { motif: sort.ritual.portail && presentesDuRituel(s, lanceur, sort).length ? 'rituelSansPortail' : 'rituelSansCreature', ...nomme, qui: nomDe(lanceur) };
+  if (sort.ritual?.creature && !creatures.length) return { motif: sort.ritual.portail && creaturesPresentes(s, sort.ritual.creature, lanceur).length ? 'rituelSansPortail' : 'rituelSansCreature', ...nomme, qui: nomDe(lanceur) };
   const rituel = { ...rituelNeuf(lanceur, visee.cible, sort, activite, cat), ...(creatures[0]?.cn === undefined ? {} : { cn: creatures[0].cn }) };
   const site = sitesUtiles(s, lanceur, visee.cible, sort, rituel)[0]?.site.id;
   if (sort.ritual?.carnage && blessuresDe(viesDuRituel(s, lanceur, sort)) < Math.min(...(creatures.length ? creatures : [undefined]).map((c) => niDesChoix(s, lanceur, sort, { ...rituel, site, ...(c?.cn === undefined ? {} : { cn: c.cn }) })))) return { motif: 'rituelSansVies', ...nomme, qui: nomDe(lanceur) };
@@ -514,7 +520,7 @@ const viderLaFocalisation = (set: Set, lanceur: Combatant): void => set((s) => e
 function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, choisi: RituelEnCours): void {
   const { catalogue: cat } = get();
   const { activite } = choisi;
-  const rituel = { ...choisi, lieu: sceneDuLieu(get())?.id, niMods: niModsDuRituel(auSite(get(), choisi), lanceur, sort, activite !== undefined, choisi) };
+  const rituel = { ...choisi, lancement: get().forgerUnId('lancement'), lieu: sceneDuLieu(get())?.id, niMods: niModsDuRituel(auSite(get(), choisi), lanceur, sort, activite !== undefined, choisi) };
   const { sacrifice } = sort.ritual ?? {};
   const n = tarifSupplementaire(get(), lanceur, sort)?.sacrifices ?? 1;
   const source = { entite: { kind: 'sort' as const, id: sort.id } };

@@ -521,6 +521,8 @@ const NOMMES = [
   'pairs|doubles',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
   'amateurDArt|amateurDeTheatre',
+  // `phenomene.voisin.sens` (#6925) : la pierre gardienne d'amont ou d'aval. VDM 02 l.426
+  'amont|aval',
   'source-d-eau|blessures-et-etats',
   'source|adverseDuDehors',
   // `incomingAttackMod.vs` : l'attaquant admis, la source de l'affliction (CRB 041 l.25).
@@ -648,7 +650,7 @@ const NOMMES = [
   // `verrouSchema` (#6255) : le genre et la qualité d'un verrou ; `porteDuDecor.geste` : ce que le sort fait de la porte. LDB 09 l.166-176
   'serrure|loquet|corde',
   'loquet|classique|securisee|coffre|blindee',
-  'deverrouiller|fermer',
+  'deverrouiller|fermer|briser',
   // `matiereDObjetSchema` (`grammaire/valeurs/armure.ts`) : la matière d'un objet (`trappings.matiere`). LDB 47 l.238
   'metal|leather|chaos|peau|verre|organique',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`

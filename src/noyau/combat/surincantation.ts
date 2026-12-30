@@ -152,7 +152,7 @@ export function effectiveSpellOf(
   const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;
   const { support } = pc;
   const cles = pc.optionsDeSurincantation;
-  const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => sousSonEpreuve(o, pc.epreuvesDesOptions?.[o.cle])) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}) };
+  const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => sousSonEpreuve(o, pc.epreuvesDesOptions?.[o.cle])) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}), ...(pc.rituel?.lancement ? { lancement: pc.rituel.lancement } : {}) };
   if (lanceur) lierLesDesDuSort(joue, lanceur, cat);
   if (support && !('grimoire' in support)) return { ...joue, lecture: support };
   const spell = support?.inscription ? sortInscrit(lu, support.uid) : joue;

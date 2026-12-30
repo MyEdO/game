@@ -73,8 +73,9 @@ export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogu
 /** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 14 l.223-229 */
 export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
 
-/** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd. */
-export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[] }
+/** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd ; `voisin`, au lieu de la pierre gardienne voisine
+ *  sur la ligne de force `ligne`. VDM 02 l.426 */
+export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
 
 /** Les phénomènes `presents` d'un lieu une fois `retire` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
  *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; où les propriétés de pierre ont un plafond

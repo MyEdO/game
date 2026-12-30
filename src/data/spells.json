@@ -65748,6 +65748,49 @@
                   ]
                 },
                 {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "amont"
+                  },
+                  "pose": {
+                    "id": "jonction-saturee"
+                  }
+                },
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "amont"
+                  },
+                  "dansJours": 400,
+                  "retire": [
+                    "jonction-saturee"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                },
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "aval"
+                  },
+                  "pose": {
+                    "id": "pierre-gardienne-attraction"
+                  }
+                },
+                {
                   "op": "delayed",
                   "afterDays": {
                     "sum": [
@@ -65841,7 +65884,7 @@
         }
       }
     },
-    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.226-227), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. #6925",
+    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 14 l.226-227), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 14 l.41). Les sorciers de Saphery (VDM 02 l.426) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. La magie coule vers l’ouest de la carte, vers le Grand Vortex (VDM 14 l.204) : la jonction se sature à la pierre saine la plus proche à l’est, sauf si elle porte l’Atténuation (l.167), et devient une réserve de Dhar après l’année de 400 jours (l.260) ; la plus proche à l’ouest devient la pierre de rassemblement et gagne l’Attraction (l.148). #6925",
     "echec": {
       "kind": "sequence",
       "etapes": []
@@ -67352,6 +67395,58 @@
                   "pose": {
                     "id": "pierre-gardienne-isolation"
                   }
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      60,
+                      {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 5,
+                          "ops": []
+                        },
+                        {
+                          "min": 6,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "chef-de-patrouille-d-asuryan"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            },
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "frere-d-asuryan"
+                              },
+                              "count": 3,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -67372,6 +67467,58 @@
                   "pose": {
                     "id": "pierre-gardienne-attenuation"
                   }
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      60,
+                      {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 5,
+                          "ops": []
+                        },
+                        {
+                          "min": 6,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "chef-de-patrouille-d-asuryan"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            },
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "frere-d-asuryan"
+                              },
+                              "count": 3,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -67594,7 +67741,8 @@
     "echec": {
       "kind": "sequence",
       "etapes": []
-    }
+    },
+    "maison": "Valeur maison : « pourraient, en temps voulu » (VDM 02 l.560) se tire à 1d10, 60 + 3d10 jours après une Isolation ou une Atténuation. De 6 à 10, les sorciers de Saphery ont envoyé au responsable un chef de patrouille et trois frères des Fils d’Asuryan. #6925"
   },
   {
     "id": "les-faux-croisees",
@@ -95802,8 +95950,39 @@
                           "entries": [
                             {
                               "min": 1,
-                              "max": 7,
+                              "max": 4,
                               "ops": []
+                            },
+                            {
+                              "min": 5,
+                              "max": 7,
+                              "ops": [
+                                {
+                                  "op": "porteDuDecor",
+                                  "geste": "briser",
+                                  "renverse": [
+                                    "porte",
+                                    "cloture-en-clayonnage",
+                                    "mur-en-bois",
+                                    "mantelet-de-bois",
+                                    "mur-a-ossature-en-bois",
+                                    "palissade-de-pieux",
+                                    "mur-en-pierres-seches"
+                                  ],
+                                  "abat": [
+                                    "barriere",
+                                    "cloture",
+                                    "palissade",
+                                    "haie-vive",
+                                    "haie-de-buis",
+                                    "if-taille",
+                                    "ronces-noires",
+                                    "plante-pot",
+                                    "epouvantail",
+                                    "barricade-de-fortune"
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "min": 8,
@@ -95848,7 +96027,7 @@
         ]
       }
     },
-    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole s’en prend aux ennemis du chaman, mais, trois fois sur dix, à la créature la plus proche, amie comprise : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
+    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole s’en prend aux ennemis du chaman, mais, trois fois sur dix, elle fracasse la porte, la cloison ou le décor le plus proche, de ceux que renverse un char à vapeur, et trois fois sur dix elle se jette sur la créature la plus proche, amie comprise : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
     "plusieursExemplaires": true,
     "conditionDeLancement": {
       "kind": "phenomene",

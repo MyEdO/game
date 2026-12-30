@@ -201,7 +201,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
       divinite: ctx.divinite,
       issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, ...(op.durationRounds === undefined ? { rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime } : { rounds: valeurSansTirage(op.durationRounds, ctx.caster ?? cible, get().catalogue) }),
-      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
+      ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
       cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
     }),
     onOrdre: (op, cible, ctx) => ordonnerAuxInvoques(get, set, op, cible, ctx),

@@ -3903,22 +3903,6 @@
         "Rituel": null
       }
     ],
-    "eveiller-l-idole-enorme": [
-      "",
-      "**Il te faut** une statue de Gork (ou Mork) assez grande et assez lourde.\n\n**À chaque Round de Focalisation** : **Test de Résistance Accessible (+20)**, ou tu perds pour toujours 1 point de Force ou d'Endurance.\n\nRéussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
-      null,
-      {
-        "Rituel": null
-      }
-    ],
-    "eveiller-l-idole-monstrueuse": [
-      "",
-      "**Il te faut** une statue de Gork (ou Mork) assez grande et assez lourde.\n\n**À chaque Round de Focalisation** : **Test de Résistance Accessible (+20)**, ou tu perds pour toujours 1 point de Force ou d'Endurance.\n\nRéussi, le rituel crée une **Idole sauvage** de Gork (ou Mork). Son NI dépend de la Taille voulue : 200 pour une *Énorme*, 400 pour une *Monstrueuse*, celui de la fiche de départ pour une *Grande*.\n\nElle se conduit comme un orc de pierre de près de 4 mètres : elle s'en prend aux nains, aux humains et aux Skavens, parfois aux orcs et gobelins sur son chemin, ou à un mur plutôt qu'à l'ennemi. Cela s'ajoute à son Trait *Stupide*. Le chamane qui l'a éveillée peut la guider : **Test de Commandement Intermédiaire (+0)** à chaque Round. Raté, elle fait ce qu'elle veut.",
-      null,
-      {
-        "Rituel": null
-      }
-    ],
     "silence": [
       "",
       "Autour de toi, aucun bruit ne circule : on n'entend rien dans la zone, et rien n'en sort. Incanter y est plus dur : la Difficulté des Tests d'Incantation monte **d'un cran**.",

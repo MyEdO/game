@@ -1,6 +1,7 @@
 /** Le scénario « La pierre gardienne » joué par ses gestes : ses trois Rituels et ce que devient le lieu. VDM 02 l.414-426, l.546-600 ; VDM 14 l.156-229 */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { COND, poserLEtat } from '../../engine/conditions';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
@@ -13,6 +14,7 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { magieDuLieu } from '../magieDuLieu';
 import { emptyScene } from '../monde/scene';
 import { refusDuRituel } from '../rituelFlow';
+import { jouerLesAppelsEnAttente } from '../summonFlow';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 
 const [CREER, GRAVER, CORROMPRE] = ['creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'corrompre-une-pierre-gardienne'];
@@ -122,6 +124,53 @@ describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
     b.actions.avancerLeTemps(promis!.executeAt - b.getState().gameTime);
     draineCascade(b.getState);
     expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(['chef-de-patrouille-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan']);
+  });
+});
+
+describe('La ligne de force coupée (VDM 02 l.426)', () => {
+  const CORROMPUE = [LIGNE, ATTRACTION], SAINE = [LIGNE, 'pierre-gardienne-amplification'];
+  /** Le lanceur à la pierre corrompue `ici`, deux pierres à l'est, une à l'ouest, un lieu sans pierre au plus près, la plus proche de l'est portant `est`. */
+  const surLaLigne = (est: string[] = SAINE) => {
+    const b = ouvrir();
+    const places = ([['ici', 50, CORROMPUE], ['est', 60, est], ['loin-a-l-est', 90, SAINE], ['ouest', 35, SAINE], ['sans-pierre', 45, [LIGNE]]] as const);
+    b.getState().chargerLeProjet({
+      scenes: places.map(([id, , phenomena]) => ({ ...emptyScene(id, 10, 10), label: id, magie: { phenomena: phenomena.map((x) => ({ id: x })) } })), entryId: 'ici', projet: null,
+      worldMap: { id: 'carte-test', label: 'Carte', places: places.map(([id, x]) => ({ id: lieuDeTest(id), label: id, pos: { x, y: 50 }, scene: { id } })), routes: [] },
+    });
+    accomplir(b, CORROMPRE);
+    const a = (id: string) => { b.actions.quitterLaScene(id); return phenomenes(b); };
+    return { b, a };
+  };
+
+  it('la magie se sature à la pierre saine la plus proche en amont, et la suivante en aval devient pierre de rassemblement', () => {
+    const { a } = surLaLigne();
+    expect(a('est')).toEqual(['jonction-saturee', ...SAINE]);
+    expect(a('loin-a-l-est')).toEqual(SAINE);
+    expect(a('ouest')).toEqual([LIGNE, 'pierre-gardienne-amplification', ATTRACTION]);
+    expect(a('sans-pierre')).toEqual([LIGNE]);
+  });
+
+  it('une année plus tard, la jonction saturée est une réserve de Dhar (VDM 14 l.260)', () => {
+    const { b, a } = surLaLigne();
+    b.setState({ gameTime: b.getState().gameTime + 400 * MINUTES_PER_DAY });
+    expect(a('est')).toEqual([LIGNE, 'pierre-gardienne-amplification', 'reserve-de-dhar']);
+  });
+
+  it('l’Atténuation empêche la jonction de se saturer (VDM 14 l.167)', () => {
+    expect(surLaLigne([LIGNE, 'pierre-gardienne-attenuation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-attenuation']);
+  });
+});
+
+describe('Isoler ou atténuer une pierre peut attirer Saphery (VDM 02 l.560)', () => {
+  it.each([['isolation', 5, 0], ['isolation', 6, 4], ['attenuation', 5, 0], ['attenuation', 6, 4]])('%s : 60 + 3d10 jours plus tard, au d10 %i, %i Fils d’Asuryan', (propriete, de, venus) => {
+    const b = ouvrir();
+    accomplir(b, CREER, { propriete });
+    const [promis] = b.getState().scheduledEffects, minutes = promis!.executeAt - b.getState().gameTime;
+    expect([phenomenes(b).includes(`pierre-gardienne-${propriete}`), minutes >= 63 * MINUTES_PER_DAY, minutes <= 90 * MINUTES_PER_DAY]).toEqual([true, true, true]);
+    b.actions.avancerLeTemps(minutes);
+    draineCascade(b.getState, 200, (e) => (e.de ? de : undefined));
+    jouerLesAppelsEnAttente(b.getState, b.setState);
+    expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').length ?? 0).toBe(venus);
   });
 });
 

@@ -100,7 +100,7 @@ export const MOTS_DE_LA_SCENE = {
       ...(o.fluxSansMaitre ? [t('codex.op.phenomene.fluxSansMaitre')] : []),
       ...(o.neutralise ? [t('codex.op.phenomene.neutralise', { phenomenes: noms(o.neutralise) })] : []),
     ];
-    return listeEt(clauses) + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + (o.aDemeure ? t('codex.op.phenomene.aDemeure') : '')
+    return listeEt(clauses) + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + (o.aDemeure ? t(o.voisin ? `codex.op.phenomene.voisin.${o.voisin.sens}` : 'codex.op.phenomene.aDemeure') : '')
       + (o.dansJours === undefined ? '' : t('codex.op.phenomene.dansJours', { n: humanizeFormula(o.dansJours, cat) })) + pendant(o, cat);
   },
   lierLaBete: (o, cat) => t('codex.op.lierLaBete', { trait: traitLisible(o.trait, undefined, cat) }),
@@ -189,7 +189,7 @@ export const MOTS_DE_LA_SCENE = {
     ].join(', '),
     n: humanizeFormula(o.jours ?? o.heures ?? o.minutes ?? 0, cat), s: plural(o.jours ?? o.heures ?? o.minutes ?? 0, '', 's'),
   }),
-  porteDuDecor: (o, cat) => o.geste === 'fermer' ? t('codex.op.porteDuDecor.fermer')
+  porteDuDecor: (o, cat) => o.geste !== 'deverrouiller' ? t(`codex.op.porteDuDecor.${o.geste}`)
     : t('codex.op.porteDuDecor.deverrouiller', { n: humanizeFormula(o.count ?? 1, cat) }) + (o.saufMagique ? t('codex.op.porteDuDecor.saufMagique') : ''),
   bruit: () => t('codex.op.bruit'),
   feuDuDecor: (o) => t(`codex.op.feuDuDecor.${o.geste}`) + (o.influence ? t('codex.op.feuDuDecor.influence', { degre: libelleDeValeur(exposureLevelSchema, o.influence) }) : '') + (o.max ? t('codex.op.feuDuDecor.max', { n: o.max }) : '') + (o.portes ? t('codex.op.feuDuDecor.portes') : '') + (o.inextinguible && o.geste !== 'consumer' ? t(`codex.op.feuDuDecor.inextinguible.${o.geste}`) : ''),

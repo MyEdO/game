@@ -1935,6 +1935,8 @@ export interface PorteeDInvocation extends DrsDuCtx {
   divinite?: string;
   label?: string;
   spellId?: string;
+  /** Le lancer qui invoque (`OpsCtx.lancement`). */
+  lancement?: string;
 }
 
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
@@ -2538,8 +2540,9 @@ export interface Combatant {
    *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
    *  pour repartir, `sursis` Rounds après (RM 48 l.435) ; `aAccueillir` = son arrivée reste à jouer
    *  (`onInvocation`) ; `dureeDouble` = le lieu où sa fin à l'horloge recule de moitié du temps passé (VDM 02 l.657) ; `poste` = l'établissement
-   *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.509). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; expiresAtTime?: number; aAccueillir?: true; dureeDouble?: import('./flowCore').Condition; laisse?: { metres: number; centre?: { x: number; y: number }; sursis?: number; retour?: true }; ciblesDistinctes?: true; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
+   *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.509) ;
+   *  `lancement` = le lancer qui l'a appelé, dont les seuls effets le visent (`on: 'invocation'` ; LSS 55 l.47-49). Géré par noyau/summonFlow. */
+  summon?: { byId: string; expiresAtRound?: number; expiresAtTime?: number; aAccueillir?: true; dureeDouble?: import('./flowCore').Condition; laisse?: { metres: number; centre?: { x: number; y: number }; sursis?: number; retour?: true }; ciblesDistinctes?: true; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; lancement?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (`docs/plans/2026-08-16-hud-combat.md`, §1). Aucun de ces champs ne vit sur le COMBATTANT.

@@ -144,6 +144,8 @@ export interface RituelEnCours {
   victimes?: string[];
   averti?: true;
   prealables?: number;
+  /** L'identité de son lancer (`OpsCtx.lancement`), qui lie ses effets à ce qu'il invoque (`Combatant.summon.lancement`). LSS 55 l.47-49 */
+  lancement?: string;
 }
 
 /** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 02 l.507-533 */
