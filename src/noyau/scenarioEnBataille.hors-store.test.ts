@@ -39,7 +39,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
   for (const id of GROUPE) get().recruterLeHeros(engage(id));
   for (const id of ADVERSES) get().recruterLeHeros(engage(id), candidats);
   get().lancerLaScene(plateau(victoryCondition));
-  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
+  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], aguerris: [], ...pose } });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
   return {
@@ -138,6 +138,18 @@ describe('les objets du scénario (MyEdO/game#5215)', () => {
   });
 });
 
+describe('une menace se bat jusqu’au dernier (MyEdO/game#5215)', () => {
+  it.each([[1, null], [undefined, 'victoire']] as const)('taille %s, trois des siens sur quatre à terre : %s', (menace, issue) => {
+    const { banc, tomber, juger } = ouverte({});
+    banc.setState((s) => ({
+      profilsDeCompagnie: { gardiens: { menace } as never },
+      compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? c : { ...c, pilotage: { profil: 'gardiens' } as never })),
+    }));
+    tomber('c1', 'c2', 'c3');
+    expect(juger()).toBe(issue);
+  });
+});
+
 describe('la réserve d’un camp (MyEdO/game#5215)', () => {
   const RESERVE: Partial<PoseDuScenario> = { reserve: { camp: 'ennemis', membres: ['c3', 'c4'], auRound: 2 } };
   const enBataille = (get: ReturnType<typeof ouverte>['get'], ids: string[]) => ids.map((id) => get().battle!.combatants.some((c) => c.id === id));
@@ -169,6 +181,15 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
     get().battle!.round = 2;
     expect(juger()).toBeNull();
     expect([enBataille(get, GROUPE), de('b3').kind]).toEqual([[true, true, true, true], 'heros']);
+  });
+
+  it('un chef aguerri au lieu y commande mieux, sur le plateau dès l’ouverture, de la réserve à son entrée', () => {
+    const { get, juger, de } = ouverte({ ...RESERVE, aguerris: ['c1', 'c3'] });
+    const bonus = (id: string) => (de(id).activeEffects ?? []).flatMap((e) => e.passive ?? []).filter((o) => o.op === 'skillDRBonus');
+    expect([bonus('c1').length, bonus('c2').length]).toEqual([1, 0]);
+    get().battle!.round = 2;
+    juger();
+    expect([bonus('c3').length, bonus('c4').length]).toEqual([1, 0]);
   });
 
   it('elle compte à l’effectif de la déroute ; la bande en fuite ne l’attend plus', () => {

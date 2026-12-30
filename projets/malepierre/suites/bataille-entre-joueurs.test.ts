@@ -149,7 +149,7 @@ function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fonde
   const route = s.worldMap!.routes.find((r) => [r.a.id, r.b.id].every((l) => lieux.find((p) => p.id === l)!.rapporte) && !r.when)!;
   const [ici, la] = [route.a.id, route.b.id];
   const ailleurs = lieux.filter((p) => p.id !== ici && p.id !== la);
-  const enChemin = !scenario.situations.some((x) => x !== 'chemin');
+  const enChemin = !scenario.situations.some((x) => x !== 'chemin' && x !== 'rentre');
   const [premier, second] = sieges.map((siege) => compagnieDe(s, siege));
   const deplacer = (compagnie: string, lieu: string) => ({ op: 'deplacerCompagnie', compagnie: { id: compagnie }, vers: { lieu: { id: lieu } } });
   const hors = [MARC, ANNA, CARL].map((siege) => compagnieDe(s, siege)).filter((c) => c !== premier && c !== second);

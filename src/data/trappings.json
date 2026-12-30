@@ -33600,8 +33600,45 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+            "op": "inapercu",
+            "forme": "invisible",
+            "reperage": {
+              "skill": {
+                "id": "perception"
+              },
+              "difficulty": "difficile",
+              "talent": {
+                "id": "seconde-vue"
+              }
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onBruit",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetDurable",
+                        "effet": "repere-au-bruit",
+                        "durationRounds": 1,
+                        "passive": [
+                          {
+                            "op": "revele"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
       }

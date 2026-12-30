@@ -7,21 +7,25 @@ import { tenantDe } from '../engine/factions';
 import type { ExposureLevel } from '../engine/corruption';
 import { interpolate } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
-import { compagnieParId, membresDebout, tenantDeLaCompagnie } from './compagnies';
+import { compagnieParId, enLice, membresDebout, tenantDeLaCompagnie, menaceDe } from './compagnies';
+import { estRentreeDefendre } from './croisement';
 import type { IdDeCompagnie } from './designations';
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import { introductionDuScenario, nombreDArrivees, type CampDeLaRencontre } from './objectifDeBataille';
+import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { tientDebout } from './monde/combatGeometry';
 import type { Pt } from './monde/path';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import { isDescriptiveZone, rectJouable, startOf, type EncounterDef, type Scene, type SceneEffectZone, type VictoryCondition } from './monde/scene';
 import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencontre';
 import { type RencontreDuTour } from './tourDeCampagne/etat';
+import { placeById } from './worldMap';
 
-/** Où en est le lieu d'une rencontre : tenu par la faction, la compagnie ou le héros d'un camp (`tenu`), par aucun des
- *  deux (`libre`), ou sur une route (`chemin`). */
-export type SituationDeBataille = 'tenu' | 'libre' | 'chemin';
+/** Où en est le lieu d'une rencontre : une menace l'occupe (`gardee`, `menaceDe`), une bande y rentre le défendre (`rentre`, `estRentreeDefendre`), quelqu'un le tient (`tenu`), personne
+ *  (`libre`), ou elle est sur une route (`chemin`). */
+export type SituationDeBataille = 'gardee' | 'rentre' | 'tenu' | 'libre' | 'chemin';
 
 /** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `nombre` de ses membres
  *  debout sont au bord adverse (`bordsDuDeploiement`), l'attaquant seul ou les deux (`pour`) ; `lieux`, à la fin du Round
@@ -65,18 +69,19 @@ export interface ScenarioDeBataille {
 export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } | { porteur: string } | { cache: string } }
 
 /** Le scénario d'une rencontre, le camp qui défend (son rang dans `RencontreDuTour.camps`), les lieux du plateau qu'il
- *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, et pour une fin aux bords le nombre
+ *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), et pour une fin aux bords le nombre
  *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux y visent le sien. */
-export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; nombres?: [number, number] }
+export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; aguerris: string[]; nombres?: [number, number] }
 
 /** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
- *  leurs porteurs, les lieux à fouiller, et la réserve d'un camp, ses membres et le Round où elle entre. */
+ *  leurs porteurs, les lieux à fouiller, les chefs aguerris au lieu (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
 export interface PoseDuScenario {
   label: string;
   annonce: Record<CampDeLaRencontre, string>;
   objets: ObjetTire[];
   exposition?: ExposureLevel;
   aFouiller: string[];
+  aguerris: string[];
   reserve?: { camp: CampDeLaRencontre; membres: string[]; auRound: number };
 }
 
@@ -133,19 +138,58 @@ function minuteDArrivee(s: Pick<Jeu, 'faitsDuTour'>, id: IdDeCompagnie, lieu: st
   return depart?.genre === 'depart' ? depart.arrivee : -Infinity;
 }
 
-/** La situation de la rencontre `r` et le camp qui y défend : au lieu tenu, celui qui compte une compagnie de son tenant
- *  (`tenantDeLaCompagnie`) ; au lieu libre, le premier arrivé ; `null` quand rien ne les départage. */
+/** La situation du lieu `lieu` quand personne n'y rentre. */
+const situationDuLieu = (s: Jeu, lieu: IdDeLieu): 'gardee' | 'tenu' | 'libre' =>
+  (s.compagnies.some((c) => c.position?.lieu === lieu && menaceDe(s, c) !== undefined && enLice(s, c)) ? 'gardee' : tenantDe(s, { lieu }) === null ? 'libre' : 'tenu');
+
+/** La situation de la rencontre `r` et le camp qui y défend : celui qui compte une menace, sinon une compagnie rentrée défendre le lieu ou de son tenant
+ *  (`tenantDeLaCompagnie`), sinon le premier arrivé ; `null` quand rien ne les départage. */
 function situationDe(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { situation: SituationDeBataille; defenseur: 0 | 1 | null } {
   if (!('lieu' in r)) return { situation: 'chemin', defenseur: null };
+  const gardien = r.camps.findIndex((camp) => camp.some((id) => menaceDe(s, compagnieParId(s, id)) !== undefined));
+  if (gardien !== -1) return { situation: 'gardee', defenseur: gardien ? 1 : 0 };
   const tenant = tenantDe(s, r.lieu);
   const tient = r.camps.map((camp) => camp.some((id) => tenantDeLaCompagnie(s, tenant, garanti(compagnieParId(s, id), id, 'compagnie de la rencontre'))));
-  if (tient[0] || tient[1]) return { situation: 'tenu', defenseur: tient[0] ? 0 : 1 };
+  const situation = r.camps.flat().some((id) => estRentreeDefendre(s, id, r.lieu.lieu)) ? 'rentre' : situationDuLieu(s, r.lieu.lieu);
+  if (tient[0] || tient[1]) return { situation, defenseur: tient[0] ? 0 : 1 };
   const [a, b] = r.camps.map((camp) => Math.min(...camp.map((id) => minuteDArrivee(s, id, r.lieu.lieu))));
-  return { situation: 'libre', defenseur: a === b ? null : a < b ? 0 : 1 };
+  return { situation, defenseur: a === b ? null : a < b ? 0 : 1 };
 }
 
-/** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene`, tiré au poids parmi ceux du réglage que sa
- *  situation admet et que le plateau peut jouer ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
+/** Les scénarios du réglage que la situation `situation` admet et que le plateau `scene` peut jouer. */
+const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
+  .filter((x) => x.situations.includes(situation) && ((x.fin?.genre !== 'lieux' && x.objets?.ou !== 'cache') || lieuxDuPlateau(scene).length > 0));
+
+/** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, à clé propre ;
+ *  `undefined` sans aucun. PUR. */
+export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene): ScenarioDeBataille | undefined {
+  const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour du lieu');
+  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene);
+  return jouables.length ? tirerAuPoids(jouables, seedStream(hash32('scenario-du-lieu', graine, numero, lieu))) : undefined;
+}
+
+/** Ce que la bande `c` sait d'avance d'une bataille au lieu `lieu` (`scenarioDuLieu`) : son nom, sa phrase au rôle qu'elle y aurait, et le nom de
+ *  celle qu'ouvre une bande qui rentre le défendre ; `null` sans scénario. PUR. */
+export interface BatailleDuLieu { label: string; annonce: string; siOnRentre: string | null }
+export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie): BatailleDuLieu | null {
+  const scene = sceneAuteurDuRegistre(garanti(s.worldMap && placeById(s.worldMap, lieu), lieu, 'lieu de la bataille').scene.id);
+  const scenario = scene && s.tourDeCampagne && scenarioDuLieu(s, lieu, scene);
+  if (!scenario) return null;
+  const tenant = tenantDe(s, { lieu });
+  const { annonce, fin } = scenario;
+  return {
+    label: scenario.label,
+    annonce: interpolate(tenantDeLaCompagnie(s, tenant, c) ? annonce.defense : annonce.attaque, fin?.genre === 'bords' ? { nombre: fin.nombre } : undefined),
+    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene)[0]?.label) || null,
+  };
+}
+
+/** Les chefs qui ont gagné la bataille où leur bande était rentrée défendre le lieu `lieu` (faits `defense` et `issue` du même tour). PUR. */
+export const chefsQuiOntDefendu = (s: Pick<Jeu, 'faitsDuTour'>, lieu: IdDeLieu): ReadonlySet<string> => new Set(s.faitsDuTour.flatMap(({ fait: d }) =>
+  (d.genre === 'defense' && d.chef && d.lieu.id === lieu && s.faitsDuTour.some(({ fait: i }) => i.genre === 'issue' && i.numero === d.numero && 'lieu' in i && i.lieu.id === lieu && i.vainqueurs?.some((v) => v.id === d.compagnie.id)) ? [d.chef.id] : [])));
+
+/** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene` : celui de son lieu (`scenarioDuLieu`), sinon tiré au poids parmi
+ *  ceux que sa situation et son plateau admettent (`scenariosJouables`) et que ses camps peuvent jouer ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
  *  que rien ne départage, puis le scénario, puis son lieu, ses objets et sa réserve. Les lieux à fouiller sont ceux du
  *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`). PUR. */
 export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
@@ -156,10 +200,10 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
   const defend = defenseur ?? auSort;
   const membres = (camp: 0 | 1): string[] => r.camps[camp].flatMap((id) => membresDebout(s, id).map((h) => h.id));
   const lieux = lieuxDuPlateau(scene);
-  const jouables = (s.reglageDuTour?.scenarios ?? []).filter((x) => x.situations.includes(situation) && ((x.fin?.genre !== 'lieux' && x.objets?.ou !== 'cache') || lieux.length > 0)
-    && (!x.reserve || membres(defend).length > 1));
+  const jouables = scenariosJouables(s, situation, scene).filter((x) => !x.reserve || membres(defend).length > 1);
   if (!jouables.length) return null;
-  const scenario = tirerAuPoids(jouables, tirage);
+  const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene) : undefined;
+  const scenario = duLieu && jouables.includes(duLieu) ? duLieu : tirerAuPoids(jouables, tirage);
   const { fin, objets, reserve } = scenario;
   const disputes = fin?.genre === 'lieux' ? (fin.combien === 'tous' ? lieux : tirerDistincts(lieux, 1, tirage)) : objets?.ou === 'cache' ? lieux : [];
   const places = (o: ObjetsDeScenario): ObjetTire['ou'][] => {
@@ -177,6 +221,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
     })) : [],
     ...(fin?.genre === 'bords' ? { nombres: [0, 1].map((camp) => nombreDArrivees(fin.nombre, membres(fin.pour === 'tous' ? camp as 0 | 1 : defend === 1 ? 0 : 1).length)) as [number, number] } : {}),
     reserve: reserve ? tirerDistincts(membres(defend), Math.floor(membres(defend).length / 2), tirage) : [],
+    aguerris: 'lieu' in r ? [...membres(0), ...membres(1)].filter((id) => chefsQuiOntDefendu(s, r.lieu.lieu).has(id)) : [],
   };
 }
 
@@ -205,6 +250,7 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
     label, annonce: annonceDe(tire), objets: tire.objets,
     ...(objets?.exposition ? { exposition: objets.exposition } : {}),
     aFouiller: objets?.ou === 'cache' ? tire.lieux.map(({ id }) => id) : [],
+    aguerris: tire.aguerris,
     ...(reserve ? { reserve: { camp: CAMPS[defenseur], membres: tire.reserve, auRound: reserve.auRound } } : {}),
   };
 }

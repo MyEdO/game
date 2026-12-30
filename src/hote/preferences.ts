@@ -40,3 +40,6 @@ export const gainDuSon = (son: SonDEffet): number =>
 
 /** Le facteur auquel un hôte déroule les pas d'un combat qu'il montre (`combat-vitesse`). */
 export const vitesseDuCombat = (): number => Number(preferenceDef('combat-vitesse')!.get());
+
+/** Le joueur garde-t-il le tutoriel (`tutoriel`) ? MyEdO/game#5215 */
+export const tutorielAllume = (): boolean => preferenceDef('tutoriel')!.get() === true;

@@ -17,6 +17,7 @@ import type { IdDeLieu } from '../../../src/lib/idDeLieu';
 import { garanti } from '../../../src/lib/garanti';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { auSiege } from '../../../src/hote/geste.testkit';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { zonesDesPrisonniers } from '../../../src/hote/prisonniers';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
@@ -181,8 +182,10 @@ describe('les captifs d’une table', () => {
     const [, anna] = bandes(fondees.data as unknown as Jeu);
     const { o, lieu } = mondeAuLieuTenu(anna, { sociabilite: 1 });
     semaine(o, anna, (chez) => {
-      auSiege(chez, 'deciderDuCaptif', [anna, LOT, 'enrolement']);
-      jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
+      lesDesA(9, 95, () => {
+        auSiege(chez, 'deciderDuCaptif', [anna, LOT, 'enrolement']);
+        jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
+      });
       expect(sortsDits(etat(chez)), 'prémisse : ils restent fidèles').toContain('fideles');
       expect(refusDeDecider(etat(chez), anna, LOT, 'enrolement')?.motif).toBe('essaiRecent');
       expect(refusDeDecider(etat(chez), anna, LOT, 'liberation'), 'leur sort reste à décider').toBeNull();

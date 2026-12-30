@@ -31,6 +31,7 @@ import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
 import type { RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
+import type { PageDuLieu } from '../pageDeGestion/vue';
 import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
 import { presserDevant } from '../touches';
@@ -265,7 +266,12 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
     seance.membre = charge;
     seance.renvoyer = false;
   }); return true; }
-  if (cible.closest('[data-page-du-lieu]')) { tenter(seance, () => { seance.ouvert = 'lieuTenu'; }); return true; }
+  const captif = cible.closest<HTMLElement>('[data-captif]')?.dataset.captif;
+  if (captif) { tenter(seance, () => { seance.captif = { captif, sort: null }; }); return true; }
+  const sort = cible.closest<HTMLElement>('[data-sort-du-captif]')?.dataset.sortDuCaptif;
+  if (sort) { tenter(seance, () => { seance.captif = { ...seance.captif, sort }; }); return true; }
+  const page = cible.closest<HTMLElement>('[data-page-du-lieu]')?.dataset.pageDuLieu;
+  if (page) { tenter(seance, () => { seance.ouvert = page as PageDuLieu; }); return true; }
   if (aOuvrir) { tenter(seance, () => {
     seance.ouvert = aOuvrir as typeof seance.ouvert;
     seance.aborde = null;

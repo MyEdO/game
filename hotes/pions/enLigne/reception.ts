@@ -81,5 +81,6 @@ export function recevoirLaPartie(ligne: PartieEnLigne, envoyee: PartieEnvoyee): 
     etat().transmettreLesIntentions(ligne.demandes.demander);
   }
   ligne.sienne = { id, sorte, session, rendue: null, close: false };
+  if (ligne.semaineZero) return session.cacher();
   montrerLaSession(ligne);
 }

@@ -14,7 +14,7 @@ import { entreeDeLAccueil } from './accueil.testkit';
 import { cliquer, memoireNeuve, passer, PLAQUE_DE_LA_FENETRE, prochainClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { AUX_ORDRES, PREDICTION, SUITES } from './joueurDeCampagne.testkit';
-import { vecue } from './joueurDeCampagne/semaineZero';
+import { vecue } from './guide';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 /** Le geste de la carte qui ouvre la page de la semaine au camp. */
@@ -86,9 +86,9 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
     });
     beforeEach(() => {
       avant = ecoutes();
-      vi.spyOn(partie, 'ouvrir').mockImplementation((graine, coeur, factions) => {
+      vi.spyOn(partie, 'ouvrir').mockImplementation((graine, coeur, factions, niveau, persister) => {
         if (factions?.length === 0 && neutre) return rechargerLaPartie(neutre);
-        const o = ouvrirLaPartie(graine, coeur, factions);
+        const o = ouvrirLaPartie(graine, coeur, factions, niveau, persister);
         if (factions?.length === 0) neutre = partie.sauver(o, new Date().toISOString());
         if (factions && factions.length > 1) {
           monde = o;

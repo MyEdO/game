@@ -13,6 +13,7 @@ import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsD
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { TailleDeMenace } from './profilsDeCompagnie';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
@@ -195,6 +196,10 @@ export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
  *  Lu par le repli du tour de campagne. LDB 18 l.338 ; MyEdO/game#6112 */
 export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h, catalogueDu(s)) === 'prive');
+
+/** La taille de la menace qu'est la compagnie `c` (`ProfilDeCompagnie.menace`), `undefined` : elle n'en est pas une. PUR. MyEdO/game#5215 */
+export const menaceDe = (s: Pick<Jeu, 'profilsDeCompagnie'>, c: Compagnie | undefined): TailleDeMenace | undefined =>
+  (c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.menace : undefined);
 
 /** La compagnie `id` a-t-elle un des siens prisonnier de guerre : elle l'attend. PUR. MyEdO/game#7707 */
 export const aDesCaptifs = (s: Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean => s.detenus.some((d) => estDetention(d) && d.captif !== undefined && d.compagnie === id && !d.heros.dead);
@@ -451,6 +456,12 @@ export const hommesDeMainDe = (s: EtatDesPlaces, patron: string): Combatant[] =>
 /** La compagnie d'une place : celle de la réserve, celle d'où vient un détenu, celle du groupe pour un engagé. */
 export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'groupe' ? s.compagnieDuGroupe : place.compagnie);
+
+/** Le combattant `id` est-il d'une menace (`menaceDe`). PUR. MyEdO/game#5215 */
+export function estDUneMenace(s: EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'profilsDeCompagnie'>, id: string): boolean {
+  const place = placeDuHeros(s, id);
+  return place !== undefined && menaceDe(s, compagnieParId(s, compagnieDeLaPlace(s, place))) !== undefined;
+}
 
 /** La compagnie qui tient le héros d'une place : celle d'où il est détaché (`Combatant.gages`), sinon celle de sa place
  *  (`compagnieDeLaPlace`). Lue par la tenue de l'IA (`compagnieTenante`), le siège (`siegeDe`) et le surfaçage

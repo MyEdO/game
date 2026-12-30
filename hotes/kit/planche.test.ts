@@ -45,6 +45,7 @@ const OUTILS = new Set([
   'calcul',
   'calque',
   'campDuJet',
+  'captifsDeScene',
   'carnet',
   'carteDeLEntite',
   'carteDeLaValeur',

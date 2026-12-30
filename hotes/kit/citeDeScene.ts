@@ -47,13 +47,13 @@ export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi
 /** Le gabarit de la cité vue du camp. */
 export const CITE_DE_SCENE = { cadres: [], socle: [], classe: 'cite' } as const;
 
-/** Le nom d'un lieu à sa place : son point, son nom sur sa plaque, l'écu de qui le tient ou s'y voit et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
+/** Le nom d'un lieu à sa place : son point, son nom sur sa plaque, l'écu de qui le tient ou s'y voit, celui d'une menace autant de fois que sa taille, et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
 function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, bandes, dessous, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
   const classes = ['gs-quartier', etat, ...(sien ? ['sien'] : []), ...(choisi ? ['choisi'] : [])].join(' ');
   const teinte = couleur === null ? '' : `;--teinte:${couleur.startsWith('#') ? couleur : `var(--${couleur})`}`;
   return `<button type="button" class="${classes}" style="left:${x * 100}%;top:${y * 100}%${teinte}" ${designe('lieu', id)} data-quartier="${esc(id)}" aria-pressed="${choisi}">
     <i class="gs-point">${etat === 'camp' && chef ? rondDeScene(chef, undefined, d) : ''}</i>
-    <span class="gs-plaque"><span class="gs-du-lieu"><b>${esc(nom)}</b>${bandes.length ? `<span class="gs-ecus">${bandes.map((b) => `<i role="img" aria-label="${esc(b.nom)}" data-bulle="${esc(b.nom)}">${signeDeScene(b.icone, d)}</i>${b.nombre === null ? '' : b.nombre}`).join('')}</span>` : ''}</span>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => `<i${s.mal ? ' class="mal"' : ''}>${picto(d.icone(s.icone))}</i>`).join('')}</span>` : ''}</span>
+    <span class="gs-plaque"><span class="gs-du-lieu"><b>${esc(nom)}</b>${bandes.length ? `<span class="gs-ecus">${bandes.map((b) => `<i role="img" aria-label="${esc(b.nom)}" data-bulle="${esc(b.nom)}">${signeDeScene(b.icone, d).repeat(b.fois ?? 1)}</i>${b.nombre === null ? '' : b.nombre}`).join('')}</span>` : ''}</span>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => `<i${s.mal ? ' class="mal"' : ''}>${picto(d.icone(s.icone))}</i>`).join('')}</span>` : ''}</span>
   </button>`;
 }
 

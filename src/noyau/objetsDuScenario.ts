@@ -13,7 +13,7 @@ import { nomDe } from '../engine/nom';
 import type { ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { journaliser } from './combatLog';
-import { faireEntrerLaReserve } from './entreeDesHeros';
+import { aguerrirLesChefs, faireEntrerLaReserve } from './entreeDesHeros';
 import type { ReserveDeScenario } from './etat';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
@@ -22,7 +22,7 @@ import { deposerAuSol, lacherDuPorteur, ramasserDuSol } from './objetsAuSol';
 import type { PoseDuScenario } from './scenariosDeBataille';
 
 /** Pose le scénario `pose` sur la bataille ouverte, avec la réserve `reserve` tenue hors du plateau : chacun de ses objets,
- *  son contenu dedans, à sa case, sur son porteur, ou caché dans son lieu. */
+ *  son contenu dedans, à sa case, sur son porteur, ou caché dans son lieu ; ses chefs aguerris au lieu y commandent mieux. */
 export function poserLeScenario(get: Get, set: Set, pose: PoseDuScenario, reserve: ReserveDeScenario | undefined): void {
   const { catalogue: cat, forgerUnId } = get();
   const exemplaire = (id: string): ItemInstance => garanti(itemFromTrappingById(id, forgerUnId, undefined, undefined, cat), id, 'objet du scénario');
@@ -33,6 +33,7 @@ export function poserLeScenario(get: Get, set: Set, pose: PoseDuScenario, reserv
   const caches = lots.flatMap(({ ou, lot }) => ('cache' in ou ? [{ lieu: ou.cache, lot }] : []));
   set((s) => ({ battle: { ...s.battle!, scenario: {
     label: pose.label, annonce: pose.annonce, objets: lots.map(({ lot: [tete] }) => tete.uid), exposes: [],
+    ...(pose.aguerris.length ? { aguerris: pose.aguerris } : {}),
     ...(pose.exposition ? { exposition: pose.exposition } : {}),
     ...(caches.length ? { cache: { lots: caches, aFouiller: pose.aFouiller } } : {}),
     ...(reserve ? { reserve } : {}),
@@ -41,6 +42,7 @@ export function poserLeScenario(get: Get, set: Set, pose: PoseDuScenario, reserv
     if ('case' in ou) deposerAuSol(get, set, lot, ou.case);
     if ('porteur' in ou) for (const objet of lot) recevoirLObjet(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), objet, cat);
   }
+  aguerrirLesChefs(get().battle!, get().battle!.combatants);
 }
 
 /** Fouille le lieu où se tient un combattant debout : ce qu'il cache s'y dépose à ses pieds, et il ne se fouille plus. */

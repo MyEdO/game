@@ -68,3 +68,12 @@
   .gs-plaque { padding: 3px 7px 4px; }
   .gs-du-lieu > b { font-size: 18px; }
 }
+/* un téléphone couché : les gestes d'abord, le reste défile dessous ; la bourse prend le pied, où l'équipe ne tient pas */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gs-cite > .gs-panneau { top: calc(110 * var(--u)); max-height: calc(100% - 262 * var(--u)); overflow-y: auto; scrollbar-width: thin; }
+  .gs-cite > .gs-panneau > footer { order: 1; }
+  .gs-cite > .gs-panneau > .gs-corps { order: 2; flex: none; overflow: visible; }
+  .gs-chrome.gs-cite > .gs-bourse { left: calc(28 * var(--u)); top: auto; bottom: calc(18 * var(--u)); }
+  .gs-cite .gs-equipe { display: none; }
+  .gs-cite .gs-lieu { margin-left: auto; }
+}

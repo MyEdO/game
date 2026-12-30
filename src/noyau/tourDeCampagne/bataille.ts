@@ -81,9 +81,10 @@ import { materielDeLaRoute } from './executionDesOrdres';
 import { jugerLaMarche, ouvrirLesEtapesAuPas, rencontresEnChemin, embuscadesDuTour, minuteDuProchainPas, rencontresDuMonde, designeOu } from './croisements';
 import { poserLesRencontres, fouillerSansCombat, ouvrirLesCroisements, cloreApresLesBrasDeFer } from './deroule';
 import {
+  acheverLesVaincus,
   prendreLesLieuxSansCombat,
   vainqueurEtVaincu,
-  restituer,
+  prendreLesArtefacts, restituer,
   apresLEmbuscade,
   apresLaRencontreEnChemin,
   apresLaRencontreDeLieu,
@@ -98,6 +99,7 @@ import type { RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
 import { aUnMembreDebout } from './presence';
+import { defendreLesLieux } from './defense';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
@@ -109,7 +111,7 @@ import { aUnMembreDebout } from './presence';
  *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; une embuscade échue (`embuscadesDuTour`) ouvre sa séquence (`tomberDansLEmbuscade`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
  *  `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du tour, les morts de son temps depuis `morts`, puis sa
- *  clôture (`cloreLeTempsDuTour`). Le groupe arrivé avant elle, le pas s'arrête et lui rend la main (`TourDeCampagne.mainRendue`).
+ *  clôture (`defendreLesLieux`). Le groupe arrivé avant elle, le pas s'arrête et lui rend la main (`TourDeCampagne.mainRendue`).
  *  L'avance se joue par reprises (`parReprise`). plan § 3.13, § 3.17 ; MyEdO/game#5982 ; MyEdO/game#7827 */
 export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
@@ -144,18 +146,18 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
     const pas = minuteDuProchainPas(get());
     if (get().gameTime >= pas) {
       journaliserLesMorts(get, morts);
-      return cloreLeTempsDuTour(get, set);
+      return defendreLesLieux(get, set);
     }
     const avant = comptePorteursDeSuite(get());
     return parReprise(get, avanceAvecEntretien(get, set, pas - get().gameTime), () => (comptePorteursDeSuite(get()) > avant ? suite() : reprendreLeTour(get, set, morts)));
   }
 }
 
-/** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les rencontres de lieu révélées
+/** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) et ses bandes rentrées défendre (`defendreLesLieux`) : les rencontres de lieu révélées
  *  (`rencontresDuMonde`, `poserLesRencontres`), hors des lieux où des bandes choisissent d'abord (`ReglageDuTour.croisement`, `ouvrirLesCroisements`), la prise sans combat (`prendreLesLieuxSansCombat`), la fouille des bandes sorties sans combat (`fouillerSansCombat`), puis la première
  *  affaire résumée si elle peut l'être (`resumerLaRencontre`), et sans rencontre, les bras de fer puis la clôture du
  *  tour (`cloreApresLesBrasDeFer`). */
-function cloreLeTempsDuTour(get: Get, set: Set): void {
+export function denouerLesLieux(get: Get, set: Set): void {
   const croises = get().reglageDuTour!.croisement ? (get().worldMap?.places ?? []).flatMap((p) => (croisementAuLieu(get(), p.id) ? [p.id] : [])) : [];
   const rencontres = rencontresDuMonde(get()).filter((r) => !croises.includes(r.lieu.lieu));
   poserLesRencontres(get, set, rencontres);
@@ -258,10 +260,10 @@ function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, {
 }
 
 /** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou
- *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `avant`
+ *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, les menaces vaincues achevées (`acheverLesVaincus`), ses morts depuis `avant`
  *  (`journaliserLesMorts`), les PX du combat aux deux camps (`payerLeCombat`), ceux du camp vainqueur (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
  *  aucun à une impasse), les hommes des lieux des deux camps aguerris, hors d'une fuite (`aguerrirLesSurvivants`), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), ce que
- *  leurs chefs en retiennent (`jugerLaRencontre`), les vaincus pris (`capturerLesVaincus`), la suite d'une
+ *  leurs chefs en retiennent (`jugerLaRencontre`), les vaincus pris (`capturerLesVaincus`), leurs artefacts (`prendreLesArtefacts`), la suite d'une
  *  rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
  *  le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
  *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
@@ -275,6 +277,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   const engages = rencontre.camps.flat().flatMap((id) => effectifDeLaCompagnie(get(), id)).filter((h) => h.gages).map((h) => ({ id: h.id, nom: nomDe(h) }));
   const fouilles = fouillesDeLIssue(get(), rencontre, issue);
   const fait = journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(engages.length ? { engages } : {}), ...(fouilles ? { fouilles: fouilles.map((id) => designeLaCompagnie(get(), id)) } : {}), ...(cause ? { cause: { entite: cause } } : {}) });
+  if (gagnant !== null) acheverLesVaincus(get, set, rencontre.camps[1 - gagnant]);
   journaliserLesMorts(get, avant.morts);
   if (!cause) payerLeCombat(get, set, rencontre, avant);
   compterLaBataille(get, set, avant.idsDebout.flat());
@@ -293,6 +296,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     remplirAuCombat(get, set, camps[0], camps[1], new Set([...avant.morts, ...enfuis, ...debout]));
   }
   restituer(get, set, rencontre, issue);
+  prendreLesArtefacts(get, set, rencontre, issue, enfuis);
   if (!('lieu' in rencontre)) apresLEmbuscade(get, set, rencontre, issue);
   if (camps) {
     jugerLaRencontre(get, set, camps);

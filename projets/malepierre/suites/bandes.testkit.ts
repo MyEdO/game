@@ -12,6 +12,7 @@ import {
   type ResultatDeLAppel,
   type SaveGame,
 } from '../../../src/noyau';
+import { expect } from 'vitest';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -144,3 +145,12 @@ export function troisBandesFondees(quand: string): SaveGame {
   o.partie.fermer();
   return fondees;
 }
+
+type EffetDOps = Extract<NonNullable<Parameters<typeof flowFromEffects>[0]>[number], { type: 'ops' }>;
+export const jouerLesOps = (o: PartieDeLHote, ...ops: object[]) =>
+  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: ops as EffetDOps['ops'] }]) }).issue).toBe('appliquee');
+/** La bande menée au lieu `lieu`, les `ops` jouées, son écran ouvert. */
+export const auLieu = (o: PartieDeLHote, lieu: string, ...ops: object[]) => {
+  jouerLesOps(o, { op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }, ...ops);
+  auSiege(o, 'ouvrirLeLieu');
+};

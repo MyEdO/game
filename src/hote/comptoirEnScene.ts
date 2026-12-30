@@ -16,6 +16,7 @@ import {
   entreeDe,
   essaisDeLArticle,
   essaisDuBien,
+  estUneRarete,
   argentEnMots,
   fromBrass,
   groupeDeLObjet,
@@ -251,7 +252,9 @@ const TROUVAILLES_DITES = 3;
 function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue): Page {
   const vue = garanti(marchandEnVue(s, cat), m.entityId, 'échoppe ouverte');
   const parFamille = vue.etal.map((f) => ({ ...f, articles: f.articles.map((a) => ({ ...a, chose: objetAuComptoir(s, m, a.id, cat) })) }));
-  const montre = (a: (typeof parFamille)[number]['articles'][number]) => regard.tout || a.chose?.manie !== false;
+  type Article = (typeof parFamille)[number]['articles'][number];
+  const montre = (a: Article) => regard.tout || a.chose?.manie !== false;
+  const inconnu = (a: Article) => a.chose?.objet.identified === false;
   const famille = parFamille.find((f) => f.id === regard.onglet) ?? parFamille.find((f) => f.articles.some(montre)) ?? parFamille[0];
   const articles = (famille?.articles ?? []).filter((a) => montre(a) || a.auPanier > 0).sort((a, b) => toBrass(a.prix ?? fromBrass(0)) - toBrass(b.prix ?? fromBrass(0)) || a.nom.localeCompare(b.nom));
   const choisi = articles.find((a) => a.id === regard.choisi) ?? articles.find((a) => !a.surCommande && !a.recoursDeGuilde) ?? articles[0];
@@ -266,7 +269,8 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const arrivages = recherche ? s.merchantStocks[m.entityId]?.arrivages : undefined;
   const rayons = enRayons(articles, rayonDe, (a) => ({
       id: a.id, nom: a.nom, precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, tenue: a.id === choisi?.id, pale: false,
-      mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
+      mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde')
+        : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
   const essais = choisi ? essaisDeLArticle(s, m, choisi.id, cat) : [];
@@ -292,8 +296,9 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     vide: articles.length ? null : t(famille ? 'ecran.comptoir.rienAManier' : 'ecran.comptoir.etalVide'),
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
-      faits: choisi.surCommande ? t('ecran.comptoir.delai') : null, mesures: choisi.chose ? enDetail(choisi.chose, cat) : [], qualites: choisi.chose ? qualitesDe(choisi.chose.objet, cat) : [],
-      ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
+      faits: choisi.surCommande ? t('ecran.comptoir.delai') : inconnu(choisi) ? t('ecran.comptoir.magiqueSansGarantie') : null,
+      ...(choisi.chose && !inconnu(choisi) ? { mesures: enDetail(choisi.chose, cat), qualites: qualitesDe(choisi.chose.objet, cat) } : { mesures: [], qualites: [] }),
+      ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId && !inconnu(choisi) ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
       membres: essais.length ? {
         titre: t('ecran.comptoir.pourQui'),
         liste: essais.map((e) => ({

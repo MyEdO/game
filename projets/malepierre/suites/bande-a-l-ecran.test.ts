@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
-import { mondeEnVue } from '../../../src/noyau';
+import { campEnVue, mondeEnVue, type SaveGame } from '../../../src/noyau';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
@@ -28,6 +28,13 @@ function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
   return p;
 }
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+/** La partie de `p` rouverte, sa sauvegarde changée par `changer`. */
+function retouchee(p: Page, changer: (save: SaveGame) => void): Page {
+  const save = lireLaSauvegarde(p.stockage, JOUEUR, AUTO_SLOT)!, stockage = stockageEnMemoire();
+  changer(save);
+  ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, save);
+  return ouvrirLaPage(stockage);
+}
 /** Passe la semaine au camp. */
 function resterAuCamp(p: Page): void {
   presser('r');
@@ -115,14 +122,9 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 120_000);
 
   /** La bande `p` reprise, `sac` au sac de son premier membre. */
-  const chargee = (p: Page, sac: Record<string, number>): Page => {
-    const save = lireLaSauvegarde(p.stockage, JOUEUR, AUTO_SLOT)!;
-    const [chef] = save.data.party;
+  const chargee = (p: Page, sac: Record<string, number>): Page => retouchee(p, ({ data: { party: [chef] } }) => {
     chef.items = [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))];
-    const stockage = stockageEnMemoire();
-    ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, save);
-    return ouvrirLaPage(stockage);
-  };
+  });
   const sac = (p: Page, k = 0) => (p.gardee()!.party[k].items ?? []).map((i) => i.trappingId);
   const combien = (p: Page, id: string, k = 0) => sac(p, k).filter((x) => x === id).length;
 
@@ -182,6 +184,28 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect(p.gardee()!.party[0].items!.map((i) => i.uid)).toEqual(expect.arrayContaining(portes));
   }, 120_000);
 
+  it('au camp, « Prisonniers » s’ouvre dès qu’on en garde, montre le captif et son sort, et rend le camp (MyEdO/game#5215)', () => {
+    const vide = enVille(), PLAQUE = `${EN_SCENE} [data-page-du-lieu="garder"]`, PAGE = `${EN_SCENE} [data-captif]`;
+    expect(vide.$(PLAQUE)).toBeNull();
+    let captif = '';
+    const p = retouchee(vide, ({ data }) => {
+      const { compagnieDuGroupe: gardien, compagnies } = data;
+      const rivale = compagnies.find((c) => c.faction === 'repurgateurs')!;
+      const { heros } = [...rivale.reserve].pop()!;
+      data.compagnies = compagnies.map((c) => (c === rivale ? { ...c, reserve: c.reserve.slice(0, -1) } : c));
+      const { lieu } = compagnies.find((c) => c.id === gardien)!.position!;
+      captif = heros.label;
+      data.detenus = [{ heros, compagnie: rivale.id, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: data.gameTime, captif: { gardien } }];
+    });
+    p.clic(PLAQUE);
+    expect(p.$(PAGE)?.textContent).toContain(captif);
+    p.clic(`${EN_SCENE} [data-sort-du-captif="liberation"]`);
+    p.clic(`${EN_SCENE} [data-jeu*="liberation"]:not([aria-disabled])`);
+    expect(p.gardee()!.detenus).toEqual([]);
+    expect([p.$(PAGE), p.$(PLAQUE)], 'le dernier captif parti, le camp revient').toEqual([null, null]);
+    expect(p.$(`${EN_SCENE} [data-ouvrir="compagnie"]`)).not.toBeNull();
+  }, 120_000);
+
   it('à la page de la semaine, le réglage qui laisse un membre suivre seul son plan', () => {
     const p = enVille('repurgateurs', '');
     presser('r');
@@ -195,10 +219,9 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   }, 60_000);
 
   it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
-    const p = enVille();
-    const suivie = () => mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.piste);
-    for (let n = 0; n < 6 && !suivie(); n++) resterAuCamp(p);
-    const proie = suivie()!;
+    const camp = enVille(), voisin = campEnVue(camp.gardee()!)!.lieux.find((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null))!.id;
+    const p = retouchee(camp, ({ data }) => { data.compagnies = data.compagnies.map((c) => (c.faction === 'repurgateurs' ? { ...c, position: { lieu: voisin } } : c)); });
+    const proie = mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.faction?.id === 'repurgateurs')!;
     expect(proie.piste).toMatchObject({ refus: null });
     const { compagnieDuGroupe: groupe, tourDeCampagne } = p.gardee()!;
     p.clic(AUX_ORDRES);

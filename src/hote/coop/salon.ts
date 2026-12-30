@@ -137,6 +137,8 @@ export interface Salon {
   /** Choisit la faction `faction` pour ce joueur. HÔTE : rend le refus de la table. INVITÉ : la demande part, son refus
    *  revient à `refuserLIntention`. */
   choisirLaFaction(faction: string): string | null;
+  /** Dit à la table que ce joueur joue sa semaine 0 chez lui, ou en revient. */
+  direLaSemaineZero(enCours: boolean): void;
   /** HÔTE : envoie au siège `siege` sa partie `sorte` (`MondeDeLaTable.envoyer`) ; rend le refus de la table ou du monde. */
   envoyerLaPartie(siege: number, sorte: SorteDePartie): string | null;
   /** HÔTE : clôt la fenêtre du monde ou la bataille que tenait le siège `siege` ; rien s'il n'en tient pas. */
@@ -309,7 +311,11 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       },
       getSnapshot: () => (aBandes() ? null : instantaneDeLaCoop(get())),
       onHello: (seat) => table?.saluer(seat),
-      onTable: (m, seat) => (!table ? null : m.kind === 'choix' ? table.choisir(seat, m.faction) : table.rendre(seat, m)),
+      onTable: (m, seat) => {
+        if (m.kind !== 'semaineZero') return !table ? null : m.kind === 'choix' ? table.choisir(seat, m.faction) : table.rendre(seat, m);
+        table?.apprendre(seat, m.enCours);
+        return null;
+      },
       onSeatClosed: (seat) => {
         table?.fermer(seat);
         siegeFerme(get, seat, aviser);
@@ -430,6 +436,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       if (table) return table.choisir(0, faction);
       guest?.envoyer({ kind: 'choix', faction });
       return null;
+    },
+    direLaSemaineZero: (enCours) => {
+      if (table) table.apprendre(0, enCours);
+      else guest?.envoyer({ kind: 'semaineZero', enCours });
     },
     envoyerLaPartie: (siege, sorte) => garanti(table, 'table', 'table du salon hôte').envoyer(siege, sorte),
     cloreLaFenetre: (siege) => table?.clore(siege),

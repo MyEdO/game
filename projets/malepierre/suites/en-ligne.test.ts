@@ -10,11 +10,13 @@ import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { partie } from '../partie';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { ecoutes, lire, livrer, pagesEnLigne, recusAJouer } from '../../../hotes/pions/enLigne.testkit';
+import { vecue } from '../../../hotes/pions/guide';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { GUIDE } from '../guide';
 import { demarrer } from '../page';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
 
-const { aDeux, auxFondations, enCite, fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
+const { aDeux, auxFondations, enCite, fermerLesPages, joueur, monde, recue, tenirLesPages } = pagesEnLigne({
   demarrer, partie, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
 });
 
@@ -22,13 +24,22 @@ describe('la table vue d’un siège (MyEdO/game#5325)', () => {
   const etat = partie.ouvrir(1, undefined, []).partie.etat();
   const vue: TableVue = {
     places: [{ siege: 0, nom: 'Marc', faction: MORDHEIM, etat: 'pret' }, { siege: 1, nom: 'Anna', faction: SIGMAR, etat: 'joue' }],
-    coeur: '5e', moment: 1, siege: 0, code: 'ABC234', chezLui: true, aConfier: [], lien: null,
+    coeur: '5e', niveau: 'aventure', moment: 1, siege: 0, code: 'ABC234', chezLui: true, semaineZero: false, niveaux: GUIDE.niveaux, aConfier: [], lien: null,
   };
   const gestes = (v: Partial<TableVue>) => zonesDeLaTable(etat, { ...vue, ...v })['table.gestes'].map((g) => [g.libelle, g.jeu]);
 
   it('un siège dont la partie ne passe pas se confie, lui seul, à l’ordinateur', () => {
     const confier = [t('ecran.table.confier', { nom: 'Anna' }), { table: 'confier', siege: 1 }];
     expect([gestes({ aConfier: [1] }).slice(-1), gestes({}).some(([, jeu]) => JSON.stringify(jeu) === JSON.stringify(confier[1]))]).toEqual([[confier], false]);
+  });
+
+  it('avant la partie, le niveau de l’hôte se dit à tous ; la semaine 0 s’offre à qui ne l’a pas jouée, et n’empêche pas de fonder', () => {
+    const places: TableVue['places'] = [{ siege: 0, nom: 'Marc', faction: MORDHEIM, etat: 'pret' }, { siege: 1, nom: 'Anna', faction: SIGMAR, etat: 'apprend' }];
+    const vues = (['factions', 'fondation'] as const).map((moment) => zonesDeLaTable(etat, { ...vue, places, moment, niveau: 'cite-maudite', semaineZero: true }));
+    for (const v of vues) expect(v['table.titre'][0].elements[0]).toMatchObject({ texte: expect.stringContaining(t('ecran.table.niveau', { nom: 'Cité maudite' })) });
+    expect(vues.map((v) => v['table.gestes'].map((g) => [g.id, g.refus === null]))).toEqual([
+      [['factions', true], ['semaineZero', true], ['fonder', true]], [['retoucher', true], ['entrer', false]],
+    ]);
   });
 
   it('le lien perdu de l’hôte se dit sous le titre, à la place de l’attente', () => {
@@ -48,10 +59,13 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     expect(marc.geste(t('ecran.table.fonder')), 'sans faction, rien ne se fonde').toBeUndefined();
     await marc.presser(t('ecran.table.choisirMaFaction'));
     await marc.clic('[data-jeu*="4e"]');
+    await marc.clic('[data-jeu*="decouverte"]');
     await marc.choisir(MORDHEIM);
     const fermes = anna.tous('.rang-des-ecus button:disabled');
     expect([fermes.map((b) => b.textContent), anna.tous('.rang-des-ecus button:enabled').length]).toEqual([[expect.stringContaining('Marc')], 7]);
-    expect([...anna.page().querySelectorAll<HTMLButtonElement>('[data-primitive="choixDesRegles"] .plaque')].map((b) => [b.textContent, b.classList.contains('armee'), b.disabled])).toEqual([['4e', true, true], ['5e', false, true]]);
+    expect([...anna.page().querySelectorAll<HTMLButtonElement>('[data-primitive="choixDesRegles"] .plaque')].map((b) => [b.textContent, b.classList.contains('armee'), b.disabled])).toEqual([
+      ['4e', true, true], ['5e', false, true], ['Découverte', true, true], ['Aventure', false, true], ['Cité maudite', false, true],
+    ]);
     expect(marc.geste(t('ecran.table.fonder'))!.disabled, 'Anna choisit encore').toBe(true);
     await anna.choisir(SIGMAR);
     expect(marc.sieges().slice(0, 2)).toEqual([['Marc', nomDe(MORDHEIM), t('ecran.table.choisie')], ['Anna', nomDe(SIGMAR), t('ecran.table.choisie')]]);
@@ -69,6 +83,32 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     entreeDeLAccueil(carl.page(), 'jouer')!.click();
     expect([carl.tous('.rang-des-ecus button:enabled').length, carl.$('.table-en-ligne')], 'Carl joue seul comme avant').toEqual([8, null]);
   }, 120_000);
+
+  it('la semaine 0 se joue seul, avant de fonder : la table le dit, l’hôte fonde sans attendre, et la bande reçue attend au retour, au niveau de l’hôte', async () => {
+    const { marc, anna } = await aDeux();
+    vecue.choisir('due');
+    await marc.presser(t('ecran.table.choisirMaFaction'));
+    await marc.clic('[data-jeu*="decouverte"]');
+    await marc.choisir(MORDHEIM);
+    await anna.choisir(SIGMAR);
+    await anna.presser(t('ecran.niveau.semaineZero'));
+    expect(anna.$('.gs-cite'), 'sa semaine 0 à l’écran').not.toBeNull();
+    expect(marc.sieges()[1]).toEqual(['Anna', nomDe(SIGMAR), t('ecran.table.apprend')]);
+    await marc.presser(t('ecran.table.fonder'));
+    expect([anna.$('.table-en-ligne'), anna.$('[data-geste="commencer"]')], 'la bande reçue ne l’interrompt pas').toEqual([null, null]);
+    await livrer(300);
+    document.querySelector<HTMLElement>('.gs-guide:not([hidden]) [data-guide="passer"]')!.click();
+    await livrer();
+    expect(anna.geste(t('ecran.niveau.semaineZero')), 'passée, elle ne s’offre plus').toBeUndefined();
+    await anna.presser(t('ecran.table.fonderLaMienne'));
+    expect(anna.membres()).toEqual([]);
+    await anna.fonder();
+    await anna.clic('[data-geste="commencer"]:enabled');
+    await marc.fonder();
+    await marc.clic('[data-geste="commencer"]:enabled');
+    await marc.presser(t('ecran.fondation.entrer'));
+    expect([monde(), recue()].map((p) => p.etat().reglageDuTour!.lieutenants?.destin), 'Découverte chez l’hôte et chez elle').toEqual([1, 1]);
+  }, 180_000);
 
   it('deux fondations en parallèle : Anna recharge au milieu de la sienne, puis la retouche ; la cité s’ouvre quand toutes sont prêtes, et aucun ne lit la bande de l’autre', async () => {
     const { relais, marc, anna } = await auxFondations();

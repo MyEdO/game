@@ -3,10 +3,10 @@
  * ce qu'il rapporte ; celui que l'on choisit, dit en pastilles, et ce qui s'y ordonne. Lecteur PUR.
  */
 import {
-  argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, fromBrass, humanizeOp, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
+  argentEnMots, campEnVue, catalogueDu, compagnieParId, DR_DU_CHEF_AGUERRI, entreeDe, fromBrass, humanizeOp, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
   type CampEnVue, type Catalogue, type CompagnieDuPlan, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
 } from '../noyau/index';
-import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
+import { enPhrase, enTete, listeEt, nomEtNombre, pluriel, t } from '../i18n';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { aAlleger, pisteEnScene, type DepartEnScene } from './enScene';
 import type { GroupeDePastilles, Pastille } from './pastille';
@@ -19,8 +19,8 @@ export interface GesteDeLaCite { id: string; nom: string; precision?: string; di
 
 /** Une chose qui distingue un lieu, à son icône ; `mal` : elle dessert. */
 export interface SigneDuLieu { icone: string; mal: boolean }
-/** Une bande sur la carte à son écu (`ecuDe`), son `nom`, et combien des siens s'y voient ; `null` : elle tient le lieu, nul des siens en vue. */
-export interface BandeDuLieu { icone: string | Blason; nom: string; nombre: number | null }
+/** Une bande sur la carte à son écu (`ecuDe`), son `nom`, et combien des siens s'y voient ; `null` : elle tient le lieu, nul des siens en vue ; `fois` : son écu répété, à la taille d'une menace. */
+export interface BandeDuLieu { icone: string | Blason; nom: string; nombre: number | null; fois?: number }
 
 /** Un lieu de la cité, à sa place en fractions du plan : le camp, un lieu où l'on peut aller, ou trop loin ; à qui il est (`couleur`), qui le
  *  tient et s'y voit (`bandes`), ce qui s'en dit d'autre (`dessous`), les `signes` de ce qu'on y gagne et ouvre, puis de ses effets et de ses dangers (`mal`). */
@@ -46,6 +46,8 @@ function bandesAuLieu(s: Partie, monde: PlanMisEnPage, lieu: string): { ici: Com
   return { ici: la.filter((c) => c.vueLe === undefined), vues: la.filter((c) => c.vueLe !== undefined) };
 }
 const DANGERS = { mineure: 'ecran.cite.danger.corruption.mineure', moderee: 'ecran.cite.danger.corruption.moderee', majeure: 'ecran.cite.danger.corruption.majeure' } as const;
+/** Ce que dit d'une menace sa taille. */
+const MENACES = { 1: 'ecran.cite.menace.1', 2: 'ecran.cite.menace.2', 3: 'ecran.cite.menace.3' } as const;
 /** Combien d'objets d'un tirage se nomment avant de se compter. */
 const OBJETS_NOMMES = 4;
 
@@ -56,7 +58,7 @@ function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): s
 }
 
 /** Ce que le lieu `l` change pour la bande : ce qu'elle y gagne et y ouvre à le tenir, ses effets, ses dangers. */
-function atoutsDuLieu({ apports, magie, ouvertures, ferme }: LieuVuDuCamp, cat: Catalogue): Record<'gains' | 'services' | 'effets' | 'dangers', Pastille[]> {
+function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri }: LieuVuDuCamp, cat: Catalogue): Record<'gains' | 'services' | 'effets' | 'dangers', Pastille[]> {
   const deLObjet = (objet: string): string => iconeDeLObjet({ trappingId: objet }, cat);
   const pastille = (sert: boolean) => (icone: string | undefined, nom: string, valeur: string): Pastille => ({ ...(icone && { icone }), nom, ...(valeur && { valeur }), ...(sert ? {} : { mal: true }) }), bon = pastille(true), mal = pastille(false);
   return {
@@ -70,10 +72,10 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme }: LieuVuDuCamp, cat: 
       }
     }),
     services: ferme ? [] : ouvertures.map((o) => bon(o.recrute ? 'outil-de-carte/personnage' : o.icone, o.nom, [...(o.vend ? [o.vend] : []), ...(o.recrute ? [t('ecran.cite.recrues')] : [])].join(', '))),
-    effets: magie.aides.map(({ vents, dr }) => {
+    effets: [...(aguerri === null ? [] : [bon('action/commander', aguerri, t('ecran.cite.effet.aguerri', { dr: DR_DU_CHEF_AGUERRI }))]), ...magie.aides.map(({ vents, dr }) => {
       const domaines = vents.map((v) => entreeDe('domains', v, cat));
       return bon('magie/puissance', domaines.every((x) => x?.famille === 'chaos') ? t('ecran.cite.effet.magieNoire') : t('ecran.cite.effet.magie', { vents: listeEt(domaines.map((x, k) => x?.label ?? vents[k])) }), t('ecran.cite.effet.focalisation', { dr }));
-    }),
+    })],
     dangers: [
       ...apports.flatMap((a) => (a.genre === 'exposition' ? [mal('navigation/mutation', t('ecran.cite.danger.corruption'), t(DANGERS[a.niveau]))]
         : a.genre === 'hostilite' ? [{ icone: ecuDe(a.faction, cat), nom: entreeDe('factions', a.faction, cat)?.label ?? a.faction, valeur: t('ecran.cite.danger.ennemi'), mal: true }] : [])),
@@ -122,14 +124,14 @@ function tenantDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Cat
 /** Qui se trouve au lieu `l`, chacun à son écu : son tenant, les bandes en vue ou vues là, l'éclaireur qui y est ; personne, si l'on y voit. */
 function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catalogue): Pastille[] {
   const { ici, vues } = bandesAuLieu(s, monde, l.id), tenant = tenantDuLieu(s, monde, l, cat);
-  const bandes = [...ici, ...vues].map((c): Pastille => ({
+  const bandes = [...ici, ...vues].flatMap((c): Pastille[] => [{
     icone: ecuDe(c.faction?.id, cat), nom: c.nom, ...(c.vueLe === undefined ? {} : { pale: true }),
     valeur: [
-      ...(tenant?.est(c) ? [t('ecran.cite.tient')] : []),
+      ...(c.menace ? [t(MENACES[c.menace])] : tenant?.est(c) ? [t('ecran.cite.tient')] : []),
       c.vueLe === undefined ? t('ecran.cite.enVue', { n: c.effectif }) : t('ecran.cite.vus', { n: c.effectif, quand: quandDuMonde(c.vueLe) }),
       ...(c.composition?.length ? [listeEt([...new Set(c.composition)].map((nom) => nomEtNombre({ nom, nombre: c.composition!.filter((x) => x === nom).length })))] : []),
     ].join(', '),
-  }));
+  }, ...(c.tresors ?? []).map(({ icone, objet, porteur }): Pastille => ({ icone, nom: objet, valeur: t('ecran.cite.tresor', { porteur }) }))]);
   return [
     ...(tenant && ![...ici, ...vues].some(tenant.est) ? [{ icone: tenant.icone, nom: tenant.nom, valeur: t('ecran.cite.tient') }] : []),
     ...bandes,
@@ -141,8 +143,12 @@ function gensDuLieu(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, cat: Catal
 /** Ce qui s'ordonne au lieu `l`, puis y passer, y envoyer un éclaireur, puis suivre chaque bande qui s'y tient. */
 function gestesDuLieu(s: Partie, l: LieuVuDuCamp, ici: readonly CompagnieDuPlan[], cat: Catalogue): GesteDeLaCite[] {
   const combat = ici.length ? { marque: t('ecran.enScene.combat') } : {};
+  const bataille = l.bataille ? {
+    precision: t('ecran.cite.bataille', { scenario: l.bataille.label }),
+    dit: [l.bataille.annonce, ...(l.bataille.siOnRentre === null ? [] : [t(l.sien ? 'ecran.cite.bataille.rentrer' : 'ecran.cite.bataille.rentre', { scenario: l.bataille.siOnRentre })])].join(' '),
+  } : {};
   const mots = {
-    sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), ...combat },
+    sortir: { nom: t(l.sien ? 'ecran.cite.garder' : 'ecran.cite.aller'), ...bataille, ...combat },
     embusquer: { nom: t('ecran.cite.guetter'), dit: t('ecran.cite.guetter.effet') },
     camper: { nom: t('ecran.cite.camper'), dit: t('ecran.cite.camper.effet'), ...(l.treve ? {} : combat) },
   };
@@ -173,7 +179,7 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
       const lieu = noms.get(l.id) ?? l.id, tenant = monde.lieux.find((x) => x.id === l.id)?.tenant?.nom;
       return tenant ? t('ecran.cite.repaireA', { lieu, tenant }) : t('ecran.cite.repaire', { lieu });
     }), ...(siens.length ? [] : [t('ecran.cite.sansQuartier')])],
-    aAlleger: null, gestes: siens.flatMap((l) => passageAuLieu(l, cat).map((g) => ({ ...g, id: `passer/${l.id}`, nom: noms.get(l.id) ?? l.id, precision: listeEt(l.ouvertures.map((o) => o.nom)) }))),
+    aAlleger: null, gestes: siens.flatMap((l) => passageAuLieu(l, cat).map((g) => ({ ...g, id: `passer/${l.id}`, nom: noms.get(l.id) ?? l.id, precision: enTete(listeEt(l.ouvertures.map((o) => enPhrase(o.nom)))) }))),
   };
 }
 
@@ -235,7 +241,7 @@ export function citeEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | nu
       const { ici } = bandesAuLieu(s, monde, id), tient = tenantDuLieu(s, monde, l, cat);
       return [{
         id, nom, x, y, etat: l.aPortee ? 'offert' : 'loin', sien: l.sien, couleur: tenant?.couleur ?? null,
-        bandes: [...(l.sien ? [{ icone: ecuDe(nous?.faction, cat), nom: t('ecran.cite.aVous'), nombre: null }] : []), ...(tient && !ici.some(tient.est) ? [{ icone: tient.icone, nom: tient.nom, nombre: null }] : []), ...ici.map((c) => ({ icone: ecuDe(c.faction?.id, cat), nom: c.nom, nombre: c.effectif }))],
+        bandes: [...(l.sien ? [{ icone: ecuDe(nous?.faction, cat), nom: t('ecran.cite.aVous'), nombre: null }] : []), ...(tient && !ici.some(tient.est) ? [{ icone: tient.icone, nom: tient.nom, nombre: null }] : []), ...ici.map((c) => ({ icone: ecuDe(c.faction?.id, cat), nom: c.nom, nombre: c.effectif, ...(c.menace && { fois: c.menace }) }))],
         dessous: l.ferme ? t('ecran.cite.fermeAVous') : null, signes: signesDuLieu(l, cat),
       }];
     }),

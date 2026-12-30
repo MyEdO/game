@@ -15,6 +15,7 @@ import type { Visite } from './immersion';
 import { campagneAReprendre } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
+import { oublierLeTutoriel } from './guide';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { MondeGarde } from '../../src/hote/coop/protocol';
 import { portsDeLaPage } from '../../src/hote/coop/page';
@@ -325,11 +326,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     seuil.hidden = true;
     seuil.querySelector('.vue')!.replaceChildren();
   };
-  // Le monde ne s'observe que de tour en tour ; la partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325
+  // Le monde ne s'observe que de tour en tour, d'une carte d'où le groupe peut partir ; la partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325 ; MyEdO/game#5215
   const duTour = partie.contenu.reglageDuTour !== null, enLigne = duTour && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour ? ['observer' as const] : [])], enScene !== undefined);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), ...(duTour && !enLigne ? ['observer' as const] : [])], enScene !== undefined);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
@@ -390,6 +391,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     else titrer();
   }, (reglage) => {
     jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, null);
+    oublierLeTutoriel(stockage);
     titrer();
   });
   const revenirALaCarte = (selecteur: string) => {

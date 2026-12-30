@@ -55,7 +55,7 @@
 .gs-ecran { box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(22 * var(--u)) calc(24 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u)) calc(42 * var(--u)); }
 .gs-ecran > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(34 * var(--u)); }
 .gs-ecran > header h1 { font-size: calc(56 * var(--u)); }
-.gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise) { max-width: calc(45vw - 60 * var(--u)); }
+.gs-ecran > header:has(> .gs-bourse) > :is(h1, .gs-devise, .gs-dit, .gs-refus) { max-width: calc(45vw - 60 * var(--u)); }
 .gs-ecran > header > p:not(.gs-sous-titre, .gs-refus, .gs-dit) { font: max(16px, calc(20 * var(--u)))/1.25 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-ecran > header > .gs-outils { margin-left: auto; }
 :is(.gs-refus, .gs-dit) { padding: calc(8 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .93); }
@@ -102,6 +102,7 @@
 .gs-chrome .gs-ligne { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; width: 100%; padding: calc(10 * var(--u)) calc(32 * var(--u)); font: max(16px, calc(24 * var(--u)))/1.22 Alegreya, serif; }
 .gs-ligne > .gs-touche { margin-right: calc(14 * var(--u)); }
 .gs-ligne > .gs-rond { grid-row: 1 / 3; align-self: center; width: calc(64 * var(--u)); margin-right: calc(16 * var(--u)); }
+.gs-ligne > [data-primitive="picto"] { align-self: center; margin-right: calc(12 * var(--u)); }
 .gs-ligne > b { grid-column: 2; font-weight: 400; }
 .gs-ligne > small { grid-column: 2 / -1; }
 .gs-ligne[aria-disabled="true"] { color: var(--gs-refuse); }

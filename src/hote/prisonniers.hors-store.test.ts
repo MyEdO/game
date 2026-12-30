@@ -69,7 +69,7 @@ describe('les prisonniers en zones', () => {
       expect(voies(seule)[2]).toMatchObject({ exige: expect.stringMatching(/^Discrétion · .+ · un essai par semaine$/), prix: expect.stringMatching(/^\d+ %$/) });
       const avecLots = service({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }, { service: 'siens' }, 'siens');
       expect(voies(avecLots)[1]).toMatchObject({ refus: null, jeu: { type: 'echangerDesCaptifs', args: [groupeDe(o), 'konrad', 'lena'] } });
-      expect(voies(service({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }, {}, 'captifs'))[1]).toMatchObject({ refus: null, prix: 'lena' });
+      expect(voies(service({ ...s, ...lenaPrise(s), postesDesLieux: LOTS(s) }, {}, 'captifs'))[1]).toMatchObject({ refus: null, exige: expect.stringContaining('lena') });
     });
   });
 });

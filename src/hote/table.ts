@@ -5,7 +5,7 @@ import { compteEnLettres, t } from '../i18n';
 import { enListe } from '../lib/enListe';
 import { garanti } from '../lib/garanti';
 import type { EtatDeLaTable, PlaceDeLaTable } from './coop/protocol';
-import { bouton, entite, ligne, portraitDe, puce, type Bouton, type Entite, type GesteDeLaTable, type Ligne, type Portrait, type Ton } from './elements';
+import { bouton, choix, entite, ligne, portraitDe, puce, type Bouton, type Entite, type GesteDeLaTable, type Ligne, type Portrait, type Ton } from './elements';
 import { zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 
@@ -35,13 +35,13 @@ const FIGURES = 3;
 type PartieNeutre = Parameters<typeof zonesDeLaPartie>[0] & Parameters<typeof zonesDeLaFondation>[0];
 
 /** La table vue d'un siège : ce qu'elle dit à tous, le `siege` qui regarde, le `code` de la partie, sa partie est-elle
- *  ouverte chez lui (`chezLui`), les sièges qu'il peut confier à l'ordinateur (`aConfier`), et ce qui retient son lien. */
-export interface TableVue extends EtatDeLaTable { siege: number; code: string; chezLui: boolean; aConfier: readonly number[]; lien: string | null }
+ *  ouverte chez lui (`chezLui`), a-t-il encore sa semaine 0 à jouer (`semaineZero`), les niveaux entre lesquels l'hôte choisit, les sièges qu'il peut confier à l'ordinateur (`aConfier`), et ce qui retient son lien. */
+export interface TableVue extends EtatDeLaTable { siege: number; code: string; chezLui: boolean; semaineZero: boolean; niveaux: readonly { id: string; nom: string }[]; aConfier: readonly number[]; lien: string | null }
 
 /** Où en est la place `p` au moment `moment` de la table, et son ton. */
 function etatDuSiege({ etat }: PlaceDeLaTable, moment: EtatDeLaTable['moment']): Ligne {
   const [cle, ton] = ({
-    absent: ['ecran.table.absent', 'alerte'], parti: ['ecran.table.absent', 'alerte'], choisit: ['ecran.table.choisit', 'neutre'], fonde: ['ecran.table.fonde', 'neutre'], ensuite: ['ecran.table.ensuite', 'neutre'], joue: ['ecran.table.joue', 'neutre'],
+    absent: ['ecran.table.absent', 'alerte'], parti: ['ecran.table.absent', 'alerte'], choisit: ['ecran.table.choisit', 'neutre'], apprend: ['ecran.table.apprend', 'neutre'], fonde: ['ecran.table.fonde', 'neutre'], ensuite: ['ecran.table.ensuite', 'neutre'], joue: ['ecran.table.joue', 'neutre'],
     affaire: ['ecran.table.affaire', 'neutre'], fini: ['ecran.table.fini', 'neutre'], bataille: ['ecran.table.seBat', 'neutre'], attendu: ['ecran.table.attendu', 'alerte'],
     pret: [moment === 'factions' ? 'ecran.table.choisie' : moment === 'fondation' ? 'ecran.table.prete' : 'ecran.table.ordres', 'reussite'],
   } as const satisfies Record<PlaceDeLaTable['etat'], readonly [string, Ton]>)[etat];
@@ -70,21 +70,22 @@ function semaineEnLigne({ places, siege }: TableVue): string {
 }
 
 /** Les gestes de la table `v` pour le siège qui la regarde. */
-function gestesDeLaTable({ places, siege, moment, chezLui, aConfier }: TableVue): Bouton[] {
+function gestesDeLaTable({ places, siege, moment, chezLui, semaineZero, aConfier }: TableVue): Bouton[] {
   const moi = garanti(places.find((p) => p.siege === siege), String(siege), 'place de la table');
   const geste = (table: GesteDeLaTable, libelle: string, refus: string | null = null, focus = false): Bouton => ({ ...bouton(table, libelle, { table }, false, refus), focus });
-  const attente = attendus(places);
+  const attente = attendus(places), indecis = places.filter((p) => p.etat !== 'pret' && p.etat !== 'apprend').map((p) => p.nom);
   const confier = places.filter((p) => aConfier.includes(p.siege))
     .map((p) => bouton(`confier/${p.siege}`, t('ecran.table.confier', { nom: p.nom }), { table: 'confier', siege: p.siege }));
   if (moi.etat === 'fini') return confier;
   if (moi.faction === undefined) return [geste('factions', t('ecran.table.choisirMaFaction'), null, true), ...confier];
+  const apprendre = semaineZero ? [geste('semaineZero', t('ecran.niveau.semaineZero'), null, moment === 'factions' && siege !== 0)] : [];
   if (moment === 'factions') {
-    return [geste('factions', t('ecran.groupe.factions.changer')), ...(siege === 0 ? [geste('fonder', t('ecran.table.fonder'),
-      places.length < 2 ? t('ecran.table.fonder.seul') : places.some((p) => p.etat !== 'pret') ? t('ecran.table.attend', { noms: enListe(places.filter((p) => p.etat !== 'pret').map((p) => p.nom)) }) : null, true)] : []), ...confier];
+    return [geste('factions', t('ecran.groupe.factions.changer')), ...apprendre, ...(siege === 0 ? [geste('fonder', t('ecran.table.fonder'),
+      places.length < 2 ? t('ecran.table.fonder.seul') : indecis.length ? t('ecran.table.attend', { noms: enListe(indecis) }) : null, true)] : []), ...confier];
   }
   if (moment === 'fondation') {
     return [
-      ...(moi.etat === 'pret' ? [geste('retoucher', t('ecran.table.retoucher'))] : chezLui ? [geste('reprendre', t('ecran.table.fonderLaMienne'), null, siege !== 0)] : []),
+      ...(moi.etat === 'pret' ? [geste('retoucher', t('ecran.table.retoucher'))] : chezLui ? [geste('reprendre', t('ecran.table.fonderLaMienne'), null, siege !== 0), ...apprendre] : []),
       ...(siege === 0 ? [geste('entrer', t('ecran.fondation.entrer'), attente ? t('ecran.table.attend', { noms: attente }) : null, true)] : []), ...confier,
     ];
   }
@@ -99,7 +100,7 @@ export function zonesDeLaTable(etat: PartieNeutre, v: TableVue): ZonesDeLaTable 
   const { places, moment } = v;
   const libres = moment === 'factions' ? PLACES - places.length : 0;
   const autres = t('ecran.table.autres', { n: compteEnLettres(factions.length - places.filter((p) => p.faction !== undefined).length, 'f') });
-  const sous = v.lien ?? (typeof moment !== 'number' ? autres : etatDeLaBataille(places) ?? semaineEnLigne(v));
+  const sous = v.lien ?? (typeof moment !== 'number' ? [autres, ...v.niveaux.filter((n) => n.id === v.niveau).map((n) => t('ecran.table.niveau', { nom: n.nom }))].join(' · ') : etatDeLaBataille(places) ?? semaineEnLigne(v));
   return {
     'table.titre': [entite('table', typeof moment === 'number' ? t('ecran.table.semaine', { n: moment }) : t('ecran.table.titre', { monde: garanti(etat.worldMap, 'worldMap', 'carte de la table').label }), [ligne('attend', sous, v.lien ? 'alerte' : 'neutre')])],
     'table.code': [ligne('code', v.code)],
@@ -116,14 +117,17 @@ export function zonesDeLaTable(etat: PartieNeutre, v: TableVue): ZonesDeLaTable 
 }
 
 /** Les zones du choix de la faction pour le siège qui regarde la table `v` : chaque faction d'un autre joueur refusée de
- *  son nom, et les règles, que l'hôte seul change, avant la fondation des bandes. */
-export function factionsEnLigne(etat: PartieNeutre, { places, siege, coeur, moment }: TableVue): Pick<ZonesDeLaPartie, 'groupe.factions' | 'groupe.coeur'> & ZonesDeLaFondation {
+ *  son nom, les règles et le niveau de difficulté, que l'hôte seul change, avant la fondation des bandes. */
+export function factionsEnLigne(etat: PartieNeutre, { places, siege, coeur, niveau, niveaux, moment }: TableVue): Pick<ZonesDeLaPartie, 'groupe.factions' | 'groupe.coeur'> & ZonesDeLaFondation {
   const zones = zonesDeLaPartie(etat, null, []), fondation = zonesDeLaFondation(etat);
   const refusDesRegles = siege !== 0 ? t('ecran.table.regles.hote') : moment === 'factions' ? null : t('ecran.table.regles.ouverte');
   return {
     ...fondation,
     'fondation.monde': [...fondation['fondation.monde'], ligne('ligne', t(places.length > 1 ? 'ecran.table.enLigne' : 'ecran.table.enLigne.seul', { n: places.length }))],
-    'groupe.coeur': zones['groupe.coeur'].map((c) => ({ ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: (b.jeu as { coeur: Coeur }).coeur === coeur, refus: refusDesRegles })) })),
+    'groupe.coeur': [
+      ...zones['groupe.coeur'].map((c) => ({ ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: (b.jeu as { coeur: Coeur }).coeur === coeur, refus: refusDesRegles })) })),
+      ...(niveaux.length ? [choix('niveau', t('ecran.niveau.choix'), niveaux.map(({ id, nom }) => bouton(`niveau/${id}`, nom, { niveau: id }, id === niveau, refusDesRegles)))] : []),
+    ],
     'groupe.factions': zones['groupe.factions'].map((f) => ({
       ...f, elements: f.elements.map((e) => {
         if (e.type !== 'bouton') return e;

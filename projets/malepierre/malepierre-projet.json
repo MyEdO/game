@@ -112612,6 +112612,34 @@
      "etablissement": {
       "id": "empoisonneuse"
      }
+    },
+    {
+     "id": "maitre-krempe",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 9
+     },
+     "label": "Maître Krempe",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "curiosites"
+     }
     }
    ],
    "dialogues": [],
@@ -164882,6 +164910,44 @@
        {
         "id": "entrer",
         "label": "« Montrez-moi vos fioles. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "ouvrirLEtablissement",
+          "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ]
+     },
+     {
+      "id": "curiosites",
+      "kind": {
+       "id": "cabinet-de-curiosites"
+      },
+      "label": "Le marchand de curiosités",
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "receleurs"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      },
+      "hostLine": "« Ne touchez à rien. »\n\n*Il touche à tout, l’un après l’autre, et retire vite ses doigts.*\n\n« Celui-ci porte bonheur. Celui-là, je ne sais pas ce qu’il porte. »",
+      "offres": [
+       {
+        "id": "entrer",
+        "label": "« Qu’avez-vous de rare, cette semaine ? »",
         "flow": {
          "kind": "effet",
          "effet": {

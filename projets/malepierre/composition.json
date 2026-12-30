@@ -507,6 +507,22 @@
     "embauche": {
      "semaines": 60
     }
+   },
+   "chimere": {
+    "char": {
+     "M": 6,
+     "capacite-de-combat": 65,
+     "capacite-de-tir": 55,
+     "force": 63,
+     "endurance": 52,
+     "initiative": 50,
+     "agilite": 54,
+     "dexterite": null,
+     "intelligence": 24,
+     "force-mentale": 40,
+     "sociabilite": null,
+     "B": 40
+    }
    }
   },
   "factions": {
@@ -580,7 +596,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "execution"
    },
    "morts-sans-repos": {
     "couleur": "#8a5a2a",
@@ -769,7 +786,24 @@
      "gold": 12,
      "silver": 0,
      "brass": 0
-    }
+    },
+    "passive": [
+     {
+      "op": "incomingAttackMod",
+      "mode": "distance",
+      "amount": -20
+     },
+     {
+      "op": "incomingTestMod",
+      "skills": [
+       {
+        "id": "perception"
+       }
+      ],
+      "amount": -20
+     }
+    ],
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
    },
    "amulette-d-argent-vertueux": {
     "price": {
@@ -835,6 +869,304 @@
      "brass": 0
     },
     "horsCommerce": true
+   },
+   "porte-bonheur": {
+    "price": {
+     "gold": 10,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "mitigateIncoming",
+      "mode": "blessures",
+      "dice": {
+       "n": 1,
+       "sides": 6
+      }
+     }
+    ],
+    "recharge": {
+     "heures": 24
+    }
+   },
+   "relique": {
+    "price": {
+     "gold": 15,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true,
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "premierEvite",
+      "quoi": "testDePsy",
+      "psychType": {
+       "id": "peur"
+      },
+      "periode": "rencontre"
+     },
+     {
+      "op": "premierEvite",
+      "quoi": "testDePsy",
+      "psychType": {
+       "id": "terreur"
+      },
+      "periode": "rencontre"
+     }
+    ]
+   },
+   "etendard": {
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "aura",
+      "rangeM": 12,
+      "affects": "allies",
+      "porteurCompris": true,
+      "passive": [
+       {
+        "op": "testMod",
+        "amount": 20,
+        "contexte": "psych"
+       }
+      ]
+     }
+    ]
+   },
+   "crampons": {
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "passive": [
+     {
+      "op": "grantReverseToken",
+      "skill": {
+       "id": "escalade"
+      }
+     }
+    ]
+   },
+   "biere-de-bugman-xxxxxx-pinte": {
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "horsCommerce": true,
+    "consumable": {
+     "kind": "effet",
+     "effet": {
+      "type": "ops",
+      "ops": [
+       {
+        "op": "immunitePsy",
+        "psychTypes": [
+         "peur"
+        ]
+       }
+      ]
+     }
+    },
+    "consumableDuration": {
+     "heures": {
+      "dice": {
+       "n": 1,
+       "sides": 10
+      }
+     }
+    }
+   },
+   "chausse-trappes": {
+    "categorie": "distance",
+    "subType": {
+     "id": "lancer"
+    },
+    "range": {
+     "bf": 1
+    },
+    "damage": {
+     "aucun": true
+    },
+    "capabilities": {
+     "detruitAuLancer": true
+    },
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "sequence",
+       "etapes": [
+        {
+         "kind": "test",
+         "test": {
+          "skill": {
+           "id": "athletisme"
+          },
+          "difficulty": "difficile",
+          "label": "Chausse-trappes"
+         },
+         "reussite": {
+          "kind": "sequence",
+          "etapes": []
+         },
+         "echec": {
+          "kind": "effet",
+          "effet": {
+           "type": "ops",
+           "on": "target",
+           "ops": [
+            {
+             "op": "wounds",
+             "amount": {
+              "dice": {
+               "n": 1,
+               "sides": 10
+              }
+             },
+             "ignoreTB": false,
+             "ignoreAP": false
+            },
+            {
+             "op": "condition",
+             "id": {
+              "id": "surpris"
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "kind": "effet",
+         "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+           {
+            "op": "zone",
+            "shape": "disc",
+            "radiusM": 1,
+            "durationRounds": 100,
+            "franchit": "entree",
+            "onCross": {
+             "kind": "test",
+             "test": {
+              "skill": {
+               "id": "athletisme"
+              },
+              "difficulty": "difficile",
+              "label": "Chausse-trappes"
+             },
+             "reussite": {
+              "kind": "sequence",
+              "etapes": []
+             },
+             "echec": {
+              "kind": "effet",
+              "effet": {
+               "type": "ops",
+               "on": "target",
+               "ops": [
+                {
+                 "op": "wounds",
+                 "amount": {
+                  "dice": {
+                   "n": 1,
+                   "sides": 10
+                  }
+                 },
+                 "ignoreTB": false,
+                 "ignoreAP": false
+                },
+                {
+                 "op": "condition",
+                 "id": {
+                  "id": "surpris"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "anneau-de-coups": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "massue-brise-tibias": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "couronne-de-commandement": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "anneau-de-protection": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "amulette-d-opale": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
+   },
+   "egorgeuse": {
+    "price": {
+     "gold": 50,
+     "silver": 0,
+     "brass": 0
+    },
+    "availability": "exotique",
+    "horsCommerce": true
    }
   },
   "lieuxServices": {
@@ -899,7 +1231,8 @@
      "cape-2",
      "calotte-de-cuir",
      "veste-de-cuir",
-     "jambieres-en-cuir"
+     "jambieres-en-cuir",
+     "patte-de-lapin"
     ]
    },
    "avitailleur": {
@@ -925,7 +1258,8 @@
      "rapiere",
      "fleuret",
      "main-gauche",
-     "brise-epee"
+     "brise-epee",
+     "etendard"
     ]
    }
   },
@@ -968,6 +1302,14 @@
       }
      }
     ]
+   }
+  },
+  "qualities": {
+   "gromril": {
+    "capabilities": {
+     "facteurDePrix": 4,
+     "alliage": "gromril"
+    }
    }
   }
  },
@@ -1795,7 +2137,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "rancon"
    },
    {
     "id": "soeurs-de-sigmar",
@@ -1885,7 +2228,8 @@
      "pretre-guerrier-5e": {
       "id": "habit-de-soeur-de-sigmar"
      }
-    }
+    },
+    "captifs": "rancon"
    },
    {
     "id": "culte-des-possedes",
@@ -1985,7 +2329,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "execution"
    },
    {
     "id": "clan-eshin",
@@ -2084,7 +2429,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "execution"
    },
    {
     "id": "mercenaires-de-marienburg",
@@ -2198,7 +2544,8 @@
       "attitude": "hostile"
      }
     ],
-    "richesseDeDepartPct": 20
+    "richesseDeDepartPct": 20,
+    "captifs": "rancon"
    },
    {
     "id": "morts-vivants",
@@ -2299,7 +2646,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "execution"
    },
    {
     "id": "peaux-vertes",
@@ -2399,7 +2747,8 @@
       },
       "attitude": "hostile"
      }
-    ]
+    ],
+    "captifs": "execution"
    },
    {
     "id": "choses-du-bois-mort",
@@ -20345,7 +20694,20 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "hache-naine-en-gromril",
+       "epee-en-gromril",
+       "marteau-nain-en-gromril",
+       "grande-hache-naine-en-gromril",
+       "pierre-de-serment",
+       "biere-de-bugman-xxxxxx-pinte"
+      ]
+     }
+    ]
    },
    {
     "id": "armurier-des-corbeaux",
@@ -20482,7 +20844,9 @@
      "pied-de-biche",
      "patte-de-lapin",
      "cordes-d-ail",
-     "symbole-religieux"
+     "symbole-religieux",
+     "chausse-trappes",
+     "crampons"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -20491,7 +20855,18 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "camouflarbre",
+       "feu-liquide",
+       "empennage-de-griffon",
+       "pointes-barbelees"
+      ]
+     }
+    ]
    },
    {
     "id": "empoisonneur",
@@ -20516,7 +20891,84 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "long-sommeil",
+       "baiser-de-la-vouivre",
+       "furie-du-preyton"
+      ]
+     },
+     {
+      "nombre": 1,
+      "parmi": [
+       "potion-de-puissance",
+       "potion-de-vol",
+       "potion-d-invisibilite",
+       "nectar-de-vitalite",
+       "panacea-universalis"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "potion-de-puissance"
+      },
+      "price": {
+       "gold": 15,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "potion-de-vol"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "potion-d-invisibilite"
+      },
+      "price": {
+       "gold": 25,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "nectar-de-vitalite"
+      },
+      "price": {
+       "gold": 25,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "panacea-universalis"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "receleur",
@@ -20576,7 +21028,43 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "epee-en-ithilmar",
+       "dague-en-ithilmar",
+       "lame-epineuse",
+       "arbalete-de-poing-a-repetition",
+       "lames-de-brassard"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "lames-de-brassard"
+      },
+      "price": {
+       "gold": 6,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "lame-epineuse"
+      },
+      "price": {
+       "gold": 3,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "libraire-des-ruines",
@@ -20602,7 +21090,42 @@
      "book": "livre-de-base",
      "page": 290,
      "note": "LDB 59 l.15-50"
-    }
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "baton-enchante",
+       "baguette-de-jade",
+       "baguette-tellurique",
+       "relique"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "baguette-de-jade"
+      },
+      "price": {
+       "gold": 40,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "baguette-tellurique"
+      },
+      "price": {
+       "gold": 50,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     }
+    ]
    },
    {
     "id": "forge-du-cloitre",
@@ -20720,7 +21243,9 @@
      "veste-de-cuir",
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
-     "plastron-de-cuir"
+     "plastron-de-cuir",
+     "sarbacane",
+     "flechette-de-sarbacane"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -20760,7 +21285,10 @@
      "veste-de-cuir",
      "jambieres-en-cuir",
      "justaucorps-de-cuir",
-     "plastron-de-cuir"
+     "plastron-de-cuir",
+     "epee-en-obsidienne",
+     "masse-en-obsidienne",
+     "plastron-du-chaos"
     ],
     "resaleRate": 0.5,
     "bargainSkill": 45,
@@ -20895,6 +21423,133 @@
      "page": 290,
      "note": "LDB 59 l.15-50"
     }
+   },
+   {
+    "id": "marchand-de-curiosites",
+    "type": "merchants",
+    "label": "Marchand de curiosités",
+    "categorie": {
+     "categories": [
+      "trapping",
+      "melee",
+      "distance",
+      "armor"
+     ]
+    },
+    "rayon": [
+     "patte-de-lapin",
+     "medaille-magique"
+    ],
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "maison": "Assortiment et prix d’un quartier de Mordheim, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 290,
+     "note": "LDB 59 l.15-50"
+    },
+    "raretes": [
+     {
+      "nombre": 2,
+      "parmi": [
+       "anneau-de-coups",
+       "coiffe-de-maille-silencieuse",
+       "cotte-de-maille-silencieuse",
+       "chausses-de-maille-silencieuse",
+       "pierre-assoiffee",
+       "bottes-du-remords-soudain"
+      ]
+     },
+     {
+      "nombre": 1,
+      "parmi": [
+       "porte-bonheur",
+       "cor-de-guerre",
+       "sable-de-projection"
+      ]
+     }
+    ],
+    "tarifs": [
+     {
+      "objet": {
+       "id": "anneau-de-coups"
+      },
+      "price": {
+       "gold": 40,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "coiffe-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 15,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "cotte-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 30,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "chausses-de-maille-silencieuse"
+      },
+      "price": {
+       "gold": 20,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "sable-de-projection"
+      },
+      "price": {
+       "gold": 5,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique"
+     },
+     {
+      "objet": {
+       "id": "pierre-assoiffee"
+      },
+      "price": {
+       "gold": 8,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique",
+      "nonIdentifie": true
+     },
+     {
+      "objet": {
+       "id": "bottes-du-remords-soudain"
+      },
+      "price": {
+       "gold": 6,
+       "silver": 0,
+       "brass": 0
+      },
+      "availability": "exotique",
+      "nonIdentifie": true
+     }
+    ]
    }
   ],
   "lieux-services.json": [
@@ -20902,7 +21557,7 @@
     "id": "armurerie-naine",
     "type": "lieux-services",
     "label": "Armurerie naine",
-    "desc": "mailles, plaques, armes naines",
+    "desc": "mailles, plaques, armes naines, une ou deux en gromril",
     "metier": "Armurier nain",
     "metierF": "Armurière naine",
     "icon": "objet/arme",
@@ -20995,7 +21650,7 @@
     "id": "atelier-de-pieges",
     "type": "lieux-services",
     "label": "Atelier de pièges",
-    "desc": "filets, pièges, cordes, lanternes",
+    "desc": "filets, pièges, chausse-trappes, crampons, munitions rares",
     "metier": "Piégeur",
     "metierF": "Piégeuse",
     "icon": "navigation/atelier",
@@ -21022,7 +21677,7 @@
     "id": "empoisonneuse",
     "type": "lieux-services",
     "label": "Officine de poisons",
-    "desc": "poisons pour les lames",
+    "desc": "poisons pour les lames, potions rares",
     "metier": "Empoisonneur",
     "metierF": "Empoisonneuse",
     "icon": "marchand/panier",
@@ -21079,7 +21734,7 @@
     "id": "pieces-elfiques",
     "type": "lieux-services",
     "label": "Pièces elfiques",
-    "desc": "armures d’ithilmar, arcs et capes elfiques",
+    "desc": "arcs, capes, armures et lames d’ithilmar",
     "metier": "Contrebandier",
     "metierF": "Contrebandière",
     "icon": "objet/arme",
@@ -21109,7 +21764,7 @@
     "id": "cabinet-de-l-erudit",
     "type": "lieux-services",
     "label": "Cabinet de l’érudit",
-    "desc": "cartes de la cité, grimoires, livres saints",
+    "desc": "cartes de la cité, grimoires, reliques et bâtons de sorcier",
     "metier": "Érudit",
     "metierF": "Érudite",
     "icon": "fichier/document",
@@ -21365,6 +22020,33 @@
     "ateliers": [
      "atelier-forgeron"
     ]
+   },
+   {
+    "id": "cabinet-de-curiosites",
+    "type": "lieux-services",
+    "label": "Cabinet de curiosités",
+    "desc": "objets magiques et porte-bonheur, un de chaque",
+    "metier": "Marchand de curiosités",
+    "metierF": "Marchande de curiosités",
+    "icon": "objet/cristal",
+    "merchantArchetype": {
+     "id": "marchand-de-curiosites"
+    },
+    "offres": [
+     {
+      "id": "entrer",
+      "flow": {
+       "kind": "effet",
+       "effet": {
+        "type": "ouvrirLEtablissement",
+        "ecran": "boutique"
+       }
+      },
+      "temps": {
+       "minutes": 0
+      }
+     }
+    ]
    }
   ],
   "trappings.json": [
@@ -21399,11 +22081,10 @@
       "bonus": 1
      },
      {
-      "op": "skillDRBonus",
+      "op": "grantReverseToken",
       "skill": {
        "id": "escalade"
-      },
-      "bonus": 2
+      }
      }
     ],
     "source": {
@@ -21436,11 +22117,8 @@
     "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
     "passive": [
      {
-      "op": "skillDRBonus",
-      "skill": {
-       "id": "perception"
-      },
-      "bonus": 1
+      "op": "decalageDeSite",
+      "mod": 10
      }
     ],
     "source": {
@@ -22132,6 +22810,603 @@
      "page": 306,
      "note": "Repère de l’effet et du prix, sans l’objet"
     }
+   },
+   {
+    "id": "hache-naine-en-gromril",
+    "type": "trappings",
+    "label": "Hache naine en gromril",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "taille"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "guide-des-nains",
+     "page": 93,
+     "note": "DPG 25 l.20"
+    },
+    "shape": {
+     "id": "hache"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "typesDeDegats": [
+     "hache"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "epee-en-gromril",
+    "type": "trappings",
+    "label": "Épée en gromril",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 3,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "marteau-nain-en-gromril",
+    "type": "trappings",
+    "label": "Marteau nain en gromril",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "assommante"
+     },
+     {
+      "id": "perforante"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 4,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "archives-de-l-empire-1",
+     "page": 94,
+     "note": "ADE I 08 l.141"
+    },
+    "shape": {
+     "id": "marteau_guerre"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "typesDeDegats": [
+     "contondant"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "grande-hache-naine-en-gromril",
+    "type": "trappings",
+    "label": "Grande hache naine en gromril",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+     "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": "Longue",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 6
+    },
+    "qualities": [
+     {
+      "id": "taille"
+     },
+     {
+      "id": "percutante"
+     },
+     {
+      "id": "epuisante"
+     },
+     {
+      "id": "gromril"
+     }
+    ],
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "guide-des-nains",
+     "page": 93,
+     "note": "DPG 25 l.25"
+    },
+    "shape": {
+     "id": "grande_hache"
+    },
+    "rangement": {
+     "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "typesDeDegats": [
+     "hache"
+    ],
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "epee-en-ithilmar",
+    "type": "trappings",
+    "label": "Épée en ithilmar",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "rapide"
+     }
+    ],
+    "price": {
+     "gold": 9,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "dague-en-ithilmar",
+    "type": "trappings",
+    "label": "Dague en ithilmar",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": "Très courte",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 2
+    },
+    "qualities": [
+     {
+      "id": "rapide"
+     }
+    ],
+    "price": {
+     "gold": 5,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 294,
+     "note": "LDB 62 l.37"
+    },
+    "shape": {
+     "id": "dague"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "cor-de-guerre",
+    "type": "trappings",
+    "label": "Cor de guerre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "consumable": {
+     "kind": "si",
+     "condition": {
+      "kind": "roundDeCombat"
+     },
+     "alors": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": 20,
+         "skills": [
+          {
+           "id": "commandement"
+          }
+         ],
+         "durationRounds": 1
+        }
+       ]
+      }
+     }
+    },
+    "recharge": {
+     "heures": 24
+    },
+    "maison": "Objet de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 308,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "sarbacane",
+    "type": "trappings",
+    "label": "Sarbacane d’Eshin",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "range": 16,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "aucun": true
+    },
+    "qualities": [],
+    "price": {
+     "gold": 8,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "munitions": [
+     "flechette-de-sarbacane"
+    ],
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 295,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    },
+    "shape": {
+     "id": "fronde"
+    },
+    "rangement": {
+     "id": "ceinture_d"
+    },
+    "onHitEffects": [
+     {
+      "trigger": "onHit",
+      "on": "victime",
+      "flow": {
+       "kind": "test",
+       "test": {
+        "characteristic": "endurance",
+        "skill": {
+         "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "when": {
+         "kind": "not",
+         "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+           "id": "poison"
+          }
+         }
+        },
+        "menace": "poison"
+       },
+       "reussite": {
+        "kind": "sequence",
+        "etapes": []
+       },
+       "echec": {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "target",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empoisonne"
+           },
+           "value": 1
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "flechette-de-sarbacane",
+    "type": "trappings",
+    "label": "Fléchettes de sarbacane",
+    "accord": "femininPluriel",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+     "id": "fronde"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+     "gold": 1,
+     "silver": 0,
+     "brass": 0
+    },
+    "horsCommerce": true,
+    "reserveeA": {
+     "id": "clan-eshin"
+    },
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "source": {
+     "book": "livre-de-base",
+     "page": 296,
+     "note": "Repère de l’Encombrement, sans l’objet"
+    }
+   },
+   {
+    "id": "epee-en-obsidienne",
+    "type": "trappings",
+    "label": "Épée en obsidienne",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "devastatrice"
+     },
+     {
+      "id": "desequilibree"
+     }
+    ],
+    "price": {
+     "gold": 12,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "epee"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215.",
+    "bladed": true
+   },
+   {
+    "id": "masse-en-obsidienne",
+    "type": "trappings",
+    "label": "Masse en obsidienne",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+     "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "localisation": null,
+    "pa": null,
+    "damage": {
+     "plusBF": true,
+     "flat": 4
+    },
+    "qualities": [
+     {
+      "id": "devastatrice"
+     },
+     {
+      "id": "desequilibree"
+     }
+    ],
+    "price": {
+     "gold": 12,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 296
+    },
+    "shape": {
+     "id": "masse"
+    },
+    "rangement": {
+     "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
+   },
+   {
+    "id": "plastron-du-chaos",
+    "type": "trappings",
+    "label": "Plastron du Chaos",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+     "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "localisation": "Corps",
+    "pa": 3,
+    "damage": null,
+    "qualities": [
+     {
+      "id": "impenetrable"
+     }
+    ],
+    "price": {
+     "gold": 40,
+     "silver": 0,
+     "brass": 0
+    },
+    "source": {
+     "book": "livre-de-base",
+     "page": 300,
+     "note": "LDB 63 l.58"
+    },
+    "shape": {
+     "id": "plastron"
+    },
+    "horsCommerce": true,
+    "maison": "Arme de Mordheim, effet et prix, valeurs d’adaptation MyEdO/game#5215."
    }
   ],
   "groups.json": [

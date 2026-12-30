@@ -14,7 +14,7 @@ import {
 } from './joueurDeCampagne/seance';
 import type { LancementDePartie } from '../../src/hote/joueurDeCampagne';
 import { suivreLeGuide } from './guide';
-import { finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
+import { choisirLaFaction, finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { combattantDeLEcran } from '../../src/hote/projection';
 import { monterLaGestion } from './pageDeGestion';
@@ -60,7 +60,7 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
   });
   brancherLaSeance(seance);
   const { guide } = jeu.campagne;
-  if (guide && !tableEnLigne) suivreLeGuide(guide, { stockage: jeu.stockage, dessins, vie, semaineZero: () => !!seance.semaineZero?.enCours, passer: () => { finirLaSemaineZero(seance, true); rendre(seance); } });
+  if (guide) suivreLeGuide(guide, { stockage: jeu.stockage, dessins, vie, tu: () => !!tableEnLigne && !!section.hidden, semaineZero: () => !!seance.semaineZero?.enCours, enCombat: combatOuvert, passer: () => { finirLaSemaineZero(seance, true); rendre(seance); } });
   const { joueur, reprise } = seance;
   tenter(seance, () => { if (tableEnLigne && reprise && (tableEnLigne.sorte ?? 'semaine') === 'semaine' && joueur.avancement() !== 'enCampagne' && joueur.lieu()) joueur.entrer((c) => poserLeCoup(seance, c)); });
   return {
@@ -77,6 +77,7 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
       afficher({ type: 'repos', refus: null });
       section.hidden = true;
     },
+    vivreLaSemaineZero: (faction: string, aLaTable: () => void) => tenter(seance, () => choisirLaFaction(seance, faction, aLaTable)),
     entrer: () => tenter(seance, () => seance.joueur.commencer((c) => poserLeCoup(seance, c))),
     resoudre: () => resoudre(seance),
     finAilleurs: () => seance.joueur.finAilleurs(),
@@ -130,5 +131,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour, sortie: Sortie = SORTIES.titre) => { ouvrirLaSeance(contexte, section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, sortie); },
     /** Ouvre sous `section` la partie `lancement` d'un joueur à la table `table`. MyEdO/game#5325 */
     enLigne: (section: HTMLElement, lancement: LancementDePartie, table: TableDeLaSession) => ouvrirLaSeance(contexte, section, lancement, () => {}, SORTIES.enLigne, table),
+    /** Ouvre sous `section` la semaine 0 de la faction `faction`, qu'un joueur vit seul avant de rejoindre la table par `retour`. MyEdO/game#5215 */
+    semaineZero(section: HTMLElement, faction: string, retour: () => void) {
+      const session = ouvrirLaSeance(contexte, section, { graine: graine() }, retour, SORTIES.enLigne);
+      session.vivreLaSemaineZero(faction, retour);
+      return session;
+    },
   };
 }

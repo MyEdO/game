@@ -13,6 +13,7 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
 import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
@@ -232,7 +233,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     expect(refusDeRecruter(o, service)).toBe(refusDit(o, { motif: 'candidatsDejaLa' }));
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();
-    auSiege(o, recrue!.engagement.type, [...recrue!.engagement.args]);
+    lesDesA(1, 1, () => auSiege(o, recrue!.engagement.type, [...recrue!.engagement.args]));
     expect(placeDuHeros(o.partie.etat(), recrue!.id)).toMatchObject({ compagnie: o.partie.etat().compagnieDuGroupe, heros: { gages: {} } });
   });
 

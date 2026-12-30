@@ -24,6 +24,7 @@ export const objets = {
   'mf.traceDeDisponibilite': 'Disponibilité',
   'mf.quantiteDisponible': 'disponible ×{qty}',
   'mf.de.disponibilite': 'Disponibilité — {article}',
+  'mf.de.rarete': 'Rareté de la semaine',
   'mf.de.quantite': 'Quantité — {article}',
   'mf.guildeTitre': 'Membres de Guildes',
   'mf.guildeArticleARechercher': '{article} (contacts de Guilde)',

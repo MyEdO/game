@@ -1,12 +1,15 @@
 /** Les notes de l'entretien, prises au fil des jours et débitées après l'écriture du groupe. */
 import { REGLE_DU_STATUT } from '../../engine/ruleRefs';
 import { t } from '../../i18n';
-import { type Carnet, type Entretien, type ServicesDuMembre, nourriParSonTravail } from './faits';
+import { type Carnet, type Entretien, type Note, type ServicesDuMembre, nourriParSonTravail } from './faits';
 import type { Combatant } from '../../engine/types';
-import { type Cotisation, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from '../bourseFlow';
+import {
+  type Cotisation, bourseCouvre, cotisationDeLaCompagnie, faitsDuMouvement, payeursDeLaCotisation, payFromGroup, porteursDeLaCotisation, refusDuMontant,
+} from '../bourseFlow';
 import { fromBrass, fromBrassParCle, toBrass } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
-import { coutDUnJour } from '../../engine/trainDeVie';
+import { coutDUnJour, type MotifDeDepense } from '../../engine/trainDeVie';
+import type { SourceDuFait } from '../../engine/journal';
 import type { Jeu, Logement, MembreDeLaReserve } from '../etat';
 import { type PendingRest, serviceBrass } from '../restFlow';
 import { type PlaceDeLaBete, noteDuService, sejourClos, sejourEnAttente } from '../lieuDeLaReserve';
@@ -21,17 +24,19 @@ export const dater = (ent: Entretien, id: string, jour: number, brass: number) =
   ent.depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
 };
 /** Ajoute `prix` sous, au profit de `h`, à la note `cle` du carnet `carnet`, payée par la cotisation `cotisation`, si ses
- *  porteurs couvrent les notes cumulées sous `cle`, et la compagnie de `h` les siennes avec celles de ses membres ; rend le
- *  succès. Les notes se débitent après l'écriture du groupe. */
+ *  payeurs couvrent les notes cumulées sous `cle`, et le pot de la compagnie de `h` toutes celles qui se prennent sur lui ; rend le
+ *  succès. Les notes se débitent après l'écriture du groupe. MyEdO/game#7875 */
 const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: number, cle: string, cotisation: Cotisation | undefined): boolean => {
   if (prix === 0) return true;
+  const s = ent.get();
   const note = carnet.get(cle) ?? { cotisation, du: 0, parts: {} };
   const du = (ent.dus.get(cle) ?? 0) + prix;
-  if (refusDuMontant(ent.get(), fromBrass(du), cotisation)) return false;
+  if (refusDuMontant(s, fromBrass(du), cotisation)) return false;
   const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
-  if (compagnie !== ent.etat.compagnieDuGroupe) {
+  const pot = porteursDeLaCotisation(s, { compagnie });
+  if (payeursDeLaCotisation(s, cotisation).every((x) => pot.includes(x))) {
     const enCommun = (ent.dusEnCommun.get(compagnie) ?? 0) + prix;
-    if ((cle === compagnie || ent.dus.has(compagnie)) && refusDuMontant(ent.get(), fromBrass(enCommun), { compagnie })) return false;
+    if (!bourseCouvre(pot, fromBrass(enCommun))) return false;
     ent.dusEnCommun.set(compagnie, enCommun);
   }
   ent.dus.set(cle, du);
@@ -101,24 +106,23 @@ export const persister = (ent: Entretien, detenus: Jeu['detenus']): void => {
     } : compagnie)),
   });
 };
-/** Débite les carnets : notes de logement, couverts, frais des bêtes. */
+/** Débite les carnets : notes de logement, frais des bêtes, couverts ; la bourse d'un seul maître paie avant la cotisation où elle entre. */
 export const debiterLesCarnets = (ent: Entretien): void => {
   // LDB 66 l.12-16 ; MyEdO/game#5906
   for (const [cle, { cotisation, du, parts }] of ent.notes) {
     garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
   }
-  // LDB 57 l.36 ; MyEdO/game#7129
-  for (const [cle, { cotisation, du, parts }] of ent.couverts) {
-    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
+  const debiter = (cle: string, { cotisation, du, parts }: Note, motif: MotifDeDepense, source: SourceDuFait) => {
+    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif, beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note couverte');
     const payeurs = Object.keys(debits);
-    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
-  }
-  // AA 09 l.167 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
+    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, source).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  };
+  // AA 09 l.167 ; LDB 66 l.14
   const frais = [['upkeep.pitanceDesBetes', ent.pitances], ['upkeep.ecurieDesBetes', ent.ecuries]] as const;
-  const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, ...note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
-  for (const { libelle, cle, cotisation, du, parts } of [...desBetes.filter((n) => n.seul), ...desBetes.filter((n) => !n.seul)]) {
-    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'service', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'frais des bêtes couverts');
-    const payeurs = Object.keys(debits);
-    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, { libelle: t(libelle) }).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
-  }
+  const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
+  const debiterLesBetes = (seul: boolean) => { for (const f of desBetes) if (f.seul === seul) debiter(f.cle, f.note, 'service', { libelle: t(f.libelle) }); };
+  debiterLesBetes(true);
+  // LDB 57 l.36 ; MyEdO/game#7129
+  for (const [cle, note] of ent.couverts) debiter(cle, note, 'trainDeVie', sourceDuCouvert());
+  debiterLesBetes(false);
 };

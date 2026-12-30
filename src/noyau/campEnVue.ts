@@ -22,11 +22,13 @@ import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { meilleurEclaireur } from './eclaireurs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { chefDeBande } from './lieutenants';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
 import { expositionDesDecors } from './monde/footprint';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { perilDeLaFouille, type PerilDeLaFouille } from './sites';
+import { batailleDuLieu, chefsQuiOntDefendu, type BatailleDuLieu } from './scenariosDeBataille';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxHorsDeVue } from './vueDesBandes';
@@ -50,8 +52,9 @@ export interface OuvertureDuLieu { id: string; nom: string; icone?: string; vend
 export interface MagieDuQuartier { aides: { vents: readonly string[]; dr: number }[]; rateGrave: boolean }
 
 /** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ; `peril` : ce que sa fouille cache de corrompu (`perilDeLaFouille`) ;
+ *  `bataille` : celle qui s'y livrerait ce tour-ci (`batailleDuLieu`), `aguerri` : le nom du chef de la bande s'il y a déjà défendu (`chefsQuiOntDefendu`) ;
  *  `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu en vue ; `eclaireur` : celui qui y est déjà parti. */
-export interface LieuVuDuCamp { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; peril: PerilDeLaFouille | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null; eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
+export interface LieuVuDuCamp { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; peril: PerilDeLaFouille | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; bataille: BatailleDuLieu | null; aguerri: string | null; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null; eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
 
 /** La carte vue du camp `camp` ; `logis` : le nom de son logis (`logisDuCamp`), `null` : le lieu même ; `revenir` : le geste qui y ramène le groupe passé chez lui, `null` à son camp ; `rester` : l'ordre d'y passer le tour. */
 export interface CampEnVue { camp: IdDeLieu; logis: string | null; revenir: GesteFermable | null; rester: GesteFermable; lieux: LieuVuDuCamp[] }
@@ -113,6 +116,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const portee = new Set(lieuxAPortee(s, c, ctx).map((p) => p.id)), siens = new Set(lieuxTenus(s, c).map((p) => p.id));
   const gestes = gestesDuCamp(s, c.id), membres = effectifDeLaCompagnie(s, c.id);
   const passer = (lieu: IdDeLieu): GesteFermable => ({ geste: { verbe: 'passerChezSoi', args: [c.id, lieu] }, refus: refusDePasserChezSoi(s, c.id, lieu) });
+  const chef = chefDeBande(s, c.id);
   const horsDeVue = new Set(s.reglageDuTour?.eclaireurs ? lieuxHorsDeVue(s, c) : []), eclaireur = meilleurEclaireur(s, c);
   const parti = c.eclaireur && membres.find((h) => h.id === c.eclaireur!.membre), enVoyage = parti ? nomDe(parti) : null;
   return {
@@ -123,6 +127,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
       const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
         id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), peril: perilDeLaFouille(s, p, c.id), magie: magieDuQuartier(p, membres, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
+        bataille: treve ? null : batailleDuLieu(s, p.id, c), aguerri: chef && chefsQuiOntDefendu(s, p.id).has(chef.id) ? nomDe(chef) : null,
         mene: [...new Set(routesConnues(carte, p.id, ctx).map((r) => otherEnd(r, p.id)))].filter((l) => l !== camp),
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
         eclairer: horsDeVue.has(p.id) && eclaireur && c.eclaireur?.lieu !== p.id ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, p.id] }, refus: refusDEnvoyerUnEclaireur(s, c.id, p.id), heros: eclaireur.heros, chances: eclaireur.chances } : null,

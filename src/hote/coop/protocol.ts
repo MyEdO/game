@@ -22,16 +22,16 @@ import type { Coeur, IssueDuGroupe, SaveGame } from '../../noyau/index';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { estObjet } from '../../lib/objet.mjs';
 
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire', 'jet', 'bataille'] as const;
 /** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, une affaire du tour, une
  *  fenêtre du monde que sa bande tient, ou la bataille qu'elle livre à un autre joueur. MyEdO/game#6356 ; MyEdO/game#6358 */
 export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
 
-const ETATS_DE_PLACE = ['choisit', 'fonde', 'ensuite', 'joue', 'affaire', 'bataille', 'pret', 'fini', 'absent', 'attendu', 'parti'] as const;
+const ETATS_DE_PLACE = ['choisit', 'apprend', 'fonde', 'ensuite', 'joue', 'affaire', 'bataille', 'pret', 'fini', 'absent', 'attendu', 'parti'] as const;
 
-/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `fini`, sa bande a fini la
+/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `apprend`, il joue sa semaine 0 chez lui, `fini`, sa bande a fini la
  *  campagne, `absent`, elle attend son retour, `attendu`, sa bataille aussi, `parti`, sa faction est à qui la prend. */
 export interface PlaceDeLaTable {
   siege: number;
@@ -64,11 +64,11 @@ export interface MondeGarde { save: SaveGame; participant: number }
 
 /** Où en est la table : ses joueurs choisissent leur faction, fondent leur bande, ou jouent la semaine de ce numéro. */
 export type MomentDeLaTable = 'factions' | 'fondation' | number;
-/** Ce que la table dit à tous : ses places, le cœur de règles de la partie et son moment. */
-export interface EtatDeLaTable { places: PlaceDeLaTable[]; coeur: Coeur; moment: MomentDeLaTable }
+/** Ce que la table dit à tous : ses places, le cœur de règles de la partie, son niveau de difficulté (`Guide.niveaux`), `null` d'un jeu qui n'en a pas, et son moment. */
+export interface EtatDeLaTable { places: PlaceDeLaTable[]; coeur: Coeur; niveau: string | null; moment: MomentDeLaTable }
 
 /** Ce qu'un siège dit à la table. */
-export type MessageDUnSiege = { kind: 'choix'; faction: string } | ({ kind: 'rendue' } & PartieRendue);
+export type MessageDUnSiege = { kind: 'choix'; faction: string } | { kind: 'semaineZero'; enCours: boolean } | ({ kind: 'rendue' } & PartieRendue);
 /** Ce que la table dit à un siège. */
 export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | ({ kind: 'vue' } & VueEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'monde' } & MondeGarde) | ({ kind: 'table' } & EtatDeLaTable);
 
@@ -123,6 +123,8 @@ export function parseMessage(raw: string): NetMessage | null {
       return typeof m.texte === 'string' ? { kind: 'intent-refused', texte: m.texte } : null;
     case 'choix':
       return typeof m.faction === 'string' ? { kind: 'choix', faction: m.faction } : null;
+    case 'semaineZero':
+      return typeof m.enCours === 'boolean' ? { kind: 'semaineZero', enCours: m.enCours } : null;
     case 'partie': {
       const sorte = SORTES_DE_PARTIE.find((s) => s === m.sorte);
       return typeof m.id === 'string' && sorte !== undefined && estObjet(m.save)
@@ -146,9 +148,9 @@ export function parseMessage(raw: string): NetMessage | null {
       if (!Array.isArray(m.places)) return null;
       const places = m.places.map(lirePlace);
       const coeur = coeurSchema.options.find((c) => c === m.coeur);
-      const { moment } = m;
-      return coeur !== undefined && places.every((p) => p !== null) && (moment === 'factions' || moment === 'fondation' || typeof moment === 'number')
-        ? { kind: 'table', places, coeur, moment } : null;
+      const { moment, niveau } = m;
+      return coeur !== undefined && (niveau === null || typeof niveau === 'string') && places.every((p) => p !== null) && (moment === 'factions' || moment === 'fondation' || typeof moment === 'number')
+        ? { kind: 'table', places, coeur, niveau, moment } : null;
     }
     case 'error':
       if (m.reason === 'protocol-mismatch' && typeof m.expected === 'number' && typeof m.got === 'number')

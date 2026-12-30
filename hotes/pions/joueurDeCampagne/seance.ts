@@ -17,6 +17,7 @@ import type { dessinsDeLaPage, installerLaPage } from '../page';
 import type { MotsDesCommandes } from '../../kit/commandes';
 import type { SujetDeConversation, marcheEnScene } from '../../../src/hote/enScene';
 import type { OngletDeFiche } from '../../kit/ficheDeScene';
+import type { RegardAuxCaptifs } from '../../../src/hote/captifsEnScene';
 import { REGARD_NEUF, type RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
 import type { RoutePrise } from '../../../src/hote/bilanDeLaRoute';
@@ -24,6 +25,7 @@ import { semaineAuJournal } from '../../../src/hote/bilanDeLaSemaine';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../../src/hote/elements';
 import type { EcranDeLaCarte, EcranDeLaCarteOuvert } from '../ecranDeLaCarte';
 import type { monterLaGestion } from '../pageDeGestion';
+import type { PageDuLieu } from '../pageDeGestion/vue';
 import type { monterLeVoile } from '../voile';
 import type { monterLEcranDeScene } from '../ecranDeScene';
 import { fouilleDuTourJoue } from '../../../src/hote/gainsEnScene';
@@ -108,6 +110,8 @@ export interface SemaineZero extends Pick<Campagne, 'campagne' | 'roster' | 'fon
   coeur: ReturnType<PartieDuJoueur['coeur']>;
   enCours: { restes: ReturnType<PartieDuJoueur['preter']>; finir: () => void } | null;
   issue: IssueDeLaSemaineZero | null;
+  /** Rend la main à la table d'une partie en ligne. */
+  aLaTable?: () => void;
   pretes: ReturnType<ReturnType<PartieDuJoueur['preter']>> | undefined;
 }
 
@@ -141,13 +145,15 @@ export interface EtatDeSeance {
   metiersVus?: readonly string[];
   /** Qui a parlé en dernier au groupe, et ce qu'il disait en dernier. */
   parole: { id: string; nom: string; dit: string } | null;
-  /** `lieuTenu` : une page du lieu où le groupe commande (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | 'lieuTenu' | 'pistes' | null;
+  /** `PageDuLieu` : cette page du lieu où il se tient (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | PageDuLieu | 'pistes' | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
   troupe: string | null;
   renvoyer: boolean;
+  /** Le captif que montre la page des prisonniers, et ce que le joueur songe à en faire. */
+  captif: RegardAuxCaptifs;
   /** L'onglet de la fiche en scène, qui tient d'un membre à l'autre, et le geste à choix que le joueur y a déroulé. */
   onglet: OngletDeFiche;
   deroule: string;
@@ -239,7 +245,7 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    ouvert: null, membre: null, troupe: null, renvoyer: false, captif: { captif: null, sort: null }, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],

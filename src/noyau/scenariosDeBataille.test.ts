@@ -8,7 +8,16 @@ import { buildScene } from './mapSpec';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 import type { Scene } from './monde/scene';
-import { bordsDuDeploiement, poseDuScenario, scenarioDeLaRencontre, sceneDuScenario, type ObjetTire, type ScenarioDeBataille } from './scenariosDeBataille';
+import {
+  bordsDuDeploiement,
+  chefsQuiOntDefendu,
+  poseDuScenario,
+  scenarioDeLaRencontre,
+  scenarioDuLieu,
+  sceneDuScenario,
+  type ObjetTire,
+  type ScenarioDeBataille,
+} from './scenariosDeBataille';
 import { refusDuReglageDuTour } from './tourDeCampagne/rencontre';
 import { type RencontreDuTour } from './tourDeCampagne/etat';
 
@@ -33,19 +42,23 @@ const scene = (lieux: string[] = []): Scene => {
 type Rencontre = Extract<RencontreDuTour, { camps: unknown }>;
 const AU_LIEU: Rencontre = { lieu: { lieu: LIEU }, camps: [[LA], [LB]], fait: 9 };
 const EN_CHEMIN: Rencontre = { route: 'r' as never, minute: 60, camps: [[LA], [LB]], fait: 9 };
-interface Monde { scenarios?: ScenarioDeBataille[]; tenant?: string | null; graine?: number; arrivees?: [string, number][]; reserves?: [Combatant[], Combatant[]] }
+interface Monde { scenarios?: ScenarioDeBataille[]; tenant?: string | null; graine?: number; arrivees?: [string, number][]; reserves?: [Combatant[], Combatant[]]; rentree?: string; menace?: string }
 /** Les membres debout `ids` d'une compagnie. */
 const membres = (...ids: string[]) => ids.map((id) => ({ heros: { id, label: id, wounds: { current: 10, max: 10 }, conditions: [] } })) as unknown as Combatant[];
-/** Le monde d'une rencontre : ses deux compagnies, le tenant de son lieu, et par arrivée la minute de son départ. */
-const monde = ({ scenarios = [scenario('seul')], tenant = null, graine = 1, arrivees = [], reserves = [membres('a1', 'a2', 'a3', 'a4', 'a5'), membres('b1', 'b2', 'b3', 'b4')] }: Monde = {}): Jeu => ({
+/** La compagnie `id`, menée par `chef`, rentre défendre le lieu au tour `numero`. */
+const defense = (id: string, numero = 3, chef = 'a1') => ({ rang: 90 + numero, fait: { genre: 'defense', numero, compagnie: { id, nom: id }, lieu: { id: LIEU, nom: LIEU }, chef: { id: chef, nom: chef } } });
+/** Le monde d'une rencontre : ses deux compagnies, celle qui est une menace (`menace`) à son lieu, le tenant de son lieu, et par arrivée la minute de son départ. */
+const monde = ({ scenarios = [scenario('seul')], tenant = null, graine = 1, arrivees = [], rentree, menace, reserves = [membres('a1', 'a2', 'a3', 'a4', 'a5'), membres('b1', 'b2', 'b3', 'b4')] }: Monde = {}): Jeu => ({
   tourDeCampagne: { numero: 3, debut: 0, graine, ordres: {}, trajets: {}, rencontres: [AU_LIEU] },
   reglageDuTour: { duree: 60, rencontre: 'rencontre', rencontres: 'jouees', scenarios },
   worldMap: { id: 'carte', label: 'Carte', places: [{ id: LIEU, label: LIEU, pos: { x: 0, y: 0 }, scene: { id: 'plateau' } }], routes: [] }, tenants: tenant ? { [LIEU]: { faction: { id: tenant } } } : {}, party: [], compagnieDuGroupe: LA,
-  compagnies: [{ id: LA, faction: FA, reserve: reserves[0] }, { id: LB, faction: FB, reserve: reserves[1] }],
-  faitsDuTour: arrivees.flatMap(([id, arrivee], i) => [
+  profilsDeCompagnie: { gardien: { menace: 1 } },
+  compagnies: [{ id: LA, faction: FA, reserve: reserves[0] }, { id: LB, faction: FB, reserve: reserves[1] }]
+    .map((c) => (c.id === menace ? { ...c, position: { lieu: LIEU }, pilotage: { profil: 'gardien' } } : c)),
+  faitsDuTour: [...(rentree ? [defense(rentree)] : []), ...arrivees.flatMap(([id, arrivee], i) => [
     { rang: 2 * i, fait: { genre: 'depart', numero: 3, compagnie: { id, nom: id }, arrivee, origine: 0 } },
     { rang: 2 * i + 1, fait: { genre: 'arrivee', numero: 3, compagnie: { id, nom: id }, lieu: { id: LIEU, nom: LIEU }, origine: 2 * i } },
-  ]),
+  ])],
 } as unknown as Jeu);
 const GRAINES = Array.from({ length: 60 }, (_, i) => i + 1);
 
@@ -55,6 +68,10 @@ describe('qui défend (MyEdO/game#5215)', () => {
   it('le camp du tenant du lieu, l’un ou l’autre, quelle que soit la graine', () => {
     expect(new Set(GRAINES.map((graine) => defenseur({ graine, tenant: FA })))).toEqual(new Set([0]));
     expect(new Set(GRAINES.map((graine) => defenseur({ graine, tenant: FB })))).toEqual(new Set([1]));
+  });
+
+  it('la menace, quel que soit le tenant', () => {
+    expect(new Set(GRAINES.map((graine) => defenseur({ graine, tenant: FA, menace: LB, scenarios: [scenario('garde', { situations: ['gardee'] })] })))).toEqual(new Set([1]));
   });
 
   it('au lieu libre, le premier arrivé ; celui qui y était l’est toujours', () => {
@@ -79,11 +96,23 @@ describe('le scénario tiré (MyEdO/game#5215)', () => {
   });
 
   it('seuls ceux de la situation, et aucun quand le réglage n’en a pas', () => {
-    const scenarios = (['tenu', 'libre', 'chemin'] as const).map((x) => scenario(x, { situations: [x] }));
+    const scenarios = (['gardee', 'rentre', 'tenu', 'libre', 'chemin'] as const).map((x) => scenario(x, { situations: [x] }));
     expect(new Set(tires({ scenarios, tenant: FA }))).toEqual(new Set(['tenu']));
+    expect(new Set(tires({ scenarios, tenant: FB, rentree: LB, menace: LB }))).toEqual(new Set(['gardee']));
+    expect(new Set(tires({ scenarios, tenant: 'faction-absente' }))).toEqual(new Set(['tenu']));
+    expect(new Set(tires({ scenarios, tenant: FB, rentree: LB }))).toEqual(new Set(['rentre']));
     expect(new Set(tires({ scenarios }))).toEqual(new Set(['libre']));
     expect(new Set(tires({ scenarios }, EN_CHEMIN))).toEqual(new Set(['chemin']));
     expect(scenarioDeLaRencontre({ ...monde(), reglageDuTour: { duree: 60, rencontre: 'rencontre', rencontres: 'jouees' } }, AU_LIEU, scene())).toBeNull();
+  });
+
+  it('celui que son lieu annonce d’avance, quelles que soient les bandes qui s’y battent', () => {
+    const scenarios = [scenario('un'), scenario('deux'), scenario('trois')];
+    const annonces = GRAINES.map((graine) => scenarioDuLieu(monde({ scenarios, graine }), LIEU, scene())?.id);
+    expect(new Set(annonces)).toEqual(new Set(['un', 'deux', 'trois']));
+    expect(tires({ scenarios })).toEqual(annonces);
+    expect(tires({ scenarios }, { ...AU_LIEU, camps: [[LB], [LA]] })).toEqual(annonces);
+    expect(scenarioDuLieu(monde({ scenarios: [...scenarios, scenario('gardee', { situations: ['gardee'] })], menace: LB }), LIEU, scene())?.id).toBe('gardee');
   });
 
   it('un plateau sans lieu nommé ne tire aucun scénario de lieux ; ses pièces n’en sont pas', () => {
@@ -139,6 +168,22 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
   });
 });
 
+describe('le chef qui a défendu un lieu y commande mieux (MyEdO/game#5215)', () => {
+  const issue = (vainqueur: string, numero: number) => ({ rang: 190 + numero, fait: { genre: 'issue', numero, origine: 0, lieu: { id: LIEU, nom: LIEU }, vainqueurs: [{ id: vainqueur, nom: vainqueur }] } });
+  const apres = (...faits: unknown[]) => ({ ...monde(), faitsDuTour: faits }) as Jeu;
+
+  it('une fois sa défense gagnée, à ce lieu', () => {
+    expect([...chefsQuiOntDefendu(apres(defense(LA, 1), issue(LA, 1)), LIEU)]).toEqual(['a1']);
+    expect([...chefsQuiOntDefendu(apres(defense(LA, 1), issue(LA, 1)), lieuDeTest('ailleurs'))]).toEqual([]);
+    expect([apres(defense(LA, 1), issue(LB, 1)), apres(defense(LA, 1), issue(LA, 2)), apres(issue(LA, 1))].map((s) => chefsQuiOntDefendu(s, LIEU).size), 'perdue, d’un autre tour, sans défense').toEqual([0, 0, 0]);
+  });
+
+  it('la bataille ne le dit que s’il est là', () => {
+    const aguerris = (chef: string) => scenarioDeLaRencontre(apres(defense(LA, 1, chef), issue(LA, 1)), AU_LIEU, scene())!.aguerris;
+    expect([aguerris('a1'), aguerris('parti')]).toEqual([['a1'], []]);
+  });
+});
+
 describe('la phrase du scénario dit le nombre qu’il faut à cet effectif (MyEdO/game#5215)', () => {
   const PHRASE = { attaque: 'Il vous en faut {nombre}.', defense: 'Il leur en faut {nombre}.' };
   const dite = (pour: 'attaquant' | 'tous', tenant: string, a: number, b: number) => {
@@ -161,7 +206,7 @@ describe('la phrase du scénario dit le nombre qu’il faut à cet effectif (MyE
 describe('la scène du scénario (MyEdO/game#5215)', () => {
   const BORDS = { groupe: { x: 0, y: 0, w: 2, h: 12 }, ennemis: { x: 18, y: 0, w: 2, h: 12 } };
   const posee = (o: Partial<ScenarioDeBataille>, defenseur: 0 | 1, s = scene(['etal', 'puits'])) =>
-    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [] });
+    sceneDuScenario(s, 'rencontre', { scenario: scenario('x', o), defenseur, lieux: (s.effectZones ?? []).slice(0, 2), objets: [], reserve: [], aguerris: [] });
 
   it('les bords sont ceux du déploiement, deux cases, sur l’axe qui sépare les camps', () => {
     const s = scene();

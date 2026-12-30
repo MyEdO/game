@@ -843,6 +843,7 @@ function texteDuTour(f: FaitDuTour): string {
       return dire('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), nbDuPerdant: nb(perdant) });
     }
     case 'croisement': return f.compagnies.length === 1 ? dire('tour.journal.croisement.seule', { lieu: f.lieu.nom, bande: f.compagnies[0].nom }) : dire(f.fouilles ? 'tour.journal.croisement.fouille' : 'tour.journal.croisement', { lieu: f.lieu.nom, bandes: noms(f.compagnies) });
+    case 'defense': return dire('tour.journal.defense', { bande: f.compagnie.nom, lieu: enPhrase(f.lieu.nom) });
     case 'fouille': return dire('tour.journal.fouille', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, rangee: f.rangee.nom });
     case 'contrat-offert': return dire('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
     case 'bande-partie': return dire('tour.journal.bandePartie', { compagnie: f.compagnie.nom });

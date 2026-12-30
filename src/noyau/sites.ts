@@ -35,7 +35,7 @@ import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { deDeLaTableTiree, facesDuDe, findTableEntry, tableOuverte } from '../engine/tables';
-import { opsDuPorteur } from '../engine/trauma';
+import { passifsAvecLesTraits } from '../engine/trauma';
 import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
@@ -172,9 +172,13 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
 }
 
 /** Ce que les membres debout de la compagnie `compagnie` ajoutent au dé de la table de sites qu'elle ouvre (op passive
- *  `decalageDeSite`). Salzenmund 65 l.44 */
-const decalageDuDeDeSite = (s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number =>
-  membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', s.catalogue)).reduce((n, o) => n + o.mod, 0);
+ *  `decalageDeSite`), une même source comptée une fois quel que soit le nombre de ses porteurs. Salzenmund 65 l.44 */
+function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number {
+  const parSource = new Map<string, number>();
+  for (const { op, src } of membresDebout(s, compagnie).flatMap((h) => passifsAvecLesTraits(h, s.catalogue)))
+    if (op.op === 'decalageDeSite') parSource.set(`${src?.category}/${src?.id}`, op.mod);
+  return [...parSource.values()].reduce((n, mod) => n + mod, 0);
+}
 
 /** Refus d'agir au site : le lieu qu'une autre bande joue (`refusDuLieuOccupe`), ou une fouille en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : aucun. PUR. */

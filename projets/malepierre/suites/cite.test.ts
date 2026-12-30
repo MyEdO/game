@@ -79,6 +79,17 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     for (const { id } of cite(o).lieux) expect(dit(id), id).not.toMatch(/undefined|\{|\[/);
   });
 
+  it('une menace dit sa taille et le trésor que porte son chef ; son quartier dit la bataille qui s’y joue, et une seule fois son écu par degré', () => {
+    const o = campagneDe('clan-eshin');
+    const { choisi, lieux } = cite(o, 'amphitheatre');
+    const gens = choisi.atouts.find((a) => a.titre === t('ecran.cite.gens'))!.liste.map((x) => `${x.nom} ${x.valeur}`).join('\n');
+    expect(gens).toContain(t('ecran.cite.menace.1'));
+    expect(gens).toContain(`Massue brise-tibias ${t('ecran.cite.tresor', { porteur: 'Cornes-Noires' })}`);
+    const ecus = (id: string) => lieux.find((l) => l.id === id)!.bandes.map((b) => b.fois);
+    expect([ecus('amphitheatre'), ecus('fosse')]).toEqual([[1], [3]]);
+    expect(choisi.gestes.find((g) => g.id === 'sortir')).toMatchObject({ precision: expect.stringMatching(/^Scénario : ./), dit: expect.stringMatching(/./) });
+  });
+
   it('du camp, les quartiers que la bande tient et ce qu’ils lui ouvrent : y passer ne prend pas la semaine, et l’on en revient ; perdu, il n’est plus offert', () => {
     const o = campagneDe('clan-eshin');
     const siens = () => cite(o, 'quartier-pauvre').choisi;

@@ -271,7 +271,7 @@ export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'c
 /** Ce qu'un joueur fait à la table d'une partie en ligne (`table.ts`) : choisir sa faction, ouvrir la fondation des bandes,
  *  revenir à la partie qu'il joue, retoucher sa bande fondée, entrer dans la cité, revoir la carte ou sa bande une fois ses
  *  ordres donnés, ou confier la bande d'un siège à l'ordinateur. */
-export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
+export type GesteDeLaTable = 'factions' | 'semaineZero' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
 
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
@@ -286,7 +286,7 @@ export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' |
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
  *  table d'une partie en ligne et le siège qu'il vise, le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
 
 /**
  * Un geste d'un clic.

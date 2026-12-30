@@ -102,7 +102,7 @@ import {
   conditionCtxDe,
   type Cotisation,
 } from './bourseFlow';
-import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, tientSaBourse } from './lieutenants';
+import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
 import { actorStatus } from '../engine/social';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -364,13 +364,18 @@ const prixListeDuBien = (t: TrappingData, spec: string | undefined, cat: Catalog
 /** La fiche d'objet de l'article `cle` (`IdDArticle`), `undefined` pour une unité. */
 export const ficheDeLArticle = (cle: IdDArticle, cat: Catalogue): TrappingData | undefined => entreeDe('trappings', parseRefKey(cle).id, cat);
 
+/** L'article `cle` se vend-il « magique, non identifié » sous l'offre `offre`. ADE II 04 l.43-52 */
+export const venduNonIdentifie = (cle: IdDArticle, offre: OffreDuMarchand | undefined): boolean =>
+  !!offre?.tarifs?.some((x) => x.objet.id === parseRefKey(cle).id && x.nonIdentifie);
+
 /** L'objet que fait naître l'achat de l'article `cle` (`IdDArticle`) : son objet du catalogue à sa spécialisation, au prix
  *  qu'elle lui fixe (`itemFromTrappingRef`). CRB 097 l.15-17 */
 export function objetDeLArticle(cle: IdDArticle, idNeuf: Parameters<typeof itemFromTrappingRef>[1], contexte: Parameters<typeof itemFromTrappingRef>[3], offre: OffreDuMarchand | undefined, cat: Catalogue): ItemInstance | null {
   const { id, spec } = parseRefKey(cle);
   const objet = idDObjet(id, cat);
   const qualities = qualitesDeLOffre(ficheDeLArticle(id, cat), offre, cat);
-  return objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}), ...(qualities.length ? { qualities } : {}) }, idNeuf, undefined, contexte, cat) : null;
+  const item = objet ? itemFromTrappingRef({ id: objet, ...(spec ? { spec } : {}), ...(qualities.length ? { qualities } : {}) }, idNeuf, undefined, contexte, cat) : null;
+  return item && venduNonIdentifie(cle, offre) ? { ...item, identified: false, magicKnown: true } : item;
 }
 
 /** Meilleur seuil « Tenir les comptes » du groupe (LDB 59 l.9-11) : le plus haut budget de Statut
@@ -498,9 +503,10 @@ export function contexteDAchat(s: Jeu, m: MerchantState, cat: Catalogue = catalo
   };
 }
 
-/** Les membres qu'un achat au marchand `m` peut nommer d'avance (`marchand.destinataire`) : ceux qui le reçoivent sans s'équiper seuls (`refusDEquiperLHomme`). MyEdO/game#7875 */
+/** Les membres qu'un achat au marchand `m` peut nommer d'avance (`marchand.destinataire`) : ceux qui le reçoivent sans s'équiper seuls (`refusDEquiperLHomme`),
+ *  hors qui est sans raison (`sansRaison`). MyEdO/game#7875 ; MyEdO/game#5215 */
 export const destinatairesDesAchats = (s: Jeu, m: MerchantState, cat: Catalogue): Combatant[] =>
-  contexteDAchat(s, m, cat).receveurs.filter((h) => !h.dead && !refusDEquiperLHomme(s, h));
+  contexteDAchat(s, m, cat).receveurs.filter((h) => !h.dead && !refusDEquiperLHomme(s, h) && !sansRaison(h, cat));
 
 /** Refus du héros `hero` de payer seul le total `total` du panier : la raison affichée, ou `null`. Verdict UNIQUE du
  *  payeur, lu par le devis (`devisDuPanier`) et par les valeurs du choix `marchand.payeur`. */
@@ -690,10 +696,20 @@ export function refusDuCommanditaire(s: Pick<Jeu, 'pendingOrders'>, m: MerchantS
   return due || m.cart.some((c) => c.commande && c.pour?.includes(h.id)) ? { motif: 'commandeDejaPassee', qui: nomDe(h) } : null;
 }
 
+/** Le rayon et les exclusions de l'étal de l'entité `ent`, d'archétype `arch` : ses raretés ne s'y vendent qu'à leur tirage. */
+const rayonDeLEtal = (ent: SceneEntity | undefined, arch: MerchantArchetypeDef) => ({
+  rayon: ent?.merchant?.rayon ?? arch.rayon,
+  exclus: [...(ent?.merchant?.exclus ?? arch.exclus ?? []), ...(arch.raretes ?? []).flatMap((r) => r.parmi)],
+});
+
+/** L'article `id` est-il une des raretés que tire l'étal `m`. MyEdO/game#5215 */
+export const estUneRarete = (m: Pick<MerchantState, 'archetype'>, id: IdDArticle, cat: Catalogue): boolean =>
+  !!entreeDe('merchants', m.archetype, cat)?.raretes?.some((r) => r.parmi.some((x) => x === parseRefKey(id).id));
+
 /** Ce que vend l'étal `m`, à son rayon et à ses exclusions (`vendLeTrapping`). */
 export function vendALEtal(m: MerchantState, { ent }: Pick<ContexteDAchat, 'ent'>, cat: Catalogue): (t: TrappingData) => boolean {
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'archétype du marchand');
-  const rayon = { rayon: ent?.merchant?.rayon ?? arch.rayon, exclus: ent?.merchant?.exclus ?? arch.exclus };
+  const rayon = rayonDeLEtal(ent, arch);
   return (t) => vendLeTrapping(arch, rayon, t);
 }
 
@@ -848,6 +864,20 @@ export interface ReassortATirer extends Pick<MerchantState, 'entityId' | 'compag
 const graineDuReassort = ({ entityId, now, restockPeriod, gossipDay }: ReassortATirer): string =>
   `${entityId}:${restockPeriod === 0 ? now : Math.floor(now / restockPeriod)}:${gossipDay ? 'g' : ''}`;
 
+/** Les raretés qu'expose un réassort de l'archétype `arch` : à chaque tirage, des objets distincts, chacun à une seule de ses
+ *  spécialisations. MyEdO/game#5215 */
+function raretesTirees({ raretes = [] }: MerchantArchetypeDef, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
+  return raretes.flatMap(({ nombre, parmi }, n) => {
+    const un = <T,>(liste: readonly T[], de: string): number => (liste.length === 1 ? 0 : tirer({ id: `rarete-${n}-${de}`, label: t('mf.de.rarete'), spec: { n: 1, sides: liste.length }, auMJ: true }) - 1);
+    const restantes = [...parmi];
+    return Array.from({ length: nombre }, (_, rang) => {
+      const [id] = restantes.splice(un(restantes, `${rang}`), 1);
+      const cles = clesDeLObjet(garanti(entreeDe('trappings', id, cat), id, 'rareté du rayon'), cat);
+      return cles[un(cles, `${rang}-sorte`)];
+    });
+  });
+}
+
 /** Le stock frais du réassort `r`, ses dés à `tirer`, que seul le MJ lit, avec le bonus de Disponibilité du groupe (Carrière
  *  cohérente, journée de recherche). PUR. LDB 59 l.15-50 */
 function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): { stock: LigneDeStock[]; tested: StockLine[]; echecs: EchecDeDisponibilite[] } {
@@ -858,8 +888,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const party = membresDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie, ent?.merchant?.portee));
   const guild = !!marketRule(ent, 'guild', cat);
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
-  const rayon = ent?.merchant?.rayon ?? arch.rayon;
-  const exclus = ent?.merchant?.exclus ?? arch.exclus;
+  const { rayon, exclus } = rayonDeLEtal(ent, arch);
   const offre = offreDuMarchand(ent, arch);
   const saison = currentSeason(now, cat);
   const articles: CatalogItem[] = trappingsEnVente(cat)
@@ -897,7 +926,8 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
   const { stock, echecs } = marketMode === 'sans-disponibilite' || marketMode === 'simplifie'
     ? { stock: fullStock(fullCat, settlement, lancer, curated, cat), echecs: [] }
     : rollStock(fullCat, settlement, lancer, curated, dispoBonus, cat);
-  return { stock: stock.map(({ id, qty }) => ({ id, qty })), tested: stock.filter((l) => l.test), echecs };
+  const raretes = raretesTirees(arch, tirer, cat).map((id): LigneDeStock => ({ id, qty: 1 }));
+  return { stock: [...stock.map(({ id, qty }) => ({ id, qty })), ...raretes], tested: stock.filter((l) => l.test), echecs };
 }
 
 /** Ce que le stock `apres` a en rayon et que `avant` n'y avait pas. PUR. */

@@ -118,11 +118,16 @@ const francs = (...refs: (keyof typeof PARCOURS)[]): Recrue[] => refs.map((ref) 
 export const JOURS_PAR_SEMAINE = 8;
 
 /** Un profil sans ordres, de toutes ses recrues `liste` : la survie d'une séance à chaque semaine (CRB 076 l.129). Une
- *  menace y garde son lieu, même vaincue (`ordreDeLIA`) ; des candidats n'en reçoivent aucun (`Compagnie.candidats`).
+ *  menace (`menace`) y garde son lieu (`ordreDeLIA`) ; des candidats n'en reçoivent aucun (`Compagnie.candidats`).
  *  Valeur d'adaptation MyEdO/game#5215 */
 const sansOrdres = (liste: readonly Recrue[]): Profil => ({
   effectif: liste.length, recrues: liste, periode: JOURS_PAR_SEMAINE * MINUTES_PER_DAY, recompense: { bareme: 'survie' },
 });
+
+/** Une menace de taille `taille` : son chef `[ref, nom, tresor]`, qui porte ce trésor, puis `reste`, sans ordres. Valeur
+ *  d'adaptation MyEdO/game#5215 */
+const menace = (taille: NonNullable<Profil['menace']>, [ref, nom, tresor]: [Fiche['ref'], string, NonNullable<Fiche['porte']>[number]], ...reste: Recrue[]): Profil =>
+  ({ ...sansOrdres([{ fiche: { ref, nom, porte: [tresor] } }, ...reste]), menace: taille });
 
 /** Un profil aux buts `buts`, de toutes ses recrues `liste` et des francs-tireurs `enPlus`, hors de son
  *  effectif : ses pertes remplacées chaque semaine, une portée qui couvre la cité, et un repli sous la moitié de
@@ -191,12 +196,12 @@ const profilsDeLIA = (niveau: keyof typeof RANGS_DE_L_IA): Record<Bande, Profil>
 export const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   ...profilsDeLIA('aventure'),
   ...Object.fromEntries(IDS_DES_BANDES.map((id) => [`recrues-${id}`, sansOrdres(TROUPES[id].liste)])),
-  'choses-du-bois-mort': sansOrdres(nommees('choses-du-bois-mort', 'Celle qui Craque', 'Racine-Grise', 'Œil d’Écorce')),
-  'morts-sans-repos': sansOrdres([...nommees('squelette', 'Cliquetis', 'Vieil-Os'), ...creatures(4, 'zombie')]),
-  'courtisans-mutes': sansOrdres(creatures(6, 'mutant')),
-  'forcats-evades': sansOrdres(recrues(8, 'hors-la-loi')),
-  'gladiateurs-mutes': sansOrdres([...recrues(2, 'gladiateur'), ...creatures(2, 'mutant')]),
-  'la-bete': sansOrdres(creatures(1, 'troll')),
+  'choses-du-bois-mort': menace(3, ['choses-du-bois-mort', 'Celle qui Craque', { id: 'egorgeuse' }], ...nommees('choses-du-bois-mort', 'Racine-Grise', 'Œil d’Écorce', 'La Souche', 'Mère des Ronces', 'Longue-Branche')),
+  'morts-sans-repos': menace(2, ['chevalier-mort-vivant-revenant', 'Le Chevalier sans Repos', { id: 'anneau-de-protection', spec: 'humain' }], ...creatures(2, 'loup-funeste'), ...nommees('squelette', 'Cliquetis', 'Vieil-Os', 'Trois-Côtes', 'Mâchoire-Pendante'), ...creatures(4, 'zombie')),
+  'courtisans-mutes': menace(2, ['mutant-homme-araignee', 'La Dame aux Huit Mains', { id: 'couronne-de-commandement' }], ...creatures(10, 'mutant')),
+  'forcats-evades': menace(1, ['ogre', 'L’Enchaîné', { id: 'anneau-de-coups' }], ...recrues(8, 'hors-la-loi')),
+  'gladiateurs-mutes': menace(1, ['minotaure', 'Cornes-Noires', { id: 'massue-brise-tibias' }], ...recrues(4, 'gladiateur'), ...creatures(2, 'mutant')),
+  'la-bete': menace(3, ['chimere', 'La Bête', { id: 'amulette-d-opale' }]),
   'recrues-d-essen': sansOrdres((['soldat', 'chasseur', 'medecin', 'voleur', 'duelliste', 'eclaireur'] as const).flatMap((c) => recrues(1, c, HUMAINE))),
   // Les deux que rencontre la semaine 0.
   rodeurs: sansOrdres(Array.from({ length: 2 }, () => ({ carriere: 'mendiant', espece: HUMAINE, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }))),
@@ -229,6 +234,10 @@ export const ESCARMOUCHE: Scenario = {
 };
 const SCENARIOS: Scenario[] = [
   ESCARMOUCHE,
+  {
+    id: 'jusqu-au-dernier', label: 'Jusqu’au dernier', situations: ['gardee'], poids: 1,
+    annonce: { attaque: 'Vos adversaires ne fuient pas et ne se rendent pas : abattez-les tous.', defense: 'Vous ne fuyez pas : abattez tous les assaillants.' },
+  },
   {
     id: 'defense-du-butin', label: 'Défense du butin', situations: ['tenu'], poids: 1, fin: { genre: 'lieux', combien: 'un', auRound: 6 },
     annonce: {
@@ -280,7 +289,7 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
-    id: 'attaque-surprise', label: 'Attaque surprise', situations: ['tenu', 'chemin'], poids: 1, reserve: { auRound: 2 },
+    id: 'attaque-surprise', label: 'Attaque surprise', situations: ['rentre', 'chemin'], poids: 1, reserve: { auRound: 2 },
     annonce: {
       attaque: 'La moitié de la bande adverse est au loin. Elle se rassemble dès le deuxième Round : mettez-la en fuite avant.',
       defense: 'La moitié de votre bande est au loin et vous rejoint au deuxième Round : tenez jusque-là, puis repoussez l’adversaire.',
@@ -289,10 +298,10 @@ const SCENARIOS: Scenario[] = [
 ];
 
 /** Ce que fait le chef d'une bande que mène l'ordinateur devant une bande hostile du même lieu : l'orgueilleux attaque, sauf à un contre
- *  deux ; l'ambitieux, un lieu qu'il prendrait ou plus faible que lui ; l'intéressé, la seule proie nettement plus faible, sinon il s'allie
- *  contre plus fort ; le fidèle à son devoir, l'ennemie en guerre avec sa faction. Valeur maison, d'adaptation MyEdO/game#7875 */
+ *  deux ; les autres s'allient d'abord contre une menace plus forte qu'eux ; l'ambitieux, au lieu qu'il prendrait ou qu'il tient, ou plus faible que lui ; l'intéressé, la seule proie nettement plus faible, sinon il s'allie
+ *  contre plus fort ; le fidèle à son devoir, l'ennemie en guerre avec sa faction, ou qui est chez lui. Valeur maison, d'adaptation MyEdO/game#7875 */
 const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
-  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
+  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true, front: true }, interet: { rapport: 1.5, allie: true, front: true }, devoir: { guerre: true, sien: true, front: true },
 };
 
 /** Les lieutenants d'une bande : cinq au plus, deux dès sa fondation, les autres après trois batailles. Valeurs maison, d'adaptation MyEdO/game#7875 */
@@ -302,7 +311,7 @@ const LIEUTENANTS: NonNullable<ReglageDuTour['lieutenants']> = { max: 5, fondati
  *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10, trouvaille: { bareme: 'objectifMineur', value: 10 } }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
-  croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: LIEUTENANTS, planDOffice: true,
+  croisement: TEMPERAMENTS, defense: true, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: LIEUTENANTS, planDOffice: true,
   sansLouage: true, sansEvenements: true, entretienDOffice: true, desDuMondeDOffice: true, depuisLeCamp: true,
   // Lues au premier tour : la page s'ouvre sans la carte ni les scènes du paquet (`complements.mjs`).
   get levees() { return levees ??= leveesDuPaquet(); },

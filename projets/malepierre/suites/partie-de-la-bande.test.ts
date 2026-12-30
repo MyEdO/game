@@ -119,6 +119,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     expect(gesteDeResoudreLeTour(etat(o)).refus).toEqual({ motif: 'ordresAttendus', sieges: ['Anna'] });
     expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
     expect([siegesEnAttente(etat(o)), gesteDeResoudreLeTour(etat(o)).refus]).toEqual([[], null]);
+    neGarderQue(o.partie, { factions: ['soeurs-de-sigmar', 'peaux-vertes'], ...IA_EN_LIGNE });
     resoudreAuSiege(o);
     auRepos(o);
     const arrivees = etat(o).faitsDuTour.flatMap(({ fait }) => (fait.genre === 'arrivee' && fait.compagnie.id === bande ? [fait.lieu.id] : []));
@@ -143,6 +144,7 @@ describe('une bande de Malepierre chez son joueur', () => {
       expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
       if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
       tenirLeGroupe(o);
+      neGarderQue(o.partie, { factions: ['soeurs-de-sigmar', 'peaux-vertes'], ...IA_EN_LIGNE });
       jouerLeTourDeCampagne(o, JEU, { choisir: choisirSansJoueur });
       return envoyer(o, bande);
     };

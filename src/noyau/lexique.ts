@@ -545,6 +545,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'defaite'
   | 'defaut'
   | 'defense'
+  | 'defenseDuLieu'
   | 'defenseur'
   | 'defensive'
   | 'definition'

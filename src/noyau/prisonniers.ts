@@ -52,6 +52,9 @@ import { capturer, ecrireLeDetenu, liberer, payerLAmende, remettreALaCompagnie }
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu } from './worldMap';
+import { constaterDeces } from '../engine/fortune';
+import { sansRaison } from './lieutenants';
+import { ecrireLePorteur } from './monde/combatants';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -86,7 +89,7 @@ export function epargneAuxPertes(s: EnJeu, h: Combatant, adverse: readonly IdDeC
 }
 
 /** Les vaincus pris à l'issue d'une rencontre : le premier du camp `vainqueurs` qui fait des prisonniers (`preneurDuCamp`), ou son lieu si c'est sa garde, prend chaque membre
- *  vivant du camp `vaincus` resté à terre, hors de ceux qui ont fui (`enfuis`), de ceux qu'attend la justice (`attendusParLaJustice`), et d'une garde, qui se rend avec son lieu
+ *  vivant du camp `vaincus` resté à terre, hors de ceux qui ont fui (`enfuis`), de ceux qu'attend la justice (`attendusParLaJustice`), de qui est sans raison (`sansRaison`), et d'une garde, qui se rend avec son lieu
  *  (`rendreLaGarde`). Les captifs que tenait le camp vaincu sont délivrés. */
 export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly IdDeCompagnie[], vaincus: readonly IdDeCompagnie[], enfuis: ReadonlySet<string>): void {
   delivrerLesCaptifsDe(get, set, vaincus);
@@ -98,7 +101,7 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
     if (c.garde || !connaitLesPrisonniers(get(), c)) continue;
     const debout = new Set(membresDebout(get(), id).map((h) => h.id));
     for (const h of effectifDeLaCompagnie(get(), id)) {
-      if (h.dead || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
+      if (h.dead || sansRaison(h, catalogueDu(get())) || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
     }
   }
@@ -274,9 +277,21 @@ export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Com
   return c.faction !== undefined && laRegie(s) && tresorDe(s, c.faction) >= montant ? { faction: c.faction } : undefined;
 }
 
+/** Le captif `c` meurt aux mains de ses gardiens, fait `executes` au journal : en fiche, son corps revient à sa compagnie (`liberer`) ; un lot s'éteint. MyEdO/game#5215 */
+function mettreAMort(get: Get, set: SetFn, c: Captif): void {
+  direLeSort(get, 'executes', c, c.nombre);
+  if (!c.detenu) return void retirerDuLot(get, set, c, c.nombre);
+  liberer(get, set, c.detenu);
+  set(ecrireLePorteur(get(), [c.id], (h) => {
+    const mort = structuredClone(h);
+    constaterDeces(mort, { genre: 'coup' }, null, [], catalogueDu(get()));
+    return mort;
+  }));
+}
+
 /** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville ou le trésor de leur faction (`payeurDe`) ; deux de ses
  *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout de `SEMAINES_DE_CAPTIVITE`, elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
- *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, ou relâche ; et elle demande rançon des nouveaux. */
+ *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, met à mort (`mettreAMort`) si c'est la sienne, ou relâche ; et elle demande rançon des nouveaux. */
 function reglerLesSorts(get: Get, set: SetFn): void {
   const delai = SEMAINES_DE_CAPTIVITE * minutesParSemaine(catalogueDu(get()));
   for (const { id } of captifsEnJeu(get())) {
@@ -303,7 +318,8 @@ function reglerLesSorts(get: Get, set: SetFn): void {
       else if (recrute && c.lot) {
         direLeSort(get, 'enroles', c, c.nombre);
         rejoindreUnLieu(get, set, faction, c.lieu, retirerDuLot(get, set, c, c.nombre));
-      } else rendreLaLiberte(get, set, c, 'relaches');
+      } else if (conduiteEnvers(s, faction) === 'execution') mettreAMort(get, set, c);
+      else rendreLaLiberte(get, set, c, 'relaches');
     } else if (c.rancon === undefined && conduiteEnvers(s, faction) !== undefined) demanderLaRancon(get, set, c);
   }
 }

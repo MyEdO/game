@@ -40,7 +40,8 @@ export interface ServicesDuMembre { membre: MembreDeLaReserve; services: Map<Log
 
 /** Les notes d'un entretien, par clé : la cotisation qui les paie, le dû cumulé et la part de chaque bénéficiaire, en sous
  *  de cuivre. */
-export type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }>;
+export interface Note { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }
+export type Carnet = Map<string, Note>;
 
 /** Ce que l'appelant de l'entretien (`runDailyUpkeep`) décide, et ce à quoi il remet Tests, contagions et camp. */
 export interface OptionsDeLEntretien {
@@ -151,7 +152,7 @@ export function faitsDeLEntretien(get: Get, set: Set, opts: OptionsDeLEntretien,
     pitances: new Map() as Carnet,
     /** Leurs écuries. LDB 66 l.14 */
     ecuries: new Map() as Carnet,
-    /** Le dû cumulé de tous les carnets, par clé, puis par compagnie autre que celle du groupe, notes de ses membres comprises. */
+    /** Le dû cumulé de tous les carnets, par clé, puis par compagnie, toutes les notes prises sur son pot. */
     dus: new Map<string, number>(),
     dusEnCommun: new Map<IdDeCompagnie, number>(),
     /** La dépense de train de vie de chaque héros datée de son jour (`jugerLesTrainsDeVie`), en sous de cuivre. */

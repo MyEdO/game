@@ -26,6 +26,7 @@ const tenirAuJet = (g: Gestion): void => {
 
 /** Dessine le commerce, l'étal ou la page du lieu de la vue `v`, s'il s'y en ouvre un. */
 export function dessinerLeCommerce(g: Gestion, v: Panneau, c: Cadre): boolean {
+  if (v.page && g.pageDuLieu?.nom !== v.page) g.pageDuLieu = { nom: v.page, tenue: {} };
   const tenue = g.negoce?.tenue ?? g.pageDuLieu?.tenue ?? {};
   if (!alEcranDuLieu(v, v.disposition ?? '') && !v.zones['fenetre.titre'].length) g.pageDuLieu = undefined;
   if (g.pageDuLieu) g.pageDuLieu.tenue = tenue;

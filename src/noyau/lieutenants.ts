@@ -69,10 +69,14 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
   return (membre) => (membre === chef ? 'chef' : lieutenants.has(membre) ? 'lieutenant' : undefined);
 }
 
-/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
+/** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
+ *  LDB 09 l.535 ; LDB 85 l.59, l.142 */
+export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
+
+/** `h` ne commande personne : un franc-tireur, qui est sans raison (`sansRaison`), ou un porteur du Trait Stupide. LDB 85 l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h.traits, cat);
 
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;

@@ -38,7 +38,16 @@ import { nombreDHommes } from '../../engine/effectifs';
 import { engagerAuPlateau, mettreSurPied } from '../garde';
 import { ecrireLaVie, leChef } from '../viesDesChefs';
 import { campDe } from '../camps';
-import { aDejaChoisi, alliablesDe, battentApresLesChoix, choixDuTemperament, croisementAuLieu, etapesDuCroisement, hostilesDe } from '../croisement';
+import {
+  aDejaChoisi,
+  alliablesDe,
+  battentApresLesChoix,
+  choixDuTemperament,
+  croisementAuLieu,
+  etapesDuCroisement,
+  gardeSonLieu,
+  hostilesDe,
+} from '../croisement';
 import type { ChoixAuCroisement, Croisement } from '../croisement';
 import { corruptionGain } from '../../engine/corruption';
 import { expositionsDues, nAttendQueDesExpositions } from '../corruptionFlow';
@@ -49,7 +58,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RencontreDuTour } from './etat';
 import { rencontreAuxDesDuMonde } from './rencontre';
 import { journaliser, avecLeTour, comptesDesObjets } from './journal';
-import { rapportDesHommes } from './conduite';
+import { hommesFaceA, rapportDesHommes } from './conduite';
 import { aPrendre, aUnMembreDebout, enRepit } from './presence';
 import { campsDe, brasDeFerDuMonde } from './croisements';
 import { seFouilleALaBataille, ouvrirLaFouille } from './visite';
@@ -84,7 +93,7 @@ export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omi
 /** Le choix de la bande `c` au croisement `x`, quand aucun siège ne l'a dit : une bande de l'IA laisse passer là où un joueur a son répit (`enRepit`) ; sinon elle attaque si son ordre l'y portait déjà
  *  (`aDejaChoisi`), hors d'une rupture entre alliées ; sinon le tempérament du caractère de son chef (`choixDuTemperament`), tiré s'il lui manque (`ecrireLaVie`), devant les seules hostiles du
  *  croisement ; sans chef à caractère, une compagnie de l'IA attaque, et la bande d'un joueur absent laisse passer. MyEdO/game#7875 */
-function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture: boolean): ChoixAuCroisement {
+export function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture: boolean): ChoixAuCroisement {
   if (c.pilotage && enRepit(get(), x.lieu)) return 'laisserPasser';
   if (!rupture && aDejaChoisi(get(), x, c)) return 'attaquer';
   if (!c.pilotage) return 'laisserPasser';
@@ -93,15 +102,16 @@ function choixSansSiege(get: Get, set: Set, x: Croisement, c: Compagnie, rupture
   const caractere = leChef(s, { compagnie: c.id })?.vie?.caractere;
   if (!caractere) return 'attaquer';
   const hostiles = hostilesDe(x, c);
-  const hommes = (d: Compagnie) => (d.garde ? nombreDHommes(d.effectif) : hommesDebout(s, d.id));
+  const hommes = (d: Compagnie) => (d.garde ? nombreDHommes(d.effectif) : hommesFaceA(s, c, d));
   const relations = relationsDe(s);
   const plusForts = [...hostiles].sort((a, b) => hommes(b) - hommes(a));
   const forces = { compagnies: new Map([[x.lieu, hostiles.reduce((n, d) => n + hommes(d), 0)]]), gardes: new Map<IdDeLieu, number>() };
   const [menace] = plusForts;
   const allie = hommes(menace) > hommes(c) ? alliablesDe(x, c).filter((d) => d !== menace && x.battent(d, menace)).sort((a, b) => hommes(b) - hommes(a))[0] : undefined;
   return choixDuTemperament(s.reglageDuTour!.croisement![caractere], {
-    rapport: rapportDesHommes(s, c, forces, x.lieu), aPrendre: aPrendre(s, c.faction, x.lieu),
+    rapport: rapportDesHommes(s, c, forces, x.lieu), aPrendre: aPrendre(s, c.faction, x.lieu), sien: tenantDeLaCompagnie(s, tenantDe(s, { lieu: x.lieu }), c),
     enGuerre: hostiles.some((d) => cranEntre(relations, c, d) === 'guerre'), ...(allie ? { allie: allie.id } : {}),
+    ...(allie && gardeSonLieu(s, menace) && cranEntre(relations, c, allie) !== 'guerre' ? { auFront: allie.id } : {}),
   });
 }
 

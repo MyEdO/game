@@ -503,6 +503,13 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
   }
 }
 
+/** Donne son set à chaque arme de `c` qu'aucun de ses sets ne tient. LDB 14 l.138 */
+export function panoplierChaqueArme(c: Combatant, cat: Catalogue): void {
+  for (const { uid } of c.items ?? []) {
+    if (objetDeSlot(c, uid, cat) && !c.loadouts?.some((set) => set.main === uid || set.secondaire === uid)) c.loadouts = [...c.loadouts ?? [], { id: newLoadoutId(c), main: uid }];
+  }
+}
+
 /** L'inventaire de dotations à compte résolu, sans tirage : une ref `{id}` à stats devient un objet ; son `n`
  *  donne la quantité d'une munition, sinon autant d'objets, comme l'achat (`merchantFlow`). `idNeuf` forge
  *  l'uid de chaque objet (#2907). */

@@ -16,6 +16,7 @@ import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { jeuBranche } from './branchement';
+import { leveUneRecrue } from './besoinsDeCompagnie';
 import { campDe } from './camps';
 import { campEnVue } from './campEnVue';
 import { compagnieParId } from './compagnies';
@@ -46,6 +47,7 @@ import {
 import { ordresDuSiege } from './tourDeCampagne/sieges';
 import { rencontresDuMonde, seParlent } from './tourDeCampagne/croisements';
 import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
+import { hommesFaceA } from './tourDeCampagne/conduite';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import type { WorldMap } from './worldMap';
 import { jouerLeTourDeCampagne } from '../hote/tour';
@@ -177,6 +179,25 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     const [pres, loin] = [D, E].map((lieu, i) => poserSous(ouverte!, `Bande ${i}`, [`b${i}`], lieu, GUILDE, 'gardiens'));
     const regard = regardDe(etat(), bande(g));
     expect([pres, loin].map((id) => regard(bande(id)).vue)).toEqual([true, false]);
+  });
+
+  it.each([[DU_CAMP, true], [REGLAGE, false]] as const)('une bande de l’IA recrute à son camp, qu’il soit ou non à sa faction, et sortie comme rentrée (cas %#)', (reglage, recrute) => {
+    groupe(chaine(), reglage);
+    const voisins = poserSous(ouverte!, 'Voisins', ['v1'], A, GUILDE, 'gardiens');
+    const leve = () => leveUneRecrue(etat(), voisins);
+    const rentree = leve();
+    jeuBranche()!.set((s) => ({ compagnies: s.compagnies.map((c) => (c.id === voisins ? { ...c, position: { lieu: B } } : c)) }));
+    expect([rentree, leve()]).toEqual([recrute, recrute]);
+  });
+
+  it('une menace est connue de toute la cité, et compte pour sa valeur, non pour son nombre (MyEdO/game#5215)', () => {
+    const g = groupe(chaine({}, { [E]: [GUILDE] }));
+    jeuBranche()!.set((s) => ({ profilsDeCompagnie: { ...s.profilsDeCompagnie, bete: { ...GARDIENS, menace: 3 } } }));
+    const m = poserSous(ouverte!, 'La Bête', ['bete'], E, GUILDE, 'bete');
+    const force = () => hommesFaceA({ ...etat(), catalogue: catalogueDu(etat()) }, bande(g), bande(m));
+    expect([regardDe(etat(), bande(g))(bande(m)).vue, force()]).toEqual([true, expect.closeTo(1, 0)]);
+    jeuBranche()!.set((s) => ecrireActeur(s, ['bete'], (h) => ({ ...h, characteristics: { ...h.characteristics, 'capacite-de-combat': 90, force: 90, endurance: 90 } })));
+    expect(force()).toBeGreaterThan(2);
   });
 
   it('elle guette les abords d’un lieu : la proie est la bande qui y sort ; personne ne vient, la semaine est perdue', () => {

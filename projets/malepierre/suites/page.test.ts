@@ -12,6 +12,7 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
+import { vecue } from '../../../hotes/pions/guide';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -64,11 +65,11 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('l’écran titre offre de jouer et d’observer ; « Jouer » présente les huit factions, chacune à son départ, ses espèces et son effectif', () => {
+  it('l’écran titre offre de jouer, sans monde à observer ; « Jouer » présente les huit factions, chacune à son départ, ses espèces et son effectif', () => {
     const racine = document.createElement('main');
     document.body.replaceChildren(racine);
     demarrer(racine, stockageEnMemoire(), () => 1);
-    expect(['jouer', 'observer'].map((id) => entreeDeLAccueil(racine, id)?.disabled)).toEqual([false, false]);
+    expect(['jouer', 'observer'].map((id) => entreeDeLAccueil(racine, id)?.disabled)).toEqual([false, undefined]);
     const p = ouvrirLaPage();
     const ecus = p.tous('.rang-des-ecus button:enabled');
     expect(ecus.map((b) => b.dataset.id!.slice('faction/'.length)).sort()).toEqual([...IDS_DES_BANDES].sort());
@@ -380,6 +381,46 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('.rang-des-ecus')).not.toBeNull();
   }, 60_000);
 
+  it('en plein combat de la semaine 0, passer le guide se confirme : continuer garde le combat, quitter l’abandonne (MyEdO/game#5215)', async () => {
+    const p = ouvrirLaPage(stockageEnMemoire(), undefined, 'due');
+    p.choisir(MORDHEIM);
+    p.clic('.gs-cite [data-id="sortir"]:not([aria-disabled="true"])');
+    for (let n = 0; n < 60 && !combatOuvert(); n++) avancer(p);
+    expect(combatOuvert()).toBe(true);
+    const presser = async (geste: string) => { await vi.advanceTimersByTimeAsync(300); document.querySelector<HTMLElement>(`.gs-guide:not([hidden]) [data-guide="${geste}"]`)!.click(); await vi.advanceTimersByTimeAsync(300); };
+    await presser('passer');
+    await presser('rester');
+    await presser('passer');
+    expect([combatOuvert(), niveauTenu(p)]).toEqual([true, null]);
+    await presser('passer');
+    expect([combatOuvert(), niveauTenu(p)]).toEqual([false, 'aventure']);
+  }, 60_000);
+
+  it('le tutoriel s’éteint aux options ou d’une bulle : ni semaine 0 ni aide ; rallumé, tout se redit (MyEdO/game#5215)', async () => {
+    const stockage = stockageEnMemoire(), regler = (oui: boolean) => {
+      const racine = document.createElement('main');
+      document.body.replaceChildren(racine);
+      demarrer(racine, stockage, () => 1);
+      racine.querySelector<HTMLElement>('[data-piece="outils"] [data-id="reglages"]')!.click();
+      racine.querySelector<HTMLElement>(`[data-id="preference/tutoriel/${oui}"]`)!.click();
+    };
+    const lancer = async () => {
+      const p = ouvrirLaPage(stockage, undefined, vecue.lire() === 'due' ? 'due' : undefined);
+      p.choisir(MORDHEIM);
+      await vi.advanceTimersByTimeAsync(300);
+      return [p.$('.gs-cite') !== null, document.querySelector('.gs-guide:not([hidden])') !== null, p.$('.gs-fondation') !== null];
+    };
+    vecue.choisir('due');
+    regler(false);
+    expect(await lancer(), 'éteint : droit à la fondation').toEqual([false, false, true]);
+    regler(true);
+    expect(await lancer(), 'rallumé : la semaine 0').toEqual([true, true, false]);
+    vecue.choisir('faite');
+    regler(false);
+    regler(true);
+    expect(vecue.lire(), 'déjà vécue, elle revient').toBe('due');
+  }, 60_000);
+
   it.each(['perdue', 'anéantis'] as const)('la semaine 0 %s rend la main au choix du niveau, la Découverte conseillée (MyEdO/game#5215)', (fin) => {
     const prologue = GUIDE.prologue.bind(GUIDE);
     let ouverte: ReturnType<typeof partie.ouvrir>;
@@ -413,17 +454,6 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const apres = p.gardee()!;
     expect(apres.party.map((h) => h.id)).toEqual(avant.party.map((h) => h.id));
     expect([avant, apres].map((s) => s.reglageDuTour!.lieutenants?.destin)).toEqual([undefined, 1]);
-  }, 60_000);
-
-  it('l’observation du monde reste offerte et s’ouvre sur la cité au tour 1', () => {
-    const racine = document.createElement('main');
-    document.body.replaceChildren(racine);
-    demarrer(racine, stockageEnMemoire(), () => 1);
-    entreeDeLAccueil(racine, 'observer')!.click();
-    expect(racine.querySelector('.monde .cartouche .etiquette')?.textContent).toBe('Tour 1');
-    racine.querySelector<HTMLElement>('[data-panneau=lieux]')!.click();
-    racine.querySelector<HTMLElement>('[data-resultats] .ligne-de-liste button')!.click();
-    expect(racine.querySelector('[data-jouer-ici]'), 'le départ se choisit à la faction').toBeNull();
   }, 60_000);
 
   it('la bande sort dans un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {

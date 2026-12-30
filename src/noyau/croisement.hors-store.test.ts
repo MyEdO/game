@@ -18,7 +18,8 @@ import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { t } from '../i18n';
-import type { TemperamentsAuCroisement } from './croisement';
+import { croisementAuLieu, type TemperamentsAuCroisement } from './croisement';
+import { choixSansSiege } from './tourDeCampagne/deroule';
 import { OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { CONQUERANTS, GARDIENS, REGLAGE, faitsDuTour, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { preferenceDef } from './preferences';
@@ -33,7 +34,7 @@ const TIERCE = { ...FACTIONS_DES_CRANS[1], relations: [GUILDE, LIGUE].map((id) =
 poserLeBancDeLExpedition({}, { gardes: false, changer: (documents) => ({ ...documents, 'factions.json': [...(documents['factions.json'] as readonly unknown[]), TIERCE] }) });
 
 const TEMPERAMENTS: TemperamentsAuCroisement = {
-  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true },
+  orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true, front: true }, interet: { rapport: 1.5, allie: true }, devoir: { guerre: true, front: true },
 };
 const APRES_BATAILLE = { ...REGLAGE, fouille: { vainqueur: 10 } } satisfies ReglageDuTour;
 const AU_CHOIX = { ...APRES_BATAILLE, croisement: TEMPERAMENTS } satisfies ReglageDuTour;
@@ -291,7 +292,7 @@ describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
     ['l’orgueil attaque plus fort que lui', 'orgueil', 2, 3, {}, true],
     ['l’orgueil recule à un contre deux', 'orgueil', 1, 2, {}, false],
     ['l’ambition attaque plus faible qu’elle', 'ambition', 2, 1, {}, true],
-    ['l’ambition laisse un égal à son propre lieu', 'ambition', 1, 1, {}, false],
+    ['l’ambition défend son propre lieu contre plus fort', 'ambition', 1, 3, {}, true],
     ['l’ambition attaque pour un lieu à prendre', 'ambition', 1, 1, { tenuPar: LIGUE }, true],
     ['l’intérêt attaque une proie nettement plus faible', 'interet', 2, 1, {}, true],
     ['l’intérêt laisse passer à peine plus faible', 'interet', 3, 2, {}, false],
@@ -310,4 +311,15 @@ describe('le tempérament du chef de l’IA (MyEdO/game#7875)', () => {
     choisir(o, { [l]: `alliance:${g}` });
     expect(batailles(o)[0]).toEqual(expect.arrayContaining([[g, l].sort(), [x]]));
   }, 60_000);
+
+  it.each<[CaractereDeChef, number, 'alliance' | 'attaquer' | 'laisserPasser']>([['devoir', 3, 'alliance'], ['ambition', 3, 'alliance'], ['orgueil', 3, 'laisserPasser'], ['devoir', 1, 'attaquer']])(
+    'le chef de caractère %s, contre %i gardiens du lieu : %s', (caractere, gardiens, attendu) => {
+      const o = lancee();
+      const [g, l] = [auxRuines(o, GUILDE, 'Guilde'), duJoueur(o, LIGUE, 'Ligue')];
+      auxRuines(o, BELLIGERANTE, 'Garde', gardiens, 'gardiens');
+      deCaractere(g, caractere);
+      const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      const x = garanti(croisementAuLieu(etat(o), RUINES), RUINES, 'croisement');
+      expect(choixSansSiege(get, set, x, x.bandes.find((c) => c.id === g)!, false)).toEqual(attendu === 'alliance' ? { allie: l } : attendu);
+    }, 60_000);
 });

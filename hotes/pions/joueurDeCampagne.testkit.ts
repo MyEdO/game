@@ -8,7 +8,7 @@ import { quitterLAccueil } from './accueil.testkit';
 import { combatOuvert } from './combatALEcran';
 import { jouerAuClic } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { vecue } from './joueurDeCampagne/semaineZero';
+import { vecue } from './guide';
 import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;

@@ -12,6 +12,7 @@ import { nomDe } from '../engine/nom';
 import { entreeEnRencontre } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies } from './compagnies';
 import type { BattleState } from './etat';
@@ -91,9 +92,19 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
   return { montures, compagnons };
 }
 
+/** Les DR en Commandement d'un chef là où il a déjà défendu. Valeur d'adaptation MyEdO/game#5215 */
+export const DR_DU_CHEF_AGUERRI = 1;
+
+/** Ceux des combattants `entres` qui ont déjà défendu le lieu de la bataille (`ScenarioEnBataille.aguerris`) y commandent mieux. Mute les combattants. */
+export function aguerrirLesChefs({ scenario }: BattleState, entres: readonly Combatant[]): void {
+  for (const c of entres) if (scenario?.aguerris?.includes(c.id)) c.activeEffects = [...(c.activeEffects ?? []), {
+    label: t('tour.defense.aguerri'), bonus: 0, duration: { scale: 'permanent' }, finDeRencontre: true, passive: [{ op: 'skillDRBonus', skill: { id: 'commandement' }, bonus: DR_DU_CHEF_AGUERRI }],
+  }];
+}
+
 /** Fait entrer la réserve du camp qui l'attend encore (`reserveDuCamp`), par son départ :
  *  formée comme à l'ouverture du combat hors de toute empreinte en bataille, avec les bêtes d'une réserve du groupe,
- *  inscrite en fin d'ordre (`inscrireEnBataille`). Mute `battle`, rend le journal. Valeur d'adaptation MyEdO/game#5215 */
+ *  inscrite en fin d'ordre (`inscrireEnBataille`), ses chefs aguerris (`aguerrirLesChefs`). Mute `battle`, rend le journal. Valeur d'adaptation MyEdO/game#5215 */
 export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJournal[] {
   const s = get();
   const { scene, catalogue: cat } = s;
@@ -112,6 +123,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJou
     if (c.pos) placeCombatant(c, scene, c.pos, cat);
     inscrireEnBataille(battle, c);
   }
+  aguerrirLesChefs(battle, heros);
   battle.scenario = { ...battle.scenario!, reserve: undefined, renforce: camp };
   for (const c of heros) if (c.pos) s.orienterSelonLeChemin(c.id, [c.pos, reserve.cible]);
   return [...sortie, entreeDeJalon({ flux: 'combat', moment: 'reserve', camp: reserve.camp, membres: heros.map((c) => ({ id: c.id, nom: nomDe(c) })) })];

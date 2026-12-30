@@ -1,9 +1,10 @@
 /**
- * LA RENCONTRE EN SCÈNE (MyEdO/game#7875) : qui le groupe croise au moment de choisir s'il l'attaque (`noyau/croisement.ts`), combien
+ * LA RENCONTRE EN SCÈNE (MyEdO/game#7875) : qui le groupe croise au moment de choisir s'il l'attaque (`noyau/croisement.ts`), ou qui entre chez lui en son absence (`tourDeCampagne/defense.ts`), combien
  * ils sont, qui les mène et ce qu'ils font là, et le décor du lieu où cela se passe, pour un écran.
  */
 import {
   bandesCroisees,
+  bandesQuiEnvahissent,
   catalogueDu,
   chefDeBande,
   fenetreDuJeu,
@@ -24,7 +25,7 @@ export interface BandeEnFace { id: string; nom: string; membres: string[]; neutr
 export interface RencontreEnScene { lieu: string; reponse: string | null; vous: string; siens: string[]; bandes: BandeEnFace[] }
 
 const PRESENCES = {
-  garde: 'ecran.rencontre.garde', tient: 'ecran.rencontre.tient', fouille: 'ecran.rencontre.fouille', passe: 'ecran.rencontre.passe',
+  defend: 'ecran.rencontre.defend', envahit: 'ecran.rencontre.envahit', garde: 'ecran.rencontre.garde', tient: 'ecran.rencontre.tient', fouille: 'ecran.rencontre.fouille', passe: 'ecran.rencontre.passe',
   neutre: 'ecran.rencontre.neutre',
 } as const satisfies Record<PresenceAuCroisement, string>;
 
@@ -34,11 +35,11 @@ const debout = (etat: Jeu, compagnie: string, chef: string | undefined): string[
 
 /** La rencontre dont la fenêtre de `etat` attend le choix ; `null` hors d'elle. PUR. */
 export function rencontreEnScene(etat: Jeu): RencontreEnScene | null {
-  const etape = fenetreDuJeu(etat)?.etape, croisee = bandesCroisees(etat, etape);
+  const etape = fenetreDuJeu(etat)?.etape, croisee = bandesCroisees(etat, etape) ?? bandesQuiEnvahissent(etat, etape);
   return croisee ? {
     lieu: croisee.lieu, reponse: etape && litLaReponse(etape) ? etape.label ?? null : null, vous: t('ecran.rencontre.vous', { n: croisee.siens }), siens: debout(etat, etat.compagnieDuGroupe, chefDeBande(etat, etat.compagnieDuGroupe)?.id),
-    bandes: croisee.bandes.map(({ bande, effectif, chef, presence }) => ({
-      id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre', presence: t(PRESENCES[presence]),
+    bandes: croisee.bandes.map(({ lieu, bande, effectif, chef, presence }) => ({
+      id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre', presence: t(PRESENCES[presence], { lieu }),
       combien: t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' }),
     })),
   } : null;

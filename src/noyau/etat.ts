@@ -208,7 +208,7 @@ export interface ReserveDeScenario {
 
 /** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase de chaque camp, à son rôle ; ses objets, par uid, portés ou
  *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
- *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
+ *  avec son lieu, et les lieux qui restent à fouiller ; les chefs qui ont déjà défendu son lieu (`aguerris`) ; la réserve qui n'est pas entrée ; `renforce`, le camp dont elle est entrée. MyEdO/game#5215 */
 export interface ScenarioEnBataille {
   label: string;
   annonce: Record<import('./objectifDeBataille').CampDeLaRencontre, string>;
@@ -216,6 +216,7 @@ export interface ScenarioEnBataille {
   exposition?: import('../engine/corruption').ExposureLevel;
   exposes: string[];
   cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
+  aguerris?: string[];
   reserve?: ReserveDeScenario;
   renforce?: import('./objectifDeBataille').CampDeLaRencontre;
 }

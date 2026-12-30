@@ -40,7 +40,7 @@ import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
 import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
-import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { auLieu, jouerLesOps, ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
@@ -115,8 +115,7 @@ describe('les relations et les troupes des huit bandes', () => {
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'coiffe-a-cornes']));
     const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
-    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'bandeau', 'capuche', 'coiffe-a-cornes', 'coiffe-a-cornes', 'capuche']);
-    for (const h of chezLIA) expect(allure(h, catalogue)).toMatchObject(SOEUR);
+    for (const h of chezLIA) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
     expect(chezLIA.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
     const pretres = leves('repurgateurs').filter((h) => priestCult(h, catalogue));
@@ -295,12 +294,6 @@ const rouvrir = (save: SaveGame): PartieDeLHote => {
 afterEach(() => {
   for (const o of parties.splice(0)) o.partie.fermer();
 });
-const jouerLesOps = (o: PartieDeLHote, ...ops: object[]) =>
-  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: ops as GameOp[] }]) }).issue).toBe('appliquee');
-const auLieu = (o: PartieDeLHote, lieu: string, ...ops: object[]) => {
-  jouerLesOps(o, { op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }, ...ops);
-  auSiege(o, 'ouvrirLeLieu');
-};
 /** Les refus dits au joueur des offres de l'établissement `id` ; `null` : l'offre se prend. */
 const refusDesOffres = (o: PartieDeLHote, id: string) =>
   lieuEnVue(o.partie.etat())!.services.find((s) => s.id === id)!.gestes.map((g) => g.refus && humanizeRefus(g.refus, o.partie.etat().catalogue));

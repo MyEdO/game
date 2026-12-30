@@ -12,7 +12,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { troupesDe } from '../engine/effectifs';
-import { captifDAilleurs, CAPTIFS_PAR_GARDE, captifsEnJeu, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
+import { captifDAilleurs, CAPTIFS_PAR_GARDE, captifsEnJeu, conduiteEnvers, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
 import { compagnieParId, membresDebout, placeDuHeros } from './compagnies';
 import { jeteursDeLEvasion } from './evasionFlow';
 import { auxMainsDeLIA, factionGardienne, SEMAINES_DE_CAPTIVITE } from './prisonniers';
@@ -78,7 +78,7 @@ function sortsDuCaptif(s: Partie, c: Captif, siens: readonly Captif[]) {
   };
 }
 
-/** Ce que le groupe fait pour le sien `c`, et dans combien de jours l'IA le renvoie. */
+/** Ce que le groupe fait pour le sien `c`, et dans combien de jours l'IA le renvoie, ou le met à mort (`fatal`). */
 function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
   const { compagnieDuGroupe: groupe, catalogue } = s;
   const faction = factionGardienne(s, c);
@@ -91,6 +91,7 @@ function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
     echange: echange(s, c, gardes.filter((x) => faction !== undefined && x.faction === faction), false),
     evasion: evasion ?? null,
     renvoi: auxMainsDeLIA(s, c) ? Math.max(0, SEMAINES_DE_CAPTIVITE * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) : null,
+    fatal: conduiteEnvers(s, faction) === 'execution',
   };
 }
 

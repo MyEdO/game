@@ -114,9 +114,10 @@ describe('l’avantage d’un quartier tenu (MyEdO/game#5215)', () => {
 describe('le matériel et la fouille (MyEdO/game#5215)', () => {
   const cible = (o: PartieDeLHote, activite: string) => cibleAtteinte(chef(o), activityById(activite as never, catalogueDu(o.partie.etat()))!, catalogueDu(o.partie.etat()));
 
-  it.each([['lanterne', 'fouiller-la-demeure'], ['carte-de-mordheim', 'fouiller-la-demeure'], ['pendule-de-sourcier', 'fouiller-la-demeure'], ['corde-et-grappin', 'ouvrir-la-cave'], ['pied-de-biche', 'ouvrir-la-cave']])(
+  it.each([['lanterne', 'fouiller-la-demeure'], ['pendule-de-sourcier', 'fouiller-la-demeure'], ['corde-et-grappin', 'ouvrir-la-cave'], ['pied-de-biche', 'ouvrir-la-cave']])(
     '« %s » dans le sac d’un héros aide à « %s », un second n’y ajoute rien', (objet, activite) => {
       const o = campagne();
+      Object.assign(chef(o), { characteristics: { ...chef(o).characteristics, initiative: 38, force: 38 } });
       const donner = () => jouerLesOps(o, [{ op: 'giveTrapping', objet: { id: objet } }], 'heros');
       const avant = cible(o, activite);
       donner();

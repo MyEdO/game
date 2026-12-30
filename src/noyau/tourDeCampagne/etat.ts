@@ -104,7 +104,7 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  `trajets` : `locaux`, la carte tient dans la région de ses mercenaires, aucun ne quitte sa compagnie en route (`sedentairesParmi`). AA 09 l.461.
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
- *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
+ *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `defense`, sous `croisement` : la bande dont on envahit un lieu tenu, elle ailleurs, rentre le défendre ou non (`tourDeCampagne/defense.ts`, MyEdO/game#5215) ; absent, elle l'apprend perdu. `vue` : `voisins`, une bande ne voit des autres que
  *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par tour à un lieu qu'elle ne voit pas (`noyau/eclaireurs.ts`) ; absent, aucune.
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
  *  `repit` : pendant les `tours` premiers tours, nulle bande de l'IA ne va où un joueur se tient ou règne, ni ne l'attaque (`enRepit`) ; absent, aucun. MyEdO/game#5215.
@@ -133,6 +133,7 @@ export interface ReglageDuTour {
   trajets?: 'locaux';
   rendLaMain?: true;
   croisement?: TemperamentsAuCroisement;
+  defense?: true;
   vue?: 'voisins';
   eclaireurs?: true;
   pistage?: true;

@@ -988,7 +988,7 @@ export {
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { refusDeLaBoutique } from './merchantFlow';
+export { estUneRarete, refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -1209,6 +1209,8 @@ export {
 } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
 export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
+export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
+export { DR_DU_CHEF_AGUERRI } from './entreeDesHeros';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuLieu, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
