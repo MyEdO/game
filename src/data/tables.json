@@ -2149,18 +2149,107 @@
             }
           ]
         },
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "**Purification :** Vous vous sentez baigné d'une lumière purificatrice, mais la sensation n'est pas agréable. Vous devez réussir un Test de **Résistance Difficile (−20)** ou contracter de la Fièvre (**WFJDR**, page 189) durant les 2d10 prochains jours. Cependant, cette période passée, vous vous sentez revigoré, les pouvoirs de protection et de soins de *Hysh* ayant agi. Vous bénéficiez de +1 DR à tous les Tests qui permettent de résister aux maladies."
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "difficile",
+            "label": "Purification"
           },
-          {
-            "op": "testMod",
-            "amount": 1,
-            "unite": "dr",
-            "contexte": "contraction"
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "durationHours": {
+                    "times": {
+                      "of": {
+                        "tire": "jours",
+                        "de": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10
+                          }
+                        }
+                      },
+                      "facteur": 24
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 1,
+                          "unite": "dr",
+                          "contexte": "contraction"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantSymptom",
+                  "symptom": {
+                    "id": "fievre"
+                  },
+                  "durationHours": {
+                    "times": {
+                      "of": {
+                        "tire": "jours"
+                      },
+                      "facteur": 24
+                    }
+                  }
+                },
+                {
+                  "op": "atExpiry",
+                  "durationHours": {
+                    "times": {
+                      "of": {
+                        "tire": "jours"
+                      },
+                      "facteur": 24
+                    }
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 1,
+                          "unite": "dr",
+                          "contexte": "contraction"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
           }
-        ]
+        }
       },
       {
         "id": "marque-lumiere-marque-de-hysh",
@@ -2855,10 +2944,31 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Ferment : Votre influence provoque la prolifération d'éléments destructeurs. Les maladies sont incubées deux fois plus vite et durent deux fois plus longtemps pour les Personnages situés à 10 mètres ou moins de vous. De plus, la nourriture qui n'est pas bien conservée périt deux fois plus vite tant que vous en êtes proche."
+            "op": "aura",
+            "rangeM": 10,
+            "affects": "tous",
+            "porteurCompris": true,
+            "sourceUnique": true,
+            "passive": [
+              {
+                "op": "facteurDeTemps",
+                "de": "incubation",
+                "facteur": 0.5
+              },
+              {
+                "op": "facteurDeTemps",
+                "de": "duree",
+                "facteur": 2
+              },
+              {
+                "op": "facteurDeTemps",
+                "de": "vivres",
+                "facteur": 0.5
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 06 l.151 ne dit ni si le porteur subit sa propre influence, ni la distance des vivres. Valeur maison, révisable : il est à 0 mètre de lui-même, donc compris ; les vivres frais du bord, tant qu’il est du voyage. Le temps se fixe quand la maladie se contracte ou se prolonge."
       },
       {
         "id": "marque-vie-aura-de-croissance",
@@ -3103,15 +3213,18 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Voix murmurée :** Votre voix devient grêle et légère, et vous ne pouvez plus crier. Dans les environnements bruyants, ceux qui vous écoutent doivent réussir un Test de **Perception (Ouïe) Accessible (+20)** pour vous entendre."
-          },
-          {
             "op": "porteeDeVoix",
-            "facteur": 0.2
+            "facteur": 0.2,
+            "dansLeBruit": {
+              "skill": {
+                "id": "perception"
+              },
+              "sense": "ouie",
+              "difficulty": "accessible"
+            }
           }
         ],
-        "maison": "VDM 07 l.148 ne chiffre pas la portée d’une voix qui ne crie plus. Valeur maison, révisable : un cinquième de la portée d’un ordre crié, soit 10 mètres par défaut."
+        "maison": "VDM 07 l.148 ne chiffre pas la portée d’une voix qui ne crie plus. Valeur maison, révisable : un cinquième de la portée d’un ordre crié, soit 10 mètres par défaut. Le milieu bruyant est un combat en cours, et chacun de ceux qu’il commande ou charme jette une fois."
       },
       {
         "id": "marque-cieux-inconsistant",
@@ -3261,10 +3374,17 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Inodore :** Votre odeur corporelle est remplacée par le parfum de l'air frais et pur. Les liquides puants, potions toxiques et autres sources d'odeurs nauséabondes perdent peu à peu leur parfum à votre contact. Les tentatives pour vous pister à l'aide de l'odorat sont au minimum Difficile (−20)."
+            "op": "incomingTestMod",
+            "skills": [
+              {
+                "id": "pistage"
+              }
+            ],
+            "sense": "odorat",
+            "auMoins": "difficile"
           }
-        ]
+        ],
+        "maison": "VDM 07 l.153 ne dit pas qui piste à l’odorat. Valeur maison, révisable : le pisteur qui possède la spécialité Odorat d’une Compétence ou d’un Talent. Une bande se suit à celui de ses membres qui laisse le plus d’odeur."
       },
       {
         "id": "marque-cieux-astronome",
@@ -3289,7 +3409,7 @@
           {
             "op": "jauge",
             "jauge": {
-              "id": "manque"
+              "id": "manque-ciel"
             },
             "score": -1
           },
@@ -3318,7 +3438,7 @@
                       "subject": {
                         "who": "target",
                         "jauge": {
-                          "id": "contemplation"
+                          "id": "contemplation-ciel"
                         }
                       },
                       "op": ">=",
@@ -3333,7 +3453,7 @@
                           {
                             "op": "jauge",
                             "jauge": {
-                              "id": "manque"
+                              "id": "manque-ciel"
                             },
                             "score": -1
                           }
@@ -3349,7 +3469,7 @@
                           {
                             "op": "jauge",
                             "jauge": {
-                              "id": "contemplation"
+                              "id": "contemplation-ciel"
                             },
                             "delta": 1
                           }
@@ -3366,7 +3486,7 @@
                         {
                           "op": "jauge",
                           "jauge": {
-                            "id": "contemplation"
+                            "id": "contemplation-ciel"
                           },
                           "score": 0
                         }
@@ -3399,7 +3519,7 @@
                         {
                           "op": "jauge",
                           "jauge": {
-                            "id": "manque"
+                            "id": "manque-ciel"
                           },
                           "delta": 1
                         }
@@ -3410,7 +3530,8 @@
               }
             ]
           }
-        ]
+        ],
+        "maison": "VDM 07 l.154 ne dit ni quand la nuit se perd ni jusqu’où monte la peine. Valeurs maison, révisables : le ciel se voit en plein air, de 22 h à 5 h ; la nuit sans ciel se compte à midi ; six crans au plus."
       },
       {
         "id": "marque-cieux-marque-d-azyr",
@@ -4029,10 +4150,23 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Malédiction du vieillissement : Toute créature née dans un rayon de (Force Mentale) mètres de vous vieillit de manière accélérée. Son espérance de vie est réduite d'un quart."
+            "op": "aura",
+            "rangeM": {
+              "charOf": "force-mentale"
+            },
+            "affects": "tous",
+            "porteurCompris": true,
+            "sourceUnique": true,
+            "passive": [
+              {
+                "op": "facteurDeTemps",
+                "de": "vie",
+                "facteur": 0.75
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 09 l.141 parle des créatures « nées dans un rayon » sans dire d’où il se mesure. Valeur maison, révisable : de la mère au jour de la naissance. Personne ne meurt de vieillesse en jeu : l’enfant garde sa longévité réduite, que la fiche de ses parents dit."
       },
       {
         "id": "marque-mort-voix-des-morts",
@@ -4088,16 +4222,80 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Puanteur de la tombe : Vous empestez l'odeur des tombeaux et attirez des charognards comme les oiseaux nécrophages. Les Échecs Impressionnants et les Maladresses commis par votre groupe en pleine nature et lorsque vous êtes dans les parages peuvent attirer des charognards plus agressifs et plus grands. Vous subissez −1 DR à tous les Tests basés sur la Sociabilité avec les personnes qui peuvent vous sentir."
-          },
-          {
             "op": "testMod",
             "amount": -1,
             "unite": "dr",
             "characteristic": "sociabilite"
+          },
+          {
+            "op": "aura",
+            "rangeM": 20,
+            "affects": "allies",
+            "porteurCompris": true,
+            "sourceUnique": true,
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onOwnTestFailed",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "pleinAir"
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "environnement",
+                              "est": "urbain"
+                            }
+                          },
+                          {
+                            "kind": "any",
+                            "of": [
+                              {
+                                "kind": "maladresse"
+                              },
+                              {
+                                "kind": "slThreshold",
+                                "op": "<=",
+                                "value": -4
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "vautours"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 09 l.143 ne chiffre ni « les parages » ni le charognard. Valeurs maison, révisables : 20 mètres ; un vautour charge le fautif, et le combat s’ouvre."
       },
       {
         "id": "marque-mort-determination-inebranlable",
@@ -4228,8 +4426,53 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Siphon : Lorsqu'un être vivant de Taille Petite ou plus grande meurt après avoir subi des États Exténué résultant de l'un de vos sorts, vous regagnez 1 Point de Blessure jusqu'à atteindre votre maximum."
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onMortDUnAffecte",
+                "etat": "extenue",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "victime",
+                        "what": "group",
+                        "ref": {
+                          "id": "vivant"
+                        }
+                      },
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "victime",
+                          "field": "size"
+                        },
+                        "op": ">=",
+                        "value": 2
+                      }
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "heal",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -4618,7 +4861,7 @@
           {
             "op": "jauge",
             "jauge": {
-              "id": "manque"
+              "id": "manque-feu"
             },
             "score": -1
           },
@@ -4645,7 +4888,7 @@
                       "subject": {
                         "who": "target",
                         "jauge": {
-                          "id": "contemplation"
+                          "id": "contemplation-feu"
                         }
                       },
                       "op": ">=",
@@ -4660,7 +4903,7 @@
                           {
                             "op": "jauge",
                             "jauge": {
-                              "id": "manque"
+                              "id": "manque-feu"
                             },
                             "score": -1
                           }
@@ -4676,7 +4919,7 @@
                           {
                             "op": "jauge",
                             "jauge": {
-                              "id": "contemplation"
+                              "id": "contemplation-feu"
                             },
                             "delta": 1
                           }
@@ -4693,7 +4936,7 @@
                         {
                           "op": "jauge",
                           "jauge": {
-                            "id": "contemplation"
+                            "id": "contemplation-feu"
                           },
                           "score": 0
                         }
@@ -4717,7 +4960,7 @@
                       {
                         "op": "jauge",
                         "jauge": {
-                          "id": "manque"
+                          "id": "manque-feu"
                         },
                         "delta": 1
                       }
@@ -4727,7 +4970,8 @@
               }
             ]
           }
-        ]
+        ],
+        "maison": "VDM 10 l.143 ne dit ni quel feu compte ni jusqu’où monte la peine. Valeurs maison, révisables : toute flamme autre que la sienne ; six crans au plus."
       },
       {
         "id": "marque-feu-peau-luisante",
@@ -5259,10 +5503,50 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Petits amis : Vous attirez des petits animaux inoffensifs comme des écureuils, des souris, des petits oiseaux… Ils semblent apparaître lors des situations les moins appropriées et les interrompent ou laissent des déjections dans la nourriture ou les boissons. Ceci peut arriver lorsqu'un membre de votre groupe se trouve à 20 mètres ou moins de vous et obtient une Maladresse lors de tout Test basé sur la Sociabilité."
+            "op": "aura",
+            "rangeM": 20,
+            "affects": "allies",
+            "porteurCompris": true,
+            "sourceUnique": true,
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onOwnTestFailed",
+                    "characteristic": "sociabilite",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "maladresse"
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "ecureuil"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "maison": "VDM 11 l.154 ne chiffre pas l’incident. Valeur maison, révisable : un écureuil charge le fautif, et le combat s’ouvre."
       },
       {
         "id": "marque-bete-marque-de-ghur",

@@ -39,8 +39,7 @@ import { blessuresDeLaRangee, jeuDeCritique } from '../../engine/critical';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
 import { caracteristiquesDeDefense } from '../../engine/skillCombatApps';
 import { poserLEtat } from '../../engine/conditions';
-import { rollDice } from '../../engine/dice';
-import { battleRng } from '../battleRng';
+import { deSansFenetre } from '../testSansFenetre';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { tientLeTour, porteurParId, corpsDuCouple } from '../monde/combatants';
@@ -205,7 +204,7 @@ export function effroiDeLaDefense(get: Get, attaquant: Combatant, defenseur: Com
   const op = caracteristiquesDeDefense(defenseur, attaquant, cat).find((o) => o.characteristic === carac && o.etat);
   if (!op?.etat) return [];
   const jeu = jeuDeCritique(false, cat);
-  return poserLEtat(attaquant, op.etat.id, blessuresDeLaRangee(jeu, 'tete', rollDice(critiqueDie(jeu, 'tete', cat), battleRng()), cat), cat, { auteur: defenseur.id });
+  return poserLEtat(attaquant, op.etat.id, blessuresDeLaRangee(jeu, 'tete', deSansFenetre(critiqueDie(jeu, 'tete', cat)), cat), cat, { auteur: defenseur.id });
 }
 
 /** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.116 */

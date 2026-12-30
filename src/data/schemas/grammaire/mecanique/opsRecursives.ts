@@ -247,8 +247,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     const table = entreeDe('effectTables', o.table.id, catalogue());
     if (!table) return;
     // #5650
-    if (table.entries.some((r) => r.consequence !== undefined || r.ops.some(estOpDuMonde))) ctx.addIssue({
-      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence.',
+    if (table.entries.some((r) => (r.consequence !== undefined && !(o.memoriser === 'marque' && r.consequence.kind === 'test')) || r.ops.some(estOpDuMonde))) ctx.addIssue({
+      code: 'custom', path: ['table', 'id'], message: '« rollTable » ne joue que les opérations de ses rangées : cette table porte une op du monde ou une conséquence autre que le Test d’une Marque.',
     });
     if (neFinitPas(o.table.id, catalogue())) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: '« rollTable » renvoie à une table dont aucune rangée n’arrête les renvois : le tirage ne finirait pas.',
@@ -441,10 +441,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
   /** Table en ligne ou référencée. Une table référencée dont l'enjeu et toutes les rangées sont identifiés passe par la porte. */
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')).superRefine((v, ctx) => refuserLesDes(v.ops, ctx, 'ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
-  /** Le Flow que joue la fin d'un effet : au terme de la durée du contexte, ou de `durationRounds` Rounds ; `effet` : l'effet
+  /** Le Flow que joue la fin d'un effet : au terme de la durée du contexte, de `durationRounds` Rounds ou de `durationHours` heures ; `effet` : l'effet
    *  durable qui le porte, que `leverLEffetDurable` lève avant ce terme, une seule pose à la fois ; `surDissipation` : à la
    *  seule Dissipation du Sort. LDB 16 l.74 ; LDB 48 l.649 */
-  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flowDuWalker(), durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional(), surDissipation: z.literal(true).optional() }).refine((o) => !(o.surDissipation && o.durationRounds !== undefined), { path: ['durationRounds'], message: 'Une fin de dissipation n’a pas d’échéance.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" }, durationRounds: META_D_ECHEANCE.durationRounds, effet: { label: "effet durable" }, surDissipation: { label: "seulement s’il est dissipé" } }), 'declarationsDOpsRecursives', 'atExpiry'),
+  atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flowDuWalker(), durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional(), effet: effetDurableSchema.optional(), surDissipation: z.literal(true).optional() }).refine((o) => [o.durationRounds, o.durationHours, o.surDissipation].filter((e) => e !== undefined).length <= 1, { path: ['durationRounds'], message: 'Une fin porte une seule échéance, celle de dissipation aucune.' }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, effet: { label: "effet durable" }, surDissipation: { label: "seulement s’il est dissipé" } }), 'declarationsDOpsRecursives', 'atExpiry'),
   /** Le geste que l'effet offre à son porteur tant qu'il dure : `flow`, joué à son gré pour sa part du tour (`cout`, l'Action à
    *  défaut), sur lui-même ou sur l'adversaire (`viseUnAdversaire`) ou l'être (`viseUnEtre`) en vue qu'il choisit parmi ceux que retient `parmi`, celui-ci une fois par heure chacun, ou sur la flamme en vue du décor ou d'un porteur (`viseUneFlamme`, VDM 08 l.147) ; résolu, il ne se rejoue pas pendant
    *  `minutes`, que dure ce qu'il pose. Rien de ce qu'il pose ne survit à l'effet ; `cumul` : le Test du geste est étendu, en
@@ -452,7 +452,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  pose, joue `atteint` et ferme le geste (RM 48 l.83) ; `effet` : l'effet durable que `leverLEffetDurable` lève ;
    *  `sequelle` : il ne s'offre qu'à qui la porte. MSRC 04 l.211 ; ZI 13 l.971 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.391 ; PDTC 27 l.234. Porté par une coque, il s'offre à son équipage, une fois par Round. MDG 02 l.204 */
   gesteOffert: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(), viseUnEtre: z.literal(true).optional(), viseUneFlamme: nommerChamps(z.strictObject({ rangeM: z.number().positive(), max: z.number().positive() }), { rangeM: { label: 'à portée (m)' }, max: { label: 'rayon de lumière au plus (m)' } }).optional(), parmi: z.lazy(() => conditionSchema).optional(),
+    op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(), viseUnEtre: z.literal(true).optional(), viseUneFlamme: marquerProduit(nommerChamps(z.strictObject({ rangeM: z.number().positive(), max: z.number().positive() }), { rangeM: { label: 'à portée (m)' }, max: { label: 'rayon de lumière au plus (m)' } }), 'declarationsDOpsRecursives', 'gesteOffert.viseUneFlamme').optional(), parmi: z.lazy(() => conditionSchema).optional(),
     minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(), sequelle: ref('trauma').optional(),
     cumul: marquerProduit(nommerChamps(z.strictObject({ drCible: formulaSchema, atteint: liens.flowDuWalker() }), { drCible: { label: "DR à atteindre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, atteint: { label: "une fois atteint" } }), 'declarationsDOpsRecursives', 'gesteOffert.cumul').optional(),
     durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional(),

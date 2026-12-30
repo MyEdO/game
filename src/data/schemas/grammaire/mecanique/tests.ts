@@ -38,7 +38,6 @@ import {
 } from './valeursDOp';
 import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
-import { porteLaCondition } from './regimes';
 
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
@@ -483,16 +482,22 @@ function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.Ref
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test de l’interlocuteur : \`interlocuteur\` exclut \`${champ}\`.` });
 }
 
-/** Ce que lit chaque Condition d'interlocuteur d'un `modificateurs`, que le Test déclare. */
-const CHAMP_DE_L_INTERLOCUTEUR = { interlocuteur: 'vsGroups', ecartAvecLInterlocuteur: 'vsStatus' } as const;
+/** Les champs du Test que lisent les Conditions d'interlocuteur de `v`, chacun avec la sienne ; la cible du Sort est l'adversaire du Test. */
+function champsDeLInterlocuteur(v: unknown): readonly (readonly [kind: string, champ: 'vsGroups' | 'vsStatus'])[] {
+  if (Array.isArray(v)) return v.flatMap(champsDeLInterlocuteur);
+  if (!v || typeof v !== 'object') return [];
+  const { kind, groupes, echelon } = v as { kind?: unknown; groupes?: unknown; echelon?: unknown };
+  if (kind === 'ecartAvecLInterlocuteur') return [[kind, 'vsStatus']];
+  if (kind === 'interlocuteur') return [...(groupes ? [[kind, 'vsGroups'] as const] : []), ...(echelon ? [[kind, 'vsStatus'] as const] : [])];
+  return Object.values(v).flatMap(champsDeLInterlocuteur);
+}
 
-/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 */
+/** Un modificateur qui se juge sur l'interlocuteur : le Test en déclare les Groupes ou le Statut. LDB 08 l.57-83 ; VDM 11 l.152 */
 function decritSonInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (!Array.isArray(v.modificateurs)) return;
   for (const [i, m] of v.modificateurs.entries())
-    for (const [kind, champ] of Object.entries(CHAMP_DE_L_INTERLOCUTEUR))
-      if (v[champ] === undefined && porteLaCondition(m, kind as keyof typeof CHAMP_DE_L_INTERLOCUTEUR))
-        ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
+    for (const [kind, champ] of champsDeLInterlocuteur(m))
+      if (v[champ] === undefined) ctx.addIssue({ code: 'custom', path: ['modificateurs', i, 'when'], message: `Condition « ${kind} » : le Test ne déclare pas \`${champ}\`, elle serait FAUSSE en silence.` });
 }
 
 /** Les cases regardées (`regarde`) : celles d'un Test à la vue (`sense: 'vue'`). CRB 024 l.31 */

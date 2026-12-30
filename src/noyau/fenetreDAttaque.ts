@@ -268,7 +268,7 @@ export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaqua
   const defenseur = auTir ? cible : quiDefend(s, attaquant, cible);
   if (arme.type === 'distance' ? !auTir : !defenseur) return undefined;
   if (defenseur && defenseur.id !== cible.id) return { ...previewDefense(defenseur, { vsWeapon: arme, sub: defenseDuPilote(s, defenseur, cible) }, cat), opposant: defenseur.id };
-  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? []).competenceSubstituee;
+  const station = auTir || sub ? undefined : defenseDeMelee(cible, undefined, cat, s.battle?.combatants ?? [], attaquant).competenceSubstituee;
   const substitut = sub ?? (station && substitutionJetee(cible, station, cat));
   return previewDefense(cible, {
     ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(substitut && { sub: substitut }),

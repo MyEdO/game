@@ -11,17 +11,18 @@ import { ref } from './ref';
 import { traitInstanceSchema } from './reference';
 import { castingNumberModSchema } from './valeurs/incantation';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 
 const TICKET = 7465;
 
 /** Un modificateur du NI d'un Rituel, là où sa Condition, de la grammaire `condition`, tient. VDM 02 l.541, l.738 */
-export const niSousConditionSchema = <C extends z.ZodType>(condition: C) => structureDuDomaine(nommerChamps(z.strictObject({
+export const niSousConditionSchema = <C extends z.ZodType>(condition: C) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
   when: condition,
   modificateur: castingNumberModSchema,
 }), {
   when: { label: 'Condition' },
   modificateur: { label: 'Seuil d’incantation' },
-}), { raison: 'le NI d’un Rituel selon le lieu où il s’accomplit : seul un Rituel le compose', ticket: 6925 });
+}), 'niSousConditionSchema', 'niMods'), { raison: 'le NI d’un Rituel selon le lieu où il s’accomplit : seul un Rituel le compose', ticket: 6925 });
 
 /** Le tarif d'un familier supplémentaire. VDM 02 l.513 */
 const supplementaireSchema = structureDuDomaine(nommerChamps(z.strictObject({

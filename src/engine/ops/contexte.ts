@@ -383,8 +383,8 @@ export interface OpsCtx {
    *  et la fin de ce qu'elle ôte. Sans crochet (moteur pur), l'op reste inerte. RM 48 l.49-51 */
   onDissiper?: (cible: Combatant, op: Extract<GameOp, { op: 'dissiper' }>, sortie: Applique, auteur: Combatant | undefined) => void;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
-   *  `source` impose à `cible`. CRB 037 l.45 */
-  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
+   *  `source` impose à `cible`, nommé `label`. CRB 037 l.45 ; VDM 04 l.168 */
+  onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource, label?: string) => void;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE le dé de la pièce d'armure de
    *  `cible` que le fait `menacee` d'une op dit. Sans crochet (moteur pur), la pièce reste intacte. ADE3 27 l.21 */
   onPieceMenacee?: (cible: Combatant, fait: FaitDObjet) => void;

@@ -680,7 +680,7 @@ export interface TriggerCtx {
   affliction?: PsychAffliction;
   /** L'effet entre au pool des pertes de fin de Round entre Conditions (`OpsCtx.pertesDeFinDeRound`). */
   pertesDeFinDeRound?: true;
-  /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) — filtre les effets dont
+  /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) ou que tenait le Sort (`onMortDUnAffecte`) — filtre les effets dont
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
   /** Le sort que le porteur vient de dissiper (`onSortDissipe`) : alimente `OpsCtx.sortDissipe`. DPG 34 l.225 */
@@ -846,7 +846,7 @@ export function ciblesDeLEffet(
 ): (Extract<Ciblage, { cibles: Combatant[] }> & { eff: TriggeredEffect }) | Extract<Ciblage, { demande: DemandeDe }> {
   const aucune = { cibles: [], eff };
   if (eff.trigger !== trigger) return aucune;
-  // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
+  // Filtre `onGainCondition` et `onMortDUnAffecte` : ne réagit qu'à l'État de l'événement (Mâchoires → 'sonne').
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
   if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;

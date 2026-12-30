@@ -908,6 +908,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'incident'
   | 'incision'
   | 'inconscient'
+  | 'incubation'
   | 'indice'
   | 'ineluctable'
   | 'inextinguible'

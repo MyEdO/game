@@ -593,7 +593,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     trigger: effectTriggerSchema,
     on: effectTargetingSchema,
     flow: enchainement,
-    /** Filtre du déclencheur `onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
+    /** Filtre du déclencheur `onMortDUnAffecte` : l'État que tenait le Sort ; et d'`onGainCondition` : ne réagit que si l'État GAGNÉ a cet `id` (Mâchoires
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
     etat: idDe('etat').optional(),
@@ -687,7 +687,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
-    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : [])) // RM 48 l.343
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 11 l.154
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });

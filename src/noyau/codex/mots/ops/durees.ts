@@ -37,7 +37,8 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { effectTableDie, findEffectTableById } from '../../../../data/schemas/catalogue/effectTables';
 import { formatDice } from '../../../../engine/dice';
 import { avecSigne } from '../../../../lib/avecSigne';
-import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { difficultySchema } from '../../../../data/schemas/grammaire/valeurs/difficulte';
+import { champsRevelesSchema, jetRelanceSchema, reserveVarieeSchema, senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { testDeReperageLisible } from './objets';
 import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch';
 import { seaWeatherLabel } from '../../../../engine/seaWeather';
@@ -171,10 +172,13 @@ export const MOTS_DE_LA_DUREE = {
     ...(o.amount || o.unite === 'avantage' || o.unite === 'desavantage' || !(o.bouclierSansEffet || o.localisationAuChoix) ? [t('codex.op.modificateurDAttaqueSubie', { mod: montantAffiche(o.unite === 'avantage' || o.unite === 'desavantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }) })] : []),
     ...(o.bouclierSansEffet ? [t(o.mode === 'all' ? 'codex.op.bouclierSansEffet' : `codex.op.bouclierSansEffet.${o.mode}`)] : []), ...(o.localisationAuChoix ? [t(o.mode === 'all' ? 'codex.op.localisationAuChoix' : `codex.op.localisationAuChoix.${o.mode}`)] : []),
   ].join(', ') + (o.incantation ? t('codex.op.modificateurDAttaqueSubie.incantation') : '') + usageDit(o) + milieuDit(o),
-  incomingTestMod: (o, cat) => t(o.skills ? 'codex.op.modificateurDeTestSubi' : 'codex.op.modificateurDeTestSubi.tous', {
-    mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
+  incomingTestMod: (o, cat) => (o.auMoins ? t('codex.op.modificateurDeTestSubi.auMoins', {
+    difficulte: libelleDeValeur(difficultySchema, o.auMoins), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
+    sens: o.sense ? ` ${t('codex.op.modificateurDeTestSubi.sens', { sens: libelleDeValeur(senseSchema, o.sense) })}` : '',
+  }) : t(o.skills ? 'codex.op.modificateurDeTestSubi' : 'codex.op.modificateurDeTestSubi.tous', {
+    mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount ?? 0 } : { value: o.amount ?? 0 }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
     contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
-  }) + milieuDit(o),
+  })) + milieuDit(o),
   sbBonus: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
     return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
@@ -189,7 +193,8 @@ export const MOTS_DE_LA_DUREE = {
       : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : o.mode === 'sansPlancher' ? 'codex.op.attenuationSubie.sansPlancher' : 'codex.op.attenuationSubie', { contre });
   },
   immunitePsy: (o, cat) => t('codex.op.immunitePsy', { noms: o.psychTypes.map((id) => refLabel('psychology', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : ''),
-  porteeDeVoix: (o) => t(o.facteur < 1 ? 'codex.op.porteeDeVoix.basse' : 'codex.op.porteeDeVoix', { n: o.facteur < 1 ? Math.round(o.facteur * 100) : o.facteur }),
+  porteeDeVoix: (o, cat) => t(o.facteur < 1 ? 'codex.op.porteeDeVoix.basse' : 'codex.op.porteeDeVoix', { n: o.facteur < 1 ? Math.round(o.facteur * 100) : o.facteur })
+    + (o.dansLeBruit ? t('codex.op.porteeDeVoix.dansLeBruit', { difficulte: libelleDeValeur(difficultySchema, o.dansLeBruit.difficulty), nom: refLabel('skills', o.dansLeBruit.skill, undefined, cat) }) : ''),
   defenseParCaracteristique: (o, cat) => t('codex.op.defenseParCaracteristique', { car: CHAR_LABELS[o.characteristic], contre: o.contre.map((c) => refLabel('creatures', c, undefined, cat)).join(', ') })
     + (o.etat ? t('codex.op.defenseParCaracteristique.critique', { etat: refLabel('etats', o.etat, undefined, cat) }) : ''),
   amplifieLesLumieres: (o) => t('codex.op.amplifieLesLumieres', { rayon: o.rayonM, plus: o.plusM }),

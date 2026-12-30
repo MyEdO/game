@@ -53,7 +53,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       for (const sort of vises) sortie.push(...leverLeSort(get, set, [cible], sort, true));
       for (const { porteur, echus } of op.prieres ? dissiperLesPrieres(cible, sortie, cat) : []) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
     },
-    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
+    onTestImpose: (cible, epreuve, source, label) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source, now: get().gameTime, ...(label === undefined ? {} : { label }) }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onCoqueEnFlammes: (coque, n, ctx) => prendreFeu(get, coque, n, ctx),

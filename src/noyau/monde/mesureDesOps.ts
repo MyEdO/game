@@ -467,6 +467,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   deityBan: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   sansVoix: (_op, m) => -m.rounds * magie(m, m.sujet, 1),
   // Les ordres qu'il ne reçoit plus, ou ne donne plus.
+  facteurDeTemps: () => 0,
   sonEtouffe: (op, m) => (op.sens === 'interieur' ? -m.rounds * magie(m, m.sujet, 1) : -VALEUR_DUN_TEST),
   // Les ordres qu'il donne plus loin.
   porteeDeVoix: () => VALEUR_DUN_TEST,
@@ -533,7 +534,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
   // Une échéance d'horloge tombe après le combat, ou au terme d'une prière qui y coûte chaque Action.
   delayed: () => 0,
-  atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
+  atExpiry: (op, m) => (op.surDissipation || op.durationHours !== undefined || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,
   rollThreshold: (op, m) => op.seuils.reduce((n, { atLeast, ops }) => n + ((op.sides - m.attendu(atLeast) + 1) / op.sides) * m.desOps(ops), 0),

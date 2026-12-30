@@ -1,6 +1,7 @@
 import { evacuerLesVehicules } from '../stationABord';
 import { EFFET_BETE_EN_FUITE } from '../../engine/effetsActifs';
 import { nomDe } from '../../engine/nom';
+import { sortsDesEtatsDe } from '../../engine/actorView';
 import { maxBy } from '../../engine/pick';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { PlayerText } from '../../i18n/playerText';
@@ -294,10 +295,22 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, 'mort', c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink, triggerCtx: { ...auteurEnVictime(get, tueur), cause: sortDeLaCause(c.deces) } });
+    parActeur.push(...rendreAuxAuteurs(get, set, c));
     if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
     parActeur.push(...eprouverLeLien(get, set, c));
   }
   return parActeur;
+}
+
+/** La mort de `c` vécue par chaque lanceur vivant dont un Sort tient un de ses États (`onMortDUnAffecte`), une fois par État. VDM 09 l.146 */
+function rendreAuxAuteurs(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
+  return sortsDesEtatsDe(c).flatMap(([conditionName, sorts]) => [...new Set(sorts.map((s) => s.lancer!.parId))].flatMap((id) => {
+    const auteur = porteurParId(get(), id);
+    if (!auteur || auteur.dead || auteur.id === c.id) return [];
+    const lines: EntreeDuJournal[] = [];
+    emitCombatEvent('onMortDUnAffecte', { get, set, battle: get().battle, self: auteur, sink: (entree) => lines.push(entree), triggerCtx: { victim: c, conditionName } });
+    return lines.length ? [{ actorId: auteur.id, lines }] : [];
+  }));
 }
 
 /** Le BALAYAGE UNIQUE des mises hors de combat et des morts (#5347) : `notifySlain` sur chaque acteur en jeu

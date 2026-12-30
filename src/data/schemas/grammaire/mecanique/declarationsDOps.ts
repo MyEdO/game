@@ -2370,15 +2370,21 @@ export const DECLARATIONS_D_OPS = {
   /** Le porteur ne prononce aucun mot : ni Sort, ni Prière, ni ordre (`sansVoix`, `engine/voix.ts`) ; `finDeRencontre` : au plus
    *  jusqu'à la fin de la rencontre. ZI 13 l.904 ; LDB 40 l.17 */
   sansVoix: nommerChamps(z.strictObject({ op: z.literal('sansVoix'), durationRounds: formulaSchema.optional(), finDeRencontre: z.literal(true).optional() }), { op: { label: "opération" }, durationRounds: META_D_ECHEANCE.durationRounds, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } }),
+  /** Un temps que subit celui que l'aura couvre s'allonge ou s'abrège (`facteurDeTemps`, `engine/suspension.ts`). VDM 06 l.151 ; VDM 09 l.141 */
+  facteurDeTemps: nommerChamps(z.strictObject({ op: z.literal('facteurDeTemps'), de: enumNomme({ incubation: 'l’incubation de ses maladies', duree: 'la Durée de ses maladies', vivres: 'la garde de ses vivres frais', vie: 'l’espérance de vie de l’enfant qu’elle met au monde' }), facteur: z.number().positive() }), { op: { label: "opération" }, de: { label: 'ce qui dure autrement' }, facteur: { label: 'temps multiplié par', hint: '0,5 : deux fois plus vite ; 2 : deux fois plus longtemps' } }),
   /** Ce que l'aura fait du son : aucun ne s'en échappe, aucun n'y entre, aucun n'y naît ; lu par `sonParvient` (`engine/voix.ts`).
    *  VDM 08 l.301-303 */
   sonEtouffe: nommerChamps(z.strictObject({ op: z.literal('sonEtouffe'), sens: enumNomme({ sortie: 'aucun son ne s’en échappe', entree: 'aucun son n’y entre', interieur: 'aucun son n’y est produit' }) }), { op: { label: "opération" }, sens: { label: "sens" } }),
   /** Le porteur peut défendre une attaque de mêlée d'une créature de `contre` par la Caractéristique `characteristic` ; Critique, sa défense
    *  donne à l'attaquant autant d'États `etat` que la Blessure tirée à la tête fait perdre de Blessures (`noyau/combat/coup.ts`). VDM 11 l.146 */
   defenseParCaracteristique: nommerChamps(z.strictObject({ op: z.literal('defenseParCaracteristique'), characteristic: charKeySchema, contre: listeSansCle(z.array(ref('creature')).min(1)), etat: ref('etat').optional() }), { op: { label: "opération" }, characteristic: { label: 'Caractéristique qui défend' }, contre: { label: 'contre les attaques de', texte: { regime: 'technique' } }, etat: { label: 'État qu’inflige sa défense Critique', texte: { regime: 'technique' } } }),
-  /** La voix du porteur porte à `facteur` fois sa portée, que rien n'étouffe dès 1 ; sous 1 il ne crie plus ; lu par `withinVoice` (`noyau/monde/commandTeam.ts`).
+  /** La voix du porteur porte à `facteur` fois sa portée, que rien n'étouffe dès 1 ; sous 1 il ne crie plus ; lu par `withinVoice` (`noyau/monde/commandTeam.ts`) et,
+   *  dans le bruit, par `ceuxQuiEntendent` (`noyau/combat/voixDansLeBruit.ts`).
    *  HEPG 37 l.115 ; VDM 07 l.148 */
-  porteeDeVoix: nommerChamps(z.strictObject({ op: z.literal('porteeDeVoix'), facteur: z.number().positive() }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' } }),
+  porteeDeVoix: nommerChamps(z.strictObject({
+    op: z.literal('porteeDeVoix'), facteur: z.number().positive(),
+    dansLeBruit: nommerChamps(z.strictObject({ skill: refOuSpec('skill'), sense: senseSchema.optional(), difficulty: difficultySchema }), { skill: { label: 'Compétence' }, sense: { label: 'sens' }, difficulty: { label: 'Difficulté' } }).optional(),
+  }), { op: { label: "opération" }, facteur: { label: 'portée multipliée par' }, dansLeBruit: { label: 'Test pour l’entendre dans le bruit', hint: 'Absent : on l’entend sans Test' } }),
   /** Les sources de lumière à `rayonM` mètres du porteur éclairent `plusM` mètres plus loin ; lu par `sceneLightSources`
    *  (`noyau/visionState.ts`). VDM 04 l.161 */
   amplifieLesLumieres: nommerChamps(z.strictObject({ op: z.literal('amplifieLesLumieres'), rayonM: z.number().positive(), plusM: z.number().positive() }), { op: { label: "opération" }, rayonM: { label: 'autour de lui (m)' }, plusM: { label: 'rayon ajouté (m)' } }),
@@ -2956,11 +2962,14 @@ export const DECLARATIONS_D_OPS = {
   incomingTestMod: nommerChamps(z.strictObject({
     op: z.literal('incomingTestMod'),
     skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
-    amount: z.number(),
+    amount: z.number().optional(),
+    /** VDM 07 l.153 */
+    auMoins: difficultySchema.optional(),
+    sense: senseSchema.optional(),
     unite: enumNomme({ dr: 'en DR' }).optional(),
     contexte: contexteDeTestSchema.optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, skills: { label: "Compétences de l’adversaire", hint: "Absentes : tout Test" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" } }),
+  }).refine((o) => (o.amount === undefined) !== (o.auMoins === undefined), { path: ['amount'], message: 'Un modificateur ou une Difficulté minimale : l’un des deux.' }), { ...META_DU_MILIEU, op: { label: "opération" }, skills: { label: "Compétences de l’adversaire", hint: "Absentes : tout Test" }, amount: { label: "quantité" }, auMoins: { label: "Difficulté minimale" }, sense: { label: "sens du Test", hint: "Absent : tout sens" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" } }),
   castWard: nommerChamps(z.strictObject({
     op: z.literal('castWard'),
     radiusM: formulaSchema,

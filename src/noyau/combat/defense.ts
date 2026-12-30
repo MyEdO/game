@@ -251,9 +251,9 @@ export function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant,
 /** Qui se défend à la fenêtre d'un coup de mêlée sur `cible`, et comment : `defenseur` à la place de son véhicule
  *  (`quiDefend`), sinon la cible (`defenseDeMelee`). DPG 28 l.23 ; EW 19 l.116 */
 export function defenseDeLaFenetre(
-  s: JeuAvecCatalogue, defenseur: Combatant, cible: Combatant, feinte: RefDesignee | undefined,
+  s: JeuAvecCatalogue, attaquant: Combatant, defenseur: Combatant, cible: Combatant, feinte: RefDesignee | undefined,
 ): Pick<DefenseDue, 'defenderId' | 'cibleId'> & ReturnType<typeof defenseDeMelee> {
-  if (defenseur.id === cible.id) return { defenderId: cible.id, ...defenseDeMelee(cible, feinte, catalogueDu(s), s.battle?.combatants ?? []) };
+  if (defenseur.id === cible.id) return { defenderId: cible.id, ...defenseDeMelee(cible, feinte, catalogueDu(s), s.battle?.combatants ?? [], attaquant) };
   return { defenderId: defenseur.id, cibleId: cible.id, mode: 'substituee', competenceSubstituee: defenseDuPilote(s, defenseur, cible).competence };
 }
 
@@ -291,7 +291,7 @@ export function maybeOpenDefense(
   }
   const { dmgProxy } = resolu.res;
   const defenseur = quiDefend(get(), attacker, target) ?? target;
-  return ouvrirLaDefense(get, set, { ...base, ...(dmgProxy ? { dmgProxy } : {}), ...defenseDeLaFenetre(get(), defenseur, target, feinte) });
+  return ouvrirLaDefense(get, set, { ...base, ...(dmgProxy ? { dmgProxy } : {}), ...defenseDeLaFenetre(get(), attacker, defenseur, target, feinte) });
 }
 
 /**
@@ -352,7 +352,7 @@ export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, t
     const best = bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, binome, get().catalogue);
     return ouvrirLaDefense(get, set, { ...base, mode: best?.mode ?? modes[0], parryWeaponUid: best?.parryWeapon?.uid, modes, distanceTiles: dist });
   }
-  return ouvrirLaDefense(get, set, { ...base, ...defenseDeLaFenetre(get(), defenseur, target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined) });
+  return ouvrirLaDefense(get, set, { ...base, ...defenseDeLaFenetre(get(), attacker, defenseur, target, pa.feinte ? feinteOfferte(get().battle, attacker, target, get().catalogue) : undefined) });
 }
 
 /** Le TIR IMMOBILE est-il armable ? Renvoie la RAISON du refus, `null` si armable.

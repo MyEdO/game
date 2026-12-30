@@ -65,7 +65,7 @@ import { perteSansCritique, poserLEtat } from './conditions';
 import { opsDuPorteur } from './trauma';
 import { campOf } from './relations';
 import { groupMatch } from './groups';
-import { suspendSource, effetsAgissants } from './suspension';
+import { suspendSource, effetsAgissants, facteurDeTemps } from './suspension';
 import { traitCapability } from './traits/dispatch';
 import {
   activeSymptoms,
@@ -329,10 +329,10 @@ export function contractDisease(
     id: def.id, symptoms, phase: 'incubation', minutesLeft: 0, durationMinutes: 0,
     persistDifficulty: difficulteDePersistance(def.id, symptoms, cat),
   };
-  if (incubation !== 'instant') inscrireLeTemps(dz, { sur: 'incubation', temps: incubation }, cat);
+  if (incubation !== 'instant') inscrireLeTemps(dz, { sur: 'incubation', temps: incubation }, porteur, cat);
   if (!dz.tempsDus && dz.minutesLeft <= 0) dz.phase = 'active';
   if (duration === 'jusquAuTraitement') dz.fin = 'traitement';
-  else inscrireLeTemps(dz, { sur: 'duree', temps: duration }, cat);
+  else inscrireLeTemps(dz, { sur: 'duree', temps: duration }, porteur, cat);
   return dz;
 }
 
@@ -361,17 +361,18 @@ function declarerSurLeChamp(p: PorteurDeMaladies, id: string, { incubation }: Te
   return dz ? declareDisease(p, dz) : [];
 }
 
-/** Inscrit le temps `du` à `dz` : dû à la porte s'il se tire, compté sur-le-champ sinon ; rend les minutes comptées. */
-function inscrireLeTemps(dz: Disease, du: TempsDu, cat: Catalogue): number {
-  if (!seTire(du.temps)) return compterLeTemps(dz, du, du.temps.dice.plus ?? 0, cat);
+/** Inscrit le temps `du` à la maladie `dz` de `p` : dû à la porte s'il se tire, compté sur-le-champ sinon ; rend les minutes comptées. */
+function inscrireLeTemps(dz: Disease, du: TempsDu, p: PorteurDeMaladies | undefined, cat: Catalogue): number {
+  if (!seTire(du.temps)) return compterLeTemps(dz, du, du.temps.dice.plus ?? 0, p, cat);
   dz.tempsDus = [...(dz.tempsDus ?? []), structuredClone(du)];
   return 0;
 }
 
-/** Compte à `dz` le temps `du` tombé à `total` ; rend ses minutes. L'incubation repousse la déclaration ; une Durée ou une
- *  allonge s'ajoute à la Durée, et à ce qui en reste une fois la maladie déclarée. LDB 20 l.10-14, l.200 */
-function compterLeTemps(dz: Disease, du: TempsDu, total: number, cat: Catalogue): number {
-  const minutes = tempsEnMinutes(du.temps, total, cat);
+/** Compte à la maladie `dz` de `p` le temps `du` tombé à `total`, que multiplient les auras qu'il reçoit (`facteurDeTemps`) ; rend ses minutes. L'incubation repousse la déclaration ; une Durée ou une
+ *  allonge s'ajoute à la Durée, et à ce qui en reste une fois la maladie déclarée. LDB 20 l.10-14, l.200 ; VDM 06 l.151 */
+function compterLeTemps(dz: Disease, du: TempsDu, total: number, p: PorteurDeMaladies | undefined, cat: Catalogue): number {
+  const facteur = p && 'passifsProjetes' in p ? facteurDeTemps(p as Combatant, du.sur === 'incubation' ? 'incubation' : 'duree') : 1;
+  const minutes = Math.round(tempsEnMinutes(du.temps, total, cat) * facteur);
   if (du.sur === 'incubation') dz.minutesLeft += minutes;
   else {
     dz.durationMinutes += minutes;
@@ -791,7 +792,7 @@ export function contractDiseaseOnce(
 /** Allonge la Durée de `dz` du temps `temps` : dû à la porte s'il se tire, compté et dit sinon. EDOC 08 l.92 ; LDB 20 l.200 */
 function allonger(p: PorteurDeMaladies, dz: Disease, temps: DiseaseTime, ouvrir: OuvreurDeTemps, cat: Catalogue): Applique {
   const attendDeja = !!dz.tempsDus?.length;
-  const minutes = inscrireLeTemps(dz, { sur: 'allonge', temps }, cat);
+  const minutes = inscrireLeTemps(dz, { sur: 'allonge', temps }, p, cat);
   if (!attendDeja) ouvrirLeTempsDu(p, dz, ouvrir);
   return minutes > 0 ? [entreeDeDureeDeMaladie(p, dz.id, minutes / MINUTES_PER_DAY)] : [];
 }
@@ -1130,7 +1131,7 @@ export function poserLeTemps(
     ouvrirLeTempsDu(p, dz, ouvrir);
     return [];
   }
-  const jours = compterLeTemps(dz, du, total, cat) / MINUTES_PER_DAY;
+  const jours = compterLeTemps(dz, du, total, p, cat) / MINUTES_PER_DAY;
   const log = sur === 'allonge' ? [entreeDeDureeDeMaladie(p, dz.id, jours)] : [];
   if (restent.length) {
     dz.tempsDus = restent;
@@ -1274,7 +1275,7 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
       dz.symptoms = phase.symptoms.map((symptom) => ({ symptom }));
       dz.persistDifficulty = difficulteDePersistance(dz.id, dz.symptoms, cat);
       dz.durationMinutes = 0;
-      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duration }, cat);
+      inscrireLeTemps(dz, { sur: 'duree', temps: phase.duration }, p, cat);
       enPhaseNeuve.push(dz);
       return enSuspens(dz) || dz.minutesLeft > 0 || aboutir(dz);
     }

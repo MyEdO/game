@@ -18,7 +18,16 @@ import { ligneDeDefense } from './combat/apercu';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
 import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
-import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, testeSubstitue, type DefenseMode, type ModeDeDefenseArmee, type SujetSubstitue } from '../engine/combat';
+import {
+  DEFENSE_LABEL,
+  coupAApplique,
+  coupAuJet,
+  defenseRenoncable,
+  testeSubstitue,
+  type DefenseMode,
+  type ModeDeDefenseArmee,
+  type SujetSubstitue,
+} from '../engine/combat';
 import { libelleDuTeste } from './rollSeam';
 import { caracteristiquesDeDefense, combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/tests';

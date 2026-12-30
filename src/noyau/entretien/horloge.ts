@@ -22,13 +22,13 @@ import type { FicheDePnjGardee, Jeu } from '../etat';
 import { incubationPendantLeVoyage } from '../expositionAMaladie';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { avecLesDus } from '../maladiesALaPorte';
-import { tempsSuspendu } from '../../engine/suspension';
+import { facteurDeTemps, tempsSuspendu } from '../../engine/suspension';
 import { vivreLesMaladiesDeLaFiche } from '../../engine/rest';
 import { avancerLesMaladies, tempsALEntretien } from '../../engine/disease';
 import { engagerLesRecueillis, porteursABord } from '../shipCrew';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import { accosteEnToutLieu } from '../worldMap';
-import { lotPerime, noterLeRepas } from '../../engine/provisions';
+import { lotPerime, lotsHates, noterLeRepas } from '../../engine/provisions';
 import type { CastPenalty, Combatant, ConditionInstance, ItemInstance } from '../../engine/types';
 import { herosPlaces, reserveSoumiseALEntretien } from '../compagnies';
 import { fichesGardees } from '../monde/sceneNpc';
@@ -282,7 +282,7 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   garderPourLeBilan(set, [
     ...purgeClockEffects(get, set, minutes),
     ...lignesDEntretien(purgerLesEffetsDuNavire(get, set)),
-    ...lignesDEntretien(jeterLesVivresPourris(get, set)),
+    ...lignesDEntretien(jeterLesVivresPourris(get, set, minutes)),
     ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
   ]);
   const { vessel, gameTime } = get();
@@ -321,14 +321,17 @@ function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** MDG 14 l.238 ; LDB 47 l.93-97 */
-function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
-  const { vessel, gameTime: now, catalogue: cat } = get();
+/** Fait vieillir les vivres du navire des `minutes` passées, que hâte ou retient une aura du groupe à bord, et jette les pourris.
+ *  MDG 14 l.238 ; LDB 47 l.93-97 ; VDM 06 l.151 */
+function jeterLesVivresPourris(get: Get, set: Set, minutes: number): EntreeDuJournal[] {
+  const { vessel, party, gameTime: now, catalogue: cat } = get();
   if (!vessel?.provisions) return [];
-  const pourris = vessel.provisions.filter((l) => lotPerime(l, now, cat));
-  if (!pourris.length) return [];
-  const provisions = vessel.provisions.filter((l) => !lotPerime(l, now, cat));
+  const facteur = party.length && vessel.escale === undefined ? Math.min(...party.map((h) => facteurDeTemps(h, 'vivres'))) : 1;
+  const lots = facteur === 1 ? vessel.provisions : lotsHates(vessel.provisions, minutes, facteur, now, cat);
+  const provisions = lots.filter((l) => !lotPerime(l, now, cat));
+  if (lots === vessel.provisions && provisions.length === lots.length) return [];
   set({ vessel: { ...vessel, provisions } });
+  if (provisions.length === lots.length) return [];
   const coque = navireVise(get())?.coque;
   const lignes = coque ? faitsDesVivres(coque, vessel.provisions, provisions, { libelle: t('upkeep.sourceVivresPourris') }, cat) : [];
   get().ecrireAuJournal(lignes);

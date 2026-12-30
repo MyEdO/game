@@ -220,7 +220,7 @@ export const DECISION_DE_RELANCE = { garder: 1, relancer: 2 } as const;
 const DE_DE_DECISION: DiceSpec = { n: 1, sides: 1 };
 
 /** Une rangée d'une op `rollTable` : la plage de faces qui la donne, et les ops qu'elle joue. */
-export type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[] };
+export type RangeeDeTirage = { id?: string; label?: string; min: number; max: number; ops: GameOp[]; consequence?: ReturnType<typeof findEffectTableById>['entries'][number]['consequence'] };
 
 /** Les rangées d'une op `rollTable` : en ligne (`entries`) ou de la table de `tables.json` (`table`). */
 const rangeesDeLaTable = (o: OpDeTirage, cat: Catalogue): RangeeDeTirage[] => (o.table ? findEffectTableById(o.table.id, cat).entries : o.entries);

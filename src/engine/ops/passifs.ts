@@ -8,6 +8,7 @@ import {
   type CharKey,
   type Combatant,
   type ContexteDeTest,
+  type Difficulty,
   type EffectSource,
   type GravureDeRune,
   type LigneDeDR,
@@ -26,7 +27,7 @@ import { estLieAUnDomaine, sertLeDomaine } from '../items/gabarit';
 import { estMagique, passifsDeLaFiche } from '../qualities/dispatch';
 import { sertAuPorteur } from '../items/port';
 import { refKey } from '../careerSlots';
-import { type JetDeTest, contexteTenu } from '../tests';
+import { DIFFICULTY_LADDER, type JetDeTest, contexteTenu } from '../tests';
 import { type RefDesignee, refCouvre } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { trouveDans } from '../milieux';
@@ -290,12 +291,23 @@ export function incomingTestLines(
 ): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
   const subis = [...passiveMods(cible, cat), ...(cible.passifsProjetes ?? []).filter((m) => !m.kind)];
   const auTest = (unite: 'dr' | undefined) => sousLesPools(subis.filter(({ op }) =>
-    op.op === 'incomingTestMod' && op.unite === unite && (!op.skills || op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill)))
-    && (!op.contexte || contexteTenu(op.contexte, sujet, cat)) && (!op.environments || (!!milieu && op.environments.includes(milieu)))), montantSubi, cat)
+    op.op === 'incomingTestMod' && op.amount !== undefined && op.unite === unite && subitLeTest(op, sujet, milieu, cat)), montantSubi, cat)
     .map((m) => ({ ...passivePartLine(m, montantSubi(m), cat), famille: 'circonstance' as const }));
   return { surLaCible: auTest(undefined), surLeDR: auTest('dr').map(({ value: dr, ...ligne }) => ({ ...ligne, dr })) };
 }
-const montantSubi = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'incomingTestMod' }>).amount;
+type TestSubi = Extract<GameOp, { op: 'incomingTestMod' }>;
+const montantSubi = (m: PassiveMod): number => (m.op as TestSubi).amount ?? 0;
+const subitLeTest = (op: TestSubi, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych' | 'sense'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue): boolean =>
+  (!op.skills || op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill))) && (!op.sense || op.sense === sujet.sense)
+  && (!op.contexte || contexteTenu(op.contexte, sujet, cat)) && (!op.environments || (!!milieu && op.environments.includes(milieu)));
+
+/** La Difficulté `declaree` d'un Test au `sujet` opposé à `cible`, relevée au minimum qu'elle lui impose (`incomingTestMod.auMoins`). VDM 07 l.153 */
+export function difficulteContre(
+  cible: Combatant, sujet: Parameters<typeof subitLeTest>[1], milieu: EnvironnementDeScene | undefined, declaree: Difficulty, cat: Catalogue = catalogueDuProcessus(),
+): Difficulty {
+  return [...passiveMods(cible, cat), ...(cible.passifsProjetes ?? []).filter((m) => !m.kind)].reduce((dure, { op }) =>
+    (op.op === 'incomingTestMod' && op.auMoins && subitLeTest(op, sujet, milieu, cat) && DIFFICULTY_LADDER.indexOf(op.auMoins) > DIFFICULTY_LADDER.indexOf(dure) ? op.auMoins : dure), declaree);
+}
 
 /** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
  *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 13 l.514, l.518, l.548-550 */

@@ -37,7 +37,10 @@ import { withinVoice } from '../monde/commandTeam';
 import { emptyScene, type Scene } from '../monde/scene';
 import type { Pt } from '../monde/path';
 import { poserLeGroupe } from '../marcheDuGroupe';
+import { constaterDeces } from '../../engine/fortune';
+import { constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { emitCombatEvent } from '../combatEvents';
+import { defenseDeLaFenetre } from './defense';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
 import { PASSE } from '../laissezPasser.testkit';
@@ -311,6 +314,15 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([devant('or'), devant('argent')]).toEqual([-1, 0]);
   });
 
+  it('la flamme trahit qui peut voir, la puanteur gêne toute la Sociabilité (VDM 10 l.144 ; VDM 09 l.143)', () => {
+    const H = setup();
+    const discretion = { skill: { id: 'discretion' } } as const;
+    marquer(H, 'feu', 7);
+    expect([sommeDR(H, discretion), sommeDR(H, { ...discretion, contexte: 'aLOuie' })]).toEqual([-1, 0]);
+    marquer(H, 'mort', 6);
+    expect([sommeDR(H, { skill: { id: 'charme' } }), sommeDR(H, { skill: { id: 'ragot' } }), sommeDR(H, { skill: { id: 'calme' } })]).toEqual([-1, -1, 0]);
+  });
+
   it('l’éclat trahit l’embusqueur devant des guetteurs qui voient, pas devant des Aveuglés (VDM 05 l.148)', () => {
     const embuscade = (aveugle: boolean, marque: boolean) => {
       const H = setup();
@@ -368,6 +380,8 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     const attendu = { suite: [0, -10, -20, -30, -30, -30], ailleurs: [0, -80, 0], avantLHeure: -30, rendu: 0 };
     expect(suivre((H) => marquer(H, 'cieux', 9), ciel)).toEqual(attendu);
     expect(suivre((H) => marquer(H, 'feu', 6), feu)).toEqual(attendu);
+    // Les deux à la fois : le feu contemplé n'apaise que le manque de feu.
+    expect(suivre((H) => { marquer(H, 'cieux', 9); marquer(H, 'feu', 6); }, (vu) => { feu(vu); ciel(false); }).rendu).toBeLessThan(0);
     // Une rangée fictive, le même manque sur un autre fait de lieu : aucun code.
     const { catalogue, forgerUnId } = banc.getState();
     const rangee = catalogue['tables.json'].flatMap((t) => ('entries' in t ? t.entries : [])).find((r) => r.id === 'marque-feu-pyromane')!;
@@ -475,6 +489,15 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([defendre('loup'), defendre('mutant')]).toEqual([true, false]);
     expect(defendre('loup', 11)).toBeGreaterThan(0);
     expect(defendre('loup', 12)).toBe(0);
+    // Un PNJ marqué s'en sert d'office quand c'est sa meilleure défense.
+    const doffice = (creatureId: string, fm: number) => {
+      const H = setup();
+      marquer(H, 'bete', 1);
+      const { battle } = banc.getState();
+      const pnj = { ...live(H.id), id: 'pnj-marque', kind: 'ennemi' as const, characteristics: { ...live(H.id).characteristics, 'force-mentale': fm } };
+      return defenseDeLaFenetre(banc.getState(), { ...battle!.combatants.find((c) => c.kind !== 'heros')!, creatureId }, pnj, pnj, undefined).competenceSubstituee;
+    };
+    expect([doffice('loup', 95), doffice('loup', 1), doffice('mutant', 95)]).toEqual([{ characteristic: 'force-mentale' }, undefined, undefined]);
   });
 
   it('Lueur vacillante : à la Force Mentale, il éteint la flamme de son choix à 20 mètres, du décor ou d’une lanterne portée (VDM 08 l.147)', () => {
@@ -508,6 +531,87 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       return offresDesGestesOfferts(banc.getState(), M.id).map((o) => o.geste.args[2] === E.id);
     };
     expect([vue(4), vue(24)]).toEqual([[true], []]);
+  });
+
+  it('Ferment : à 10 mètres, une maladie incube deux fois plus vite, dure deux fois plus, et les vivres frais du bord vieillissent deux fois plus vite (VDM 06 l.151)', () => {
+    const { catalogue, forgerUnId } = banc.getState();
+    const jouer = (c: Combatant, ops: unknown) => { jouerDesOps(banc.getState, banc.setState, c, ops as never, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque' }); draineCascade(banc.getState, 20, () => 4); };
+    const suivre = (marque?: (H: Combatant) => void) => {
+      const H = setup();
+      const sain = structuredClone(live(H.id));
+      marque?.(H);
+      const party = [live(H.id), { ...sain, id: 'compagnon', label: 'Compagnon' }];
+      const frais = 'nourriture-courses-journee';
+      banc.setState({ battle: null, pendingCascade: null, party, gameTime: 100 * 1440, vessel: { uid: 'navire', vehicleId: 'cogue', jauges: {}, provisions: [{ vivre: frais, entre: 100 * 1440, rations: 900 }] } as never });
+      jouer(banc.getState().party[1], [{ op: 'contractDisease', disease: { id: 'infection-mineure' } }]);
+      const { minutesLeft, durationMinutes } = banc.getState().party[1].diseases![0];
+      banc.actions.avancerLHorloge(1440);
+      return { incubation: minutesLeft / 1440, duree: durationMinutes / 1440, age: banc.getState().vessel!.provisions!.map((l) => (banc.getState().gameTime - l.entre) / 1440)[0] ?? 'pourris' };
+    };
+    expect(suivre()).toEqual({ incubation: 4, duree: 4, age: 1 });
+    expect(suivre((H) => marquer(H, 'vie', 7))).toEqual({ incubation: 2, duree: 8, age: 2 });
+    // Une rangée fictive, d'autres valeurs : aucun code.
+    const fictive = [{ op: 'aura', rangeM: 5, affects: 'tous', porteurCompris: true, passive: [{ op: 'facteurDeTemps', de: 'incubation', facteur: 3 }, { op: 'facteurDeTemps', de: 'vivres', facteur: 1 / 3 }] }];
+    expect(suivre((H) => jouer(live(H.id), fictive))).toEqual({ incubation: 12, duree: 4, age: 3 });
+  });
+
+  it('Siphon : la mort d’un être vivant de Taille Petite au moins, Exténué par un Sort du porteur, lui rend 1 Blessure, quel que soit le tueur (VDM 09 l.146)', () => {
+    const rendues = ({ parId, etat = 'extenue', taille, trait }: { parId?: string; etat?: 'extenue' | 'aveugle'; taille?: string; trait?: string }) => {
+      const H = setup();
+      marquer(H, 'mort', 9);
+      const E = banc.getState().battle!.combatants.find((c) => c.kind !== 'heros')!;
+      live(H.id).wounds.current = 10;
+      if (taille) live(E.id).size = taille as never;
+      if (trait) live(E.id).traits = [...(live(E.id).traits ?? []), { id: trait } as never];
+      poserLEtat(live(E.id), etat, 1, banc.getState().catalogue, { source: { entite: { kind: 'sort', id: SORT, lancer: { parId: parId ?? H.id, dr: 1 } } } });
+      constaterDeces(live(E.id), { genre: 'coup' }, null, [], banc.getState().catalogue);
+      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+      draineCascade(banc.getState);
+      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+      return live(H.id).wounds.current - 10;
+    };
+    expect([rendues({}), rendues({ taille: 'petite' })]).toEqual([1, 1]);
+    expect([rendues({ taille: 'tresPetite' }), rendues({ parId: 'un-autre' }), rendues({ etat: 'aveugle' }), rendues({ trait: 'mort-vivant' })]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('Purification : la Résistance ratée donne la Fièvre 2d10 jours ; la même période passée, réussie ou non, +1 DR contre les maladies (VDM 04 l.168)', () => {
+    const purifier = (enCombat: boolean, de: number) => {
+      const H = setup();
+      if (!enCombat) banc.setState({ battle: null, pendingCascade: null, party: [H] });
+      const porteur = () => (enCombat ? live(H.id) : banc.getState().party[0]);
+      const { catalogue, forgerUnId } = banc.getState();
+      const m = tirerAuDe('mineure', 88, catalogue, { domaine: 'lumiere' });
+      jouerDesOps(banc.getState, banc.setState, porteur(), m.ops, { idNeuf: forgerUnId, auteurId: null, catalogue, now: banc.getState().gameTime, label: 'Marqué par la Magie', source: miscastRowSource(m.tirage.rangee.id) });
+      const difficultes = new Set<unknown>();
+      draineCascade(banc.getState, 200, (e) => { difficultes.add(e?.difficulty); return e?.target ? de : 9; });
+      const fievre = () => (porteur().activeEffects ?? []).some((e) => e.grantedSymptom?.symptom === 'fievre');
+      const dr = () => sommeDesModificateursDR([...lignesDuTesteur(porteur(), { skill: { id: 'resistance' }, contexte: 'contraction' }, 'intermediaire', catalogue).modsDR, ...drPassifs(porteur(), { skill: { id: 'resistance' }, contexte: 'contraction' }, catalogue)]);
+      const auDebut = [fievre(), dr()];
+      if (enCombat) banc.setState({ battle: null, pendingCascade: null, party: [porteur()] });
+      enCombat = false;
+      banc.actions.avancerLHorloge(8 * 1440);
+      const pendant = [fievre(), dr()];
+      banc.actions.avancerLHorloge(2 * 1440);
+      draineCascade(banc.getState);
+      return [auDebut, pendant, [fievre(), dr()]];
+    };
+    const ratee = [[true, 0], [true, 0], [false, 1]], reussie = [[false, 0], [false, 0], [false, 1]];
+    expect([purifier(true, 100), purifier(false, 100), purifier(true, 1), purifier(false, 1)]).toEqual([ratee, ratee, reussie, reussie]);
+  });
+
+  it('Petits amis, Puanteur de la tombe : la Maladresse d’un membre du groupe près du marqué lance une bête sur lui (VDM 11 l.154 ; VDM 09 l.143)', () => {
+    const rater = (marque: (H: Combatant) => void, { skill = 'charme', roll = 99, sl = -4, environment = 'sauvage' }: { skill?: string; roll?: number; sl?: number; environment?: Scene['environment'] } = {}) => {
+      const H = setup();
+      const sain = structuredClone(live(H.id));
+      marque(H);
+      banc.setState((s) => ({ battle: null, pendingCascade: null, scene: { ...s.scene!, environment }, party: [live(H.id), { ...sain, id: 'compagnon', label: 'Compagnon' }] }));
+      banc.setState({ pendingCascade: cascadeDuTest({ sujet: { skill: { id: skill } }, actorId: 'compagnon', target: 50, roll, sl: drFixe(sl), success: verdictFixe(false) }) });
+      draineCascade(banc.getState);
+      return (banc.getState().battle?.combatants ?? []).filter((c) => c.kind !== 'heros').map((c) => c.porteurDeFiche?.ref ?? c.label);
+    };
+    const bete = (H: Combatant) => marquer(H, 'bete', 9), mort = (H: Combatant) => marquer(H, 'mort', 6);
+    expect([rater(bete), rater(bete, { roll: 98 }), rater(bete, { skill: 'athletisme' }), rater(() => {})]).toEqual([['ecureuil'], [], [], []]);
+    expect([rater(mort, { skill: 'athletisme' }), rater(mort, { roll: 98 }), rater(mort, { roll: 98, sl: -3 }), rater(mort, { environment: 'urbain' })]).toEqual([['vautours'], ['vautours'], [], []]);
   });
 
   it('la fiche nomme chaque Marque et rend son texte, sans mécanique comprise', () => {

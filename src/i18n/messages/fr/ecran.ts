@@ -697,6 +697,7 @@ export const ecran = {
   'ecran.statbloc.enfants': 'Enfants',
   'ecran.enfant.F': 'Fille née de {avec}, le {date}',
   'ecran.enfant.M': 'Fils né de {avec}, le {date}',
+  'ecran.enfant.longevite': '{ne} ; espérance de vie : {part} % de celle des siens',
   'ecran.enfant.terme': 'Enfant attendu avec {avec}, le {date}',
   'ecran.statbloc.sorts': 'Sorts',
   'ecran.statbloc.prieres': 'Prières',

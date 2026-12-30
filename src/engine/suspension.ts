@@ -59,6 +59,10 @@ export const passifsSousCondition = (c: { readonly passifsProjetes?: readonly Pa
 export const passifsRecus = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
   [...(c.passifsProjetes ?? []).filter((m) => m.op.op !== 'tantQue'), ...passifsSousCondition(c)];
 
+/** De combien les auras reçues par `c` multiplient le temps `de` (op `facteurDeTemps`). VDM 06 l.151 */
+export const facteurDeTemps = (c: { readonly passifsProjetes?: readonly PassiveMod[] }, de: Extract<GameOp, { op: 'facteurDeTemps' }>['de']): number =>
+  passifsRecus(c).reduce((f, { op }) => (op.op === 'facteurDeTemps' && op.de === de ? f * op.facteur : f), 1);
+
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
 export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace'>>;
 

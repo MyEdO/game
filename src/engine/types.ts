@@ -1957,8 +1957,8 @@ export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
 /** Un enfant conçu : la minute de sa conception, son terme, l'autre parent (nommé au jour de la conception), l'id de sa mère, puis,
- *  né, la minute de sa naissance et son sexe. LDB 43 l.50 */
-export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs/apparence').Sexe }
+ *  né, la minute de sa naissance, son sexe et, si une aura l'a changée, la part de son espérance de vie. LDB 43 l.50 ; VDM 09 l.141 */
+export interface Enfant { concuLe: number; terme: number; avec: { id: string; nom: import('../i18n/playerText').PlayerText }; mere: string; neLe?: number; sexe?: import('../data/schemas/grammaire/valeurs/apparence').Sexe; longevite?: number }
 
 export interface Combatant {
   id: string;
