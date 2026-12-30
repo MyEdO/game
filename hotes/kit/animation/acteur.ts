@@ -11,6 +11,7 @@ import {
   bassinPose,
   brasPoses,
   course,
+  entre,
   hauteurDuCorps,
   jambesDeProfil,
   jambesJouees,
@@ -290,26 +291,26 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     ctx.scale(1 + plie * 0.14, tasse); ctx.transform(1, 0, balance, 1, -balance * corps.hanche, 0);
     for (const t of q.traces) clair.trace(t, cheminTourne(t, demi, tour));
   });
-  /** Sous une robe, seules se voient ses bottes. */
-  const horsDeLaRobe = (t: TraceDuCorps) => !corps.robe || t.boite[1] > 0.5 * corps.hanche;
+  /** Une jambe que sa robe cache n'est pas dessinée : ses os, de la hanche à la cheville, à son épaisseur. */
+  const sesOs = ({ hanche, genou, cheville, unite }: Jambe): Point[] => ([[hanche, genou], [genou, cheville]] as const).flatMap(([de, a]) => Array.from({ length: 9 }, (_, k) => k / 8).flatMap((k) => [-4.5, 4.5].map((e): Point => [entre(de[0], a[0], k) + e * unite, entre(de[1], a[1], k)])));
   /** Les deux bords, à chaque hauteur de `Y`, d'une étoffe qui couvre ses jambes `posees` au-dessus des bottes ; `libre` les donne
    *  quand rien ne la pousse. Poussée par un genou, elle ne revient sous lui qu'à demi. */
-  const autourDesJambes = (posees: readonly [JambePosee, JambePosee], Y: readonly number[], libre: (i: number) => readonly [number, number]): [number, number][] => {
-    const membres = jambesJouees(corps).flatMap((J, i) => J.traces.flatMap((t) => t.lignes.flatMap((l) => l.points)).filter(([, y]) => y < BOTTE * corps.hanche).map(posees[i].ou)), pas = Math.abs(Y[1] - Y[0]);
+  const autourDesJambes = (posees: readonly [JambePosee, JambePosee], Y: readonly (readonly [arriere: number, avant: number])[], libre: (i: number) => readonly [number, number]): [number, number][] => {
+    const membres = jambesJouees(corps).flatMap((J, i) => [...(corps.robe ? sesOs(J) : []), ...J.traces.flatMap((t) => t.lignes.flatMap((l) => l.points)).filter(([, y]) => y < BOTTE * corps.hanche)].map(posees[i].ou)), pas = Math.max(...Y.slice(1).map(([a, b], i) => Math.max(Math.abs(a - Y[i][0]), Math.abs(b - Y[i][1]))));
     let [g, d] = [0, 0];
-    return Y.map((y, i) => {
-      const [g0, d0] = libre(i), X = membres.filter((q) => Math.abs(q[1] - y) < pas).map(([x]) => x);
-      g = Math.min(g * 0.8, ...X.map((x) => x - 1.6 - g0)); d = Math.max(d * 0.8, ...X.map((x) => x + 1.6 - d0));
+    return Y.map((bords, i) => {
+      const [g0, d0] = libre(i), [G, D] = bords.map((y) => membres.filter((q) => Math.abs(q[1] - y) < pas).map(([x]) => x));
+      g = Math.min(g * 0.8, ...G.map((x) => x - 1.6 - g0)); d = Math.max(d * 0.8, ...D.map((x) => x + 1.6 - d0));
       return [g0 + g, d0 + d];
     });
   };
   const lesJambesDeProfil = ([loin, pres]: readonly [JambePosee, JambePosee]) => {
-    const [duFond, duDevant] = jambesJouees(corps), peinte = (J: Jambe, { ou }: JambePosee, pinceau: Pinceau) => { for (const t of J.traces.filter(horsDeLaRobe)) pinceau.trace(t, cheminPlie(t, ou)); };
+    const [duFond, duDevant] = jambesJouees(corps), peinte = (J: Jambe, { ou }: JambePosee, pinceau: Pinceau) => { for (const t of J.traces) pinceau.trace(t, cheminPlie(t, ou)); };
     peinte(duFond, loin, clair.aLOmbre); peinte(duDevant, pres, clair);
     if (!corps.robe) return;
     /** L'étoffe couvre les deux jambes, de la plus avancée à la plus reculée, et flotte avec la foulée ; ses bottes en sortent. */
     const { largeurs, traces } = corps.robe, h = corps.hanche, n = largeurs.length - 1, court = course(corps, allure.marche) * m;
-    const haut = h + bassin[1], bords = autourDesJambes([loin, pres], Array.from({ length: n + 1 }, (_, i) => haut * (1 - i / n)), () => [bassin[0] - A_LA_TAILLE, bassin[0] + A_LA_TAILLE]);
+    const haut = h + bassin[1], bords = autourDesJambes([loin, pres], Array.from({ length: n + 1 }, (_, i): [number, number] => [haut * (1 - i / n), haut * (1 - i / n)]), () => [bassin[0] - A_LA_TAILLE, bassin[0] + A_LA_TAILLE]);
     const ou = ([X, Y]: Point): Point => {
       const d = Math.max(0, Math.min(1, 1 - Y / h)), e = d * n, i = Math.min(n - 1, Math.floor(e)), k = e - i, n0 = Math.max(-1, Math.min(1, X / (largeurs[i] + (largeurs[i + 1] - largeurs[i]) * k))), v = n0 + tour * Math.max(0, 1 - n0 ** 2);
       const [g, r] = [0, 1].map((c) => bords[i][c] + (bords[i + 1][c] - bords[i][c]) * k);
@@ -360,22 +361,51 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   /** Où va le point à `dx` et `dy` de sa taille d'une étoffe qui y pend, à la part `d` de sa longueur : le haut tourne avec le buste, le bas
    *  tombe d'aplomb, raccourci à la part `court` pour ne pas traîner, et rien n'entre dans le sol. */
   const pend = (dx: number, dy: number, d: number, court: number): Point => {
-    const a = penche * ((1 - d) ** 2 * (1 - suitLeDos) + suitLeDos), long = dy > 0 ? dy * (court + (1 - court) * suitLeDos) : dy, s = Math.sin(a), k = Math.cos(a), x = bassin[0] + dx * k - long * s, y = Math.min(-1.2, corps.hanche + bassin[1] + dx * s + long * k);
+    const a = penche * ((1 - d) ** 2 * (1 - suitLeDos) + suitLeDos), long = dy > 0 ? dy * entre(court, corps.robe ? 0.86 : 1, suitLeDos) : dy, s = Math.sin(a), k = Math.cos(a), x = bassin[0] + dx * k - long * s, y = Math.min(-1.2, corps.hanche + bassin[1] + dx * s + long * k);
     if (!enBoule || dy <= 0) return [x, y];
     /** Ramassé, l'étoffe s'enroule autour de ses reins et de ses jambes. */
     const b = penche - ENROULE * d, H = -corps.hanche, rayon = H * 0.16, w = dx + (dx * 0.3 - H * 0.1 - dx) * Math.min(1, 2.5 * d);
     return [x + (bassin[0] + w * Math.cos(b) - rayon * (Math.cos(b) - Math.cos(penche)) - x) * enBoule, y + (corps.hanche + bassin[1] + w * Math.sin(b) - rayon * (Math.sin(b) - Math.sin(penche)) - y) * enBoule];
   };
+  /** De combien le talon qui remonte derrière emporte l'ourlet d'une robe ; à genoux, elle le couvre. */
+  const ourletLeve = (posees: readonly [JambePosee, JambePosee]): number =>
+    Math.max(0, ...jambesJouees(corps).map(({ genou, cheville }, i) => { const [[, gy], [cx, cy]] = [genou, cheville].map(posees[i].ou); return (cheville[1] - cy) * adoucie(borne((bassin[0] - cx) / 14)) * adoucie(borne(gy / corps.hanche / 0.25 - 0.4)); }));
+  /** Une robe épouse la jambe qui se lève devant, et les deux quand il est en l'air, couché ou en boule, où ses reins l'arrondissent. Où va son bord arrière ou avant à la
+   *  part `d` de sa longueur, le long de cette jambe, et de combien elle l'épouse. */
+  const surSesJambes = (posees: readonly [JambePosee, JambePosee]) => {
+    const devant = [Math.cos(penche), Math.sin(penche)], os = jambesJouees(corps).map(({ genou, cheville, unite }, i) => {
+      const [k, c] = [genou, cheville].map(posees[i].ou), leve = Math.max(0, cheville[1] - c[1]) * adoucie(borne((Math.max(k[0], c[0]) - bassin[0] - 4) / 12));
+      return { k, c, unite, leve: adoucie(borne((leve / -corps.hanche - 0.12) / 0.25)), avance: (k[0] + c[0]) * devant[0] + (k[1] + c[1]) * devant[1] };
+    });
+    const [arriere, avant] = os[0].avance < os[1].avance ? os : [os[1], os[0]], tout = Math.max(suitLeDos, enBoule), taille: Point = [bassin[0], corps.hanche + bassin[1]];
+    /** Couché, elle couvre jusqu'au pied le plus loin des deux. */
+    const loin = ({ c }: typeof avant) => c[1] * devant[0] - c[0] * devant[1], fin: Point = loin(arriere) > loin(avant) ? [entre(avant.c[0], arriere.c[0], couche), entre(avant.c[1], arriere.c[1], couche)] : avant.c;
+    const bord = ({ k, c, unite }: typeof avant, sens: 1 | -1, large: number) => (d: number): Point => {
+      const tire = (d * 2 - 1) * (sens > 0 ? 1 - 0.22 * avant.leve : 1), angles = [[taille, k], [k, c]].map(([[x0, y0], [x1, y1]]) => Math.atan2(y1 - y0, x1 - x0)), dela = d * 2, tibia = adoucie(borne((d - 0.35) / 0.3)), [x0, y0] = dela < 1 ? [entre(taille[0], k[0], dela), entre(taille[1], k[1], dela)] : [entre(k[0], c[0], tire), entre(k[1], c[1], tire)];
+      const a = angles[0] + Math.atan2(Math.sin(angles[1] - angles[0]), Math.cos(angles[1] - angles[0])) * tibia, l = sens * entre(large, (6.4 + (sens < 0 ? 6 * enBoule : 0)) * unite, Math.min(1, dela));
+      const p: Point = [x0 + Math.sin(a) * l, y0 - Math.cos(a) * l], rond = sens < 0 ? enBoule * (1 - adoucie(borne((d - 0.2) / 0.35))) : 0, reins = Math.PI * Math.min(1, d / 0.45), r = [-Math.cos(reins) * large, Math.sin(reins) * -corps.hanche * 0.24];
+      return [entre(p[0], taille[0] + r[0] * devant[0] - r[1] * devant[1], rond), Math.min(-1.2, entre(p[1], taille[1] + r[0] * devant[1] + r[1] * devant[0], rond))];
+    };
+    const auSol = (a: number, b: number) => entre(a, b, couche), dessous = { ...arriere, k: [auSol(arriere.k[0], (taille[0] + fin[0]) / 2), auSol(arriere.k[1], (taille[1] + fin[1]) / 2)] as Point, c: [auSol(arriere.c[0], fin[0]), auSol(arriere.c[1], fin[1])] as Point };
+    return { bords: (large: number) => [bord(dessous, -1, large), bord({ ...avant, c: fin }, 1, large)], poids: [tout, Math.max(tout, os[0].leve, os[1].leve)] };
+  };
   /** Une jupe de mailles ou d'étoffe, du bassin au-dessus des bottes : son ourlet s'ouvre sur les genoux et s'arrête au sol. */
   const laJupe = (q: PieceDuCorps, posees: readonly [JambePosee, JambePosee]) => {
     const by = bassin[1], hy = corps.hanche, long = q.boite[1] + q.boite[3] - hy, court = Math.min(1, (-2.2 - hy - by) / long), n = 8, etoffe = corps.robe?.traces ?? q.traces, points = etoffe.flatMap((t) => t.lignes.flatMap((l) => l.points));
+    const arriere = corps.robe ? ourletLeve(posees) : 0, leve = (d: number, u: number) => d ** 1.5 * arriere * (1 - u) / 2 * (1 - suitLeDos);
     const demies = Array.from({ length: n + 1 }, (_, i) => Math.max(1, ...points.filter((p) => Math.abs(p[1] - hy - (long * i) / n) < long / n).map(([x]) => Math.abs(x))));
     const libre = (i: number): [number, number] => [pend(-demies[i], (long * i) / n, i / n, court)[0], pend(demies[i], (long * i) / n, i / n, court)[0]];
-    const pousses = autourDesJambes(posees, demies.map((_, i) => pend(0, (long * i) / n, i / n, court)[1]), libre).map(([g, d], i) => [g - libre(i)[0], d - libre(i)[1]]);
+    /** Une robe se tend de la taille au genou qui la pousse. */
+    const pousses = autourDesJambes(posees, demies.map((_, i): [number, number] => { const y = pend(0, (long * i) / n, i / n, court)[1]; return [y - leve(i / n, -1), y - leve(i / n, 1)]; }), libre).map(([g, d], i) => [g - libre(i)[0], d - libre(i)[1]]).map((bords, i, tous) => (corps.robe && i < n ? bords.map((b, c) => (i ? Math[c ? 'max' : 'min'](b, (tous[i - 1][c] + 2 * b + tous[i + 1][c]) / 4) : 0)) : bords));
+    const epouse = corps.robe && surSesJambes(posees), bords = epouse && epouse.bords(demies[0]), etalee = corps.robe ? (1 - court) * long * 0.3 * (1 - suitLeDos) : 0;
     const ou = ([px, py]: Point): Point => {
-      const d = borne((py - hy) / long), e = d * n, i = Math.min(n - 1, Math.floor(e)), k = e - i, entre = (a: number, b: number) => a + (b - a) * k, cote = px > 0 ? 1 : 0;
+      const d = borne((py - hy) / long), e = d * n, i = Math.min(n - 1, Math.floor(e)), k = e - i, cote = px > 0 ? 1 : 0, u = Math.max(-1, Math.min(1, px / entre(demies[i], demies[i + 1], k)));
       const [x, y] = pend(px, py - hy, d, court);
-      return [x + Math.min(1, Math.abs(px) / entre(demies[i], demies[i + 1])) * entre(pousses[i][cote], pousses[i + 1][cote]) * (1 - couche), y];
+      const libere: Point = [x + Math.abs(u) * entre(pousses[i][cote], pousses[i + 1][cote], k) * (1 - couche) + u * etalee * d ** 3, y - leve(d, u)];
+      if (!epouse || !bords) return libere;
+      const flotte = m * d ** 3, milieu = (u + 1) / 2, part = entre(milieu, 1 - (1 - milieu) ** 4, d * (epouse.poids[1] - epouse.poids[0])), poids = entre(epouse.poids[0], epouse.poids[1], part), [g, a] = bords.map((bord) => bord(d));
+      const [X, Y] = [entre(libere[0], entre(g[0], a[0], part), poids), entre(libere[1], entre(g[1], a[1], part), poids)];
+      return [X + flotte * (1.6 * Math.sin(2 * p + 2.4 * u) - 1), Math.min(-1.2, Y - flotte * 1.3 * (1 + Math.sin(2 * p + 5 * u)))];
     };
     for (const t of etoffe) clair.trace(t, cheminPlie(t, ou));
   };
@@ -421,7 +451,9 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     if (saMainDevant) auBuste(() => leBrasNu(0, ombre)); else leBras(0, ombre);
     lEpauliereDuBras('epaule-fond', 0, ombre);
     for (const q of la('pan-fond')) lePan(q, 0, ombre);
-    corps.jambes!.forEach((J, i) => dans(ctx, () => { sousLePan(i as Cote); for (const t of J.traces.filter(horsDeLaRobe)) (i ? clair : ombre).trace(t, cheminPlie(t, jambes![i].ou)); }));
+    corps.jambes!.forEach((J, i) => dans(ctx, () => { sousLePan(i as Cote); /** Le genou posé au sol reste sous l'étoffe qui le couvre. */
+      const { ou } = jambes![i], sousLEtoffe = corps.robe && !enBoule ? (p: Point): Point => { const [X, Y] = ou(p); return [X, p[1] < J.cheville[1] ? Math.min(-3, Y) : Y]; } : ou;
+      for (const t of J.traces) (i ? clair : ombre).trace(t, cheminPlie(t, sousLEtoffe)); }));
     for (const q of la('bassin')) dans(ctx, () => { ctx.translate(...bassin); tourne(ctx, [0, corps.hanche], penche * 0.45); for (const t of q.traces) clair.trace(t); });
     for (const q of la('robe')) laJupe(q, jambes!);
     for (const q of la('pan')) lePan(q, 1, clair);

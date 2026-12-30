@@ -92,7 +92,7 @@ export const POSTURES = {
   /** Enlevé du sol par un choc, en arrière. */
   projete: { fond: [0.55, 0.32, -40], pres: [0.16, 0.44, -24], bassin: [-0.25, -0.1], penche: -44, hoche: 24, torse: -0.8, arme: [82, 0.98, 62], libre: [66, 1] },
   /** Ramassé, la tête rentrée, pour rouler. */
-  boule: { fond: [0.44], pres: [0.3], bassin: [-0.1, 0.4], penche: 88, hoche: 66, torse: 0, arme: [150, 0.62, -30], libre: [128, 0.55] },
+  boule: { fond: [0.14], pres: [-0.02], bassin: [-0.1, 0.46], penche: 88, hoche: 66, torse: 0, arme: [150, 0.62, -30], libre: [128, 0.55] },
   /** À l'arc, `arme` est la main de l'arc et `libre` celle de la corde : la flèche prise au carquois, posée sur la corde, tirée jusqu'à la joue, partie. */
   puise: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 3, hoche: -2, torse: 0.2, arme: [126, 0.84, 16], libre: [193, 0.52, 200] },
   degaine: { fond: [0.36], pres: [-0.4, 0, 14], bassin: [0, 0.05], penche: 1, hoche: 2, torse: -0.2, arme: [120, 0.86, 12], libre: [112, 0.42, 214] },
@@ -122,7 +122,7 @@ export const POSTURES = {
   assis: { fond: [0.5], pres: [0.62], bassin: [-0.24, 0.77], penche: 8, hoche: 8, torse: 0, arme: [112, 0.8, 40], libre: [214, 0.92] },
   accroupi: { fond: [0.34], pres: [-0.02, 0, 16], bassin: [-0.06, 0.52], penche: 38, hoche: -8, torse: 0, arme: [118, 0.8, 52], libre: [146, 0.7] },
   /** Couché face contre terre. */
-  surLeVentre: { fond: [-0.86, 0, 80], pres: [-0.7, 0, 80], bassin: [0, 0.84], penche: 86, hoche: -18, torse: 0, arme: [20, 0.9, 10], libre: [150, 0.8] },
+  surLeVentre: { fond: [-1.06, 0, 80], pres: [-1, 0, 80], bassin: [0, 0.84], penche: 86, hoche: -18, torse: 0, arme: [20, 0.9, 10], libre: [16, 0.97] },
 } as const satisfies Record<string, Partial<Posture>>;
 export type NomDePosture = keyof typeof POSTURES;
 /** Où va la main de l'arme quand l'autre tient la hampe avec elle : jamais en travers du visage. */

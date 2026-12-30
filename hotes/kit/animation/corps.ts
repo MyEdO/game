@@ -155,19 +155,38 @@ function jambesDe(pieces: readonly PieceDuCorps[]): Pick<Corps, 'jambes' | 'robe
     const traces = pieces.filter((q) => estUneJambe(q.nom) && q.nom.endsWith(cote)).flatMap((q) => q.traces);
     return cuisse.length && traces.length ? jambeDe(traces, cuisse[0].pivot, { tibia: tibia[0]?.pivot, pied: pied[0]?.pivot }) : null;
   });
+  const robe = pieces.find((q) => q.nom === 'robe');
   /** Qui est assis ou porté ne marche pas : ses jambes ne touchent pas le sol. */
-  if (gauche && droite) return { jambes: Math.max(gauche.sol, droite.sol) > gauche.hanche[1] * 0.3 ? [gauche, droite] : null, robe: null };
-  const robe = pieces.find((q) => q.nom === 'robe'), etoffe = robe?.traces.findIndex((t, i) => i > 0 && t.fond !== undefined && couvre(t.lignes, 0, robe.pivot[1] * 0.5)) ?? -1;
-  if (!robe || etoffe < 1) return { jambes: null, robe: null };
-  const pieds = robe.traces.slice(0, etoffe).flatMap((t) => {
-    const lignes = t.lignes.filter((l) => { const [x, , l2] = boiteDe(l.points); return x + l2 / 2 > 0; });
-    return lignes.length ? [{ ...t, segments: duCote(t, 1) }] : [];
-  });
-  if (!pieds.length) return { jambes: null, robe: null };
-  const jambe = jambeDe(pieds, [union(pieds.map((t) => boiteDe(lignesDe(t.segments).flatMap((l) => l.points))))[0] + 3.2, robe.pivot[1]]);
-  const traces = robe.traces.slice(etoffe), bord = traces[0].lignes.flatMap((l) => l.points);
-  const largeurs = Array.from({ length: ETAGES + 1 }, (_, i) => Math.max(1, ...bord.filter(([, y]) => Math.abs(y - robe.pivot[1] * (1 - i / ETAGES)) < -robe.pivot[1] / ETAGES).map(([x]) => Math.abs(x))));
-  return { jambes: [jambe, jambe], robe: { largeurs, traces } };
+  if (gauche && droite) return { jambes: Math.max(gauche.sol, droite.sol) > gauche.hanche[1] * 0.3 ? [gauche, droite] : null, robe: robe ? robeDe(robe.traces, robe.pivot[1]) : null };
+  const dessous = robe && sousLaRobe(robe);
+  if (!dessous) return { jambes: null, robe: null };
+  const jambe = jambeDe(dessous.pied, dessous.hanche);
+  return { jambes: [jambe, jambe], robe: robeDe(dessous.etoffe, robe.pivot[1]) };
+}
+/** Les parts de la hauteur de la hanche entre lesquelles s'affine, sous une robe, la jambe qu'un ourlet levé découvre ; rien n'en monte plus haut. */
+const [SOUS_LE_GENOU, A_MI_CUISSE] = [0.34, 0.62];
+/** `segments`, d'une jambe d'axe `x0`, affinés du genou à mi-cuisse et coupés là. */
+const sousLaCuisse = (segments: readonly Segment[], hanche: number, x0: number): Segment[] =>
+  lignesDe(segments, 2).filter(({ points }) => points.some(([, y]) => y > A_MI_CUISSE * hanche)).flatMap(({ points, close }) => [...points.map(([x, y], i): Segment => {
+    const Y = Math.max(A_MI_CUISSE * hanche, y); return [i ? 'L' : 'M', x0 + (x - x0) * (1 - 0.55 * Math.max(0, Math.min(1, (Y / hanche - SOUS_LE_GENOU) / 0.14))), Y];
+  }), ...(close ? [['Z'] as Segment] : [])]);
+/** Ce que dessine une pièce `robe` : le pied de droite, l'aplomb de sa hanche, et l'étoffe qui les couvre ; rien pour une robe sans pied. */
+export function sousLaRobe<T extends Trace>({ traces, pivot }: { traces: readonly T[]; pivot: Point }): { pied: T[]; hanche: Point; etoffe: T[] } | null {
+  const etoffe = traces.findIndex((t) => t.fond !== undefined && couvre(lignesDe(t.segments), 0, pivot[1] * 0.5));
+  const cote = traces.slice(0, Math.max(0, etoffe)).map((t) => duCote(t, 1)), X = cote.flatMap((s) => lignesDe(s, 2)).flatMap((l) => l.points).filter(([, y]) => Math.abs(y / pivot[1] - SOUS_LE_GENOU) < 0.08).map(([x]) => x), axe = X.length ? (Math.min(...X) + Math.max(...X)) / 2 : 0;
+  const pied = cote.flatMap((du, i) => { const t = traces[i], segments = sousLaCuisse(du, pivot[1], axe); return segments.length ? [{ ...t, segments, boite: boiteDe(lignesDe(segments).flatMap((l) => l.points)) }] : []; });
+  return pied.length ? { pied: pied.some((t) => t.boite[1] < pivot[1] * SOUS_LE_GENOU) ? pied : [tigeDe(pied, pivot[1]), ...pied], hanche: [union(pied.map((t) => t.boite))[0] + 3.2, pivot[1]], etoffe: traces.slice(etoffe) } : null;
+}
+/** La tige que l'étoffe cache au-dessus d'un `pied` dessiné sans sa jambe, jusqu'à mi-cuisse : un talon levé la découvre. */
+function tigeDe<T extends Trace>(pied: readonly T[], hanche: number): T {
+  const pleins = pied.filter((t) => t.fond && t.opaciteDuFond === 1), [y0, bottine] = pleins.reduce<[number, T]>((a, t) => (t.boite[1] < a[0] ? [t.boite[1], t] : a), [Infinity, pied[0]]);
+  const X = lignesDe(bottine.segments).flatMap((l) => l.points).filter(([, y]) => y < y0 + bottine.boite[3] * 0.4).map(([x]) => x), [g, d] = [Math.min(...X), Math.max(...X)], haut = hanche * A_MI_CUISSE;
+  const segments: Segment[] = [['M', g, y0 + 1], ['L', g, haut], ['L', d, haut], ['L', d, y0 + 1], ['Z']];
+  return { ...bottine, segments, boite: boiteDe([[g, haut], [d, y0 + 1]]) };
+}
+function robeDe(traces: TraceDuCorps[], hanche: number): Robe {
+  const bord = traces[0].lignes.flatMap((l) => l.points);
+  return { traces, largeurs: Array.from({ length: ETAGES + 1 }, (_, i) => Math.max(1, ...bord.filter(([, y]) => Math.abs(y - hanche * (1 - i / ETAGES)) < -hanche / ETAGES).map(([x]) => Math.abs(x)))) };
 }
 
 function visageDe(tetes: readonly PieceDuCorps[]): Visage | null {

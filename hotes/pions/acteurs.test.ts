@@ -122,6 +122,15 @@ describe('les acteurs tournés de trois quarts', () => {
       || (visage!.yeux.length > 1 && deCote.visage.yeux[0][0] <= visage!.yeux[0][0]))).toEqual([]);
   });
 
+  it('n’ont sous leur robe qu’un pied par jambe, rattaché à elle jusque sous le genou', () => {
+    const robes = aDeuxBras.filter(({ corps }) => corps.deCote?.robe);
+    expect(robes.length).toBeGreaterThan(30);
+    expect(ids(robes, ({ corps: { deCote, pieces } }) => {
+      const [, , ourlet] = pieces.find(({ nom }) => nom === 'robe')!.boite;
+      return deCote!.jambes!.some(({ semelle: [talon, pointe], traces, hanche }) => pointe - talon > 0.45 * ourlet || Math.min(...traces.map((t) => t.boite[1])) > 0.3 * hanche[1]);
+    })).toEqual([]);
+  });
+
   it('tendent l’arc de la main du fond, la corde dans l’autre, et lèvent le tout vers leur cible', () => {
     const archers = aDeuxBras.filter(({ corps }) => corps.deCote && corps.arme?.corde);
     expect(archers.length).toBeGreaterThan(3);

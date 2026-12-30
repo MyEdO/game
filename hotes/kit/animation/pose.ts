@@ -84,7 +84,7 @@ export interface JambePosee { ou: (p: Point) => Point; sol: number }
 type Deplacement = (p: Point) => Point;
 /** Un os de jambe posé : où il porte chaque point de son dessin, et de combien il le tourne. */
 interface OsDeJambe { ou: Deplacement; angle: number }
-const entre = (a: number, b: number, t: number) => a + (b - a) * t;
+export const entre = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Où va un point qui tourne de `angle` autour de `de`, porté en `vers`. */
 const rotation = (angle: number, [x, y]: Point, [X, Y]: Point) => {
   const s = Math.sin(angle), k = Math.cos(angle);

@@ -3,7 +3,7 @@
  * droite. Chaque pièce garde son contour, et ce qu'elle porte glisse autour d'elle comme autour
  * d'un tonneau. MyEdO/game#7981
  */
-import { jambesSeparees } from './corps';
+import { jambesSeparees, sousLaRobe } from './corps';
 import type { Piece, Trace } from './dessin';
 import { boiteDe, lignesDe, transformes, union, type Matrice, type Point, type Segment } from './trace';
 
@@ -91,7 +91,9 @@ export function tourner(lues: readonly Piece[]): { pieces: Piece[]; epaules: rea
   if (les('tete')[0].pivot[0] > 0.5 * droite.pivot[0]) return { pieces, epaules: [gauche.pivot, droite.pivot] };
   const largeur = (droite.pivot[0] - gauche.pivot[0]) / 2, y = (droite.pivot[1] + gauche.pivot[1]) / 2;
   const epaules: [Point, Point] = [[0.5 * largeur, y + 0.4], [-0.4 * largeur, y - 0.4]];
-  const jambe = dAplomb(les('jambe-droite', 'tibia-droite', 'pied-droite'));
+  const robe = les('robe').map((q) => ({ q, dessous: sousLaRobe(q) }));
+  /** Sous une robe, seul son pied est dessiné : il tourne à part de l'étoffe. */
+  const jambe = dAplomb([...les('jambe-droite', 'tibia-droite', 'pied-droite'), ...robe.flatMap(({ dessous }) => (dessous ? [{ nom: 'jambe-droite', pivot: dessous.hanche, traces: dessous.pied }] : []))]);
   const jambes = (['gauche', 'droite'] as const).flatMap((cote) => jambe.map((q) => ({ ...q, nom: q.nom.replace('droite', cote) })));
   const epaulieres = les('epaules').flatMap((q) => ([[0, 'epaules', epaules[1], gauche.pivot], [1, 'epaule-fond', epaules[0], droite.pivot]] as const).flatMap(([cote, nom, [ex, ey], [, py]]) => {
     const traces = q.traces.flatMap((t) => { const segments = duCote(t.segments, !!cote); return segments.length ? [refait(t, segments)] : []; });
@@ -104,7 +106,7 @@ export function tourner(lues: readonly Piece[]): { pieces: Piece[]; epaules: rea
     pieces: [
       ...les('dos').map((q) => glissee(q, [0.8, 0, 0, 1, -0.3 * largeur, 0])),
       ...jambes,
-      ...tournees(les('bassin'), PROFONDEUR.buste, 0), ...tournees(les('robe'), PROFONDEUR.buste, 0), ...tournees(les('buste'), PROFONDEUR.buste, 0),
+      ...tournees(les('bassin'), PROFONDEUR.buste, 0), ...tournees(robe.map(({ q, dessous }) => (dessous ? { ...q, traces: dessous.etoffe } : q)), PROFONDEUR.buste, 0), ...tournees(les('buste'), PROFONDEUR.buste, 0),
       ...epaulieres, ...tournees(les('tete'), PROFONDEUR.tete, 0.12 * largeur),
       ...pieces.filter((q) => /^((avant-)?bras|main|arme)-|^bouclier$/.test(q.nom)),
     ],
