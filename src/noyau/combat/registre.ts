@@ -355,14 +355,14 @@ export const TABLES = {
       if (de === undefined || cle === undefined) return;
       const lancer = step.meta?.sortGaranti;
       if (!lancer) {
-        reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de } }));
+        reglerLIncantation(set, (pc) => ({ desDuSort: { ...pc.desDuSort, [cle]: de }, ...(cle === 'localisation' && pc.result ? { result: { ...pc.result, roll: de } } : {}) }));
         return { applique: [] };
       }
       const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
       const target = garanti(porteurParId(get(), lancer.targetId), step.id, 'cible du Sort garanti');
-      return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, { ...lancer.des, [cle]: de }, lancer.dr) };
+      return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, { ...lancer.des, [cle]: de }) };
     },
-    [CIBLE_DU_SORT_DETOURNE_KIND]: (get, set, step) => ({ applique: appliquerLaCibleDuSortDetourne(get, set, step) }),
+    [CIBLE_DU_SORT_DETOURNE_KIND]: (get, set, step) => { appliquerLaCibleDuSortDetourne(get, set, step); },
     // TT 11 l.70
     sortAuHasard: (get, set, step, caster) => {
       const de = step.de?.result?.total;

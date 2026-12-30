@@ -1153,7 +1153,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         designerLesAdversaires(vivant, garanti(auteur, node.kind, 'auteur qui désigne'), node.who.auChoix, node.faire, oc, { kind: 'sequence', etapes: [...seuils, ...reste().etapes] });
         return FIN_DU_FLOW;
       }
-      const engages = typeof node.who === 'object' && 'autourDe' in node.who ? autourDe(ctx.get, garanti(node.who.autourDe === 'auteur' ? auteur : vivant.target, node.kind, 'centre de l’aire'), node.who.radiusM, (c) => !c.dead).vises
+      const engages = typeof node.who === 'object' && 'autourDe' in node.who ? dansLesAires(ctx.get, ctx.set, { auteur: [auteur], cible: [vivant.target], lesDeux: [vivant.target, auteur] }[node.who.autourDe].map((c) => garanti(c, node.kind, 'centre de l’aire')), node.who.radiusM)
         : typeof node.who === 'object' ? autourDuVehicule(ctx.get().scene, battle?.combatants ?? [], garanti(auteur, node.kind, 'servant du véhicule'), node.who, catalogue) : battle && auteur ? adversairesEngages({ active: auteur, battle }, catalogue).filter((c) => !isOutOfAction(c, catalogue)) : [];
       const vises = node.aPortee && auteur ? engages.filter((c) => aPorteeDeMelee(ctx.get().scene, auteur, c, catalogue)) : engages;
       const etapes = [...seuils, ...reste().etapes];
@@ -1174,6 +1174,12 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     },
     fin: () => undefined,
   }, catalogue));
+}
+
+/** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 15 l.227 */
+function dansLesAires(get: Get, set: SetFn, centres: readonly Combatant[], metres: number): readonly Combatant[] {
+  const couverts = centres.flatMap((centre) => autourDe(get, centre, metres, (c) => !c.dead).vises);
+  return hebergerLesCibles(get, set, [...new Map(couverts.map((c) => [c.id, c])).values()]);
 }
 
 /** Les acteurs en jeu à `metres` au plus de la cible du Flow, elle exceptée, ou du `lanceur` (`repartition.autour`). VDM 10 l.363 ; VDM 07 l.481 */

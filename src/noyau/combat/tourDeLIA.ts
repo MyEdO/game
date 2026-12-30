@@ -415,7 +415,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
-  for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone), sansRemede }));
+  for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, set, caster, zone), sansRemede }));
   if (!success) lignes.push(...subirLEnergieEtrangere(get, set, caster, [spell.domain?.id, ...energiesManiees(caster, cat)], suites.tirages.length ? spell.domain?.id : undefined));
   const enCombat = get().battle;
   if (enCombat) set({ battle: tenirLaReserve(enCombat, 'focalisation') }); // VDM 02 l.139 ; CRB 070 l.59

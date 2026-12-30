@@ -101,6 +101,7 @@ import { ancreDeLaZdE } from '../../engine/spellRange';
 import { faitsDuSort, franchirLaPorte } from '../infraction';
 import { castCommitZone, renoncerAuLancement, resoudreLeSortDeZone } from './lancement';
 import { jouerLeLancer } from '../contactDuSort';
+import { jouerLeSortDeLOccupant } from './occupant';
 import type { CloturesDuJet } from '../rollFlowSpecs';
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
@@ -581,13 +582,14 @@ function cloreLIncantation(get: Get, set: Set): void {
   const adversaire = aboutit ? adversaireDuSortAcquis(get(), pc, lanceur, joue) : undefined;
   const du = candidats.length ? () => pousserLeContreSort(get, set, candidats)
     : option ? () => pousserLEpreuve(set, lanceur, option, { id: pc.spellId }, cat)
-      : aboutit && deDuSortDu(joue, lanceur, cat) ? () => pousserLeDeDuSort(set, lanceur, joue, cat)
+      : aboutit && !pc.occupant && deDuSortDu(joue, lanceur, cat, pc.garanti) ? () => pousserLeDeDuSort(set, lanceur, joue, cat, undefined, pc.garanti)
         : adversaire ? () => eprouverLeSortAcquis(get, set, adversaire, lanceur, joue) : null;
   if (du) {
     reglerLIncantation(set, { counterspellRouted: true });
     if (!passerDevant(get, set, du)) cloreLIncantation(get, set);
     return;
   }
+  if (pc.occupant) return finirLIncantation(get, set, () => jouerLeSortDeLOccupant(get, set, pc));
   // La zone non posée attend son centre, celui de la carte ou de l'IA : sans lui, le Sort se résout sans cible. LDB 47 l.28
   if (zoneNonPosee(pc)) {
     const ia = aiDriven(get(), lanceur);

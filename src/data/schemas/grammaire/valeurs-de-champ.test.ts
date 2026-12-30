@@ -227,7 +227,7 @@ const NOMMES = [
   'auteur',
   // `testDAgir.contre` : contre l’auteur de l’effet, ou l’un contre l’autre. TOS 28 l.13, l.190
   // `pourChaque.who.autourDe`. VDM 15 l.227
-  'auteur|cible',
+  'auteur|cible|lesDeux',
   'auteur|lunLAutre',
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17 ; CRB 070 l.77
   'incantation|lanceur',

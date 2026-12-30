@@ -19,7 +19,6 @@ import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
-import type { DesDuSort } from './pendings/coup';
 import type { RevealEntry } from './pendings/critique';
 import type { Jeu } from './etat';
 import type { ManeuverPostHitHook } from './combatManeuvers';
@@ -138,8 +137,8 @@ export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c:
 /** L'exécuteur EN COMBAT du flux d'incantation standard, pour l'Effet `castSpell` (#98). */
 export type LanceurDeSort = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => void;
 
-/** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98), ou d'un Sort détourné au DR `dr` (VDM 15 l.225) : rend ses lignes de journal. */
-export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string, des?: DesDuSort, dr?: number) => EntreeDuJournal[];
+/** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98) : rend ses lignes de journal. */
+export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => EntreeDuJournal[];
 
 /** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];

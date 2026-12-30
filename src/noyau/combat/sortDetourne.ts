@@ -5,7 +5,10 @@
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isOutOfAction } from '../../engine/conditions';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
-import { castInfoIsPrayer, estUneRune } from '../../engine/magic';
+import { castInfoIsPrayer, estUneRune, formeDeLaZdE, formeParDefaut, toucheParLIncantation, type CastResult } from '../../engine/magic';
+import { spellEffectOps } from '../../engine/flowCore';
+import { nomDeSource } from '../../engine/faits';
+import { echelleDe } from '../../geometry/grid';
 import { nomDe } from '../../engine/nom';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { maxBy } from '../../engine/pick';
@@ -19,28 +22,29 @@ import { pushStep } from '../cascade';
 import type { CascadeStep } from '../pendings/cascade';
 import { emitCombatEvent } from '../combatEvents';
 import { journaliser } from '../combatLog';
-import { revealPurpose } from '../effets/journal';
+import { porterOpsCtx } from '../effets/ops';
 import { incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import type { Get, Set } from '../flowTypes';
 import { HORIZON_DE_BENEFICE, meilleureCible } from '../monde/aiSpellValue';
 import { acteursEnJeu, actorIn } from '../monde/combatants';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import type { IncantationEnCours } from '../pendings/incantation';
+import type { IncantationDue } from '../pendings/incantation';
 import { choiceStep, surfaceDuChoix } from '../rollSeam';
 import type { SortJoue } from '../pendings/coup';
 import { effectSourcesOf } from '../triggeredEffects';
 import { resolveSpell, type SpellData } from './arme';
-import { castTargetBlock } from './incantation';
-import { lancerLeSortGaranti } from './lancement';
-import { routeTriggeredTest } from './triggeredTest';
+import { aiDriven } from '../netOwnership';
+import { castTargetBlock, centreDeLIA, etapeDIncantation, optionDeDepart, SANS_PALIER, surincantationDuMoteur } from './incantation';
+import { resultatGaranti } from './lancement';
+import { effectiveSpellOf } from './surincantation';
 
 /** Le genre du choix de la cible d'un Sort détourné. VDM 15 l.225 */
 export const CIBLE_DU_SORT_DETOURNE_KIND = 'cibleDuSortDetourne';
 
-/** Le premier adversaire de `lanceur` qu'un effet `onSortAdverse` fait réagir au Sort `sort` acquis, et qui ne l'a pas encore fait
+/** Le premier adversaire de `lanceur` qu'un effet `onSortAdverse` fait réagir au Sort `sort` acquis, et qui n’y a pas réagi
  *  (`adversairesEprouves`). VDM 15 l.218 */
-export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: IncantationEnCours, lanceur: Combatant, sort: SortJoue): Combatant | undefined {
+export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: Pick<IncantationDue, 'adversairesEprouves'>, lanceur: Combatant, sort: SortJoue): Combatant | undefined {
   if (castInfoIsPrayer(sort) || estUneRune(sort)) return undefined;
   const { catalogue: cat, campaignNarratif } = s;
   return acteursEnJeu(s).find((c) => c.id !== lanceur.id && !pc.adversairesEprouves?.includes(c.id) && effectivelyHostile(c, lanceur) && !isOutOfAction(c, cat)
@@ -79,34 +83,62 @@ function cibleDeLaMachine(get: Get, porteur: Combatant, spell: SpellData, permis
       : maxBy(siens, (c) => (c.id === porteur.id ? 1 : 0))?.item);
 }
 
-/** `porteur` lance `spell`, qu'il a détourné, au DR acquis `dr` : sa cible attend le choix de son joueur, à défaut la machine la
- *  désigne ; sans cible permise, le Sort est perdu. VDM 15 l.225 */
-function lancerPourLePorteur(get: Get, set: Set, porteur: Combatant, spell: SpellData, dr: number): EntreeDuJournal[] {
-  const permises = ciblesPermises(get, porteur, spell);
-  const joueur = permises.length > 1 && surfaceDuChoix(get, porteur.id);
-  const cible = joueur ? undefined : permises.length > 1 ? cibleDeLaMachine(get, porteur, spell, permises) : permises[0];
-  if (cible) return lancerLeSortGaranti(get, set, porteur, cible, spell.id, undefined, dr);
-  if (!joueur) return [entreeDeSansObjet(dataLabel(spell.label), { motif: 'sortDetourneSansCible', par: nomDe(porteur) })];
-  pushStep(set, (index) => choiceStep({
+/** Le lancement sans jet, par `porteur` sur `cible`, du Sort `spell` détourné à l'incantation `volee` : son DR et ses surplus, ceux que ce Sort a
+ *  déjà fait réagir. En combat, sa zone attend sa place, celle de la machine posée d'avance. VDM 15 l.225 */
+function incantationDuPorteur(get: Get, porteur: Combatant, cible: Combatant, spell: SpellData, volee: IncantationDue): IncantationDue {
+  const s = get();
+  const { sl, niRequired, niDeReference, surplusDuTalent } = garanti(volee.result, volee.casterId, 'Sort acquis');
+  const result: CastResult = { ...resultatGaranti(sl, niRequired), ...(niDeReference === undefined ? {} : { niDeReference }), ...(surplusDuTalent === undefined ? {} : { surplusDuTalent }) };
+  const due: IncantationDue = {
+    casterId: porteur.id, targetId: cible.id, spellId: spell.id, missile: toucheParLIncantation(spell), result, garanti: true, counterspellRouted: true,
+    ...(volee.adversairesEprouves ? { adversairesEprouves: volee.adversairesEprouves } : {}),
+    ...optionDeDepart(s, porteur, cible, spell), ...formeParDefaut(porteur, spellEffectOps(spell.effects), s.catalogue),
+  };
+  const joue = garanti(effectiveSpellOf(due, porteur, s.catalogue), spell.id, 'Sort détourné');
+  if (seLanceSurUneZone(get, porteur, joue)) {
+    const centre = ancreDeLaZdE(joue) === 'point' && aiDriven(s, porteur)
+      ? (spellIsOffensive(joue, s.catalogue) ? centreDeLIA(get, due, porteur, joue, result) : undefined) ?? (cible.pos && { ...cible.pos, altitude: cible.altitude ?? 0 }) : undefined;
+    Object.assign(due, { targetId: porteur.id, zone: { center: null, ...(centre ? { autoCenter: centre } : {}) } });
+  }
+  return { ...due, ...surincantationDuMoteur(s, due, porteur, joue, result, undefined) };
+}
+
+/** `spell` de `porteur` se lance-t-il en combat sur une zone à poser, d'un point ou de lui ? LDB 47 l.28 */
+function seLanceSurUneZone(get: Get, porteur: Combatant, spell: SpellData): boolean {
+  const { battle, scene, catalogue } = get();
+  return !!battle && ancreDeLaZdE(spell) !== 'target' && !!formeDeLaZdE(spell, porteur, SANS_PALIER, echelleDe(scene), catalogue);
+}
+
+/** `porteur` lance `spell`, qu'il a détourné à l'incantation `volee` : le joueur pose sa zone ou choisit sa cible, la machine la désigne ; sans cible
+ *  permise, le Sort est perdu. VDM 15 l.225 */
+function lancerPourLePorteur(get: Get, set: Set, porteur: Combatant, spell: SpellData, volee: IncantationDue): EntreeDuJournal[] {
+  const humain = surfaceDuChoix(get, porteur.id), zone = seLanceSurUneZone(get, porteur, spell);
+  const permises = zone && humain ? [porteur] : ciblesPermises(get, porteur, spell);
+  const auChoix = permises.length > 1 && humain;
+  const cible = auChoix ? permises[0] : permises.length > 1 ? cibleDeLaMachine(get, porteur, spell, permises) : permises[0];
+  if (!cible) return [entreeDeSansObjet(dataLabel(spell.label), { motif: 'sortDetourneSansCible', par: nomDe(porteur) })];
+  const due = incantationDuPorteur(get, porteur, cible, spell, volee);
+  if (!auChoix) pushStep(set, etapeDIncantation(get, porteur, due), 'combat');
+  else pushStep(set, (index) => choiceStep({
     id: `${CIBLE_DU_SORT_DETOURNE_KIND}-${porteur.id}-${index}`, kind: CIBLE_DU_SORT_DETOURNE_KIND, actorId: porteur.id, icon: 'magie/puissance',
     label: tr('step.cibleDuSortDetourne', { sort: dataLabel(spell.label) }),
-    options: permises.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: permises[0].id,
-    meta: { sortGaranti: { casterId: porteur.id, targetId: permises[0].id, spellId: spell.id, dr } },
-  }), revealPurpose('sequence', false));
+    options: permises.map((c) => ({ key: c.id, label: nomDe(c) })), defaultChoice: cible.id,
+    meta: { incantationRetenue: due },
+  }), 'combat');
   return [];
 }
 
 /** La cible choisie du Sort détourné : le Sort part sur elle. VDM 15 l.225 */
-export function appliquerLaCibleDuSortDetourne(get: Get, set: Set, step: CascadeStep): EntreeDuJournal[] {
-  const { casterId, targetId, spellId, dr } = garanti(step.meta?.sortGaranti, step.id, 'Sort détourné');
-  const porteur = actorIn(get(), casterId), cible = actorIn(get(), step.chosen ?? targetId);
-  return porteur && cible ? lancerLeSortGaranti(get, set, porteur, cible, spellId, undefined, dr) : [];
+export function appliquerLaCibleDuSortDetourne(get: Get, set: Set, step: CascadeStep): void {
+  const due = garanti(step.meta?.incantationRetenue, step.id, 'Sort détourné');
+  const porteur = actorIn(get(), due.casterId);
+  if (porteur) pushStep(set, etapeDIncantation(get, porteur, { ...due, targetId: step.chosen ?? due.targetId }), 'combat');
 }
 
 const MOTIF_DU_DETOURNEMENT = { personne: 'sortPerdu', auteur: 'sortDetourne', lesDeux: 'sortPartage' } as const;
 
 /** Le crochet d'`applyOps` qui JOUE l'op `detournerLeSort` (`OpsCtx.onSortDetourne`) : le Sort en cours de `cible` est perdu, sauf
- *  `lesDeux`, l'auteur le lance, puis la suite `puis` se joue sur `cible`. VDM 15 l.218-230 */
+ *  `lesDeux`, l'auteur le lance, et la suite `puis` attend sur `cible` que son Sort soit joué (`apresLeSort`). VDM 15 l.218-230 */
 export function crochetDuSortDetourne(get: Get, set: Set): Required<Pick<OpsCtx, 'onSortDetourne'>> {
   return {
     onSortDetourne: (op, cible, ctx) => {
@@ -115,12 +147,13 @@ export function crochetDuSortDetourne(get: Get, set: Set): Required<Pick<OpsCtx,
       const spell = pc && resolveSpell(pc.spellId, get().catalogue);
       if (!pc?.result || pc.casterId !== cible.id || !auteur || !spell) return [];
       const { result } = pc;
-      if (op.par !== 'lesDeux') {
-        reglerLIncantation(set, { result: { ...result, cast: false, dispelled: true, detourne: true, hit: false, damage: undefined, woundsLost: undefined, defenderDefeated: false } });
-      }
+      const { puis } = op;
+      reglerLIncantation(set, {
+        ...(op.par === 'lesDeux' ? {} : { result: { ...result, cast: false, dispelled: true, detourne: true, hit: false, damage: undefined, woundsLost: undefined, defenderDefeated: false } }),
+        ...(puis ? { apresLeSort: [...(pc.apresLeSort ?? []), { verbe: 'reprendreFlowDeCombat', flow: puis, cibleId: cible.id, ctx: porterOpsCtx({ ...ctx }), label: nomDeSource(ctx) }] } : {}),
+      });
       const lignes: EntreeDuJournal[] = [entreeDeSansObjet(dataLabel(spell.label), { motif: MOTIF_DU_DETOURNEMENT[op.par], par: nomDe(auteur) })];
-      if (op.par !== 'personne') lignes.push(...lancerPourLePorteur(get, set, auteur, spell, result.sl));
-      if (op.puis) routeTriggeredTest(get, set, cible, auteur, op.puis, { ...ctx }, true);
+      if (op.par !== 'personne') lignes.push(...lancerPourLePorteur(get, set, auteur, spell, pc));
       return lignes;
     },
   };

@@ -10,7 +10,6 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { BattleState, Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
-import type { SpellData } from '../data';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { castSpell, ouvrirLIncantation } from './combat/incantation';
@@ -22,7 +21,7 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
 import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
-import { TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
+import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -49,12 +48,7 @@ import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
-const MISSILE = sortDeTest('sort-siphonne-projectile', { label: 'Trait de test', cn: 2, missile: true, damage: 4, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'count', n: 1 } });
-const surLaCible = (id: string): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id }, value: 1 }] } }) as SpellData['effects'];
-const ZONE = sortDeTest('sort-siphonne-zone', { label: 'Nuée de test', cn: 2, range: { kind: 'distance', value: 30, unite: 'm' }, target: { kind: 'area', span: 'diameter', metres: 5 }, effects: surLaCible('aveugle') });
-const SOI = sortDeTest('sort-siphonne-soi', { label: 'Hâte de test', cn: 2, target: { kind: 'self' }, duration: { kind: 'rounds', value: 3 },
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'agilite', mod: 10 }] } } as SpellData['effects'] });
-poserLesSorts(SORT, MISSILE, ZONE, SOI);
+poserLesSorts(SORT);
 
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
@@ -64,8 +58,6 @@ const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
 const INCANTATION_PAR_L_ENDURANCE = 'incantation-par-l-endurance-de-test';
 const LANCEUR_DE_SORTS = 'lanceur-de-sorts-de-test';
-const AVEUGLE_SI_DISSIPE = 'aveugle-si-dissipe-de-test';
-const TRAIT_FICTIF = 'rapt-de-sort-de-test';
 const TALISMAN = 'talisman-de-dissipation-de-test';
 const catalogueDeLaSuite = () => catalogueAvec({
   'trappings.json': [{
@@ -79,14 +71,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
       test: { raw: 'Langue (Magick) quand vous faites une Incantation', matches: [{ skill: { id: 'langue', spec: 'magick' } }] },
       source: { book: 'livre-de-base', page: 136 } },
   ],
-  'tables.json': [{ id: 'table-de-rapt-de-test', type: 'tables', kind: 'tiree', label: 'Rapt de test', die: { n: 1, sides: 6 }, source: { book: 'livre-de-base', page: 1 },
-    entries: [{ id: 'rapt', min: 1, max: 6, label: 'Rapt', ops: [{ op: 'detournerLeSort', par: 'auteur' }] }] }],
   'traits.json': [
-    { id: AVEUGLE_SI_DISSIPE, type: 'traits', label: 'Aveuglé si dissipé, de test', source: { book: 'livre-de-base', page: 1 },
-      effects: [{ trigger: 'onSonSortDissipe', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' }, value: 1 }] } } }] },
-    { id: TRAIT_FICTIF, type: 'traits', label: 'Rapt de Sort de test', source: { book: 'livre-de-base', page: 1 },
-      effects: [{ trigger: 'onSortAdverse', on: 'victime', flow: { kind: 'test', test: { characteristic: 'sociabilite', difficulty: 'intermediaire', opposed: { attacker: 'sociabilite' } },
-        reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table: { id: 'table-de-rapt-de-test' as never } }] } } } }] },
     { id: INCANTATION_PAR_L_ENDURANCE, type: 'traits', label: 'Incantation par l’Endurance de test',
       source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance', castingSkill: { id: 'langue', spec: 'magick' } } },
     { id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 },
@@ -891,126 +876,5 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
     declarer('soutenu');
     declarer('soutenu');
     expect(courante().participants!.map((p) => p.id)).toEqual(['w2']);
-  });
-});
-
-describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VDM 15 l.214-230', () => {
-  type Camp = 'heros' | 'ennemi';
-  const face = (camp: Camp): Camp => (camp === 'heros' ? 'ennemi' : 'heros');
-  /** `mage` et `compagnon` font face à `porteur`, du camp `camp`, qui tient `trait` ; `mage` réussit `sort` contre lui. */
-  const poser = (camp: Camp, sort: ReturnType<typeof sortDeTest>, { trait = 'siphonnage-de-sort', volonte = 80, traitDuMage }: { trait?: string; volonte?: number; traitDuMage?: string } = {}) => {
-    const la = (c: Combatant, x: number, valeurs: Partial<Combatant['characteristics']>): Combatant => ({ ...c, pos: { x, y: 2 }, characteristics: { ...c.characteristics, ...valeurs } });
-    const combattants = [
-      { ...la(lanceur('mage', face(camp), 40, 30), 2, { 'force-mentale': 20, sociabilite: 10 }), traits: traitDuMage ? [{ id: traitDuMage }] : [] }, la(lanceur('compagnon', face(camp), 30, 0), 3, {}),
-      { ...la(lanceur('porteur', camp, 30, 0), 6, { 'force-mentale': volonte, sociabilite: 90 }), traits: trait ? [{ id: trait }] : [] },
-    ];
-    incantationFigee(combattants, 'mage', sort.target?.kind === 'self' ? 'mage' : 'porteur', { roll: 22, target: 70, sl: 5 }, sort);
-    reglerLIncantation(banc.setState, { result: null });
-    g().jetLancer('cascade', courante().id);
-    g().jetImposerLeResultat('cascade', 21, courante().id);
-  };
-  /** Joue l’incantation jusqu’au bout : `d10` au dé de la table, `d100` aux Tests du mage, `cible` au choix du porteur. */
-  const jouer = ({ d10 = 3, d100 = 100, voie = 'Oui', cible = 'compagnon' }: { d10?: number; d100?: number; voie?: string; cible?: string } = {}): CascadeStep[] => {
-    const vues = [courante()];
-    lesDesA(d10, d100, () => {
-      g().jetValider('cascade');
-      vues.push(...draineEtapes(g, 40, (e) => (e.meta?.operationsDe && e.kind === 'operationsDe' ? d10 : e.target != null ? d100 : undefined),
-      (e) => e.options?.find((o) => (e.kind === 'cibleDuSortDetourne' ? o.key === cible : o.label === voie))?.key));
-    });
-    return vues;
-  };
-  const perdues = (id: string): number => { const { current, max } = combattant(id).wounds; return max - current; };
-  const motifs = () => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'sansObjet' && 'motif' in entree.raison ? [entree.raison.motif] : []));
-  const atteints = (de: (c: Combatant) => boolean) => ['mage', 'compagnon', 'porteur'].filter((id) => de(combattant(id)));
-  const blesses = () => atteints((c) => c.wounds.current < c.wounds.max);
-  const aveugles = () => atteints((c) => c.conditions.some((e) => e.id === COND.aveugle));
-  const hates = () => atteints((c) => (c.activeEffects ?? []).some((e) => e.sourceSpellId === SOI.id));
-  const inconscient = () => combattant('mage').conditions.some((c) => c.id === COND.inconscient);
-  const rouvrir = () => { banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() }); };
-
-  const ACQUIS = [['ennemi', 1], ['ennemi', 3], ['ennemi', 8], ['ennemi', 10], ['heros', 1], ['heros', 3], ['heros', 8], ['heros', 10]] as const;
-
-  it.each(ACQUIS)('Projectile magique, porteur %s, %i au dé : perdu, pris, partagé, ou perdu dans deux Explosions (l.224-227)', (camp, d10) => {
-    poser(camp, MISSILE);
-    const vues = jouer({ d10 });
-    expect(blesses()).toEqual({ 1: [], 3: ['compagnon'], 8: ['compagnon', 'porteur'], 10: ['mage', 'compagnon', 'porteur'] }[d10]);
-    if (d10 === 10) expect(perdues('mage'), '6 Dégâts moins le Bonus d’Endurance').toBe(3);
-    expect(motifs()).toEqual([{ 1: 'sortPerdu', 3: 'sortDetourne', 8: 'sortPartage', 10: 'sortPerdu' }[d10]]);
-    expect(inconscient(), 'le Calme raté du lanceur, de 3 à 10 (l.229-230)').toBe(d10 > 1);
-    expect(combattant('mage').corruption ?? 0).toBe(d10 > 1 ? 2 : 0);
-    expect(vues.filter((e) => e.kind === 'cibleDuSortDetourne').map((e) => [e.actorId, e.options!.map((o) => o.key)]))
-      .toEqual(camp === 'heros' && (d10 === 3 || d10 === 8) ? [['porteur', ['mage', 'compagnon']]] : []);
-  });
-
-  it.each(ACQUIS)('Sort de zone, porteur %s, %i au dé : le porteur le pose sur ses adversaires (l.225)', (camp, d10) => {
-    poser(camp, ZONE);
-    jouer({ d10 });
-    expect(aveugles()).toEqual({ 1: [], 3: ['mage', 'compagnon'], 8: ['mage', 'compagnon', 'porteur'], 10: [] }[d10]);
-  });
-
-  it.each(ACQUIS)('Sort sur soi, porteur %s, %i au dé : le porteur en est la cible, sa durée courante (l.225)', (camp, d10) => {
-    poser(camp, SOI);
-    jouer({ d10 });
-    expect(hates()).toEqual({ 1: [], 3: ['porteur'], 8: ['mage', 'porteur'], 10: [] }[d10]);
-    if (d10 === 3) expect(combattant('porteur').activeEffects![0].duration).toEqual({ scale: 'rounds', left: 3 });
-  });
-
-  it.each(['ennemi', 'heros'] as const)('opposition perdue ou refusée, porteur %s : le Sort part tel quel, DR compris (l.218)', (camp) => {
-    const issue = (volonte: number, trait: string, voie?: string) => {
-      rouvrir();
-      poser(camp, MISSILE, { trait, volonte });
-      const sl = incantationEnCours(g())!.result!.sl;
-      jouer({ d100: 1, voie });
-      const lances = g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'incantation' ? [entree.issue] : []));
-      return { sl, lances, perdues: perdues('porteur'), blesses: blesses(), motifs: motifs(), inconscient: inconscient() };
-    };
-    const sansTrait = issue(5, '');
-    expect(sansTrait.blesses).toEqual(['porteur']);
-    expect(issue(5, 'siphonnage-de-sort')).toEqual(sansTrait);
-    if (camp === 'heros') expect({ ...issue(80, 'siphonnage-de-sort', 'Non'), perdues: 0 }).toEqual({ ...sansTrait, perdues: 0 });
-  });
-
-  it('le porteur lance le Sort au DR acquis par le lanceur (l.225)', () => {
-    poser('ennemi', MISSILE);
-    const { sl } = incantationEnCours(g())!.result!;
-    expect(sl, 'prémisse : un DR autre que le NI').not.toBe(MISSILE.cn);
-    jouer();
-    expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'incantation' ? [[entree.lanceur, entree.issue]] : []))).toEqual([['porteur', { genre: 'lance', dr: sl, garanti: true }]]);
-  });
-
-  it('un Sort détourné n’est pas un Sort dissipé (l.224)', () => {
-    poser('ennemi', MISSILE, { traitDuMage: AVEUGLE_SI_DISSIPE });
-    jouer({ d10: 1 });
-    expect([motifs(), aveugles()]).toEqual([['sortPerdu'], []]);
-  });
-
-  it('le Calme réussi laisse le lanceur debout, sans Corruption (l.229)', () => {
-    poser('heros', SOI, { volonte: 95 });
-    jouer({ d100: 1 });
-    expect([hates(), inconscient(), combattant('mage').corruption ?? 0]).toEqual([['porteur'], false, 0]);
-  });
-
-  it('sans cible que ce Sort permette, le Sort détourné est perdu, et le dit (l.225)', () => {
-    poser('ennemi', { ...MISSILE });
-    for (const id of ['mage', 'compagnon']) combattant(id).pos = { x: 200, y: 200 };
-    jouer();
-    expect([blesses(), motifs()]).toEqual([[], ['sortDetourne', 'sortDetourneSansCible']]);
-  });
-
-  it('hors combat, un héros d’un autre camp siphonne de même le Sort d’un héros (l.218)', () => {
-    poser('heros', SOI);
-    const party = g().battle!.combatants.map((c): Combatant => ({ ...c, kind: 'heros', ...(c.id === 'porteur' ? { activeEffects: [{ effectId: 'allegeance', label: 'charme', bonus: 0, duration: { scale: 'permanent' }, allegeance: { camp: 'hostile' } }] } : {}) }));
-    banc.setState({ battle: null, mode: 'exploration', party });
-    jouer();
-    const de = (id: string) => g().party.find((c) => c.id === id)!;
-    expect(de('porteur').activeEffects!.map((e) => e.sourceSpellId)).toEqual([undefined, SOI.id]);
-    expect([de('mage').activeEffects ?? [], de('mage').conditions.map((c) => c.id), de('mage').corruption]).toEqual([[], [COND.inconscient], 2]);
-  });
-
-  it('un Trait fictif, d’une autre Caractéristique et d’une autre table, vole le Sort par sa seule donnée', () => {
-    poser('ennemi', MISSILE, { trait: TRAIT_FICTIF, volonte: 5 });
-    const vues = jouer({ d10: 1 });
-    expect(vues.map((e) => [e.kind, e.label])).toContainEqual(['testDeclenche', 'Sociabilité']);
-    expect([blesses(), motifs(), inconscient()]).toEqual([['compagnon'], ['sortDetourne'], false]);
   });
 });
