@@ -124,10 +124,7 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
  *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.204 ; LDB 16 l.125 */
 export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
-  if (adv > 0) {
-    campGain(get, attacker, adv, 'contenu');
-    attacker.gainedAdvThisRound = true;
-  }
+  if (adv > 0) campGain(get, attacker, adv, 'contenu');
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet

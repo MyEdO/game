@@ -38,6 +38,7 @@ import { designeLeLieu, nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { intrigueEnVue } from './intrigueFlow';
+import { refermer } from './stateFields';
 
 /** Le document d'auteur remis (Effet `document`) : `text` = Markdown, un paragraphe par bloc séparé d'une ligne vide ;
  *  `documentId` = l'entrée de `narratif.documents` remise, dont le texte est la prose du paquet. */
@@ -252,13 +253,13 @@ export function sortiesDeCampagne(get: Get, set: Set) {
   return {
     document: () => {
       const doc = garanti(get().document, 'document', 'document ouvert');
-      set({ document: null });
+      set(refermer('document'));
       jouerLesClotures(get, set, doc.suite ?? []);
     },
     // Plus aucun héros vivant à désigner (`MODAL_DEFS.designationHeros.sortieFermee`) : la suite du Flow se joue.
     designationHeros: () => {
       const p = garanti(get().pendingDesignationHeros, 'designationHeros', 'désignation ouverte');
-      set({ pendingDesignationHeros: null });
+      set(refermer('pendingDesignationHeros'));
       jouerLesClotures(get, set, p.suite ?? []);
     },
   } satisfies Partial<SortiesDeFenetre>;
@@ -277,7 +278,7 @@ export function choixDeCampagne(get: Get, set: Set) {
           return {
             etats: { ...st.etats, [p.etat]: heroId },
             identitesFigees: couple ? { ...autres, [p.etat]: couple } : autres,
-            pendingDesignationHeros: null,
+            ...refermer('pendingDesignationHeros'),
           };
         });
         jouerLesClotures(get, set, p.suite ?? []);

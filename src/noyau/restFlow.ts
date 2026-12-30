@@ -258,6 +258,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
+import { refermer } from './stateFields';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
@@ -1278,7 +1279,7 @@ function dormir(get: Get, set: Set): void {
   //    nuit est reconstruite APRÈS que la précédente ait été validée, chaînée par `dispatchCascadeDone`
   //    (`combat/clotureDeLaCascade.ts`, `done.restNights`) — une nuit UNIQUE est le cas `days=1` de la même primitive.
   //    Le report de voyage du jour a déjà été lu en phase RÉGLAGES (`voyageEnVue`).
-  set({ pendingRest: null });
+  set(refermer('pendingRest'));
   openRestNight(get, set, p, p.jours, extraContagion);
 }
 
@@ -1442,7 +1443,7 @@ export function continueRestNights(get: Get, set: Set, ctx: NonNullable<PendingC
 
 /** Le repos se renonce hors halte de voyage (`MODAL_DEFS.repos.sortieFermee`). */
 export function sortiesDuRepos(_get: Get, set: Set) {
-  return { repos: () => set({ pendingRest: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { repos: () => set(refermer('pendingRest')) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function validationsDuRepos(get: Get, set: Set) {

@@ -215,6 +215,7 @@ import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { refermer } from '../stateFields';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
@@ -1280,7 +1281,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (_e, env) => {
       const prev = env.get().previousScene;
       if (prev) {
-        env.set({ previousScene: null });
+        env.set(refermer('previousScene'));
         env.get().quitterLaScene(prev.id, undefined, prev.pos);
       }
     },

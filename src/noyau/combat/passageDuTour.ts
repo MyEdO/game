@@ -62,6 +62,7 @@ import { impactsDus } from './impacts';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
+import { refermer } from '../stateFields';
 
 
 /** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget
@@ -418,7 +419,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   // tout le groupe) ; le Round 1 garde sa pause (ready-check de la coop), comme le mode manuel/Rapide chaque Round.
   const enchaine = get().net.mode === 'local' ? cadenceAutoCombat() : !(b.handRaisedBy?.length);
   if (b.round > 1 && enchaine) {
-    set({ battle: reset, pendingRoundStart: null });
+    set({ battle: reset, ...refermer('pendingRoundStart') });
     lancerLeRound(get, set);
     return;
   }
@@ -431,7 +432,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
  *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
 export function lancerLeRound(get: Get, set: SetFn): void {
-  set({ pendingRoundStart: null, preemptAiming: null });
+  set(refermer('pendingRoundStart', 'preemptAiming'));
   jouerFlowEntier(runPreemptShots(get, set) ? MAIN_RENDUE : undefined);
 }
 

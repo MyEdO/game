@@ -119,6 +119,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
+import { refermer } from './stateFields';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
@@ -414,9 +415,9 @@ export function sortiesDuMedecin(get: Get, set: Set) {
   return {
     infirmerie: () => {
       const { medic, suspendedCascades } = get();
-      if (!infirmerieDuRound(get())) return void set({ medic: null });
+      if (!infirmerieDuRound(get())) return void set(refermer('medic'));
       const parquee = garanti(suspendedCascades[suspendedCascades.length - 1], 'suspendedCascades', 'séquence du Round');
-      set({ medic: null, suspendedCascades: [...suspendedCascades.slice(0, -1), avecLesSoigneursDuRound(parquee, medic?.soigneursDuRound ?? [])] });
+      set({ ...refermer('medic'), suspendedCascades: [...suspendedCascades.slice(0, -1), avecLesSoigneursDuRound(parquee, medic?.soigneursDuRound ?? [])] });
       reprendreLaPile(get, set);
       if (roundOuvertAuxSoins(get().pendingCascade) && !testDeSortie(get())) passerLEtapeCourante(get, set);
       else passerLeTestSansObjet(get, set);

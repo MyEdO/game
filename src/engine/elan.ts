@@ -83,16 +83,15 @@ export const elanLu = (v: unknown): Elan => (Number.isInteger(v) && (v as number
 const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
+  defenseContreUnTir: ['5e'], // LDB 13 l.125 ; CRB 037 l.11
   toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.209
   victoire: ['4e'], // LDB 14 l.207 ; AA 11 l.23
   charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
   fuiteAdverse: ['4e'], // LDB 15 l.63
   fuiteAdversesEngages: ['5e'], // CRB 035 l.57
-  desengagementAdverseRate: ['4e'], // LDB 15 l.49
   desengagementAdversesRate: ['5e'], // CRB 035 l.51
-  desengagementReussi: ['4e'], // LDB 15 l.49
   sortDuMemeDomaine: ['4e'], // LDB 46 l.125
-  testOpposeGagne: ['4e'], // LDB 14 l.208
+  testOpposeGagne: ['4e'], // LDB 14 l.208 ; LDB 15 l.49
   contenu: ['4e', '5e'], // CRB 116 l.15
   completeSansPlafond: ['4e'], // MDG 16 l.11
   opposeDeMeleePerdu: ['4e'], // LDB 14 l.219
@@ -110,6 +109,7 @@ const REGLES_DE_L_ELAN = {
   desengagementParMomentum: ['5e'], // CRB 035 l.47
   desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
   brisDEmpoignadeParAvantageSuperieur: ['4e'], // LDB 14 l.161 ; CRB 036 l.225
+  priseDuTentaculeParLAction: ['4e'], // LDB 85 l.405 ; CRB 115 l.316
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57

@@ -16,6 +16,7 @@ import { insertByInitiative } from '../mount';
 import { estMeneeParSonPilote } from '../airVoyageFlow';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { jouerLesFinsDEffet } from './triggeredTest';
+import { refermer } from '../stateFields';
 
 /** Fin des TÉLÉGRAPHES d'intention (`actorAim`, `actorMove`, `actorAoe`) — chacun appartient au GESTE de son
  *  AUTEUR : posé quand l'IA déclare son geste, effacé au SEAM où naît la ligne de journal de ce geste
@@ -23,13 +24,13 @@ import { jouerLesFinsDEffet } from './triggeredTest';
  *  à l'exécution du geste ou à son AVORTEMENT, et par son seul auteur (#1143, #3058). Tant
  *  qu'une fenêtre suspend le tour sans rien résoudre, il TIENT. Idempotents. */
 export function clearActorAim(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorAim?.fromId === auteurId) set({ actorAim: null });
+  if (get().actorAim?.fromId === auteurId) set(refermer('actorAim'));
 }
 export function clearActorMove(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorMove?.id === auteurId) set({ actorMove: null });
+  if (get().actorMove?.id === auteurId) set(refermer('actorMove'));
 }
 export function clearActorAoe(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorAoe?.casterId === auteurId) set({ actorAoe: null });
+  if (get().actorAoe?.casterId === auteurId) set(refermer('actorAoe'));
 }
 export function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): void {
   clearActorAim(get, set, auteurId);

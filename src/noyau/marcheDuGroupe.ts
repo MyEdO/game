@@ -36,6 +36,7 @@ import type { IdDePorte } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Combatant } from '../engine/types';
+import { refermer } from './stateFields';
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
  *  pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
@@ -75,9 +76,9 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   const pi = get().pendingInteract;
   if (pi) {
     const target = scene.entities.find((e) => e.id === pi.id);
-    if (!target) set({ pendingInteract: null });
+    if (!target) set(refermer('pendingInteract'));
     else if (memeCase(pt, pi.at)) {
-      set({ pendingInteract: null });
+      set(refermer('pendingInteract'));
       // L'offre VISÉE au clic si le décor n'en portait qu'une ; sinon l'arbitrage de proximité
       // (relevage, unique offre recalculée à l'arrivée) — à N offres, la pastille les sert.
       if (pi.actionId) get().jouerAction(pi.id, pi.actionId);

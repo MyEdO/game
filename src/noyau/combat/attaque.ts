@@ -72,6 +72,7 @@ import { distanceDeLAttaque } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
 import { jouerSousLePiloteIA, jouerLOffre, offreDuGeste, frappePiloteeEnAttente } from './tourPilote';
 import { aiCreatureFreeAttacks } from './vueIA';
+import { refermer } from '../stateFields';
 
 /**
  * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test que la cible d'un Tir rapide exige avant un acte
@@ -156,7 +157,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const target = inBattleId(battle, targetId);
   if (!attacker || !target) return;
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!off) { fermerLEnchainement(get, set, refermer('pendingDualStrike')); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
@@ -371,7 +372,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
     set({ pendingCleave: { attackerId: attacker.id, hitIds, count, fm, ...(portee ? { restitution: portee } : {}) }, battle: { ...battle } });
     return true;
   }
-  set({ pendingCleave: null, battle: { ...battle } });
+  set({ ...refermer('pendingCleave'), battle: { ...battle } });
   return false;
 }
 

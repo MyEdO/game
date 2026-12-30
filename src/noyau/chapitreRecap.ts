@@ -25,6 +25,7 @@ import { terminerLaSeance } from './paieDesAmbitions';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refermer } from './stateFields';
 
 /** Borne d'ouverture du chapitre courant (#717) — instantané pris quand le joueur prend la route :
  *  le récap DÉRIVE de la différence, il n'écrit aucun événement au fil du jeu. */
@@ -195,18 +196,18 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
  *  sienne à lire (`Jeu.victoiresLues`). MyEdO/game#7017 ; MyEdO/game#5325 */
 export function validationsDuChapitre(get: Get, set: SetFn) {
   return {
-    ouverture: () => set((s) => ({ pendingOuverture: null, chapitreDepuis: snapshotChapitre(herosDesBandes(s), s.gameTime) })),
+    ouverture: () => set((s) => ({ ...refermer('pendingOuverture'), chapitreDepuis: snapshotChapitre(herosDesBandes(s), s.gameTime) })),
     finDeChapitre: () => {
       const terme = termeDUneBande(get());
       if (!terme || termineLaSeance(get(), terme)) terminerLaSeance(get, set);
       if (terme && !terme.ferme && terme.fin?.perdue) {
-        set({ pendingChapterRecap: null });
+        set(refermer('pendingChapterRecap'));
         return quitterLaPartie(get, set, terme.bande);
       }
       set((s) => {
         const montres = terme ? objectifsDeLaBande(s, terme.bande) : objectifsDeLaPartie(s.objectifsSoldes);
         return {
-          pendingChapterRecap: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !montres.includes(o)),
+          ...refermer('pendingChapterRecap'), objectifsSoldes: s.objectifsSoldes.filter((o) => !montres.includes(o)),
           ...(terme && !terme.ferme ? { victoiresLues: [...s.victoiresLues, terme.bande.participant] }
             : { chapitreDepuis: snapshotChapitre(herosDesBandes(s), s.gameTime), clotureConsommee: true }),
         };
@@ -218,5 +219,5 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
 /** AJOURNE le récap (Échap / « Plus tard ») : le chapitre reste clos en donnée, donc le récap se
  *  re-pose à la prochaine intention (`recapAjourne`) — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
 export function sortiesDuChapitre(_get: Get, set: SetFn) {
-  return { finDeChapitre: () => set({ pendingChapterRecap: null, recapAjourne: true }) } satisfies Partial<SortiesDeFenetre>;
+  return { finDeChapitre: () => set({ ...refermer('pendingChapterRecap'), recapAjourne: true }) } satisfies Partial<SortiesDeFenetre>;
 }

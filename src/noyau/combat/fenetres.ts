@@ -101,6 +101,7 @@ import { faitsDuSort, franchirLaPorte } from '../infraction';
 import { castCommitZone, renoncerAuLancement, resoudreLeSortDeZone } from './lancement';
 import { jouerLeLancer } from '../contactDuSort';
 import type { CloturesDuJet } from '../rollFlowSpecs';
+import { refermer } from '../stateFields';
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
@@ -212,7 +213,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     cibleDeMonture: {
       cible: (id) => {
         const pm = garanti(get().pendingMountTarget, id, 'cible de la case partagée');
-        set({ pendingMountTarget: null });
+        set(refermer('pendingMountTarget'));
         // L'intention du clic d'origine revient avec la relance (même raison que le gate de Peur).
         get().cliquerLeCombattant(id, { skipMountChoice: true, intentionId: pm.intentionId });
       },
@@ -540,23 +541,23 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'ca
 export function sortiesDuCombat(get: Get, set: Set) {
   return {
     cascade: () => terminerLaCascade(get, set),
-    cibleDeMonture: () => set({ pendingMountTarget: null }),
+    cibleDeMonture: () => set(refermer('pendingMountTarget')),
     /** REFERME le placeur de case du pilonnage SANS tirer : le pending tombe et l'option « Servir … »
      *  se désarme (l'attaque redevient celle de l'Arme) — l'état exact que laisse un re-clic sur la
      *  case d'attaque (`armerLAttaque`). Sortie de l'interlude `poseDeLaZone` quand la zone en cours
      *  vient du siège (`placingZoneOf` source `siege`), et point de fermeture unique de `poserLePointDImpact`.
      *  Aucun coût : rien n'a été jeté. */
-    viseeDeSiege: () => set((s) => ({ pendingSiegeAim: null, ...(s.battle && { battle: { ...s.battle, selectedAttack: undefined, preview: null } }) })),
+    viseeDeSiege: () => set((s) => ({ ...refermer('pendingSiegeAim'), ...(s.battle && { battle: { ...s.battle, selectedAttack: undefined, preview: null } }) })),
     /** La zone du Sort reste où elle est ; le geste est joué. LDB 48 l.100 */
-    zoneADeplacer: () => set({ pendingZoneADeplacer: null }),
+    zoneADeplacer: () => set(refermer('pendingZoneADeplacer')),
     /** Fin du balayage : la restitution que la chaîne portait, fermée avec l'offre de frappe suivante (`fermerLEnchainement`). */
     frappeMortelle: () => {
       const { battle, pendingCleave: pc } = get();
       if (attaqueEnCours(get())?.suite) return;
-      fermerLEnchainement(get, set, { pendingCleave: null, ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
+      fermerLEnchainement(get, set, { ...refermer('pendingCleave'), ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
     },
     /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.767-773 */
-    secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, { pendingDualStrike: null }); },
+    secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, refermer('pendingDualStrike')); },
   } satisfies Partial<SortiesDeFenetre>;
 }
 

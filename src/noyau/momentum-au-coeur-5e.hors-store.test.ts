@@ -111,7 +111,7 @@ describe('Momentum au cœur 5e', () => {
   });
 
   it.each<RegleDElan>([
-    'opposeGagneParEsquive', 'toucheSansOpposition', 'fuiteAdverse', 'desengagementAdverseRate', 'desengagementReussi',
+    'opposeGagneParEsquive', 'toucheSansOpposition', 'fuiteAdverse',
     'sortDuMemeDomaine', 'testOpposeGagne', 'completeSansPlafond',
   ])('la règle de gain du LDB « %s » ne joue pas (#1816)', (regle) => {
     expect(elanApresGain(0, 1, 1, regle, undefined, CAT_5E)).toBe(0);
@@ -181,9 +181,9 @@ describe('Momentum au cœur 5e, au combat', () => {
     const n = banc.getState().battle!.log.length;
     esquiver(banc.getState, banc.setState, 'perdu');
     expect(E.map(lu)).toEqual([1, 1]);
-    expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, en Momentum').toEqual([
+    expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, le vainqueur du Test en dernier').toEqual([
       esquive(H, E[0], false),
-      ...E.map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'hostile', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
+      ...[E[1], E[0]].map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'hostile', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
     ]);
   });
 
@@ -194,9 +194,9 @@ describe('Momentum au cœur 5e, au combat', () => {
     const n = banc.getState().battle!.log.length;
     esquiver(banc.getState, banc.setState, 'gagne');
     expect([lu(H), lu(E[0])]).toEqual([0, 0]);
-    expect(banc.getState().battle!.log.slice(n, n + 2).map((l) => l.entree), 'la perte de l’adversaire, puis la réussite, sans gain').toEqual([
-      { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'hostile', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },
+    expect(banc.getState().battle!.log.slice(n, n + 2).map((l) => l.entree), 'la réussite, puis la perte de l’adversaire, sans gain').toEqual([
       esquive(H, E[0], true),
+      { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'hostile', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },
     ]);
   });
 

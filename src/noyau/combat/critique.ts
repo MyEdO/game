@@ -966,8 +966,9 @@ export function gagnerParLesDeuxArmes(get: Get, set: SetFn, attacker: Combatant,
   if (res.advantageTo !== 'attaquant') return;
   const gagnait = !!attacker.gainedAdvThisRound;
   const fait = campGain(get, attacker, 1, weapon.type === 'melee' ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
+  const gagne = !!attacker.gainedAdvThisRound;
   attacker.gainedAdvThisRound = gagnait;
-  confierLAvantage(get, set, avantLeCoup, fait ? [fait] : [], res.hit, attacker);
+  confierLAvantage(get, set, avantLeCoup, fait ? [fait] : [], res.hit, gagne ? attacker : null);
 }
 
 /** Une ligne de l'effet d'un coup, et le combattant dont elle part au journal. */

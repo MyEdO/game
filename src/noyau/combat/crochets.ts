@@ -5,20 +5,17 @@ import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledEffect, ScheduledRespawn } from '../pendings/echeances';
-import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
+import type { CascadeStep } from '../pendings/cascade';
 import type { DispersionDifferee } from '../pendings/cloture';
 import type { SortJoue } from '../pendings/coup';
 import type { Combatant, Weapon, EffectSource } from '../../engine/types';
 import { journaliser } from '../combatLog';
-import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { nomDeSource } from '../../engine/faits';
 import type { Applique, FaitApplique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
-import { groupAdvantage } from '../../engine/advantagePool';
-import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -91,7 +88,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
 import { avecLaMinuterie } from '../bandesDeJoueurs';
 import { DISTANCE_DU_DESARMEMENT, METRES_PAR_UNITE, DISTANCE_DE_DISPERSION } from './zoneDuSort';
-import { perdreToutLElan, porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
+import { porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
 import { avantageDesEngages, epargneParAlliance, poserLesPeurs, passeDePsy, dueDeSource, combatPsychBands } from './psychologie';
 import type { SourceNeuve } from './psychologie';
 import type { SouffleDuSort, LigneDeSouffle } from './lancer';
@@ -154,17 +151,6 @@ export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Com
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   const ecart = (n: number) => distanceEntre(echelleDe(s.scene), vers, scatter(attaquant.pos ?? vers, vers, n, distancePosee * METRES_PAR_UNITE.pieds, echelleDe(s.scene), s.scene ? bornesDeLaScene(s.scene, s.catalogue) : undefined, s.catalogue));
   return directionsQuiDecalent(s.catalogue).reduce((m, n) => (ecart(n) > ecart(m) ? n : m));
-}
-
-/** L'élan au verdict `jet` du Test opposé de Corps à corps que `meneur` mène contre `adversaire` : le vainqueur gagne +1
- *  Avantage, le vaincu perd le sien ; l'égalité parfaite ne change rien. Rend les faits des pertes. LDB 12 l.160 ;
- *  LDB 14 l.208, l.219 ; CRB 037 l.11, l.17 ; AA 11 l.42-44 */
-export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet: CascadeRoll): CombatEvent[] {
-  if (jet.statuQuo) return [];
-  const cat = get().catalogue;
-  const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
-  return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
 /** JOUE l'op `donnerUnOrdre` : l'auteur tenu par un siège désigne la cible parmi les adversaires qu'il voit, puis qui de ses invoqués

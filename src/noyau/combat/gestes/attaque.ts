@@ -68,6 +68,7 @@ import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { refermer } from '../../stateFields';
 
 /** Les gestes d'attaque : ce qui s'arme, se vise et se frappe. */
 export function gestesDAttaque(get: Get, set: Set) {
@@ -91,7 +92,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const battle = garanti(get().battle, active.id, 'combat de l’attaque armée');
       const armee = aTenir ? 'poste' : attaqueId;
       const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
-      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, pendingSiegeAim: null });
+      set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, ...refermer('pendingSiegeAim') });
       // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === armee) {

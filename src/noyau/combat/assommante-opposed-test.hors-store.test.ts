@@ -203,6 +203,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     expect(gratuites()).toBeUndefined();
     expect(defenseEnCours(g())).toBeNull();
     g().jetLancer('cascade', ouvertes[0].id);
+    g().jetImposerLeResultat('cascade', 97, ouvertes[0].id); // gagné, le Test ôterait à E l'Avantage que la gratuite dépense
     g().jetValider('cascade');
     expect(gratuites()).toBe(1);
     expect(defenseEnCours(g())).toMatchObject({ attackerId: E.id, defenderId: H.id });

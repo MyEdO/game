@@ -222,7 +222,6 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   const riposte = !fuitSansRiposte(mover, cat);
   if (riposte) {
     campGain(get, foe, 1, 'fuiteAdverse');
-    foe.gainedAdvThisRound = true;
     for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
   }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
@@ -633,7 +632,6 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
   const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
   if (adv) {
     if (enGroupe) chargeur.elanDeCharge = true;
-    chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
