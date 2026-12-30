@@ -124,6 +124,7 @@ import {
   type PropulsionEnVigueur,
   opsDuCritiqueDeNavire,
   navigationSousSesEtats,
+  lignesDeLaBarre,
   malusDeBarreDesEtats,
 } from '../engine/shipCritical';
 import { apresLaReparation } from '../engine/critiquesAuRegistre';
@@ -470,7 +471,7 @@ function etapeDeBarre(
   const desEtats = navigationSousSesEtats(coque, test.skill, catalogue);
   const modificateurDR = drDuCritiqueDeNavire({ ...coque, conditions: [] }, test.skill, catalogue);
   const deLaCale = surchargeDuBateau(get);
-  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...malusDeBarreDesEtats(coque, catalogue), ...desEaux, ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
+  return monoStep({ ...etape, meta: { ...etape.meta, hullId: coque.id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible: [...lignesDeLaBarre(coque, catalogue), ...desEaux, ...(surLaCible ?? [])], surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...deLaCale, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.133). PUR. */

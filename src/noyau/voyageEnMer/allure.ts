@@ -18,6 +18,7 @@ import { nomDe } from '../../engine/nom';
 import { entreeDeRefus } from '../../engine/journal';
 import type { RefusNonTentable } from '../../engine/journal';
 import { tell, activeSeaPrecipitation } from './journal';
+import { drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';
 import { ligneDuVaisseau } from './avaries';
 
@@ -48,7 +49,7 @@ export function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undef
     label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
     // LDB 12 l.187-200
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => drDuDetroit(get) },
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
     meta: { hullId: garanti(get().travelPlan?.vehicle, 'mer', 'navire du voyage').id, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
@@ -68,7 +69,7 @@ export function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined 
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
     label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
     difficulty: 'intermediaire',
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => drDuDetroit(get) },
+    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => [...drDuDetroit(get), ...drDeLaCarene(get)] },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
     meta: { hullId: garanti(get().travelPlan?.vehicle, 'mer', 'navire du voyage').id, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);

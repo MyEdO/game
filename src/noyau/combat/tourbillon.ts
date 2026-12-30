@@ -12,6 +12,7 @@ import { METRES_PAR_POINT } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
 import { ECHEC_SANS_JET, estJete, extendedTestStep, isDoubleRoll } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
+import { lignesDeLaBarre } from '../../engine/shipCritical';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import { durationFromCtx, type OpsCtx } from '../../engine/ops/contexte';
 import { entreeDeRefus, entreeDeSansObjet } from '../../engine/journal';
@@ -107,7 +108,7 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
   const icon = 'voyage/navire-a-voile', label = t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) });
   const etape = monoStep({
     id: idDansLaSequence(get, `${kind}-${hull.id}`, 'combat'), kind, icon, label,
-    groupe: aLaBarre(get(), hull), test: { skill }, ligne: { surLeDR: () => surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
+    groupe: aLaBarre(get(), hull), test: { skill }, ligne: { surLaCible: lignesDeLaBarre(hull, cat), surLeDR: () => surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
   }, cat);
   if (etape) return void jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
   journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill }))], 'deplacement', { actorId: hull.id });

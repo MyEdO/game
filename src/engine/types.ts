@@ -1978,6 +1978,9 @@ export interface Combatant {
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
   cargoEnc?: number;
+  /** Coque du navire de campagne en bataille : ce que son état de carène retire à son M, à sa Manœuvre et à ses Tests de Navigation
+   *  (`careneDuNavire`). MDG 13 l.150-159 ; MDG 15 l.151 */
+  carene?: { m: number; manDR: number; navDR: number };
   /** Coque : QUART du dernier chant de marin (index `gameTime ÷ 4 h`) — « Une seule chanson de marin peut
    *  être chantée lors de chaque quart » (MDG 09 l.40). Posé par `chanterLaChanson`. */
   lastShantyQuart?: number;

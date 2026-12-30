@@ -15,13 +15,13 @@ import {
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
-import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
+import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { estUnAeronef, navigationAerienne, PIEDS_PAR_YARD } from '../engine/airNavigation';
 import {
   drDuCritiqueAuTestDEquipage,
   drDuCritiqueDeNavire,
-  malusDeBarreDesEtats,
+  lignesDeLaBarre,
   obeitALaBarre,
   occupantsExposes,
   propulsionAvarieeDuNavire,
@@ -163,7 +163,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   // `moveMod` additifs (ordre canonique d'`effectiveMovement`). Le M de VOYAGE (route.speed/travelSpeed) suit un
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
   const mult = navalMoveMult(ship, cat);
-  const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
+  const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + (ship.carene?.m ?? 0) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
   // MDG 13 l.261-299
   const auVent = remorque ? remorque.m : vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
   const { facteurDeVitesse } = avarie;
@@ -174,11 +174,8 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), cat) : baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
-    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
-    // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
-    // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
-    // jamais dans `rangeesDEquipage`, pour ne pas double-compter.
-    extraDR: navalSkillTestDR(ship, competence.id, cat) + navalNavTestDR(hullNavalTraits(ship, cat), cat) + place.navDR + malusDeBarreDesEtats(ship, cat).reduce((dr, { value }) => dr + value / 10, 0), // MSRC 07 l.86
+    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + (ship.carene?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
+    extraDR: navalSkillTestDR(ship, competence.id, cat) + (ship.carene?.navDR ?? 0) + place.navDR, // MDG 12 l.173, l.432-433
     competence,
   };
 }
@@ -316,7 +313,7 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   const modificateurDR = drDuCritiqueDeNavire(ship, test.skill, catalogue);
   openPartyTest(get, set, {
     ...groupe, ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}), difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
-    stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue),
+    stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue), surLaCible: lignesDeLaBarre(ship, catalogue),
   }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }), ...(modificateurDR ? { modificateurDR } : {}) });
 }
 

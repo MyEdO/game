@@ -11,7 +11,7 @@ import { voieEnVigueur } from '../../engine/coque';
 import { difficulteDuRole } from '../../engine/crewMorale';
 import type { DiceSpec } from '../../engine/dice';
 import { nomDe } from '../../engine/nom';
-import { drDuCritiqueDeNavire } from '../../engine/shipCritical';
+import { drDuCritiqueDeNavire, lignesDeLaBarre } from '../../engine/shipCritical';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import type { Combatant, Difficulty } from '../../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -63,7 +63,7 @@ function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascad
   const titulaires = titulairesDuTestDEquipage(get, ship, combatants, 'manoeuvre');
   const { rows, meta } = rangeesDEquipage(get, ship, {
     type: 'manoeuvre', titulaires, aBord: combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,
-    difficulte: (marin) => difficulteDuRole(!!crewActed?.[ship.id]?.includes(marin.id)),
+    difficulte: (marin) => difficulteDuRole(!!crewActed?.[ship.id]?.includes(marin.id)), surLaBarre: lignesDeLaBarre(ship, catalogue),
   });
   return buildBand(get, {
     ...declaration(get, ship, actif), aggregate: 'summed-dr', rows, meta: { ...meta, turnSteps: 0 },
@@ -83,7 +83,7 @@ function etapeDeLAppareil(get: Get, ship: Combatant, pilote: Combatant, distance
   const modificateurDR = drDuCritiqueDeNavire(ship, test.skill, catalogue);
   return monoStep({
     ...base, actor: pilote, difficulty: difficulteDuRole(!!battle?.crewActed?.[ship.id]?.includes(pilote.id)),
-    ligne: { test, ...(peutTenter(pilote, test, catalogue) ? {} : { refus: refusNePeutTenter(pilote, test, catalogue) }) },
+    ligne: { test, surLaCible: lignesDeLaBarre(ship, catalogue), ...(peutTenter(pilote, test, catalogue) ? {} : { refus: refusNePeutTenter(pilote, test, catalogue) }) },
     stake: stakeRef('combat', POINTE_DE_VITESSE, undefined, catalogue),
     meta: { ...meta, ...(modificateurDR ? { modificateurDR } : {}) },
   }, catalogue);
