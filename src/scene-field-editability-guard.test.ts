@@ -53,7 +53,7 @@ const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
 /** La session d'édition virtuelle dont le verbe `editer` (`ENTREE_DE_L_AUTEUR`) appelle chaque fonction nommée de chaque module
  *  (chemin depuis la racine, sans extension) : la racine unique du crédit d'auteur. */
 const sessionQuiEdite = (appels: Record<string, string[]>) => ({
-  'src/noyau/edition/session.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from './${path.posix.relative('src/noyau/edition', module)}';`).join('\n')}
+  'src/noyau/edition/gestes.ts': `${Object.entries(appels).map(([module, fonctions]) => `import { ${fonctions.join(', ')} } from './${path.posix.relative('src/noyau/edition', module)}';`).join('\n')}
 declare const a: never[];
 export function editer() { ${Object.values(appels).flat().map((f) => `${f}(...a);`).join(' ')} }\n`,
 });
@@ -324,7 +324,7 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
   it('une écriture statiquement atteinte ne crédite que la branche booléenne qu’elle produit', () => {
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': 'export interface Oui { actif: true; n: number } export interface Non { actif: false; n: number } export interface Scene { variante: Oui | Non }',
-      'src/noyau/edition/session.ts': "import type { Scene } from '../monde/scene'; export function editer(n: number): Scene { return { variante: { actif: true, n } }; }",
+      'src/noyau/edition/gestes.ts': "import type { Scene } from '../monde/scene'; export function editer(n: number): Scene { return { variante: { actif: true, n } }; }",
     });
     try {
       const rows = auditerLEditabilite(VIRTUAL_ROOT, program, { racine: RACINES.scene });
@@ -366,7 +366,7 @@ export interface Scene { id: string; parts: Cellule[]; reperes: Repere[]; valeur
         'export interface Oui { sorte: "oui"; n: number } export interface Non { sorte: "non"; n: number }',
         'export interface Scene { v: A | B; mixte: Oui | Non | string }',
       ].join('\n'),
-      'src/noyau/edition/session.ts': [
+      'src/noyau/edition/gestes.ts': [
         "import type { Scene } from '../monde/scene';",
         'type Source = { kind: "a"; p: number } | { kind: "b"; q: number };',
         'export function editer(raw: Source, n: number): Scene { return { v: ' + valeur + ', mixte: { sorte: "non", n } }; }',
@@ -988,7 +988,7 @@ export const renommer = (s: Scene, v: string): Scene => ({ ...s, id: v });\n`,
     const program = virtualProgram({
       'src/noyau/monde/scene.ts': PRIMITIVES['src/noyau/monde/scene.ts'],
       'src/noyau/sceneEdit/racine.ts': PRIMITIVES['src/noyau/sceneEdit/racine.ts'],
-      'src/noyau/edition/session.ts': `import type { Scene } from '../monde/scene';
+      'src/noyau/edition/gestes.ts': `import type { Scene } from '../monde/scene';
 import { setNotes, setSceneFlags } from '../sceneEdit/racine';
 export function editer(s: Scene, v: string) { return setNotes(s, v); }
 export function jouer(s: Scene) { return setSceneFlags(s, { vu: true }); }\n`,

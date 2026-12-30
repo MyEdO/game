@@ -8,7 +8,8 @@ import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest
 import { deplacementDuNavire, provenanceDesNavires, refusDeLaPose, zoneFrappee, type PoseDemandee } from './planDeNavire';
 import { sceneEnJeu } from './lisiere';
 import { deplacerLeNavire } from './monde/sceneInstance';
-import { casesDeLArete, doorIsOpen, setDoorOpen, type CellSide, type Scene, type SceneEntity } from './monde/scene';
+import { casesDeLArete, doorIsOpen, type CellSide, type Scene, type SceneEntity } from './monde/scene';
+import { setDoorOpen } from './monde/gestesDePorte';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

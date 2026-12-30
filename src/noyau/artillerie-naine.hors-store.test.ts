@@ -23,7 +23,7 @@ import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaRecharge } from './combat/etapes';
-import { placedZoneValidAt } from './combat/incantation';
+import { placedZoneValidAt } from './combat/poseDuSort';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';

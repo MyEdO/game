@@ -32,7 +32,6 @@ import {
   bumpSL,
   cibleDe,
   cibleDuTest,
-  deciderLeTest,
   evaluateTest,
   forcedTR,
   jeterLeDe,
@@ -40,6 +39,7 @@ import {
   reussiteForcee,
   suivreLaRelanceAuDe,
 } from '../../engine/tests';
+import { deciderLeTest } from '../../engine/paliersDeTest';
 import { garanti } from '../../lib/garanti';
 import { actorInfluenceView, fermetureDuLancer, freeRerollAvailable, reussiteAchetee } from './fermetures';
 import { catalogueDu } from '../../engine/catalogueDu';

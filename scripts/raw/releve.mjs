@@ -21,7 +21,7 @@ import {
   MOTIFS_DE_RENVOI, cle, indexerLivre, nommes, renvoisDuLivre, resoudreRenvoi, singulier, titresCitesPar,
 } from '../../src/data/schemas/source/renvoi.ts'
 import { lireIndexImprime } from '../../src/data/schemas/source/index-imprime.ts'
-import { adresseDe, estErreur, graphieDuFichier, numeroDuFichier, ouDeLAdresse, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { adresseDe, estErreur, graphieDuFichier, numeroDuFichier, ouDeLAdresse, titreDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 
 /** Les origines d'une section relevée, dans l'ordre du relevé. */
 export const ORIGINES = ['index', 'titre', 'mention', 'renvoi']

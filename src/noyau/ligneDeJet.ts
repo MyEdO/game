@@ -47,17 +47,8 @@ import {
   sourcesDAvantage,
 } from '../engine/conditions';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
-import {
-  avecSource,
-  clampTarget,
-  cibleDuTest,
-  cibleMesuree,
-  DIFFICULTY_LADDER,
-  probabiliteDeReussite,
-  seuilDeReussite,
-  type CibleMesuree,
-  type MalusDuJet,
-} from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
+import { probabiliteDeReussite, seuilDeReussite } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 import { difficulteEnversLesFideles } from '../engine/magic';

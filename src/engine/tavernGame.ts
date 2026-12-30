@@ -1,5 +1,6 @@
 /** NADJ 54 l.9-11 */
-import { resolveOpposed, easeDifficulty, bumpSL, TestResult } from './tests';
+import { resolveOpposed } from './testOppose';
+import { easeDifficulty, bumpSL, TestResult } from './tests';
 import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

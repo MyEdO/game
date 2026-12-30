@@ -1,4 +1,4 @@
-import type { Redeclaration } from '../../docs/lib/structures-scan.mjs';
+import type { Redeclaration } from '../../docs/lib/redeclarations.mjs';
 
 /** Une entrée mesurée sous la porte. */
 export type EntreeDeCompte = { readonly occurrences: number } & Readonly<Record<string, unknown>>;

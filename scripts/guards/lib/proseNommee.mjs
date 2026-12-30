@@ -1,5 +1,5 @@
 import { analyserCorpus, typescript } from './dialecte.mjs';
-import { contexteImports, estAppelDeclare, origineImportee } from './canonUnique.mjs';
+import { contexteImports, estAppelDeclare, origineImportee } from './liaisonsDuProgramme.mjs';
 import path from 'node:path';
 import { TypeFlags, SymbolFlags } from 'typescript/sync';
 import { repoProgram, libererSessions } from './tsProgram.mjs';

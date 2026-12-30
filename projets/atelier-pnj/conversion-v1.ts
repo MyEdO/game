@@ -7,8 +7,8 @@
  *  À retirer, avec ses tables, le 2027-06-03. MyEdO/game#5705 */
 import { z } from 'zod';
 import { RENFORTS, MODELES_DE_CARRIERE } from './aides';
+import { aLaBourse } from './possessions';
 import {
-  aLaBourse,
   auCatalogue,
   CHAR_KEYS,
   fauteLisible,

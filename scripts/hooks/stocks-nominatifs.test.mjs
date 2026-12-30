@@ -11,10 +11,9 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
-import {
-  apportDeFusion, croissanceDesStocks, croissancesNonCouvertes, cliquetsDuMessage, declarationsDuMessage, entreesNominatives,
-  estEntreeNominative, estPorteurDeStock, fichierNommePar, raisonDeRefus,
-} from '../guards/lib/stocksNominatifs.mjs'
+import { apportDeFusion, croissanceDesStocks } from '../guards/lib/stocksNominatifs.mjs'
+import { entreesNominatives, estEntreeNominative, estPorteurDeStock, fichierNommePar } from '../guards/lib/sitesNominatifs.mjs'
+import { croissancesNonCouvertes, cliquetsDuMessage, declarationsDuMessage, raisonDeRefus } from '../guards/lib/cliquetsDuMessage.mjs'
 import { croissancesDeLaPlage, lectureDeLaPlage, raisonDeRefusDePlage, refusDeLaPlage, SHA_NUL } from '../guards/lib/plageStock.mjs'
 import { SOUS_LA_PORTE } from '../guards/lib/occurrencesStock.mjs'
 import { PORTEURS_SOUS_LA_PORTE } from '../guards/lib/porteursDesComptes.mjs'

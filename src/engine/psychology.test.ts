@@ -9,14 +9,12 @@ import {
   psychBranchOps,
   isFrenzyCapable,
   targetedTrigger,
-  ciblesDeTrauma,
-  traitAcquis,
-  TRAITS_DE_TRAUMA,
   effectivePsychTraits,
   calmeValue,
   sourceCombattant,
   vise,
 } from './psychology';
+import { ciblesDeTrauma, traitAcquis, TRAITS_DE_TRAUMA } from './psych/ciblesAcquises';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { ciblePsy } from './psych/ciblage';

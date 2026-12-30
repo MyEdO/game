@@ -9,7 +9,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { evaluate, gatesDeLaCi, lanceursAdmis } from './codeur-gates-guard.mjs'
-import { ECRIT_LU } from '../gates/toutes.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import { lancerHook } from '../guards/lib/lancerHook.mjs'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -11,15 +11,9 @@
 // (scripts/guards/lib/inventaireDeDette.mts, §7), hors de la porte des comptes et sans stock commis (#3021).
 import { execFileSync } from 'node:child_process';
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs';
-import {
-  scanDuCorpus,
-  scannerRedeclarations,
-  listerDocuments,
-  empreintesDefs,
-  DOSSIERS_DE_DEFS,
-  RACINE_DES_DONNEES,
-  RACINE_DES_PAQUETS,
-} from './lib/structures-scan.mjs';
+import { scanDuCorpus } from './lib/structures-scan.mjs';
+import { listerDocuments, RACINE_DES_DONNEES, RACINE_DES_PAQUETS } from './lib/classement-des-valeurs.mjs';
+import { scannerRedeclarations, empreintesDefs, DOSSIERS_DE_DEFS } from './lib/redeclarations.mjs';
 import { clesDeclareesJamaisPortees, inventaireDe, rendreInventaire } from '../guards/lib/inventaireDeDette.mts';
 import {
   ANGLES_MORTS,
@@ -28,11 +22,10 @@ import {
   CONCEPTS,
   LOTS_DE_PEUPLEMENT,
   MANDAT_SLOTS,
-  ROLES_ENVELOPPE,
   TERMES_COLLECTION_A_CLE,
-  clesDuRole,
   type Strate,
 } from './lib/structures-lexique.mjs';
+import { ROLES_ENVELOPPE, clesDuRole } from './lib/roles-d-enveloppe.mjs';
 import { champsJoints, champsSansSlot, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
 import { collectionsDesDocuments } from '../../src/data/schemas/grammaire/collection-cle';
 import { effectSchema } from '../../src/data/schemas/defs-scenes/effets';

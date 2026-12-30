@@ -4,7 +4,7 @@
  * Réfs : LDB 46 l.163 (le Test et sa condition d'aboutissement), LDB 46 l.165 (pluralité de
  * dissipateurs).
  *
- * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
+ * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/paliersDeTest, mutualisé), le bonus de coopération
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs`) et les RETIRER proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). Un Sort levé emporte ses
  * effets actifs (buffs/débuffs, traits octroyés, armes invoquées, ops `perRound`, contrecoups d'incantation, États PORTÉS

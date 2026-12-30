@@ -12,7 +12,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fermetureDe, type Fermeture } from './monde/decorVise';
-import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
+import { defaireLesVerrous, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
+import { ouvrirLesPortesBaties } from './monde/gestesDePorte';
 import { aCrocheter, rangsDesCles, rangsDuGraveur, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

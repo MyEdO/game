@@ -14,7 +14,8 @@ import { getTestPolicy } from './testPolicy';
 import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
 import { niveauxAuDR, type JugeDesConditions } from './talentsPossedes';
-import { avecPlafond, avecSource, sommeDesDRComptes, type Cible, type JetDeTest, type ModulationDuJet } from './tests';
+import { avecPlafond, avecSource, sommeDesDRComptes, type Cible, type JetDeTest } from './tests';
+import { type ModulationDuJet } from './probabilitesDeTest';
 import type { Combatant, LigneDeDR, LigneDeSource, ReverseQuery } from './types';
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */

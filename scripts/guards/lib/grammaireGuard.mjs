@@ -15,7 +15,7 @@
 // des schémas eux-mêmes — aucune liste de clés n'est recopiée ici) et rend des trouvailles.
 import * as ts from 'typescript/ast';
 import { avecAnalyse } from './dialecte.mjs';
-import { contexteImports, liaisonImportee } from './canonUnique.mjs';
+import { contexteImports, liaisonImportee } from './liaisonsDuProgramme.mjs';
 
 /** Fabriques d'objet zod dont l'argument littéral porte une forme DÉCLARÉE. */
 const FABRIQUES_OBJET = new Set(['object', 'strictObject', 'looseObject']);

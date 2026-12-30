@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './scene';
+import { emptyScene, type Scene } from './scene';
+import { type WallClimb } from './escalade';
 import { chuteSurEchecDEscalade, planClimb } from './climbMove';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';

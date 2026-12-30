@@ -3,7 +3,7 @@ import type { Get, Set } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
-import { ciblesDAnimositeAcquise } from '../../engine/psychology';
+import { ciblesDAnimositeAcquise } from '../../engine/psych/ciblesAcquises';
 import type { ChoixDesFenetres, CorpsDesChoix } from '../choixDesFenetres';
 import { touchActors } from '../combatOrParty';
 import { confierAuGeste, jouerLesClotures } from '../effets/suites';
@@ -66,13 +66,9 @@ import {
   refusDuPasDeSurincantation,
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import {
-  centreDeLIA,
-  choixDuSortPermis,
-  ciblesDeLIncantation,
-  poserLeDomaineDeFocalisation,
-  surincantationRejugee,
-} from './incantation';
+import { centreDeLIA } from './poseDuSort';
+import { choixDuSortPermis, ciblesDeLIncantation, surincantationRejugee } from './incantation';
+import { poserLeDomaineDeFocalisation } from './etapesDuMage';
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';

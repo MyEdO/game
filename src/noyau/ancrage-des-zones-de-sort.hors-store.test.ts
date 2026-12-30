@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveRoundBoundary } from './combat/passageDuTour';
-import { zoneSousLeCurseur } from './combat/incantation';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
 import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';

@@ -24,7 +24,7 @@ import { cordeDuDisque, eventail } from '../geometry/contour';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan } from './combat/resolution';
 import { computeRunReach } from './combat/deplacement';
-import { zoneSousLeCurseur } from './combat/incantation';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
 import { type JeuAvecCatalogue } from './combat/arme';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';

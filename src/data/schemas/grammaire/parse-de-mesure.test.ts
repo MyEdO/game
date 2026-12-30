@@ -23,7 +23,7 @@ import { declarationDEnfants, descendre } from './descente';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { conditionIds } from '../../index';
-import { lireDocuments } from '../../../../scripts/docs/lib/structures-scan.mjs';
+import { lireDocuments } from '../../../../scripts/docs/lib/classement-des-valeurs.mjs';
 import { jugerSousCatalogue, parserSousCatalogue } from '../catalogue/references';
 
 const COMPETENCE = IDS_PAR_ESPACE['skills.json'][0];

@@ -18,7 +18,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
 import { schema as sortesSchema } from '../data/schemas/defs/personnages/sortesDAmbition';
-import { traitsPsyPossedes } from '../engine/psychology';
+import { traitsPsyPossedes } from '../engine/psych/ciblesAcquises';
 import { fortuneMax } from '../engine/talentEffects';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { lireSave, snapshotSave } from './persistance/save';

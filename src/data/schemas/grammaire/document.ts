@@ -552,7 +552,7 @@ const DOCUMENT_DE_L_ENTREE_PARTIELLE = new WeakMap<object, z.ZodType<unknown>>()
  * Le `schema` du document dont `noeud` est l'entrée PARTIELLE (`DocumentHandle.entreePartielle`),
  * `undefined` sinon. Lu à la co-descente (`coDescendre`, `grammaire/descente.ts`) : une entrée
  * partielle EMBARQUÉE dans un autre document y retrouve son document par l'identité de `schema`
- * (`clesPortees`, `scripts/docs/lib/structures-scan.mts`).
+ * (`clesPortees`, `scripts/docs/lib/poses-et-mecaniques.mts`).
  */
 export const documentDeLEntreePartielle = (noeud: unknown): z.ZodType<unknown> | undefined =>
   noeud !== null && typeof noeud === 'object' ? DOCUMENT_DE_L_ENTREE_PARTIELLE.get(noeud) : undefined;

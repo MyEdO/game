@@ -13,7 +13,8 @@ import { heightAt, tileAt, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { propFootTiles } from './footprint';
 import { solDuDecor } from './poseDuDecor';
-import { fieldHeightAt, massCovers, resolveNappes } from './volume/toits';
+import { fieldHeightAt, resolveNappes } from './volume/toits';
+import { massCovers } from './volume/abris';
 
 function plafondM(scene: Scene, x: number, y: number, z: number): number | undefined {
   const dessus = scene.layers.map((l) => l.z).filter((zz) => zz > z).sort((a, b) => a - b);

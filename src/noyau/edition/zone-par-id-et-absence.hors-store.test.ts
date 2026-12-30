@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from '../monde/scene';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { editer, ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
 import { patchZone } from '../sceneEdit/zonesDEffet';
 import { selRect, type ProjetDEdition, type Sel } from '../sceneEditLecture';
 

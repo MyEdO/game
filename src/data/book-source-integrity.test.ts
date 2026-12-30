@@ -23,7 +23,7 @@ import {
 import { sigleDe } from '../../scripts/raw/_lib.mjs';
 import type { LecteurDesFolios } from '../../scripts/source/lieux.mjs';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
-import { fragmentBlocs, parseChapitre } from './schemas/source/decoupe';
+import { fragmentBlocs, parseChapitre } from './schemas/source/decoupe/chapitre';
 
 const DIR = __dirname;
 

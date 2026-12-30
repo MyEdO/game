@@ -73,7 +73,7 @@ import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat
 import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty, type RaisonDeLEntree, type RaisonDuRetrait } from '../engine/types';
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
-import type { VainqueurOppose } from '../engine/tests';
+import type { VainqueurOppose } from '../engine/testOppose';
 import { deEnBref } from './desAuJournal';
 import { RESERVES, redigerLEntree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import type { TavernGameResult } from '../engine/tavernGame';

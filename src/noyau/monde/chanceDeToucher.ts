@@ -29,19 +29,9 @@ import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { vientDeMagie } from '../../engine/ops/passifs';
-import {
-  avecDR,
-  avecSource,
-  issueModulee,
-  resolveOpposed,
-  probabiliteDeReussite,
-  cibleDuJetDeCombat,
-  type Cible,
-  type ModulationDuJet,
-  cibleDuTest,
-  bumpSL,
-  type TestResult,
-} from '../../engine/tests';
+import { avecDR, avecSource, cibleDuJetDeCombat, type Cible, cibleDuTest, bumpSL, type TestResult } from '../../engine/tests';
+import { issueModulee, probabiliteDeReussite, type ModulationDuJet } from '../../engine/probabilitesDeTest';
+import { resolveOpposed } from '../../engine/testOppose';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { sansEsquive } from '../../engine/jambes';

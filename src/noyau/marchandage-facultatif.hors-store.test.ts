@@ -21,7 +21,7 @@ import { carrierById, lotDeCargaison } from './carriers';
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { sellOfferPct } from '../engine/landCargo';
 import { offerPricePct } from '../engine/seaVoyage';
 import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';

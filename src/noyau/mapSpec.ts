@@ -39,15 +39,16 @@ import type {
   EncounterDef,
   SceneStationAnchor,
   VictoryCondition,
-  WallClimb,
   WallSecret,
   ArchitectureBody,
   Emprise,
   CellSide,
-  WallOverlay,
   WallSeg,
 } from './monde/scene';
-import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './monde/scene';
+import type { WallClimb } from './monde/escalade';
+import type { WallOverlay } from './monde/habillageDesMurs';
+import { canonEdge, emptyScene, porteAuteur, tileAt } from './monde/scene';
+import { wallOverlayOf } from './monde/habillageDesMurs';
 // PLAGE de pente : la source UNIQUE est le schéma de scène, qui en borne DÉJÀ le parse
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.

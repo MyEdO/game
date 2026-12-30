@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { opsDuParse } from '../../../scripts/docs/lib/slots-registre.mjs';
-import { listerDocuments, scanDuCorpus } from '../../../scripts/docs/lib/structures-scan.mjs';
+import { listerDocuments } from '../../../scripts/docs/lib/classement-des-valeurs.mjs';
+import { scanDuCorpus } from '../../../scripts/docs/lib/structures-scan.mjs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { horsDuParse, noeudsDOp } from '../../../src/data/noeudsDOp.testkit';
 

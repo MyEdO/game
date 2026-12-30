@@ -15,7 +15,8 @@ import { findTavernGameById, TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { TAVERN_SEQUENCE, HABITUE, taverneEnVue } from './tavernFlow';
+import { TAVERN_SEQUENCE, taverneEnVue } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { creditBourse } from './bourseFlow';
@@ -103,7 +104,7 @@ describe('Les dominos — NADJ 63 l.7', () => {
     expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toMatch(/ : DR 3 contre 1$/);
   });
 
-  /** C14a (#7079) — MUTATION : omettre `departage` de la partie opposée (`tavernFlow.ts`, `finalizeTavernGame` de la manche opposée). */
+  /** C14a (#7079) — MUTATION : omettre `departage` de la partie opposée (`taverne/partie.ts`, `finalizeTavernGame` de la manche opposée). */
   it('une partie misée gagnée au départage : le jalon de clôture le dit, puis le gain tombe à la bourse ; la salle en fait son bilan', () => {
     const a = heros();
     const enJeu = partie('units-lowest', a.id);

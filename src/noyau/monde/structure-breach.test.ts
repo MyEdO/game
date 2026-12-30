@@ -1,15 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  emptyScene,
-  wallBetween,
-  wallIsOpen,
-  structureAt,
-  structureIsDown,
-  setStructureDown,
-  setDoorOpen,
-  type Scene,
-  type WallSeg,
-} from './scene';
+import { emptyScene, wallBetween, wallIsOpen, structureAt, structureIsDown, setStructureDown, type Scene, type WallSeg } from './scene';
+import { setDoorOpen } from './gestesDePorte';
 import { reachable } from './path';
 import { computeVisible, computeLightField } from './vision';
 import { findStructureById } from '../../data';

@@ -20,7 +20,8 @@ import { tourEnCoursDe } from './etat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { SauvegardeSuite } from './pendings/coup';
 import type { Combatant } from '../engine/types';
-import { meilleureIssue, type VerdictDuJet } from '../engine/tests';
+import { meilleureIssue } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
 import {

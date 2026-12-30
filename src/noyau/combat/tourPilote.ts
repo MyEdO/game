@@ -22,7 +22,7 @@ import { touchActors } from '../combatOrParty';
 import { isOutOfAction, canTakeAction, COND } from '../../engine/conditions';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { climbEdgeBetween } from '../monde/scene';
+import { climbEdgeBetween } from '../monde/escalade';
 import { echelleDe } from '../../geometry/grid';
 import { casesParcourues } from '../mount';
 import { losClear, pointDeVueDe } from '../monde/lineOfSight';

@@ -1,4 +1,4 @@
-import type { ChapitreParse } from '../../src/data/schemas/source/decoupe.ts';
+import type { ChapitreParse } from '../../src/data/schemas/source/decoupe/bloc.ts';
 import type { LecteurDesFolios } from './lieux.mjs';
 import type { Adresse } from './adresses.mjs';
 

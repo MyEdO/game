@@ -18,7 +18,7 @@ import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
 import type { FermetureDuJet } from '../engine/journal';
-import type { VerdictDuJet } from '../engine/tests';
+import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 

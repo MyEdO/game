@@ -3,7 +3,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import type { FlowTest } from '../../engine/flowCore';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { traitsPsyPossedes } from '../../engine/psychology';
+import { traitsPsyPossedes } from '../../engine/psych/ciblesAcquises';
 import { testValue } from '../../engine/skills';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/rancunes-au-karak';

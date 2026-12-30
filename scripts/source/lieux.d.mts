@@ -1,4 +1,6 @@
-import type { Ajout, BlocDuFil, ChapitreParse, DescRef, ErreurResolution } from '../../src/data/schemas/source/decoupe.ts';
+import type { Ajout } from '../../src/data/schemas/source/decoupe/unites.ts';
+import type { BlocDuFil, ErreurResolution } from '../../src/data/schemas/source/decoupe/chapitre.ts';
+import type { ChapitreParse, DescRef } from '../../src/data/schemas/source/decoupe/bloc.ts';
 
 /** Une adresse FIGÉE d'une table de migration : un intervalle d'une section, et l'`ajoute` consigné. */
 export interface CibleFigee { ch: string; sec: string; secOcc: number; b0: number; b1: number; ajoute?: readonly Ajout[] }

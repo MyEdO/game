@@ -11,7 +11,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { TestDOption } from '../data/schemas/defs/regles/activities';
 import { activityById, designeDe } from '../engine/activities';
 import type { VoieDuTest } from '../engine/skills';
-import { isImpressiveFailure } from '../engine/tests';
+import { isImpressiveFailure } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { garanti } from '../lib/garanti';

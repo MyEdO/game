@@ -1,6 +1,6 @@
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import type { Scene, SceneEffectZone, ZoneArea } from '../monde/scene';
-import { reposDeScene } from '../monde/scene';
+import { reposDeScene } from '../monde/sceneDeLaPartie';
 import { nextEntityId } from '../../lib/entityId';
 import { PIECES_DE_LA_SCENE, sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { ZONES_DE_LA_SCENE } from '../../data/schemas/grammaire/objectif';

@@ -18,7 +18,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { edgeKey, facadeFeatureViz } from './monde/facades';
 import { cretesDesFacades } from './monde/volume/creneaux';
 import { facadeStructureAppearance } from './monde/volume/structures';
-import { sommetDuPignon } from './monde/volume/toits';
+import { sommetDuPignon } from './monde/volume/pignons';
 
 /** Terrains BÂTIS : ceux dont l'entrée porte `built` (`TerrainDef.built`) — surface construite qui PORTE
  *  l'étage posé dessus (plancher, dallage, pavage, bloc de maçonnerie). LU au dataset à l'appel : une

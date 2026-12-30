@@ -4,7 +4,8 @@
  * catalogue qui la fait entrer en jeu : ponts de ses navires posés et lisière semée (`sceneEnJeu`, #3686,
  * MyEdO/game#6459), dérivés à la lecture (`sceneDuRegistre`) ; une scène déjà en jeu n'y entre pas (#6523).
  */
-import type { Scene, SceneDeLaPartie } from './scene';
+import type { Scene } from './scene';
+import type { SceneDeLaPartie } from './sceneDeLaPartie';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { sceneDeLaMutation } from './sceneInstance';
 import { avecLesZonesPosees, solsDesZones, zoneEpuisee } from './zones';

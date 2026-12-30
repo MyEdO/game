@@ -7,7 +7,7 @@
  * Source (`violationsDesLivres`, #5573) : l'invariant rend ses écarts, jamais la prose.
  */
 import { describe, it, expect } from 'vitest';
-import { fichierDuChapitre } from './schemas/source/decoupe';
+import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
 import { oupsMisfire, oupsTable } from './oups';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { citationsALaLigne } from '../../scripts/guards/lib/folioLineAlign.mjs';

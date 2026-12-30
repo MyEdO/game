@@ -14,7 +14,7 @@
 import { dirname, relative, resolve, sep } from 'node:path'
 import { ancetreExistant, canoniser } from '../../docs/lib/chemin-mesure.mjs'
 import { arbrePrincipal, depotAuxPannes, depotDe, estIgnore, racineSurDisque } from './gitPorte.mjs'
-import { versCheminNatif } from './commandeShell.mjs'
+import { versCheminNatif } from './cibleDeCommande.mjs'
 import { estObjet } from '../../../src/lib/objet.mjs'
 
 /** La commande shell d'une entrée de hook (`''` sans commande). */

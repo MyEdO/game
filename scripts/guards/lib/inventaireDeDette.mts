@@ -14,7 +14,8 @@
  * `scripts/guards/comptes-plage.mts`), dans `docs/structures-donnees.md` §7 et dans le rapport daté de chaque audit de
  * dette (`docs/plans/`). Angles morts : `ANGLES_MORTS_DE_L_INVENTAIRE`.
  */
-import { scanDuCorpus, type FormeObservee } from '../../docs/lib/structures-scan.mjs';
+import { scanDuCorpus } from '../../docs/lib/structures-scan.mjs';
+import { type FormeObservee } from '../../docs/lib/formes-observees.mjs';
 import { occurrencesNonAtteintes, slotsDuParse } from '../../docs/lib/slots-registre.mjs';
 import { LOTS_CONNUS, LOT_CLE_RESERVEE, ciblesDesPoses, lotDeForme } from '../../docs/lib/structures-lexique.mjs';
 import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document';

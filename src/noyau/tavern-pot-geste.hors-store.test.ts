@@ -229,12 +229,12 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
   });
   const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel(garanti(entreeDe('tavernGames', POT, catalogue), POT, 'jeu de taverne').label) });
 
-  /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`tavernFlow.ts`, `finalizeTavernGame`). */
+  /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`taverne/partie.ts`, `finalizeTavernGame`). */
   it('C14b, C14c — la clôture d’un pot dit le jalon, puis le crédit du gagnant et le débit du perdant', () => {
     expect(raflepuisRenonce()).toEqual([cloturePot, argent('s0', 10), argent('s1', -10)]);
   });
 
-  /** C14d (#7079) — MUTATION : écrire le fait de débit sans tester `payWithAllocation` (`tavernFlow.ts`, `finalizeTavernGame`). */
+  /** C14d (#7079) — MUTATION : écrire le fait de débit sans tester `payWithAllocation` (`taverne/partie.ts`, `finalizeTavernGame`). */
   it('C14d — un perdant insolvable à la clôture : aucun fait de débit, sa bourse inchangée', () => {
     const vide = () => banc.setState({ party: get().party.map((h) => (h.id === 's1' ? { ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) } : h)) });
     expect(raflepuisRenonce(vide)).toEqual([cloturePot, argent('s0', 10)]);

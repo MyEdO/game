@@ -10,14 +10,13 @@ import {
   scanExcuses,
   legacyVocabIn,
   scanLegacyVocab,
-  scanJsdocOrphelines,
-  scanRenvoisDeLigne,
   scanRawClaims,
   scanDecisionClaims,
   extractComments,
   matchLine,
   excerptAt,
 } from '../scripts/guards/lib/commentPoison.mjs';
+import { scanJsdocOrphelines, scanRenvoisDeLigne } from '../scripts/guards/lib/jsdocOrphelines.mjs';
 import { EXTENSIONS_DE_SCRIPT } from '../scripts/guards/lib/dialecte.mjs';
 
 /**

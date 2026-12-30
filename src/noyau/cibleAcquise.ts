@@ -8,15 +8,13 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import {
   acquisitionPsychoActive,
-  CALME,
   ciblesDePhobieDuNoir,
-  PSY,
   traitAcquis,
   TRAITS_DE_TRAUMA,
   type CiblesAcquises,
-  type PsychTrait,
   type TypeAcquis,
-} from '../engine/psychology';
+} from '../engine/psych/ciblesAcquises';
+import { CALME, PSY, type PsychTrait } from '../engine/psychology';
 import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';

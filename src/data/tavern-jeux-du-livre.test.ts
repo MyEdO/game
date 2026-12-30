@@ -1,7 +1,7 @@
 /** Les jeux de taverne et les blocs « Jeu : » de leur livre. NADJ 54 ; MyEdO/game#3000 */
 import { describe, expect, it } from 'vitest';
 import { TAVERN_GAMES } from './index';
-import { stripSpans } from './schemas/source/decoupe';
+import { stripSpans } from './schemas/source/decoupe/bloc';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 
 const REGLE = '**Jeu :** ';

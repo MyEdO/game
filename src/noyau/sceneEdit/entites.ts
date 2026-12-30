@@ -8,7 +8,7 @@
  * `./sceneEditLecture`. NE JAMAIS importer `../ui/` ni `../gameIso/` ici.
  */
 import type { EncounterDef, EncounterMember, Scene, SceneEntity } from '../monde/scene';
-import { sansLesEntites } from '../monde/scene';
+import { sansLesEntites } from '../monde/sceneDeLaPartie';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { assignSeat, pruneSeatAssignments, releaseSeat, seatIsOccupiable, seatPoseOf, seatSlotsOf } from '../monde/seating';
 import type { SeatAssignmentResult, SeatAssignments, SeatOccupant } from '../monde/seating';

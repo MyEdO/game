@@ -12,7 +12,7 @@ import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
 import type { QualityId } from './qualities/ids';
 import type { TraitsDesignes } from './statEntry';
-import type { OpposedResult } from './tests';
+import type { OpposedResult } from './testOppose';
 import type { ActiveEffect, CharKey } from './types';
 import type { Coeur } from './modeleDeProgression';
 import { replier } from '../lib/ordre.mjs';

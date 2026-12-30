@@ -1,6 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { emptyScene, type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';

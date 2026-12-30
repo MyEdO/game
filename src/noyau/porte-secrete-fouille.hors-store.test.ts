@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { porteEnJeu, porteMasquee, porteTentee, type Scene, type WallSeg } from './monde/scene';
+import { porteEnJeu, porteMasquee, type Scene, type WallSeg } from './monde/scene';
+import { porteTentee } from './monde/gestesDePorte';
 import { buildScene, type WallSpec } from './mapSpec';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';

@@ -18,7 +18,7 @@ import { commitPlacedZone } from './combat/lancement';
 import { enterRoundStartPause } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { distanceDeLAttaque } from './combat/environnement';
-import { placedZoneValidAt, placingZoneOf } from './combat/incantation';
+import { placedZoneValidAt, placingZoneOf } from './combat/poseDuSort';
 import { previewAttack, type AttackPreview } from './combat/apercu';
 import { arena } from './mapSpec';
 import { capEnCombat } from './planDeNavire';

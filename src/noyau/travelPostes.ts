@@ -62,7 +62,8 @@ import {
 import { bonusDe } from '../engine/characteristics';
 import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, isDoubleRoll } from '../engine/tests';
+import { extendedTestSteps } from '../engine/paliersDeTest';
+import { isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';

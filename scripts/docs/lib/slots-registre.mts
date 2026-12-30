@@ -22,7 +22,8 @@ import { composerSansJuger, type Livre } from '../../../src/data/schemas/catalog
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/data/schemas/grammaire/descente';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
-import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
+import { nomDeDocument, RACINE_DES_PAQUETS } from './classement-des-valeurs.mjs';
+import { type OccurrenceDeReference, type ReferencesParPorteur } from './formes-observees.mjs';
 import { memoParIdentite } from '../../../src/lib/memoParIdentite';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
 import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';

@@ -6,17 +6,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { walkComponentAt, walkComponentsFrom, walkReachableFrom } from './monde/path';
-import {
-  champsDuPlan,
-  dansLaZoneJouable,
-  isDescriptiveZone,
-  isWalkable,
-  porteAuteur,
-  setDoorOpen,
-  setDoorRevealed,
-  type Scene,
-  type SceneEffectZone,
-} from './monde/scene';
+import { champsDuPlan, dansLaZoneJouable, isDescriptiveZone, isWalkable, porteAuteur, type Scene, type SceneEffectZone } from './monde/scene';
+import { setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { sceneZoneTiles } from './monde/zones';
 

@@ -8,7 +8,7 @@ import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
-import { resolveOpposed } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
 import { jete } from '../../engine/tests.testkit';
 import { skillBaseValue } from '../../engine/skills';
 

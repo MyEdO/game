@@ -10,21 +10,10 @@
  * seul catalogue dont une affaire du narratif prend l'id (`renommer`, `refusDeRenommer`).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  avertissementsDeLaSession,
-  cadreDeLaSession,
-  editer,
-  essaiDeLaScene,
-  ouvrirLEdition,
-  projetDuDepot,
-  projetEdite,
-  refusDeLaValeur,
-  refusDuRenommage,
-  sceneEditee,
-  texteAEnregistrer,
-  type GesteDEdition,
-  type SessionDEdition,
-} from './session';
+import { avertissementsDeLaSession, cadreDeLaSession, ouvrirLEdition, projetEdite, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { essaiDeLaScene, projetDuDepot, texteAEnregistrer } from './enregistrement';
+import { refusDeLaValeur, refusDuRenommage } from './tirages';
 import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';

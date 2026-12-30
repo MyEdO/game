@@ -4,15 +4,9 @@
  */
 import type { TestEtendu } from './pendings/testEtendu';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import {
-  cibleDuTest,
-  extendedTestStep,
-  extendedTestSteps,
-  isDoubleRoll,
-  issueModulee,
-  type ModulationDuJet,
-  estJete,
-} from '../engine/tests';
+import { cibleDuTest, isDoubleRoll, estJete } from '../engine/tests';
+import { extendedTestStep, extendedTestSteps } from '../engine/paliersDeTest';
+import { issueModulee, type ModulationDuJet } from '../engine/probabilitesDeTest';
 import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';

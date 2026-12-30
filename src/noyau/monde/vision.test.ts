@@ -487,7 +487,7 @@ describe('computeVisible — vue INCHANGÉE sur un plan complet (carte-fixture)'
       .toEqual(POSTES.map(([x, y, z, attendue]) => `${x},${y},${z} → ${attendue}`));
   });
 
-  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/scene.ts`). */
+  /** Attentes DÉRIVÉES du prédicat d'opacité d'arête (`areteOcculte`, `noyau/monde/vueDesAretes.ts`). */
   it('la refend pleine coupe ; la porte, la croisée et le clayonnage laissent voir', () => {
     const carte = carteTemoin();
     expect(vueAu(carte, 4, 1, 0).has('5,1,0'), 'à travers la refend PLEINE').toBe(false);

@@ -20,7 +20,7 @@ import { minutesParSemaine } from '../engine/clock';
 import { argentEnMots } from '../engine/money';
 import { peutTenter } from '../engine/skills';
 import { cibleDuTesteur } from '../engine/conditions';
-import { drDesCentDes } from '../engine/tests';
+import { drDesCentDes } from '../engine/probabilitesDeTest';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { CONDITIONS_DE_REDDITION, type ConditionDeReddition } from '../engine/siegeDUnePlace';

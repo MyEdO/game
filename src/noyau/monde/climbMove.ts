@@ -1,4 +1,5 @@
-import { climbEdgeBetween, heightAt, metresDEscalade, piedDEscalade, surfaceDAtterrissage, type Scene } from './scene';
+import { climbEdgeBetween, metresDEscalade, piedDEscalade, surfaceDAtterrissage } from './escalade';
+import { heightAt, type Scene } from './scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Pt } from './path';

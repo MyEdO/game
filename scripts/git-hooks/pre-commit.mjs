@@ -37,9 +37,10 @@ import { journaliserLeHook } from './journal.mjs';
 
 const journal = import.meta.main ? journaliserLeHook('pre-commit') : null;
 const {
-  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
   estFichierScanne,
 } = await import('../guards/lib/commentPoison.mjs');
+const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
 
 /** Les gardes de FORME jouées ici en avertissement, et le step de CI qui les REFUSE (#2327 A8). */
 const FORMES = Object.freeze({

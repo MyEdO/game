@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearedSpace, isSheltered, massCovers, shelterField } from './toits';
+import { clearedSpace, isSheltered, massCovers, shelterField } from './abris';
 import { massFootprintCells } from '../buildings';
 import { effectiveArchitecture } from '../../sceneEdit/toitures';
 import { emptyScene, type BuildingMass, type Scene } from '../scene';

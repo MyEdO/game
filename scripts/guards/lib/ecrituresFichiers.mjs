@@ -1,4 +1,4 @@
-import { cheminsDe } from './commandeShell.mjs'
+import { cheminsDe } from './cibleDeCommande.mjs'
 import { analyserCorpus, typescript } from './dialecte.mjs'
 import { creerProvenanceFs } from './provenanceFs.mjs'
 import { OPERATIONS_FS, ouvreEnEcriture } from './operationsFs.mjs'

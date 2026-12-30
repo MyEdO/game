@@ -98,7 +98,7 @@ export const wallSegSchema = nommerChamps(z.strictObject({
    *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
   suspendu: z.number().positive().optional(),
   /** Porte SECRÈTE — `EDO 58 l.241`. Exige `door` ET `closed`. Masquée tant que non révélée
-   *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
+   *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/gestesDePorte.ts`). */
   secret: wallSecretSchema.optional(),
   /** Exige `door` ET `closed`. Mis tant qu'aucun drapeau ne les défait (`verrousMis`, `noyau/monde/scene.ts`). */
   verrous: verrousSchema.optional(),

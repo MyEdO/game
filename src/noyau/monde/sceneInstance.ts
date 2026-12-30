@@ -6,7 +6,8 @@
  * bougé revient à sa pose gardée, ses ponts avec lui, et ce qui est à son bord le suit (`deplacerLeNavire`).
  */
 import { deplacerLeBatiment } from '../batimentDeplace';
-import { poserLesSols, sansLesEntites, type BatimentDeplace, type Scene, type SceneDeLaPartie, type SceneEntity, type SolPose } from './scene';
+import { poserLesSols, sansLesEntites, type BatimentDeplace, type SceneDeLaPartie, type SolPose } from './sceneDeLaPartie';
+import { type Scene, type SceneEntity } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import { deplacementDuNavire, estEntiteDeNavire, porterLEntite, type PoseDemandee } from '../planDeNavire';
 import { sceneMetresPerTile } from '../../geometry/grid';

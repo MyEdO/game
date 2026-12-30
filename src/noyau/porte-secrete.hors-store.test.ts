@@ -1,8 +1,19 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { doorAt, porteNonSecrete, setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import {
-  doorAt, doorKey, emptyScene, porteAuteur, porteEnJeu, porteMasquee, porteNonSecrete, porteRevelee, secretAuteur, secretKey,
-  setDoorOpen, setDoorRevealed, wallBetween, wallIsOpen, type Scene, type WallSeg,
+  doorKey,
+  emptyScene,
+  porteAuteur,
+  porteEnJeu,
+  porteMasquee,
+  porteRevelee,
+  secretAuteur,
+  secretKey,
+  wallBetween,
+  wallIsOpen,
+  type Scene,
+  type WallSeg,
 } from './monde/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';

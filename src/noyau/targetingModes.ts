@@ -103,15 +103,8 @@ import { firedAttackBlock } from './combat/environnement';
 import { refusDuDetourne, firedWeapon, armeDeLaGratuite, activeCombatant } from './combat/arme';
 import { refusDuPrudent, castOutOfSightTargetIds, retenuParLaPeur, castTargetSightBlocked, type AttackPlan } from './combat/deplacement';
 import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
-import {
-  placingZoneOf,
-  placedZoneValidAt,
-  castZoneSpell,
-  castSpell,
-  sortElu,
-  castTargetBlock,
-  sortsDissipables,
-} from './combat/incantation';
+import { placingZoneOf, placedZoneValidAt } from './combat/poseDuSort';
+import { castZoneSpell, castSpell, sortElu, castTargetBlock, sortsDissipables } from './combat/incantation';
 import { candidatesDeLIncantation, spellSightOf } from './combat/ciblesDeSurincantation';
 import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';

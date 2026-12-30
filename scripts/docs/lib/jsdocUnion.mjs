@@ -1,5 +1,5 @@
 import { ast, analyserCorpus } from '../../guards/lib/dialecte.mjs';
-import { contexteImports, estAppelDeclare } from '../../guards/lib/canonUnique.mjs';
+import { contexteImports, estAppelDeclare } from '../../guards/lib/liaisonsDuProgramme.mjs';
 // Socle PARTAGÉ des générateurs de doc « vocabulaire » (#298bis) : lecture d'une union discriminée
 // TypeScript par AST (jamais de regex sur les accolades, les unions imbriquent
 // des littéraux d'objet et des intersections) et extraction du JSDoc de chaque membre. Consommé par

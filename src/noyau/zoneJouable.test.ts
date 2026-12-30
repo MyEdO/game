@@ -17,7 +17,8 @@ import { borneALaCarte, moveSel, patchStation, placeEntity } from './sceneEdit/s
 import { editEntry, placeEntry } from './sceneEdit/entrees';
 import { pasteEntity } from './sceneEdit/copies';
 import { validateScene } from './validateScene';
-import { avertissementsDeLaSession, editer, ouvrirLEdition } from './edition/session';
+import { avertissementsDeLaSession, ouvrirLEdition } from './edition/session';
+import { editer } from './edition/gestes';
 import type { ProjetDEdition } from './sceneEditLecture';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { actionNeuve, aUnRoleEnJeu } from './monde/usable';

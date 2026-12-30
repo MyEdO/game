@@ -19,7 +19,7 @@ import { perdreDesBlessures, subirUneBlessureCritique } from './critiquesDuCoup'
 import { porterUneTouche } from './toucheSansJet';
 import { instantaneAvantLeCoup } from './critique';
 import { leverLeSort } from './etapes';
-import { etapeDeDissipation } from './incantation';
+import { etapeDeDissipation } from './etapesDuMage';
 import { forcerLaRemontee } from '../plongee';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { prendreFeu } from '../incendieDeCoque';

@@ -37,7 +37,7 @@ export { argsAvecIntentionLocale, armedIntentPortee, porteesDuTour } from './loc
 export { marcheDe, routeDuTrace } from './conduiteDeCoque';
 export { previewAttack } from './combat/apercu';
 export { activeCombatant } from './combat/arme';
-export { casesDeLaPose, touchesDeLaPose, zoneSousLeCurseur } from './combat/incantation';
+export { casesDeLaPose, touchesDeLaPose, zoneSousLeCurseur } from './combat/poseDuSort';
 export { objetsPrisEnMain } from './combat/pieces';
 export { ordreDuRoundSuivant } from './combat/tour';
 export {
@@ -222,13 +222,8 @@ export {
 export { refusDeLaPiece } from './combatManeuvers';
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
-export {
-  cibleDuJetDeCombat,
-  cibleDuTest,
-  auDRRequis,
-  libellesDesDifficultes,
-  type VerdictDuJet,
-} from '../engine/tests';
+export { cibleDuJetDeCombat, cibleDuTest, auDRRequis, libellesDesDifficultes } from '../engine/tests';
+export { type VerdictDuJet } from '../engine/paliersDeTest';
 export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
@@ -261,7 +256,8 @@ export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
-export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
+export { estLigneDeTable } from '../data/schemas/source/decoupe/bloc';
+export { parseTable } from '../data/schemas/source/decoupe/table';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
@@ -594,7 +590,7 @@ export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './mo
 export { contourAuNiveau, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
 export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
-export { buildRoofs } from './monde/volume/toits';
+export { buildRoofs } from './monde/volume/geometrieDuToit';
 export { cretesDesFacades } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
 export { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
@@ -609,34 +605,17 @@ export {
   emplacementOuvert,
   casesDuDefaut,
   corpsActif,
-  editer,
   ouvrirLEdition,
   planDeLaVolee,
   planDuLieuOuvert,
-  projetDuDepot,
   refusDOuvrage,
-  refusDeLaValeur,
-  refusDeRetrait,
-  refusDuRenommage,
-  refusDuTirage,
-  tirageOffert,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,
   vueDeLaScene,
-  essaiDeLaScene,
-  texteAEnregistrer,
   ACTIONS_D_ARCHITECTURE,
-  AMBIANCES,
-  BORNES_DE_LA_TROUPE,
-  ENVIRONNEMENTS,
-  HAUTEURS,
   OUVRAGES,
   PINCEAUX,
-  PROFILS_DE_TOIT,
-  COTES_D_EGOUT,
-  QUALITES_DE_REPOS,
-  SORTES_D_OUVERTURE,
   groupesDuLieu,
   versLaFautive,
   type BrouillonDArete,
@@ -646,6 +625,19 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
+export { editer } from './edition/gestes';
+export { projetDuDepot, essaiDeLaScene, texteAEnregistrer } from './edition/enregistrement';
+export { refusDeLaValeur, refusDeRetrait, refusDuRenommage, refusDuTirage, tirageOffert } from './edition/tirages';
+export {
+  AMBIANCES,
+  BORNES_DE_LA_TROUPE,
+  ENVIRONNEMENTS,
+  HAUTEURS,
+  PROFILS_DE_TOIT,
+  COTES_D_EGOUT,
+  QUALITES_DE_REPOS,
+  SORTES_D_OUVERTURE,
+} from './edition/choixDeLEditeur';
 export {
   MOTIFS_DES_OUTILS,
   OUTILS_DE_LA_CARTE,
@@ -746,8 +738,8 @@ export {
   type SorteDeRepere,
 } from './edition/calque';
 export { terrainIds } from './monde/terrain';
+export { basculerLaPorteBatie, setDoorOpen, porteBatieOuverte } from './monde/gestesDePorte';
 export {
-  basculerLaPorteBatie,
   emptyScene,
   tileAt,
   heightAt,
@@ -756,15 +748,13 @@ export {
   porteAuteur,
   dansLaZoneJouable,
   rectJouable,
-  reposDeScene,
   secretAuteur,
   verrousAuteur,
   type Verrou,
-  setDoorOpen,
   setStructureDown,
   startOf,
-  porteBatieOuverte,
 } from './monde/scene';
+export { reposDeScene } from './monde/sceneDeLaPartie';
 export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 export { portesBatiesAuContact } from './monde/roomPortals';
 export { gesteDeLaPorte } from './marcheDuGroupe';

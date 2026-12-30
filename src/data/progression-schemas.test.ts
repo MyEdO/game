@@ -28,7 +28,7 @@ import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
-import { parseChapitre } from './schemas/source/decoupe';
+import { parseChapitre } from './schemas/source/decoupe/chapitre';
 import careers from './careers.json';
 import careerLevels from './careerLevels.json';
 

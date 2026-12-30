@@ -20,7 +20,7 @@ import { isIndoor, tileAt, type Scene } from './monde/scene';
 import { terrainOpaque, terrainWalkable } from './monde/terrain';
 import { couleurDeMatiere, nomDeMatiere } from './monde/volume/matieres';
 import { catalogEntry, MISSING_ID, MISSING_LABEL, MISSING_TONE } from './monde/volume/missing';
-import { shelterField, shelterSectionAt } from './monde/volume/toits';
+import { shelterField, shelterSectionAt } from './monde/volume/abris';
 import { ambientScalar, hauteurDeLaFlamme, mapLights, type LightSource } from './monde/vision';
 import { sceneSun } from './monde/soleil';
 import { sceneLightSources } from './visionState';

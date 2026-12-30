@@ -15,7 +15,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG, d100 } from './dice';
-import { evaluateTest, resolveOpposed, cibleDuTest } from './tests';
+import { evaluateTest, cibleDuTest } from './tests';
+import { resolveOpposed } from './testOppose';
 import { getTestPolicy } from './testPolicy';
 import {
   castingBaseValue, castingValue, castTestOf, counterspellOutcomeFrom, evaluateCasting,

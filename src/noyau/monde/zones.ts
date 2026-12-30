@@ -40,7 +40,8 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeur
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
-import { isDescriptiveZone, poserLesSols, structureAt, type Scene, type SceneDeLaPartie, type SolPose, type ZoneArea, type SceneEffectZone } from './scene';
+import { isDescriptiveZone, structureAt, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
+import { poserLesSols, type SceneDeLaPartie, type SolPose } from './sceneDeLaPartie';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { isOutOfAction } from '../../engine/conditions';
 import { immuniseAuSort } from '../../engine/traits/dispatch';

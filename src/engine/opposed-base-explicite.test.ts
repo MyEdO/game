@@ -15,7 +15,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
-import { rollTest, resolveOpposed, opposedReasons, type TestResult } from './tests';
+import { rollTest, type TestResult } from './tests';
+import { resolveOpposed, opposedReasons } from './testOppose';
 import { makeRNG, d100 } from './dice';
 import {
   combatBaseValue,

@@ -45,7 +45,8 @@ import {
   runCastFlow,
   toucheDuLancer,
 } from './lancer';
-import { clore, objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
+import { clore } from './apresLeLancer';
+import { objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
 import {
   type AttackResult,
   coupApplique,

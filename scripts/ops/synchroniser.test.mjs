@@ -27,10 +27,8 @@ import {
 } from '../guards/lib/gitPorte.mjs'
 import { envDeDepotForge, envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
-import {
-  ETAPES, consommerLaPlage, ligneDeLEtat, mesurerPrincipal, resoudreBaseVide, synchroniserPrincipal, texteDeSession,
-  verrouDuConsommateur,
-} from './synchroniser.mjs'
+import { ETAPES, consommerLaPlage, ligneDeLEtat, mesurerPrincipal, resoudreBaseVide, synchroniserPrincipal, texteDeSession } from './synchroniser.mjs'
+import { verrouDuConsommateur } from './consommateurs-dus.mjs'
 import { tailleDeMarqueur } from '../guards/lib/blocsDeFusion.mjs'
 import { verrouOutillageDe } from '../hooks/barriere-outil.mjs'
 import { renommerResilient } from '../guards/lib/renommageResilient.mjs'

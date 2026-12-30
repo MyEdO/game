@@ -2,7 +2,7 @@ import { readFileSync, readlinkSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { versCheminNatif } from './commandeShell.mjs'
+import { versCheminNatif } from './cibleDeCommande.mjs'
 import { canoniser } from '../../docs/lib/chemin-mesure.mjs'
 import { listerDossier } from './lister.mjs'
 

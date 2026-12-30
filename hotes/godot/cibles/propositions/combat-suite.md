@@ -92,7 +92,7 @@ exemple.
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
-- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combat/incantation.ts`) :
+- Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combat/etapesDuMage.ts`) :
   `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
   (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
   les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.165). « Annuler » n'a pas de verbe sur l'étape.

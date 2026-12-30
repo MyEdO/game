@@ -4,7 +4,7 @@
  * une Animosité déjà possédée.
  */
 import { describe, it, expect } from 'vitest';
-import { ciblesDAnimositeAcquise, traitAcquis } from './psychology';
+import { ciblesDAnimositeAcquise, traitAcquis } from './psych/ciblesAcquises';
 import { ciblePsy } from './psych/ciblage';
 import { catalogueDu } from './catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

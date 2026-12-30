@@ -69,16 +69,9 @@ import {
   refusDeGit,
 } from './gitPorte.mjs'
 import { porteDeTousLesProjets } from './porteDesProjets.mjs'
-import {
-  bilanDeFusion,
-  bilanDesClesReelles,
-  bilanDesStocks,
-  croissanceDesCles,
-  estPorteurDeStock,
-  gesteSurLesCommitsFautifs,
-  nonCouvertesDuBilan,
-  refusSousLaPorte,
-} from './stocksNominatifs.mjs'
+import { bilanDeFusion, bilanDesClesReelles, bilanDesStocks, croissanceDesCles } from './stocksNominatifs.mjs'
+import { estPorteurDeStock } from './sitesNominatifs.mjs'
+import { gesteSurLesCommitsFautifs, nonCouvertesDuBilan, refusSousLaPorte } from './cliquetsDuMessage.mjs'
 import { deplaceLaFrontiere, ecartsDeReclassement, franchisDuCommit, lignesDeReclassement } from './reclassementCss.mjs'
 import { coteCss, sourceGit } from './cssImages.mjs'
 import { memosDAnalyse } from './memosDAnalyse.mjs'
@@ -540,30 +533,27 @@ export const CONTRATS_DE_DERIVATION = [
   } } },
 ]
 
-/** La porte de plage telle qu'une ère la charge (`jugeDeLEre`) : son module, ses deux juges, et sa
- *  VIE, une image JSON-objet dont `entreesNominatives` voit l'entrée. */
+/** La porte de plage telle qu'une ère la charge (`jugeDeLEre`) : son module, ses deux juges, et sa VIE. */
 export const PORTE_DE_PLAGE = Object.freeze({
   module: cheminDuModule(import.meta.url),
   exports: ['refusDeLaPlage', 'reclassementsDeLaPlage'],
   vie: vieDeLaPorte,
 })
 
-/** La VIE d'une porte de plage chargée : son `entreesNominatives` voit l'entrée d'une image JSON-objet, et son
- *  `refusDeLaPlage` refuse le commit qui la fait naître sans `CLIQUET:`, le cumul en croissance. */
-async function vieDeLaPorte({ module, charger }) {
-  const { entreesNominatives } = await charger('scripts/guards/lib/stocksNominatifs.mjs')
+/** La VIE d'une porte de plage chargée : son `refusDeLaPlage` refuse le commit qui fait naître l'entrée d'une image
+ *  JSON-objet sans `CLIQUET:`, le cumul en croissance. */
+function vieDeLaPorte({ module }) {
   const chemin = (dossiers, extension) => `${['scripts', ...dossiers].join('/')}.${extension}`
   const fichier = chemin(['guards', 'vie-stock'], 'json')
-  const image = texteDeStock('vie de la porte', [{ fichier: chemin(['vie'], 'mjs') }])
-  const entrees = entreesNominatives(image, fichier)
-  if (entrees?.length !== 1) return false
+  const cle = chemin(['vie'], 'mjs')
+  const image = texteDeStock('vie de la porte', [{ fichier: cle }])
   const lignes = image.split('\n').slice(0, -1)
   const diff = [`diff --git a/${fichier} b/${fichier}`, 'new file mode 100644', '--- /dev/null', `+++ b/${fichier}`,
     `@@ -0,0 +1,${lignes.length} @@`, ...lignes.map((l) => `+${l}`), ''].join('\n')
   const images = { lirePostImage: (f) => (f === fichier ? image : null), lirePreImage: () => null, renommages: new Map() }
   const refus = module.refusDeLaPlage({
     commits: [{ sha: '0'.repeat(40), message: '', diff, images }],
-    cumul: [{ fichier, parCle: new Map([[entrees[0].cle, 1]]) }],
+    cumul: [{ fichier, parCle: new Map([[cle, 1]]) }],
   })
   return refus.length > 0
 }

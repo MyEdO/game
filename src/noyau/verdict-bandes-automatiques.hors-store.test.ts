@@ -15,7 +15,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { jetsEnVue, type LigneDeJet } from './jetsEnVue';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
-import type { TavernPayload } from './tavernFlow';
+import type { TavernPayload } from './taverne/partie';
 import { drFixe } from '../engine/tests.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';

@@ -12,8 +12,19 @@ import { espaceDeLaScene } from './espaceDeLaScene';
 import { apparenceDArete } from './facades';
 import type { PorteDuBati } from './bati/portesDuBati';
 import {
-  isWalkable, leFeuBrule, porteBatieOuverte, porteEnJeu, structureIsDown, verrousDe, verrousDeLArete, wallIsOpen, type PorteurDeVerrous, type Scene, type SceneEntity, type WallSeg,
+  isWalkable,
+  leFeuBrule,
+  porteEnJeu,
+  structureIsDown,
+  verrousDe,
+  verrousDeLArete,
+  wallIsOpen,
+  type PorteurDeVerrous,
+  type Scene,
+  type SceneEntity,
+  type WallSeg,
 } from './scene';
+import { porteBatieOuverte } from './gestesDePorte';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { idDeLaStructure } from '../../engine/structures';
 import { garanti } from '../../lib/garanti';

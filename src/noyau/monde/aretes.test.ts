@@ -6,7 +6,8 @@ import {
 import { aretesDesEmprises } from './volume/emprises';
 import { edgeKey } from './facades';
 import type { Pt } from './path';
-import { emptyScene, heightAt, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
+import { emptyScene, heightAt, isWalkable, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
+import { setDoorOpen, setDoorRevealed } from './gestesDePorte';
 import { blocDeLaCase, volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
 import { depuisBase64 } from '../../lib/base64';

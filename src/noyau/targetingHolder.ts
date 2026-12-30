@@ -19,7 +19,7 @@ import { incantationEnCours, type Sequences } from './etapeDIncantation';
 import type { IncantationEnCours } from './pendings/incantation';
 
 /** La zone EN POSE — le gabarit qui suit le curseur, et la fenêtre qui l'a ouverte. Choix de source
- *  seul : libellé, ancre et portée se projettent dans `combat/incantation.placingZoneOf`. */
+ *  seul : libellé, ancre et portée se projettent dans `combat/poseDuSort.placingZoneOf`. */
 export type ZoneEnPose =
   | { source: 'incantation'; cast: IncantationEnCours; zone: NonNullable<IncantationEnCours['zone']> }
   | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> }

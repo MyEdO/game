@@ -4,18 +4,8 @@
  *  par la graine de l'atelier, et gardée avec le PNJ. MyEdO/game#6622 */
 import { describe, expect, it } from 'vitest';
 import { careersForSpecies, entreeDe, especesOffertes, newDraft } from '../../../src/noyau';
-import {
-  brouillonSuiviNeuf,
-  carrieresOuvertes,
-  divinitesOffertes,
-  diviniteDuSuivi,
-  faconPJ,
-  personnageDuProfil,
-  profilsDuBestiaire,
-  selonLeBrouillon,
-  suiviALaDivinite,
-  tirageDuHasard,
-} from '../atelier';
+import { brouillonSuiviNeuf, suiviALaDivinite, tirageDuHasard } from '../magie';
+import { carrieresOuvertes, divinitesOffertes, diviniteDuSuivi, faconPJ, personnageDuProfil, profilsDuBestiaire, selonLeBrouillon } from '../atelier';
 import { chargerLePnjEnCours, ecrireLeDocument, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { cat, choisir, page, presser } from './page.testkit';
 

@@ -15,9 +15,12 @@ import {
   type VolumeDuMonde,
   blocDeLaCase,
 } from './volume';
-import { clearedSpace, nappeKey, shelterField } from './toits';
+import { clearedSpace, shelterField } from './abris';
+import { nappeKey } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
-import { canonEdge, emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { canonEdge, emptyScene, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { parapetTilesAbove } from '../vueDesAretes';
+import { setDoorOpen } from '../gestesDePorte';
 import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';

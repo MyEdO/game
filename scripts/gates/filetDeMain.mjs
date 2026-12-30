@@ -7,7 +7,7 @@
 import { env, stderr, stdout } from 'node:process'
 import { depotDe, grapheDe } from '../guards/lib/gitPorte.mjs'
 import { classerPush, shaNul, zoneDuPush } from './classerPush.mjs'
-import { ECRIT_LU } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'
 
 /**

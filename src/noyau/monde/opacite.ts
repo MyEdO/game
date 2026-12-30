@@ -4,7 +4,8 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { propFootTiles } from './footprint';
 import type { Pt } from './path';
 import { METRES_PER_LEVEL } from './relief';
-import { edgeOf, hauteurDe, heightAt, plafondDe, plancherPresent, tileAt, wallOnSight, type Scene } from './scene';
+import { edgeOf, hauteurDe, heightAt, plafondDe, plancherPresent, tileAt, type Scene } from './scene';
+import { wallOnSight } from './vueDesAretes';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { terrainOpaque, terrainSolidHeightM } from './terrain';

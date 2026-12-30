@@ -1,4 +1,5 @@
-import { Scene, heightAt, isWalkable, surfaceDAtterrissage, type Atterrissage } from './scene';
+import { Scene, heightAt, isWalkable } from './scene';
+import { surfaceDAtterrissage, type Atterrissage } from './escalade';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';

@@ -66,19 +66,11 @@ import { zoneNonPosee } from '../targetingHolder';
 import { inversionsDeLIncantation } from '../soldeDuJet';
 import type { JeuAvecCatalogue } from './arme';
 import { effectiveSpellOf, overcastReset } from './surincantation';
-import {
-  ciblesDeLIncantation,
-  isDispellableCast,
-  contreSortUni,
-  jetNaturelDIncantation,
-  surincantationDuMoteur,
-  contreLanceurDOffice,
-  refusDeSUnir,
-  assistantsLibres,
-  aidesAdmises,
-  etapeDeDissipation,
-} from './incantation';
-import type { LigneDuContreSort, VoieDeDissipation } from './incantation';
+import { ciblesDeLIncantation, jetNaturelDIncantation, surincantationDuMoteur, assistantsLibres } from './incantation';
+import { isDispellableCast, contreSortUni, contreLanceurDOffice, refusDeSUnir } from './dissipation';
+import { aidesAdmises, etapeDeDissipation } from './etapesDuMage';
+import type { LigneDuContreSort } from './dissipation';
+import type { VoieDeDissipation } from './incantation';
 import { payerLesActions, leverLeSort } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { incantationEnCours, reglerLIncantation } from '../etapeDIncantation';

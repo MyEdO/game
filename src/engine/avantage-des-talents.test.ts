@@ -16,7 +16,8 @@ import {
   effectiveTalents,
   ligneTestsEnVigueur,
 } from './talentsPossedes';
-import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
+import { avecSource, cibleDuTest, jeterLeDe } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 

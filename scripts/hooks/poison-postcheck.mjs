@@ -28,10 +28,11 @@ const MAX_POINTEURS = 3;
 async function voletPoison(rel, reel) {
   // Clôture statique chargeable sous un Node refusé : scripts/node-requis.mjs (#1801).
   const {
-    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+    scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
     EXCUSE_GUARD_ACTIVE,
     estFichierScanne,
   } = await import('../guards/lib/commentPoison.mjs');
+  const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
   // MÊME périmètre que la suite Vitest et le pre-commit : `estFichierScanne` (source unique,
   // `commentPoison.mjs`), qui lit `PERIMETRE_DES_GARDES`.
   if (!estFichierScanne(rel)) return [];

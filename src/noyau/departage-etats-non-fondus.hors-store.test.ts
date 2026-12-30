@@ -9,7 +9,7 @@ import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { creditBourse } from './bourseFlow';
 import type { PortProfile } from '../engine/seaVoyage';
-import { acheterALaHalle } from './landMarketFlow';
+import { acheterALaHalle } from './marcheTerrestre/achat';
 import { testValue, skillBaseValue } from '../engine/skills';
 import { COND, poserLEtat } from '../engine/conditions';
 import type { Possession } from '../engine/possession';

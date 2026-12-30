@@ -16,7 +16,7 @@ import type { OpDesAmbitions } from '../../engine/famillesDOps';
 import { valeurSansTirage } from '../../engine/formule';
 import { entreeDeFait } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { traitsPsyPossedes } from '../../engine/psychology';
+import { traitsPsyPossedes } from '../../engine/psych/ciblesAcquises';
 import type { PsychTrait } from '../../engine/psychology';
 import type { TraitInstance } from '../../engine/statEntry';
 import { faitDuTraitCible } from '../cibleAcquise';

@@ -8,13 +8,10 @@ import type { Condition, EffectTrigger } from './flowCore';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import {
-  palierDuJet,
-  seuilDeReussite,
-  type CeQueTeste,
-  type VainqueurOppose,
-  type VerdictDuJet,
-} from './tests';
+import { palierDuJet, type VerdictDuJet } from './paliersDeTest';
+import { seuilDeReussite } from './probabilitesDeTest';
+import { type CeQueTeste } from './tests';
+import { type VainqueurOppose } from './testOppose';
 import type {
   Availability,
   CauseDuDeces,

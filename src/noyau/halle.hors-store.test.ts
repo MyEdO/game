@@ -13,7 +13,7 @@ import type { Possession } from '../engine/possession';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import { conditionCtx } from '../engine/flowCore';
 import { carrierById } from './carriers';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { ditParLAppel, refusAuSiegeDuMonde } from './banc.testkit';
 import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';

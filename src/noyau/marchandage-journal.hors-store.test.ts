@@ -26,7 +26,8 @@ import { garanti } from '../lib/garanti';
 import { ouvrirMarchandage, prixDuMarchandage } from './merchantFlow';
 import { creditBourse, drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison, vendreALaHalle } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
+import { vendreALaHalle } from './marcheTerrestre/vente';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -184,7 +185,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
 });
 
 describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 40 l.130-156)', () => {
-  /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, landMarketFlow.ts). I-L6.1 (#6869) */
+  /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, marcheTerrestre/vente.ts). I-L6.1 (#6869) */
   it('C10-b — vente à la halle : le chargement sorti du convoi, puis l’argent de chaque héros crédité par tête', () => {
     const H = marchandeur(45);
     const [, autre] = tousLesHerosDeScenario(idsDeTest);

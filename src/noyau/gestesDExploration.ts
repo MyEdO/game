@@ -22,7 +22,7 @@ import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe, solsDuGroupe } from './monde/exploreNav';
 import { memeCase } from './monde/seating';
 import { atterrissagesDeSaut, type CheminsDepuis, type Pt } from './monde/path';
-import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/scene';
+import { climbEdgeBetween, escaladeDuPas, metresDEscalade } from './monde/escalade';
 import { computeStateVisible } from './visionState';
 import { entiteConnue } from './visionDuGroupe';
 import { flowEffects } from '../engine/flowCore';

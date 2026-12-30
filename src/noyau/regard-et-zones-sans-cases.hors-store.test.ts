@@ -32,7 +32,8 @@ import {
   smokeZone,
 } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
-import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { basculerLaPorteBatie } from './monde/gestesDePorte';
+import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';

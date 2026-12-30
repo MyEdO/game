@@ -10,7 +10,8 @@ import { corpsDuMonde } from './marcheDuGroupe';
 import { fermetureDe } from './monde/decorVise';
 import { espaceDeLaScene } from './monde/espaceDeLaScene';
 import { serrureDe } from './monde/moyensDOuverture';
-import { basculerLaPorteBatie, defaireLesVerrous, setDoorOpen, verrousMis, type Verrou } from './monde/scene';
+import { basculerLaPorteBatie, setDoorOpen } from './monde/gestesDePorte';
+import { defaireLesVerrous, verrousMis, type Verrou } from './monde/scene';
 
 /** Le crochet d'`applyOps` qui JOUE l'op `porteDuDecor` (`OpsCtx.onPorteDuDecor`) ; une porte du bâti dont un corps tient la course
  *  reste ouverte. */

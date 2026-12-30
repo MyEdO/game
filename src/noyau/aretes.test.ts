@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, decorBoiteDeTest, structureDeTest } from './monde/sceneCatalogue.testkit';
-import { edgeOf, emptyScene, escaladeDuPas, heightAt, type Scene, type WallClimb, type WallSeg } from './monde/scene';
+import { edgeOf, emptyScene, heightAt, type Scene, type WallSeg } from './monde/scene';
+import { escaladeDuPas, type WallClimb } from './monde/escalade';
 import type { RoomPortal } from './monde/roomPortals';
 import { cloisons, piece } from './pieces.fixture';
 import { planFranchissement } from './fallMove';

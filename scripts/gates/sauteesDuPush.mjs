@@ -1,5 +1,5 @@
 // LES GATES SAUTÉES D'UN PUSH (#4903 L4) — le step du prologue qui suit `npm ci` (`COMMANDE_SAUTEES`,
-// `ACTION_PROLOGUE`). Il lit `ECRIT_LU` (scripts/gates/toutes.mjs), dont la fermeture d'imports atteint des paquets :
+// `ACTION_PROLOGUE`). Il lit `ECRIT_LU` (scripts/gates/ecrit-lu.mjs), dont la fermeture d'imports atteint des paquets :
 // d'où sa place après l'installation, et hors du classement (`classerPush.mjs`), qui la précède. Il écrit
 // `sautees= <nom> <nom> … ` : chaque step qui saute avec une gate teste `conditionDeSaut` ; un diff illisible ne
 // saute rien. Sur un commit de file dont l'arbre est celui de la tête de la PR, les gates que cette tête a jouées y sont
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { GitIndisponible, refusDeGit } from '../guards/lib/gitPorte.mjs'
 import { arbreDeLaTete, classerPush, gatesDeLaTete, gatesSautees, zoneDuPush } from './classerPush.mjs'
 import { gatesDeCi } from './gatesDeCi.mjs'
-import { ECRIT_LU } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'
 
 try {

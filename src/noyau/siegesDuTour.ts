@@ -33,7 +33,8 @@ import {
 } from '../engine/siegeDUnePlace';
 import { peutTenter, testValue } from '../engine/skills';
 import { cibleDuTesteur } from '../engine/conditions';
-import { cibleDuTest, drDesCentDes, estJete } from '../engine/tests';
+import { cibleDuTest, estJete } from '../engine/tests';
+import { drDesCentDes } from '../engine/probabilitesDeTest';
 import { currentSeason } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';

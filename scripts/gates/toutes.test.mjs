@@ -20,7 +20,6 @@ import {
   COEURS_SUITE_EN_LANES,
   arreterGatesSurSignal,
   lanesPortees,
-  ECRIT_LU,
   PLAFOND_LANES,
   TIMEOUTS,
   conflitsEntreLanes,
@@ -34,6 +33,7 @@ import {
   queue,
   refusDeCouverture,
 } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
 import { JOBS_HORS_REJEU_LOCAL, LANE_LOCALE_DE_JOB, STEPS_HORS_REJEU_LOCAL, gatesDeCi, nomDeGate, stepsCi } from './gatesDeCi.mjs'
 import { coeurs, maxWorkersMono } from '../test/partition.mjs'
 import { gitDe, lancerGit } from '../test/gitDeBanc.mjs'

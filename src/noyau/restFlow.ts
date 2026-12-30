@@ -35,7 +35,7 @@ import { fireWakeTriggers, reposSansReserve } from './clockHooks';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuPorteur } from './compagnies';
 import { touchActors } from './combatOrParty';
-import { reposDeLaScene } from './monde/scene';
+import { reposDeLaScene } from './monde/sceneDeLaPartie';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { dessouler } from '../engine/drunkenness';

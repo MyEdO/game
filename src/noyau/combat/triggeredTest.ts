@@ -32,15 +32,14 @@ import {
   jeterLeTest,
   cibleDe,
   contexteDuJet,
-  opposedBranchSuccess,
   type CeQueTeste,
   type JetDeTest,
-  type OpposedResult,
   type TestResult,
   estJete,
   hydrateTR,
-  extendedTestStep,
 } from '../../engine/tests';
+import { opposedBranchSuccess, type OpposedResult } from '../../engine/testOppose';
+import { extendedTestStep } from '../../engine/paliersDeTest';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import {
@@ -244,7 +243,7 @@ import {
 } from '../personneChoisie';
 import { acquerirLeTrait, poserLeTraitAcquis } from '../cibleAcquise';
 import { ciblePsyLue } from '../../engine/psych/ciblage';
-import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
+import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psych/ciblesAcquises';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';

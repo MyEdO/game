@@ -30,7 +30,8 @@ import {
 } from '../engine/shipCritical';
 import { findTableEntry } from '../engine/tables';
 import { getTestPolicy } from '../engine/testPolicy';
-import { isAstoundingFailure, isDoubleRoll } from '../engine/tests';
+import { isAstoundingFailure } from '../engine/paliersDeTest';
+import { isDoubleRoll } from '../engine/tests';
 import type { Combatant, HitLocation } from '../engine/types';
 import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';

@@ -7,19 +7,9 @@ import { COUR, courDeFerme } from '../../scenes/fixtures/plans.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { distanceDeContact, footprintN, footprintTiles } from '../monde/footprint';
-import {
-  areteOcculteEntre,
-  edgeOf,
-  isWalkable,
-  porteEnJeu,
-  setDoorOpen,
-  setStructureDown,
-  tileAt,
-  wallBetween,
-  wallOnSight,
-  type Scene,
-  type WallSeg,
-} from '../monde/scene';
+import { areteOcculteEntre, wallOnSight } from '../monde/vueDesAretes';
+import { edgeOf, isWalkable, porteEnJeu, setStructureDown, tileAt, wallBetween, type Scene, type WallSeg } from '../monde/scene';
+import { setDoorOpen } from '../monde/gestesDePorte';
 import { lineOfSightCover } from '../monde/lineOfSight';
 import { aretesA } from '../monde/wallIndex';
 import { attackEnv } from '../combat/environnement';

@@ -44,7 +44,8 @@ import { couchesDuVolume, couronnesDesParcours, cretesDesFacades } from './crene
 import { edgeAppearance, sommetDuMur } from './structures';
 import { edgeKey, facadeEdges } from '../facades';
 import { biasPoly, centreDeLaCarte, coplanarRanks, faceGeometry, faceQuadsOriented, trianglesDuPolygone, trianglesOrientes, type Tri } from './worldTris';
-import { buildRoofs, nappeKey } from './toits';
+import { buildRoofs } from './geometrieDuToit';
+import { nappeKey } from './toits';
 import { facesDeMasse } from './emprises';
 import { ornementsDuBati, type OrnementDuBati } from './ornements';
 import { spaceCellKey } from './architectureVisibility';

@@ -35,7 +35,7 @@ import {
   NOTE_DE_PAGE_PARTAGEE,
 } from './_lib.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
-import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
 import { cataloguesRendus, idsDeCatalogue, pagesDeLAtlasRendues } from './build-catalogs.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'

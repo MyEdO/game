@@ -9,7 +9,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { prixParPassager, vehicleTravel } from '../engine/travel';
 import { billetDAuteur } from './billetFlow';
 import type { Jeu } from './etat';
-import { devisMarchandeALaHalle } from './landMarketFlow';
+import { devisMarchandeALaHalle } from './marcheTerrestre/vente';
 import { devisMarchandeDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';

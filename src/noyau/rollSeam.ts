@@ -69,7 +69,6 @@ import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTenta
 import {
   contexteDuJet,
   type CadreDuTest,
-  type VainqueurOppose,
   cibleBrute,
   evaluateTest,
   isDoubleRoll,
@@ -82,6 +81,7 @@ import {
   type JetDeTest,
   type Jeteur,
 } from '../engine/tests';
+import { type VainqueurOppose } from '../engine/testOppose';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -125,13 +125,13 @@ import {
   cibleDuTest,
   cibleMesuree,
   ligneSansJet,
-  probabiliteDeReussite,
   refusSansJet,
   reverseRoll,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
 } from '../engine/tests';
+import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTesteur } from '../engine/conditions';
 import type { DiceSpec, FacesDeNaissance } from '../engine/dice';

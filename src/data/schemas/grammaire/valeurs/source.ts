@@ -74,7 +74,7 @@ export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
  * FRAGMENT DE BLOCS d'une adresse de prose : l'INTERVALLE du fil d'un chapitre qui va du bloc `b0` de
  * la section `sec#secOcc` au bloc `b1` de la section `finSec#finSecOcc` — par défaut la section de
  * départ, et alors ABSENTE —, plus l'empreinte du texte normalisé qu'il rend. Forme et sémantique du
- * parseur `src/data/schemas/source/decoupe.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
+ * parseur `src/data/schemas/source/decoupe/bloc.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
  * `grammaire.test.ts` le vérifie AU TYPE.
  */
 export const fragmentBlocsSchema = nommerChamps(z.strictObject({

@@ -22,7 +22,7 @@ import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { avecLivresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
-import { fichierDuChapitre } from './schemas/source/decoupe';
+import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
 import { STAKES, ACTIVITIES, etats } from './index';
 import { STAKE_FORMS, type StakeForm } from '../engine/types';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';

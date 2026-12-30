@@ -1,4 +1,4 @@
-// Tests de la bibliothèque de DÉCOUPE (`decoupe.ts`) : recollage des paragraphes coupés par un
+// Tests de la bibliothèque de DÉCOUPE (`decoupe/chapitre.ts`) : recollage des paragraphes coupés par un
 // saut de folio, folio COURANT, occurrences de titres dupliqués, adresse de CELLULE de table,
 // contrôle d'empreinte, montage d'adresse et chargement SOUS NODE NU. Chaque cas de forme se joue sur
 // un chapitre FORGÉ (`FORGES`, #5573), nommé par la forme qu'il porte ; seuls les invariants de corpus
@@ -8,15 +8,39 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { cheminDuDepot } from '../../../../scripts/source/adresses.mjs';
 import { violationsDuCorpus } from '../../../../scripts/source/porteDuSource.mjs';
+import { type ChapitreParse, type Fragment, type FragmentBlocs, type FragmentCellule, type Section, estLigneDeTable, stripSpans } from './decoupe/bloc.ts';
 import {
-  type ChapitreParse, type Fragment, type FragmentBlocs, type FragmentCellule, type Resolu,
-  type Section, type TableParse,
-  adresseDe, aligner, cellRefFor, couvertureDe, estErreur, estGraphieDeChapitre, estLigneDeTable, estSeparateur, filDuChapitre,
-  findAllRuns, fragmentBlocs, fragmentCellule, intervalleDe, joinNorm, positionDuBloc, scelle, unitesDeLAdresse, unitesDuTexte,
-  estNomDExtraction, estNumeroDeChapitre, fichierDuChapitre, findCells, graphieDeChapitre,
-  graphieDuFichier, largeurDeChapitre, normText, numeroDuFichier, parseChapitre, parseTable,
-  prefixesDeChapitres, resoudreAdresse, resoudreFragment, stripSpans, sumOf, tablesOf, titreDuFichier,
-} from './decoupe.ts';
+  adresseDe,
+  cellRefFor,
+  couvertureDe,
+  estErreur,
+  estGraphieDeChapitre,
+  estNomDExtraction,
+  estNumeroDeChapitre,
+  fichierDuChapitre,
+  filDuChapitre,
+  findAllRuns,
+  findCells,
+  fragmentBlocs,
+  fragmentCellule,
+  graphieDeChapitre,
+  graphieDuFichier,
+  intervalleDe,
+  largeurDeChapitre,
+  numeroDuFichier,
+  parseChapitre,
+  positionDuBloc,
+  prefixesDeChapitres,
+  resoudreAdresse,
+  resoudreFragment,
+  scelle,
+  titreDuFichier,
+  type Resolu,
+  unitesDeLAdresse,
+} from './decoupe/chapitre.ts';
+import { type TableParse, estSeparateur, parseTable } from './decoupe/table.ts';
+import { aligner, joinNorm, unitesDuTexte, normText, sumOf } from './decoupe/unites.ts';
+import { tablesOf } from './decoupe/tables-de-section.ts';
 import { foliosRoulants } from './ancre-vide.ts';
 
 const LDB = 'livre-de-base';
@@ -809,8 +833,8 @@ describe('chargement SOUS NODE NU', () => {
   // Le parseur est importé tel quel par les scripts `.mjs` de `scripts/source/` (migrations, gardes),
   // lancés par `node` sans transpilation : Node 22 efface les types, à condition que les imports
   // internes portent leur extension (`./normalize.ts`, `../hash.ts`).
-  it('`node` importe `decoupe.ts` et expose `parseChapitre`', () => {
-    const url = pathToFileURL(cheminDuDepot('src/data/schemas/source/decoupe.ts')).href;
+  it('`node` importe `decoupe/chapitre.ts` et expose `parseChapitre`', () => {
+    const url = pathToFileURL(cheminDuDepot('src/data/schemas/source/decoupe/chapitre.ts')).href;
     const r = spawnSync(
       process.execPath,
       ['--input-type=module', '-e', `import(${JSON.stringify(url)}).then((m) => console.log(typeof m.parseChapitre))`],

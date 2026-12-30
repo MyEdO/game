@@ -53,7 +53,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lierDependances } from '../../migrations/replay-head.mjs';
-import { scannerRedeclarations } from '../../docs/lib/structures-scan.mjs';
+import { scannerRedeclarations } from '../../docs/lib/redeclarations.mjs';
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
 import { OPS_NON_TYPEES } from '../../../src/data/schemas/grammaire/mecanique/regimes';
 import { enfantsDe, ouverts } from '../../../src/data/schemas/grammaire/descente';

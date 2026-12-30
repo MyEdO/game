@@ -35,8 +35,6 @@ import {
   estJete,
   clampTarget,
   cibleDuTest,
-  palierDuJet,
-  seuilModule,
   ECHEC_SANS_JET,
   type CeQueTeste,
   type CibleMesuree,
@@ -44,6 +42,8 @@ import {
   type JetPose,
   DIFFICULTY_LADDER,
 } from './tests';
+import { palierDuJet } from './paliersDeTest';
+import { seuilModule } from './probabilitesDeTest';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';

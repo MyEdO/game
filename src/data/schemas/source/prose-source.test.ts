@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
-import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from './decoupe.ts';
+import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from './decoupe/chapitre.ts';
 import { CH, CHAPITRE, CRLF, FICHIER, LIVRE, adresseForgee, corpusDe, forgerLeChapitre } from './corpusForge.testkit';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { manifesteDe, proseSource, texteDuChapitre, titreDeChapitre } from '../../../../scripts/source/prose-source-plugin.mjs';

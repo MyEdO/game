@@ -21,7 +21,7 @@ import { appuiSousLaParoi } from '../monde/climbMove';
 import { arriveeOccupee } from '../monde/combatGeometry';
 import { inBattleId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
-import { metresDEscalade } from '../monde/scene';
+import { metresDEscalade } from '../monde/escalade';
 import { placeCombatant } from '../monde/spawn';
 import { refusSetDejaChange } from '../refusDuTour';
 import { runCombatFlow } from './triggeredTest';

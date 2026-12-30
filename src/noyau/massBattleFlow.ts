@@ -81,11 +81,8 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import {
-  hydrateTR,
-  isAstoundingSuccess,
-  estJete,
-} from '../engine/tests';
+import { hydrateTR, estJete } from '../engine/tests';
+import { isAstoundingSuccess } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   activityById, activitiesFor, activityModLines, difficulteDeclaree, testsDeLActivite, voiesCombinees, matchBattleOutcomes, battleOutcomeAmount, campDeLIssue,

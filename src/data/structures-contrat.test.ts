@@ -7,18 +7,12 @@ import { paquetsDuCommun } from '../../scripts/guards/lib/paquetsDuCommun.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  classerValeur,
-  clesPortees,
-  entreesPartiellesEmbarquees,
-  listerDocuments,
-  mesurerEnveloppe,
-  posesDesObjets,
-  scanDuCorpus,
-  scannerDonnees,
-  scannerRedeclarations,
-  type DivergenceEnveloppe,
-} from '../../scripts/docs/lib/structures-scan.mjs';
+import { classerValeur, listerDocuments } from '../../scripts/docs/lib/classement-des-valeurs.mjs';
+import { clesPortees, entreesPartiellesEmbarquees, posesDesObjets } from '../../scripts/docs/lib/poses-et-mecaniques.mjs';
+import { mesurerEnveloppe } from '../../scripts/docs/lib/enveloppe-mesuree.mjs';
+import { scanDuCorpus, scannerDonnees } from '../../scripts/docs/lib/structures-scan.mjs';
+import { type DivergenceEnveloppe } from '../../scripts/docs/lib/formes-observees.mjs';
+import { scannerRedeclarations } from '../../scripts/docs/lib/redeclarations.mjs';
 import { champsSansSlot, slotsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import {
   CLES_POSEES_INCONDITIONNELLEMENT,
@@ -29,7 +23,6 @@ import {
 } from '../../scripts/guards/lib/inventaireDeDette.mts';
 import {
   ANGLES_MORTS,
-  CLES_DE_VALEUR,
   CONCEPT_DE_LA_POSE,
   CONCEPTS,
   DATASETS_DES_PROJETS,
@@ -40,6 +33,7 @@ import {
   signature,
   type IdConceptPose,
 } from '../../scripts/docs/lib/structures-lexique.mjs';
+import { CLES_DE_VALEUR } from '../../scripts/docs/lib/roles-d-enveloppe.mjs';
 import { CLES_ENVELOPPE, document, type DeclarationExposition } from './schemas/grammaire/document';
 import { SANS_LIVRE_DEFINITIF, SOURCE_EN_PROFONDEUR } from './schemas/grammaire/sans-livre';
 import { marquerCollection, marqueDeRecord } from './schemas/grammaire/collection-cle';

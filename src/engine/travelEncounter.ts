@@ -20,7 +20,7 @@
  */
 import type { TravelActivityResult } from './activities';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { isImpressiveSuccess } from './tests';
+import { isImpressiveSuccess } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';
 
 /** La catégorie d'une table de rencontre d'Étape (`tables.json`, `categorie`). EDOC 054 l.7 */

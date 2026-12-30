@@ -1,5 +1,6 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
-import { basculerLaPorteBatie, toggleDoorIn, type Scene } from './monde/scene';
+import { basculerLaPorteBatie, toggleDoorIn } from './monde/gestesDePorte';
+import { type Scene } from './monde/scene';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, inBattleId } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';

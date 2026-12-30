@@ -11,7 +11,7 @@ import { effectivelyHostile } from '../../engine/relations';
 import { formulaExpectation } from '../../engine/ops/formules';
 import { maxBy } from '../../engine/pick';
 import { cibleDuTesteur } from '../../engine/conditions';
-import { probabiliteDeReussite } from '../../engine/tests';
+import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { deplacementDuVortex } from '../../data/schemas/catalogue/effectTables';
 import { combatConditionCtx, optionsAdmises } from '../combat/flowEval';

@@ -12,7 +12,7 @@
 // Node nu, sa syntaxe est effaçable et ses imports internes portent leur EXTENSION explicite.
 //
 // CONVENTIONS DE PARSING, mesurées sur l'extraction Marker réelle :
-//  - HEADINGS : seuls les headings ATX (`#`../..`######`) ouvrent une section. Les lignes en gras seul
+//  - HEADINGS : seuls les headings ATX (`#`../../..`######`) ouvrent une section. Les lignes en gras seul
 //    (`**Agitateur – Bronze 2**`) NE sont PAS traitées comme des headings : mesure sur le livre de
 //    base — `16 - Etats.md`, `21 - Psychologie.md`, `10 - Talents.md` en comptent 0 ; `08 - Statut.md`
 //    en compte 44 pour 282 headings ATX, et il s'agit de noms de niveau de carrière ouvrant un
@@ -40,59 +40,36 @@
 //    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
 //    (emphase `*`/`**`, puce, table). Une ligne à intitulé (`**Possessions :** …`) finit sans ponctuation : une
 //    majuscule après elle ouvre un paragraphe (`08 - Statut.md:841`).
-import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
-import { hash32 } from '../../../lib/hash.ts';
-import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
-import { sansGlypheDeNiveau } from './glyphes-de-niveau.ts';
-
-/** Bloc d'affichage : le markdown rendu, sa ligne de début dans le fichier du chapitre, le folio
- *  courant à son ouverture, ses marqueurs internes. */
-export interface Bloc { md: string; line: number; folio: number | null; folios: number[] }
-
-/** Section adressable d'un chapitre (`slug` + `occ` = son adresse). */
-export interface Section {
-  slug: string;
-  occ: number;
-  title: string;
-  level: number;
-  line: number;
-  folio: number | null;
-  blocks: Bloc[];
-}
-
-/** Chapitre parsé. */
-export interface ChapitreParse { sections: Section[] }
-
-/** Fragment de BLOCS : l'INTERVALLE du fil (`filDuChapitre`) qui va du bloc `b0` de `sec#secOcc` au
- *  bloc `b1` de `finSec#finSecOcc` — par défaut la section de départ, et alors ABSENTE (forme
- *  canonique, `fragmentBlocs`) —, empreinte comprise. */
-export interface FragmentBlocs {
-  kind: 'blocs';
-  sec: string;
-  secOcc: number;
-  b0: number;
-  finSec?: string;
-  finSecOcc?: number;
-  b1: number;
-  sum: string;
-}
-
-/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × en-tête de colonne. `table`
- *  (`TableDeSection.cle`) n'est posé que si la clé de ligne est ambiguë entre les tables de la section. */
-export interface FragmentCellule {
-  kind: 'cellule';
-  sec: string;
-  secOcc: number;
-  row: string;
-  col: string;
-  table?: string;
-  sum: string;
-}
-
-export type Fragment = FragmentBlocs | FragmentCellule;
-
-/** Adresse complète d'une prose : jusqu'à `MAX_FRAGMENTS` fragments d'un même chapitre d'un même livre. */
-export interface DescRef { book: string; ch: string; parts: Fragment[] }
+import { sansBr, brEnSaut } from '../normalize.ts';
+import { foliosRoulants } from '../ancre-vide.ts';
+import {
+  type Bloc,
+  BULLET,
+  type ChapitreParse,
+  type DescRef,
+  estLigneDeTable,
+  foliosIn,
+  type Fragment,
+  type FragmentBlocs,
+  type FragmentCellule,
+  HEADING,
+  INTITULE,
+  marquerAncresVides,
+  MAX_FRAGMENTS,
+  mdDuTitre,
+  MIN_FRAGMENT,
+  OPENS_EMPHASIS,
+  OPENS_ON_FOLIO,
+  PROBE,
+  type Section,
+  stripSpans,
+  TERMINAL,
+  titreDeSection,
+  TRAILING_DECOR,
+} from './bloc.ts';
+import { decoupeDuParagraphe, joinNorm, memeTexte, normText, slugify, sumOf, unite, type Unite } from './unites.ts';
+import { caseVautCle, LEGENDE, type LigneTrouvee, ouDe, rowsMatching, type TableDeSection, tablesOf } from './tables-de-section.ts';
+import { estCleDePlage } from './table.ts';
 
 /* ─── LE NUMÉRO DE CHAPITRE — sa maison UNIQUE (#1739) ───────────────────────────────────────
  * Le numéro est un ENTIER ; sa GRAPHIE (préfixe de fichier, `descRef.ch`, segment de route, libellé)
@@ -251,298 +228,6 @@ export interface Resolu { md: string; folios: number[] }
 
 export const estErreur = <T extends object>(r: T | ErreurResolution): r is ErreurResolution => 'error' in r;
 
-/** Longueur normalisée minimale d'un texte DISCRIMINANT (en deçà, l'adresse n'est pas discriminante).
- *  Une `cellule` n'y est pas soumise — voir la règle D, `resoudreAdresse`. */
-export const MIN_FRAGMENT = 40;
-/** Nombre maximal de fragments d'une adresse. */
-export const MAX_FRAGMENTS = 3;
-/** Longueur d'amorce testée avant de tenter un run complet (filtre bon marché). */
-const PROBE = 24;
-
-const SPAN_TAG = /<\/?span[^>]*>/g;
-const HEADING = /^(?:<span[^>]*>\s*<\/span>\s*)*(#{1,6})\s+(.*)$/;
-const OPENS_ON_FOLIO = /^\s*<span[^>]*data-folio(?:-vide)?=/;
-const TERMINAL = /[.!?»”:;]$/;
-const TRAILING_DECOR = /[*_`~\s]+$/;
-const OPENS_EMPHASIS = /^\s*\*/;
-const BULLET = /^\s*(?:[-*•]|\d+[.)])\s/;
-/** Intitulé en gras, deux-points dans le gras ou juste après lui (`**Possessions :**`, `**Trappings**:`). */
-const INTITULE = /\*\*[^*]+(?::\s*\*\*|\*\*\s*:)/;
-/** Clé de ligne de table trop positionnelle pour adresser (fourchette d100, numéro nu). */
-const RANGE_KEY = /^\d+\s*[-–—]?\s*\d*$/;
-
-/** Retire les balises `<span>` (le contenu textuel est conservé). */
-export const stripSpans = (s: string): string => s.replace(SPAN_TAG, '');
-
-/** Ligne de table Markdown, balises `<span>` retirées : une rangée ouverte par une ancre de page en est une. */
-export const estLigneDeTable = (ligne: string): boolean => stripSpans(ligne).trim().startsWith('|');
-
-/** Ancres de page VIDES (`ancreVide`) marquées `data-folio-vide` : elles coupent encore un paragraphe
- *  (`OPENS_ON_FOLIO`), mais ne portent aucun folio (`FOLIO_ATTR`) — ni roulant, ni dans `folios`. */
-const marquerAncresVides = (t: string): string =>
-  t.replace(ANCRE_FOLIO, (m: string, _folio: string, debut: number) =>
-    (ancreVide(t, debut + m.length) ? m.replace('data-folio=', 'data-folio-vide=') : m));
-
-/** Folios (`data-folio`) portés par un fragment de texte, dans l'ordre. */
-function foliosIn(s: string): number[] {
-  const out: number[] = [];
-  for (const m of s.matchAll(FOLIO_ATTR)) out.push(Number(m[1]));
-  return out;
-}
-
-/** Titre affichable d'un heading : markdown d'emphase et `#` de fermeture retirés. */
-const cleanTitle = (s: string): string =>
-  stripSpans(s).replace(/#+\s*$/, '').replace(/[*_`]/g, '').trim();
-
-/** LE titre d'une section, lu du corps de sa ligne `HEADING` : son titre affichable (`cleanTitle`), sans
- *  le glyphe de niveau de Carrière qui l'ouvre (`sansGlypheDeNiveau`). Titre affiché, comparé et slugifié. */
-const titreDeSection = (corps: string): string => cleanTitle(sansGlypheDeNiveau(stripSpans(corps).trim()));
-
-/** Md d'un TITRE de section tel que le fil le rend (`filDuChapitre`) et que le texte libre le
- *  traduit (`unitesDuTexte`) : son titre (`titreDeSection`, `Section.title`) en gras. */
-const mdDuTitre = (titreAffichable: string): string => `**${titreAffichable}**`;
-
-/** Slugifie un titre de section (`titreDeSection`) : minuscules, accents TRANSLITTÉRÉS, tout le reste en tirets. */
-function slugify(titre: string): string {
-  return titre
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-/**
- * Normalisation de COMPARAISON (verbatim tolérant à l'habillage) : délègue au normaliseur de
- * citations de l'Atlas (`normalize` : emphase, guillemets, apostrophes, tirets, casse, espaces
- * insécables, accents CONSERVÉS) après retrait des balises `<span>` et absorption du `<br>` de
- * cellule (`sansBr` : un saut imprimé compte pour une espace — une clé de ligne ou un en-tête
- * coupé par l'extraction reste ADRESSABLE tel qu'il se lit), puis aplatit la ponctuation de
- * table (espaces autour des `|`, tirets de la ligne de séparation).
- */
-export function normText(s: string): string {
-  return normalizeCitation(sansBr(stripSpans(s)))
-    .replace(/\s*\|\s*/g, '|')
-    .replace(/-{2,}/g, '-')
-    .trim();
-}
-
-/**
- * Joint des fragments DÉJÀ normalisés en une chaîne comparable : l'espace de jointure est réabsorbé
- * autour des `|` de table (`normText` colle déjà les cellules, un bloc-table recollé à la prose qui
- * le précède ne doit pas rouvrir cet espace).
- */
-export const joinNorm = (parts: string[]): string =>
-  parts.filter(Boolean).join(' ').replace(/\s*\|\s*/g, '|');
-
-/**
- * Deux textes BRUTS sont-ils le même texte au sens de `normText` ? La comparaison « clé contre rendu »
- * et « rendu contre rendu » ; le texte libre contre un rendu passe par `aligner`.
- */
-export const memeTexte = (a: string, b: string): boolean => normText(a) === normText(b);
-
-/** Position d'une unité : section et rang du bloc (unité d'adresse ; `-1` pour le TITRE de la
- *  section, qui précède son bloc 0) ou rang du paragraphe (unité de texte), rang de ligne dans un
- *  bloc-table. */
-export interface PositionDUnite { sec?: string; secOcc?: number; rang: number; ligne?: number }
-
-/**
- * Unité de texte : ce que produisent le rendu d'un fragment (`unitesDe`) et la préparation d'un texte
- * libre (`unitesDuTexte`), et ce que compare `aligner`. Un rendu est la concaténation des `sep + md`.
- */
-export interface Unite {
-  md: string;
-  /** Ce qui précède l'unité : rien pour la première, une ligne vide entre deux blocs ou deux
-   *  paragraphes, un saut de ligne entre deux lignes d'un bloc-table. */
-  sep: '' | '\n' | '\n\n';
-  norm: string;
-  pos: PositionDUnite;
-  /** Descriptif : aucune décision ne le lit. */
-  kind: 'titre' | 'bloc' | 'ligne' | 'cellule' | 'paragraphe';
-  /** HABILLAGE d'adresse : la bannière absorbée par `parseTable` (`TableParse.titre`), la légende posée
-   *  par `tablesOf` (`TableDeSection.legende`). `aligner` la consomme entière ou la saute ; une unité de
-   *  texte n'en porte jamais. */
-  habillage?: true;
-}
-
-/** Une unité, sa norme calculée. */
-const unite = (md: string, sep: Unite['sep'], pos: PositionDUnite, kind: Unite['kind'], habillage = false): Unite =>
-  ({ md, sep, norm: normText(md), pos, kind, ...(habillage ? { habillage: true as const } : {}) });
-
-/** Une unité de CONTENU : de norme non vide, et pas une ligne délimiteuse de table (`estSeparateur`),
- *  qui est de la SYNTAXE. `aligner` ne compare que le contenu, des deux côtés. */
-export const estDeContenu = (u: Unite): boolean => u.norm !== '' && !estSeparateur(u.md);
-
-/**
- * LA découpe d'un paragraphe en morceaux d'unités, commune au rendu (`unitesDuBloc`) et au texte libre
- * (`unitesDuTexte`) : une unité par ligne si `parseTable` le lit comme une table, une seule sinon. Rend
- * aussi la lecture de table, dont le rendu tire sa bannière.
- */
-function decoupeDuParagraphe(md: string): { lue: TableParse | null; morceaux: string[] } {
-  const lue = parseTable(md);
-  return { lue, morceaux: lue ? md.split('\n') : [md] };
-}
-
-/** Une ligne de titre markdown (`HEADING`) traduite en titre du fil (`mdDuTitre`) ; toute autre
- *  ligne telle quelle. */
-const titreTraduit = (ligne: string): string => {
-  const m = HEADING.exec(ligne);
-  return m ? mdDuTitre(titreDeSection(m[2])) : ligne;
-};
-
-/**
- * Unités d'un TEXTE LIBRE, sa seule préparation : ses paragraphes (séparés par une ligne vide), découpés
- * comme un bloc (`decoupeDuParagraphe`), ceux de norme vide écartés ; une ligne de titre markdown y est
- * traduite comme le fil rend un titre de section (`titreTraduit`).
- */
-export function unitesDuTexte(md: string): Unite[] {
-  const out: Unite[] = [];
-  md.split(/\n\s*\n/).forEach((p, rang) => {
-    const { lue, morceaux } = decoupeDuParagraphe(p);
-    morceaux.forEach((m, ligne) => {
-      const pos = lue ? { rang, ligne } : { rang };
-      const sep = !out.length ? '' : lue && ligne ? '\n' : '\n\n';
-      const u = unite(m.split('\n').map(titreTraduit).join('\n'), sep, pos, lue ? 'ligne' : 'paragraphe');
-      if (u.norm) out.push(u);
-    });
-  });
-  return out;
-}
-
-/** Une coupe d'`aligner` : l'indice d'une unité d'adresse et la position de la coupe dans son `norm`. */
-export interface Coupe { unite: number; coupe: number }
-
-/** Ce qu'une adresse ajoute au texte : une unité non couverte (`entiere`), ou le reste d'une unité
- *  coupée, du côté où elle déborde. Nommé, jamais une chaîne ; un habillage sauté est `entiere`. */
-export interface Ajout {
-  unite: number;
-  pos: PositionDUnite;
-  kind: Unite['kind'];
-  habillage?: true;
-  cote: 'entiere' | 'gauche' | 'droite';
-}
-
-/** Témoin d'`aligner` : la LOCALISATION — la première et la dernière unité d'adresse touchées qui ne sont
- *  pas d'habillage, avec leurs coupes (début du texte dans la première, fin du texte dans la dernière),
- *  `null` quand le texte ne touche que de l'habillage —, et ce que l'adresse ajoute. */
-export interface Alignement { couvertes: { premiere: Coupe; derniere: Coupe } | null; ajoute: Ajout[] }
-
-/** Unités de contenu d'une adresse (`estDeContenu`), avec leur indice, et ce qu'`aligner` en tire. */
-interface AdressePreparee { contenu: readonly { k: number; u: Unite }[]; chaine: string; habillee: boolean }
-
-/** Mémo par IDENTITÉ d'une adresse GELÉE (`unitesDuBloc`) : sa préparation ne dépend que d'elle. */
-const _preparees = new WeakMap<readonly Unite[], AdressePreparee>();
-
-function preparee(adresse: readonly Unite[]): AdressePreparee {
-  const memo = _preparees.get(adresse);
-  if (memo) return memo;
-  const contenu = adresse.flatMap((u, k) => (estDeContenu(u) ? [{ k, u }] : []));
-  const p = { contenu, chaine: joinNorm(contenu.map((x) => x.u.norm)), habillee: contenu.some((x) => x.u.habillage) };
-  if (Object.isFrozen(adresse)) _preparees.set(adresse, p);
-  return p;
-}
-
-/** Ce qui sépare deux normes dans une chaîne jointe (`joinNorm`) : rien au contact d'un `|`. */
-const jonction = (a: string, b: string): string => (a.endsWith('|') || b.startsWith('|') ? '' : ' ');
-
-/** Un alignement candidat : les indices de contenu touchés, la coupe dans le premier, la fin dans le dernier. */
-interface Chemin { touchees: number[]; coupe: number; fin: number }
-
-/** `c` est-il préférable à `m` : plus d'unités touchées, puis la position la plus tôt ? */
-const prefere = (c: Chemin, m: Chemin | null): boolean =>
-  !m || c.touchees.length > m.touchees.length
-  || (c.touchees.length === m.touchees.length && (c.touchees[0] < m.touchees[0] || (c.touchees[0] === m.touchees[0] && c.coupe < m.coupe)));
-
-/**
- * Les alignements de `t` sur le contenu d'une adresse, le préféré (`prefere`) retenu : `t` y commence
- * dans une unité, se poursuit unité après unité — un habillage se saute —, et un habillage touché l'est
- * en entier.
- */
-function meilleurChemin(t: string, contenu: AdressePreparee['contenu']): Chemin | null {
-  let meilleur: Chemin | null = null;
-  const retenir = (c: Chemin) => { if (prefere(c, meilleur)) meilleur = c; };
-  const prolonger = (i: number, lu: number, chemin: number[], coupe: number) => {
-    for (let q = i + 1; q < contenu.length; q++) {
-      const u = contenu[q].u;
-      const j = jonction(contenu[i].u.norm, u.norm);
-      if (t.startsWith(j, lu)) {
-        const m = lu + j.length;
-        if (u.norm.startsWith(t.slice(m))) {
-          if (!u.habillage || u.norm.length === t.length - m) retenir({ touchees: [...chemin, q], coupe, fin: t.length - m });
-        } else if (t.startsWith(u.norm, m)) {
-          prolonger(q, m + u.norm.length, [...chemin, q], coupe);
-        }
-      }
-      if (!u.habillage) break;
-    }
-  };
-  contenu.forEach(({ u }, p) => {
-    for (let o = u.norm.indexOf(t[0]); o >= 0 && (!u.habillage || o === 0); o = u.norm.indexOf(t[0], o + 1)) {
-      if (u.norm.startsWith(t, o)) {
-        if (!u.habillage || u.norm.length === t.length) retenir({ touchees: [p], coupe: o, fin: o + t.length });
-      } else if (t.startsWith(u.norm.slice(o))) {
-        prolonger(p, u.norm.length - o, [p], o);
-      }
-    }
-  });
-  return meilleur;
-}
-
-/**
- * LA décision « texte libre contre rendu », sur le CONTENU des deux côtés (`estDeContenu` : la syntaxe
- * n'est ni comparée ni un ajout) : la chaîne du texte (`joinNorm` de ses unités) est-elle une sous-chaîne
- * de celle de l'adresse, dont chaque unité d'HABILLAGE est soit CONSOMMÉE ENTIÈRE, soit SAUTÉE — jamais
- * consommée en partie ? Entre deux alignements, le plus d'unités touchées, puis la position la plus tôt
- * (`meilleurChemin`). `null` sinon. L'ÉGALITÉ est un alignement dont `ajoute` est vide, la PARTIE STRICTE
- * un alignement dont `ajoute` ne l'est pas ; un habillage sauté est un ajout. Un texte sans unité de
- * contenu est refusé.
- */
-export function aligner(texte: readonly Unite[], adresse: readonly Unite[]): Alignement | null {
-  const t = joinNorm(texte.filter(estDeContenu).map((u) => u.norm));
-  if (!t) throw new RangeError('aligner : texte sans unité de contenu');
-  const { contenu, chaine, habillee } = preparee(adresse);
-  if (!habillee && !chaine.includes(t)) return null;
-  const choisi = meilleurChemin(t, contenu);
-  if (!choisi) return null;
-
-  const touchees = new Set(choisi.touchees);
-  const tete = choisi.touchees[0];
-  const queue = choisi.touchees[choisi.touchees.length - 1];
-  const ajoute: Ajout[] = [];
-  contenu.forEach(({ k, u }, i) => {
-    const nomme = (cote: Ajout['cote']): Ajout =>
-      ({ unite: k, pos: u.pos, kind: u.kind, ...(u.habillage ? { habillage: true as const } : {}), cote });
-    if (!touchees.has(i)) { ajoute.push(nomme('entiere')); return; }
-    if (i === tete && choisi.coupe > 0) ajoute.push(nomme('gauche'));
-    if (i === queue && choisi.fin < u.norm.length) ajoute.push(nomme('droite'));
-  });
-  const localisees = choisi.touchees.filter((i) => !contenu[i].u.habillage);
-  if (!localisees.length) return { couvertes: null, ajoute };
-  const premiere = localisees[0];
-  const derniere = localisees[localisees.length - 1];
-  return {
-    couvertes: {
-      premiere: { unite: contenu[premiere].k, coupe: premiere === tete ? choisi.coupe : 0 },
-      derniere: { unite: contenu[derniere].k, coupe: derniere === queue ? choisi.fin : contenu[derniere].u.norm.length },
-    },
-    ajoute,
-  };
-}
-
-/** Un entier 32 bits en 8 hex. */
-const hex8 = (n: number): string => n.toString(16).padStart(8, '0');
-
-/**
- * Empreinte d'un texte résolu — helper UNIQUE : 64 bits en 16 hex, deux passes FNV-1a du texte
- * NORMALISÉ sous DEUX SELS distincts (`'a'` et `'b'` : un sel unique rendrait deux moitiés
- * identiques, donc 32 bits utiles). Portée par chaque fragment (`sum`) et vérifiée à la résolution :
- * une source ré-extraite qui bouge sous une adresse se signale au lieu de rendre un autre texte.
- */
-export function sumOf(md: string): string {
-  const n = normText(md);
-  return hex8(hash32('a', n)) + hex8(hash32('b', n));
-}
-
 /** Deux blocs coupés par un saut de folio sont-ils recollables ? */
 function recollable(prev: string, next: string): boolean {
   if (TERMINAL.test(prev.replace(TRAILING_DECOR, ''))) return false;
@@ -651,186 +336,6 @@ function checkSum(frag: Fragment, md: string, ou: string): ErreurResolution | nu
   if (got === frag.sum) return null;
   return { error: 'empreinte-divergente', detail: `${ou} : sum=${frag.sum} attendu, texte résolu=${got}` };
 }
-
-/** Cellules d'une ligne de table markdown (barres de bord retirées, cellules détourées). */
-export const cellulesDe = (l: string): string[] =>
-  l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-
-/** Ligne DÉLIMITEUSE de table GFM : `|` initial, chaque cellule faite d'au moins un tiret, bordé ou
- *  non de `:` (`| --- | :-: |`, `|-|-|`). Une cellule vide la refuse (`|--||`). */
-export function estSeparateur(ligne: string): boolean {
-  return estLigneDeTable(ligne) && cellulesDe(ligne).every((c) => /^:?-+:?$/.test(c));
-}
-
-/** Texte d'une rangée-BANNIÈRE — ≥ 2 cellules dont exactement UNE est non vide —, ou `null`. */
-function texteDeBanniere(cells: string[]): string | null {
-  const pleines = cells.filter((c) => c !== '');
-  return cells.length >= 2 && pleines.length === 1 ? pleines[0] : null;
-}
-
-/** Texte TOUT EN MAJUSCULES d'au moins deux lettres (l'habillage markdown ne compte pas). */
-function estMajuscule(s: string): boolean {
-  const lettres = [...cleanTitle(s)].filter((c) => /\p{L}/u.test(c));
-  return lettres.length >= 2 && lettres.every((c) => c === c.toUpperCase() && c !== c.toLowerCase());
-}
-
-/** Cette clé de ligne est-elle trop POSITIONNELLE pour adresser (fourchette d100, numéro nu) ?
- *  Prédicat UNIQUE : `cellRefFor` s'en sert pour reléguer ces clés en dernier recours, `parseTable`
- *  pour refuser d'absorber une bannière devant une table SANS en-têtes, et le détecteur de tables
- *  cassées pour reconnaître une continuation de table après saut de page (une telle clé en
- *  `headers[0]` n'est pas un en-tête). */
-export const estCleDePlage = (s: string): boolean => RANGE_KEY.test(s);
-
-/** Une table parsée : ses en-têtes, ses rangées de données, et ce que sa PREMIÈRE ligne portait. */
-export interface TableParse {
-  headers: string[];
-  rows: string[][];
-  /** TITRE de la table : bannière ABSORBÉE (titre imprimé en bandeau devant les en-têtes) ; `tablesOf` y
-   *  porte aussi la légende `**X**` du paragraphe qui précède la table (#1739). */
-  titre?: string;
-  /** Bannière RECONNUE mais NON absorbée (texte non majuscule, ou table sans donnée après le saut) :
-   *  la première ligne reste les en-têtes, exactement comme avant. C'est un résidu à trier au PDF —
-   *  `scripts/raw/check-source-tables.mjs` le NOMME (famille `banniere-suspecte`). */
-  banniereRefusee?: string;
-}
-
-/**
- * Parse un bloc-table markdown. Rend `null` si le bloc n'est pas une table.
- *
- * BANNIÈRE : l'extraction Marker rend le titre imprimé EN BANDEAU d'une table comme une rangée de
- * plus, devant les en-têtes (`| | TABLEAU DE PROGRESSION D'UN PERSONNAGE | | |`). Sans absorption,
- * les en-têtes RÉELS tombent en première rangée de données et la table entière est inadressable.
- * Elle est ABSORBÉE (sautée, gardée en `titre`) SOUS GARDE, précédent `recollable` : texte en
- * MAJUSCULES d'au moins deux lettres, ET au moins une rangée de données restante après le saut.
- * Sans la garde, un folio capté (`| | | 159 | |`), un séparateur d'index (`| A | |`) et l'en-tête
- * RÉEL d'une table à une seule colonne (`| Effet | |`) seraient sautés à tort.
- * Le bandeau porte son PROPRE séparateur (`| | TABLEAU DES MOUVEMENTS | |` puis `|--|--|--|` puis
- * `| Mouvement | … |`, `15 - Deplacement.md:18-20`) : le saut passe donc la bannière ET les
- * séparateurs qui la suivent, sans quoi les en-têtes seraient la ligne de tirets.
- * TROISIÈME volet de la garde : une bannière suivie DIRECTEMENT de données, sans rangée d'en-têtes
- * (`46 - Les regles magiques.md:34-36`, « TABLEAU DES INCANTATIONS IMPARFAITES MINEURES » puis
- * `| 01-05 | Signe de Sorcière… |`) n'est pas absorbable : la sauter promeut une FOURCHETTE en
- * en-tête et fait perdre à la table sa première rangée. `estCleDePlage` le reconnaît.
- * Seuil « ≥ 2 lettres » : le plancher mesuré du corpus est épinglé par le test
- * « tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67) » (`decoupe.test.ts`).
- */
-export function parseTable(md: string): TableParse | null {
-  const lignes = md.split('\n').filter(estLigneDeTable);
-  if (lignes.length < 2) return null;
-  const corps = (from: number) => ({
-    headers: cellulesDe(lignes[from]),
-    rows: lignes.slice(from + 1).filter((l) => !estSeparateur(l)).map(cellulesDe),
-  });
-  const banniere = texteDeBanniere(cellulesDe(lignes[0]));
-  if (banniere == null) return corps(0);
-  let apresBandeau = 1;
-  while (apresBandeau < lignes.length && estSeparateur(lignes[apresBandeau])) apresBandeau++;
-  const apres = apresBandeau < lignes.length ? corps(apresBandeau) : null;
-  if (apres && estMajuscule(banniere) && apres.rows.length >= 1 && !estCleDePlage(apres.headers[0] ?? '')) {
-    return { ...apres, titre: banniere };
-  }
-  return { ...corps(0), banniereRefusee: banniere };
-}
-
-/** Une table d'une section : le bloc qui la porte, sa lecture, le bloc de sa LÉGENDE `**X**` quand son
- *  titre en vient, et, TITRÉE, sa CLÉ d'adresse `titre#occ` — titre normalisé, `occ` = rang 1-based parmi
- *  les tables de même titre de la section. Sans titre, aucune clé : une position ne départage rien (#1739). */
-export interface TableDeSection { block: Bloc; table: TableParse; legende?: Bloc; cle?: string }
-
-/** Paragraphe LÉGENDE : un seul span gras, tout le bloc (#1739). */
-const LEGENDE = /^\*\*([^*]+)\*\*$/;
-
-/** Les tables d'une section et la norme (`normText`) de chaque case de leurs rangées, au même rang. */
-interface TablesLues { tables: readonly TableDeSection[]; normes: readonly (readonly (readonly string[])[])[] }
-
-/** Mémo par IDENTITÉ de la section parsée : chaque chercheur de case (`rowsMatching`) relit toutes les
- *  tables de la section, et un balayage de livre en joue des milliers. Partagé par tous les appelants,
- *  il est GELÉ en profondeur (tableau des tables, chacune, sa lecture, ses en-têtes, ses rangées, normes). */
-const _tables = new WeakMap<Section, TablesLues>();
-
-/** Gèle une table lue : sa lecture, ses en-têtes, ses rangées et chacune. */
-const tableGelee = (t: TableDeSection): TableDeSection => {
-  Object.freeze(t.table.headers);
-  for (const r of t.table.rows) Object.freeze(r);
-  Object.freeze(t.table.rows);
-  Object.freeze(t.table);
-  return Object.freeze(t);
-};
-
-function tablesLues(section: Section): TablesLues {
-  const memo = _tables.get(section);
-  if (memo) return memo;
-  const tables = Object.freeze(lireTables(section).map(tableGelee));
-  const normes = Object.freeze(tables.map((t) => Object.freeze(t.table.rows.map((r) => Object.freeze(r.map(normText))))));
-  const lues = { tables, normes };
-  _tables.set(section, lues);
-  return lues;
-}
-
-/** Tables d'une section, dans l'ordre du document. Le `titre` est la bannière absorbée, sinon la
- *  légende `**X**` du bloc qui précède immédiatement la table. Copie du tableau gelé (`_tables`), tables partagées. */
-export const tablesOf = (section: Section): TableDeSection[] => [...tablesLues(section).tables];
-
-function lireTables(section: Section): TableDeSection[] {
-  const vus = new Map<string, number>();
-  return section.blocks.flatMap((b, i) => {
-    const lue = parseTable(b.md);
-    if (!lue) return [];
-    const legende = lue.titre == null ? LEGENDE.exec(section.blocks[i - 1]?.md ?? '')?.[1] : undefined;
-    const table = legende == null ? lue : { ...lue, titre: legende };
-    const porte = legende == null ? { block: b, table } : { block: b, table, legende: section.blocks[i - 1] };
-    const titre = normText(table.titre ?? '');
-    if (!titre) return [porte];
-    const occ = (vus.get(titre) ?? 0) + 1;
-    vus.set(titre, occ);
-    return [{ ...porte, cle: `${titre}#${occ}` }];
-  });
-}
-
-/** Ligne de table dont une cellule vaut la clé cherchée, et son rang parmi les rangées de sa table. */
-interface LigneTrouvee { block: Bloc; table?: string; headers: string[]; row: string[]; rangee: number; cols: number[] }
-
-/** Recherche d'une CLÉ DÉJÀ NORMALISÉE : la case (ou l'en-tête) brute vaut-elle `cle` ? La clé ne se
- *  renormalise pas à chaque case. Préfiltre par égalité de chaîne, #2253. */
-const caseVautCle = (brute: string, cle: string): boolean => normText(brute) === cle;
-
-/**
- * Lignes d'une section dont une cellule vaut `target` (déjà normalisé ; normes des cases : `tablesLues`), dans la table
- * de clé `table` si elle est donnée. Une ligne qui répond dans plusieurs de ses colonnes ne compte
- * qu'une fois. Préfiltre des chercheurs, #2253.
- */
-function rowsMatching(section: Section, target: string, table?: string): LigneTrouvee[] {
-  const out: LigneTrouvee[] = [];
-  const { tables, normes } = tablesLues(section);
-  tables.forEach((t, k) => {
-    if (table != null && t.cle !== table) return;
-    t.table.rows.forEach((row, rangee) => {
-      const cols = normes[k][rangee].flatMap((n, i) => (n === target ? [i] : []));
-      if (cols.length) out.push({ block: t.block, ...(t.cle == null ? {} : { table: t.cle }), headers: t.table.headers, row, rangee, cols });
-    });
-  });
-  return out;
-}
-
-/** Nombre de lignes de la section que la clé `target` (normalisée) désigne, dans la table de clé `table`
- *  si elle est donnée — le critère d'adresse de `celluleBrute` et de `cellRefFor`. */
-export const lignesDesignees = (section: Section, target: string, table?: string): number =>
-  rowsMatching(section, target, table).length;
-
-/** Les tables de la section qui portent la clé de ligne `row` (brute), dans la table de clé `table` si elle
- *  est donnée — celles des lignes de `rowsMatching`. */
-export function tablesDeLaLigne(section: Section, row: string, table?: string): TableDeSection[] {
-  const blocs = new Set(rowsMatching(section, normText(row), table).map((h) => h.block));
-  return tablesOf(section).filter((t) => blocs.has(t.block));
-}
-
-/** Désignation lisible d'un fragment, portée par ses erreurs et par les rapports de l'outillage. */
-export const ouDe = (frag: Fragment): string =>
-  frag.kind === 'cellule'
-    ? `§${frag.sec}#${frag.secOcc}${frag.table == null ? '' : ` table[${frag.table}]`} [${frag.row}]×[${frag.col}]`
-    : frag.finSec == null
-      ? `§${frag.sec}#${frag.secOcc} blocs ${frag.b0}-${frag.b1}`
-      : `§${frag.sec}#${frag.secOcc} bloc ${frag.b0} → §${frag.finSec}#${frag.finSecOcc} bloc ${frag.b1}`;
 
 /** Désignation lisible d'une adresse entière, ses fragments joints par ` + `. */
 export const ouDeLAdresse = (ref: DescRef): string => `${ref.book} ch.${ref.ch} ${ref.parts.map(ouDe).join(' + ')}`;

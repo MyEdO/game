@@ -27,7 +27,8 @@ import {
 } from '../engine/healing';
 import { t } from '../i18n';
 import { bonusDe } from '../engine/characteristics';
-import { cibleDe, probabiliteDeReussite } from '../engine/tests';
+import { cibleDe } from '../engine/tests';
+import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import { maxBy } from '../engine/pick';
 import { itemLabel } from '../engine/items/don';
 import { objetDuTrapping } from '../engine/items/gabarit';

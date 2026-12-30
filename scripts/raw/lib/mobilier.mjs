@@ -10,7 +10,8 @@
 // O, l'ensemble des chiffres d'onglet d'un fichier, se tire de la DONNÉE `onglets` de sa liste de
 // découpe (`scripts/raw/decoupes/<id>.json`), jamais d'une devinette.
 import characteristics from '../../../src/data/characteristics.json' with { type: 'json' }
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estSeparateur } from '../../../src/data/schemas/source/decoupe/table.ts'
+import { estLigneDeTable, stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 import { nomsDeLaListe } from '../_lib.mjs'
 import { EXEMPTIONS_MOBILIER } from '../../guards/lib/mobilierExemptions.mjs'
 import { exempter } from '../../guards/lib/exemptionsAuSite.mjs'

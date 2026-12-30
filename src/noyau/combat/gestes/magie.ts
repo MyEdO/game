@@ -8,16 +8,8 @@ import { catalogueDu } from '../../../engine/catalogueDu';
 import { refusDuTourDe, refuseParSonEntree } from './porte';
 import { nomDe } from '../../../engine/nom';
 import { refusActionDepensee, refusDeMagieDuTour, refusHorsDEtatDAgir } from '../../refusDuTour';
-import {
-  castSpell,
-  castZoneSpell,
-  etapeDeFocalisation,
-  refusDIncanter,
-  refusDeLaCibleNommee,
-  refusDuLancer,
-  refusDuSupport,
-  sortsDissipables,
-} from '../incantation';
+import { castSpell, castZoneSpell, refusDIncanter, refusDeLaCibleNommee, refusDuLancer, refusDuSupport, sortsDissipables } from '../incantation';
+import { etapeDeFocalisation } from '../etapesDuMage';
 import { attaqueSaCible, castBlockedBy, castInfoIsPrayer, incantationArcane, knowsCastingSkill, peutDissiper, reserveAEvacuer } from '../../../engine/magic';
 import { ouvrirLeRituel, refusDuRituel } from '../../rituelFlow';
 import { portesDuMobile } from '../../marcheDuGroupe';

@@ -17,7 +17,7 @@ import { rangDeLEmplacement } from '../../grammaire/avancement';
 import { versDisque } from '../../grammaire/prose';
 import type { RefASpecialisation } from '../../grammaire/ref';
 import { violationsDesLivres } from '../../../../../scripts/source/porteDuSource.mjs';
-import { fichierDuChapitre } from '../../source/decoupe';
+import { fichierDuChapitre } from '../../source/decoupe/chapitre';
 import { parseLineCitation } from '../../../../../scripts/guards/lib/folioLineAlign.mjs';
 
 type Niveau = { id: string; statut: unknown; [k: string]: unknown };

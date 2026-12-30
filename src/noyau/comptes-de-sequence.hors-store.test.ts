@@ -15,7 +15,9 @@ import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testk
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { pnjAuProfil } from './monde/sceneNpc';
-import { HABITUE, TAVERN_ROUND_KIND, type TavernOpponent } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
+import { TAVERN_ROUND_KIND } from './taverne/genres';
+import { type TavernOpponent } from './tavernFlow';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 
 /** L'entrée du compte `compte`. */

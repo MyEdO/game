@@ -83,7 +83,7 @@ LDB compris ; la garde imprime le compte de dossiers hors format à chaque exéc
 | HTML | aucun, hors ancres et `<br>` | `html-residuel` |
 | `00 - Index.md` | liens relatifs tous vivants | `index-mort` |
 | Tables | chaque bloc a sa ligne de séparateur `\|---\|` | `table-sans-separateur` |
-| Numéro de chapitre | un **entier** ≥ 1, zéro-paddé à la largeur du **plus grand numéro du livre**, deux au minimum (`livre-de-base` : `21` ; un livre de 120 chapitres : `007`, `105`) — `largeurDeChapitre` / `graphieDeChapitre` (`src/data/schemas/source/decoupe.ts`) rendent cette graphie, et elle est la même pour tous les fichiers d'un dossier | `largeur-de-numero` |
+| Numéro de chapitre | un **entier** ≥ 1, zéro-paddé à la largeur du **plus grand numéro du livre**, deux au minimum (`livre-de-base` : `21` ; un livre de 120 chapitres : `007`, `105`) — `largeurDeChapitre` / `graphieDeChapitre` (`src/data/schemas/source/decoupe/chapitre.ts`) rendent cette graphie, et elle est la même pour tous les fichiers d'un dossier | `largeur-de-numero` |
 | GRAIN | un fichier porte **UNE section** du livre et **OUVRE** sur le titre que la LISTE DE DÉCOUPE lui donne (`ouverture`) | livre AVEC liste : rouge nommé, sans stock — livre SANS liste : `sans-decoupe` |
 | Mobilier de page | aucun chiffre d'**onglet** de chapitre ni **folio** mêlé au texte | livre dont la liste porte des `onglets` : `mobilier`, rouge nommé, sans stock |
 | Titres d'entrée | aucun gras de tête soudé à une ligne, aucune ligne de titre à deux groupes gras | livre dont la liste porte un `gabaritTitre` : `titre-soude`, rouge nommé, sans stock |
@@ -347,7 +347,7 @@ des autres familles, S et F seuls, plus le S′ de capitales par COMPTAGE (impri
 fichier plus de fois que son `.md` ne le porte, une fois au moins ; restauré dans la forme de ses
 frères du `.md`). La LÉGENDE d'un tableau (légende UNIQUE de son bloc — plusieurs titres sur un bloc
 en sont les en-têtes de colonne) s'écrit en paragraphe `**X**` seul au-dessus de la table, jamais en
-titre de section : `tablesOf` (`src/data/schemas/source/decoupe.ts`) la lit `TableParse.titre`, comme la
+titre de section : `tablesOf` (`src/data/schemas/source/decoupe/tables-de-section.ts`) la lit `TableParse.titre`, comme la
 bannière. En ligne de titre `#` ou en bannière de la table, forme **L** (`ligneLegende` ; bannière :
 en-tête suivant, ou VIDE quand la rangée suivante porte une phrase — trois mots au moins, ponctuation
 finale) ; absente du `.md` (même comptage,

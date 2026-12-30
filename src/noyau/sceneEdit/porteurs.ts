@@ -1,6 +1,6 @@
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
 import type { Scene, Dialogue, DialogueNode, ZoneArea } from '../monde/scene';
-import { reposDeScene } from '../monde/scene';
+import { reposDeScene } from '../monde/sceneDeLaPartie';
 import type { QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import type { WorldMap } from '../worldMap';
 import { refusDeRetirerLEtablissement } from '../worldMapEdit';

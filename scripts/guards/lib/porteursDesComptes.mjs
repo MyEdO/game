@@ -9,5 +9,5 @@ export const PORTEURS = Object.freeze({
   SOURCE_FORMAT: 'scripts/raw/source-format-stock.json',
 })
 
-/** Les porteurs sous la porte : aucun `CLIQUET:` n'y admet une croissance (`nonCouvertesDuBilan`, `stocksNominatifs.mjs`). */
+/** Les porteurs sous la porte : aucun `CLIQUET:` n'y admet une croissance (`nonCouvertesDuBilan`, `cliquetsDuMessage.mjs`). */
 export const PORTEURS_SOUS_LA_PORTE = Object.freeze(Object.values(PORTEURS))

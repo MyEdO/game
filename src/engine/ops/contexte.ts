@@ -469,7 +469,7 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/porteDuDecor.crochetDeLaPorte`) : défait `nombre` verrous de la porte ou du contenant `cible`, ou
    *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.265 */
   onPorteDuDecor?: (op: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant, nombre: number) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/combat/incantation.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
+  /** Branché par la couche state (`noyau/combat/poseDuSort.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
    *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
   onZoneDeplacee?: (cible: Combatant, ctx: OpsCtx, entendueAM?: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/retraitDuJeu.crochetDuRetraitDuJeu`) : sort `cible` de la rencontre, que l'effet déjà posé
@@ -485,7 +485,7 @@ export interface OpsCtx {
   /** Les cases que couvre la Zone d'Effet du Sort. LDB 47 l.28 */
   casesDeZone?: readonly { x: number; y: number; z?: number }[];
   /** Ids des combattants que le lancer laisse désigner (nœud `repartition`) : ceux que le Sort touche ou, sans zone ni
-   *  nombre de cibles, ceux à sa portée (`noyau/combat/incantation.ciblesDesignables`). VDM 39 l.186 ; Lustria 78 l.77, l.105 */
+   *  nombre de cibles, ceux à sa portée (`noyau/combat/apresLeLancer.ciblesDesignables`). VDM 39 l.186 ; Lustria 78 l.77, l.105 */
   ciblesDesignables?: readonly string[];
   /** Ids des combattants que le lancer a atteints, que garde un geste offert (`ActiveEffect.gesteOffert.cibles`) et que compte
    *  la Condition `touches`. LDB 49 l.43 ; ADE3 64 l.21 */

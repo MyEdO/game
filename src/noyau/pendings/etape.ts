@@ -16,7 +16,7 @@ import type { EchecSansJet, CeQueTeste } from '../../engine/tests';
 import type { ModLine } from '../../engine/combat';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { StakeRef } from '../../data';
-import type { CiblesAcquises, TypeAcquis } from '../../engine/psychology';
+import type { CiblesAcquises, TypeAcquis } from '../../engine/psych/ciblesAcquises';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
@@ -756,7 +756,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  encore mis en jeu). Une étape POURVUE d'un `stake` dérive sa règle du dataset — jamais ici. */
   stakeRule?: { category: string; id: string };
   /** Niveau de Compétence NU du Test (`skillBaseValue`, `LDB 09 l.17`) — affichage ET grandeur du
-   *  départage à DR égal (`LDB 12 l.160`, `engine/tests.openValues`). CONTRAT UNIQUE : tout producteur
+   *  départage à DR égal (`LDB 12 l.160`, `engine/testOppose.openValues`). CONTRAT UNIQUE : tout producteur
    *  d'étape (porte du seam `rollSeam.buildMonoStep` comme flux qui bâtit ses étapes à la main) y pose
    *  la NUE par l'accesseur, jamais une valeur fondue ni une soustraction ; les modificateurs — États,
    *  Encombrement, passifs, SOUTIEN (`soutienMod`) — vivent en lignes NOMMÉES de `mods`, et la

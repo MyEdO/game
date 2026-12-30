@@ -9,7 +9,9 @@
 import { describe, expect, it } from 'vitest';
 import { heightAt, wallEnds, type FacadeFeature, type Scene } from '../scene';
 import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMonde, type PoseDeDecor } from './volume';
-import { fieldHeightAt, formeDeLaNappe, gableEnds, nappeDeCorps, resolveNappes } from './toits';
+import { fieldHeightAt, formeDeLaNappe, resolveNappes } from './toits';
+import { gableEnds } from './pignons';
+import { nappeDeCorps } from './pansDuToit';
 import { FACADE_APPEARANCE_IDS, facadeFeatureViz } from '../facades';
 import { buildingFeatures } from '../buildings';
 import { WALL_H_M } from '../iso';

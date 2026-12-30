@@ -19,12 +19,8 @@ import { METRES_PER_LEVEL, EYE_H } from './relief';
 import {
   casesDeFace,
   edgeOf,
-  escaladeDuPas,
   heightAt,
-  metresDEscalade,
-  piedDEscalade,
   solPraticable,
-  piedDeLArete,
   porteAuteur,
   porteEnJeu,
   rectJouable,
@@ -38,6 +34,7 @@ import {
   type Scene,
   type WallSeg,
 } from './scene';
+import { escaladeDuPas, metresDEscalade, piedDEscalade, piedDeLArete } from './escalade';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent, terrainDeCoque } from './terrain';
 import { memoByRefDeps } from './sceneMemo';
@@ -51,7 +48,7 @@ import { cutawayOverhead, frontFacadeCutaway, type ClearedSpace, type FacadePane
 import { cotesDeMarchesDeLaScene } from './cotesDeMarches';
 import { piecesDeToitDeLaScene } from './piecesDeToit';
 import { NEIGHBOURS } from './volume/floors';
-import { clearedSpace } from './volume/toits';
+import { clearedSpace } from './volume/abris';
 import { blocDeLaCase, empreinteDesDecors, octetsDuRetrait, retraitDuMonde, toitsLeves, toutesLesNappes, type RetraitDuMonde } from './volume/volume';
 import { meteoDuRegard } from './meteo';
 import type { MeteoDuLieu } from '../meteoDuLieu';
@@ -529,7 +526,7 @@ export const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, n
 /**
  * Le plateau de la scène (`plateauDeLaScene`, `src/noyau/monde/aretes.ts`). Le regard retire pour le groupe posé sur
  * ses cases (chaque héros posé en combat, sinon la case du groupe, `casesDuGroupe`) : en tactique, par la loi de
- * dégagement (`clearedSpace`, `src/noyau/monde/volume/toits.ts`), les nappes de toit qui couvrent l'espace où il se
+ * dégagement (`clearedSpace`, `src/noyau/monde/volume/abris.ts`), les nappes de toit qui couvrent l'espace où il se
  * tient, le couvercle au-dessus de sa tête (`overheadCells` : les masses qui le surplombent et l'emprise de sa pièce
  * aux couches au-dessus de la sienne ; et les ponts d'un navire qui le surplombe, `provenanceDesNavires`) et les
  * arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les couches au-dessus de la plus haute où il se tient,

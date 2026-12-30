@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as ts from 'typescript/ast';
 import { ast, avecAnalyse } from './dialecte.mjs';
 import * as canon from './canonUnique.mjs';
+import * as liaisons from './liaisonsDuProgramme.mjs';
 
 const scan = (text, construction = canon.CONSTRUCTION_DE_PROGRAMME) => canon.scanConstructionsReservees({ rel: 'scripts/probe.ts', text }, [construction]);
 const calls = (sf) => {
@@ -22,7 +23,7 @@ test('métadonnées : alias, namespace et arguments propriétaires seuls', () =>
     import { nommerChamps as autre } from './etranger';
     autre(schema, { xp: 3 });
   ` };
-  const code = canon.sansDeclarationsDeMetadonnees(fichier);
+  const code = liaisons.sansDeclarationsDeMetadonnees(fichier);
   assert.equal([...code.matchAll(/\bxp:/g)].length, 3);
   assert.equal(code.length, fichier.text.length);
   assert.equal(code.split('\n').length, fichier.text.split('\n').length);
@@ -38,7 +39,7 @@ test('métadonnées : expressions exécutées, clés calculées et argument sch�
       [hero.xp = 6]: { xp: 7 }
     });
   ` };
-  const code = canon.sansDeclarationsDeMetadonnees(fichier);
+  const code = liaisons.sansDeclarationsDeMetadonnees(fichier);
   assert.equal([...code.matchAll(/\bxp:/g)].length, 3);
   assert.match(code, /hero\.xp -= 1/);
   assert.match(code, /hero\.xp = 6/);
@@ -76,15 +77,15 @@ test('locals, déstructurations, captures masquées et module homonyme sont oppo
 });
 test('liaisonImportee distingue les symboles locaux des alias non résolus', () => {
   return avecAnalyse({ rel: 'scripts/probe.ts', text: "import { f as first } from 'one'; import { f as second } from 'two'; first(); second(); function h(first) { first(); }" }, undefined, undefined, (sf, checker) => {
-  const contexte = canon.contexteImports(sf, checker);
-  assert.deepEqual(calls(sf).map((n) => canon.liaisonImportee(n.expression, sf, contexte)), [
+  const contexte = liaisons.contexteImports(sf, checker);
+  assert.deepEqual(calls(sf).map((n) => liaisons.liaisonImportee(n.expression, sf, contexte)), [
     { spec: 'one', nom: 'f' }, { spec: 'two', nom: 'f' }, null,
   ]);
   });
 });
 test('exports conservent ordre, clauses et doublons, sans espace ni étoile ni equals', () => {
   const text = "export { f as a } from 'one'; export function f() {} export { f as a }; export const g = () => 0; export { f as z, f as z } from 'two'; export * as f from 'three'; export * from 'four'; export import f = require('five');";
-  assert.deepEqual(canon.tableDesExports([{ rel: 'scripts/probe.ts', text }], ['f', 'g']), { 'scripts/probe.ts': ['a', 'f', 'a', 'g', 'z', 'z'] });
+  assert.deepEqual(liaisons.tableDesExports([{ rel: 'scripts/probe.ts', text }], ['f', 'g']), { 'scripts/probe.ts': ['a', 'f', 'a', 'g', 'z', 'z'] });
 });
 
 const collection = () => canon.lectureBruteDeCollection({ nom: 'COLLECTION', liaisons: [{ module: 'src/data/index.ts', exporte: 'raw' }], json: 'items.json', seam: { module: 'src/data/index.ts', fonctions: ['read'] }, dataset: 'items' });
@@ -107,9 +108,9 @@ test('appel déclaré et seam utilisent la portée de chaque occurrence', () => 
   assert.equal(scan(`${prefix}read('items');`, collection()).length, 1);
   assert.equal(scan(`${prefix}function f(read) { read('items'); }`, collection()).length, 0);
   return avecAnalyse({ rel: 'scripts/probe.ts', text: prefix + "read('items'); function f(read) { read('items'); }" }, undefined, undefined, (sf, checker) => {
-  const contexte = canon.contexteImports(sf, checker);
-  assert.deepEqual(calls(sf).map((n) => canon.estAppelDeclare(n, sf, { 'src/data/index.ts': ['read'] }, contexte)), ['read', null]);
-  assert.deepEqual(canon.origineImportee('read', sf, contexte), { module: 'src/data/index.ts', nom: 'read' });
+  const contexte = liaisons.contexteImports(sf, checker);
+  assert.deepEqual(calls(sf).map((n) => liaisons.estAppelDeclare(n, sf, { 'src/data/index.ts': ['read'] }, contexte)), ['read', null]);
+  assert.deepEqual(liaisons.origineImportee('read', sf, contexte), { module: 'src/data/index.ts', nom: 'read' });
   });
 });
 test('fragment : import de tête side-effect et type, niveau imbriqué opposé', () => {
@@ -157,7 +158,7 @@ test('scan : mêmes sites en fallback et AST/checker, alias et namespace sans om
 
 test('index local : ordre, doublons, imports de tête et tableaux stables', () => {
   const sf = ast({ rel: 'scripts/probe.ts', text: "import { a as same, b as same } from 'one'; import same from 'two'; import * as ns from 'three'; import type { T as type } from 'four'; export { a as same } from 'five'; namespace N { import { a as inner } from 'six'; } import eq = require('seven');" });
-  const contexte = canon.contexteImports(sf);
+  const contexte = liaisons.contexteImports(sf);
   assert.equal(contexte.source, sf);
   assert.throws(() => { contexte.source = ast({ rel: sf.fileName, text: '' }); }, TypeError);
   const same = contexte.liaisonsDuNom('same');
@@ -173,13 +174,13 @@ test('index local : ordre, doublons, imports de tête et tableaux stables', () =
 
 test('origine de tête indexée sans checker, questions lexicales avec checker partagé', () => {
   return avecAnalyse({ rel: 'scripts/probe.ts', text: "import { read, read as alias } from '../src/data/index'; import * as ns from '../src/data/index'; read(); alias(); ns.read(); function f(read) { read(); }" }, undefined, undefined, (sf, checker) => {
-  const contexte = canon.contexteImports(sf, checker);
+  const contexte = liaisons.contexteImports(sf, checker);
   const tete = { ...contexte, checker: () => assert.fail('origine de tête sans checker') };
-  for (const nom of ['read', 'alias']) assert.deepEqual(canon.origineImportee(nom, sf, tete), { module: 'src/data/index.ts', nom: 'read' });
-  assert.equal(canon.origineImportee('absent', sf, tete), null);
+  for (const nom of ['read', 'alias']) assert.deepEqual(liaisons.origineImportee(nom, sf, tete), { module: 'src/data/index.ts', nom: 'read' });
+  assert.equal(liaisons.origineImportee('absent', sf, tete), null);
   const verificateurs = new Set();
   const lexical = { ...contexte, checker: () => { const c = contexte.checker(); verificateurs.add(c); return c; } };
-  assert.deepEqual(calls(sf).map((n) => canon.estAppelDeclare(n, sf, { 'src/data/index.ts': ['read'] }, lexical)), ['read', 'read', 'read', null]);
+  assert.deepEqual(calls(sf).map((n) => liaisons.estAppelDeclare(n, sf, { 'src/data/index.ts': ['read'] }, lexical)), ['read', 'read', 'read', null]);
   assert.equal(verificateurs.size, 1);
   });
 });
@@ -187,18 +188,18 @@ test('origine de tête indexée sans checker, questions lexicales avec checker p
 test('contexte absent ou issu d’un autre AST homonyme refusé avant toute question', () => {
   const fichier = { rel: 'scripts/probe.ts', text: "import { read } from '../src/data/index'; read();" };
   return avecAnalyse(fichier, undefined, undefined, (sf, checker) => avecAnalyse(fichier, undefined, undefined, (autre, autreChecker) => {
-  const contexte = canon.contexteImports(sf, checker);
-  const etranger = canon.contexteImports(autre, autreChecker);
+  const contexte = liaisons.contexteImports(sf, checker);
+  const etranger = liaisons.contexteImports(autre, autreChecker);
   assert.notEqual(contexte.source, etranger.source);
   assert.notEqual(contexte.checker(), etranger.checker());
   const [appel] = calls(sf);
   for (const ctx of [undefined, etranger]) {
     const refuse = (e) => e instanceof TypeError && /contexte.*SourceFile/.test(e.message);
-    assert.throws(() => canon.liaisonImportee(appel.expression, sf, ctx), refuse);
-    assert.throws(() => canon.origineImportee('absent', sf, ctx), refuse);
-    assert.throws(() => canon.estAppelDeclare(appel, sf, {}, ctx), refuse);
+    assert.throws(() => liaisons.liaisonImportee(appel.expression, sf, ctx), refuse);
+    assert.throws(() => liaisons.origineImportee('absent', sf, ctx), refuse);
+    assert.throws(() => liaisons.estAppelDeclare(appel, sf, {}, ctx), refuse);
   }
-  assert.deepEqual(canon.liaisonImportee(appel.expression, sf, contexte), { spec: '../src/data/index', nom: 'read' });
+  assert.deepEqual(liaisons.liaisonImportee(appel.expression, sf, contexte), { spec: '../src/data/index', nom: 'read' });
   }));
 });
 
@@ -215,10 +216,10 @@ test('origine d’un appelé local : déclaration, déstructuration, réaffectat
     'const c = ns.read; c();',
   ].join('\n');
   return avecAnalyse({ rel: 'scripts/probe.ts', text: texte }, undefined, undefined, (sf, checker) => {
-    const contexte = canon.contexteImports(sf, checker);
+    const contexte = liaisons.contexteImports(sf, checker);
     const origine = (ligne) => {
       const appel = calls(sf).find((n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1 === ligne);
-      return canon.origineImportee(appel.expression, sf, contexte);
+      return liaisons.origineImportee(appel.expression, sf, contexte);
     };
     const lu = (nom) => ({ module: 'src/data/index.ts', nom });
     assert.deepEqual(origine(2), lu('read'));

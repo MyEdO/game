@@ -20,7 +20,7 @@ import { faitsAuJet } from './combat/critique';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
-import { seuilDeReussite } from '../engine/tests';
+import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { isUnarmed } from '../engine/items/arme';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';

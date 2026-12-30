@@ -21,7 +21,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refKey } from '../../engine/careerSlots';
 import { ciblePsyLue, libelleDeCible } from '../../engine/psych/ciblage';
-import { ciblesDeRancune } from '../../engine/psychology';
+import { ciblesDeRancune } from '../../engine/psych/ciblesAcquises';
 import { nomDIndividu } from '../monde/sceneNpc';
 import { findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import type { Combatant } from '../../engine/types';

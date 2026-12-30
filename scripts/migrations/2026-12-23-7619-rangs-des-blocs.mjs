@@ -1,6 +1,6 @@
 /**
  * Migration #7619 — sept adresses de prose suivent le découpage qui ne soude plus une ligne à intitulé au paragraphe de
- * la page suivante (`recollable`, `src/data/schemas/source/decoupe.ts`). Seuls les rangs `b0` et `b1` sont réécrits.
+ * la page suivante (`recollable`, `src/data/schemas/source/decoupe/chapitre.ts`). Seuls les rangs `b0` et `b1` sont réécrits.
  *
  * ENTRÉES :
  *   - les documents de `RANGS`  (les SEULS écrits)
@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { empreinteDe } from '../../src/data/schemas/source/decoupe.ts';
+import { empreinteDe } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { lireChapitre } from '../source/lecteur-fs.mjs';
 

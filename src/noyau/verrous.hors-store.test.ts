@@ -26,9 +26,20 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { buildScene } from './mapSpec';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from './monde/roomPortals';
+import { basculerLaPorteBatie, setDoorOpen } from './monde/gestesDePorte';
 import {
-  basculerLaPorteBatie, emptyScene, FABRIQUES_DE_CLE_D_ARETE, setDoorOpen, structureIsDown, verrouKey, verrousDe, verrousDeLArete, verrousMis, wallIsOpen,
-  type Scene, type SceneEntity, type Verrou, type WallSeg,
+  emptyScene,
+  FABRIQUES_DE_CLE_D_ARETE,
+  structureIsDown,
+  verrouKey,
+  verrousDe,
+  verrousDeLArete,
+  verrousMis,
+  wallIsOpen,
+  type Scene,
+  type SceneEntity,
+  type Verrou,
+  type WallSeg,
 } from './monde/scene';
 import { jeterAuRound, jouerLeRound, testEtendu } from './testEtendu.testkit';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';

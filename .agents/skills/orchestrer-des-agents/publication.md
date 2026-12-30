@@ -9,7 +9,7 @@ Commits intermédiaires `refs #N`, seul le solde clôt.
 - **Avant le commit de fermeture**, écris et stage `.claude/soldes/<N>.md` avec une seule section
   `## Restes`. Mets `RAS` seul si tout est soldé. Sinon, indique chaque reste sous la forme
   `- <reste> -> <disposition>`. Les dispositions sont définies par `checkRestesSection` et
-  `DISPOSITION_RE` dans la [porte du commit](../../../scripts/git-hooks/porte-du-commit.mjs).
+  `DISPOSITION_RE` dans la [porte du commit](../../../scripts/git-hooks/solde-du-ticket.mjs).
   Pour ce minimum hors écran, remplace la date par celle du jour et les deux preuves par tes résultats.
 
   ```md

@@ -13,15 +13,8 @@ import type { TestDesigne } from '../engine/skills';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
-import {
-  probabiliteDeReussite,
-  seuilModule,
-  type CadreDuTest,
-  type Cible,
-  type JetDeTest,
-  type LectureDuPorteur,
-  type ModulationDuJet,
-} from '../engine/tests';
+import { probabiliteDeReussite, seuilModule, type ModulationDuJet } from '../engine/probabilitesDeTest';
+import { type CadreDuTest, type Cible, type JetDeTest, type LectureDuPorteur } from '../engine/tests';
 import { passiveMods } from '../engine/trauma';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import { accueilDuGroupe } from './accueil';

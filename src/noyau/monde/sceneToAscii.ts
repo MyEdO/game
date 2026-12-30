@@ -20,12 +20,14 @@
  * grilles/legend/wallLegend/zoneLegend/relief dans le fichier `*.ascii.ts` + `*.ts` d'origine.
  */
 import { tableTotale } from '../../lib/tableTotale';
-import type { Scene, SceneEffectZone, WallOverlay, WallSeg } from './scene';
+import type { Scene, SceneEffectZone, WallSeg } from './scene';
+import type { WallOverlay } from './habillageDesMurs';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { heightAt, isDescriptiveZone, porteAuteur, tileAt, wallOverlayOf, WALL_OVERLAY_KEYS } from './scene';
+import { heightAt, isDescriptiveZone, porteAuteur, tileAt } from './scene';
+import { wallOverlayOf, WALL_OVERLAY_KEYS } from './habillageDesMurs';
 import { sceneZoneTiles } from './zones';
 import { glypheDe, terrainAbsent, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GLYPHES_RESERVES, GRAMMAIRE_ASCII, MARQUES_DU_PLAN } from '../../data/schemas/grammaire/carte-ascii';
@@ -90,7 +92,7 @@ const SEP_CLE = '\u001f';
 const wallCatKey = (door: boolean, window: boolean, overlay: WallOverlay) =>
   [door ? 1 : 0, window ? 1 : 0, ...WALL_OVERLAY_KEYS.map((k) => overlay[k] ?? '')].join(SEP_CLE);
 /** Clés d'un `WallSeg` que le format walled ne REPRÉSENTE pas → libellé de l'avertissement d'export.
- *  N+1 clé = UNE ligne ici (patron `WALL_OVERLAY_KEYS`, `noyau/monde/scene.ts`). */
+ *  N+1 clé = UNE ligne ici (patron `WALL_OVERLAY_KEYS`, `noyau/monde/habillageDesMurs.ts`). */
 const CLES_HORS_ASCII = {
   climb: 'arête(s) escaladable(s)',
   closed: 'porte(s) FERMÉE(S) par défaut',

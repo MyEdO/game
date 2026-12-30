@@ -1,7 +1,8 @@
-import type { WallOverlay, WallSeg } from './scene';
+import type { WallOverlay } from './habillageDesMurs';
+import type { WallSeg } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { wallOverlayOf } from './scene';
+import { wallOverlayOf } from './habillageDesMurs';
 import { terrainWalkable, terrainsAvecGlyphe } from './terrain';
 import { FOND_ECRIT, GRAMMAIRE_ASCII } from '../../data/schemas/grammaire/carte-ascii';
 

@@ -19,7 +19,7 @@
 // fonction passée en VALEUR comme membre `test` (`test: routeur`) ; un hôte lié par un autre nom qu'un import
 // nommé ou un espace de noms de `src/engine/flowCore.ts`.
 import { analyserCorpus, typescript } from './dialecte.mjs';
-import { contexteImports, estAppelDeclare } from './canonUnique.mjs';
+import { contexteImports, estAppelDeclare } from './liaisonsDuProgramme.mjs';
 import { parUnitesDeCode } from './lister.mjs';
 
 /** La marche d'exécution d'un Flow et son module, le FOYER des marcheurs (`src/marcheurs-de-flow-guard.test.ts`). */

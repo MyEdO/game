@@ -12,7 +12,7 @@ import { sonDEffet, type SonDEffet } from '../../data/schemas/sons/registre';
 import { heightAt, type Scene } from './scene';
 import type { MeteoDuLieu } from '../meteoDuLieu';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { shelterField, shelterSectionAt } from './volume/toits';
+import { shelterField, shelterSectionAt } from './volume/abris';
 
 type RegistreMeteo = Catalogue['ambiance.json']['iso']['weather'];
 type RegistreVisibilite = Catalogue['ambiance.json']['iso']['visibilite'];

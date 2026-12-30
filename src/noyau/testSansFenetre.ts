@@ -14,8 +14,8 @@ import {
   type DiceSpec,
 } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
+import { resolveOpposed } from '../engine/testOppose';
 import {
-  resolveOpposed,
   rollTest,
   type CeQueTeste,
   type JetDeTest,

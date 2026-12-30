@@ -6,15 +6,8 @@ import { RACINES_PAR_DEFAUT, adressesDuDepot, fichiersJsonDe } from '../../scrip
 import { violationsDesAdresses } from '../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { resoudreProse } from '../../scripts/source/resoudre.mjs';
-import {
-  fragmentBlocs,
-  fragmentCellule,
-  graphieDuFichier,
-  parseChapitre,
-  type ChapitreParse,
-  type Fragment,
-  type FragmentBlocs,
-} from './schemas/source/decoupe';
+import { fragmentBlocs, fragmentCellule, graphieDuFichier, parseChapitre } from './schemas/source/decoupe/chapitre';
+import { type ChapitreParse, type Fragment, type FragmentBlocs } from './schemas/source/decoupe/bloc';
 // Le prédicat de la règle 5, là où il est DÉFINI (partagé avec `no-html-in-prose.test.ts`).
 import { HTML_TAG } from './schemas/source/normalize';
 
@@ -35,7 +28,7 @@ const GARDE = {
     'largeur JUSTE est celle du dossier résolu (`largeurDeChapitre`, #1739).',
   primitive:
     '`resoudreProse` (`scripts/source/resoudre.mjs`) — le résolveur FAIL-CLOSED, qui compose le parseur ' +
-    'PUR `src/data/schemas/source/decoupe.ts` et le lecteur fs `scripts/source/lecteur-fs.mjs`. Aucun second ' +
+    'PUR `src/data/schemas/source/decoupe/chapitre.ts` et le lecteur fs `scripts/source/lecteur-fs.mjs`. Aucun second ' +
     'chemin de résolution : ce que la garde éprouve est exactement ce que le plugin `wfrp:prose-source` ' +
     'exécute au build et ce que les scripts Node exécutent par `materialiser`.',
   perimetre:
@@ -170,7 +163,7 @@ describe('résolution de la prose ADRESSÉE — toute `descRef` rend son texte, 
     // EFFET RÉEL À LA LIVRAISON (#1384 B2) : ZÉRO rouge — et la porte par laquelle un `<br>` pouvait
     // entrer est FERMÉE PAR LA LIB : une cellule résolue rend le saut de ligne IMPRIMÉ
     // (`brEnSaut`), un fragment de blocs recolle le `<br>` de ses lignes de table en espace
-    // (`decoupe.ts`, `mdAffichable`). Le cliquet reste PRÉVENTIF pour les 40 autres balises que
+    // (`decoupe/chapitre.ts`, `mdAffichable`). Le cliquet reste PRÉVENTIF pour les 40 autres balises que
     // `HTML_TAG` couvre, que l'extraction Marker peut semer ailleurs qu'en cellule.
     expect(
       rouges,

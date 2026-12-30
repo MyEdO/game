@@ -74,9 +74,9 @@ import {
   contexteDuJet,
   drCompte,
   verdictNaturel,
-  type VerdictDuJet,
   relireContre,
 } from '../engine/tests';
+import { type VerdictDuJet } from '../engine/paliersDeTest';
 import {
   bandeEntamee,
   deDEtape,

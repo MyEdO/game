@@ -313,8 +313,9 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                               rendu ; `Grade`, lien vertical lu par le noyau pour le déplacement),
                               `structureAppearance.types.ts` (`WALL_PARTS`),
                               `ambiance.types.ts` (`Visibility`)
-    source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe.ts` : sections,
-                                blocs, folios, empreinte `sumOf`, résolution d'une adresse `DescRef`) +
+    source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe/chapitre.ts` : sections,
+                                folios, résolution d'une adresse `DescRef` ; `bloc.ts` : blocs ;
+                                `unites.ts` : empreinte `sumOf` ; `table.ts`, `tables-de-section.ts`) +
                                 `normalize.ts` (normalisation de citation, source unique partagée avec
                                 `scripts/raw/_lib.mjs`). Module PUR : chargé tel quel par Node nu
                                 (`scripts/source/*.mjs`) et par vitest — d'où les imports internes à
@@ -329,7 +330,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
   hash.ts                     Hachage déterministe partagé (`hash32` FNV-1a, `seedStream`) : empreinte
                               de découpe et flux de graines.
 scripts/source/             Le côté NODE de la chaîne d'adressage de prose — entrées/sorties seulement,
-                            le parsing vit dans `src/data/schemas/source/decoupe.ts` (PUR). `lecteur-fs.mjs` rend
+                            le parsing vit dans `src/data/schemas/source/decoupe/chapitre.ts` (PUR). `lecteur-fs.mjs` rend
                             le chemin d'un chapitre (`cheminChapitre`), le lit et le mémorise, résolu à la
                             racine du dépôt d'où que le processus soit lancé ; `resoudre.mjs` porte les deux
                             portes FAIL-CLOSED (`resoudreProse` pour UNE entrée, `materialiser` pour une
@@ -414,7 +415,8 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   authoringAppearance.ts      types d'APPARENCE (`EntityAppearance` authorée, `Appearance` résolue,
                               `EspeceDApparence`) : portés par le
                               Combatant (#187, #2884)
-  tests.ts                    Tests & Degrés de Réussite (DR), tests opposés.
+  tests.ts                    Tests & Degrés de Réussite (DR) ; testOppose.ts (Test opposé, départage), paliersDeTest.ts
+                              (paliers d'issue, Test étendu), probabilitesDeTest.ts (chances, sans dé).
                               **INVARIANT — `base` = le Niveau de Compétence NU (Caractéristique +
                               Augmentations, LDB 09 l.17), PARTOUT.** Tout modificateur (Avantage,
                               États, Soutien, ward, Difficulté…) voyage dans le `modifier`/la cible,
@@ -535,7 +537,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combat/                     flux de combat tour par tour (IA, attaques, effets, fin de combat), un module
                               par sujet : registre.ts (tables posées au jeu), derouleDuTour.ts, tourPilote.ts,
                               attaque.ts, defense.ts, resolution.ts, coup.ts, critique.ts, deplacement.ts,
-                              incantation.ts, lancer.ts, surincantation.ts, psychologie.ts, finDeCombat.ts…
+                              incantation.ts, etapesDuMage.ts, dissipation.ts, lancer.ts, apresLeLancer.ts,
+                              surincantation.ts, psychologie.ts, finDeCombat.ts…
                               Chaque importeur nomme le module qui déclare ce qu'il lit. Hors du dossier :
                               monde/combatGeometry.ts (géométrie pure),
                               combatPlacement.ts (gestes de placement qui écrivent la bataille),
@@ -578,10 +581,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 42 types exportés,
-                            dont 25 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
-                            MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
-                            `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 36 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 12
+                            MANUSCRITS : `Scene`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
                             `SceneDesCouronnes` (la scène vue par ses nappes de toit, par les ornements de
                             son bâti et par ses couronnes, tirées de `CHAMPS_DES_TOITS`, `CHAMPS_DU_BATI`
@@ -590,10 +592,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `PORTEURS_DU_TYPE`), `ActionAuthoree` (geste authoré d'une instance de décor),
                             `SceneEffectZone` (corps du document), `Layer` (l'infer du schéma dont `tiles`
                             est ÉLARGI à l'alias de terrain de `defs-scenes/scene.ts` : `idDe('terrain')`
-                            brande l'id qu'il rend, et l'authoring TS n'est pas parsé), `WallOverlay` (ce
-                            qu'un char de légende d'arête ÉCRIT sur une arête : `structure`/`appearance`),
-                            `Atterrissage` (où l'on atterrit en quittant une surface,
-                            `surfaceDAtterrissage`), `CellSide` (alias primitif). Comptes
+                            brande l'id qu'il rend, et l'authoring TS n'est pas parsé), `CellSide` (alias
+                            primitif). Comptes
                             et liste GATÉS par `src/scene-field-editability-guard.test.ts`.
                             Les types que la donnée lit vivent avec leurs schémas : l'union `Effect` et
                             ses deux annotations du `z.lazy` (`DelayedEffect`, `PetitePriere`) dans
@@ -601,6 +601,10 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             dans `defs-scenes/scene.ts`.
                             `CellSide` = l'ARÊTE d'une case (quel bord porte un mur) ; le CAP, lui, vit
                             au foyer des caps (`geometry/dir8.ts`)
+  monde/sceneDeLaPartie.ts    La scène et ce que la partie y change : sols posés, bâtiments déplacés, repos
+  monde/escalade.ts           Une arête qu'on franchit : cote de son pied, chute, où l'on atterrit (`surfaceDAtterrissage`)
+  monde/gestesDePorte.ts, vueDesAretes.ts, habillageDesMurs.ts   Une arête : sa porte et son verrou, ce qu'elle
+                              laisse voir, ce qu'un char de légende d'arête y ÉCRIT (`WallOverlay`)
   monde/seating.ts            ASSISE — source UNIQUE des places assises d'une Scène : `seatSlotsOf`
                               (places déclarées par le TYPE de décor → abord EFFECTIF, jamais partagé
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,

@@ -16,7 +16,7 @@ import type { PropulsionDuNavire } from './shipBuild';
 import { entreeDuCritiqueDeNavire } from './critiquesAuRegistre';
 import { drDuCritiqueDeNavire, navigationSousSesEtats } from './shipCritical';
 import { possesses } from './skills';
-import { palierDuJet } from './tests';
+import { palierDuJet } from './paliersDeTest';
 import type { Combatant, LigneDeDR } from './types';
 
 type AirNavigationData = Catalogue['air-navigation.json'];

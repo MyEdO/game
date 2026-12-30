@@ -7,18 +7,16 @@ import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src
 import {
   accrocheDuProfil,
   auRangDuTalent,
-  auxTraitsPrecises,
-  avecLeTrait,
   especesDuProfil,
   libelleDe,
   personnageDuProfil,
-  sortsDuPersonnage,
   specialisationLibre,
   specialisationsDe,
-  traitsAProposer,
   type SceneEntity,
   catalogue,
 } from '../atelier';
+import { auxTraitsPrecises, avecLeTrait, traitsAProposer } from '../traits';
+import { sortsDuPersonnage } from '../magie';
 import { ouvrirLaRencontre } from '../combatDeRencontre';
 import {
   choisir,

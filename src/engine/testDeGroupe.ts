@@ -6,7 +6,8 @@ import { maxBy } from './pick';
 import { isOutOfAction, sourcesDAvantage } from './conditions';
 import { soldeDuTest } from './reverseToken';
 import { getTestPolicy } from './testPolicy';
-import { avecSource, cibleDuTest, probabiliteDeReussite } from './tests';
+import { avecSource, cibleDuTest } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import {
   aidantsEligibles,
   assistantsDe,

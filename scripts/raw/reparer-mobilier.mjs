@@ -21,7 +21,8 @@
 import { writeFileSync } from 'node:fs'
 import { readText } from './_lib.mjs'
 import { sansJeton } from './lib/mobilier.mjs'
-import { cellulesDe, estLigneDeTable, estSeparateur } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
+import { estLigneDeTable } from '../../src/data/schemas/source/decoupe/bloc.ts'
 import { sitesDuLivre } from './sonde-mobilier.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 

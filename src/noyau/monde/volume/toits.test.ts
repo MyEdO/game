@@ -1,23 +1,21 @@
 import { describe, it, expect } from 'vitest';
+import { buildRoofs } from './geometrieDuToit';
+import { clearedSpace } from './abris';
 import {
-  buildRoofs,
-  clearedSpace,
   fieldHeightAt,
-  gableEnds,
   roofPans,
   massRoomZoneIds,
   massSpaceCells,
-  nappeDeCorps,
   nappeKey,
   resolveMass,
-  pansDesNappes,
-  pignonsDesNappes,
   resolveNappes,
   riseAt,
   type NappeDeCorps,
   type NappeDEmprise,
   type RoofShapeSpec,
 } from './toits';
+import { gableEnds, pignonsDesNappes } from './pignons';
+import { nappeDeCorps, pansDesNappes } from './pansDuToit';
 import { massFootprintCells } from '../buildings';
 import type { Face, GP } from './types';
 import { WALL_H_M } from '../iso';

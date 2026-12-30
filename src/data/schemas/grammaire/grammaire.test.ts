@@ -35,7 +35,7 @@ import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 import { proseAdressable, versDisque } from './prose';
 import { PROSE_INLINE_TOLEREE } from './prose-inline';
-import type { DescRef as DescRefParseur } from '../source/decoupe';
+import type { DescRef as DescRefParseur } from '../source/decoupe/bloc';
 import { ref, refs, specRef, refOuSpec, pick, tirageSurTable, idDe, type Id } from './ref';
 import { estSpecialisable, refusDeSpec } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';

@@ -1,6 +1,7 @@
 
 import { afflictionsFinies, dUnSort, entreeSansObjet, rangDeLaPose, rangDuTraitARetirer } from './sansObjet';
-import { effectivePsychTraits, isPsychAfflictionActive, possedeLeTraitPsy, psychResolution, suppressPsychTraits, traitOuRemplacant } from '../psychology';
+import { effectivePsychTraits, isPsychAfflictionActive, psychResolution, suppressPsychTraits } from '../psychology';
+import { possedeLeTraitPsy, traitOuRemplacant } from '../psych/ciblesAcquises';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';

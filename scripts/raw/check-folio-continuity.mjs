@@ -24,7 +24,7 @@ import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 // Cet instrument juge la FORME de tout ce qui est servi, l'index COMPRIS : son stock le nomme sous
 // son numéro d'extraction (`AA 0 folio -2`). D'où `estNomDExtraction` / `numeroDExtraction`, et non
 // le prédicat de CHAPITRE. Les volets ENTRE fichiers, eux, ne lisent que les chapitres (`numeroDuFichier`).
-import { estNomDExtraction, ligne1DePlage, numeroDExtraction, numeroDuFichier, plageDeLigne1 } from '../../src/data/schemas/source/decoupe.ts'
+import { estNomDExtraction, ligne1DePlage, numeroDExtraction, numeroDuFichier, plageDeLigne1 } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { cleDeSite, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'

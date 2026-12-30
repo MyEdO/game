@@ -5,10 +5,8 @@ import {
   valeurDuPersonnage,
   aLIdentifiant,
   auProfil,
-  brouillonSuiviNeuf,
   divinitesOffertes,
   diviniteDuSuivi,
-  suiviALaDivinite,
   sousTitreDOffice,
   carrieresOuvertes,
   dEspece,
@@ -20,12 +18,13 @@ import {
   figureDuPersonnage,
   libelleDe,
   parcoursDuPersonnage,
-  type AidesChoisies,
   type BrouillonSuivi,
   type Parcours,
   type SceneEntity,
   type Statbloc,
 } from '../atelier';
+import { brouillonSuiviNeuf, suiviALaDivinite } from '../magie';
+import { type AidesChoisies } from '../gabarits';
 import { DESCRIPTIONS_D_OFFICE, type Descriptions } from '../../../src/hote/ficheDePnj';
 import type { Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
 import { gestesDesRencontres } from '../gestesDesRencontres';

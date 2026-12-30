@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, wallBetween, isWalkable, wallIsOpen, doorIsOpen, doorAt, type WallSeg, type Scene } from './scene';
+import { emptyScene, wallBetween, isWalkable, wallIsOpen, doorIsOpen, type WallSeg, type Scene } from './scene';
+import { doorAt } from './gestesDePorte';
 import { roofHidden } from './buildings';
 import { couvertDuTir, lineOfSightCover } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

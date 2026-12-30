@@ -150,7 +150,7 @@ export const contexteDeTestSchema = enumNomme({
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 80 l.11-23 ; HEPG 51 l.197-208 */
 export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
-/** Le palier d'un jet (`palierDuJet`, `engine/tests.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
+/** Le palier d'un jet (`palierDuJet`, `engine/paliersDeTest.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
 export const palierDuJetSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 93 l.60-62). */

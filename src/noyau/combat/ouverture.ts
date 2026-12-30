@@ -5,16 +5,8 @@ import { campOf } from '../../engine/relations';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { corpsDe, coteDeLEmpreinte, directionDesCorps, distanceAuSol, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { DIR8_DELTA, type Dir8, facingToward, secteurDe } from '../../geometry/dir8';
-import {
-  type EncounterDef,
-  type Scene,
-  type SceneDeLaPartie,
-  type SceneEntity,
-  dansLaZoneJouable,
-  isMerScene,
-  porteMasquee,
-  structureIsDown,
-} from '../monde/scene';
+import { type EncounterDef, type Scene, type SceneEntity, dansLaZoneJouable, isMerScene, porteMasquee, structureIsDown } from '../monde/scene';
+import { type SceneDeLaPartie } from '../monde/sceneDeLaPartie';
 import { applyShipPostes, autoFormCrews, poserLAltitude, renforcerLaPiece, translaterFormation, vehiculeDeBord } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
 import { mostArmedSide } from '../monde/shipBattery';

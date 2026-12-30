@@ -25,7 +25,8 @@ import { OUTILS_SHELL, commandeDe } from '../guards/lib/contratGarde.mjs'
 import { dossierDesSuivis } from '../guards/lib/gitPorte.mjs'
 import { JOURNAL, argumentsDuSuivi, ligneDeLien } from '../ops/suivi.mjs'
 import { relire } from '../ops/suiviFichiers.mjs'
-import { basenameExecutable, pipelinesDeJetons, sansRedirections } from '../guards/lib/commandeShell.mjs'
+import { basenameExecutable } from '../guards/lib/enrobeursDeCommande.mjs'
+import { pipelinesDeJetons, sansRedirections } from '../guards/lib/commandeShell.mjs'
 import { sousAgent } from '../guards/lib/contratGarde.mjs'
 
 /** Le script lancé par un segment `node <…>/scripts/ops/suivi.mjs`. */

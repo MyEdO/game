@@ -29,7 +29,7 @@ import {
 } from './cargaison.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { sellOfferPct } from '../engine/landCargo';
 import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
 import { t } from '../i18n';

@@ -26,7 +26,7 @@ import { refusDuLieuOccupe } from './compagnies';
 import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
-import type { VerdictDuJet } from '../engine/tests';
+import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { IssueDuGroupe } from '../engine/combat';
 import { offreDeFrappe } from './etapeDAttaque';
 

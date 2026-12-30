@@ -1,6 +1,7 @@
 /** L'opacité des arêtes sur la carte livrée de La Diligence (`src/scenes/arete-opacite.test.ts` pour les contrats). */
 import { describe, it, expect } from 'vitest';
-import { wallBetween, wallOnSight, type Scene } from '../../../src/noyau/monde/scene';
+import { wallBetween, type Scene } from '../../../src/noyau/monde/scene';
+import { wallOnSight } from '../../../src/noyau/monde/vueDesAretes';
 import { couvertDuTir } from '../../../src/noyau/monde/lineOfSight';
 import { findStructureById } from '../../../src/data';
 import { paquetDuJeu } from '../../../src/noyau/index';

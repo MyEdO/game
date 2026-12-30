@@ -5,7 +5,8 @@ import type { FermetureDuJet } from '../../engine/journal';
 import { annulationLevee, pendingOf, slotDe, slotLu } from './slot';
 import type { Get } from '../flowTypes';
 import type { Combatant, ReverseQuery } from '../../engine/types';
-import { type Cible, type TestResult, type VerdictDuJet, cibleBrute } from '../../engine/tests';
+import { type Cible, type TestResult, cibleBrute } from '../../engine/tests';
+import { type VerdictDuJet } from '../../engine/paliersDeTest';
 import {
   type EvaluationDeRangee,
   type IssueDuDe,

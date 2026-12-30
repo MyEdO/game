@@ -7,7 +7,7 @@ import { entiteDeLaLigne } from '../combatLog';
 import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
-import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
+import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/testOppose';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

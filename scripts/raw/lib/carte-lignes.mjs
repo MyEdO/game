@@ -14,7 +14,8 @@ import { readFileSync } from 'node:fs'
 import { SUIVI, ceQuiChange, depotDe, imageDeHead, lireEnLot } from '../../guards/lib/gitPorte.mjs'
 import { hunksDe } from '../../guards/lib/hunks.mjs'
 import { normalize } from '../_lib.mjs'
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estSeparateur } from '../../../src/data/schemas/source/decoupe/table.ts'
+import { estLigneDeTable, stripSpans } from '../../../src/data/schemas/source/decoupe/bloc.ts'
 
 /** @typedef {import('../../guards/lib/hunks.mjs').Hunk} Hunk */
 /** @typedef {{ ligne: number } | { supprimee: true } | { ambigue: true, candidates: number[] }} Destin */

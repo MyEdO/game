@@ -17,7 +17,8 @@ import {
 } from './cssCouches.mjs'
 import { RACINE_DES_SOURCES, importsDansLArbre, nomsDImport, nomsDImportDe } from './cssImages.mjs'
 import { CHEMIN_TSCONFIG, estModule } from './importGraph.mjs'
-import { MOTIF_MIN, declarationsDuMessage, gesteSurLesCommitsFautifs, mesuresNonCouvertes } from './stocksNominatifs.mjs'
+import { MOTIF_MIN } from './stocksNominatifs.mjs'
+import { declarationsDuMessage, gesteSurLesCommitsFautifs, mesuresNonCouvertes } from './cliquetsDuMessage.mjs'
 
 /** Le mot-clé de la ligne de message. */
 const MOT_RECLASSEMENT = 'RECLASSEMENT'

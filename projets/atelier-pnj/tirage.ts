@@ -1,15 +1,14 @@
 /** La rencontre tirée au hasard de l'Atelier des PNJ : les milieux où tirer une bande (`tirerUneBande`), et la valeur d'un
  *  camp dont on la vise. MyEdO/game#6553 */
 import { candidatsDesMilieux, type Candidat } from '../../src/noyau';
+import { brouillonSuiviNeuf, tirageDuHasard } from './magie';
 import {
-  brouillonSuiviNeuf,
   catalogue,
   entreesDuCodex,
   faconPJ,
   identifie,
   personnageDuProfil,
   profilDeLEspece,
-  tirageDuHasard,
   valeurDuPersonnage,
   type Choix,
   type Equipe,

@@ -12,7 +12,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
 import { buildings } from '../data';
-import { fragmentBlocs, parseChapitre } from '../data/schemas/source/decoupe';
+import { fragmentBlocs, parseChapitre } from '../data/schemas/source/decoupe/chapitre';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { gele, refusDe } from './porteDuProjet.testkit';
 import { auChemin } from '../lib/objet.mjs';

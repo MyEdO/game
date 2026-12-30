@@ -71,19 +71,8 @@ import { surprendreParLInvisible } from './arme';
 import { leverParLaTrahison } from './coup';
 import { magieDuLieu } from '../magieDuLieu';
 import { garanti } from '../../lib/garanti';
-import {
-  autrePart,
-  castRefused,
-  ciblesDesignables,
-  domaineDe,
-  objetEnJeu,
-  objetsQueViseLeSort,
-  optionsDePortee,
-  porteeDuSort,
-  poserApresLeLancer,
-  poserLaZoneDuSort,
-  voisinsDeLaZone,
-} from './incantation';
+import { autrePart, castRefused, domaineDe, objetEnJeu, objetsQueViseLeSort, optionsDePortee, porteeDuSort } from './incantation';
+import { ciblesDesignables, poserApresLeLancer, poserLaZoneDuSort, voisinsDeLaZone } from './apresLeLancer';
 import { combatConditionCtx, projectileFrappe } from './flowEval';
 import { markAttacked } from '../../engine/engagement';
 import { auDomaineDuLancement, domaineDuLancement, partsDuSort } from '../../engine/grimoire';

@@ -20,7 +20,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { peutTenter, testValue } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTesteur } from '../engine/conditions';
-import { drDesCentDes, probabiliteDeReussite } from '../engine/tests';
+import { drDesCentDes, probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import type { Combatant } from '../engine/types';
 import { estimeDuChef, estRival, loyauteDuChef } from '../engine/vieDeChef';
 import { garanti } from '../lib/garanti';

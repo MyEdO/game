@@ -28,7 +28,7 @@ import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import type * as TS from 'typescript/ast';
 import { draineEtapes } from './cascade.testkit';
-import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
+import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/liaisonsDuProgramme.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
 import { learnableSpells } from '../engine/grimoire';

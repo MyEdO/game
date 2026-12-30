@@ -1,6 +1,6 @@
 // LES TOITS DE LA REVUE D'UN KIT DE TOIT (#4471) : par toit de `TOITS`, une croupe d'école (pans de pente 1), une croupe
 // en L et une croupe en croix couvertes de la couverture `<couverture>`, ce que le noyau en sert à un hôte : ses pans
-// et leurs soffites (`pansDesNappes`, `src/noyau/monde/volume/toits.ts`), des polygones `{ x, y, h }` (cases centrées,
+// et leurs soffites (`pansDesNappes`, `src/noyau/monde/volume/pansDuToit.ts`), des polygones `{ x, y, h }` (cases centrées,
 // mètres), et ses pièces de toit posées (`piecesDeToitDeLaScene`, `src/noyau/monde/piecesDeToit.ts`), que
 // `toit/revue.py` pose comme l'hôte. Écrit sur la sortie standard `{ metresParCase, toits: { <toit>: { pans, pieces } } }`.
 //   node scripts/personnage-3d/toit/poses.mjs <couverture>

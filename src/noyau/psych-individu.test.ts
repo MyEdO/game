@@ -5,9 +5,8 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
-} from '../engine/psychology';
+import { ciblesDePulsion, psychBranchOps, psychImmuneToFrom, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur } from '../engine/psychology';
+import { sansCiblesPsyInconnues } from '../engine/psych/ciblesAcquises';
 import { psychDRAdjust } from '../engine/combat';
 import { applyOps } from '../engine/ops';
 import { socialPsychMod } from '../engine/skills';

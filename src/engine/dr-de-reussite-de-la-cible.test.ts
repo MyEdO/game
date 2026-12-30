@@ -7,8 +7,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { getTestPolicy } from './testPolicy';
 import {
-  bumpSL, cibleBrute, cibleDe, cibleDuJetDeCombat, evaluateTest, forcedTR, jeterLeDe, poserLaLectureDuPorteur, rejeuSansLaLigne, seuilDeReussite, type TestResult,
+  bumpSL,
+  cibleBrute,
+  cibleDe,
+  cibleDuJetDeCombat,
+  evaluateTest,
+  forcedTR,
+  jeterLeDe,
+  poserLaLectureDuPorteur,
+  rejeuSansLaLigne,
+  type TestResult,
 } from './tests';
+import { seuilDeReussite } from './probabilitesDeTest';
 import { JET_DE_TEST } from './tests.testkit';
 
 const CAT = { '4e': catalogueAvec({}), '5e': catalogueAvec({}, { regles: {}, coeur: '5e' }) };

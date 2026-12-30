@@ -38,20 +38,9 @@ import { poseDeLaZone } from '../targetingHolder';
 import { incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import { finirLIncantation } from './jetDIncantation';
 import type { Pt } from '../monde/path';
-import {
-  castRefused,
-  deplacerLesZones,
-  domaineDe,
-  formeDuLancer,
-  optionDeDepart,
-  placedZoneValidAt,
-  placingZoneOf,
-  poseDuSort,
-  refusSurLaCase,
-  visesDeLaPose,
-  voisinsDeLaZone,
-  zonesDuLancer,
-} from './incantation';
+import { castRefused, domaineDe, formeDuLancer, optionDeDepart, refusSurLaCase, zonesDuLancer } from './incantation';
+import { deplacerLesZones, placedZoneValidAt, placingZoneOf, poseDuSort, visesDeLaPose } from './poseDuSort';
+import { voisinsDeLaZone } from './apresLeLancer';
 import type { PoseCouverte, PoseDeZone } from '../monde/zones';
 import { choixDuLanceur, drDeSurincantation, effectiveSpellOf, epreuveDue } from './surincantation';
 import { ancreDeLaZdE } from '../../engine/spellRange';

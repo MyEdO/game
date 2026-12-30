@@ -1,7 +1,8 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { captureMutation, applyMutation, type SceneMutation } from './sceneInstance';
-import { emptyScene, doorIsOpen, setDoorOpen, type Scene, type WallSeg } from './scene';
+import { emptyScene, doorIsOpen, type Scene, type WallSeg } from './scene';
+import { setDoorOpen } from './gestesDePorte';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { removeEntities, removeEntity } from '../combatPlacement';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';

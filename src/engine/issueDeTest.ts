@@ -5,18 +5,8 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isFumble } from './oups';
 import { getTestPolicy } from './testPolicy';
-import {
-  auDRRequis,
-  estJete,
-  issueAgregee,
-  verdictNaturel,
-  verdictStupefiantAuDouble,
-  type DR,
-  type EchecSansJet,
-  type JetPose,
-  type Verdict,
-  type VerdictDuJet,
-} from './tests';
+import { auDRRequis, estJete, issueAgregee, verdictNaturel, type DR, type EchecSansJet, type JetPose, type Verdict } from './tests';
+import { verdictStupefiantAuDouble, type VerdictDuJet } from './paliersDeTest';
 
 declare const MARQUE_ISSUE: unique symbol;
 

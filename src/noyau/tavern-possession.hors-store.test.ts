@@ -12,7 +12,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';
 import { initialNet } from './etat';
-import { HABITUE } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

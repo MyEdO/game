@@ -6,7 +6,7 @@ import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { hasCondition } from '../../engine/conditions';
-import { resolveOpposed } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
 import { jete } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 

@@ -22,8 +22,6 @@ import {
   jeterLeDe,
   forcedTR,
   rejeuSansLaLigne,
-  resolveOpposed,
-  type OpposedResult,
   cibleDe,
   cibleDuTest,
   cibleDuJetDeCombat,
@@ -32,7 +30,6 @@ import {
   type MalusDuJet,
   type Cible,
   isDoubleRoll,
-  opposedReasons,
   exactDifficultyFromModifier,
   cibleMesuree,
   hydrateTR,
@@ -40,8 +37,6 @@ import {
   TestResult,
   type JetDeTest,
   type JetPose,
-  type VerdictReason,
-  type VainqueurOppose,
   reverseRoll,
   meilleureIssue,
   avecSource,
@@ -50,6 +45,7 @@ import {
   type De,
   type Jeteur,
 } from './tests';
+import { resolveOpposed, type OpposedResult, opposedReasons, type VerdictReason, type VainqueurOppose } from './testOppose';
 import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
 import { campOf } from './relations';

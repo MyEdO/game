@@ -122,24 +122,23 @@ import {
   estPrudent,
   refusDuPrudent,
 } from './deplacement';
+import { contreLanceurPrevu, passeLeContreSortDe } from './dissipation';
 import {
-  contreLanceurPrevu,
   runesAPortee,
   refusDIncanter,
   autrePart,
   refusDuSupport,
   sortAuSupport,
   jetNaturelDIncantation,
-  passeLeContreSortDe,
   soutienDeLaFocalisation,
   SANS_PALIER,
   porteePropreDuSort,
-  voisinsDeLaZone,
   refusDeLaCibleNommee,
   refusSelonLaCible,
-  meilleureZone,
   zonesDuLancer,
 } from './incantation';
+import { voisinsDeLaZone } from './apresLeLancer';
+import { meilleureZone } from './poseDuSort';
 import { counterspellCandidates } from './contreSort';
 import { jetNaturelDeFocalisation } from './etapes';
 import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } from './lancer';

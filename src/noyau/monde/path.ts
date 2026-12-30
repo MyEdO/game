@@ -1,19 +1,7 @@
 /** Déplacement : cases atteignables et chemins par parcours en largeur sur une grille, par l'espace de la scène au
  *  déplacement libre (`espaceDeLaScene.ts`). Le mode se tranche ici, jamais chez l'appelant. */
-import {
-  Scene,
-  isWalkable,
-  obstacleSolide,
-  edgeOf,
-  surfaceLink,
-  climbEdgeBetween,
-  wallIsOpen,
-  heightAt,
-  solSepare,
-  tileAt,
-  plancherPresent,
-  dansLaZoneJouable,
-} from './scene';
+import { Scene, isWalkable, obstacleSolide, edgeOf, wallIsOpen, heightAt, solSepare, tileAt, plancherPresent, dansLaZoneJouable } from './scene';
+import { surfaceLink, climbEdgeBetween } from './escalade';
 import { entityBlockedAt } from './sceneRules';
 import { decorDuTerrain, terrainDeCoque, terrainOpaque } from './terrain';
 import { gradeBetween } from './relief';

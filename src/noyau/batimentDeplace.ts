@@ -9,9 +9,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { structureFaceCells } from '../engine/structures';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
-import {
-  collapsedTileKey, FABRIQUES_DE_CLE_D_ARETE, isWalkable, poserLesSols, type ArchitectureBody, type BatimentDeplace, type Layer, type Scene, type SceneDeLaPartie, type WallSeg,
-} from './monde/scene';
+import { collapsedTileKey, FABRIQUES_DE_CLE_D_ARETE, isWalkable, type ArchitectureBody, type Layer, type Scene, type WallSeg } from './monde/scene';
+import { poserLesSols, type BatimentDeplace, type SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import { porterLEntite } from './planDeNavire';
 import { bodyFootCells } from './sceneEdit/toitures';
 import { decalage, porterLesCases } from './translationDeLaScene';

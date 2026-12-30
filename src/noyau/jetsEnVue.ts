@@ -58,12 +58,8 @@ import {
   type EchecSansJet,
   type CeQueTeste,
   type JetDeTest,
-  type OpposedResult,
   auDRRequis,
   type OrigineDuJet,
-  palierDuJet,
-  seuilDeReussite,
-  seuilModule,
   type TestResult,
   reverseRoll,
   bumpSL,
@@ -73,8 +69,10 @@ import {
   type CibleMesuree,
   verdictNaturel,
   type CadreDuTest,
-  type VerdictDuJet,
 } from '../engine/tests';
+import { type OpposedResult } from '../engine/testOppose';
+import { palierDuJet, type VerdictDuJet } from '../engine/paliersDeTest';
+import { seuilDeReussite, seuilModule } from '../engine/probabilitesDeTest';
 import type { TestJete } from './bus';
 import {
   castInfo,

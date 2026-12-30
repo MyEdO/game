@@ -1,10 +1,7 @@
 import {
   edgeOf,
   isWalkable,
-  ouvrirLesPortesBaties,
-  porteBatieOuverte,
   porteEnJeu,
-  setDoorOpen,
   structureIsDown,
   verrousDe,
   verrousDeLArete,
@@ -14,6 +11,7 @@ import {
   type Scene,
   type WallSeg,
 } from './scene';
+import { ouvrirLesPortesBaties, porteBatieOuverte, setDoorOpen } from './gestesDePorte';
 import { pointDeCase, tileKey, walkComponentAt, walkComponentsFrom, walkNeighbors, type Pt } from './path';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

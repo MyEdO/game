@@ -68,7 +68,8 @@ import type { EffetDuCoup } from './pendings/suiteDuCoup';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil } from './shipCrew';
-import type { Scene, SceneDeLaPartie, VictoryCondition } from './monde/scene';
+import type { Scene, VictoryCondition } from './monde/scene';
+import type { SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import type { RaisonDeLIssue } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
@@ -1494,7 +1495,7 @@ export interface EtatDeJeu {
   alterationsDuMarche: import('../engine/seaVoyage').AlterationDuMarche[];
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 40 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
-  landMarket: import('./landMarketFlow').LandMarketState | null;
+  landMarket: import('./marcheTerrestre/etat').LandMarketState | null;
   /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 40 l.25 */
   etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 80 l.5 */

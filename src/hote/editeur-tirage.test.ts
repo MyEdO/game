@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene, type SceneEntity } from '../noyau/monde/scene';
 import { editer, entiteDeLaSelection, ouvrirLEdition, projetEdite, sceneEditee, type GesteDEdition, type SessionDEdition } from '../noyau/index';
-import { refusDuTirage } from '../noyau/edition/session';
+import { refusDuTirage } from '../noyau/edition/tirages';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {

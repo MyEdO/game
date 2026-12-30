@@ -8,13 +8,12 @@ import {
   type CeQueTeste,
   type Cible,
   type CibleMesuree,
-  type IssueDecidee,
   type JetDeTest,
   type MalusDuJet,
   type TestResult,
-  type VerdictDuJet,
   cibleDe,
 } from '../../engine/tests';
+import { type IssueDecidee, type VerdictDuJet } from '../../engine/paliersDeTest';
 import type { SourceDUsage } from '../../engine/issueDeSeance';
 import type { MenaceId } from '../../engine/menace';
 import type { DiceSpec } from '../../engine/dice';

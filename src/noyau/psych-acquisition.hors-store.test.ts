@@ -19,7 +19,7 @@ import { bandStep } from './rollSeam';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
+import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psych/ciblesAcquises';
 import { t } from '../i18n';
 import { ciblePsy, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { entreeDeFait } from '../engine/faits';

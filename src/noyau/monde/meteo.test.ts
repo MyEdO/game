@@ -5,7 +5,7 @@ import { sonDEffet } from '../../data/schemas/sons/registre';
 import { MAX_PRECIP, fxDuLieu, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan } from './meteo';
 import { emptyScene, type BuildingMass, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { isSheltered, shelterField } from './volume/toits';
+import { isSheltered, shelterField } from './volume/abris';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];

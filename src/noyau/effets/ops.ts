@@ -29,7 +29,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { crochetDePoussee } from '../combat/poussee';
 import { crochetDImparfaite } from '../combat/contrecoupDuSort';
 import { crochetDuCavalier, crochetDeTeleportation, crochetsDInvocation, crochetDeLaFrayeur } from '../combat/crochets';
-import { crochetDeZoneDeplacee } from '../combat/incantation';
+import { crochetDeZoneDeplacee } from '../combat/poseDuSort';
 import { crochetDeZone } from '../combat/coup';
 import { crochetDeLOups } from '../combat/passive';
 import { ouvrirLesContagions } from '../combat/finDeCombat';

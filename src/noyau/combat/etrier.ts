@@ -7,7 +7,7 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import { isOutOfAction, poserLEtat, retirerLEtat, sourceDeLEtat, syncDerivedConditions } from '../../engine/conditions';
 import { seDeplace } from '../../engine/coque';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
-import { isAstoundingFailure } from '../../engine/tests';
+import { isAstoundingFailure } from '../../engine/paliersDeTest';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';

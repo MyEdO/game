@@ -176,7 +176,9 @@ import { immuniseALaPeurDe, journaliserPsy, resolveCombatPsychRow, psychRowMeta 
 import { perdreToutLElan, applyAuContact } from './tourPilote';
 import { glisseDeLaMain, confierLaSuiteDeLEtape, ouvrirLaSerieSubie, sortirDeLaSerieSubie } from './attaque';
 import { manquerLActeHostile } from './protection';
-import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue } from './incantation';
+import { castSpell, poserLIncantationRetenue } from './incantation';
+import { rendreLaTouche } from './apresLeLancer';
+import { etapeDeDissipation } from './etapesDuMage';
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';

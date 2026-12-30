@@ -29,7 +29,7 @@ import { modificateursDeStatut } from './skills';
 import { coteDesStatuts, statutPourLInterlocuteur } from './social';
 import { competenceEnCarriere } from './talentEffects';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestSteps } from './tests';
+import { extendedTestSteps } from './paliersDeTest';
 import type { Combatant } from './types';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];

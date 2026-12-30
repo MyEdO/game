@@ -11,7 +11,7 @@ import type { CampaignVessel } from './etat';
 import type { WorldMap } from './worldMap';
 import { findCargoById, type CargoDef } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { devisDAchatEnPort } from './portFlow';
 import { composerLeJeu } from '../hote/catalogue';
 import { withBourseMoney } from '../engine/bourse';

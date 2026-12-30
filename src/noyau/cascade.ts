@@ -104,8 +104,6 @@ import {
   evaluateTest,
   combinerLesTests,
   bestForcedRoll,
-  resolveOpposed,
-  opposedBranchSuccess,
   estJete,
   hydrateTR,
   refusSansJet,
@@ -121,12 +119,12 @@ import {
   reverseRoll,
   drCompte,
   forcedTR,
-  deciderLeTest,
   jetPose,
-  type IssueDecidee,
   auDRRequis,
   sommeDesDRComptes,
 } from '../engine/tests';
+import { resolveOpposed, opposedBranchSuccess } from '../engine/testOppose';
+import { deciderLeTest, type IssueDecidee } from '../engine/paliersDeTest';
 import { issueDeTest } from '../engine/issueDeTest';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
@@ -834,7 +832,7 @@ export function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRo
  * toutes les rangées. `undefined` = étape non opposée (jet simple sur la cible).
  *
  * CONTRAT d'une étape OPPOSÉE : sa `base` est NUE (Niveau de Compétence, `LDB 09 l.17`) — c'est elle
- * qui DÉPARTAGE à DR égal (`LDB 12 l.160`, `engine/tests.openValues`), et une valeur SOUTENUE y
+ * qui DÉPARTAGE à DR égal (`LDB 12 l.160`, `engine/testOppose.openValues`), et une valeur SOUTENUE y
  * comparerait deux grandeurs distinctes. `CascadeStepBase` ne peut plus porter de Soutien FONDU : le
  * Soutien est une ligne NOMMÉE de `mods` (`soutienMod`) pour TOUT producteur d'étape.
  */

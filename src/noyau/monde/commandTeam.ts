@@ -30,7 +30,7 @@ import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { probabiliteDeReussite } from '../../engine/tests';
+import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type LigneDeDR, type Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';

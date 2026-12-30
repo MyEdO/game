@@ -5,14 +5,28 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ts from 'typescript/ast';
 import {
-  scanLabelLogic, collectIdParamFunctions, scanLabelAsIdArg,
-  scanLabelLiteralCompare, scanCallResultLiteralCompare,
-  CORPUS_RACINE, estDansLeCorpus, RATCHET_EXCEPTIONS, ratchetShortKey,
-  collectLabelEntityResolvers, scanLabelResolverCalls,
+  scanLabelLogic,
+  collectIdParamFunctions,
+  scanLabelAsIdArg,
+  CORPUS_RACINE,
+  estDansLeCorpus,
+  RATCHET_EXCEPTIONS,
+  ratchetShortKey,
+  collectLabelEntityResolvers,
+  scanLabelResolverCalls,
   scanLabelKeyedIndex,
-  collectFacesDAffichage, scanFaceDAffichageIdentite, scanFaceDeDonneeString, scanLiantsLitterauxDesFaces,
-  contexteDeLaGarde, corpusDeLaGarde, scanLabelLogicFichier, scanLabelLogicCorpus,
+  contexteDeLaGarde,
+  corpusDeLaGarde,
+  scanLabelLogicFichier,
+  scanLabelLogicCorpus,
 } from '../scripts/guards/lib/labelLogic.mjs';
+import { scanLabelLiteralCompare, scanCallResultLiteralCompare } from '../scripts/guards/lib/litterauxDeLabel.mjs';
+import {
+  collectFacesDAffichage,
+  scanFaceDAffichageIdentite,
+  scanFaceDeDonneeString,
+  scanLiantsLitterauxDesFaces,
+} from '../scripts/guards/lib/facesDAffichage.mjs';
 import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';

@@ -15,9 +15,15 @@ import { join } from 'node:path';
 // Ordre TOTAL du listing (#1679 L3b) : la primitive du dépôt, jamais un `readdirSync` nu.
 import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
 import {
-  fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, ligne1DePlage, parseChapitre,
-  plageDeLigne1, plageEnTexte, prefixesDeChapitres,
-} from './decoupe.ts';
+  fichierDuChapitre,
+  graphieDeChapitre,
+  largeurDeChapitre,
+  ligne1DePlage,
+  parseChapitre,
+  plageDeLigne1,
+  plageEnTexte,
+  prefixesDeChapitres,
+} from './decoupe/chapitre.ts';
 import { descRefSchema } from '../grammaire/valeurs/prose';
 // @ts-expect-error - plugin ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { proseSource } from '../../../../scripts/source/prose-source-plugin.mjs';

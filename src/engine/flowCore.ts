@@ -131,7 +131,7 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '..
 import { isSpellActive } from './dispel';
 import { effetAgit } from './suspension';
 import { getTestPolicy } from './testPolicy';
-import { seuilDuPalier } from './tests';
+import { seuilDuPalier } from './paliersDeTest';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
 

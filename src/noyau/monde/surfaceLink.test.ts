@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, surfaceLink, heightAt, type Scene } from './scene';
+import { emptyScene, heightAt, type Scene } from './scene';
+import { surfaceLink } from './escalade';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { gradeBetween, isWalkableGrade, verticalTiles, metricToLift, STEP_MAX_M, METRES_PER_LEVEL } from './relief';
 

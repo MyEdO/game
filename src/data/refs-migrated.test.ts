@@ -34,7 +34,7 @@ import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/ref
 import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
 import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
 import { violationsDesDossiers } from '../../scripts/source/porteDuSource.mjs';
-import { numeroDuFichier } from './schemas/source/decoupe';
+import { numeroDuFichier } from './schemas/source/decoupe/chapitre';
 import { norm } from '../lib/normalize';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 

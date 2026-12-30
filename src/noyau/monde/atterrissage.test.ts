@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, setTileCollapsed, surfaceDAtterrissage, type Scene } from './scene';
+import { emptyScene, setTileCollapsed, type Scene } from './scene';
+import { surfaceDAtterrissage } from './escalade';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 
 // `surfaceDAtterrissage` (LDB 15 l.82) : la surface du premier plancher présent, toutes couches, dont la hauteur ne

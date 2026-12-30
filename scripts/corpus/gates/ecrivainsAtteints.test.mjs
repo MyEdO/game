@@ -4,7 +4,7 @@ import { corpusParGate, ecrivainsParGate, transitif } from '../../gates/ecrivain
 import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ECRIT_LU } from '../../gates/toutes.mjs'
+import { ECRIT_LU } from '../../gates/ecrit-lu.mjs'
 import { GATES } from '../../gates/testsParGate.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -427,7 +427,6 @@ const ATTENDU = {
     //   `node_modules/.cache`.
     'scripts/docs/build-all.mjs',
     'scripts/docs/lib/ecriture-derives.mjs',
-    'scripts/gates/toutes.mjs',
     'scripts/guards/lib/depotGabarit.mjs',
     'scripts/guards/lib/purgerPerimes.mjs',
     // +1 le 2026-10-01 (#2194) : `etapesDuTrain.mjs` importe de `docs-rebuild.mjs` deux fonctions PURES
@@ -485,7 +484,7 @@ const ATTENDU = {
     // · `ruleset-main.test.mjs` écrit ses fixtures `ci.yml` sous `os.tmpdir()` (`mkdtempSync`) ; sa
     //   seule lecture de l'arbre réel est `blocsDeJobs`/`jobsCi` (scripts/gates/gatesDeCi.mjs), qui
     //   ne font que LIRE `.github/workflows/ci.yml`.
-    // Même mesure que la raison `test:ops` d'`ECRIT_LU` (scripts/gates/toutes.mjs, `ECRIT_LU['test:ops']`).
+    // Même mesure que la raison `test:ops` d'`ECRIT_LU` (scripts/gates/ecrit-lu.mjs, `ECRIT_LU['test:ops']`).
     'scripts/ops/ruleset-main.mjs',
     'scripts/ops/ruleset-main.test.mjs',
     // +1 le 2026-09-16 (#1779) : le banc du signaleur pose le CORPS du rapport (`--body-file` de `gh`)
@@ -541,10 +540,6 @@ const ATTENDU = {
     // #2603 : `purgerPerimes.mjs`, atteint par `perimetre.mjs` → `memosDAnalyse.mjs`, ne purge que le dossier de mémos
     // de son appelant (`node_modules/.cache/perimetre`, ou un `mkdtempSync` d'os.tmpdir() des bancs).
     'scripts/guards/lib/purgerPerimes.mjs',
-    // +1 le 2026-10-30 (#3145) : `perimetre.mjs` importe la table `ECRIT_LU` de `toutes.mjs` (`lignesDeDelegation`) ;
-    // ses écritures (`mkdirSync`, `writeFileSync` sous `node_modules/.cache/gates/`) ne partent que de `principal`,
-    // derrière sa porte `import.meta.main`, qu'aucun banc de la gate n'appelle — l'arbre n'est jamais écrit.
-    'scripts/gates/toutes.mjs',
     // +2 le 2026-10-07 (#2400) : `perimetre.mjs` importe `selectionDesGenerateurs` et `ancetresDe` de
     // `scripts/git-hooks/docs-rebuild.mjs`, qui atteint `build-all.mjs` et `journal.mjs` ; leurs écritures vivent
     // derrière `reconstruireApresGit`, `genererCode` et les `main` sous `import.meta.main`, que le banc n'appelle
@@ -928,7 +923,6 @@ const ATTENDU = {
     "scripts/docs/build-all.mjs",
     "scripts/docs/lib/ecriture-derives.mjs",
     "scripts/docs/lib/fraicheur-docs.mjs",
-    "scripts/gates/toutes.mjs",
     "scripts/git-hooks/journal.mjs",
     "scripts/guards/lib/depotGabarit.mjs",
     "scripts/guards/lib/ecritureJsonAtomique.mjs",
@@ -963,8 +957,6 @@ const ATTENDU = {
     "scripts/docs/build-all.mjs",
     "scripts/docs/lib/ecriture-derives.mjs",
     "scripts/docs/lib/fraicheur-docs.mjs",
-    // #3145 : `perimetre.mjs` → `toutes.mjs` (table `ECRIT_LU`), écritures sous la seule porte `import.meta.main`.
-    "scripts/gates/toutes.mjs",
     "scripts/git-hooks/journal.mjs",
     "scripts/guards/lib/ecritureJsonAtomique.mjs",
     "scripts/guards/lib/lintStage.mjs",
@@ -977,30 +969,30 @@ const ATTENDU = {
     "scripts/test/perimetre.mjs",
     "scripts/test/verrou.mjs",
   ],
-  // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
+  // #4929, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +1 le 2026-12-16 (#7000) : `protectionWorktree.mjs` est acquis par le greffon `proseSource` de `construire-une-page.mjs`
   // → `porteDuSource.mjs` → `_lib.mjs` → `gitPorte.mjs`, même chaîne qu'à `atelier-pnj:construire` : ses écrivains ne
   // sont appelés que depuis `retirerWorktree` ou sous un `mkdtempSync` d'os.tmpdir() ; l'arbre n'est écrit que sous `dist/`.
   'roguelite:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #7006, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de Lustrie et ses
+  // #7006, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de Lustrie et ses
   // feuilles sous `dist/lustrie/` (`ecritFerme`), que git ignore ; `lot.mjs` écrit les captures sous
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.
   'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
   'lustrie:recette': ['projets/lustrie/recette/lot.mjs'],
-  // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
+  // #5584, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
   'jeu-de-role:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #5205, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
+  // #5205, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
   // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`.
   'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  // MyEdO/game#5215, #5325, #7804, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` écrit la page des états
+  // MyEdO/game#5215, #5325, #7804, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` écrit la page des états
   // (`etats-de-malepierre.ts`) sous `dist/recette-malepierre/`, et une recette rouge pose les signalements de ses pages sous
   // `dist/malepierre-recette/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit ;
   // `relayLocal.mjs` n'écrit que sous `os.tmpdir()` ; les deux autres comme ci-dessus.
   'malepierre:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/recette/malepierre.mjs', 'scripts/recette/relayLocal.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #5705, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
+  // #5705, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   // +2 le 2026-12-09 (#6549) : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`
   // (`ecritFerme`) ; `protectionWorktree.mjs` est acquis par `projetLivre.mjs` → `porteDuSource.mjs` → `_lib.mjs` →
@@ -1008,19 +1000,19 @@ const ATTENDU = {
   // `retirerWorktree`, et `etatDuDemiRetire` n'écrit que sous un `mkdtempSync` d'os.tmpdir(), effacé par `rmSync` en
   // finally. L'arbre n'est jamais écrit hors de `dist/atelier-pnj/`.
   'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #5994, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet ubersreik et
+  // #5994, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet ubersreik et
   // ses feuilles sous `dist/ubersreik/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit, et peut copier des
   // textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
   'ubersreik:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #7142, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des villes,
+  // #7142, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des villes,
   // ses villes, ses textures et ses modèles sous `dist/atelier-des-villes/` (`ecritFerme`), que git ignore et qu'aucune
   // gate ne lit, et peut copier des textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
   'atelier-des-villes:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
-  // #3145, ECRIT_LU (`scripts/gates/toutes.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
+  // #3145, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.
   'personnage-3d:tests': ['scripts/personnage-3d/environnement.mjs'],
   'server:typecheck': [],
-  // #3058, ECRIT_LU (`scripts/gates/toutes.mjs`) : la garde pose la sortie de chaque lot sous un `mkdtempSync`
+  // #3058, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : la garde pose la sortie de chaque lot sous un `mkdtempSync`
   // d'os.tmpdir(), effacé en finally ; `spawnBorne` atteint `superviserProcessus.mjs` (dossier `mkdtempSync`
   // d'os.tmpdir(), `rmSync`), qui atteint `verrou.mjs` par `lancerDetache.mjs` pour la seule constante
   // `PREFIXE_JETON_VERROU`, et avec lui `ecritureJsonAtomique.mjs` et `renommageResilient.mjs`, jamais appelés ici ;
@@ -1034,7 +1026,7 @@ const ATTENDU = {
 
 for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritures.mjs')
 
-// #5544, ECRIT_LU (`ERE_HORS_ARBRE`, `scripts/gates/toutes.mjs`) : la porte d'une ère installe ses paquets sous
+// #5544, ECRIT_LU (`ERE_HORS_ARBRE`, `scripts/gates/ecrit-lu.mjs`) : la porte d'une ère installe ses paquets sous
 // `~/.cache/wfrp-eres/`, hors de l'arbre.
 for (const gate of ['test:hooks', 'test:runner', 'test:corpus', 'test:corpus-isole']) ATTENDU[gate].push('scripts/guards/lib/porteDEre.mjs')
 
@@ -1048,7 +1040,7 @@ test('aucune gate n’acquiert un module ÉCRIVAIN sans que ÉCRIT/LU soit re-me
     ecarts,
     [],
     ecarts.map(([gate, neufs]) => `« ${gate} » atteint ${neufs.length} module(s) écrivain(s) de plus`).join(' ; ') +
-      ` : mesure ce qu'ils écrivent DANS L'ARBRE, déclare-le dans ECRIT_LU (scripts/gates/toutes.mjs) — ecrit, ou ecritFerme ` +
+      ` : mesure ce qu'ils écrivent DANS L'ARBRE, déclare-le dans ECRIT_LU (scripts/gates/ecrit-lu.mjs) — ecrit, ou ecritFerme ` +
       'avec sa porte — puis inscris-les ici.',
   )
 })
@@ -1107,8 +1099,8 @@ test('le corpus de chaque gate ne compte que des FICHIERS', () => {
 })
 
 test('les imports effacés n’entrent pas au corpus réel', () => {
-  // `renvoi.ts` n'importe `valeurs/source.ts` que pour le TYPE `SourceRef`, et `decoupe.ts` pour du code.
+  // `renvoi.ts` n'importe `valeurs/source.ts` que pour le TYPE `SourceRef`, et `decoupe/chapitre.ts` pour du code.
   const corpus = transitif(['src/data/schemas/source/renvoi.ts'], RACINE)
-  assert.ok(corpus.includes('src/data/schemas/source/decoupe.ts'))
+  assert.ok(corpus.includes('src/data/schemas/source/decoupe/chapitre.ts'))
   assert.ok(!corpus.includes('src/data/schemas/grammaire/valeurs/source.ts'))
 })

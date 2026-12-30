@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { ast, typescript } from './dialecte.mjs'
-import { croissanceDesStocks, estPorteurDeStock } from './stocksNominatifs.mjs'
+import { croissanceDesStocks } from './stocksNominatifs.mjs'
+import { estPorteurDeStock } from './sitesNominatifs.mjs'
 
 const PORTEUR = 'scripts/guards/lib/formeDeWorkflow.mjs'
 test('la table réelle de workflow est portée par la garde nominative et sa croissance est refusée', () => {

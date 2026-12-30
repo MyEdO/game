@@ -8,7 +8,8 @@ import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import { hasCondition, projeterLesEtats } from '../../engine/conditions';
-import { REPLIS_DEUX_CIBLES, evaluateTest, resolveOpposed, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
+import { REPLIS_DEUX_CIBLES, resolveOpposed } from '../../engine/testOppose';
+import { evaluateTest, bumpSL, type TestResult, cibleDuTest } from '../../engine/tests';
 import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 import {

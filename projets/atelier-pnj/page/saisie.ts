@@ -5,17 +5,7 @@ import { refKey } from '../../../src/noyau';
 import type { Aide } from '../aides';
 import {
   aidesDeCreation,
-  aFaireEnMagie,
-  bourseDuPersonnage,
-  dieuDuPersonnage,
-  dieux,
-  domaineDuPersonnage,
   entreesDuCodex,
-  domainesDesArcanes,
-  possessionsDuPersonnage,
-  refusDeTirerLaBourse,
-  sortsDuPersonnage,
-  sortsEcrits,
   accrocheDuProfil,
   divinitesOffertes,
   diviniteDuSuivi,
@@ -36,21 +26,20 @@ import {
   specialisationsDe,
   niveauxDeLaCarriere,
   possessionsDuCatalogue,
-  gabaritsOfferts,
-  gabaritsDuPersonnage,
   talentsDeCarriereDe,
   talentsDeCarriereNonPris,
   talentsDuCatalogue,
   talentsDuPersonnage,
-  traitsAProposer,
-  traitsDAuteur,
   traitsDuCatalogue,
   catalogue,
-  type PossessionDuPersonnage,
   type Choix,
   type Parcours,
   type Statbloc,
 } from '../atelier';
+import { aFaireEnMagie, dieuDuPersonnage, dieux, domaineDuPersonnage, domainesDesArcanes, sortsDuPersonnage, sortsEcrits } from '../magie';
+import { bourseDuPersonnage, possessionsDuPersonnage, refusDeTirerLaBourse, type PossessionDuPersonnage } from '../possessions';
+import { gabaritsOfferts, gabaritsDuPersonnage } from '../gabarits';
+import { traitsAProposer, traitsDAuteur } from '../traits';
 import { SORTES_DE_PIECES, faitsDuSort } from '../../../src/hote/ficheDePnj';
 import { arbre, arbreDesProfils, AUCUN_PROFIL, cleDAide, faitsDuCodex, parGroupe, parSousTitre, type CleDuCodex } from '../listes';
 import type { Cadenas } from '../mesPnj';

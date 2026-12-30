@@ -10,7 +10,8 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { attackModifiers, attackTestOf, defenseModifiers, defenseTestOf } from '../engine/combat';
 import { combattantDeTest, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { cibleDe, cibleDuJetDeCombat, cibleDuTest, jeterLeDe, seuilDeReussite, type JetDeTest } from '../engine/tests';
+import { cibleDe, cibleDuJetDeCombat, cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
+import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { Combatant, LigneDeSource, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';

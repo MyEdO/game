@@ -24,7 +24,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant, Difficulty, ItemInstance, OuvrageEnCours } from '../../engine/types';
 import { refusDuRituel } from '../rituelFlow';
 import { sortsLiables } from '../../engine/lecture';
-import { ciblesDeRancune } from '../../engine/psychology';
+import { ciblesDeRancune } from '../../engine/psych/ciblesAcquises';
 import { fromBrass, toBrass } from '../../engine/money';
 import { activityById, cransDeLIngredient, creationDArtefact, estUnArtefact, porteUnSort, viseUnGroupe } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';

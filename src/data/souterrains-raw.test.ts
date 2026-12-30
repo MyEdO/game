@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { DIFFICULTES, type Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { fichierDuChapitre } from './schemas/source/decoupe';
+import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
 import { composer, entreeDe, type EntreeDuDataset } from './schemas/catalogue/catalogue';
 import { weather } from './index';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';

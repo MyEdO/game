@@ -9,27 +9,20 @@ import { join } from 'node:path'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { validateSolde, restesItems, restesRoutants, compteSections, verifierCapture, verifierCaptures } from './solde-du-ticket.mjs'
 import {
-  validateSolde,
   evaluate,
   validateRefFile,
   evaluateAntiEsquive,
   evaluatePorteDuTicket,
   analyzeDiffDuCommit,
-  ticketsDuRegistre,
-  evaluateRegistresPorteurs,
   validateJugeFile,
   validateJugeVisionFile,
   evaluateJuge,
   diffDuCommit,
   readSoldeFile,
   readRefFile,
-  restesItems,
-  restesRoutants,
-  compteSections,
   lignesDeHunks,
-  verifierCapture,
-  verifierCaptures,
   soldesEmportes,
   histoireDesCitations,
   jugerOuConfier,
@@ -43,6 +36,7 @@ import {
   jugerLeCommit,
   shasCitesDuSolde,
 } from './porte-du-commit.mjs'
+import { ticketsDuRegistre, evaluateRegistresPorteurs } from './registres-porteurs.mjs'
 import { apportDeLaResolution, estFichierEcran, sectionDe } from '../guards/lib/livraison.mjs'
 import { tombalesDansSource, evaluateTombale, EXEMPTIONS_TOMBALE } from './solde-tombale.mjs'
 import { cleDeLigne, lignesDuContenu } from '../guards/lib/stock.mjs'

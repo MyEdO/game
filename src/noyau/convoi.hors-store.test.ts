@@ -25,7 +25,7 @@ import { besoinsDeLaCargaison, besoinsDuConvoi, cargaisonDe, donsDeLaCargaison, 
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
 import { prendreLaCargaison } from './embuscade';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { ecrireActeur } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { lieuxDuNegoce, negocier } from './negoceDesCompagnies';

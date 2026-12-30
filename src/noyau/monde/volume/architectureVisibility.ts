@@ -4,7 +4,7 @@ import type { WallSide } from '../scene';
 
 export type Cutaway = 'hidden' | 'visible';
 
-/** ESPACE DÉGAGÉ par les alliés — résolu UNE fois par pas par `clearedSpace` (`noyau/monde/volume/toits.ts`,
+/** ESPACE DÉGAGÉ par les alliés — résolu UNE fois par pas par `clearedSpace` (`noyau/monde/volume/abris.ts`,
  *  qui tient les emprises de masse) et lu par la loi `cutawayForSection` : toits, murs, planchers et
  *  façades s'effacent sur le MÊME espace. Un espace habité s'identifie par sa PIÈCE quand il en a une
  *  (`zoneIds`, et `zoneCells` = les cases de ces pièces), et par l'EMPRISE du bâtiment qui abrite

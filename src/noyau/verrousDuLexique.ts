@@ -37,7 +37,7 @@ import type { ZoneEnPose } from './targetingHolder';
 import type { VerdictApprentissage } from '../engine/grimoire';
 import type { OrientationOutcome } from '../engine/seaNavigation';
 import type { SellRelation } from '../engine/seaVoyage';
-import type { VainqueurOppose } from '../engine/tests';
+import type { VainqueurOppose } from '../engine/testOppose';
 import type { RecapTone } from '../engine/journal';
 import type { AttackPlan, MovementResolution } from './combat/deplacement';
 import type { Effect, effectTargetSchema } from '../data/schemas/defs-scenes/effets';

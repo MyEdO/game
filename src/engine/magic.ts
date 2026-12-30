@@ -28,7 +28,6 @@ import {
 import { maxBy } from './pick';
 import {
   jeterLeDe,
-  resolveOpposed,
   isDoubleRoll,
   evaluateTest,
   issueAgregee,
@@ -39,8 +38,6 @@ import {
   cibleMesuree,
   avecSource,
   type CibleMesuree,
-  type ModulationDuJet,
-  issueModulee,
   bumpSL,
   TestResult,
   reverseRoll,
@@ -53,6 +50,8 @@ import {
   deTombe,
   type De,
 } from './tests';
+import { resolveOpposed } from './testOppose';
+import { type ModulationDuJet, issueModulee } from './probabilitesDeTest';
 import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
@@ -1187,7 +1186,7 @@ export interface CastResult extends CibleMesuree {
    *  `LDB 09 l.17`) — PAS la valeur testée : ni Avantage, ni contrecoup, ni ward, ni Difficulté.
    *  `castTestOf` la reconduit dans `TestResult.base` pour le départage à DR égal d'un Test opposé
    *  (`LDB 12 l.160` : Contre-sort, opposition d'incantation). Optionnelle pour les seuls résultats
-   *  RÉHYDRATÉS d'avant ce champ (save/réseau) : le tout-ou-rien d'`openValues` (`tests.ts`) fait
+   *  RÉHYDRATÉS d'avant ce champ (save/réseau) : le tout-ou-rien d'`openValues` (`testOppose.ts`) fait
    *  alors retomber les DEUX camps sur leurs cibles, jamais un mixte. */
   base?: number;
   sl: DR;

@@ -9,13 +9,13 @@ import {
 } from '../scripts/guards/lib/canonUnique.mjs';
 import { corpusDesGardes } from '../scripts/guards/lib/commentPoison.mjs';
 import * as native from 'typescript/ast';
-import { origineImportee } from '../scripts/guards/lib/canonUnique.mjs';
+import { origineImportee } from '../scripts/guards/lib/liaisonsDuProgramme.mjs';
 
 const PROGRAMME = { ...CONSTRUCTION_DE_PROGRAMME, foyer: 'scripts/guards/lib/tsProgram.mjs' };
 const EXPORT_AST = {
   nom: 'EXPORT_AST_NATIF',
   indice: (texte: string) => texte.includes('typescript/ast'),
-  reconnait: (n: native.Node, sf: native.SourceFile, contexte: import('../scripts/guards/lib/canonUnique.mjs').ContexteImports) => {
+  reconnait: (n: native.Node, sf: native.SourceFile, contexte: import('../scripts/guards/lib/liaisonsDuProgramme.mjs').ContexteImports) => {
     if (!native.isPropertyAccessExpression(n) && !native.isElementAccessExpression(n)) return null;
     const origine = origineImportee(n, sf, contexte);
     return origine?.module === 'typescript/ast' && !Object.prototype.hasOwnProperty.call(native, origine.nom)

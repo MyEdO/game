@@ -43,7 +43,8 @@ import { appliquerLIntentionDUnSiege, intentionAuJeu } from '../../../src/noyau/
 import { applyMiscast } from '../../../src/noyau/combat/contrecoupDuSort';
 import { franchirLeTour } from '../../../src/noyau/combat/passageDuTour';
 import { attackEnv } from '../../../src/noyau/combat/environnement';
-import { castSpell, zoneSousLeCurseur, ouvrirLIncantation } from '../../../src/noyau/combat/incantation';
+import { castSpell, ouvrirLIncantation } from '../../../src/noyau/combat/incantation';
+import { zoneSousLeCurseur } from '../../../src/noyau/combat/poseDuSort';
 import { crochetsDInvocation } from '../../../src/noyau/combat/crochets';
 import { heldGroundStanceBlock, intoCrowdStanceBlock } from '../../../src/noyau/combat/defense';
 import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';

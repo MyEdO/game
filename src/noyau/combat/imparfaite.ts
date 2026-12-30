@@ -55,16 +55,8 @@ import type { SpellData } from './arme';
 import { regimeDuSort } from './gratuites';
 import { castNearCorruption } from './finDeCombat';
 import { choixDuLanceur } from './surincantation';
-import {
-  optionDeDepart,
-  couvertsHorsCombat,
-  objetEnJeu,
-  objetsQueViseLeSort,
-  ciblesDesignables,
-  poserApresLeLancer,
-  SANS_PALIER,
-  poserLaZoneDuSort,
-} from './incantation';
+import { optionDeDepart, couvertsHorsCombat, objetEnJeu, objetsQueViseLeSort, SANS_PALIER } from './incantation';
+import { ciblesDesignables, poserApresLeLancer, poserLaZoneDuSort } from './apresLeLancer';
 import {
   lierLesDesDuSort,
   sourceDuSort,

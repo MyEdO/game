@@ -47,7 +47,7 @@ runs:
     - id: install
       shell: bash
       run: npm ci
-    # APRÈS `npm ci` : les gates sautées et la zone du push se lisent dans `ECRIT_LU` (scripts/gates/toutes.mjs), qui
+    # APRÈS `npm ci` : les gates sautées et la zone du push se lisent dans `ECRIT_LU` (scripts/gates/ecrit-lu.mjs), qui
     # atteint des paquets.
     - id: sautees
       shell: bash

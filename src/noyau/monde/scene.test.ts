@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, tileAt, heightAt, surfaceLink, layerTiles, normalizeAmbiance, isIndoor, piedDeLArete } from './scene';
+import { emptyScene, isWalkable, tileAt, heightAt, layerTiles, normalizeAmbiance, isIndoor } from './scene';
+import { surfaceLink, piedDeLArete } from './escalade';
 import { evalCondition } from '../../engine/flowCore';
 import type { Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';

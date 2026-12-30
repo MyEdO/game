@@ -23,7 +23,7 @@ import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-eta
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { libelleDEtat } from '../libellesNarratifs';
 import { formatMoney, fromBrass, libelleDuStatut } from '../../../engine/money';
-import { seuilDuPalier } from '../../../engine/tests';
+import { seuilDuPalier } from '../../../engine/paliersDeTest';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';

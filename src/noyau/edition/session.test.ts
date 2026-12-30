@@ -31,7 +31,6 @@ import {
   avertissementsDeLaSession,
   cadreDeLaSession,
   calqueOuvert,
-  editer,
   emplacementOuvert,
   groupesDuLieu,
   idDeLaSceneEditee,
@@ -40,11 +39,12 @@ import {
   planDuLieuOuvert,
   projetEdite,
   sceneEditee,
-  texteAEnregistrer,
   vueDeLaScene,
   type GesteDEdition,
   type SessionDEdition,
 } from './session';
+import { editer } from './gestes';
+import { texteAEnregistrer } from './enregistrement';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { poserLesNavires, provenanceDesNavires } from '../planDeNavire';
 import { validateScene } from '../validateScene';
@@ -80,7 +80,7 @@ import { emptyStatblock } from '../../data/valeursNeuves';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
-import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './session';
+import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './tirages';
 import { identiteNeuve } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
 import { projetSchema } from '../../data/schemas/defs-scenes/projet';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';

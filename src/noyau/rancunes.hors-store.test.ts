@@ -23,7 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { narratifSchema, type Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { ciblesDeRancune, traitsPsyPossedes } from '../engine/psychology';
+import { ciblesDeRancune, traitsPsyPossedes } from '../engine/psych/ciblesAcquises';
 import type { Combatant } from '../engine/types';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';

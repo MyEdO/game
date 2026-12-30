@@ -30,7 +30,6 @@ import {
   collapsedTileKey,
   dansLaZoneJouable,
   edgeOf,
-  escaladeDuPas,
   FABRIQUES_DE_CLE_D_ARETE,
   heightAt,
   isWalkable,
@@ -39,6 +38,7 @@ import {
   porteAuteur,
   tileAt,
 } from './monde/scene';
+import { escaladeDuPas } from './monde/escalade';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
 import { targetArc } from './monde/fireArc';

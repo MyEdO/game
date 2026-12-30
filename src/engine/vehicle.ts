@@ -14,7 +14,8 @@ import {
 } from './types';
 import { ligneDeRegle } from './reglesChiffrees';
 import { inanimateCombatant } from './inanimate';
-import { isImpressiveFailure, isAstoundingFailure, type TestResult } from './tests';
+import { isImpressiveFailure, isAstoundingFailure } from './paliersDeTest';
+import { type TestResult } from './tests';
 import { bonus } from './characteristics';
 import { getTestPolicy } from './testPolicy';
 import type { TestDesigne } from './skills';

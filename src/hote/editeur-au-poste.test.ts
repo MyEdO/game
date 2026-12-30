@@ -30,7 +30,7 @@ import { emptyScene } from '../noyau/monde/scene';
 import { parseTraitInstance } from '../data/refFormatLivre';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { VOCABULAIRES } from '../data/schemas/grammaire/vocabulaires';
-import type { Fragment } from '../data/schemas/source/decoupe';
+import type { Fragment } from '../data/schemas/source/decoupe/bloc';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 /** Le bouton d'id `id` des zones de l'éditeur, posé seul ou parmi les valeurs d'un choix. */
