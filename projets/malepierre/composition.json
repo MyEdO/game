@@ -4912,7 +4912,10 @@
      "species": "possede"
     },
     "embauche": {
-     "semaines": 240
+     "semaines": 240,
+     "race": {
+      "id": "humain"
+     }
     }
    },
    {
