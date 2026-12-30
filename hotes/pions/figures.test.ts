@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
-import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
+import { buste, DEGRADES_DES_FIGURINES, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
 import { dessinDArme, longueurDe, type Arme } from './armes';
 import { deFace, deTroisQuarts, TROIS_QUARTS } from './posture';
 import { assombrir } from './trace';
@@ -396,6 +396,13 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       expect(manche >= 0 && manche < epaule, 'chaque manche sous l’épaulière').toBe(true);
       expect(poings.length > 0 && poings.every((i) => i > epaule), 'chaque poing sur l’épaulière').toBe(true);
       expect(dessus.map((t) => svg.indexOf(t) > epaule), 'l’arme et le bouclier sur l’épaulière').toEqual(dessus.map(() => true));
+    });
+
+    it.each(['rond', 'targe', 'grand', 'pavois'])('un bouclier porté se voit, peint d’une étoffe que la figurine définit : %s (#6425)', (id) => {
+      const [vide, svg] = [[], [tenue(id, 'secondaire')]].map((portees) => figurine({ ...humain([{ cle: { champ: 'tete', id: race('debout') }, label: 'Tête' }, ...portees]), deFace: true }, 'groupe'));
+      expect([vide, svg].map((d) => d!.includes('data-piece="bouclier"')), 'sans lui, puis avec lui').toEqual([false, true]);
+      const definis = new Set([...(DEGRADES_DES_FIGURINES + svg).matchAll(/ id="([^"]+)"/g)].map(([, x]) => x));
+      expect([...svg!.matchAll(/url\(#([^)]+)\)/g)].map(([, x]) => x).filter((x) => !definis.has(x))).toEqual([]);
     });
 
     it.each(ALLURES)('l’allure %s prend la peau de chaque partie au corps de sa race, sous les pièces de cette partie, à la place de sa peau unie', (allure) => {
