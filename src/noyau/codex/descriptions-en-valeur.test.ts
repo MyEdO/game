@@ -85,7 +85,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
           roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
           affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-          encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+          encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
         },
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',

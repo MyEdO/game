@@ -45,7 +45,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   const im: Immersion = {
     ...lieu, ...monde, racine, reglages, ville, toile, rendu, respirer, vie: new AbortController(), indications: document.createElement('div'),
     taille: new ResizeObserver(() => ajuster(im)), tampon: new Vector2(), jouee: scene3d, espace: espaceDeLaScene(scene3d, cat),
-    instantFixe: ville ? undefined : { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
+    instantFixe: { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
     demonte: false, discussions: 0, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
   };
   try {

@@ -24,6 +24,8 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
+import { TIME_COST } from '../engine/timeCost';
+import type { SpellData } from '../data';
 import { t } from '../i18n';
 import { entreeDeRefus } from '../engine/journal';
 import { texteRedige } from '../hote/journal.testkit';
@@ -33,7 +35,12 @@ import { jeterLIncantation, idDeLIncantation } from './incantation.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-poserLaPrierePnj();
+/** Un Miracle lent, que l'interruption perd, et une prière de Rounds : (Bonus de Sociabilité) Blessures. LDB 43 l.11-20, l.97 */
+const differee = (id: string, temps: object): EntreeVivante<SpellData> => ({ ...PRIERE, id: idDeFixture('spell', id), label: id, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'delayed', ...temps, ops: [{ op: 'heal', amount: { bonusOf: 'sociabilite' } }] }] } } as SpellData['effects'] });
+const LENT = differee('miracle-lent', { afterMinutes: 10, interruptible: 'soin' });
+const LONGUE = differee('longue-priere', { afterRounds: { minimum: 1, of: { sum: [10, { times: { of: { bonusOf: 'sociabilite' }, facteur: -1 } }] } }, interruptible: 'priere' });
+
+poserLaPrierePnj([LENT, LONGUE]);
 
 /** Une créature de fixture du bestiaire, Prière 75, dont le profil imprime la seule Bénédiction de fixture. */
 const CREATURE: EntreeVivante<CreatureData> = {
@@ -122,6 +129,25 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
     prier();
     expect(heberge()?.id).toBe('soeur');
     expect(corruptionTarget(s())).toBeUndefined();
+  });
+});
+
+describe('Un Miracle différé par un PNJ de scène, au Bonus de Sociabilité du PNJ', () => {
+  const recoit = (sort: string, minutes: number): [blessures: number, passees: number] => {
+    monte();
+    const [soldat] = s().party, depuis = s().gameTime;
+    banc.setState({ party: [{ ...soldat, wounds: { ...soldat.wounds, current: 1 }, characteristics: { ...soldat.characteristics, sociabilite: 10 } }] });
+    imposerLesD100(44);
+    applyEffects(banc.getState, banc.setState, [{ ...LARMES, spell: { id: sort } }]);
+    if (minutes) banc.actions.avancerLHorloge(minutes);
+    return [s().party[0].wounds.current - 1, s().gameTime - depuis];
+  };
+  it('le soin lent agit à son heure, la prêtresse demeurée dans la scène (LDB 43 l.20)', () => {
+    expect([recoit(LENT.id, 9), recoit(LENT.id, 10)]).toEqual([[0, 9], [3, 10]]);
+  });
+  it('la prière se dit d’un trait : ses Rounds passent, puis elle agit (LDB 43 l.97)', () => {
+    expect(recoit(LONGUE.id, 0)).toEqual([3, 7 * TIME_COST.combatRound]);
+    expect(s().pnjsHeberges).toEqual([]);
   });
 });
 

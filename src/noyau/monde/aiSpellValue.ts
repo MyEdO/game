@@ -38,6 +38,7 @@ import {
   sortDuProjectile,
   toucheParLIncantation,
 } from '../../engine/magic';
+import { bonusDeMiracle, estUnMiracle } from '../../engine/mitigation';
 import { garanti } from '../../lib/garanti';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { maxBy } from '../../engine/pick';
@@ -124,6 +125,7 @@ import { elanApresGain, elanDe, gainDeLaVictoire, plafondDElan, poserLElan } fro
 import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
+import { aPorteeDeMelee } from './footprint';
 import { adversairesADesigner, moveEnv } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
@@ -135,7 +137,7 @@ import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { joueLObjetVise } from '../../engine/faitsDOp';
 import { mutationKindFor, mutationTableIdFor } from '../../engine/corruption';
 import { mutationById, mutationSubTableFor, mutationTableDie, mutationTableRows, natureDeMutationDe } from '../../data/schemas/catalogue/mutations';
-import { bordDe, vehiculeDeBord } from './shipPostes';
+import { autourDuVehicule, bordDe, vehiculeDeBord } from './shipPostes';
 import {
   isOutOfAction,
   canTakeAction,
@@ -284,6 +286,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   /** Les effets que joue la venue de ce qu'invoque l'effet mesuré ; `unSeulOrdre` : l'effet ne lui laisse qu'un ordre. */
   auxInvoques?: readonly TriggeredEffect[];
   unSeulOrdre?: true;
+  /** Une op d'avant a déjà compté ce que les Talents ajoutent au Miracle mesuré (`plusDeMiracle`). */
+  miracleCompte?: boolean;
   /** L'Indice de la manœuvre qui joue l'op (`{indiceOf}`). */
   indice?: number;
   /** Ne compter que les coups, sans leurs effets à la touche. */
@@ -356,7 +360,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusDe(target, 'endurance', undefined, cat), 0)) + mitigationDuCorps(target, md.bypass, cat);
-  return Math.max(1, dmg);
+  return Math.max(1, dmg) + plusDeMiracle(caster, target, spell, 'blessuresDeMiracle', cat);
 }
 
 /** L'objet de `target` que `spell` viserait d'office (`objetViseDOffice`). CRB 071 l.444 */
@@ -373,18 +377,26 @@ function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellDat
   return horizon * Math.max(0, bestAttackEV(target, caster, cat) - bestAttackEV(sansLui, caster, cat));
 }
 
+/** Ce que les Talents de `caster` ajoutent à `sort`, un Miracle, contre un autre que lui (`bonusDeMiracle`). LDB 10 l.554 ; CRB 021 l.316 */
+const plusDeMiracle = (caster: Combatant, target: Combatant | null, sort: SpellData | undefined, champ: Parameters<typeof bonusDeMiracle>[1], cat: Catalogue): number =>
+  (target?.id !== caster.id && estUnMiracle(sort?.id, cat) ? bonusDeMiracle(caster, champ, cat) : 0);
+
 /** Sortie BRUTE (Blessures, sans escompte de réussite) d'UNE op de DÉGÂTS (`wounds`/`reduceToZero`/
  *  `banish`) sur `target` ; 0 pour toute autre op. Gates de Groupe (`onlyGroups`) honorés ; `indice` : celui de la
- *  manœuvre qui joue l'op (`{indiceOf}`) ; `stacks` : les pions de l'État qui la joue. */
-function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined, stacks: number | undefined = undefined): number {
+ *  manœuvre qui joue l'op (`{indiceOf}`) ; `stacks` : les pions de l'État qui la joue ; `miracleCompte` : une op d'avant a compté
+ *  `plusDeMiracle`. */
+function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null, cat: Catalogue, drs: DrsDuCtx, indice: number | undefined = undefined, sort: SpellData | undefined = undefined, stacks: number | undefined = undefined, miracleCompte = false): number {
   if (op.op === 'wounds') {
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice, stacks), 0) + slBonus(drs, op.parDR);
     // LDB 46 l.101
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
+    const deMiracle = dmg > 0 && !miracleCompte;
+    if (deMiracle) dmg += plusDeMiracle(caster, target, sort, 'degatsDeMiracle', cat);
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
     if (target) dmg -= (op.ignoreTB === false ? finite(bonusDe(target, 'endurance', undefined, cat), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
-    return Math.max(op.min ?? 0, dmg);
+    dmg = Math.max(op.min ?? 0, dmg);
+    return dmg > 0 && deMiracle ? dmg + plusDeMiracle(caster, target, sort, 'blessuresDeMiracle', cat) : dmg;
   }
   if (op.op === 'reduceToZero') return target ? Math.max(0, target.wounds.current) : 0;
   if (op.op === 'banish') {
@@ -441,8 +453,10 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
   let total = missileComponent(caster, target, spell, cat, drs);
   const { effects } = sortDeplie(caster, spell, target, cat, drs);
   let projectile = 0; // une seule branche du Flow émet
+  let miracleCompte = false;
   for (const op of target ? opsSurLaCible(caster, target, effects, cat) : spellOps(effects, 'target')) {
-    const sortie = damageOpOutput(op, caster, target, cat, drs, undefined, spell);
+    const sortie = damageOpOutput(op, caster, target, cat, drs, undefined, spell, undefined, miracleCompte);
+    if (op.op === 'wounds' && sortie > 0) miracleCompte = true;
     if (op.op === 'wounds' && op.projectile) projectile = Math.max(projectile, sortie);
     else total += sortie;
   }
@@ -931,6 +945,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
   const unSeulOrdre = ops.some(ordreUnique);
   const { liberations, retire } = liberationsPosees(ops);
   let total = 0;
+  let { miracleCompte } = ctx;
   for (const posee of ops) {
     // La fin de l'État qu'elles posent se compte dans sa durée (`roundsDeLEtat`).
     const op = liberations.length && posee.op === 'effetsDeclenches' ? { ...posee, effects: posee.effects.map((e) => (liberations.includes(e) ? { ...e, flow: reecrireLesOps(e.flow, (o) => (retire(o) ? null : o)) } : e)) } : posee;
@@ -950,7 +965,8 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
     const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
     if (typeof mesure === 'object') prises.push({ op, rounds });
-    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
+    if (op.op === 'wounds' && mesuree) miracleCompte = true;
     if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
     else total += finite(mesuree ?? 0, 0);
   }
@@ -1009,7 +1025,7 @@ function mesurage(auteur: Combatant, sujet: Combatant, rounds: number, ctx: OpEv
     auVehicule: (f) => valeurAuVehicule(f, auteur, sujet, drs, cat),
     coup: (de, sur, sorte) => meilleurCoup(de, sur, cat, { sorte, nu: ctx.coupNu }),
     action: (sorte) => mesureDesFiches(sujet, adverse, ['action', sorte, ctx.coupNu, ctx.sourceSpellId], cat, () => actionParRound(sujet, adverse, ctx, cat, sorte)),
-    degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat), ctx.stacks),
+    degats: (op) => damageOpOutput(op, auteur, sujet, cat, drs, ctx.indice, entreeDe('spells', ctx.sourceSpellId, cat), ctx.stacks, ctx.miracleCompte),
     desOps: (ops, qui = sujet, fois = ctx.fois) => bienfaitDesOps(auteur, qui, ops, { ...sur(qui), fois }),
     desPassifs: (passifs, qui = sujet) => bienfaitDesOps(auteur, qui, passifs, { ...sur(qui), passifs: true }),
     surLaFiche: (op) => gainDeLaFiche(auteur, sujet, [{ op, rounds }], [], ctx, cat),
@@ -1226,10 +1242,11 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 
-/** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
+/** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
-  if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
+  if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
+  if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
   const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cible, cat);

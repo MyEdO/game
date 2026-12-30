@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "grabat"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "grise",
+      "palette": "bois",
+      "matiere": "prop--bois-grise"
+    },
+    {
+      "nom": "jute",
+      "palette": "cuir",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "laine",
+      "palette": "corps",
+      "matiere": "prop--laine"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--pigment-rouille"
+    },
+    {
+      "nom": "ble",
+      "palette": "cuir",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "terre",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    }
+  ],
+  "glb": {
+    "sha256": "746a8e8642bd19fefffb93b7bc8addf27f7f93c773056fb5a921f43e9c1cf0bc",
+    "octets": 229200
+  }
+}

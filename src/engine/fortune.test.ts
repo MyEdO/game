@@ -108,7 +108,7 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
     combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
   const survivre = (c: Combatant, enRencontre: boolean) => {
     const a: Applique = [];
-    expect(survivreParLeDestin(c, null, enRencontre, a)).toBe(true);
+    expect(survivreParLeDestin(c, { genre: 'agonie' }, null, enRencontre, a)).toBe(true);
     return faitsDe(a);
   };
   const sacrifice = { genre: 'reserve', cible: 'h', camp: 'groupe', champ: 'fate', valeur: -1, total: 1 };

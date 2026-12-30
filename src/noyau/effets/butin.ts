@@ -25,7 +25,7 @@ import type { IdDeCompagnie, IdDeLigneDeButin } from '../designations';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { etatDeLaRecolte } from '../../engine/harvest';
 import { harvestProfileFor } from '../recolteDeLaCreature';
-import { porteUneAura } from '../merchantFlow';
+import { qualitesSues, resteAApprendre } from '../../engine/items/connaissance';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
@@ -88,7 +88,7 @@ export function gearFromEffects(
   const gear: LigneDeDon[] = [];
   const rest: Effect[] = [];
   for (const e of effects) {
-    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(donDeLEffet(e), objetDe, cat), magic: !!e.qualities?.length || porteUneAura(e), effect: e });
+    if (e.type === 'giveTrapping' && !e.heroId) gear.push({ uid: idNeuf('it'), label: giveTrappingLabel(donDeLEffet(e), objetDe, cat), effect: e });
     else rest.push(e);
   }
   return { gear, rest };
@@ -111,7 +111,7 @@ export function butinDesVaincus(vaincus: readonly Combatant[], idNeuf: FabriqueD
     const items = (c.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID && (!repris || (i.provenance !== undefined && repris.has(i.provenance))));
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
-      uid: idNeuf('it'), label: itemLabel(objet, cat), magic: porteUneAura(objet),
+      uid: idNeuf('it'), label: itemLabel(objet, cat),
       transfert: { porteur: c.id, lot: lotDeLObjet(items, objet.uid).map((i) => quitterSonPorteur(i, c, cat)) },
     }));
   });
@@ -140,13 +140,22 @@ export const objetsDeLaLigne = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLa
   return [{ ...tete, equipped: false, inside: undefined }, ...contenu];
 };
 
-/** Les lignes de `lignes` groupées par objet pareil à l'œil : même nom, mêmes qualités, ni magie (`LootGear.magic`) ni contenu. PUR.
+/** La ligne `g`, dont le groupe apprend de l'objet ce qu'`apprendre` en écrit : l'Effet garde ce qui reste tu. LDB 59 l.41 ; LDB 10 l.336 */
+export function ligneApprise(s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, g: LigneDeDon, apprendre: (it: ItemInstance) => void): LigneDeDon {
+  const [objet] = objetsDeLaLigne(s, g);
+  apprendre(objet);
+  const { identified: _identifie, qualitesSues: _sues, ...reste } = g.effect;
+  const effect = objet.identified === false ? { ...reste, identified: false as const, qualitesSues: qualitesSues(objet).map(({ id }) => id) } : reste;
+  return { ...g, effect, label: giveTrappingLabel(donDeLEffet(effect), objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s)) };
+}
+
+/** Les lignes de `lignes` groupées par objet pareil à l'œil : même nom, mêmes qualités, ni contenu ni rien qui reste à apprendre. PUR.
  *  MyEdO/game#7875 */
 export function lignesPareilles(lignes: readonly LootGear[]): LootGear[][] {
   const groupes = new Map<string, LootGear[]>();
   for (const g of lignes) {
     const qualites = (g.transfert ? g.transfert.lot[0].qualities : g.effect.qualities) ?? [];
-    const cle = g.magic || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.count ?? 1, qualites]);
+    const cle = resteAApprendre(g.transfert ? g.transfert.lot[0] : g.effect) || (g.transfert && g.transfert.lot.length > 1) ? g.uid : jsonCanonique([g.label, g.transfert?.lot[0].qty ?? g.effect?.count ?? 1, qualites]);
     groupes.set(cle, [...(groupes.get(cle) ?? []), g]);
   }
   return [...groupes.values()];
@@ -279,8 +288,6 @@ export function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: 
   const ne = objetDuDon(etat, e, etat.forgerUnId, destinataire ?? undefined);
   const ecrit = destinataire ? ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat) : ne;
   const it = e.heroId ? ecrit : quitterSonPorteur(ecrit, undefined, cat);
-  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
-  if (e.identified === false) it.identified = false;
   if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
   if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];
   if (e.appraiseTriedDay != null) it.appraiseTriedDay = e.appraiseTriedDay;

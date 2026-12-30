@@ -37986,7 +37986,7 @@
                       }
                     }
                   ],
-                  "interruptible": true
+                  "interruptible": "soin"
                 }
               ]
             }
@@ -38011,7 +38011,7 @@
                       "saufMagiques": true
                     }
                   ],
-                  "interruptible": true
+                  "interruptible": "soin"
                 }
               ]
             }
@@ -38059,7 +38059,7 @@
                                   }
                                 }
                               ],
-                              "interruptible": true
+                              "interruptible": "soin"
                             }
                           ]
                         }
@@ -38084,7 +38084,7 @@
                                   "saufMagiques": true
                                 }
                               ],
-                              "interruptible": true
+                              "interruptible": "soin"
                             }
                           ]
                         }
@@ -39648,13 +39648,35 @@
             "on": "target",
             "ops": [
               {
-                "op": "cureCriticalWound",
-                "count": 1,
-                "countParDR": {
-                  "every": 2,
-                  "amount": 1,
-                  "de": "option"
-                }
+                "op": "delayed",
+                "afterRounds": {
+                  "minimum": 1,
+                  "of": {
+                    "sum": [
+                      10,
+                      {
+                        "times": {
+                          "of": {
+                            "bonusOf": "sociabilite"
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    ]
+                  }
+                },
+                "interruptible": "priere",
+                "ops": [
+                  {
+                    "op": "cureCriticalWound",
+                    "count": 1,
+                    "countParDR": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -39665,7 +39687,34 @@
       "book": "livre-de-base",
       "page": 226
     },
-    "famille": "invocation"
+    "famille": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shallya-s-tears",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "510047bc62402b27"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 226,
+          "note": "CRB 067 l.290"
+        }
+      }
+    ],
+    "maison": "La prière occupe au moins le Round de son Action, quel que soit le Bonus de Sociabilité. L’interrompent un combat qui s’ouvre, le départ ou la mort du lanceur ou de la cible, et, du seul lanceur, une Blessure, une autre Action ou ce qui l’empêche d’agir ou de parler (LDB 40 l.17). Hors combat, son temps passe d’un trait, #5336."
   },
   {
     "id": "martyr",

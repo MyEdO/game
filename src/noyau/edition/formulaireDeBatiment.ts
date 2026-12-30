@@ -7,6 +7,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { idFrais } from '../../data/schemas/defs-scenes/ecritures-du-narratif';
 import { batimentSchema, type Batiment } from '../../data/schemas/grammaire/batiment';
 import type { ChoixDuContexte } from '../codex/editFields';
+import { donneSur } from '../monde/batiment/plan';
 import { variantesAChoisir } from '../valeursNeuves';
 import type { SourceDeLEdition } from './adresseDeProse';
 import {
@@ -36,12 +37,18 @@ const variantesDuPassage = (actuel: Passage | undefined, cat: Catalogue): ChoixD
     return pose({ ...valeur as Passage, ...(actuel && { id: actuel.id, niveau: actuel.niveau }), ...lieu }, libelle);
   });
 
-/** Les éléments neufs que le contexte du bâtiment `b` pose au rang qui suit le dernier de chacune de ses listes, et les variantes d'un passage présent. */
+/** Les pièces où donne la porte `p`, qu'elle peut tromper ; aucune d'une ouverture sans battant. */
+const piecesAuBord = (p: Passage | undefined, pieces: NonNullable<Batiment['pieces']>) =>
+  p?.type === 'baie' && p.battant ? pieces.filter((q) => donneSur(p, { niveau: q.niveau, contour: q.contour.map(({ x, z }) => ({ x, y: z })) })) : [];
+
+/** Les éléments neufs que le contexte du bâtiment `b` pose au rang qui suit le dernier de chacune de ses listes, les variantes d'un passage présent, les locaux d'une pièce et les pièces qu'une porte peut tromper. */
 export function choixDuBatiment(b: Batiment, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
   const [liste, rang, sous, rangSous, ...reste] = chemin;
   const { locaux = [], pieces = [], limites = [], passages = [] } = b, pris = elementsDuBatiment(b);
   if (reste.length) return undefined;
   if (sous !== undefined) {
+    if (liste === 'pieces' && sous === 'local' && rangSous === undefined) return locaux.map(({ id, label }) => pose({ id }, label));
+    if (liste === 'passages' && sous === 'derobee' && rangSous === undefined) return piecesAuBord(passages[rang as number], pieces).map(({ id, label }) => pose({ id }, label));
     const piece = liste === 'pieces' ? pieces[rang as number] : undefined;
     return piece && sous === 'vides' && rangSous === (piece.vides?.length ?? 0) ? [pose(carre(1), 'vide du plancher')] : undefined;
   }
@@ -57,7 +64,7 @@ export function choixDuBatiment(b: Batiment, chemin: readonly Segment[], cat: Ca
 
 /** Un bâtiment ne porte aucune adresse de prose : aucun `Source/`. */
 const SANS_SOURCE: SourceDeLEdition = { manifeste: null, chapitres: {} };
-const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: [['label'], ['chantier'], ['caveM'], ['cloison'], ['locaux'], ['pieces'], ['limites'], ['passages']], retraits: [] };
+const FORME: FormeDuFormulaire = { noeud: batimentSchema, champs: Object.keys(batimentSchema.shape).filter((cle) => cle !== 'id' && cle !== 'emprises').map((cle) => [cle]), retraits: [] };
 
 /** Ce dont un hôte tire les éléments du formulaire du bâtiment `b` (`elementsDuFormulaireTire`), sous le catalogue `cat`. */
 export function formulaireDeBatiment(b: Batiment, cat: Catalogue) {

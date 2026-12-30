@@ -42,10 +42,13 @@ export function indexDeBoites<T>(elements: Iterable<readonly [BoiteDuPlan, T]>, 
     for (let j = j0; j <= j1; j++) {
       const ligne = grille.get(j);
       if (!ligne) continue;
-      for (let i = i0; i <= i1; i++) for (const { boite: b, i0: gi, j0: gj, element } of ligne.get(i) ?? []) {
-        // Une seule visite, dans la première cellule commune aux deux boîtes.
-        if (i !== Math.max(i0, gi) || j !== Math.max(j0, gj)) continue;
-        if (b.x0 <= x1 && b.x1 >= x0 && b.y0 <= y1 && b.y1 >= y0 && test(element)) return true;
+      for (let i = i0; i <= i1; i++) {
+        const bloc = ligne.get(i);
+        if (bloc) for (const { boite: b, i0: gi, j0: gj, element } of bloc) {
+          // Une seule visite, dans la première cellule commune aux deux boîtes.
+          if (i !== (gi > i0 ? gi : i0) || j !== (gj > j0 ? gj : j0)) continue;
+          if (b.x0 <= x1 && b.x1 >= x0 && b.y0 <= y1 && b.y1 >= y0 && test(element)) return true;
+        }
       }
     }
     return false;

@@ -13,6 +13,7 @@ import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items/arme';
 import { itemLabel } from '../engine/items/don';
+import { possessionLabel } from '../engine/possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -30,6 +31,7 @@ import {
   refusDeJugerLeDressage,
   sellGain,
   sellRefusal,
+  unitesDeLEtal,
   type LigneDAchat,
   type MerchantState,
 } from './merchantFlow';
@@ -59,8 +61,8 @@ export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unit
 
 /** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id du trapping dont elle dérive (`null` : objet custom),
  *  celles qui sont pareilles (`uids`, `possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
- *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une. */
-export interface PossessionAVendre { uid: string; objet: string | null; nom: string; uids: string[]; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau }
+ *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une ; `unite` : une bête, un véhicule, un navire ou un engin. */
+export interface PossessionAVendre { uid: string; objet: string | null; nom: string; uids: string[]; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau; unite?: true }
 
 /** Les possessions d'un héros. */
 export interface HerosVendeur { id: string; nom: PlayerText; possessions: PossessionAVendre[] }
@@ -87,9 +89,9 @@ export function rangDeRarete(id: string, cat: Catalogue = catalogueDuProcessus()
 const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
   const familles = cat['merchantFamilies.json'];
   return {
-    unites: familles.find((f) => f.match.uniteVendue)?.id,
+    parUnite: new Map(familles.flatMap((f) => (f.match.unites ?? []).map((u) => [u, f.id] as const))),
     boucliers: familles.find((f) => f.match.shield)?.id,
-    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.uniteVendue), 'divers', 'famille par défaut de l’étal').id,
+    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.unites), 'divers', 'famille par défaut de l’étal').id,
     parCategorie: new Map(familles.flatMap((f) => (f.match.categorie ? [[f.match.categorie, f.id] as const] : []))),
   };
 });
@@ -98,7 +100,8 @@ const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
  *  sinon la famille par défaut. */
 export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProcessus()): string {
   const familles = indexDesFamilles(cat);
-  if (catalogEntryOf(id, cat)?.unit) return familles.unites ?? familles.repli;
+  const unite = catalogEntryOf(id, cat)?.unit;
+  if (unite) return familles.parUnite.get(unite.kind) ?? familles.repli;
   const objet = ficheDeLArticle(id, cat);
   if (!objet) return familles.repli;
   if (isShieldTrapping(objet.id, undefined, cat)) return familles.boucliers ?? familles.repli;
@@ -106,7 +109,7 @@ export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProces
 }
 
 /** La rubrique du Compendium où vit chaque unité vendue. */
-const RUBRIQUE_DE_LUNITE: Record<UniteAchetable, string> = { bete: 'creatures', 'vehicule-terrestre': 'vehicles', engin: 'siegeEngines' };
+const RUBRIQUE_DE_LUNITE: Record<UniteAchetable, string> = { bete: 'creatures', 'vehicule-terrestre': 'vehicles', navire: 'vehicles', engin: 'siegeEngines' };
 
 /** L'article `id` (`IdDArticle`), nommé `nom`, au Compendium : l'entrée de son unité, sinon son objet. */
 export function renvoiDeLArticle(id: string, nom: string, cat: Catalogue): Renvoyable {
@@ -167,6 +170,11 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       return [possession];
     });
   };
+  const unites = unitesDeLEtal(s, m, cat);
+  const unitesDe = (h: Combatant): PossessionAVendre[] => unites.filter((u) => u.hero.id === h.id).map(({ bien, gain, refus }) => ({
+    uid: bien.uid, objet: null, nom: possessionLabel(bien, cat), uids: [bien.uid], gain, refus, auLot: auLot.has(bien.uid), unite: true,
+    basculer: choix(auLot.has(bien.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', bien.uid),
+  }));
   return {
     marchand: m.entityId,
     bourse: totalDesBourses(contexte.porteurs),
@@ -179,7 +187,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
     vente: {
       heros: effectifDeLaCompagnie(s, m.compagnie).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
-        possessions: possessionsAVendre(h),
+        possessions: [...possessionsAVendre(h), ...unitesDe(h)],
       })),
       cours: coursDuProchain(s, m, resolveTrapping),
       total: vente.total,

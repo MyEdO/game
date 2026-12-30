@@ -18,6 +18,7 @@
 - [Combattre un tank](#combattre-un-tank)
 - [Réparer un tank](#réparer-un-tank)
 - [Modifications d’un tank](#modifications-dun-tank)
+- [Tanks nommés](#tanks-nommés)
 
 ---
 
@@ -240,3 +241,22 @@
 **Implémente :** [État calculé](../implemente.generated.md#4etank-a-vapeurmodifications-d-un-tank)
 
 **Voir aussi :** [Places et charge d’un tank](#places-et-charge-dun-tank), [Armes d’un tank](#armes-dun-tank)
+
+---
+
+## Tanks nommés
+
+**Sources RAW :** `EW 04 l.13-20` (table) · `EW 04 l.24-31` (table)
+
+| Tank | Configuration |
+|---|---|
+| Conqueror, Indomitable | *steam cannon* et *steam gun* en tourelle (l.13, l.24) |
+| Deliverance | *steam cannon*, *steam gun* en tourelle, *additional boiler carriage* (l.15) |
+| Emperor’s Wrath, Old Reliable | *Helblaster tri-gun* et *steam gun* en tourelle (l.17, l.28) |
+| Implacable | toit ouvert, *steam mortar* (l.19) |
+| Miragliano | *Bazalgette gun-ring* en tourelle ; arme principale non dite (l.26) |
+| Von Zeppel | *fighting platform* sur la coque ; arme principale non dite (l.30) |
+
+**Implémente :** [État calculé](../implemente.generated.md#4etank-a-vapeurtanks-nommes)
+
+**Voir aussi :** [Modifications d’un tank](#modifications-dun-tank)

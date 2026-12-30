@@ -5,7 +5,11 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledRespawn } from '../pendings/echeances';
 import type { Combatant, EffectSource, ActiveEffect } from '../../engine/types';
 import { applyOps } from '../../engine/ops';
-import { referentDuLancer, resolveFormula, slBonus } from '../../engine/formule';
+import {
+  referentDuLancer,
+  resolveFormula,
+  slBonus,
+} from '../../engine/formule';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { estUnDelai, TEMPS_DU_DIFFERE } from '../../engine/faitsDOp';
 import type { DrsDuCtx } from '../../engine/formule';
@@ -20,7 +24,7 @@ import { etiquetteDeLaZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import { porteurParId } from '../monde/combatants';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { soinRompu } from './marche';
+import { perdreLesSoins } from './soins';
 
 /** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 08 l.372-374 */
 export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
@@ -58,7 +62,7 @@ const soinsDuLanceur = (ops: readonly GameOp[], lanceur: Combatant, drs: DrsDuCt
 });
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
- *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days`, dés posés, résolus
+ *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterRounds/Minutes/Hours/Days`, dés posés, résolus
  *  MAINTENANT contre le lanceur, à défaut la cible, qu'une formule nomme par `surLaCible`. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
@@ -67,11 +71,11 @@ const soinsDuLanceur = (ops: readonly GameOp[], lanceur: Combatant, drs: DrsDuCt
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<GameOp, { op: 'delayed' }>,
-  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: string },
+  base: { now: number; label?: string; source?: EffectSource; catalogue?: Catalogue; drs?: DrsDuCtx; lanceur?: Combatant },
   cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'heros', heroId: target.id },
 ): void {
   const cat = base.catalogue ?? get().catalogue;
-  const lanceur = (base.lanceur !== undefined && porteurParId(get(), base.lanceur)) || target;
+  const lanceur = base.lanceur ?? target;
   const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
     .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, referentDuLancer(lanceur, target, cat), undefined, undefined, undefined, undefined, undefined, base.drs, cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
@@ -85,11 +89,12 @@ export function scheduleDelayedOps(
     },
   };
   if (!op.interruptible) { set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow }] })); return; }
-  const entre = [...new Set([target.id, ...(base.lanceur ? [base.lanceur] : [])])];
-  const enCours = get().scheduledEffects.filter((e) => !soinRompu(get(), e));
-  for (const id of entre) {
+  perdreLesSoins(get, set);
+  const de = (base.lanceur ?? target).id;
+  const entre = [...new Set([target.id, de])];
+  for (const id of op.interruptible === 'priere' ? [de] : entre) {
     const c = porteurParId(get(), id);
     if (c) c.soinJusqua = Math.max(executeAt, c.soinJusqua ?? 0);
   }
-  set({ scheduledEffects: [...enCours, { executeAt, flow, interruptible: { entre } }] });
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt, flow, interruptible: { entre, ...(op.interruptible === 'priere' ? { priere: { de, engagee: false } } : {}) } }] }));
 }

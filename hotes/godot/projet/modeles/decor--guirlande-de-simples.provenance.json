@@ -1,0 +1,13 @@
+{
+  "model": "decor--guirlande-de-simples.glb",
+  "model_sha256": "bae078e451f7e5b377fb41f9398d46596da59ec90ca9d76a79a06a567669b5f0",
+  "importe_le": "2026-12-27",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

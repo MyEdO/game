@@ -1,6 +1,6 @@
 /**
  * GABARIT DE CRÉATURE (MyEdO/game#6005) — les nœuds de `creatureTemplates.json` et du gabarit qu'une entité de scène
- * applique (`SceneEntity.combat.gabarits`). Les emplacements de Compétence et de Talent sont ceux de l'avancement
+ * (`SceneEntity.combat.gabarits`) ou une bande (op `embuscadeDeRoute`) applique. Les emplacements de Compétence et de Talent sont ceux de l'avancement
  * (`avancement.ts`), les dotations celles d'une créature (`possessionDeCreatureSchema`), le retrait de Traits celui
  * de la note « swap » (`traitsRetiresSchema`). CRB 113 ; TT 03 l.365-487
  */
@@ -14,8 +14,8 @@ import { possessionDeCreatureSchema, traitInstanceSchema } from './reference';
 import { charKeySchema, sizeCategorySchema } from './valeurs/profil';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Le seul def qui compose chaque nœud d'un gabarit : `creatureTemplates.json`, ou l'entité de Scène qui l'applique. */
-const DU_GABARIT = { raison: 'forme d’un gabarit de créature (CRB 113 ; TT 03 l.365-487), que seul son dataset ou l’entité qui l’applique compose', ticket: 6005 } as const;
+/** Le seul def qui compose chaque nœud d'un gabarit : `creatureTemplates.json`, ou l'entité de Scène ou la bande qui l'applique. */
+const DU_GABARIT = { raison: 'forme d’un gabarit de créature (CRB 113 ; TT 03 l.365-487), que seul son dataset, l’entité ou la bande qui l’applique compose', ticket: 6005 } as const;
 
 /** Le bonus `plus` que reçoit chaque emplacement de Compétence de `emplacements`. CRB 113 l.19 ; TT 03 l.341 */
 export const competencesDeGabaritSchema = listeSansCle(z.array(structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
@@ -101,7 +101,7 @@ export const choixDeGabaritSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), { skills: { label: 'Compétences retenues' }, talents: { label: 'Talents retenus' }, dotations: { label: 'dotations retenues' }, options: { label: 'options prises', texte: { regime: 'technique' } } }), DU_GABARIT);
 export type ChoixDeGabarit = z.output<typeof choixDeGabaritSchema>;
 
-/** Un gabarit qu'une entité de scène applique, et ses choix. */
+/** Un gabarit qu'une entité de scène ou une bande applique, et ses choix. */
 export const gabaritAppliqueSchema = structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({
   id: idDe('gabaritDeCreature'),
   choix: choixDeGabaritSchema.optional(),

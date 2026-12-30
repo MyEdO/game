@@ -8,7 +8,6 @@ import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../../engine/actesReconnus';
 import { estNavire } from '../../engine/coque';
 import { difficulteDuRole } from '../../engine/crewMorale';
-import { unloadWeapon } from '../../engine/items/munitions';
 import { nomDe } from '../../engine/nom';
 import { ligneAuDR, ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { Combatant, FireArc, LigneDeDR } from '../../engine/types';
@@ -78,8 +77,8 @@ function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: Fi
   return passe;
 }
 
-/** Lâche la volée d'une bordée au DR partagé `dr` : chaque pièce du bord qui voit la cible à sa portée (`batteryBlock`) a fait feu et
- *  se décharge ; chaque tir, touché ou raté, passe par la couture du coup (`jouerLesTirsDeBordee`). Rend `true` quand un tir a
+/** Lâche la volée d'une bordée au DR partagé `dr` : chaque pièce du bord qui voit la cible à sa portée (`batteryBlock`) fait feu ;
+ *  chaque tir, touché ou raté, passe par la couture du coup (`jouerLesTirsDeBordee`). Rend `true` quand un tir a
  *  suspendu la volée. MDG 14 l.128 ; LDB 62 l.335 */
 function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant, side: FireArc, dr: number, success: boolean, passe: LaissezPasser): boolean {
   const battle = get().battle;
@@ -87,10 +86,6 @@ function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant
   const crew = (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
   const visee = batteryBlock(get, ship, target, side);
   const shots = resolveVolley(ship, 'postes' in visee ? visee.postes : [], dr, success, crew, { merScale: isMerScene(get().scene) }, get().catalogue);
-  for (const s of shots) { // la PIÈCE a fait feu (l.128), touchée ou non
-    const poste = ship.postes?.find((pp) => pp.item.uid === s.posteUid);
-    if (poste) unloadWeapon(undefined, undefined, poste);
-  }
   const chef = chefDeBatterie(get, ship, battle);
   journaliser(get, set, [], 'tir', { extra: [evDuGeste('tir', { id: ship.id, nom: nomDe(ship) }, {
     verbe: 'lacherLaBordee', bord: side, cible: { id: target.id, nom: nomDe(target) }, pieces: shots.length,

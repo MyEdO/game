@@ -24,7 +24,7 @@ export function lignesDeLaVisee(
   const observee = qualiteACapacite(arme, 'sansObservateur', cat)?.qualite;
   if (!horsDeVue && !observee) return [];
   const observateurs = observateursDuTir(battle, tireur, cible, voitLaCible, cat);
-  if (!horsDeVue) return observateurs.length ? [] : [{ label: observee!.def.key, value: observee!.caps!.sansObservateur!, famille: 'circonstance', ref: { category: 'qualities', id: observee!.id } }];
+  if (!horsDeVue) return observateurs.length ? [] : [{ label: observee!.def.key, value: observee!.caps!.sansObservateur!, famille: 'circonstance', ref: observee!.ref }];
   const penalite = ligneDeRegle('tir-indirect', 'cible-hors-de-vue', undefined, cat);
   const test = attackTestOf(tireur, arme, 'distance', { cat });
   const { bonus, avantage } = soutienDe(tireur, test, aidantsEligibles(observateurs, tireur, test, undefined, cat).map((c) => c.id), cat);

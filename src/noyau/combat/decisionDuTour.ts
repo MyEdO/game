@@ -321,8 +321,8 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   // LDB 62 l.335 ; CRB 086 l.296
   rechargement: siLAction((d) => {
     const { get, set, acteur, battle } = d;
-    const { campaignNarratif, catalogue } = get();
-    const recharge = rechargeDuTour(objetDuNarratif(campaignNarratif, catalogue), acteur, battle, undefined, catalogue);
+    const { campaignNarratif, catalogue, scene } = get();
+    const recharge = rechargeDuTour(objetDuNarratif(campaignNarratif, catalogue), acteur, battle, scene, undefined, catalogue);
     const issue = recharge && ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     if (!issue) return passer(d);
     if (issue === 'resolue') armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));

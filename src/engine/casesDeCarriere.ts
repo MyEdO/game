@@ -18,8 +18,8 @@ export function casesDuNiveau(hero: Pick<Combatant, 'casesDeCarriere'>, careerId
   return c ? c.achats + c.dotations.length : 0;
 }
 
-/** Les cases du niveau courant de `hero`, posées vides si absentes ; `undefined` hors d'un modèle à cases, au-delà du
- *  dernier seuil, ou le seuil du niveau atteint. Mute `hero`. CRB 018 l.21-25 ; CRB 048 l.45 */
+/** Les cases du niveau courant de `hero`, neuves et à écrire, posées vides si absentes ; `undefined` hors d'un modèle à cases, au-delà du
+ *  dernier seuil, ou le seuil du niveau atteint. N'écrit que le champ `casesDeCarriere` de `hero`. CRB 018 l.21-25 ; CRB 048 l.45 */
 function casesCourantes(hero: Combatant): CasesDuNiveau | undefined {
   const passage = modeleDe(hero).passage;
   if (passage.type !== 'cases') return undefined;
@@ -27,8 +27,11 @@ function casesCourantes(hero: Combatant): CasesDuNiveau | undefined {
   const niveau = hero.careerLevel ?? 1;
   const seuil = passage.seuils[niveau - 1];
   if (seuil === undefined || casesDuNiveau(hero, career, niveau) >= seuil) return undefined;
-  const parNiveau = (hero.casesDeCarriere ??= {})[career] ??= {};
-  return (parNiveau[niveau] ??= { achats: 0, dotations: [] });
+  const parNiveau = hero.casesDeCarriere?.[career];
+  const { achats, dotations } = parNiveau?.[niveau] ?? { achats: 0, dotations: [] };
+  const cases = { achats, dotations: [...dotations] };
+  hero.casesDeCarriere = { ...hero.casesDeCarriere, [career]: { ...parNiveau, [niveau]: cases } };
+  return cases;
 }
 
 /** Coche la case d'une Augmentation ou d'un Talent de carrière acheté, sous le seuil du niveau (`casesCourantes`).

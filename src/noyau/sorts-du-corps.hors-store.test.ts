@@ -53,6 +53,11 @@ import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { idDeLIncantation } from './incantation.testkit';
+import type { SpellData } from '../data';
+
+/** Un soin magique d'une Blessure critique, immédiat. LDB 43 l.97 */
+const SOIN_CRITIQUE = sortDeTest('soin-critique', { effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1 }] } } } as Partial<SpellData>);
+poserLesSorts(SOIN_CRITIQUE);
 
 const enSelle = (b: Banc, cavalier: string, monture: string): void => {
   lu(b, cavalier).mountId = monture;
@@ -170,7 +175,7 @@ describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature
 
 const SOIN_DIFFERE = sortDeTest('soin-differe', {
   target: { kind: 'count', value: 1 },
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'delayed', afterMinutes: { bonusOf: 'sociabilite' }, interruptible: true, ops: [{ op: 'heal', amount: { bonusOf: 'sociabilite' }, parDR: { every: 2, amount: 1 } }] }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'delayed', afterMinutes: { bonusOf: 'sociabilite' }, interruptible: 'soin', ops: [{ op: 'heal', amount: { bonusOf: 'sociabilite' }, parDR: { every: 2, amount: 1 } }] }] } },
 } as never);
 const ETOURDIR = sortDeTest('etourdir', {
   target: { kind: 'count', value: 1 },
@@ -233,8 +238,7 @@ describe('Flétrissement (LRCC 23 l.303)', () => {
   });
   it.each([[8, 5, 27], [2, 5, 30]] as const)('à %i DR, le soin d’une Blessure critique rend le %i du dé, borné à la perte', (dr, d10, rendue) => {
     const b = fletrir(dr);
-    lancer(b, 'larmes-de-shallya', { sur: ['e'] });
-    lesDesA(d10, 1, () => { for (let i = 0; i < 6; i++) finDuRound(b); }); // LDB 43 l.97
+    lesDesA(d10, 1, () => lancer(b, SOIN_CRITIQUE.id, { sur: ['e'] }));
     expect(E(b)).toBe(rendue);
   });
   it('qui survit par le Destin à 1 d’Endurance ne regagne que ce qui lui manque encore', () => {
@@ -336,8 +340,7 @@ describe('Fléau de la chair (PDTC 27 l.222)', () => {
   });
   it('le soin magique d’une Blessure critique les ôte', () => {
     const b = fleau();
-    lancer(b, 'larmes-de-shallya', { sur: ['e'] });
-    for (let i = 0; i < 6; i++) finDuRound(b); // LDB 43 l.97
+    lancer(b, SOIN_CRITIQUE.id, { sur: ['e'] });
     expect(chair(b)).toHaveLength(0);
   });
   it.each([['destin', 0, 0], ['garder', 1, 1]])('au choix « %s », il reste %i séquelle et %i Point de Destin', (choix, restent, destin) => {

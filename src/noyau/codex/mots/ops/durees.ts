@@ -210,7 +210,7 @@ export const MOTS_DE_LA_DUREE = {
     ...(o.favorable ? [t('codex.op.vent.favorable')] : []),
   ].join(', '),
   offTerrainMod: (o) => t('codex.op.malusHorsTerrain') + (o.etendueMinM === undefined ? '' : t('codex.op.malusHorsTerrain.etendue', { n: o.etendueMinM })),
-  etatTenace: (o, cat) => o.test ? t('codex.op.etatTenace.test', { etat: refLabel('etats', o.etat, undefined, cat), test: testDeReperageLisible(o.test, cat) }) : t(o.verrou ? 'codex.op.etatRetraitInterdit' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) }),
+  etatTenace: (o, cat) => o.test ? t('codex.op.etatTenace.test', { etat: refLabel('etats', o.etat, undefined, cat), test: testDeReperageLisible(o.test, cat) }) : t(o.verrou ? 'codex.op.etatRetraitInterdit' : o.jusquAuJourDeRepos ? 'codex.op.etatTenace.jusquAuJourDeRepos' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) }),
   issueDuTest: (o, cat) => [
     ...(o.plancher === undefined ? [] : [t('codex.op.issueDuTest.plancher', { n: o.plancher })]),
     ...(o.reussite ? [t('codex.op.issueDuTest.reussite', { palier: libelleDeValeur(palierDuJetSchema, o.reussite) })] : []),

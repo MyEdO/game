@@ -29,6 +29,7 @@ import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
+import { auService } from '../../engine/items/postes';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
@@ -41,6 +42,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
+import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
@@ -287,7 +289,8 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
   if (!tireur || !cible) return {};
   changerDePiece(get, set, passe, tireur, tir.weapon.uid);
   const lignes: EntreeDuJournal[] = [];
-  const depense = servirLeTir(get, set, tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
+  const poste = posteDeLaBataille(garanti(tir.weapon.uid, tireur.id, 'pièce de la bordée'), battle.combatants)?.poste;
+  const depense = servirLeTir(get, set, poste ? auService(tireur, poste) : tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
   journaliser(get, set, lignes, 'tir', { actorId: tireur.id });
   return depense;
 }

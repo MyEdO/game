@@ -1,0 +1,13 @@
+{
+  "model": "decor--bureau-du-capitaine.glb",
+  "model_sha256": "57cddf43cebe5238da954647b990d0623f95f3e92016433204d2af95cc0d9042",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
