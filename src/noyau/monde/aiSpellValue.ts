@@ -126,7 +126,7 @@ import { deSaReserve, type CoutDuChoix } from '../../data/schemas/grammaire/meca
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { aPorteeDeMelee } from './footprint';
-import { adversairesADesigner, moveEnv } from './combatGeometry';
+import { adversairesADesigner, combatantsWithinRadius, moveEnv } from './combatGeometry';
 import { SANS_VOILE } from './lineOfSight';
 import { poserLesSols, type Scene, type SceneDeLaPartie } from './scene';
 import { solPose, type PartDeZone } from './zones';
@@ -1242,10 +1242,15 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 /** Le plateau où l'IA cherche les adversaires d'un nœud `pourChaque`, et les faits que lisent les Conditions. */
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene' | 'lieu' | 'touche'>;
 
+/** Les vivants à `metres` au plus de l'un des `centres`, eux compris, chacun une fois. VDM 15 l.227 */
+const dansLAire = (centres: readonly Combatant[], metres: number, combatants: readonly Combatant[], scene: PlateauDeLIA['scene'] = null): Combatant[] =>
+  [...new Set(centres.flatMap((centre) => (centre.pos ? combatantsWithinRadius(scene, centre.pos, centre.altitude, porteeEnCases(metres, echelleDe(scene)), combatants, (c) => !c.dead) : [centre])))];
+
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, à portée d'arme sous `aPortee`, ou les meilleurs que son choix désigne
  *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, { combatants = [], scene = null, lieu }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.who !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat) && (!n.aPortee || aPorteeDeMelee(scene, auteur, c, cat)));
+  if ('autourDe' in n.who) return dansLAire({ auteur: [auteur], cible: [cible], lesDeux: [cible, auteur] }[n.who.autourDe], n.who.radiusM, combatants, scene);
   if ('near' in n.who) return autourDuVehicule(scene, combatants, auteur, n.who, cat);
   const { count: nombre, range: portee, ...qui } = n.who.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, deMoyen, cat, undefined, undefined, undefined, undefined, drsMedians(cat))));

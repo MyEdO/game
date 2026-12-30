@@ -5315,7 +5315,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.883"
+      "note": "VDM 12 l.880"
     },
     "artefacts": [
       "arme"
@@ -5677,7 +5677,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 171,
-      "note": "VDM 12 l.826"
+      "note": "VDM 12 l.829"
     },
     "artefacts": [
       "arme"
@@ -6297,7 +6297,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.891"
+      "note": "VDM 12 l.892"
     },
     "artefacts": [
       "arme"
@@ -6521,7 +6521,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.899"
+      "note": "VDM 12 l.900"
     },
     "artefacts": [
       "arme"
@@ -15000,7 +15000,7 @@
       "page": 167,
       "note": "VDM 12 l.739-746"
     },
-    "maison": "Le livre ne donne ni dé à la durée, « un an ou deux » (VDM 12 l.741) : 1d2 années ; ni conduite à l’esprit libéré loin de qui l’a lié (VDM 12 l.746) : les trois de l’élémentaire incontrôlé (VDM 02 l.456), à parts égales. Une pierre mise en usage est tenue en main. Valeurs maison révisables (#6925).",
+    "maison": "Le livre ne donne ni dé à la durée, « un an ou deux » (VDM 12 l.740) : 1d2 années ; ni conduite à l’esprit libéré loin de qui l’a lié (VDM 12 l.746) : les trois de l’élémentaire incontrôlé (VDM 02 l.456), à parts égales. Une pierre mise en usage est tenue en main. Valeurs maison révisables (#6925).",
     "specsSource": "arcaneDomains",
     "capabilities": {
       "objetMagique": true,

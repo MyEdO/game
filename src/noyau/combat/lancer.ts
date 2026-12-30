@@ -192,10 +192,10 @@ export function deDuSortDu(spell: SortJoue, caster: Combatant, cat: Catalogue, g
   return lie && { ...lie, label: tr('eff.valeurLiee.de', { label: spell.label }) };
 }
 
-/** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `garanti` : le lancer garanti que
- *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`). */
-export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti']): void {
-  const du = deDuSortDu(spell, caster, cat, !!sortGaranti);
+/** Pousse à la porte le premier dé que le Sort `spell` de `caster` attend (`deDuSortDu`) ; `sortGaranti` : le lancer garanti que
+ *  son applier (`deDuSort`) reprend, sinon l'incantation figée (`incantationEnCours`), lancée sans jet sous `garanti`. */
+export function pousserLeDeDuSort(set: SetFn, caster: Combatant, spell: SortJoue, cat: Catalogue, sortGaranti?: CascadeStepMeta['sortGaranti'], garanti = !!sortGaranti): void {
+  const du = deDuSortDu(spell, caster, cat, garanti);
   if (!du) return;
   pushDie(set, {
     id: `deDuSort-${caster.id}-${du.cle}`, kind: 'deDuSort', actorId: caster.id, icon: 'magie/puissance', spec: du.spec, label: du.label,

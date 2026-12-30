@@ -1772,7 +1772,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "detournerLeSort",
+            "par": "personne"
+          }
+        ]
       },
       {
         "id": "siphonnage-sort-siphonne",
@@ -1795,8 +1800,46 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Sort siphonné : Les Scribes Bleus jettent le sort à la place du lanceur. Ceci vient en complément de tout autre sort qu'ils pourraient lancer lors de ce Round."
+            "op": "detournerLeSort",
+            "par": "auteur",
+            "puis": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "durationHours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "corruption",
+                      "amount": 2
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       },
@@ -1821,8 +1864,46 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Sort en miroir : Le lanceur comme les Scribes Bleus incantent le sort. Ils peuvent en lancer un autre lors de ce Round."
+            "op": "detournerLeSort",
+            "par": "lesDeux",
+            "puis": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      },
+                      "durationHours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "corruption",
+                      "amount": 2
+                    }
+                  ]
+                }
+              }
+            }
           }
         ]
       },
@@ -1847,14 +1928,73 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Fuite d'énergie : Les énergies du sort sont gravement perturbées. Le lanceur et les Scribes Bleus se retrouvent au centre d'une Explosion (5) qui fait 6 Dégâts."
-          },
-          {
-            "op": "wounds",
-            "amount": 6,
-            "ignoreTB": false,
-            "ignoreAP": false
+            "op": "detournerLeSort",
+            "par": "personne",
+            "puis": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "pourChaque",
+                  "who": {
+                    "autourDe": "lesDeux",
+                    "radiusM": 5
+                  },
+                  "faire": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 6,
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "tresDifficile"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "durationHours": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        {
+                          "op": "corruption",
+                          "amount": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -7661,6 +7801,10 @@
         "min": 97,
         "max": 98,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -7675,6 +7819,10 @@
         "min": 99,
         "max": 100,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10433,6 +10581,10 @@
         "min": 91,
         "max": 92,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10447,6 +10599,10 @@
         "min": 93,
         "max": 94,
         "label": "Instabilité Majeure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10461,6 +10617,10 @@
         "min": 95,
         "max": 98,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10481,6 +10641,10 @@
         "min": 99,
         "max": 100,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -11751,6 +11915,10 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -11765,6 +11933,10 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -11779,6 +11951,10 @@
         "min": 91,
         "max": 92,
         "label": "Instabilité Extrême",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -11793,6 +11969,10 @@
         "min": 93,
         "max": 96,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -11813,6 +11993,10 @@
         "min": 97,
         "max": 98,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -13827,6 +14011,10 @@
         "min": 85,
         "max": 86,
         "label": "Instabilité Mineure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -13841,6 +14029,10 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Modérée",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -13855,6 +14047,10 @@
         "min": 89,
         "max": 90,
         "label": "Instabilité Majeure",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -13869,6 +14065,10 @@
         "min": 91,
         "max": 94,
         "label": "Deux lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -13889,6 +14089,10 @@
         "min": 95,
         "max": 96,
         "label": "Trois lancers",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 157
+        },
         "ops": [
           {
             "op": "rollTable",

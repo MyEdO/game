@@ -97,7 +97,7 @@ export function estEvidente(id: string, c: Combatant, cat: Catalogue): boolean {
   return !!q?.aspect || (!!q?.capabilities?.vuParLeTalent && niveauDuTalent(c, q.capabilities.vuParLeTalent.id, cat) > 0);
 }
 
-/** `c` reconnaît-il `it` à la vue, par le Talent qui identifie une de ses Qualités (`identifieeParLeTalent`) ? VDM 12 l.741 */
+/** `c` reconnaît-il `it` à la vue, par le Talent qui identifie une de ses Qualités (`identifieeParLeTalent`) ? VDM 12 l.740 */
 export const reconnueParLeTalent = (it: Pick<ItemInstance, 'qualities'>, c: Combatant, cat: Catalogue): boolean =>
   it.qualities.some((q) => { const talent = ficheDe(q, cat)?.capabilities?.identifieeParLeTalent; return !!talent && niveauDuTalent(c, talent.id, cat) > 0; });
 

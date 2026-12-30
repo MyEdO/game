@@ -145,6 +145,8 @@ export const effectTriggerSchema = enumNomme({
   onRituelRompu: 'Quand son Rituel est rompu',
   /** Le PORTEUR vient de dissiper par la Force Mentale le Sort (`sortDissipe`) de la victime. DPG 34 l.225 */
   onSortDissipe: 'En dissipant un Sort par sa Résistance à la Magie',
+  /** Un adversaire, en `victime`, vient de réussir un Sort (`sortLance`), ses Contre-sorts joués, avant qu'il n'agisse (`eprouverLeSortAcquis`). VDM 15 l.218 */
+  onSortAdverse: 'Quand un adversaire réussit un Sort',
   /** Le PORTEUR vient de gagner son Distraire contre la victime (`resolveDistraire`). LDB 10 l.364 ; CRB 021 l.199 */
   onDistraction: 'En distrayant un adversaire',
   /** Le PORTEUR vient d'être arrosé à pleine contenance (`aspergerDEau`). VDM 10 l.307 */

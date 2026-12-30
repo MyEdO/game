@@ -40,6 +40,7 @@ type ActionDuLexique =
   | 'desarmer'
   | 'designer'
   | 'deteler'
+  | 'detourner'
   | 'diriger'
   | 'dissiper'
   | 'donner'

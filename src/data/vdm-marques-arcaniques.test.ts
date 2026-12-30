@@ -48,7 +48,7 @@ describe('Marques Arcaniques (VDM) — 8 tables d10, une par Domaine de Couleur'
     expect(new Set(rangees.map(({ r }) => r.id)).size).toBe(80);
     expect(rangees.filter(({ r }) => !r.id || !(r.desc ?? r.ops.find((o) => o.op === 'narrative')?.texte)).map(({ rang }) => rang)).toEqual([]);
     const sansMecanique = ['lumiere/7', 'metal/1', 'vie/1', 'vie/4', 'feu/2', 'bete/4'];
-    const muettes = rangees.filter(({ r }) => r.ops.every((o) => o.op === 'narrative'));
+    const muettes = rangees.filter(({ r }) => !r.consequence && r.ops.every((o) => o.op === 'narrative'));
     expect(muettes.filter(({ r }) => r.ops.length === 0).every(({ rang }) => sansMecanique.includes(rang))).toBe(true);
     expect(sansMecanique.filter((rang) => !muettes.some((m) => m.rang === rang))).toEqual([]);
   });

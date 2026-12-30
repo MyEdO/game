@@ -898,7 +898,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
 
 /** L'étape où `caster` joue l'incantation `pc`, avec les candidats de son Test de groupe (`groupeDeLIncantation`) et le Soutien qui lui
  *  est proposé. Celle d'un ennemi en combat qui n'agit pas en héros (`agitEnHeros`) est à tous les sièges (`groupOwner`). */
-function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): BuiltCascadeStep {
+export function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): BuiltCascadeStep {
   const { catalogue, battle } = get();
   const sort = pc.result ? undefined : effectiveSpellOf(pc, caster, catalogue);
   const groupe = sort ? groupeDeLIncantation(get(), caster, sort, catalogue) : null;

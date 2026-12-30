@@ -257,6 +257,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'agrandirLeDecor': return { op: 'agrandirLeDecor', facteur: 2 };
     case 'porteDuDecor': return { op: 'porteDuDecor', geste: 'deverrouiller' };
     case 'retirerDuJeu': return { op: 'retirerDuJeu', jusqua: 'finDuTour' };
+    case 'detournerLeSort': return { op: 'detournerLeSort', par: 'auteur' };
     case 'deplacerLaZone': return { op: 'deplacerLaZone' };
     case 'reveler': return { op: 'reveler', quoi: 'personne', champs: ['corruption'] };
     case 'prixFeint': return { op: 'prixFeint', facteur: 2 };

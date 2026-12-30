@@ -162,6 +162,7 @@ export const step = {
   'step.perteDeFocalisation': 'Focalisation : DR perdus',
   'step.amortiDuCoup': 'Amortir le coup',
   'step.cibleDuRenvoi': 'Où part le coup renvoyé',
+  'step.cibleDuSortDetourne': 'Cible de {sort}',
   'step.absorption': '{objet}, Blessures retirées du coup',
   'step.nombreDAttaquesSubies': "Nombre d'attaques subies",
   'step.jetDeSecondeFrappe': 'Jet du second coup',

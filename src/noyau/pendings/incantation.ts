@@ -16,6 +16,8 @@ import type { WindsRoll } from '../../engine/windsOfMagic';
 import type { IdDeChoixDeCibles, IdDOptionDuSort } from '../designations';
 import type { SupportDuSort, DesDuSort } from './coup';
 import type { PendingBase } from '../fluxDeJet/contrat';
+import type { NomDeDonnee } from '../../i18n/playerText';
+import type { Suite } from './cloture';
 
 /** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
  *  Projectile. LDB 46 l.105 ; VDM 02 l.99-101 */
@@ -108,6 +110,15 @@ export interface IncantationDue {
    *  (`cascade.passerDevant`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
+  /** Les adversaires que ce Sort acquis a déjà fait réagir (`eprouverLeSortAcquis`). VDM 15 l.218 */
+  adversairesEprouves?: string[];
+  /** Lancé sans jet (`lancerLeSortGaranti`, `crochetDuSortDetourne`) : ni Action, ni composant, ni Focalisation, ni contrecoup. LDB 46 l.101 ;
+   *  VDM 15 l.225 */
+  garanti?: true;
+  /** L'occupant d'un objet de `casterId`, qui a réussi ce Sort à la Force Mentale `valeur`. ADE II 04 l.179 */
+  occupant?: { nom: NomDeDonnee; valeur: number };
+  /** Ce qui se joue une fois ce Sort parti ou perdu (`finirLIncantation`). VDM 15 l.229 */
+  apresLeSort?: Suite;
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
   desDuSort?: DesDuSort;

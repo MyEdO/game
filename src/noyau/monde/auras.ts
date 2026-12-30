@@ -75,7 +75,7 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
     }),
     ...effetsAgissants(c).flatMap((e) => {
       const src = effectRef(e);
-      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 12 l.875
+      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 12 l.874
       return [...(e.aura ? [de(e.aura, src)] : []), ...desPassifs];
     }),
     ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),

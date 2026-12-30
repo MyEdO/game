@@ -8380,10 +8380,61 @@
         }
       ]
     },
+    "effects": [
+      {
+        "trigger": "onSortAdverse",
+        "on": "victime",
+        "flow": {
+          "kind": "choix",
+          "invite": "Siphonner le Sort",
+          "icon": "magie/puissance",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force-mentale",
+                  "difficulty": "intermediaire",
+                  "opposed": {
+                    "attacker": "force-mentale"
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "vdm-siphonnage-de-sort"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        }
+      }
+    ],
     "source": {
       "book": "vents-de-la-magie",
       "page": 214
-    }
+    },
+    "rendu": null
   },
   {
     "id": "mauvais-oeil",

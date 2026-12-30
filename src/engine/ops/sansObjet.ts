@@ -21,7 +21,7 @@ import type { PerSL } from './formules';
 import { resolveFormula, slBonus } from '../formule';
 import { type ExposureKind, echecsDExpositionPoses } from '../exposure';
 import { type FaitDeDureeDeMaladie, type ObjetTenu, entreeDeFait } from '../faits';
-import type { PlayerText } from '../../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import { type MotifDeRefusDeRecuperation, maladieABenir, maladiesAGuerir } from '../rest';
 import type { Echelle } from '../../geometry/grid';
 import { activeLoadout } from '../items/lots';
@@ -261,6 +261,10 @@ export type RaisonSansObjet =
   | { motif: 'partDeSortSeule' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
+  /** Le Sort réussi que l'adversaire `par` prend à son lanceur, ou renvoie en miroir (`partage`), ou que nul ne lance. VDM 15 l.218-230 */
+  | { motif: 'sortDetourne' | 'sortPerdu' | 'sortPartage'; par: NomDeDonnee }
+  /** Le Sort détourné n'a aucune cible que son nouveau lanceur `par` puisse viser. VDM 15 l.225 */
+  | { motif: 'sortDetourneSansCible'; par: NomDeDonnee }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */
   | { motif: 'meteoConjuree'; volet: ExposureKind }
   /** La zone persistante n'a nulle part où se poser. */

@@ -151,7 +151,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: z.number().int().min(2).optional(),
   /** ADE II 04 l.171 */
   vuParLeTalent: ref('talent').optional(),
-  /** Lu par `reconnueParLeTalent`. VDM 12 l.741 */
+  /** Lu par `reconnueParLeTalent`. VDM 12 l.740 */
   identifieeParLeTalent: ref('talent').optional(),
   /** L'esprit de l'objet retient un Sort du Domaine de la Qualité (`retientLeSort`). VDM 12 l.745 */
   memoireDeSort: z.literal(true).optional(),
@@ -359,7 +359,7 @@ const doc = document(
       variante('Une table', ref('table', undefined, 'tiree')),
       variante('L’esprit de l’objet, brisé', espritLibereSchema),
     ]).optional(),
-    /** Le terme de la Qualité, tiré par `daterLesQualites`. VDM 12 l.741 */
+    /** Le terme de la Qualité, tiré par `daterLesQualites`. VDM 12 l.740 */
     dureeEnAnnees: diceSpecSchema.optional(),
     matiere: matiereDOuvrageSchema.optional(),
     /** DPG 33, 34 */

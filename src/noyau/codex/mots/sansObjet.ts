@@ -131,6 +131,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
     case 'sortRenonce': return t('cf.sortRenonce', { spell: name });
     case 'partDeSortSeule': return t('cf.partDeSortSeule', { spell: name });
+    case 'sortDetourne': case 'sortPerdu': case 'sortPartage': case 'sortDetourneSansCible': return t(`cf.${r.motif}`, { spell: name, par: r.par });
     case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
     case 'invocationSansCase': return t(estContinue(r.echelle) ? 'summon.noRoom.libre' : 'summon.noRoom', { name });

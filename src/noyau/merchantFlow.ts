@@ -2141,7 +2141,7 @@ function cibleAEvaluer(s: Jeu & CatalogueDeLaPartie, uid: string, cat: Catalogue
 type CibleDEvaluation = CibleDeDetection & { label: string; appraiseTriedDay?: number; qualities?: ItemInstance['qualities'] };
 
 /** La cible d'Évaluation d'une ligne de butin : l'objet que son lot transfère, sinon son Effet d'origine, sous le nom de
- *  la ligne, avec les Qualités qu'il a. VDM 12 l.741 */
+ *  la ligne, avec les Qualités qu'il a. VDM 12 l.740 */
 export const cibleDeLaLigne = (s: Parameters<typeof objetsDeLaLigne>[0], g: LootGear): CibleDEvaluation => ({ ...(g.transfert ? g.transfert.lot[0] : g.effect), label: g.label, qualities: objetsDeLaLigne(s, g)[0]?.qualities });
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
@@ -2149,7 +2149,7 @@ export const cibleDeLaLigne = (s: Parameters<typeof objetsDeLaLigne>[0], g: Loot
 const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
   (cible.appraiseTriedDay === undefined ? 0 : Math.max(0, cible.appraiseTriedDay + Number(regle('marche-evaluation-delai-jours', cat)) - jour));
 
-/** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 12 l.741 */
+/** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 12 l.740 */
 const quiReconnait = (party: readonly Combatant[], { qualities }: Pick<CibleDEvaluation, 'qualities'>, cat: Catalogue): Combatant | undefined =>
   qualities && party.find((h) => !isOutOfAction(h) && reconnueParLeTalent({ qualities }, h, cat));
 

@@ -159,6 +159,9 @@ export const OPS_DE_LA_SCENE = {
   deplacerLaZone: (o, { target, ctx, sortie }) => {
     sortie.push(...(ctx.onZoneDeplacee?.(target, ctx, o.entendueAM) ?? []));
   },
+  detournerLeSort: (o, { target, ctx, sortie }) => {
+    sortie.push(...(ctx.onSortDetourne?.(o, target, ctx) ?? []));
+  },
   meteoImposee: (o, { target, ctx, sujets, appliquer }) => {
     const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
     const { minutes: _minutes, heures: _heures, jours: _jours, ...posee } = o;

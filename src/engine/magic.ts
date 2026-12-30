@@ -1202,6 +1202,8 @@ export interface CastResult extends CibleMesuree {
   isFumble: boolean;
   /** DISSIPÉ par un Contre-sort (LDB 46 l.156) — une « Puissance totale » ne le repêche pas. */
   dispelled?: boolean;
+  /** Perdu par détournement (op `detournerLeSort`), `dispelled` sans qu'on l'ait dissipé. VDM 15 l.218-230 */
+  detourne?: true;
   /** DR bonus consommé CE Test sur la réserve de NI d'une malepierre PORTÉE (`LDB 46 l.173`) —
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */

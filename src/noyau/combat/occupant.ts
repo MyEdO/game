@@ -18,7 +18,15 @@ import { sourceDeSaQualite } from '../../engine/qualities/dispatch';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import type { NomDeDonnee } from '../../i18n/playerText';
 import { tableTotale } from '../../lib/tableTotale';
-import { castTargetBlock } from './incantation';
+import { garanti } from '../../lib/garanti';
+import { pushStep } from '../cascade';
+import { journaliser } from '../combatLog';
+import { touchActors } from '../combatOrParty';
+import { actorIn } from '../monde/combatants';
+import type { IncantationDue } from '../pendings/incantation';
+import { castTargetBlock, etapeDIncantation } from './incantation';
+import { resultatGaranti } from './lancement';
+import { adversaireDuSortAcquis } from './sortDetourne';
 import { jouerLeSortLance } from './imparfaite';
 import type { Get, Set } from '../flowTypes';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -73,15 +81,30 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   const { sort, cible } = choisi;
   const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.value, DIFFICULTE_PAR_DEFAUT);
   const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.value };
-  if (!res.cast && incantationCritique(res, sort)) {
-    const total = applyFullPower(res);
-    return [entreeDIncantation(lanceur, sort, { genre: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];
-  }
+  const partir = (dr: number): EntreeDuJournal[] => {
+    const sl = spellSLFor(dr, cible, undefined, cat);
+    if (!adversaireDuSortAcquis(get(), {}, porteur, sort)) return jouerLeSortLance(get, set, lanceur, cible, sort, sl);
+    pushStep(set, etapeDIncantation(get, porteur, {
+      casterId: porteur.id, targetId: cible.id, spellId: sort.id, missile: false, result: resultatGaranti(sl, res.niRequired), garanti: true, counterspellRouted: true, occupant: { nom, valeur: op.value },
+    }), 'combat');
+    return [];
+  };
+  if (!res.cast && incantationCritique(res, sort)) return [entreeDIncantation(lanceur, sort, { genre: 'puissanceTotale' }), ...partir(applyFullPower(res).sl)];
   const resiste = res.cast ? sousLeNi(res, cible, undefined, cat) : null;
   return [
     entreeDIncantation(lanceur, sort, resiste ? { genre: 'sousLeNi', ...resiste } : issueDuJetDIncantation(sort, res, undefined, cat)),
-    ...(res.cast && !resiste ? jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(res.sl, cible, undefined, cat)) : []),
+    ...(res.cast && !resiste ? partir(res.sl) : []),
   ];
+}
+
+/** Le Sort acquis de l'occupant part de son porteur, à moins qu'un adversaire ne l'ait pris ou perdu (`crochetDuSortDetourne`). ADE II 04 l.179 ; VDM 15 l.218 */
+export function jouerLeSortDeLOccupant(get: Get, set: Set, pc: IncantationDue): void {
+  const s = get(), cat = s.catalogue;
+  const { nom, valeur } = garanti(pc.occupant, pc.casterId, 'occupant');
+  const porteur = actorIn(s, pc.casterId), cible = actorIn(s, pc.targetId), sort = entreeDe('spells', pc.spellId, cat);
+  if (!pc.result?.cast || !porteur || !cible || !sort) return;
+  journaliser(get, set, jouerLeSortLance(get, set, occupantEnLanceur(porteur, nom, valeur, cat), cible, sort, pc.result.sl), 'sort', { actorId: porteur.id });
+  set(touchActors(get()));
 }
 
 /** Joue `op` pour l'occupant de chaque objet de `porteur` dont la Qualité `qualite` agit sur lui (`qualitesQuiServent`), à la minute `now`. */

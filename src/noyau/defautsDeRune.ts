@@ -170,7 +170,7 @@ function surLesObjets(get: Get, set: SetFn, f: (it: ItemInstance, items: readonl
 }
 
 /** Vers la minute `a`, l'horloge date les Qualités qui s'éteignent (`daterLesQualites`), puis arrête les runes dont le défaut ne laissait
- *  qu'une minute ; le dit au journal. DPG 33 l.57-58 ; VDM 12 l.741 */
+ *  qu'une minute ; le dit au journal. DPG 33 l.57-58 ; VDM 12 l.740 */
 export function arreterLesDefautsEchus(get: Get, set: SetFn, a: number): void {
   const { gameTime, catalogue } = get();
   const lignes = surLesObjets(get, set, (it) => {

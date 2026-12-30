@@ -44,7 +44,7 @@ const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
   });
 
 /** Donne son terme à chaque Qualité de `it` qui en a un (`dureeEnAnnees`) et ne l'a pas encore, `lancer` tirant ses années depuis la minute
- *  `maintenant`. VDM 12 l.741 */
+ *  `maintenant`. VDM 12 l.740 */
 export function daterLesQualites(it: ItemInstance, maintenant: number, lancer: (de: DiceSpec) => number, cat: Catalogue): void {
   const duree = (q: QualityInstance) => (q.jusquA === undefined ? entreeDe('qualities', q.id, cat)?.dureeEnAnnees : undefined);
   if (!it.qualities.some(duree)) return;

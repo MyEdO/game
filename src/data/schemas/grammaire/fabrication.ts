@@ -158,7 +158,7 @@ const admissionDuBrassage = (raison: string) => ({ raison, ticket: 6925 });
 const instabiliteSchema = enumNomme({ mineure: 'Mineure', moderee: 'Modérée', majeure: 'Majeure', extreme: 'Extrême' });
 
 /** Ce que demande une potion à qui la brasse. VDM 12 l.341-391 */
-const brassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const brassageSchema = nommerChamps(z.strictObject({
   instabilite: instabiliteSchema,
   ingredients: moneySchema,
   dr: z.number().int(),
@@ -168,7 +168,7 @@ const brassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ingredients: { label: 'Prix des ingrédients', hint: 'D’une cuvée, avant le facteur de la voie' },
   dr: { label: 'DR de création', hint: 'S’ajoute au Test de brassage' },
   jours: { label: 'Temps de création (jours)' },
-}), admissionDuBrassage('ce que demande une potion à brasser : seule sa fiche de `trappings.json` le déclare'));
+});
 
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
