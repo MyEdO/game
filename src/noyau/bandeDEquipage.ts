@@ -2,6 +2,7 @@
  * LES RANGÉES D'UN TEST D'ÉQUIPAGE, en voyage comme en combat : un jet par rôle tenu, dont la bande somme les DR, le rôle
  * essentiel compté double, aux DR plats et au Manque de bras du navire. MDG 14 l.7-19, l.39-55
  */
+import type { Ciel } from '../engine/ciel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { SUCCES_MINIME_CAP, competencesDuRole, crewTestModParts, type CrewAssignment } from '../engine/crewMorale';
@@ -27,8 +28,8 @@ export interface TestDEquipage {
   /** Ceux du bord, que compte le Manque de bras. MDG 14 l.55 */
   aBord: Combatant[];
   difficulte: (marin: Combatant) => Difficulty;
-  /** Les précipitations sur le pont du marin. MDG 13 l.185 */
-  pont: (marin: Combatant) => string | undefined;
+  /** Le ciel que subit le marin. MDG 13 l.185 */
+  ciel: (marin: Combatant) => Ciel | undefined;
   /** Le navire dont les Critiques et les États pèsent sur chaque jet. MDG 13 l.752 */
   avaries: Pick<Combatant, 'critEntriesSuffered' | 'conditions'>;
   sense?: PairedSense;
@@ -64,7 +65,7 @@ export function rangeesDEquipage(get: Get, ship: Combatant, test: TestDEquipage)
     return {
       ...garanti(rangeeDuPorteur({
         actor: crew, essential: roleId === essentiel, voies: voiesDuRole(role, navigation, ship, { avaries: test.avaries, surLaBarre }, catalogue),
-        ligne: { sense, contexte: 'equipage', pont: test.pont(crew), whenHolds }, groupe: { sansSoutien: true, dansLaValeur: crewTestModParts }, // MDG 09 l.54, l.224
+        ligne: { sense, contexte: 'equipage', ciel: test.ciel, whenHolds }, groupe: { sansSoutien: true, dansLaValeur: crewTestModParts }, // MDG 09 l.54, l.224
       }, test.difficulte(crew), catalogue), roleId, 'rangée du rôle'),
       roleId, ...(estAuMonde(crew.id) ? { porteurDuMonde: role.label } : {}),
     };

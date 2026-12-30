@@ -91,6 +91,9 @@ import {
   weather,
   weatherConditions,
   weatherTemperatures,
+  precipitations,
+  visibilites,
+  vents,
   symptoms,
   massBattleStructures,
   massBattleTravaux,
@@ -110,7 +113,6 @@ import {
   navalPorts,
   seaNavigation,
   seaPerils,
-  seaWeather,
   shipConstruction,
   disponibilite,
   recolte,
@@ -198,7 +200,7 @@ import { OPTIONAL_RULES } from '../engine/policy';
 import { SURINCANTATION_CRB, SURINCANTATION_VDM } from './surincantation';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import ventsJson from './vents-tourbillonnants.json';
-import type * as vents from './schemas/defs/magie/vents-tourbillonnants';
+import type * as ventsTourbillonnants from './schemas/defs/magie/vents-tourbillonnants';
 import navalProgressionJson from './naval-progression.json';
 import type * as progressionDeNavire from './schemas/defs/mer/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
@@ -268,7 +270,7 @@ const ARRAYS = {
   gardeRobe,
   // Presets de personnage entier (#3086) : édités au fichier.
   presetsDePersonnage,
-  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, symptoms,
+  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, precipitations, visibilites, vents, symptoms,
   massBattleStructures, massBattleTravaux, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   // #168 : catalogue UNIQUE des Activités (interlude/voyage/mer/bataille de masse) exposé au Codex —
   // MÊME référence d'array que le moteur (`ACTIVITIES`, singleton JSON) → l'édition
@@ -326,7 +328,7 @@ const ARRAYS = {
   // `ventsTourbillonnants`) qui n'étaient pas ÉDITABLES — même couture que leurs 13 frères, aucun
   // régime à part. La collection des Vents est celle du document que la composition du jeu reçoit.
   artilleryMisfire: ARTILLERY_MISFIRE,
-  ventsTourbillonnants: rangeesDe<typeof vents>(ventsJson),
+  ventsTourbillonnants: rangeesDe<typeof ventsTourbillonnants>(ventsJson),
 } as const;
 
 export type DatasetKey = keyof typeof ARRAYS;
@@ -344,7 +346,7 @@ const OBJECTS = {
   // #1716 : défauts du COMPILATEUR de scène (`mapSpec`) — même patron, autre moment (compiler, pas créer).
   defautsDeCompilation,
   // #422 : 3 fiches de règle UNIQUES (MDG 13) — même patron que `waterExposure` (MSRC 16).
-  seaNavigation, seaPerils, seaWeather,
+  seaNavigation, seaPerils,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
   // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.

@@ -662,10 +662,9 @@
           "fichiers": [
             "sea-navigation.json",
             "sea-perils.json",
-            "sea-weather.json",
             "sea-cargo.json"
           ],
-          "desc": "Navigation · périls · météo · règles du commerce maritimes"
+          "desc": "Navigation · périls · règles du commerce maritimes"
         },
         {
           "fichiers": [

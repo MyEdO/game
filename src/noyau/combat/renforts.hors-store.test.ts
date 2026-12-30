@@ -175,6 +175,12 @@ describe('une rencontre entre en renfort', () => {
     expect(qui('enemy-renfort-0').pos).not.toMatchObject({ x: qui(h).pos!.x, y: qui(h).pos!.y });
   });
 
+  it('il entre sous le ciel du lieu, comme les présents (EDOC 08 l.82)', () => {
+    const h = combattre({ ...scene({ renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] }), ambiance: 'exterieur', meteo: { temps: { id: 'pluie' } } });
+    g().faireEntrerLaRencontre('renfort');
+    expect([qui(h).ciel, qui('enemy-renfort-0').ciel]).toEqual([{ temps: 'pluie' }, { temps: 'pluie' }]);
+  });
+
   it('au cœur 5e, il jette son d10 avant que le Round ne s’ouvre, puis agit dans ce Round', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(SANS_DEROUTE), desFixes: true });
     const h = heroDuDuel();

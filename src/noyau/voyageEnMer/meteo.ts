@@ -1,15 +1,15 @@
+import { AXES_DU_CIEL, cielPoseEnMer, type CielDeMer } from '../../engine/ciel';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { occupantsDuNavire } from '../carriers';
-import { decalageDeMeteoDesVoyageurs } from '../compagnies';
-import { placeById, merChaudeSurLaRoute } from '../worldMap';
+import { placeById } from '../worldMap';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { degreDesEtapes, jetDuCiel } from '../tirageDuCiel';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { currentSeason } from '../../engine/travelStages';
-import { meteoDeMer, seaWeatherLabel, directionOpposee, VENT_DOMINANT, windForces, axesImposes } from '../../engine/seaWeather';
-import type { SeaWeather, WindDirection } from '../../engine/seaWeather';
+import { directionOpposee, sectionDuVent, VENT_DOMINANT, windForces } from '../../engine/navigationAuVent';
+import type { WindDirection } from '../../engine/navigationAuVent';
 import { deDuChangementDeCap, rangeesDuChangementDeCap, zoneDeLaTraversee } from '../../engine/seaNavigation';
 import { meteosDuJourDeMer } from '../meteoDuLieu';
 import { faitDuDeplacement } from '../../engine/faitsDeJauge';
@@ -47,22 +47,17 @@ export function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** Les axes de la météo du jour, un dé chacun, et ceux qu'une mer chaude décale. MDG 13 l.164-182 */
-const AXES_DE_LA_METEO = ['precipitations', 'temperature', 'visibilite', 'vent'] as const satisfies readonly (keyof SeaWeather)[];
-const AXES_D_UNE_MER_CHAUDE: ReadonlySet<keyof SeaWeather> = new Set(['temperature', 'visibilite']);
-const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
+/** Les axes de la météo du jour, un dé chacun. MDG 13 l.164 */
+const AXES_DE_LA_METEO = AXES_DU_CIEL.filter((axe) => axe !== 'temps');
 
 /** Les étapes de l'aube : un dé par axe qu'aucune météo imposée ne fixe, la mise à jour de la force du vent dès le deuxième
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
  *  MDG 13 l.164-182, l.249-271 ; MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
 export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
-  const { travelPlan, gameTime, catalogue, worldMap } = get();
+  const { travelPlan, catalogue } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
   const imposees = meteosDuJourDeMer(get());
-  const { seasonMod, warmSeaMod, windTickThreshold, windTicksPerDay } = meteoDeMer(catalogue);
-  const saison = seasonMod.saisons[currentSeason(gameTime, catalogue)];
-  const merChaude = merChaudeSurLaRoute(worldMap, plan.routeId) ? warmSeaMod : 0;
-  const duBord = decalageDeMeteoDesVoyageurs(get(), 'groupe');
+  const { windTickThreshold, windTicksPerDay } = sectionDuVent(catalogue);
   const stake = stakeRef('voyage', METEO_EN_MER, undefined, catalogue);
   const commun = { worldOwner: true, icon: 'voyage/vague' } as const;
   const steps: BuiltCascadeStep[] = [];
@@ -70,8 +65,8 @@ export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
     if (imposees.some((v) => v.meteo?.[axe])) continue;
     if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay)); continue; }
     pousseSi(steps, tableStep({
-      ...commun, id: tableDeLAxe(axe), kind: METEO_EN_MER, label: t(`step.seaWeather.${axe}`), stake,
-      table: { tableId: tableDeLAxe(axe), mod: saison + duBord + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
+      ...commun, id: `${METEO_EN_MER}-${axe}`, kind: METEO_EN_MER, label: t(`step.ciel.${axe}`), stake,
+      table: jetDuCiel(get(), plan.routeId, 'groupe', axe),
     }));
   }
   imposees.forEach(({ aggravation }, rang) => aggravation && pousseSi(steps, dieStep({
@@ -83,26 +78,22 @@ export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
 }
 
 /** La météo que les dés de l'aube `steps` et les météos imposées au navire donnent à la journée. */
-export function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeather; windFrom: WindDirection } {
+export function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: CielDeMer; windFrom: WindDirection } {
   const { travelPlan, catalogue } = get();
-  const { table, roseDesVents } = meteoDeMer(catalogue);
+  const { roseDesVents } = sectionDuVent(catalogue);
   const imposees = meteosDuJourDeMer(get());
-  const de = (tableId: string) => steps.find((s) => s.table?.tableId === tableId)?.table?.result?.die;
-  const rangee = (axe: keyof SeaWeather) => {
-    const die = de(tableDeLAxe(axe));
-    return die === undefined ? undefined : findTableEntry(table.entries, die);
-  };
+  const rose = steps.find((s) => s.table?.tableId === DIRECTION_DU_VENT)?.table?.result?.die;
   const veille = travelPlan?.sea?.weather?.vent;
-  const axes: Partial<SeaWeather> = {
-    precipitations: rangee('precipitations')?.precipitations.id, temperature: rangee('temperature')?.temperature.id, visibilite: rangee('visibilite')?.visibilite.id,
-    vent: rangee('vent')?.vent.id ?? (veille && !imposees.some((v) => v.meteo?.vent) ? forceDuJour(windForces(catalogue), veille, steps) : undefined),
+  const axes: Partial<CielDeMer> = {
+    precipitations: degreDesEtapes(steps, 'precipitations'), temperature: degreDesEtapes(steps, 'temperature'), visibilite: degreDesEtapes(steps, 'visibilite'),
+    vent: degreDesEtapes(steps, 'vent') ?? (veille && !imposees.some((v) => v.meteo?.vent) ? forceDuJour(windForces(catalogue), veille, steps) : undefined),
   };
   imposees.forEach(({ meteo, aggravation }, rang) => {
-    if (meteo) Object.assign(axes, axesImposes(meteo));
+    if (meteo) Object.assign(axes, cielPoseEnMer(meteo));
     const empire = steps.find((s) => s.kind === METEO_QUI_EMPIRE && s.meta?.rang === rang)?.de?.result?.total ?? 0;
-    if (aggravation && empire >= aggravation.seuil) Object.assign(axes, axesImposes(aggravation.meteo));
+    if (aggravation && empire >= aggravation.seuil) Object.assign(axes, cielPoseEnMer(aggravation.meteo));
   });
-  const { direction } = findTableEntry(roseDesVents.entries, garanti(de(DIRECTION_DU_VENT), DIRECTION_DU_VENT, 'direction du vent tirée'));
+  const { direction } = findTableEntry(roseDesVents.entries, garanti(rose, DIRECTION_DU_VENT, 'direction du vent tirée'));
   return {
     weather: {
       precipitations: garanti(axes.precipitations, 'precipitations', 'Précipitations du jour'), temperature: garanti(axes.temperature, 'temperature', 'Température du jour'),
@@ -162,27 +153,17 @@ export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depar
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 
-/** Les tables de la météo en mer. MDG 13 l.323-330 */
+/** Les tables du vent et du cap en mer. MDG 13 l.323-330 */
 export const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
-  if (cat['sea-weather.json']) {
-    const { table, roseDesVents } = meteoDeMer(cat);
-    for (const axe of AXES_DE_LA_METEO) {
-      tables.set(tableDeLAxe(axe), {
-        label: t(`step.seaWeather.${axe}`),
-        die: deDeLaTableTiree(table),
-        rows: table.entries.map(({ min, max }) => ({ id: String(min), min, max })),
-        lines: (die) => [dataLabel(seaWeatherLabel({ [axe]: findTableEntry(table.entries, die)[axe].id }, cat))],
-      });
-    }
+  if (cat['sea-navigation.json']) {
+    const { roseDesVents } = sectionDuVent(cat);
     tables.set(DIRECTION_DU_VENT, {
       label: t('step.windDirection'),
       die: deDeLaTableTiree(roseDesVents),
       rows: roseDesVents.entries.map(({ min, max }) => ({ id: String(min), min, max })),
       lines: (die) => [t(`sv.vent.${findTableEntry(roseDesVents.entries, die).direction}`)],
     });
-  }
-  if (cat['sea-navigation.json']) {
     const cap = rangeesDuChangementDeCap(cat);
     tables.set(CHANGEMENT_DE_CAP, {
       label: t('step.seaCourseChange'),

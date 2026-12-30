@@ -1,6 +1,7 @@
 /** Les catégories du Codex : la route, la mer, le calendrier et la bataille de masse. */
 
-import { type Catalogue, coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
+import { AXES_DU_CIEL, cielPose, libelleDuCiel, ligneDAttaqueDuCiel } from '../../../engine/ciel';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -14,9 +15,8 @@ import {
   idRefRow,
   sections,
   src,
-  testDeTemperature,
 } from '../fiche';
-import { t as tr } from '../../../i18n';
+import { t as tr, type MsgKey } from '../../../i18n';
 import { avecSigne } from '../../../lib/avecSigne';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { spellFlowSection } from '../describe';
@@ -33,15 +33,15 @@ import { formatDice } from '../../../engine/dice';
 import { file as fichierNavigationAerienne } from '../../../data/schemas/defs/voyage/air-navigation';
 import type { EffetDuVentEnVol } from '../../../engine/airNavigation';
 import { libelleOuAbsence, refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
-import { type Weather, weatherAttackLine } from '../../../engine/travelStages';
+import { type Weather } from '../../../engine/travelStages';
 import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
 import { progressionModeSchema } from '../../../data/schemas/defs/mer/naval-progression';
 import { file as fichierNavigationMaritime } from '../../../data/schemas/defs/mer/sea-navigation';
+import { directionDeLaRoseSchema } from '../../../data/schemas/grammaire/ventDeNavigation';
 import { composeRollLabel } from '../../rollSeam';
 import { file as fichierPerilsMaritimes } from '../../../data/schemas/defs/mer/sea-perils';
-import { file as fichierMeteoMaritime } from '../../../data/schemas/defs/mer/sea-weather';
-import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
+import { axeDuCielSchema, saisonSchema, windAspectSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import { file as fichierCommerceMaritime } from '../../../data/schemas/defs/commerce/sea-cargo';
 import { issueDuTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { file as fichierCommerceTerrestre } from '../../../data/schemas/defs/commerce/land-cargo';
@@ -51,6 +51,24 @@ import { file as fichierMoral } from '../../../data/schemas/defs/mer/crew-morale
 import { constatDuBordSchema } from '../../../data/schemas/grammaire/moralDuBord';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
+
+/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 08 l.82 ; MDG 13 l.187-200 */
+const faitsDesMods = (mods: EntreeDuDataset<'precipitations'>['mods'], cat: Catalogue) => (mods ?? []).map(({ skills, physiques, mod }) =>
+  fact(skills ? skills.map((s) => refLabelAuCatalogue('skills', s, undefined, cat)).join(', ') : tr(physiques ? 'codex.fiche.testsPhysiques' : 'codex.fiche.autresTests'), avecSigne(mod)));
+
+/** Ce qu'une force de vent fait à la vitesse d'un navire, par vent relatif. MDG 13 l.273-293 ; MDG 12 l.258-266 */
+const effetsDuVent = (titre: MsgKey, effet: EntreeDuDataset<'vents'>['effet']): CodexSection => ({
+  title: tr(titre), layout: 'list',
+  rows: windAspectSchema.options.map((aspect): CodexRow => {
+    const { pctSail, pctOther, encalmine, affaler, virement } = effet[aspect];
+    return {
+      t: 'kv', k: libelleDeValeur(windAspectSchema, aspect), v: [
+        encalmine && tr('codex.fiche.encalmine'), affaler && tr('codex.fiche.affaler'), virement && tr('codex.fiche.virement'),
+        pctSail !== undefined && tr('codex.fiche.vitesseALaVoile', { pct: avecSigne(pctSail) }), pctOther !== undefined && tr('codex.fiche.vitesseSansVoile', { pct: avecSigne(pctOther) }),
+      ].filter(Boolean).join(' · '),
+    };
+  }),
+});
 
 /** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
 const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea-cargo.json']['surcharge']): CodexSection => ({
@@ -209,19 +227,30 @@ export const CATEGORIES_VOYAGE = {
   },
   weather: {
     ordre: 'livre', label: 'codex.fiche.meteoDeVoyage', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('weather', cat).map((s) => depuisEnveloppe(s, { sub: tr('codex.fiche.plagesDuDe', { length: s.entries.length, die: formatDice(s.die) }) }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('weather', cat).map((s) => depuisEnveloppe(s, {
+      sub: tr('codex.fiche.plagesDuDe', { length: s.entries.length, die: formatDice(s.die) }),
+      sections: () => sections(
+        { title: tr('codex.fiche.tirageDuJour'), layout: 'list', rows: s.entries.map((r): CodexRow => ({ t: 'kv', k: fourchette(r.min, r.max), v: libelleDuCiel(cielPose(r), cat) })) },
+        s.decalages && {
+          title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
+          rows: saisonSchema.options.map((id): CodexRow => ({ t: 'kv', k: entreeDe('weather', id, cat)?.label ?? id, v: avecSigne(s.decalages!.saison[id]) })),
+        },
+        s.decalages && {
+          title: tr('codex.fiche.modificateurMerChaude'), layout: 'list',
+          rows: AXES_DU_CIEL.flatMap((axe): CodexRow[] => (s.decalages!.merChaude[axe] ? [{ t: 'kv', k: libelleDeValeur(axeDuCielSchema, axe), v: avecSigne(s.decalages!.merChaude[axe]) }] : [])),
+        },
+      ),
+    }, cat)),
   },
   weatherConditions: {
     ordre: 'livre', label: 'codex.fiche.conditionsMeteo', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
-    // Effets par condition (EDOC 8) — cible Codex des chips « Météo : … » des lignes de jet
-    // (`engine/weatherTestMod.ts`, `noyau/combat/`, `noyau/travelPostes.ts`).
     build: (_bibliotheque, cat) => collectionDuCatalogue('weatherConditions', cat).map((c) => {
-      const auTir = weatherAttackLine(c.id as Weather, 'distance', cat);
+      const auTir = ligneDAttaqueDuCiel({ temps: c.id as Weather }, 'distance', cat);
       return depuisEnveloppe(c, {
         meta: facts(
           fact(tr('codex.fiche.visibilite'), c.visibiliteM != null ? `${c.visibiliteM} m` : null),
           fact(tr('codex.fiche.armesADistance'), c.rangedUseless ? tr('codex.fiche.inutilisables') : auTir && montantAffiche(auTir)),
-          fact(tr('codex.fiche.testsPhysiques'), c.physicalTestMod != null ? String(c.physicalTestMod) : null),
+          ...faitsDesMods(c.mods, cat),
           fact(tr('codex.fiche.mouvement'), c.movementWalkOnly ? tr('codex.fiche.marcheSeulement') : null),
           fact(tr('codex.fiche.poudreExposee'), c.powderUseless ? tr('codex.fiche.inutilisable') : null),
           fact(tr('codex.fiche.creneauDuTemps'), c.creneau ? timePhrase(c.creneau) : null),
@@ -230,6 +259,26 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.fiche.activitesSeules'), c.activitesSeules?.map((id) => refLabelAuCatalogue('activities', { id }, undefined, cat)).join(', ')),
         ),
         sections: () => sections(spellFlowSection(c.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat), ...sectionsDesFlows(fichierMeteo, c, ['epreuve'], cat, ['conditions'])),
+      }, cat);
+    }),
+  },
+  precipitations: {
+    ordre: 'livre', label: 'codex.fiche.precipitations', group: 'tables', cluster: 'codex.fiche.merRiviere',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('precipitations', cat).map((p) => depuisEnveloppe(p, { meta: facts(...faitsDesMods(p.mods, cat)) }, cat)),
+  },
+  visibilites: {
+    ordre: 'livre', label: 'codex.fiche.visibilites', group: 'tables', cluster: 'codex.fiche.merRiviere',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('visibilites', cat).map((v) => depuisEnveloppe(v, {
+      meta: facts(fact(tr('codex.fiche.testsALaVue'), v.drPenalty === undefined ? null : tr('codex.fiche.drAuDelaDeM', { drPenalty: v.drPenalty, beyondM: String(v.beyondM) }))),
+    }, cat)),
+  },
+  vents: {
+    ordre: 'livre', label: 'codex.fiche.vents', group: 'tables', cluster: 'codex.fiche.merRiviere',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('vents', cat).map((v) => {
+      const auTir = ligneDAttaqueDuCiel({ vent: v.id }, 'distance', cat);
+      return depuisEnveloppe(v, {
+        meta: facts(fact(tr('codex.fiche.armesADistance'), auTir && montantAffiche(auTir))),
+        sections: () => sections(effetsDuVent('codex.fiche.effetDuVent', v.effet), effetsDuVent('codex.fiche.effetDuVentAuClinfoc', v.effetClinfoc)),
       }, cat);
     }),
   },
@@ -373,6 +422,10 @@ export const CATEGORIES_VOYAGE = {
             ],
           },
           {
+            title: tr('codex.fiche.roseDesVents', { die: formatDice(deDeLaTableTiree(n.vent.roseDesVents)) }), layout: 'list',
+            rows: n.vent.roseDesVents.entries.map((r): CodexRow => ({ t: 'kv', k: fourchette(r.min, r.max), v: libelleDeValeur(directionDeLaRoseSchema, r.direction) })),
+          },
+          {
             title: tr('codex.fiche.coursePoursuiteDistancesDEvasion'), layout: 'list',
             rows: n.poursuite.escapeDistances.map((e) => ({ t: 'kv', k: e.label, v: tr('codex.fiche.points', { distance: e.distance }) } as CodexRow)),
           },
@@ -411,58 +464,6 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.gestionDesPerilsReperageEvitementPar'), layout: 'list',
             rows: p.gestionDesPerils.map((g) => ({ t: 'kv', k: `${g.distanceM} m`, v: tr('codex.fiche.reperageEvitement', { v: libelleDeDifficulte(g.spot, coeurDeLaPartie(cat)), v2: libelleDeDifficulte(g.avoid, coeurDeLaPartie(cat)) }) } as CodexRow)),
-          },
-        ),
-      }];
-    },
-  },
-  seaWeather: {
-    label: 'codex.fiche.meteoDeLaMerDesGriffes', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => {
-      const w = cat[fichierMeteoMaritime];
-      if (!w) return [];
-      // Les 4 aspects du tirage (`table[].precipitations`/`.temperature`/`.visibilite`/`.vent`) sont des
-      // références de catalogue (`w.precipitations`/`weather.json › temperatures`/`w.visibilites`/`.vents`, CHACUN déjà porteur
-      // de son `label` FR verbatim MDG) — la fiche résout id→label PAR LOOKUP (jamais l'id affiché ;
-      // aucune duplication de `label` sur `table.entries[]`, la SOURCE UNIQUE du libellé reste le catalogue).
-      const precipLabel = new Map(w.precipitations.map((p) => [p.id, p.label]));
-      const temperatures = collectionDuCatalogue('weatherTemperatures', cat).filter((t) => w.table.entries.some((row) => row.temperature.id === t.id));
-      const tempLabel = new Map(temperatures.map((t) => [t.id, t.label]));
-      const visLabel = new Map(w.visibilites.map((v) => [v.id, v.label]));
-      const windLabel = new Map(w.vents.map((v) => [v.id, v.label]));
-      return [{
-        id: 'seaWeather', label: tr('codex.fiche.meteoDeLaMerDesGriffes'), source: src(w.table.entries[0]?.source, cat),
-        meta: facts(fact(tr('codex.fiche.modificateurMerChaude'), w.warmSeaMod)),
-        sections: () => sections(
-          {
-            title: tr('codex.fiche.tirageQuotidienSaisonParAspect', { die: formatDice(deDeLaTableTiree(w.table)) }), layout: 'list',
-            rows: w.table.entries.map((row) => ({
-              t: 'kv', k: fourchette(row.min, row.max),
-              v: [precipLabel.get(row.precipitations.id), tempLabel.get(row.temperature.id), visLabel.get(row.visibilite.id), windLabel.get(row.vent.id)].join(' · '),
-            } as CodexRow)),
-          },
-          {
-            title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
-            rows: saisonSchema.options.map((s) => (
-              { t: 'kv', k: entreeDe('weather', s, cat)?.label ?? s, v: String(w.seasonMod.saisons[s]) } as CodexRow
-            )),
-          },
-          {
-            title: tr('codex.fiche.precipitations'), layout: 'list',
-            rows: w.precipitations.map((p) => ({ t: 'kv', k: p.label, v: p.desc ?? '—' } as CodexRow)),
-          },
-          {
-            title: tr('codex.fiche.temperature'), layout: 'list',
-            rows: temperatures.map((t) => ({ t: 'kv', k: t.label, v: testDeTemperature(t, cat) ?? '—' } as CodexRow)),
-          },
-          {
-            title: tr('codex.fiche.visibilite'), layout: 'list',
-            rows: w.visibilites.map((v) => ({ t: 'kv', k: v.label, v: v.drPenalty != null ? tr('codex.fiche.drAuDelaDeM', { drPenalty: v.drPenalty, beyondM: String(v.beyondM) }) : '—' } as CodexRow)),
-          },
-          {
-            title: tr('codex.fiche.vents'), layout: 'chips',
-            // Libellés d'état de vent : des ÉTIQUETTES → pastille nue, comme leurs voisines.
-            rows: w.vents.map((v) => ({ t: 'chip', label: v.label } as CodexRow)),
           },
         ),
       }];

@@ -80,7 +80,7 @@ describe('les champs de donnée qui nomment une Caractéristique refusent le tok
         ...table, entries: table.entries.map((r, i) => (i ? r : { id: r.id, min: r.min, max: r.max, label: r.label, test: { test: { characteristic: carac, difficulty: 'accessible' }, echec: [] } })),
       })) },
     { nom: 'weather.physicalTestChars', schema: weatherSchema,
-      fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]), physicalTestChars: [carac],
+      fixture: (carac) => ({ id: 'weather', type: 'weather', label: 'Météo fixture', saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: 'beau' } }]), physicalTestChars: [carac], precipitations: [], visibilites: [], vents: [],
         conditions: [], temperatures: [] }) },
     { nom: 'tables.entries[].mount.riderTest.test.characteristic', schema: tablesSchema,
       fixture: (carac) => ([{ id: 'incidents-fixture', type: 'tables', kind: 'voyage', moment: 'monte', stake: { key: { dataset: 'voyage', kind: 'route-incident-de-monte' } }, label: 'Incidents fixture', die: { n: 1, sides: 100 }, source: SOURCE,

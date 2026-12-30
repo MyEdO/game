@@ -26,7 +26,7 @@ import { TABLES_DE_VOYAGE } from './travelTables';
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { AggravationMeteo } from './ops/contexte';
 import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
@@ -47,7 +47,7 @@ export const VOIE_MARITIME: Voie = 'mer';
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; intact?: true; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
  *  MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
-export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
+export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: CielEcrit; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
 export const modificateursActifs = (mods: readonly ModificateurDuNavire[] | undefined, now: number): ModificateurDuNavire[] =>

@@ -1,3 +1,4 @@
+import { libelleDuCiel } from '../engine/ciel';
 import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
@@ -55,7 +56,7 @@ import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -1689,8 +1690,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
-    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
-      t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
+    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'weather', id: 'mer-des-griffes' },
+      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est' })],
     ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
     ['repères au signal (MDG 13 l.334, l.350)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,

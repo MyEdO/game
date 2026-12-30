@@ -111,13 +111,13 @@ import {
   type IssueDUnCamp,
   type Piste,
   libelleDeLEvenement,
-  seaWeatherLabel,
   riverForceLabel,
-  type SeaWeather,
+  type CielDeMer,
   type WindDirection,
   estLeMJ,
   ownsLocal,
   humanizeSommeil,
+  libelleDuCiel,
 } from '../noyau/index';
 import { libelleDeLaSource, nomDuSujet, libelleDuSujet, texteDuJet, texteDeLOpposition } from './desAuJournal';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1189,8 +1189,8 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 }
 
 /** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap` : le journal et l'écran du voyage. */
-export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }): string {
-  return t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, catalogueDu({})), from: ventDe, heading: cap });
+export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }): string {
+  return t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, catalogueDu({})), from: ventDe, heading: cap });
 }
 
 /** La phrase du vent du jour sur le fleuve, de force `force` (id de `windForces`) et de direction `direction` : le journal

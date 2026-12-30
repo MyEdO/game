@@ -16,8 +16,8 @@ import {
   type MaleficeRevele,
   type MortRevelee,
   catalogueDu,
-  seaWeatherLabel,
   CHAR_KEYS,
+  libelleDuCiel,
 } from '../noyau/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effectTriggerSchema } from '../data/schemas/grammaire/mecanique/declencheurs';
@@ -111,7 +111,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'aucuneMeteo': return t('journal.revelation.aucuneMeteo');
     case 'aucuneTempete': return t('journal.revelation.aucuneTempete');
     case 'tempete': return t('journal.revelation.tempete', {
-      force: r.vent !== undefined ? seaWeatherLabel({ vent: r.vent }, catalogueDu({})) : refLabel('weatherConditions', { id: r.temps ?? '' }), quand: formatImperial(r.jusquA),
+      force: r.vent !== undefined ? libelleDuCiel({ vent: r.vent }, catalogueDu({})) : refLabel('weatherConditions', { id: r.temps ?? '' }), quand: formatImperial(r.jusquA),
       evolution: t(r.evolution ? `journal.revelation.tempete.${r.evolution}` : 'journal.revelation.tempete.dure'), nature: t(r.magique ? 'journal.revelation.tempete.magique' : 'journal.revelation.tempete.naturelle'),
     });
     case 'objetSansSecret': return t('journal.revelation.objetSansSecret');

@@ -2,6 +2,7 @@
  * Le banc du voyage en mer : un groupe à bord de la cogue de campagne, sur la carte `carteDeMer`, au calendrier de fixture, et
  * les lectures du journal et de l'étape ouverte que ses suites partagent.
  */
+import { garanti } from './lib/garanti';
 import { idsDeTest } from './engine/idsDeTest.testkit';
 import { beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './noyau/banc.testkit';
@@ -90,39 +91,44 @@ export function freshState() {
 
 export function cataloguesDuJour() {
   const origine = get().catalogue;
-  const meteo = origine['sea-weather.json'];
+  const meteo = garanti(origine['weather.json'], 'weather.json', 'document');
+  const navigation = garanti(origine['sea-navigation.json'], 'sea-navigation.json', 'document');
   const source = { book: 'livre-meteo-de-test', page: 1 };
-  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'];
-  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'];
+  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'] as const;
+  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'] as const;
   const composer = (version: 'A' | 'B') => {
     const a = version === 'A';
     const ordre = a ? ordreA : ordreB;
     const mod = a ? 0 : 1;
-    const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
+    const axe = <I extends string>(id: I, label: string) => ({ id, label: `${label} ${version}`, source });
     const cat = catalogueDeTest({
       ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', langue: 'VF', folder: null }],
-      'sea-weather.json': {
-        ...meteo, source,
-        table: { die: { n: 1, sides: 10 }, entries: [
-          { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' }, source },
-          { min: 7, max: 14, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' }, source },
-        ] },
-        seasonMod: { source, saisons: { ete: mod, automne: mod, hiver: mod, printemps: mod } },
+      'sea-navigation.json': { ...navigation, vent: {
+        ...navigation.vent, windTickThreshold: a ? 1 : 2, windTicksPerDay: a ? 1 : 2,
         roseDesVents: { die: { n: 1, sides: 10 }, entries: [
           { min: 1, max: 6, direction: a ? 'dominant' : 'est', source },
           { min: 7, max: 10, direction: a ? 'nord' : 'sud', source },
         ] },
-        windTickThreshold: a ? 1 : 2,
-        windTicksPerDay: a ? 1 : 2,
+      } },
+      'weather.json': {
+        ...meteo,
+        saisons: meteo.saisons.map((table) => (table.id !== 'mer-des-griffes' ? table : {
+          ...table, die: { n: 1, sides: 10 },
+          decalages: { saison: { ete: mod, automne: mod, hiver: mod, printemps: mod }, merChaude: {} },
+          entries: [
+            { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' } },
+            { min: 7, max: null, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' } },
+          ],
+        })),
+        temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')],
         precipitations: [axe('aucune', 'Aucune'), axe('legeres', 'Légères')],
         visibilites: [axe('degage', 'Dégagé'), axe('brume', 'Brume')],
         vents: ordre.map((id) => {
-          const vent = meteo.vents.find((v) => v.id === id)!;
+          const vent = garanti(meteo.vents.find((v) => v.id === id), id, 'force de vent');
           return { ...vent, ...axe(id, vent.label) };
         }),
       },
-      'weather.json': { ...origine['weather.json'], temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')] },
     });
     return { version, cat, ordre };
   };

@@ -3,6 +3,7 @@
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 08 l.9 ; Lustria 83 l.9
  */
+import { degreDuCiel, refDuDegre } from '../engine/ciel';
 import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -13,7 +14,7 @@ import { isOutOfAction } from '../engine/conditions';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
-import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';
+import { type Weather } from '../engine/travelStages';
 import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -94,12 +95,12 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
   for (const voyageurs of suivis) {
     const trajet = trajetDEtape(s, voyageurs);
     const profil = profilDeVoyageIci(s, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie);
-    const temps = trajet?.etapes && trajet.stage ? weatherCondition(trajet.stage.weather, cat) : undefined;
+    const temps = trajet?.etapes && trajet.stage ? degreDuCiel('temps', trajet.stage.weather, cat) : undefined;
     const terrain = terrainDuMilieu(terrainDuSite(s.worldMap, ouEnChemin(s, voyageurs === 'groupe' ? undefined : voyageurs.compagnie), cat), cat);
     const passifs: PassiveMod[] = [
       ...(profil?.passive ?? []).map((op) => ({ op, src: { category: 'profilsDeVoyage', id: profil!.id } as const, label: profil!.label })),
       ...(terrain?.passive ?? []).map((op) => ({ op, src: { category: 'milieux', id: terrain!.id } as const, label: terrain!.label })),
-      ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: weatherRef(temps.id as Weather), label: temps.label })) : []),
+      ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: refDuDegre('temps', temps.id as Weather), label: temps.label })) : []),
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, structuredClone(passifs));
   }
@@ -239,8 +240,8 @@ export function tenirLExpositionDesEtapes(s: Jeu & CatalogueDeLaPartie, minute: 
   for (const voyageurs of trajets) {
     const stage = trajetDEtape(s, voyageurs)?.stage;
     if (!stage || stage.close || (voyageurs === 'groupe' && s.travelPlan?.interrupted)) continue;
-    const { temperature } = weatherCondition(stage.weather, catalogue);
-    const pese = !!temperature && !!temperatureDef(temperature.id, catalogue)?.aLOuverture;
+    const { temperature } = degreDuCiel('temps', stage.weather, catalogue);
+    const pese = !!temperature && !!degreDuCiel('temperature', temperature.id, catalogue)?.aLOuverture;
     const abrite = abriTrouve(stage.results);
     for (const h of effectifDesVoyageurs(s, voyageurs)) {
       if (pese) fixerLEcheanceDExposition(h, minute, catalogue);

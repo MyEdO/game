@@ -34,7 +34,7 @@ import seaCargo from '../../sea-cargo.json';
 import massBattle from '../../mass-battle.json';
 import navalProgression from '../../naval-progression.json';
 import riverNavigation from '../../river-navigation.json';
-import seaWeather from '../../sea-weather.json';
+import seaNavigation from '../../sea-navigation.json';
 import advancementCosts from '../../advancementCosts.json';
 import reglesOptionnelles from '../../reglesOptionnelles.json';
 import vehicles from '../../vehicles.json';
@@ -299,8 +299,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     // se mesure, une composition débranchée ne pouvant se cacher derrière la première rencontrée.
     ['river-navigation.json', riverNavigation, ['windForces']],
     ['river-navigation.json', riverNavigation, ['windDirections']],
-    ['sea-weather.json', seaWeather, ['table', 'entries']],
-    ['sea-weather.json', seaWeather, ['roseDesVents', 'entries']],
+    ['sea-navigation.json', seaNavigation, ['vent', 'roseDesVents', 'entries']],
   ];
 
   /** Chemin de la PREMIÈRE rangée `{min, max}` rencontrée en parcours stable — borne numérique, ou `null` d’une bande OUVERTE. */

@@ -1128,8 +1128,10 @@
    ],
    "flags": {},
    "desc": "Une cogue pirate coupe la route de la Louve grise en pleine mer.",
-   "visibilite": {
-    "id": "brouillard"
+   "meteo": {
+    "visibilite": {
+     "id": "brouillard"
+    }
    },
    "entryPoints": {
     "arrivee": {

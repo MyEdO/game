@@ -75,7 +75,7 @@ import {
   type SequenceState,
   type SequenceVerdict,
 } from './sequenceContract';
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielSubiPar } from './meteoDuLieu';
 import { setSequenceChargeUtile, startSequence } from './sequenceCore';
 import { jetSurfaced, siegeDe } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -254,9 +254,9 @@ function subirLObstacle(get: Get, set: Set, id: string, ops: readonly GameOp[], 
   ];
 }
 
-/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`tempsSubiPar`), sa `ligne` jointe. EDOC 08 l.82 */
+/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`cielSubiPar`), sa `ligne` jointe. EDOC 08 l.82 */
 const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) =>
-  ({ groupe: groupeDUnSeul(actor), ligne: { temps: (h: Combatant) => tempsSubiPar(get(), h.id), ...ligne } });
+  ({ groupe: groupeDUnSeul(actor), ligne: { ciel: (h: Combatant) => cielSubiPar(get(), h.id), ...ligne } });
 
 const stupefiant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.stupefiant;
 const impressionnant = (r: JetPose, cat: Catalogue): boolean => !r.success && r.sl <= -getTestPolicy(cat).paliers.impressionnant;

@@ -30,7 +30,6 @@ const DATA_DIR = __dirname;
  * couverts par `citation-coverage-guard.test.ts`.
  */
 const RACINE_NUE = [
-  'sea-weather.json',
   'sea-perils.json',
   'land-cargo.json',
   'river-perils.json',
@@ -75,8 +74,10 @@ const RACINE_NUE = [
  *  de son chapitre à la racine (MDG 13), comme `sea-cargo.json`.
  *
  *  245 le 2026-12-30 (#6599) : les tables de `sea-events.json` sont des documents de `tables.json`, qui porte SA `source`
- *  par table (forme `array`, sous `citation-coverage-guard.test.ts`). */
-const SOUS_ENTREES_MESUREES = 245;
+ *  par table (forme `array`, sous `citation-coverage-guard.test.ts`).
+ *
+ *  231 le 2026-12-30 (#6655) : `sea-weather.json` rejoint `weather.json`, sa rose des vents `sea-navigation.json`. */
+const SOUS_ENTREES_MESUREES = 231;
 
 const lire = (f: string): unknown => JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8'));
 
