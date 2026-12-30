@@ -16,13 +16,13 @@ import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 import { guerreOuverte } from './guerreOuverte.testkit';
 
-verifierLaPartieJoueur(demarrer, 'ubersreik', 'Roche Noire', 'La Marktplatz', sansEvenementDInterlude);
+verifierLaPartieJoueur({ demarrer, partie }, 'ubersreik', 'Roche Noire', 'La Marktplatz', sansEvenementDInterlude);
 
 describe('La ville en guerre ouverte', () => {
   let paix: () => void;
   beforeAll(() => { paix = guerreOuverte(); });
   afterAll(() => paix());
-  verifierLeVoyage(demarrer, 'Le Bastion', 'Wurfel');
+  verifierLeVoyage({ demarrer, partie }, 'Le Bastion', 'Wurfel');
 });
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
@@ -54,7 +54,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
 describe('La promenade de la partie joueur', () => {
   poserLEcranDeJsdom();
   it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
-    const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
+    const { page, clic } = partieJoueurA({ demarrer, partie }, 'Roche Noire');
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
     recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');

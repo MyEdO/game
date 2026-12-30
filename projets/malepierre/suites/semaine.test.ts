@@ -9,13 +9,13 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Bande } from '../livre';
-import { demarrer } from '../page';
-import { JEU, partie } from '../partie';
+import { RESUMEE } from './resumee.testkit';
 
+const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
 /** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
 function enBande(faction: Bande, hommes: number | 'tout', metier?: string) {
-  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+  const p = pageDeLaFaction(RESUMEE);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);

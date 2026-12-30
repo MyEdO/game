@@ -10,10 +10,11 @@ import { toBrass } from '../../../src/engine/money';
 import { rationsDuSac } from '../../../src/engine/provisions';
 import type { Jeu } from '../../../src/noyau/etat';
 import type { Combatant } from '../../../src/engine/types';
-import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
-const o = ouvrir(1);
+const o = ouvrirAuDepartRetenu(partie)(1);
 afterAll(() => o.partie.fermer());
 
 /** Les rations du sac d'un membre. */

@@ -53,8 +53,9 @@ export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeD
  *  combat. Valeurs d'adaptation MyEdO/game#7875 ; ADE II 04 l.219 ; CRB 048 l.43-45, l.74-76 ; LDB 23 l.205 */
 const SEMAINE = ['convalescence', 'avancement-de-carriere-5e', 'entrainement-au-combat-5e', 'entrainement-au-combat'];
 
-/** La campagne du projet, sa carte et ses compagnies de départ, que sa page joue et observe. */
-export const partie = partieDeCampagne(malepierre, JEU, { ouverture: OUVERTURE, semaine: SEMAINE });
+/** La campagne du projet sous le contenu `jeu`, sa carte et ses compagnies de départ, que sa page joue et observe. */
+export const campagneDe = (jeu: typeof JEU) => partieDeCampagne(malepierre, jeu, { ouverture: OUVERTURE, semaine: SEMAINE });
+export const partie = campagneDe(JEU);
 
 /** Le brouillon `d` levé dans la partie de `o` jusqu'à sa présentation, chaque tirage par la porte des jets
  *  (`Partie.leverLeBrouillon`). #6118 */

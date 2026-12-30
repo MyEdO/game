@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 import { rechargerAvec, type Ouverte } from './skeggi.testkit';
 
@@ -18,7 +19,7 @@ const bandes = (x: Ouverte) => x.partie.etat().compagnies.filter((c) => c.factio
 
 describe('les Orcs sauvages (MyEdO/game#7820)', () => {
   it('au huitième tour, le camp lève une bande de quatre Orcs et d’un chamane, qui croise une autre faction avant la bande suivante', () => {
-    const x = partie.ouvrir(1);
+    const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       for (let i = 1; i < RYTHME; i++) jouerUnTour(x);
       expect(bandes(x), 'aucune avant l’échéance').toEqual([]);
@@ -36,7 +37,7 @@ describe('les Orcs sauvages (MyEdO/game#7820)', () => {
   }, 180_000);
 
   it('le camp sans un homme ne lève rien', () => {
-    const x = rechargerAvec(partie.ouvrir(1), (data) => ({
+    const x = rechargerAvec(ouvrirAuDepartRetenu(partie)(1), (data) => ({
       ...data, worldMap: { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === CAMP ? { ...p, effectif: { garnison: [] } } : p)) },
     }));
     try {
